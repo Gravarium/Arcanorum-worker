@@ -76,3 +76,8 @@ Compared the restore path at `$85:C60E`: it validates the same `$0435` checksum 
 ## Save-menu preview contract
 
 Traced `$82:F22B` preview construction: four 18-byte records at `$7E:A5F3 + slot*$12`, including validity/read flow, five bytes from `$7E:3BC8..3BCC`, the roster source at `$7E:3BCE..3BD1`, derived level previews, and the three trailing bytes from `$7E:3BF4/$3BF7/$3BF8`. Their source uses are mapped without guessing all gameplay labels. Updated save report, coverage, and project state.
+
+
+## Save-buffer reuse and trailing-byte provenance
+
+Cross-referenced all source references to the 2 KiB `$7E:3800` buffer. The full-slot decrypt path populates it, clear-slot path zeroes it, battle command setup writes only `$7E:3800..$7E:38BF`, battle tile copying reads it as source, and menu alternate-graphics selection reads `$7E:3810`. Normal state packing leaves the checksum-covered trailing 36-byte span untouched. Updated the save report, coverage and project state; new-game initialization is still unresolved.
