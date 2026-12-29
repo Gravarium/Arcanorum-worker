@@ -325,3 +325,11 @@ Defeat mode `$FF` makes `Lufia2AncientCaveResetParty` skip the Cave initial-item
 ### Enemy action staging whole-checkout search
 
 A whole-checkout search found the WRAM declaration and one direct C use: `battle_followup.c` copies/permutates six 12-byte action rows with enemy formation order, then remaps target bits at row offsets +0 and +2. The USA listing has corresponding copy/store/fixup instructions. No other direct symbol/address reference or producer was found across recovered C, metadata, and the listing. Computed-pointer writes or runtime/data-driven paths are not excluded; producer and AI choice policy remain unknown. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+## Latest capsule action and Arek evidence checks
+
+The Capsule battle report now traces the action work parameter at `$7F:F456` through the doubled-word lookup at `$97:F63B`, the low-byte message lookup, and the high-byte effect-ID consumers. The shared consumer has a `$FF` 60-frame pause branch and a separate `$72` result/presentation branch. The two synthetic turn-eligibility checks still pass for null pointer and no-turn status. Original table values and a Capsule-specific producer/reachable record are not established; no ROM/runtime validation was performed.
+
+The readable-text scan for `Arek/Arec/Daos` was rerun on the pinned checkout and returns the same four files already listed in the Arek report. This confirms only the checkout's readable names and comments; encoded ROM text, numeric event references and hidden runtime triggers remain untested.
+
+These additions are archived in [the Capsule battle report](research/capsule-monster-battle-link-and-turn.md), [Coverage](COVERAGE.md), and [Work log](WORK_LOG.md).
