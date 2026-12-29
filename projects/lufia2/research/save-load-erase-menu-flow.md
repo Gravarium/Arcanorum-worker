@@ -115,3 +115,19 @@ This is a byte-range and copy-direction fact from `src/system/save_state_pack.c`
 ## Search boundary for the 36-byte gap
 
 A whole `lib/lufia2-decomp` search for `3bc8`, `SAVE_RECORD_DATA`, and `SAVE_RECORD_SIZE` finds the payload base/size references in `src/system/save_state_pack.c` and `src/system/save_state_restore.c`, with no additional matching direct literal use in another source file. This supports the bounded statement that the modeled pack/restore functions do not directly write or consume the remaining 36 bytes. It does not prove that no computed pointer, indirect bus access, or unmodeled runtime path reaches them. The 36 bytes therefore remain unidentified checksum-covered state; they are not labeled padding or assumed zero.
+
+
+## Sequential pack cursor accounting
+
+The source-level pack cursor now closes the directly written prefix with exact offsets (all ranges are relative to `$7E:3BC8`; end offsets below are exclusive):
+
+| Payload range | Size | Producer |
+| --- | ---: | --- |
+| `$000..$1F3` | `$1F4` (500) | field/header/item-count prefix |
+| `$1F4..$39E` | `$1AB` (427) | seven `$3D`-byte party records at `$85:CA22` |
+| `$39F..$3B5` | `$17` (23) | capsule record at `$85:CB7B` |
+| `$3B6..$3F4` | `$3F` (63) | saved capsule stats tail |
+| `$3F5..$410` | `$1C` (28) | saved battle submenu choices |
+| `$411..$434` | `$24` (36) | checksum-covered, no identified pack writer or restore consumer |
+
+The first five sizes sum to `$411` bytes. The checksum length is `$435`, so the remaining `$24` bytes are exactly the suffix shown. Sizes follow the cursor increments and bounded loops in `save_state_pack.c`, `save_party_pack.c`, and `save_capsule_record.c`; tail lengths follow the save/restore tail copy loops and WRAM counts in `wram.h`. This establishes where the modeled sequential path stops, not what the suffix means. Computed or indirect accesses are still not excluded, and the 36 bytes are not asserted to be padding or zero.
