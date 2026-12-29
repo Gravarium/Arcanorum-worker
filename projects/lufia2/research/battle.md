@@ -607,3 +607,12 @@ Der gemeinsame Übergang lässt die Eingabegrenze der Weltkarte und den Battle-G
 **Belegstatus:** Übergabequelle, Recordschrittweite, Arraygrößen, Schleifen-/RNG-Aufrufzahlen, Breitenlimit, Ausgabeadressen und Loaderkette sind am gepinnten Quelltext verfolgt. Es sind keine konkreten Monster-IDs, Encountergruppen, Spawngewichte oder Helper-Bedeutungen daraus abgeleitet. Die tatsächliche USA-Tabellenpayload fehlt; keine ROM- oder Emulatorausführung in diesem Schritt.
 
 **Fundstellen:** src/world/world_scene.c (ChooseSpecialEncounter, ChooseRegionEncounter, RunWorldEncounter); src/battle/battle_encounter_loader.c (Lufia2BattleLoadEncounter, LoadFieldEncounter); src/battle/battle_encounter_generation.c (Lufia2BattleGenerateEncounterRecord, SelectEncounterGroups, CountEncounterEnemies, Lufia2BattleAddEncounterEnemy, ExpandEncounterGroups, ShuffleEncounterEnemies, SelectEncounterFlags, StoreGeneratedEncounter); src/system/random.c; src/system/wram.h.
+
+
+## Kapselturn: Pointer-, Status- und Scriptroute
+
+Die Capsule-Queue ist getrennt von Party- und Enemy-Scans. BattleFinalizeSetup stellt $7E:0A6C auf den Capsule-Arbeitsrecord $10DF und löscht den Pointer, wenn $0A7F+1 auf 0 überläuft. Lufia2BattleQueueCapsuleTurn ($81:C294) queued nur bei nichtnull Pointer und wenn Statusbyte am Record mit $2C maskiert null ist. Ein aktiver Zug erhält Actorbyte $10 und wird als 3-Byte-Entry über denselben Queueinsert wie Enemyturns eingefügt. Priorität ist Base+Bonus mit derselben Spread-/Randomfraction-Berechnung; zwei Fraction-Aufrufe verbrauchen sechs skalierte RNG-Bytes.
+
+In Lufia2BattlePrepareAction routet Actorbyte $10 in den Capsulearm: Actionrecord laden über $85:CDD0, danach konfigurierten Scriptpfad $81:B1A3. Der Scriptresolver verwendet bei gesetztem Marker Pointer/Bank aus $11:24/$11:26, sonst Default $85:EF20. Das verbindet Kapselturn und Interpreterstart, aber nicht die konkrete per-Kapsel Actionauswahl oder Scriptpayload. Die Semantik der drei Statusbits in Maske $2C bleibt hier unbenannt. Eine separate party-seitige Capsule-Zielposition wird beim Zielrecordbau zunächst als unavailable geschrieben; ein freischaltender späterer Writer muss noch verfolgt werden.
+
+Fundstellen: battle_setup_internal.c (BattleFinalizeSetup); battle_turn_order.c (QueueCapsuleTurn); battle_actions.c (PrepareAction); battle_action_script.c (RunConfiguredScript); battle_turn_priority.c; battle_script.c; battle_targets.c. Quellpfad, kein ROM-/Laufzeittest.
