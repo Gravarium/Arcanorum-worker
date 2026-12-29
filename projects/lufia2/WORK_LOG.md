@@ -487,3 +487,8 @@ Added a source map for initialization and tilemap loading, round reset, cell/dra
 ## Field condition opcode and result flow
 
 Added a source map for the field condition dispatcher: opcode-byte families and handler routes, condition operand/result storage, keep/goto/invert behavior, leader position, map-cell masks, placed-object scans, same-tile and block comparisons, and the actor-list bit test. The report keeps the condition result byte as a multi-bit source value and leaves map/script contents and ROM/runtime confirmation open. Linked the report in README and the actors/events coverage row. See [the condition report](research/field-condition-opcode-and-result-flow.md).
+
+
+## Menu grid input and cursor
+
+Added a source map for controller edge generation, the ordered input mask table, cursor actions, row/column movement and wrap paths, edge returns, per-frame polling, wait helpers, and saved cursor restoration. Internal codes remain literal and the report leaves player-facing labels and runtime behavior unresolved. Linked the report in README and expanded the Menus/UI coverage row. See [the menu cursor report](research/menu-grid-input-cursor-and-scroll.md).
