@@ -231,3 +231,8 @@ Fundstellen: `src/field/field_player_actions.c` (`Lufia2FieldHandlePlayerMovemen
 Für einen Feldkontakt wird der Contact-Class-Byte zusammen mit Actor-ID−$50 gesichert. Nach Battle-Rückkehr folgt bei Type 1 zuerst der Songcall mit dem Songwert aus $099D; danach wird die Actor-ID aus Resource+$50 erneut im Actorarray gesucht. Type 2 setzt Actor-Primary-Timer auf 2 und Flagbit $10. Andere Types setzen ActorState-Bit $04 und ActorFlags-Bit $20 und löschen die Map-Occupancy.
 
 Die Hidebits passen zum Revealpfad: Reveal löscht ActorState-Bit $04 und bei Flagbit $20 auch dieses Flag, dann übergibt es Actor-ID−$50 an die Encountergenerierung. Das zeigt, wie ein Actor bei späterem Reveal wieder einen Encounterrecord erhält. Wann ein konkreter Actor erneut revealed wird und welche sichtbare Bedeutung die Contact-Class-Codes haben, bleibt ohne Map-/Eventpayload und Laufzeitprüfung offen. Details: [battle.md](battle.md).
+
+
+### Type-2-Sperre gegen sofortigen Folgekontakt
+
+Das von $8E:BAE7 gesetzte ActorFlagbit $10 blockiert die Touch-Prüfung: Lufia2FieldActorOverlapsPlayer verwirft Actor, wenn Maske $14 nicht null ist. Lufia2ActorPrimaryActionCore löscht das Bit $10 beim Start seines nächsten Primary-Action-Laufs. Damit ist eine Contact-Sperre bis zu diesem nächsten Lauf belegt. Der zusätzlich gesetzte Primary-Timerwert 2 ist sichtbar, seine konkrete Tickdauer/Timingbedeutung bleibt offen.
