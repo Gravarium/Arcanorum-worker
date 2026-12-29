@@ -405,3 +405,18 @@ Für belegte Gruppenplätze werden Breite/Höhe nachgeschlagen. Die sechs Koordi
 **Offen:** Bytewerte je Encounter, Bedeutung der drei ungelesenen normalen Recordbytes, Semantik der sechs Enemy-Flags und Sondersteuerbytes, Inhalt des vorgeschalteten Call `$81:839F`, Gegnerrecord-/KI-Zuordnung, konkrete Grafikmaße und Regionsabweichungen. Der Codepfad wurde nicht in der Original-ROM ausgeführt.
 
 **Fundstellen:** `src/battle/battle_encounter_loader.c` (`Lufia2BattleLoadEncounter`, `LoadFieldEncounter`, `LoadSpecialEncounter`), `src/battle/battle_setup_internal.c`, `src/field/encounter.c`, `src/world/world_scene.c`, `src/system/wram.h`, `docs/FUNCTION_INDEX.md` (`$81:81E6`).
+
+
+### Statusablauf: Zielauflösung und genaue Prüfbedingungen
+
+Der vorherige Abschnitt fasst die Rundengrenzen bereits zusammen. Der aktuelle Pinvergleich ergänzt den internen Zielpfad und grenzt die Bedingungen präziser ab:
+
+- Der Ablauf- und Recovery-Scan initialisiert den Kandidatenlauf und prüft auf der ersten Seite fünf Partypositionen mit Masken ab `$10`, danach sechs Gegnerpositionen ab `$80`. Die Schleife übergibt je gesetzter Positionsmaske einen Zielkandidaten an die gemeinsame Statusroutine. Das ist die Reihenfolge der statischen Callerfolge; es benennt keine Figuren oder Gegner aus konkreten Records.
+- `BattlePrepareStatusTarget` kombiniert die zwei Status-Eingabebytes als Zielmaske, ruft zunächst den Zielselektor `$85:D9C9` auf, löscht anschließend sieben Bytes im Statusarbeitsbereich und ruft `$81:B2B5` zur Actor-/Recordauflösung auf. Ein aufgelöster Index 0 wird übersprungen; ebenso ein Actor, dessen Statusbit `$04` gesetzt ist. Ein nicht kampfunfähiges, aufgelöstes Ziel ist für die nachfolgende Ablauf-/Recoveryprüfung bereit.
+- Beim Ablaufschritt prüft der Code das hohe Statusbit `$80`. Ohne dieses Bit wird kein Timer verändert. Mit gesetztem Bit wird das Byte am Statusrecordoffset `6` als 8-Bit-Wert um eins dekrementiert und zurückgeschrieben. Nur wenn das Ergebnis genau null ist, wird das hohe Statusbit aus dem Actorstatus mit `AND $7F` entfernt und die Ablaufphrase `6` angezeigt. Andere Statusbits bleiben in diesem Schritt unverändert.
+- Beim Recovery-Schritt werden für ein bereites Ziel die Statusmasken `$20`, `$10` und `$08` nacheinander einzeln geprüft. Für jedes gesetzte Bit erfolgt ein separater Aufruf des RNG-Helfers mit Grenze `7`; nur der exakte Rückgabewert `4` entfernt dieses Bit und löst den jeweiligen Meldungspfad aus. Ein Fehlschlag für ein Bit verhindert die späteren unabhängigen Checks nicht.
+- Die Statusablauf-/Recoveryroutinen beschreiben WRAM-Statusbytes und Hilfsrecordfelder. Ohne ROM-Recordpayload sind weder die konkreten Effekt-IDs, welche Statusbytes die timed-Markierung initialisieren, noch die Statusnamen aus diesen Masken belegt. Aus der Quellbedingung allein wird keine klinische Prozentchance abgeleitet.
+
+**Fundstellen:** `src/battle/battle_status_recovery.c` (`StatusScan`, `StatusCureRolls`, `$85:8F67/$85:9099`), `src/battle/battle_status_support.c` (`BattlePrepareStatusTarget`, `Lufia2BattleTickStatusMessage`), `src/battle/battle_internal.h` (Downed-Maske), `src/system/wram.h`.
+
+**Prüfgrenze:** statischer Quellpfad am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`; kein ROM-Recordvergleich und kein Original-Laufzeittest.
