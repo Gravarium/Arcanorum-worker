@@ -60,3 +60,5 @@ Traced the `$85:C954` state-packer and `$85:C669` restore path plus party/capsul
 ## Save payload cursor reconciliation
 
 Counted sequential output writes in the pinned party and capsule serializers. The party routine emits 61 bytes per input record and capsule packing emits 23; combined with the previously mapped prefix and 91 raw-tail bytes, these account for 1,041 bytes of the declared 1,077-byte payload, leaving 36 bytes with no writer identified in the traced helpers. Checked the stat-bit and party-stat child routines for X cursor changes; they do not account for the difference. Updated the save report, coverage, and project state. The remaining span is marked unknown, not padding; no fixture or runtime test was available/performed.
+
+Checked the enclosing `$80:90C9` sequence as well: field-save capture `$8E:BA0D`, state packing `$85:C954`, then SRAM encryption/write `$80:9184`. Field capture reaches `$7E:3BBA`, below payload start `$7E:3BC8`; it does not explain the trailing 36-byte span. Added this scope check to the save report.
