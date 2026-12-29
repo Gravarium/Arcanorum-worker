@@ -32,6 +32,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
+- [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 
 ## Provenance
 
