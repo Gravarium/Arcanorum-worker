@@ -148,6 +148,35 @@ Anschließend `$85:8F67` prüft für ein gewähltes, nicht kampfunfähiges Ziel 
 
 Statusbezeichnungen, tatsächliche Timer-Initialisierung pro Effekt, weitere Statusaktionen (z. B. Sperren/Verwirrung) und ihre Beziehungen zum Turnskip-Pfad bleiben noch mit Records und Scriptdaten zu verknüpfen.
 
+## Ergebnisprüfung, Kampfende und Feldrückkehr
+
+### Prüfung des Kampfausgangs
+
+`Lufia2BattleCheckOutcome` (`$85:93B7`) wird zu Loopbeginn und nach einer ausgeführten Aktion aufgerufen. Es sichert zunächst Statusdaten, scannt vier Partyrecords und sechs Gegnerrecords und prüft das Downed-Bit `0x04`.
+
+- Gibt es mindestens einen nicht kampfunfähigen Partyakteur und einen nicht kampfunfähigen Gegner, bleibt der Kampf offen.
+- Sind keine nicht kampfunfähigen Gegner mehr vorhanden, setzt der Pfad das Battle-Control-Finished-Bit und `WRAM_FIELD_BATTLE_RESULT = 0`.
+- Sind noch Gegner vorhanden, aber alle Partyrecords kampfunfähig, setzt er Finished, schreibt Ergebniswert `1` und leert die Statusdaten der vier Partyrecords.
+- Wenn beide Gruppen gleichzeitig keinen aktiven Record mehr besitzen, führt die Prüfreihenfolge zuerst den „keine Gegner aktiv“-Zweig aus; das Ergebnis wird `0`.
+
+Die Zuordnung von Ergebniswert `0` zu einem klassischen „Sieg“ ist im üblichen Gegner-Defeat-Pfad plausibel; der Code zeigt außerdem einen Menü-Leave-Pfad, der ebenfalls `0` setzt. Deshalb wird der Wert hier als Ergebniscode `0` bezeichnet, nicht als eindeutiges Sieglabel.
+
+### Kampfentry, Exit und Display-Cleanup
+
+`Lufia2BattleEntry` orchestriert Sessionstart, Setup, Main Loop und Finish. Der Sessionstart löscht den Battle-Arbeitsbereich `$7E:11D8-$1C0B`, setzt den Scriptkontext auf `0xFF` und merkt den Stack. Nach dem Loop folgen Post-Loop-Routinen, Exit und Wiederherstellung der gespeicherten CPU-/Stackregister.
+
+Der Exitpfad `$81:876B` führt Exit-Vorbereitung (`$85:EE3E`, danach `$85:EDDB`), Fade und Displayabbau aus. Der reguläre Fade wird benutzt, außer bei Ergebniscode `1` in bestimmten Battle-Source-/Encounterfällen; der Sonderpfad zeigt eine spezielle Nachricht und fadet Battlerpaletten/Bildschirm separat. Danach werden Fenster-/Tilemaps geleert, die Szene-NMI abgeschaltet, HDMA deaktiviert und Forced Blank gesetzt.
+
+### Feldübergang
+
+`Lufia2FieldBattleTransition` (`src/field/field_battle_transition.c`, Bank `$83`) wartet auf das Ende ausstehender Feldspaltenuploads und stellt zuerst Hilfs-/Szenenzustände wieder her. Bei Ergebniscode `1` prüft es die Feldkarten-ID: auf `0xF0` oder `0xF1` wird ein besonderer Call ausgeführt und der Pfad kehrt zurück; auf anderen Karten setzt es den Stack auf `$1FFF` und handoff't an `$83:ACEF` (Game-Over-/Recovery-Kette noch gesondert zuzuordnen).
+
+Bei anderen Ergebniswerten setzt der Feldübergang Mosaic-/Fade-Steuerung zurück und kehrt über einen Battle-Source-Callback zurück, wenn ein Sourcebyte gesetzt ist; anschließend läuft die Feldzustands-/Szenenroutine. Daraus folgt kein allgemeiner Save-/Load- oder Resetpfad.
+
+### Leave-Menüpfad
+
+Im Battle-Command-Menü werden Auswahlwerte nach den Party-/Swapfällen in den Leave-Zweig geführt. Dieser markiert mehrere Battle-Slotbytes mit `0xFF`, schreibt Ergebniscode `0` und handoff't aus dem Command-Pfad. Ob die UI-Optionen in jeder Region/Fassung als Flucht, Verlassen oder Formationseffekt beschriftet sind und wie Quell-/Encounterbedingungen die Erfolgsrate beeinflussen, ist aus dem hier geprüften Pfad allein nicht geklärt.
+
 ## Offen
 
 1. Aktionsskript und Datenpfad bis zu HP-/MP-/Attributdelta, Faktor, Varianz und Trefferchance pro Aktionsklasse zurückverfolgen.
