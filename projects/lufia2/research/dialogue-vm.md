@@ -5,7 +5,7 @@ This report covers the dialogue/text interpreter separately from the field-event
 ## Interpreter and pointer state
 
 - The main text step is reconstructed at `$80:9CB8`. Its source runner is `TextEngineRun`; it handles print delay, enters the active script bank, processes commands or glyphs, then advances the output and exits or yields.
-- The active script cursor is a 16-bit pointer at `$09B7` with bank byte `$09B9`. The current script base for goto operations is at `$09B7`-adjacent base fields `$099E` (word) and `$09A0` (bank); `$1C` adds a fetched word offset to this base.
+- The active script cursor is a 16-bit pointer at `$09B7` with bank byte `$09B9`. The script base for goto operations is stored separately at `$099E` (word) and `$09A0` (bank); `$1C` adds a fetched word offset to this base.
 - The runner doubles a command byte and indexes the handler word table beginning at `$80:CA14`. The C enum identifies a subset of handler addresses and its switch/delegates recognize a subset of behaviors. This is not a verified inventory of all 256 table words.
 - The engine has separate return/caller state: caller pointer/bank at `$1252/$1254`, queued return pointer/bank/count at `$1257/$1259/$125A`. These are distinct from the field-event call-frame storage.
 - Subscript commands `$05/$06` index word offsets in the `$8E:EA00` table, add base `$EA00`, and enter bank `$8E`. The helper saves the caller pointer and bank before changing the active cursor. Exact subscript table payloads and all caller/return interactions are not documented here.
@@ -22,8 +22,9 @@ Representative names and behaviors from the enum/dispatch include:
 | Currency | `$22/$26` | Add or subtract gold |
 | Actors and party | `$2E/$33/$3C`, plus delegated handlers | Hide actor, wait for an actor or party condition; actor and party command modules handle additional commands |
 | Timing/input | `$37/$38/$57/$71/$76` | Wait frames/seconds, wait for effects or a stored timer/fade condition |
-| Audio and visual effects | `$4B/$50/$5A/$5F/$5A/$8A/$94–$96/$C5` | Music, typing sound control, shake, PPU write, fade variants, stop effects |
-| Display and scene | `$3E/$3F/$41/$60/$68/$69` and delegated handlers | Brightness, scroll view, PPU/window state, scene-actor placement and window mode |
+| Audio and visual effects | `$4B/$50/$5A/$8A/$94–$96/$C5` | Music, typing sound control, shake start/stop, fade variants and stop fades |
+| Display and scene | `$3E/$3F/$41/$60/$68/$69` and delegated handlers | Brightness, scroll view, PPU write, scene-actor placement and window mode |
+| Operand/flow utilities | `$27/$2A/$4F/$5F` | Skip fixed numbers of operand bytes; do not treat these as gameplay actions |
 
 This list is deliberately representative. Several identifiers remain neutral (for example `$B5`, `$C1`, `$AA`, and `$CC`), and the dispatcher delegates command values to actor, field, system, menu, party, color, object and camera helpers. A handler's presence in the enum does not prove that its command byte is reachable in ordinary narrative script data.
 
