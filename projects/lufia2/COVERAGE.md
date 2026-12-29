@@ -1,0 +1,45 @@
+# System coverage map
+
+This map describes the **shape of the pinned reconstruction checkout**, not a percentage of the original game that has been recovered. A source folder or a function marked `verified` proves that work exists for that path; it does not prove complete system coverage or game-wide equivalence.
+
+## Evidence base
+
+- Main checkout: `Cellenseres/Lufia2SNESRecomp` at `8c0c315d036ce38f48c18c1c766c78c7082e180b`.
+- Decomp submodule: `Cellenseres/Lufia2Decomp` at `91041650eadc44c80801a24eca026ecf43689590`.
+- Platform submodule: `Cellenseres/snesrecomp-platform` at `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
+- The decomp function inventory is `lib/lufia2-decomp/docs/FUNCTION_INDEX.md`; subsystem notes are in `lib/lufia2-decomp/docs/DECOMP_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/MEMORY_MAP.md`, and `docs/RECOMP_ENTRIES.md`.
+- The project has a native-runtime audit in `docs/decomp/NATIVE_RUNTIME_AUDIT.md`. Its instrumentation and replay claims are scoped to the named experiment in that document; they do not establish whole-game completeness.
+
+## Subsystem inventory
+
+| System | Evidence present in checkout | Current assessment | Important open work |
+|---|---|---|---|
+| Boot, reset, NMI, arithmetic, RNG | `src/system/` includes boot, NMI, math, random, save and frame routines | Multiple native routines reconstructed; not a complete hardware or startup proof | Audit reset paths, initialization order, save persistence, interrupt timing and all callers |
+| World map and region transitions | `src/world/` includes map, player, scene, region, perspective and motion routines | Substantial source coverage exists | Verify all map records, transition conditions, field-to-world links and ROM-backed data |
+| Field movement, collisions, actors | `src/field/` and `src/actor/` contain movement, contact, visibility, actor update and scene routines | Several native paths have C reconstructions; contact table values remain unresolved in current evidence | Complete trigger/contact consumer tracing, collision edge cases and actor lifecycle |
+| Events and dialogue | `src/text/` contains text engine, condition, script, field, object, party, menu, cave and system command modules | A command-driven text/event interpreter is represented | Inventory opcodes and scripts; establish reachability, state writes and unimplemented commands |
+| Combat | `src/battle/` includes action dispatch, preparation, effects, scripts, records, character and display modules | Broad subsystem representation, not a proof of every formula or enemy behavior | Verify damage/stat formulas, turn order, RNG, AI and complete action-script coverage |
+| Items and equipment | `src/item/` includes inventory, consumption, equipment transfer, records and menu actions | Selected inventory/equipment paths are reconstructed | Prove all item effects, restrictions, overflow behavior and save serialization |
+| Party and leveling | `src/party/` contains experience, level-up, equipment, capsule and status routines | Major data paths exist in source | Verify party-size rules, character growth tables, join/leave and progression edge cases |
+| Capsule monsters | `src/party/capsule_*.c` covers selection, records, experience, feeding, abilities, forms and graphics | More than a placeholder subsystem; complete progression equivalence not established | Validate full form/level transitions, feeding, stat growth, battle action and save behavior |
+| Ancient Cave | `src/cave/` includes entry/exit, grid, header, objects, random and reset routines | Dedicated reconstruction and diagnostics exist | Verify generation inputs, seeds, floor transitions, loot/enemies and persistence against data/runtime |
+| Menus and side games | `src/menu/` includes card/board games and menu presentations; `src/item/` includes item menus | Many selected menu routines are represented | Audit all menus, input flows, cursor bounds, prices, payout and display edge cases |
+| Graphics, animation, PPU | Field/world/battle graphics modules plus platform renderer and decomp runtime audit | Reconstructed and instrumented paths exist | Establish full asset tables, timing, all scenes, DMA/HDMA and frame-by-frame equivalence |
+| Audio and SPC | `src/spc/` has driver, effects, mixer, music and voice modules; `docs/SPC_DRIVER.md` exists | Audio runtime is represented | Verify song/effect data, timing, reset/resume and exact PCM behavior across full game |
+| Data tables and ROM layout | Memory map, bank configs, generated listings, manifests and importer scripts | Address/routine infrastructure exists; the inspected USA program listing omits non-code payload | Recover data-bearing table/map/text/music payloads from an authorized exact ROM or complete source |
+
+## Coverage numbers
+
+The native-runtime audit reports an inventory of 2,305 own native bindings among 2,568 known entries (89.76% of that inventory) for its pinned audit. That denominator is **not** all ROM routines, not gameplay-path coverage, not the percentage of executed work, and not a measure of equivalence. Do not report it as “89.76% of the game decompiled.”
+
+The static assembly listing generator explicitly zero-fills graphics, text, maps and sound outside represented program code and states that its output cannot run the game. A C body or generated listing entry must not be treated as evidence that the full game can boot.
+
+## Highest-priority gaps
+
+1. Confirm the ROM artifact and checksum in a private authorized workspace; preserve the checksum and method without uploading the ROM.
+2. Recover data bytes needed to resolve facing, event, map and battle tables.
+3. Build a cross-reference between ROM tables, reconstructed C consumers and runtime state writes.
+4. Trace all event/dialogue command families and save/reset transitions.
+5. Establish which combat, capsule and Ancient Cave branches are proved by source versus still hypothesis.
+6. Run targeted original-ROM comparisons only when the exact authorized ROM and appropriate harness are present; record the exact revision and test scope.
+7. Update this matrix as each evidence-backed report is added. No complete-coverage claim is justified yet.
