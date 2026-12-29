@@ -846,3 +846,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Session-Setup liest Bit 7 für Resume/Destination und Bit 2 für die Zielauswahl. Das Save-Menü schreibt dort auch WRAM_MENU_LIST_INDEX und löscht das Byte in einem eigenen Slotpfad; BattleResults und AlternateDisplay lesen andere Bits desselben Bytes.
 - BattleCheckOutcome und FieldBattleTransition schreiben $7E:0B51 nicht direkt. Keine globale Bitbedeutung und keine Game-Over-Deutung daraus abgeleitet.
 - Bericht: research/initialization-and-resets.md. Offen: übergeordnete Caller-Initialisierung vor $83:ACEF sowie Laufzeitwert im normalen Kampf-Niederlagepfad.
+
+
+### Direkte Session-Handoff-Blöcke geprüft am 2026-12-29
+
+- Unmittelbare Übergaben an $83:ACEF aus RESTART_FIELD, World-Encounter-Ergebnis 1, Feld-Menü-Rückkehr und Battle-Niederlage geprüft.
+- Diese Handoff-Blöcke schreiben $7E:0B51 nicht direkt. Das entscheidet weder über frühere Kindaufrufe noch den Wert im Laufzeitpfad.
+- Bericht: research/initialization-and-resets.md.
