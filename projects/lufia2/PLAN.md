@@ -681,3 +681,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Damit sind in diesem Branch zwei Scene-Clear-Wrapper-Aufrufe und im Zielwahlzweig ein zusätzlicher direkter Scene-Clear belegt. Fachliche Bedeutung der Bits ist im geprüften Ausschnitt nicht benannt und bleibt offen.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
 - Nächste Arbeit: Callers oberhalb des Sessionstart-Einstiegs untersuchen, um die DP-/WRAM-Branchbits nur mit belegten Quellen einem Spielzustand zuzuordnen.
+
+
+### Session-Setup-Eingänge abgegrenzt am 2026-12-29
+
+- `$83:ACEF` ist der direkte Einstieg `Lufia2FieldSelectSessionSetup`; im Quellcode wird er u. a. vom Textkommando `RESTART_FIELD`, der FieldMenuRequest-Rückkehr, bestimmten BattleReturn-Ergebnissen und dem World-Encounter-Ergebnis 1 erreicht.
+- Diese Callers führen in `RunSessionSelection` und umgehen den DP-`$47`-Test von `Lufia2FieldBeginSessionSetup`. DP-Adresse `$47` ist modulübergreifend ein wiederverwendeter Eingabe-/Scratchslot und wird deshalb nicht als globales Flag interpretiert.
+- Walker-Datei: `research/map-and-event-index.md`. Nur Quelltext-/Callsiteprüfung, keine ROMpayload und keine Laufzeitbeobachtung.
+- Nächste Arbeit: Aufrufersemantik der vier Übergänge einzeln mit deren Zustandsvorbereitung abgleichen; die gemeinsame Adresse allein beweist keine identische Ursache.
