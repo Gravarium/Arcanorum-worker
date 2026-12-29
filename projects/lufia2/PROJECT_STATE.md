@@ -335,3 +335,6 @@ The readable-text scan for `Arek/Arec/Daos` was rerun on the pinned checkout and
 These additions are archived in [the Capsule battle report](research/capsule-monster-battle-link-and-turn.md), [Coverage](COVERAGE.md), and [Work log](WORK_LOG.md).
 
 The Capsule action-pointer helper also has six passing strict C11 synthetic checks for parameter doubling, 16-bit wrap, bank-crossing lookup, and result arithmetic. No original table words were used; source-data reachability is still unknown.
+
+
+Battle target-action preparation now has one synthetic empty-target-mask check: flag `$0100` plus zero selected targets stores count zero and exits without child calls or division. This closes only the source control-flow edge; real action producers, nonempty target scaling, and ROM/runtime confirmation remain open.
