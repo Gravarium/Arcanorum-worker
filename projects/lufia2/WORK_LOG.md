@@ -645,6 +645,10 @@ Confirmed the user-requested location is the separate repository folder `Gravari
 
 Added [audio-driver-mode-and-caller-inventory.md](research/audio-driver-mode-and-caller-inventory.md). It inventories source-observed host request bytes, `$2140/$2141` payload/read actions, and wait behavior across the pinned sound command, driver, queue, table, transfer, and upload modules. The mode bytes are not assigned SPC-side semantics. No build, test, ROM read, SPC trace, or runtime check was performed for this documentation-only pass.
 
+### SPC-side command join
+
+Extended the same audio inventory by joining observed host request bytes to the pinned SPC command enum, `RunCommand` switch, and `SPC_DRIVER.md` routine table. Documented all 33 command values `$01..$21`, identified four command bytes with no named host wrapper in the searched modules, and called out `$19` as an important naming trap: the host resource-load wrapper sends the SPC's stop-effect-group command before later sample/instrument steps. This join follows pinned source and upstream driver notes; the driver comparison suite was not rerun, and no ROM/runtime check was made.
+
 
 ## Ancient Cave generator thresholds
 

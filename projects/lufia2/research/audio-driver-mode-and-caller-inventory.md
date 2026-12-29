@@ -45,6 +45,55 @@ The values below are **host-side request bytes and wrapper behavior**. They do n
 
 The matrix lists modes found in these pinned host-side call paths. It is not a closed enumeration of every possible SPC request byte: raw data, table-driven values, or other source files may add routes, and only source-defined call sites were inspected here.
 
+## SPC-side command join
+
+The pinned `lib/lufia2-decomp/docs/SPC_DRIVER.md` and `src/spc/spc_driver.c` supply the other half of the protocol: the SPC reads the command from its port, dispatches values `$01..$21`, and reads/writes arguments through ports corresponding to host `$2140/$2141`. The joined meanings below are repository-documented SPC behavior plus the matching source switch cases; they are not independently replayed against a ROM in this workspace.
+
+| Mode | SPC-side operation documented in the pinned driver | Join note |
+| --- | --- | --- |
+| `$01` | Upload a block to the address in the port word | No named host wrapper found in the enumerated mode call sites; boot upload uses a separate transfer path. |
+| `$02` | Start the song image staged at `$4400` | Host `Lufia2PlaySong` sends this after successful load. |
+| `$03` | Stop music, leaving effects active | Host request wrapper has no data-port write. |
+| `$04` | Start a sound effect identified by the argument byte | Host command path writes the command/effect ID before requesting it. |
+| `$05` | Stop all effects | Host request wrapper has no data-port write. |
+| `$06` | Begin fade out | No named host wrapper found in the enumerated mode call sites. |
+| `$07` | Start the song with fade-in | Host prepare path sends it after a successful resource load; the driver also starts song playback here. |
+| `$08` | Report pattern progress and keyed-voice mask | SPC writes progress to `$2140` and the keyed-voice mask to `$2141`; this host wrapper reads `$2140`. |
+| `$09` | Set master volume from argument byte | Host writes A to `$2140` first. |
+| `$0A` | Set fade step using `256 / frames` | Host writes A to `$2140`; driver division edge behavior is documented separately in `SPC_DRIVER.md`. |
+| `$0B` | Set music group volume | No named host wrapper found in the enumerated mode call sites. |
+| `$0C` | Set effect group volume | Host writes A to `$2140` first. |
+| `$0D` | Set output options, including mono mode | Host writes A to `$2140` first. |
+| `$0E` | Reset DSP | No named host wrapper found in the enumerated mode call sites. |
+| `$0F` | Report driver status | Host request wrapper reads `$2140`. |
+| `$10` | Set enabled music-voice mask | Host `WriteComplement10` sends `~A` on `$2140`; it does not send A unchanged. |
+| `$11` | Set sample-allocation end from a port word | Used in resource/table initialization and load paths; exact caller argument bytes remain data-dependent. |
+| `$12` | Report sample-allocation end in two bytes | Used in queued/sample-resource handling; caller stores the returned port value. |
+| `$13` | Select instrument slot | Used in table initialization and resource loading; host stages an argument on `$2140`. |
+| `$14` | Receive sample header and sample data | Used by the queued sound/resource path. |
+| `$15` | Toggle double tempo | Host wrapper has no data-port write. |
+| `$16` | Set upload cursor from a port word | Used by queued transfer logic before a later block upload. |
+| `$17` | Receive a block at the upload cursor | Host sends this before the paired-byte upload and reply sequence. |
+| `$18` | Report output options | Host wrapper reads `$2140` with an absolute read. |
+| `$19` | Stop one effect group selected by the argument | Host resource-load path writes its A argument before sending this mode; do not infer from the C wrapper name that `$19` loads a resource. |
+| `$1A` | Set a music track's volume; no handshake | Host sends value in `$2140`, track index in `$2141`; matches the driver's no-handshake path. |
+| `$1B` | Set an effect track's volume | Host sends value in `$2140`, effect-track index in `$2141`; SPC adds 8 to select the effect track. |
+| `$1C` | Write two bytes at the upload cursor, then advance it | No named host wrapper found in the enumerated mode call sites. |
+| `$1D` | Receive a sample header only | Used in the queued/resource path before setting the instrument slot and transferring sample content. |
+| `$1E` | Report keyed voices | Host wrapper reads `$2140`. |
+| `$1F` | Set echo filter preset | Host writes A to `$2140`. |
+| `$20` | Set echo feedback | Host writes A to `$2140`. |
+| `$21` | Set echo volume | Host writes A to `$2140`. |
+
+The preceding host matrix omits `$06`, `$0B`, `$0E`, and `$1C` because no named request wrapper for those command values was found in the host sound modules searched. `$01` is likewise not in that wrapper inventory, although the SPC driver documents its block-upload command and the host has separate boot/resource transfer helpers. This is a distinction between the SPC command set and observed host call sites, not evidence that a command is unreachable everywhere.
+
+### Cross-check boundaries
+
+- The host writer's `$2142/$2143` pair corresponds to SPC command/check ports; the command is processed when the value is nonzero and the mirrored check port agrees. A no-handshake command such as `$1A` is intentionally rerun while the command remains posted.
+- The command enum in `spc_driver.c` explicitly names every value `$01..$21`. The driver switch implements these dispatch cases, and `SPC_DRIVER.md` records their ARAM entry points and labels as verified within the upstream driver's own test method.
+- The upstream driver documentation describes side-by-side reference-core tests for handshake, commands, effects, and songs. This archive did not rerun that suite, and the ROM was not mounted here. “Verified” above therefore means verified by the pinned project's driver documentation/source record, not independently verified in this audit turn.
+- Command `$19` is a source-name trap: the host function `Lufia2LoadSoundResource` calls SPC command `$19`, whose driver behavior is **stop one effect group**. The host function name does not override the SPC command's documented semantics; its later `$13/$11` requests perform distinct instrument/sample setup steps.
+
 ## Related transfer facts
 
 - The resource loader uses a table at `$80:9A62`, applies the `$8F` resource-ID limit, and treats `$FF` as a terminator. It issues modes `$19`, `$13`, and `$11` on its path. These are control-flow observations; no resource table contents were decoded in this report.
