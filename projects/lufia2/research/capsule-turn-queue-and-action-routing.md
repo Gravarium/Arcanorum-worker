@@ -23,7 +23,7 @@ Relevant files:
 2. **Queue record.** `BattleInsertTurnBody` inserts a three-byte record: one actor byte and a 16-bit priority. Its scan stops when the existing priority is lower than the staged priority. Equal priorities are passed by the scan, so their relative insertion is stable. This source path describes ordering, not the distribution of random priority values.
 3. **Turn consumption.** `Lufia2BattleExecuteTurns` walks the three-byte queue until the empty marker, stages the selected actor through the action preparation path, and advances unless a child signals that battle processing should stop. The bridge registers it at guest address `$81:890A`.
 4. **Action dispatch.** `Lufia2BattleDispatchAction` reads the staged action type, masks it to five bits, doubles it, and indexes the handler table at `$81:A867`. The table entry for `$81:AD3B` dispatches to `Lufia2BattleCapsuleAction`; the bridge registers that handler at the same guest address.
-5. **Capsule-specific guard and message lookup.** `Lufia2BattleCapsuleAction` checks that the staged actor byte equals `0x10`; otherwise it returns through the handoff at `$81:AD8C`. It takes the 16-bit action parameter from offset +8 and calls `Lufia2CapsuleActionRecordPointer`. That helper doubles the parameter, reads a 16-bit offset from `$97:F63B + 2*parameter`, and adds `$F63B` to form an address in bank `$97`. The handler dereferences that address and passes the low byte to `$85:95C6` (`Lufia2BattleLoadIndexedMessage`). The indexed-message routine accepts values 0–77, indexes the bank `$A5` table at `$DF00`, copies the selected NUL-terminated message to the text buffer, and sets the battle message count to 1.
+5. **Capsule-specific guard and message lookup.** `Lufia2BattleCapsuleAction` checks that the staged actor byte equals `0x10`; otherwise it returns through the handoff at `$81:AD8C`. It takes the 16-bit action parameter from offset +8 and calls `Lufia2CapsuleActionRecordPointer`. That helper doubles the parameter, reads a 16-bit offset from `$97:F63B + 2*parameter`, and adds `$F63B` to form an address in bank `$97`. The handler dereferences that address as a 16-bit value and pushes both bytes. It pulls the low byte first and passes it to `$85:95C6` (`Lufia2BattleLoadIndexedMessage`). That routine accepts values 0–77, indexes the bank `$A5` table at `$DF00`, copies the selected NUL-terminated message to the text buffer, and sets the battle message count to 1. After the call, the handler pulls the remaining high byte, applies its zero/nonzero branch logic, and writes the resulting byte to WRAM `$7E:1262` (`WRAM_PALETTE_FADE` in this source map). The source establishes these byte uses; it does not establish their player-facing semantic names.
 6. **Shared action/effect calls.** After message lookup, the Capsule handler calls shared battle message/action routines and then the shared effect runner at `$81:B057`. The source trace does not decode the full effect record or target/effect contract.
 
 ## Bounded flow
@@ -36,7 +36,8 @@ capsule record pointer + status eligibility
   -> action type masked to 5 bits -> handler table $81:A867
   -> capsule handler $81:AD3B, actor guard $10
   -> parameter -> offset entry at $97:F63B
-  -> low byte -> indexed message at $85:95C6 / $A5:$DF00
+  -> looked-up 16-bit value: low byte -> indexed message at $85:95C6 / $A5:$DF00
+  -> remaining high byte -> branch logic -> WRAM $7E:1262
   -> shared action/effect execution
 ```
 
@@ -44,7 +45,7 @@ capsule record pointer + status eligibility
 
 - The flow confirms a Capsule actor can be queued and that a Capsule-specific action handler exists. It does not show that every table action type is reachable or identify a complete move set.
 - The allowed parameter range, raw offset values, resulting message IDs/text, and all referenced source table bytes are not enumerated in this workspace.
-- Target selection, damage/effect formulas, random draws, and the complete Capsule-specific message mapping remain open.
+- The source shows the looked-up word's low-byte message use and high-byte scratch use, but not the semantic meaning of the high byte. Target selection, damage/effect formulas, random draws, and the complete Capsule-specific message mapping remain open.
 - No emulator or original-ROM run was performed for this bounded trace.
 
 ## Reproduction
