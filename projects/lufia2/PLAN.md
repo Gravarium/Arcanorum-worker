@@ -202,3 +202,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Datei: `research/battle.md`; README- und PLAN-Statuszeilen aktualisiert.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Die Zahlen- und Skriptdaten der konkreten Aktionen sowie Gegner-KI/Turnqueue bleiben offen.
 - Nächste Schritte: Aktionsdaten bis zu den Eingabefeldern von `$85:D0CD` zurückverfolgen und Gegner-/Akteurwerte zuordnen; danach Turnqueue, KI und Ergebnisfolgen ergänzen.
+
+
+### Kampf-Aktionsvorbereitung am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_actions.c`, `battle_action_handlers.c`, `battle_followup.c`, `battle_action_prepare.c`.
+- Befund: Zielmasken-Schleife ruft pro selektiertem Ziel Biasberechnung, Zielauflösung und Ergebnisablage auf. Angriffs-, Zauber- und Itemhandler haben getrennte Record-/Nachrichten-Vorbereitung; konkrete Wirkwerte bleiben in Datensätzen und Skripten.
+- Geänderte Walker-Datei: `research/battle.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
+- Offen: Datenrecords und Aktionsskripte von Eingabefeldern bis zu HP-/MP-/Statuswirkung nachverfolgen; danach Turnqueue/Gegner-KI und die vollständige Ergebnis-/Rückkehrkette.
