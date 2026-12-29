@@ -77,3 +77,7 @@ Source tracing now connects map-selected scene base/bank (`$87:8010/$87:8012`, s
 ## Scene-text reference expansion contract
 
 Added the source-defined `$0A` scene-text dictionary reference format: two offset bytes masked to 12 bits plus a third byte whose upper nibble encodes length minus two; dictionary bytes are copied from bank `$87` into `$7E` output and the expanded result ends with NUL. Dictionary contents and concrete text records remain unavailable; the finding does not provide any full dialogue extraction.
+
+## Scene resource path distinction
+
+The map-record report now includes the indexed scene-graphics resource list: normal map index table `$CFFBA6`, resource pointer table `$CFFC98`, Cave-specific WRAM pointer, bank `$A1`, count mask `$7F`, offset array and two-byte per-record header staging. This is distinct from `$87` dialog scene blocks and the other map/event data paths. No resource table values or actual assets were verified.
