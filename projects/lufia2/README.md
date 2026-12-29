@@ -15,6 +15,7 @@ This folder keeps the investigation notes, reproducible source pins, and progres
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md): maps original four-file encrypted SRAM records and keeps them distinct from host snapshots.
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md): maps the saved records, table-driven progression, food/form paths, and codec.
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md): maps grid construction, random helpers, floor item pools, entry/exit, and defeat reset.
+- [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md): maps host initialization order and guest frame boundary ownership.
 
 ## Provenance
 
