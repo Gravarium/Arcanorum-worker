@@ -767,3 +767,5 @@ Enumerated additional byte-7/byte-8 consumers. State mask `$02` gates point-reco
 Added the field-event consumer of byte-7 bit `$01`: IF/UNLESS cell-type opcodes test this bit after the `$F0` attribute-key gate, with gate-clear returning zero. This confirms another raw predicate caller while leaving the underlying map meaning unresolved.
 
 Checked direct WRAM literals against the byte-7/byte-8 array extents and found a cross-system alias: world-scene window streams begin at `$7F:D400`, inside the byte-8 array, and the scene reset writes that exact address. Recorded the byte overlap and its unresolved temporal lifetime; did not label it a bug without a concurrent-use path.
+
+Traced `Lufia2EventMapObject` to the same offset-$16/stride-10 maprecord search. It copies bytes `+1`, `+2..+3`, and `+4..+5` into flags, 16-bit source-X, and 16-bit width fields. Joined the Object-VM byte-`+5 >= 2` branch to the high byte of that width field (`>= $0200` unsigned); kept units and game meaning unknown.

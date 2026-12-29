@@ -53,6 +53,8 @@ Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord
 
 Die Maske `$10` führt über Apply-Object-Record, Probe-/Bewegungsaufrufe und Eventstart in den Aktivierungspfad. Die Maske `$08`, Propertymaske `$02` und Headerbyte `+5` sind hier nur belegte Branchbedingungen. Ihre vollständige spielseitige Bedeutung und konkrete Rekordbelegung bleiben offen.
 
+Der Key-to-event-data-Join ist weiter aufgelöst: `Lufia2EventMapObject` ruft `Lufia2FieldListSearch` mit Offsetslot `$16` und Stride 10 auf derselben `$7E:F000`-Recordbasis auf. Nach Treffer kopiert es Byte `+1` in `WRAM_FIELD_OBJECT_FLAGS`, Bytes `+2..+3` in das 16-Bit-Feld `WRAM_FIELD_OBJECT_SOURCE_X` und Bytes `+4..+5` in das 16-Bit-Feld `WRAM_FIELD_OBJECT_WIDTH`. Damit ist der in `ObjectChooseInteractionRecord` geprüfte `header byte +5` das obere Byte des geladenen 16-Bit-Width-Felds; `>=2` entspricht dem rohen unsigned Schwellwert `WRAM_FIELD_OBJECT_WIDTH >= $0200`. Das benennt die Code-Verbindung, aber nicht die Einheiten oder die spielseitige Bedeutung von Source-X/Width.
+
 ## Weitere direkte Verbraucher von Byte 7/8
 
 Der Consumer-Abgleich im Source zeigt folgende konkrete Tests. Die Bitnamen bleiben absichtlich neutral:

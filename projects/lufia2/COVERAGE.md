@@ -56,6 +56,8 @@ Field event opcodes also test state bit `$01` in the IF/UNLESS cell-type branch 
 
 WRAM cross-system audit found byte-8 maprecord storage at `$7F:D386..$7F:D465` overlapping the world-scene stream declaration from `$7F:D400`; scene reset writes `$7F:D400`, Properties slot 122. The overlap is real, temporal safety is not established by the inspected paths. See [map object records](research/map-object-records-and-runtime-slots.md).
 
+Event-map lookup joins a 10-byte map record to flags (`+1`), 16-bit source X (`+2..+3`), and 16-bit width (`+4..+5`). This resolves Object-VM's byte `+5 >= 2` to an unsigned width-word threshold of `$0200`; meanings/units remain open.
+
 Map event initialization is now cross-referenced to object-condition consumers: `$91:B8B5 + mapID*2` feeds `$7F:D1A0`, which other paths use as a `$91`-bank list base with 3-byte records and `$FF` termination. The map script base is separate: `$8F:8000 + mapID*3` contains offset/bank fields, `$FFFF` marks no script, and source composes the banked pointer. Concrete map values and full record semantics remain unchecked.
 
 Dialogue routing source join: Field event scene-control requests now trace through a map-specific Scene base/bank, a key lookup, and a text-pointer installation. The Scene source table is separate from the `$8F:8000` field event script-offset table and `$91:B8B5` object-condition list. The request-to-record-to-text source structure is confirmed; the concrete request key, matched record and dialogue bytes per NPC/map remain unknown.
