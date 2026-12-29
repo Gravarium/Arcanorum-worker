@@ -171,3 +171,24 @@ Der Map-Header-Lader erklärt, warum mehrere Feldsubsysteme dieselbe WRAM-Region
 Damit ist der **Quell-/Ladezusammenhang** belegt: Die F000-Records sind pro ausgewähltem Mapheader verfügbar und werden danach von Objektattribut-, Rechteck- und Itemregionspfaden konsumiert. Der Helper `$83:057D` ist in diesem Quellmodul nicht rekonstruiert; genaue Headerlänge, Pointerwerte und konkrete Recordbytes bleiben ohne ROM-/gamedata-Payload offen. Auch die unterschiedlichen Listenschritte beweisen für sich kein gemeinsames Recordformat.
 
 **Fundstellen:** `src/field/field_map_load.c` (`MapHeaderSource`, `$83:B5D3`, `$83:057D`, `$83:B635`), `field_triggers.c` (`$7E:F000`-Pointerlisten), `field_item_regions.c`, `docs/FUNCTION_INDEX.md` (Mapheaderpointer bei `$CF:FCBC`).
+
+
+## F000-Pointerfelder und getrennte Recordfamilien
+
+Die Verbraucher lesen aus demselben geladenen Mapblock, wählen aber verschiedene Pointerfelder und Recordformen:
+
+| Verbraucher | Pointerquelle | Datensatzform aus dem Code | Nachweisbare Nutzung |
+|---|---|---|---|
+| Maprecord-Attribute im Headerloader | Startoffset aus `F016/F017` | 10 Byte; Sentinel im Byte 0; Felder +7/+8 | kopiert zwei Bytes in globale Maprecord-Arrays |
+| Pending-Object-Setup | Pointeroffset aus `F028` | 3 Byte; Sentinel im Byte 0; Felder +1/+2 | Slotziel und X/Y für Pending-Object-Records |
+| Punkt-Eventstart | Pointerfeldoffset aus X; Caller übergibt Suchschritt 3 | Sentinel im Byte 0; X/Y bei +1/+2 | Treffer an Probe-Koordinate liefert Recordbyte 0 als Eventlistenindex |
+| Attributoverlay bit `$01` | Pointerfeld `F026` | Sentinel; Schritt 4; Werte +1/+2 | berechnet Zellindex und setzt Attributbit `$01` |
+| Attributoverlay bit `$04` | Pointerfeld `F01E` | Sentinel; Schritt 3; Werte +1/+2 | berechnet Zellindex und setzt Attributbit `$04` |
+| Stair-/Slope-Rechteck + Itemregion | Pointerfeld `F002` | Schritt 15; Rectangle-Suchfelder +1…+4; Itemregion prüft weitere Rectangles +5…+8 und +9…+12, Itembyte +13 | derselbe Pointer und Recordschritt, unterschiedliche Feldnutzung |
+| Weitere Rechtecklisten | Pointerfelder `F006/F00A/F00C` | Schritt 9 bzw. 5 je Caller | Area-/Stair-Slope-/Eventrechteckprüfungen |
+
+Damit ist für `F002` eine gemeinsame 15-Byte-Recordfamilie belegt: Die erste Rectangleprüfung nutzt +1…+4, während der Itemregion-Consumer zwei weitere mögliche Rechtecke und das Itembyte liest. Die Inhalte anderer F000-Pointerlisten sind eigenständige Recordfamilien und dürfen nicht mit dieser Struktur gleichgesetzt werden.
+
+**Beleggrenze:** Die Werte der Pointerfelder und Records sind nicht ausgelesen. Für den Punkt-Eventstart wurde der von einem konkreten Caller gewählte Pointerfeldoffset noch nicht mapübergreifend inventarisiert. Die Recordform beschreibt ausschließlich die Quellzugriffe; sie benennt keine Questbedeutungen oder tatsächlichen Kartentrigger.
+
+**Fundstellen:** `field_map_load.c`, `field_pending_initialization.c`, `field_event_triggers.c`, `field_attributes.c`, `field_triggers.c`, `field_item_regions.c`.
