@@ -277,3 +277,7 @@ The group generator reads four table words per selected group, shuffles candidat
 ## Enemy-group dimension lookup chain
 
 The group generator's width input now traces to `$81:FBC6` (group key -> bank-$96 sprite word lookup) followed by `$81:FB8E` (sprite key minus one -> packed bank-$97 word masked with `$1F1F`). The loader stores low byte as encounter width at `$1339..$133E`, high byte as height at `$133F..$1344`, and group keys at `$1345..$134A`. Table contents and actual measurements remain unverified. See [world encounter report](research/world-map-encounter-selection.md).
+
+## Field encounter record load and persistence
+
+Direct source-zero battles select a field record at `$7F:F756 + 10 * $7F:F8A4`; the loader consumes six group bytes plus the following flag/work byte. After battle, `$85:EEA1` collects retained group keys, packs their group flags, pads six slots with `$FF`, and writes seven bytes back at that record index. This write is skipped for source 1 and `$FF`; other source meanings remain unresolved. Actor contact stages resource as actor ID minus `$50`, but contact-mode semantics/data population remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
