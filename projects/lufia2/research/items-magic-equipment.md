@@ -127,3 +127,28 @@ Damit ist die Menü-MP-Kette aus Quelltext geschlossen: Kosten laden → prüfen
 **Arithmetikprüfung:** Ein Python-Grenzcheck über alle 65.536 MP-Werte und 256 Kostenbytes (16.777.216 Kombinationen) bestätigte, dass der anfängliche unsigned Vergleich und der spätere 16-Bit-SBC-Carry dieselbe Zulässigkeitsgrenze `cost <= MP` abbilden. Das prüft nur die aus dem Quelltext abgeleitete Rechnung.
 
 **Fundstellen:** `src/item/menu_action_actor.c` (`Lufia2MenuResolveActionActor`, `$81:FAF5`), `src/menu/menu_list_actions.c` (`Lufia2MenuUseSelectedSpell`, `$82:B45B`), `src/menu/menu_special_effects.c` (`Lufia2MenuConfirmSpecialSpellUse`, `$82:AF78`, `ReturnAfterCommit`), `src/item/menu_application.c` (`Lufia2CheckMenuSpellTargets`, `Lufia2ConsumeMenuSpellMp`, `Lufia2ApplyMenuSpell`, `$81:F34D/F3BC/F2E7`).
+
+### Menü-Item: Effekt, Verbrauch und gepackter Inventarslot
+
+Am gepinnten Decomp-Pin wurden `menu_list_actions.c`, `menu_special_effects.c`, `item/menu_application.c`, `item/inventory_menu_consume.c` und `item/inventory_consume.c` als Callerpfad verbunden.
+
+#### Normaler nutzbarer Itemeffekt
+
+- `Lufia2MenuUseSelectedItem` liest den ausgewählten Itemrecord und prüft dessen Nutzungsflags für den aktuellen Kontext. Bei nicht unterstützter Nutzung wird vor dem Verbrauch abgebrochen.
+- Für einen normalen Effekt (Record-Effektbyte ungleich 0) läuft die Auswahl über Zielprüfung (`$81:EFDF`). Ein ungültiges Ziel führt zurück in Auswahl-/Abbruchpfade.
+- Nach bestätigtem Ziel ruft der Menüpfad zunächst `Lufia2ApplyMenuItem` (`$81:EF93`) und direkt danach `Lufia2InventoryConsumeMenuItem` (`$81:F034`) auf. Damit liegt der Bestandsabzug nach dem Effektaufruf. Der Verbrauch ist ein Item pro bestätigter Anwendung.
+
+#### Special-Item-Zweige
+
+Bei Effektbyte 0 läuft der Special-Item-Handler und prüft zunächst Ziele. Sonderzweige, die das Feldmenü verlassen und bestätigt werden, rufen `Lufia2MenuConfirmSpecialItemUse` (`$82:AEF3`) auf; diese Routine ruft denselben Verbrauchspfad auf. Der Special-Handlerwert `$26` geht dagegen über `PlayObjectConditionSounds` zurück zu `FinishEffectUse` und enthält in dieser Callerfolge keinen Verbrauchsaufruf. Für Werte 1 und 2 gibt es eigene Navigations-/Leave-Menu-Pfade. Die Werte sind Codezweige, keine aus dem Listing abgeleiteten Itemnamen.
+
+#### Speicherformat und Mengenabzug
+
+- `WRAM_INVENTORY_PACKED_ITEMS` beginnt bei `$7E:0A8D` und hat 96 16-Bit-Einträge (192 Bytes). Der Slot-Count-Helper scannt alle 96 Wörter.
+- Das Wort verwendet Maske `$01FF` für die Item-ID und `$FE00` für die Mengenbits. Beim Schreiben/Verringern wird die Menge in diesen oberen Bits verschoben; der Selektionspfad klemmt sie auf 99.
+- Der Menüverbraucher behält die 9-Bit-ID, setzt Bit 9 (`$0200`) als Verbrauchsanforderung und ruft `$81:F15B` auf. Dieser scannt die gepackten Slots rückwärts, sucht die gleiche ID mit nichtnullen Mengenbits und fordert Menge 1 an.
+- Ist nach der Subtraktion noch Menge übrig, schreibt der Helfer die neue Menge und ID zurück. Bei Menge 1 wird das Slotwort genullt; es wird in diesem Pfad nicht kompakt nachgerückt.
+
+**Grenze:** Der Verbrauchshelper findet nur Einträge, deren Mengenbits gesetzt sind. Was passiert, falls ein Call ihn mit nicht gestapeltem/unerwartetem Eintrag erreicht oder kein passender Slot gefunden wird, wird vom normalen Callerpfad nicht sichtbar behandelt. Konkrete Itemrecordflags, Effektbytes, Itemnamen und die USA-Inventarpayload sind offen. Keine ROM- oder In-Game-Prüfung.
+
+**Fundstellen:** `src/menu/menu_list_actions.c` (`Lufia2MenuUseSelectedItem`, `$82:ABB1`), `src/menu/menu_special_effects.c` (`Lufia2MenuHandleSpecialItemEffect`, `Lufia2MenuConfirmSpecialItemUse`), `src/item/menu_application.c` (`Lufia2ApplyMenuItem`, `Lufia2CheckMenuItemTargets`), `src/item/inventory_menu_consume.c`, `src/item/inventory_consume.c`, `src/item/inventory_selection.c`, `src/system/wram.h`.
