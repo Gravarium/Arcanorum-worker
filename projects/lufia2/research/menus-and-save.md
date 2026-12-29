@@ -116,13 +116,13 @@ Aus den expliziten `X`-Schreibschritten von `Lufia2SavePackState`, `Lufia2SavePa
 
 | Bereich | Länge | belegter Cursorbereich |
 |---|---:|---|
-| kopierte fünf Bytes vom Party-/DP-Record | 5 | `$3E:3BC8–3BCC` |
-| fünf Bytes aus `$0A7B–$0A7F` | 5 | `$3E:3BCD–3BD1` |
-| Statebuffer-Copy, Y=`$E9..$00` | 234 (`0xEA`) | `$3E:3BD2–3CBB` |
-| gepackte Itemcounts, Y=`$FF..$00` | 256 (`0x100`) | `$3E:3CBC–3DBB` |
-| sieben gepackte Partyrecords | 7 × 62 | `$3E:3DBC–3F6D` |
-| Capsule-Tailcopy | 63 (`$3F`) | `$3E:3F6E–3FAC` |
-| Battle-Submenu-Tailcopy | 28 (`$1C`) | `$3E:3FAD–3FC8` |
+| kopierte fünf Bytes vom Party-/DP-Record | 5 | `$7E:3BC8–3BCC` |
+| fünf Bytes aus `$0A7B–$0A7F` | 5 | `$7E:3BCD–3BD1` |
+| Statebuffer-Copy, Y=`$E9..$00` | 234 (`0xEA`) | `$7E:3BD2–3CBB` |
+| gepackte Itemcounts, Y=`$FF..$00` | 256 (`0x100`) | `$7E:3CBC–3DBB` |
+| sieben gepackte Partyrecords | 7 × 62 | `$7E:3DBC–3F6D` |
+| Capsule-Tailcopy | 63 (`$3F`) | `$7E:3F6E–3FAC` |
+| Battle-Submenu-Tailcopy | 28 (`$1C`) | `$7E:3FAD–3FC8` |
 
 Die 62 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 24 direkte Vital-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes und vier gepackte High-/Statusbytes.
 
