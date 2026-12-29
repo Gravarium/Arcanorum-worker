@@ -512,3 +512,8 @@ Extended the save-menu report into the actual load caller and decoder. The slot 
 ## Post-load state restoration
 
 Traced both direct child calls following save decode. `$8E:B993` restores saved field flags, actor/object state, scene/script bytes, map/layer/background values; `$85:C60E` gates restore on the payload checksum, then unpacks seven party records, capsule state and saved tails before party preparation and record checks. The report preserves unresolved child addresses and explicitly remains static. Coverage now distinguishes mapped direct handlers from open downstream effects and ROM fixture validation.
+
+
+## Save restore helper follow-through
+
+Mapped additional restore targets to local source routines: default-record initialization, record checksum accumulation, party unpack, capsule unpack, party level/experience consistency flagging, and seven-record base-stat reconstruction. The report retains addresses for helper calls that still lack a complete source map and separates these source facts from runtime behavior. Coverage now lists the resolved helper boundaries.
