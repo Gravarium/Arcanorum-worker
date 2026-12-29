@@ -378,3 +378,8 @@ Cross-checked the battle transition's `$F0/$F1` exception against Cave/session s
 ## Ancient Cave defeat reset and item branch
 
 Followed `$84:8B9C` through `Lufia2AncientCaveResetParty`: mode `$FF` skips the saved initial-item grant, then `$81:ED35` resets default records and `$82:C2FD` conditionally resets Capsule state when `$0A7F == 7`. Followed the separate Cave exit branch: nonzero inventory mode returns the saved pre-Cave item list after backup restoration, while mode 0 collects/returns Cave carry-items. Added the exact conditional paths and no-runtime boundary to the [Ancient Cave report](research/ancient-cave-generator-and-state.md), project state and coverage.
+
+
+## Enemy action staging whole-checkout search
+
+Searched the entire recovered source tree, metadata, and USA listing for `WRAM_BATTLE_ENEMY_ACTION_RECORDS` and `$7F:F5A6`. The direct C use is the formation reorder in `battle_followup.c`, with matching listing loads/stores; it permutes six 12-byte rows and remaps target bits at offsets +0/+2 per row. No direct producer or additional address reference appeared. Updated the battle report, state and coverage, retaining the caveat that computed-pointer/runtime writes are not excluded.
