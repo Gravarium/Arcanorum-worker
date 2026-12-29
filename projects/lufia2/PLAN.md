@@ -1210,3 +1210,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - `TestConditionList` setzt bei erstem Carry-set-Treffer `$7F:D19A=$FF` und wertet spätere Einträge nicht aus (Trefferpfad OR/short-circuit).
 - Im No-hit-Fall schreibt dieser Loop nicht selbst `$00` ins Conditionbyte; Ausgangswert bleibt callerseitig zu klären. Ergänzt in `research/events-and-puzzles.md`.
+
+### Spieler-Sonderbewegung bis zum Eventlisten-Schlüssel verfolgt (2026-12-29)
+
+- `$83:BCC8` ruft `$83:BDFC` nur im Richtungsmarkerzweig auf; `$83:BDFC` hat einen nichtnull Actionrequest, einen internen Wert-/Richtungscheck und startet bei Carry-set `$80:E722` mit `X=0,Y=2` (Maplisten-Kontext 0, Schlüssel 1).
+- Der Rückgabecarry steuert den anschließenden Bewegungsabschluss bzw. Blockierpfad. Konkrete Richtungs-/Maptabellenpayload und semantischer Actionbyte-Name bleiben offen.
+- Ergänzt: `research/field-and-collision.md`. Quellcodeableitung, keine Original-ROM-Laufzeitprüfung.
