@@ -157,3 +157,8 @@ Actor-ID−$50 verbindet Feld-Reveal, Encounter-Slot, Feldkontakt-Resource, Sour
 ## Neuester Feld-Actor-Befund: Hide und Reveal
 
 Battle-Rückkehr markiert Actor je nach Contact Type: Songcall, Timer/Flag oder Hidebits plus Occupancy-Clear. Das Reveal-Gegenstück kann später Hidebits löschen und den Encounter-Slot neu generieren; konkreter Trigger/Laufzeit bleibt offen. Details: [research/battle.md](research/battle.md).
+
+
+## Neuester Actor-Befund: Type-2-Kontaktsperre
+
+Type 2 markiert Flagbit $10; der Touch-Check lehnt den Actor damit ab. Der nächste Actor-Primary-Action-Lauf löscht das Flag. Timerwert 2 bleibt zeitlich unbenannt. Details: [research/battle.md](research/battle.md).
