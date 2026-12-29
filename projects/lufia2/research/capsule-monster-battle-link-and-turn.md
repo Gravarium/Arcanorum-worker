@@ -55,7 +55,7 @@ These are source-level routing and gating facts. They do not prove which specifi
 
 ## Next bounded closure
 
-Trace one capsule action request through its action handler, then verify the exact mode transitions against source data/runtime if available. Do not infer the original monster/form from the temporary work pointer alone.
+Continue from the already mapped handler and `$97:F63B` lookup by tracing how the action parameter is produced and what supported action-effect branches consume the high-byte effect ID. The table contents and real producer data are not in the currently available source evidence, so keep those values unknown until a valid data source is available. Do not infer the original monster/form from the temporary work pointer alone.
 
 
 ## Synthetic eligibility check
