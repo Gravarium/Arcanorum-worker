@@ -643,3 +643,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Lokal rekonstruiertes `SetObjectLocation` liest Storyactor-ID, Ziel-Map und Start; wenn der Actor auf der aktuellen Map steht, setzt es Zustandbit `$04` und räumt Mapbelegung, danach aktualisiert es gespeicherte Map/Startdaten. Der konkrete Arek-Actorrecord und dessen Aufruf aus Map `BD` / Talk `12` bleiben unbestätigt.
 - Walker-Dateien: `research/events-and-puzzles.md`, `research/arek-and-arek-daos-shrine.md`. Keine ROMpayload oder Original-Laufzeitbeobachtung.
 - Nächste Arbeit: Mapwechsel-Setup lokal bis zum Erzeugen persistenter Storyactor-Actors verfolgen und mit dem Versetzhandler verbinden; konkrete Arek-Daten erst bei zugänglicher ROM-/gamedata-Payload verifizieren.
+
+
+### Storyactor-Versetzen bis Mapload verfolgt am 2026-12-29
+
+- Geprüft: `text/text_party_commands.c` (`SetObjectLocation`) und `field/field_session_setup.c` (`InstallSessionActors`).
+- Der Versetzhandler aktualisiert gespeicherte Ziel-Map `$085E + Index` und Startnummer `$089E + Index`; steht der Actor auf der aktuellen Map, setzt er Actorzustandsbit `$04` und räumt seine Mapbelegung.
+- Beim Mapsetup durchläuft der Actorinstaller 64 gespeicherte Storyactor-Slots, ignoriert `$FF`, vergleicht den gespeicherten Mapwert mit der aktuellen Map und stellt passende Actoridentität/Sprite sowie den gespeicherten Start wieder her. Damit ist der allgemeine Versetz-/Wiedererscheinenspfad quellseitig nachverfolgt.
+- Das belegt weiterhin nicht, dass die Storyactor-ID, die im Tower-of-Truth-Talk erwähnt wird, Arek ist oder dort sichtbar ist.
+- Walker-Dateien: `research/events-and-puzzles.md`, `research/arek-and-arek-daos-shrine.md`. Keine ROMpayload und keine Original-Laufzeitbeobachtung.
+- Nächste Arbeit: konkrete Storyactor-ID-/Sprite-Zuordnung für Tower Map `BD`, Talk `12` nur mit ROM-/gamedata-Payload verifizieren; unabhängig davon weitere offene Quest-/Rätselketten aus vorhandenen strukturellen Quellen erschließen.
