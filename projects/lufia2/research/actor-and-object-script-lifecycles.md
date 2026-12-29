@@ -101,3 +101,13 @@ Claiming a placed object at $83:F620 stores two distinct links: a claimed object
 Wake/release behavior is also explicit. ObjectWakeMatchingPosition at $83:EF6E scans all 32 object slots and requires state bit $04 clear, object flags bit $80 set, and exact 16-bit fine X/Y equality with the probed position. On a match, it sets state bit $40 and writes 1 into the low byte of the per-slot delay word at $7F:DFAE while preserving its high byte. ObjectRemoveSlot at $83:F205 changes the slot state byte to $04, conditionally releases allocated sprite resources, and clears animation/frame/sprite-slot values to $FF. Since the spawn allocator treats state bit $80 clear as available, this removed state is eligible for reuse.
 
 These are observed memory transitions from the pinned source. Terms such as claim, wake, remove and placed-object describe source function names and call flow; the complete game-level lifecycle and every caller still need map/script payloads and runtime confirmation.
+
+## Map object conditions and saved controls
+
+Verified from field_map_install.c: after the map resource and pending-object initialization calls, map install also calls $83:86EA and $83:8728. These correspond to condition-driven object setup and saved-object-control application in field_object_initialization.c.
+
+The condition routine reads a pointer from WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET, switches its data bank to $91, and scans three-byte rows in the source table at $91:B8B5 until the row's first byte is $FF. Each candidate passes through condition selection/resolution helpers at $8E:C338 and $8E:C34F. When the result passes, the row's first byte masked by $1F is stored as the selected object-record ID, then the path calls $83:87A3 and $83:873F. The condition payload and the called helper semantics are not enumerated here.
+
+The saved-control routine scans 64 control indices. For each it calls $83:8AC9; when that check returns nonzero, it calls $83:8848 followed by $83:873F. This proves a fixed 64-entry control iteration and a gated apply path, but it does not identify control meanings, persistent record contents or which map objects change for each state.
+
+Map/object state is therefore driven by several distinct layers in source: map-header records and pending coordinates; condition-list entries; saved-control slots; and runtime actor/object slots. These layers are connected by helper calls, but their ROM payloads are required to map individual quests and NPCs.
