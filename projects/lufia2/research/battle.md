@@ -138,6 +138,31 @@ Der VM-Einstieg `$85:B452` nutzt einen 24-Bit-Ausführungspointer in Direct Page
 
 Damit ist die Ausführungs- und Kontextmechanik eingegrenzt. Noch offen bleiben der Opcode-/Operandkatalog dieses VM-Zweigs, die Bedeutung sämtlicher Recordfelder, konkrete Gegner-Scripte und die Verknüpfung einzelner Opcodes mit gewählten Aktionen. Ohne USA-ROM-Daten oder Laufzeitbelege lassen sich daraus keine konkreten KI-Regeln ableiten.
 
+### Opcode-Dispatch und Operandform
+
+Der VM-Einstieg `$85:B452` liest an jedem Schleifendurchlauf ein Byte über den 24-Bit-Cursor `$BB-$BD`, verdoppelt den Opcode und holt die Handleradresse aus der Dispatch-Tabelle ab `$85:B483`. Danach steht der Cursor hinter dem Opcodebyte. Der C-Port führt die dort explizit behandelten Handler aus; für andere Handler übergibt er die CPU bei `$85:B470` an den nativen Recompilerpfad. „Nicht in diesem C-switch“ bedeutet daher nicht „im Spiel nicht vorhanden“.
+
+Der C-switch begrenzt seine eigene Schleife auf 4096 Dispatches. Opcode `$00` beendet den VM-Aufruf mit Ergebnisbyte 0; `$4F` beendet ihn mit `$FF`. Die Schleifenbegrenzung ist eine Portschutzbedingung und keine belegte Original-Spielregel.
+
+Die erfassten Handler decken diese bytecodierten Gruppen ab:
+
+| Opcode(s) | Im Quelltext geführte Funktion |
+|---|---|
+| `$01` | Aktionsdispatch |
+| `$03-$0B` | Sprung, Bedingung, Zufallssprung und Vergleiche |
+| `$0C-$12`, `$55`, `$57` | Setzen, Arithmetik/Division, Zufallsskalierung und Aktionsskalierung |
+| `$13-$15`, `$4E` | Akteur-/Ziel-/lokale Statusgruppen lesen oder schreiben bzw. mitteln |
+| `$16-$1B` | bitweise AND/OR/XOR sowie Betrag, Negation, Vorzeichen |
+| `$1C`, `$1F-$27` | Leader-ID, Kampfparameter und Recordbyte-/Wortoperationen |
+| `$28-$2B`, `$2E`, `$3E`, `$41`, `$53-$54` | verschiedene Aktionsparameter und Aktionsstart-/Queueoperationen |
+| `$2F-$30`, `$32`, `$35-$37`, `$3C`, `$3F-$40` | Partyflag-/Leader-, Actor-Auswahl, Sprungzustände und Capsule-Ability-Zweige |
+| `$42-$46` | Scriptaufruf/-rückkehr und Partybyte schreiben/lesen/testen |
+| `$48-$4D`, `$50-$52`, `$56`, `$58-$5C` | Nachrichten-/Warte-/Popup-/Maske-/Ergebnis-/Timer-/Cleanup-/Fadeoperationen |
+
+Bei Immediate-Werten holt `BattleScriptValue` ein 16-Bit-Wort; Bit 15 kennzeichnet in diesem Pfad eine Variable-Referenz statt eines Literalwerts. Variable-Reads und -Writes gehen entweder an globale 16-Bit-Werte ab `$7F:F40E` oder an die vom ausgewählten Battler abgeleitete lokale Basis. Im lokalen Selektor markiert Bit 7 den lokalen Bereich; der jeweilige Battlerkontext bestimmt die Basis. Branch-Offsets werden als 16-Bit-Wert zur Scriptbasis `$0A42` addiert. Das sind Operand- und Adressierungsmechaniken, keine Benennung der fachlichen Variablen.
+
+Opcode-Zuordnung und Namen stammen aus dem C-Dispatch in `battle_script.c`; sie sind keine Auswertung konkreter Scriptbytes der USA-ROM. Insbesondere fehlen weiterhin genaue Script-Daten, menschenlesbare Bedingungs-/Aktionssemantik je Record und die ROM-Zuordnung realer Gegnerentscheidungen. Die nicht im C-switch aufgeführten Handler werden hier nicht semantisch beschrieben.
+
 ## Status-Ticks und Rundengrenze
 
 `Lufia2BattleExecuteTurns` erreicht beim ersten Queueeintrag mit Actorbyte `0` die Rundengrenze und ruft in dieser Reihenfolge auf: `$81:C600` Status-Tick, `$85:9099` Ablaufprüfung zeitlich begrenzter Statuszustände und `$85:8F67` Erholungsprüfung. Damit sind diese Schritte im Quellpfad an die leere Turnqueue gebunden.
