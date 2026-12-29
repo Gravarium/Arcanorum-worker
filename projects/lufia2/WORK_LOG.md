@@ -217,3 +217,8 @@ Traced the generic SRAM migration guard and precedence: only root `saves` migrat
 ## Test registration audit
 
 Ran `ctest --test-dir build/decomp-tests -N`: zero tests are registered. Source inspection explains the gap: the decomp library only includes CTest/resource-cli when it is configured top-level, while this host build embeds it; root CMake forces `SNESRECOMP_PLATFORM_BUILD_TESTS=OFF`; optional root battle test source is absent. `BUILD_TESTING=ON` alone therefore does not produce runnable tests in this checkout. Updated the coverage ledger. No tests were run in this pass because none are registered.
+
+
+## Generated decomp manifest snapshot
+
+Inspected the generated manifest under `build/audit-linux` at source revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`: 2,307 function entries, all marked verified/selected, 0 unmatched bindings, 0 HLE entries. The cache uses reference-only OFF and draft replacements ON, but no emitted record is draft. Added the bounded metric and caveat to SOURCE_BASIS and COVERAGE. It does not establish ROM data coverage or runtime parity; ROM was not present.
