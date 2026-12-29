@@ -65,3 +65,8 @@ Der gepinnte Release-Checkout ließ sich sauber bauen; `build/linux/Lufia2Recomp
 ## Zusätzlicher Befund: Textskriptbedingungen
 
 Der $14-Textopcode besitzt eine eigene Bedingungs-VM mit Flag-/Variablenprüfungen, Kurzschluss-/Goto-Kontrolle und Spezialprädikaten für Items, Records, Zielparameter und Actorflags. Die Selector- und Operandenpfade sind in research/events-and-puzzles.md festgehalten; konkrete Dialog-/Questzuordnungen bleiben datenabhängig.
+
+
+## Zusätzlicher Befund: Feld-Party-Skriptbefehle
+
+Die Textbefehle für Add/Remove wurden bis zum Feld-Actor-Rebuilder verfolgt. Fünf Scene-Party-ID-Slots sind vom Vierer-Menü-/Battlearray getrennt; der Kapselrecord ist im Kampf nochmals separat. Ein Codepfad bei fünf belegten Scene-Slots würde den ersten Slot überschreiben, seine Erreichbarkeit bleibt datenabhängig. Details und Fundstellen: [party-and-progression.md](research/party-and-progression.md).
