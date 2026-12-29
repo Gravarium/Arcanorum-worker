@@ -91,4 +91,4 @@ Status marker lifecycle: status-message flow synchronizes the five marker record
 Battle formation reorder: the source swap path exchanges two party IDs, battler pointers and full four-byte marker records together; Capsule slot 4 is not included in party picks. This preserves status marker/actor association at source level. Runtime visual parity remains unverified.
 
 
-Battle command/turn distinction: party command selection uses mask $3C, including selected-turn bit $10, while queue/action dispatch uses no-turn mask $2C and excludes $10. A selected party action can therefore bypass duplicate command entry and still execute. This is a source-level control-flow relationship; runtime validation remains open.
+Battle command/turn distinction: party command selection uses mask $3C, while queue/action dispatch uses no-turn mask $2C and excludes bit $10. The party turn builder separately tests bit $10 and stages action type $0F. Recovery also processes bit $10, so its semantics are not established as pure selection bookkeeping; keep the player-facing meaning unknown.
