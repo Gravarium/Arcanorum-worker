@@ -117,3 +117,6 @@ Battle result and field return: `$85:9418` writes result 0 when the enemy scan f
 
 
 Battle exit actor contact scan: source-gated `$83:B8BF` is the field actor-contact scan, which checks actor slots 8–39 for overlap/contact with the leader and contact edges. It runs before `$80:E722` field continuation; specific map actor/event activation requires map data. See the [battle report](research/battle-encounters-turn-order-and-outcome.md) and [trigger report](research/field-event-trigger-and-condition-paths.md).
+
+
+Post-battle event dispatch: `$83:8456` calls `$80:E722` with `Y=$000C`; the event start helper uses `Y/2`, selecting current-base list entry 6. A valid matching entry allocates a free event slot and stages script pointer/bank/context. Map-specific list data, conditions and script body remain unresolved. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
