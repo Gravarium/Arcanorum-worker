@@ -32,7 +32,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Offen |
 | Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Zielwirkungs-Reihenfolge, HP-/MP-Clamps und Skalierung quellseitig nachvollzogen; Aktionsdaten, KI, Tabellen und Laufzeitpfade offen ([research/battle.md](research/battle.md)) |
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | 24-Bit-EXP-Kurvenformel, Level-Up-Schleife und Stat-Growth-Ablauf quellseitig nachvollzogen; Charaktertabellen und genaue Statkurven offen ([research/party-and-progression.md](research/party-and-progression.md)) |
-| Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Offen |
+| Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Itemrecordlayout, Inventarmenge, sechs Ausrüstungsslots und Modifier-Rebuild quellseitig verfolgt; Wirkwerte, Restriktionen, Shops, Zauber und ROM-Tabellen offen ([research/items-magic-equipment.md](research/items-magic-equipment.md)) |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
 | Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | Vier SRAM-Slots, RNG-Byte-Stream und Prüffehler-/Leermarkerpfad quellseitig nachverfolgt; sichtbare Slotabläufe und Originalfehlerfälle offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
 | Regionsvergleich | Abweichungen und Gemeinsamkeiten USA/Japan/Deutschland | USA- und Japan-ROM identifiziert; japanische Adresskarte und Code-/Datenvergleich offen |
@@ -260,3 +260,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Korrektur: `$83:ACEF` ist `Lufia2FieldSelectSessionSetup`, kein belegter Game-Over-Einstieg. Es wählt zwischen Session-Resume und Zielauswahl; der Zielpfad setzt Map `0x68` oder `0x03` abhängig von `$7E:0B51 & 0x04` und beginnt Map-Setup.
 - Geänderte Walker-Datei: `research/battle.md`. Frühere Formulierung, die den Handoff als Game-Over-/Recovery-Kette bezeichnete, wurde präzisiert. Der tatsächliche Niederlagenpfad und die Semantik der Zustandsbits bleiben offen.
 - Keine Tests oder ROM-Laufzeitprüfung in diesem Schritt.
+
+
+### Item- und Ausrüstungsrecord am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `item_records.c`, `inventory_consume.c`, `inventory_equipment_transfer.c`, `packed_item_counts.c`, `party_equipment.c`, `system/wram.h`.
+- Befund: Item-ID auf neun Bits begrenzt, Zeigerzugriff über Tabelle `$96:CF69`, separater 12-Zeichen-Namenspfad, neun feste Recordbytes plus vier Masken und vier übersprungene Bytes vor optionalen 16-Bit-Feldern. Inventareinträge packen ID in Bits 0–8 und Menge in 9–15. Figurenrecords haben sechs Ausrüstungsslots; sieben 16-Bit-Modifier werden aus Itemrecords aggregiert und über `$81:F4D5` in Werte eingerechnet.
+- Geänderte Walker-Dateien: `research/items-magic-equipment.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
+- Offen: Semantik der Itemfelder, konkrete USA-Tabellenwerte, Restriktionen, Shop-/Verbrauchsaufrufer, Modifier-Signs/Caps sowie Zauberrecords und Kosten-/Effektregeln.
