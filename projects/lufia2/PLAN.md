@@ -29,7 +29,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Quests und Story-Fortschritt | Haupt- und Nebenquests, Questflags, Voraussetzungen, Reihenfolge, Wiederholungen, Belohnungen und Folgen | Flag-/Dialogebenen identifiziert; konkrete Questketten und Ortszuordnungen offen |
 | Ereignisse und Rätsel | Auslöser, Bedingungen, Schalter/Flags, Objekte, Rätselzustand, Lösung, Fehlschläge und Folgen je Ort | VM/Caller-Kontexte und USA-ROM-Index geprüft; in der Secret Skills Cave Arrow-Schalter, Säule/Bodenplatte/Tür und RESET im Original beobachtet; übrige Quest-/Rätselzuordnung offen ([research/events-and-puzzles.md](research/events-and-puzzles.md)) |
 | Initialisierung, Reset und Wiederherstellung | Spielstart, neues Spiel, Laden, Kartenwechsel, Ereigniszustand, Rast/Heilung, Niederlage, Ahnenhöhle und Wiederaufnahme | Boot-, Feldszene-, Save-/Load-, Recovery-, Karten-Event- und Höhlenroutinen erfasst; komplette Aufrufer-/Lebenszyklusmatrix offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
-| Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Offen |
+| Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Spieler-Schritt/Probe, Spanbedingungen, Masken und Block-/Commit-Zweige quellseitig verfolgt; echte Attributdaten, Maskensemantik, Triggerfolge und Laufzeitpfade offen ([research/field-and-collision.md](research/field-and-collision.md)) |
 | Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Zielwirkungs-Reihenfolge, HP-/MP-Clamps und Skalierung quellseitig nachvollzogen; Aktionsdaten, KI, Tabellen und Laufzeitpfade offen ([research/battle.md](research/battle.md)) |
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | 24-Bit-EXP-Kurvenformel, Level-Up-Schleife und Stat-Growth-Ablauf quellseitig nachvollzogen; Charaktertabellen und genaue Statkurven offen ([research/party-and-progression.md](research/party-and-progression.md)) |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Itemrecordlayout, Inventarmenge, sechs Ausrüstungsslots und Modifier-Rebuild quellseitig verfolgt; Wirkwerte, Restriktionen, Shops, Zauber und ROM-Tabellen offen ([research/items-magic-equipment.md](research/items-magic-equipment.md)) |
@@ -291,3 +291,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Die Quellrepos, Submodule und ROM-Dateien sind nicht in den Walker-Unterordner kopiert. Das Inventar markiert diesen Unterschied ausdrücklich; es behauptet keine vollständige Spieleabdeckung.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Dokumentationsschritt.
 - Nächste Arbeit: mit konkreten Quellbefunden fehlende Systemdokumente befüllen und den Auditbereich weiter vervollständigen; Quellrevisionen und ROM-Beleggrenzen pro Schritt beibehalten.
+
+
+### Feldbewegung und Kollision: Spieler-Schrittpfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `field_player_actions.c`, `field_probe_dispatchers.c`, `field_indexed_probes.c`, `field_coordinate_math.c`, `field/field.h`, `system/wram.h`, Funktionsindex.
+- Befund: Spielerhandler trennt Control-Lock, Facing-Aktion und Schritt; Dispatcher setzt Probe-X/Y und Span aus Actorzustand, dann wählt ROM-Tabelle `$83:D8A3` einen Richtungsprobehandler. Vier Routines testen Attributmasken `$9B/$20/$8B/$10/$AB` samt benachbarten Probeindizes und Spanbedingungen. Blockiert- und freie Commit-/Regionspfade sind nachverfolgt; Maskenbedeutung und Mapwerte bleiben unzugeordnet.
+- Geänderte Walker-Dateien: `research/field-and-collision.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Kein Karten-Attributdump ausgewertet.
+- Nächste Schritte: Attributindex/Maplayout mit Kartenlader verbinden; Richtungsdispatchertabelle und echte USA-Attributdaten abgleichen; erfolgreichen Schritt bis Event-/Encounterprüfung verfolgen.
