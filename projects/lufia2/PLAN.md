@@ -1128,3 +1128,6 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Quellbefund präzisiert: `Lufia2ReadGameFile` schreibt Bufferoffsets 4 bis 0x7FF, also einschließlich der Lücke bei 0x7C9–0x7FC. Der Packcursor endet vor ihr; `Lufia2WriteGameFile` verschlüsselt den vollständigen Nutzbereich einschließlich dieser Bytes.
 - **Hypothese:** Im normalen Save-Menü bleiben die Bytes aus dem zuletzt dekodierten belegten Preview bis zum Zielslot erhalten. Mögliche Zwischenwriter und fachliche Auswertung bleiben mangels Laufzeittrace offen.
 - `research/menus-and-save.md` ergänzt; README/Projektstand zeigen Hypothese und Beleggrenze getrennt.
+
+- Ein Rohlisting-Treffer `STA $3FCE,Y` wurde über den Weltkarten-DB-Kontext `$86` als Bank-`$86`-Zugriff ausgeschlossen; er ist kein Savebuffer-Writer in Bank `$7E`.
+- Referenznotiz dazu: `research/menus-and-save.md`. Kein vollständiger dynamischer Alias- oder Original-Laufzeitbeweis.
