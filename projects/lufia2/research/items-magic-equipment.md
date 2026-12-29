@@ -12,7 +12,7 @@ Diese Notiz beschreibt Record-Lader, Inventar-Packung und Ausrüstungsübertragu
 
 Der Itemname ist ein separater 12-Zeichen-Pfad: die ID wird ebenfalls auf 9 Bits begrenzt, mit 12 multipliziert und zum Namensblock in Bank `$9E` ab `$9E:C7E8` indiziert. Der Loader entfernt nachlaufende Leerzeichen. Der Recordpointer und der Name sind damit zwei getrennte Datensatzquellen.
 
-Der Ladepfad kopiert zuerst neun aufeinanderfolgende Recordbytes in den Item-Arbeitsbereich ab `$0B84`. Danach liest er vier Maskenbytes. Für jede Maske werden acht Bits einzeln geprüft; jedes gesetzte Bit veranlasst das Kopieren eines folgenden Little-Endian-16-Bit-Werts in den entsprechenden, zweibyteweise adressierten Feldslot. Daraus ergeben sich bis zu 32 optionale Wortfelder neben den neun festen Startbytes. Die genaue Feldbedeutung folgt aus den Aufrufern und ist hier noch nicht vollständig zugeordnet.
+Der Ladepfad kopiert zuerst neun aufeinanderfolgende Recordbytes in den Item-Arbeitsbereich ab `$0B84`. Danach liest er vier Maskenbytes, überspringt weitere vier Recordbytes und prüft pro Maske acht Bits einzeln. Jedes gesetzte Bit veranlasst das Kopieren eines folgenden Little-Endian-16-Bit-Werts in den entsprechenden, zweibyteweise adressierten Feldslot. Daraus ergeben sich bis zu 32 optionale Wortfelder neben den neun festen Startbytes. Die genaue Feldbedeutung folgt aus den Aufrufern und ist hier noch nicht vollständig zugeordnet.
 
 ## Inventar-Packung und Menge
 
@@ -27,11 +27,11 @@ Die Item-ID kann allein keinen Eintrag darstellen: der Verbrauchspfad prüft zus
 
 ## Ausrüstungsplätze und Wechsel
 
-`Lufia2PartySelectEquipmentSlot` berechnet für einen Figurenrecord den Slotpointer aus sechs 16-Bit-Slots ab Offset `$66`; der Slotindex wird auf `0..5` begrenzt durch den aufrufenden Loop. Ausgerüstete IDs werden auf `0x01FF` maskiert. Equipmenttransfer verwendet ein Setzbit `0x0200` im Inventareintrag, um Menge/Bestand beim Ein- und Ausrüsten umzuschalten.
+`Lufia2PartySelectEquipmentSlot` berechnet für einen Figurenrecord den Slotpointer aus sechs 16-Bit-Slots ab Offset `$66`; der Slotindex wird auf `0..5` begrenzt durch den aufrufenden Loop. Ausgerüstete IDs werden auf `0x01FF` maskiert. Wenn ein ausgerüsteter Gegenstand ins Inventar zurückgelegt wird, schreibt der Transferpfad `0x0200`: das ist ein Exemplar in den Bits `9..15` des Mengenfelds, keine separate Equip-Markierung.
 
 - **Ausrüsten:** `Lufia2InventoryEquipItem` entnimmt die gewählte ID aus dem Inventar. Wenn im Zielslot bereits ein Gegenstand liegt, prüft es die Aufnahme-/Kapazitätspfade, legt den alten Gegenstand zurück und trägt den neuen ein. Fehler-/Kapazitätszweige setzen Carry und verlassen ohne regulären Abschluss.
 - **Ablegen:** `Lufia2InventoryUnequipItem` lädt wahlweise den Slotgegenstand oder einen markierten Gegenstand, prüft vorhandene Inventarplätze/Kapazität, fügt den Gegenstand mit Menge eins hinzu und leert den Slot.
-- **Flagged equipment:** `Lufia2InventoryRemoveFlaggedEquipment` scannt sechs Slots und entfernt per Helper Einträge, deren markierter Zustand den Transfer erfordert.
+- **Slotscan:** `Lufia2InventoryRemoveFlaggedEquipment` scannt sechs Slots und ruft bei gesetztem Carry des Slothelpers den jeweiligen Transferhelper auf. Die genaue Fachbedeutung dieser Condition bleibt offen.
 - **Slottausch:** `Lufia2InventorySwapEquipmentSlot` tauscht die 9-Bit-ID zwischen Inventar- und Ausrüstungsslot und setzt beim Inventarwort das Mengen-/Ausrüstungsbit `0x0200`.
 
 Die Transferroutinen belegen mehrere Rückgabepfade, aber nicht die für Spieler sichtbaren Meldungen oder ob jeder Pfad auf Menü-, Shop- und Battle-Return-Aufrufern gleich behandelt wird.
@@ -57,5 +57,5 @@ Die Transferroutinen belegen mehrere Rückgabepfade, aber nicht die für Spieler
 1. Die 32 optionalen Itemrecord-Wörter auf Kaufpreis, Stats, Element/Status, Nutzbarkeit, Skripte und Text verbinden.
 2. Die sieben Ausrüstungsmodifikatoren mit Charakterbasiswerten, Caps, signed arithmetic und Kampfrecord-Feldern abgleichen.
 3. Itemverbrauch in Feld, Kampf, Capsule-Feeding und Shops inklusive Mengen-/Fehler-/Bestandsgrenzen zusammenführen.
-4. Equipability, Character restrictions, cursed/flagged equipment, hand slots, shop buy/sell and menu feedback per caller analyze.
+4. Ausrüstbarkeit, Figurenbeschränkungen, verfluchte/markierte Ausrüstung, Händigkeit, Shop-Kauf/Verkauf und Menümeldungen je Aufrufer analysieren.
 5. Die USA-ROM-Tabellen gegen das identifizierte Recordlayout lesen und Werte mit exakter Prüfsumme belegen; Japan/Deutschland getrennt vergleichen.
