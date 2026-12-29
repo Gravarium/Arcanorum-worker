@@ -28,6 +28,10 @@ The direct caller chain is visible in the pinned source: `BattleRunFrame` calls 
 
 `DP_SCRATCH_A` remains a generic alias used by unrelated battle-script, IP, display, and message helpers. The relevant producer here is specifically the `$85:DCEA` random-fraction routine, whose input is set by the current actor's HP-derived ceiling. This closes the earlier first-tick caller-state question for the inspected source path; it does not establish original-ROM table bytes or runtime outcomes.
 
+The random-fraction child makes three scaled draws with bounds `$80`, `$80`, and `$04`. The first two results are 7-bit values; one bit from the third result is inserted into each byte after a one-bit left shift, yielding a 16-bit fraction `R`. The multiply routine computes the high word of `L * R`, where `L` is the saved limit, so the returned value is `F = floor(L * R / 65536)` and lies in `0..L-1`. For any 16-bit HP, the HP-derived limit is at most 3277. Therefore `ASL A` and the following `ADC L` cannot overflow on this path, and the next `LSR A` yields `F + floor(L/2)`. The zero guard makes the applied tick amount `max(1, F + floor(L/2))`.
+
+The quotient/remainder sequence forms `L = ceil(HP/20)` by retaining the carry from `remainder - 1` across `TDC` and adding the quotient. That interpretation relies on `D=0`: boot initializes the direct-page register to zero, and this source search found no game-path TCD/direct-page write after initialization. This is a source-level invariant, not a fresh ROM/runtime observation.
+
 
 ## Timed-status expiry
 
