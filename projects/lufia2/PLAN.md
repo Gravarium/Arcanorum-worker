@@ -1318,3 +1318,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Writer bei $85:93B7, $81:B08A, $81:AB94 und den Setup-/Leavepfaden verfolgt. Die belegten Werte 0/1/2 sind in unterschiedlichen Kontrollpfaden keine einfache boolesche Bedeutung.
 - Leser in BattleFinishMainLoop, BattleFadeOut, Feldübergang und Weltkartenrückkehr dokumentiert. Resultat 0 führt in den BattleResults-Pfad; Nichtnull überspringt dieses Fenster; Wert 1 aktiviert zusätzliche Sonderpfade.
 - Potenzielle Gleichzeitigkeit beider Gruppenmarker, Carry-/Battle-Control-Zusammenhang und sichtbare Semantik von Wert 2 bleiben offen. Details in research/battle.md; statische Quellprüfung, kein ROM-/Laufzeittest.
+
+
+### Post-Loop bis Feldrückkehr gekoppelt (2026-12-29)
+
+- Entry $81:8821 → Setup $81:8000 → Mainloop $81:886F → Ergebniszweig → Post-Loop $85:EDBB/$85:EEA1 → BattleExit $81:876B → Session-Cleanup und Registerrestauration.
+- Bei Resultatbyte 0 folgen $81:D9E1/Rewards; bei Nichtnull überspringt dieser eine Reward-/Resultfensterpfad, aber der gemeinsame Exit folgt weiter. Feld-/Weltkartenrückkehr bleiben getrennte Callers.
+- Details in research/battle.md. Bedeutungen der Nichtnullwerte und Erreichbarkeit von Sonderpfaden offen; keine ROM-/Laufzeitprüfung.
