@@ -126,3 +126,6 @@ Map-specific event base: `$80:E844` selects offset/bank by map ID from `$8F:8000
 
 
 Fixed event-start selectors: audited X=0 callers to `$80:E722` pass Y values `$1E,$04,$02,$06,$00,$20,$00,$14,$22,$0C`, decoding by Y/2 to list keys 15,2,1,3,0,16,0,10,17,6. The final key 6 is battle return. These IDs do not name scripts; map event data resolves them, while dynamic callers use record-derived X/Y. See [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+Map event base listing check: the USA code listing confirms the `$8F:8000,X` sentinel/rebase sequence and `$8F:8002,X` bank read, but contains no `$8F` data segment. Per-map event pointers remain unverified; this is a code-reference cross-check only. See [map event report](research/map-id-to-field-event-block.md).
