@@ -254,3 +254,8 @@ The L2RD v6 inventory tool completed successfully from the recursive archive che
 ## Vehicle movement boundary
 
 The blocked/region movement fallback `$8E:BBAF` now has its current/destination attribute checks and two player callers mapped in the movement report. Both cells must return attribute byte `$06`; the source does not establish a player-facing terrain name for `$06`. It queues actor update script `$48` or `$49` under distinct saved-state checks. Runtime and script meaning remain open.
+
+
+## World-map movement and vehicle state
+
+Added a separate [world-map vehicle/movement report](research/world-map-vehicle-movement.md). It documents directional target steps, the high-nibble tile-class lookup, `$30/$40` gate branches, and activation/restore routines. Bytes `$7E:09E0/$09E1` are shared with world-scene target-state/pending fields; their meanings are contextual. Original table values and semantic names remain open.
