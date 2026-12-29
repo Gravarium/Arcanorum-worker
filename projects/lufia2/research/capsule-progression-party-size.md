@@ -15,6 +15,12 @@ The source distinguishes field scene membership, menu members, battle party slot
 
 These dimensions are independently sourced and should not be collapsed into a single “party size” figure: five scene ID cells, four menu/battle party members, a separately stored capsule battle actor, and seven persistent character/capsule save entries.
 
+### Observed capsule battle gate
+
+The battle setup code initializes `WRAM_BATTLE_CAPSULE_RECORD` to `$10DF`, then tests byte `$0A7F`. If that byte is `$FF`, its 8-bit increment wraps to zero and the setup replaces the capsule record pointer with zero. The turn queue only queues the capsule if this pointer is nonzero and the capsule record has no “cannot act” status bits. The battle-result path also skips capsule experience when `$0A7F` has its high bit set. Taken together, the source supports this narrow operational rule: `$0A7F = $FF` disables the capsule battle record/XP path; nonnegative values leave the record pointer enabled and do not trigger the XP early exit.
+
+The byte is still catalogued as unknown in the generated WRAM header and is also read/written as a menu/scene mode: default-record initialization writes `$FF`, while capsule-menu/session paths compare or write `7`. This prevents safely renaming it as a universal “capsule present” flag without tracing all caller contexts. It does establish the battle behavior of the sentinel value `$FF`, rather than merely inferring the behavior from storage sizes.
+
 ## Capsule record selection
 
 The record resolver in `capsule_records.c` uses selected capsule ID and form to calculate a form-record index, then reads a 16-bit offset from a table at `$97:DCB8` and adds base `$DCB8` to obtain the active capsule-record address.
@@ -74,7 +80,7 @@ The resulting growth amount is added to the form record's base stat bytes and wr
 - Exact capsule species/form identities and every valid ID/form combination.
 - The complete experience curve, per-form growth rates, food value table, evolution/reversion matrix and ability masks.
 - The exact byte names and bit meanings for each packed form record and all capsule battle effects.
-- Which battle modes assign a valid capsule battle pointer; the semantics and conditions behind the setup's `$0A7F` branch.
+- All producers/call contexts of the shared `$0A7F` mode byte and whether every nonnegative value is intended to enable the same capsule battle path.
 - The exact practical relation between five field scene ID cells and visible follower count.
 - Exact save/load behavior against the original ROM and the visual timing of form transitions.
 
