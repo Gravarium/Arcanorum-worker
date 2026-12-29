@@ -111,3 +111,16 @@ build/lufia2-event-timer-step-test
 ```
 
 The local run passed all 12 checks. It is separate from CTest, which registers no tests in the existing root build.
+
+## Reproducible point-offset opcode checks
+
+`tools/event_point_opcode_test.c` runs synthetic `$83` and `$84` scripts through `Lufia2FieldRunEventScript`, with synthetic opcode-table entries and a 24-bit memory bus. It verifies X/Y point selection, staging into `$7F:D223/$7F:D263`, and 8-bit wrap (`$10 + $FA = $0A`; `$FE + $03 = $01`). This checks the reconstructed interpreter path on supplied synthetic bytes, not any original script, event meaning, ROM table value, or player-facing use.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively and building the decomp library as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/event_point_opcode_test.c build/lufia2-event-timer-tests/liblufia2_decomp.a -o build/lufia2-event-point-opcode-test
+build/lufia2-event-point-opcode-test
+```
+
+The local run passed both checks.
