@@ -249,3 +249,8 @@ The checked-in USA listing cross-checks the source-defined six-row/12-byte enemy
 ## Reproduced room metadata check
 
 The L2RD v6 inventory tool completed successfully from the recursive archive checkout: 98 unique metadata entries, valid CRC32, 81 raw paint encodings and 17 codec-2 entries, with 2,706 total paint records. Its embedded ROM hash was not verified against a ROM. See the [world-map inventory report](research/world-map-resource-and-room-data-inventory.md).
+
+
+## Vehicle movement boundary
+
+The blocked/region movement fallback `$8E:BBAF` now has its current/destination attribute checks and two player callers mapped in the movement report. Both cells must return attribute byte `$06`; the source does not establish a player-facing terrain name for `$06`. It queues actor update script `$48` or `$49` under distinct saved-state checks. Runtime and script meaning remain open.
