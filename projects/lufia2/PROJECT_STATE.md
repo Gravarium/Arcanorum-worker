@@ -365,3 +365,6 @@ The action-record pointer report now follows `$85:CDFA` slot arithmetic and the 
 
 
 Status chance provenance is partially mapped: eight chance words live in the copied 136-byte source action; negative HP changes overwrite two removal offsets based on side-marker difference, and multi-target flag `$0100` divides the whole chance-word range by target count. The pointer setup for authored source action records and other chance producers remain open.
+
+
+The new [battle status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md) maps the after-queue order of HP ticks, timed-status expiry, and recovery scans. It records source-level masks and timer fields, while keeping status names, chance tables, and the incoming DP `$54` tick-scratch state unresolved. No live ROM path was tested.
