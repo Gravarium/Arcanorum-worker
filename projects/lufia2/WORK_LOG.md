@@ -595,7 +595,7 @@ Battle status-roll step follow-up: traced the add/remove status mask initializat
 Status/RNG threshold link: connected the `$80:8299` limit-100 call to `Lufia2RandomScale`, which returns a value in `0..99`. The action applies an added or removed status when that sample is below its corresponding chance byte (for chance values in `0..100`); exact chance-table data and distribution are still unverified. Replaced the synthetic remove-path edge cases with in-range values and reran all four strict C11 step checks successfully.
 
 
-Synthetic battle/capsule regression sweep: reran the action-bias (5), actor-bias (4), multi-target scaling (10), empty-target mask (1), capsule action-pointer (6), capsule turn-eligibility (225), and status-roll step (4) harnesses. All **255 synthetic checks** passed. They use fixture buses/tables and do not establish original-ROM or gameplay behavior.
+Synthetic battle/capsule regression sweep: reran the action-bias (5), actor-bias (4), multi-target scaling (11), empty-target mask (1), capsule action-pointer (6), capsule turn-eligibility (225), and status-roll step (4) harnesses. All **256 synthetic checks** passed. They use fixture buses/tables and do not establish original-ROM or gameplay behavior.
 
 
 Multi-target status-chance follow-up: extended the existing synthetic two-target fixture with action-record offset +120, a status-chance word, and verified the source word `99` becomes `49` under the two-target divide and that the working-action copy receives `49`. The fixture now passes 11 checks; it still uses synthetic source data and does not establish a ROM chance value or end-to-end status result.
