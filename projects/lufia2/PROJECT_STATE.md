@@ -214,3 +214,8 @@ Mapped all four direct `$85:CDFA` calls in the USA listing and linked party-deri
 ## Enemy battler-script route
 
 Enemy-side action dispatch is now connected to script execution: actor high-bit route loads its action record and calls `$81:B1C9`; battler record offset `$4A` selects a relative script offset, with character ID at `$50` resolving the bank-$96 base. Zero offset falls back to `$85:EF20`; `$81:FAC9` builds the banked pointer and invokes `$85:B452`. This maps script delivery, not the enemy's action-choice rules or script/table contents.
+
+
+## Battler record pointer continuation
+
+The enemy script path now has a source-traced actor-to-record step: enemy turn collection produces `$80 | one-hot-slot`; `$81:C5CF` decodes that to a pointer from `$85:9EC8`. Non-enemy markers resolve party slots 0–3 and Capsule slot 4 through `$0A64`. This connects the queue identity to the battler script record before script dispatch; raw pointer data and zero-marker runtime behavior remain unknown.
