@@ -96,6 +96,19 @@ int main(void) {
     const uint8_t stale_box[4] = {0x91u, 0x92u, 0x93u, 0x94u};
     if (!run_case(&memory, &bus, "missing map-list record retains scratch", 0x55u, 0xe1u, 0x60u, 1u, stale_box)) return 1;
     ++checks;
+
+    bus.bytes[0x7ef022u] = 0x00u;
+    bus.bytes[0x7ef023u] = 0x01u;
+    bus.bytes[0x7ef100u] = 0x00u;
+    bus.bytes[0x7ef101u] = 0xaau;
+    bus.bytes[0x7ef102u] = 0xbbu;
+    bus.bytes[0x009fu] = 0x01u;
+    bus.bytes[0x00a0u] = 0x02u;
+    bus.bytes[0x00a1u] = 0xccu;
+    bus.bytes[0x00a2u] = 0xddu;
+    const uint8_t actor_position_box[4] = {0xaau, 0xbbu, 0xccu, 0xddu};
+    if (!run_case(&memory, &bus, "actor position keeps scratch tail", 0x55u, 0xe1u, 0x20u, 1u, actor_position_box)) return 1;
+    ++checks;
     printf("event set-point opcode checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;
