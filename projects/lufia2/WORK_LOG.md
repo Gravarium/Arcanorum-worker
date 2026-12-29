@@ -272,3 +272,8 @@ Traced six enemy slots from `$85:9EC8` pointer initialization and `$1345` slot k
 ## `$4A` script-offset producer
 
 Parsed the dynamic field-copy loop in `$81:FC0B`: zero-terminated 3-byte entries carry an 8-bit selector and 16-bit value; selectors >=6 write to destination `$48 + 2*(selector-6)`. Selector 7 therefore supplies the word consumed at `$4A` by `$81:B1C9`. This closes the producer mechanism for the battler script offset but not its data values or per-enemy presence. Updated battle report/coverage.
+
+
+## Archive source materialization check
+
+Fresh-cloned `Gravarium/Arcanorum-worker` at `9115bd990abed37c8363acce84a2f70f1d00d473` and ran a recursive submodule checkout. The `projects/lufia2/upstream/Lufia2SNESRecomp` link resolved to the exact analyzed root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`; both pinned dependencies also checked out at their recorded SHAs. Updated [SOURCE_BASIS.md](SOURCE_BASIS.md) with the reproducible evidence. The source remains attributed upstream content referenced by a gitlink; no duplicate source blobs were copied into the archive. No ROM or gameplay test was involved.
