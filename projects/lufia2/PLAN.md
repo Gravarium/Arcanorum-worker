@@ -615,3 +615,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Damit ist der Namensbereich `WRAM_EVENT_FLAGS` nicht als Alias für das gesamte 0x22C-Byte-Snapshotsegment zu verstehen; das Snapshotsegment fasst mehrere getrennte Felder zusammen.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
 - Nächste Arbeit: verbleibende Übergangs- und Eventscriptpfade nach anderen Schreibwegen in den Conditionbereich durchsuchen; die konkrete Datenbelegung bleibt payloadabhängig.
+
+
+### Direkte CHOICE_FLAGS-Referenzen inventarisiert am 2026-12-29
+
+- Repositoryweite gezielte Suche nach Aliasname und Adresse in `lib/lufia2-decomp/src`.
+- Direkte Leser: Mapobjektinitialisierung, bedingtes Eventobjekt D5, Gruppenobjektzählung und Rewardkandidaten-/Rewardpfade. Direkte Schreiber: Rewardclaim/Choice-Verbrauch und Saved-Scene-Reset. Capture/Restore erfolgt zusätzlich über den belegten 0x22C-Byte-Feldsnapshottransfer.
+- Reguläre Eventflags adressieren mit 8-Bit-Flagindex nur `$077E-$079D` und nicht CHOICE_FLAGS. Die Inventur erfasst symbolische Direktreferenzen; indirekte Transfers müssen weiter separat anhand ihrer Bereichsgrenzen geprüft werden.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
+- Nächste Arbeit: Übergangspfade mit breiten Kopien prüfen und dann zum nächsten offenen Systembereich übergehen.
