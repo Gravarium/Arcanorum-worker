@@ -4,13 +4,13 @@ This report describes the field-event script VM reconstructed in the pinned deco
 
 ## VM execution path
 
-Verified from `lib/lufia2-decomp/src/field/field_event_script.c` and `event_script_internal.h`:
+Verified from `Cellenseres/Lufia2Decomp` revision `91041650eadc44c80801a24eca026ecf43689590`, principally `src/field/field_event_script.c` and `event_script_internal.h`:
 
 1. The script reader fetches one byte at a time through the 24-bit running pointer. `$80:E8B9` advances the byte cursor; the documented LoROM window rule advances the bank when Y wraps below `$8000`. The two-byte reader is little-endian.
 2. The fetched opcode byte is doubled and used as a 16-bit offset into the handler table at `$80:E5A4`.
 3. The selected handler is dispatched to control-flow, variable/condition, actor/object, camera/render or transition logic. Several handler families share one routine; handler addresses are table values, not the opcode's own address.
 4. Goto reads a 16-bit operand and adds it to the stored 24-bit script base. Calls/returns use the event call-frame area and per-slot depth.
-5. The runner advances, ends, yields, or hands control back to the original 65816 path depending on the handler result. A per-tick weighted budget is capped at `4096`; selected expensive operations add `63` or `255` to that budget.
+5. The runner advances, ends, yields, or hands control back to the original 65816 path depending on the handler result. The per-tick opcode limit is `4096`; selected expensive operations add `63` or `255` to the accounting total.
 
 ## Runtime state
 
@@ -18,16 +18,26 @@ The internal header labels these event structures:
 
 | State | Address/shape | Evidence and limits |
 |---|---|---|
-| Active event slots | 8 slots; timer byte uses bit 7 as armed and low 7 bits as frames remaining | Exact timer meaning documented in `event_script_internal.h`; frame decrement timing still needs a caller/runtime trace |
-| Per-slot cursor | 3-byte pointer per slot at `$7F:D134` | Bank and pointer are saved/restored when slot execution changes |
-| Per-slot flags | `$7F:D14C`; opcodes `$19`, `$1E`, and `$2B` test selected bits | Full semantic names are not assigned to every bit |
-| Script variables | `$7F:D074`; value operands `$A0–$BF` address 32 entries | Direct mapping is represented by the event variable reader |
-| Event points | 64 X/Y point entries selected by operands `$E0–$FF` | Point arithmetic and conversion handlers exist; each point's gameplay meaning depends on scripts/data |
-| Script flags | `$7F:D100`; flag n is bit `n & 7` of byte `n >> 3` | The script flag test/set/clear handlers use this bit layout |
-| Call frames | 13 × 10 bytes; frame tag stores depth and slot | The frame includes four saved slot variables and two condition bytes; full field semantics vary by use |
-| Condition result | `$7F:D19A`; bit 7 means true | Written/read by condition and branch handlers |
+| Active event slots | 8 slots; timer byte uses bit 7 as armed and low 7 bits as frames remaining | Header comment and timer code. An armed `$80` decrements to `$7F` and disarms. |
+| Per-slot cursor | 3-byte pointer per slot at `$7F:D134` | Bank and pointer are saved/restored when slot execution changes. |
+| Per-slot flags | `$7F:D14C`; opcodes `$19`, `$1E`, and `$2B` test selected bits | Full semantic names are not assigned to every bit. |
+| Script variables | `$7F:D074`; value operands `$A0–$BF` address 32 entries | Direct mapping is represented by the event variable reader. |
+| Event points | 64 X/Y point entries selected by operands `$E0–$FF` | Point arithmetic and conversion handlers exist; each point's gameplay meaning depends on scripts/data. |
+| Script flags | `$7F:D100`; flag n is bit `n & 7` of byte `n >> 3` | The script flag test/set/clear handlers use this bit layout. |
+| Call-frame storage (conflicted) | Header says 13 frames × 10 bytes at `$7F:D466`, frame size `$0A`, end offset `$80`; depth bytes begin at `$7F:D4E6` | The source comment and memory map disagree at the upper boundary; see “Call-frame layout conflict” below. Do not treat 13 independent complete frames as verified. |
+| Condition result | `$7F:D19A`; bit 7 means true | Written/read by condition and branch handlers. |
 
 There are also 4 arrays of 8 slot variables and a saved variable block used by operands `$FB–$FE`. Operand `$FF` retains an alias behavior described in source comments; do not normalize it into an ordinary fifth slot variable.
+
+## Call-frame layout conflict
+
+The pinned source exposes three statements that cannot all describe a non-overlapping layout:
+
+- `event_script_internal.h` defines the frame base as `$7F:D466`, size `$0A`, end offset `$80`, and says “13 x 10 bytes”.
+- The call-frame fields use offsets `+0` for the tag, `+4..+7` for four saved variables, and `+8/+9` for condition bytes. The thirteenth frame begins at offset `$78`, so its final condition byte is at `$7F:D4E7`.
+- The same header places per-slot call-depth bytes at `$7F:D4E6`, exactly base + `$80`. Meanwhile the memory-map catalog describes `field_event_call_records` at `$7F:D466` as 32 records of 4 bytes, cleared by a map-load path through offset `$7F:D4E5`.
+
+Thus the last purported frame's two condition bytes overlap the start of the depth array. The map-load clear extent instead covers 128 bytes and does not clear those two bytes. This could reflect an incorrect comment, a wrong frame boundary/depth address, intentional aliasing, or an analysis artifact; the current evidence does not settle which. The implementation and report should preserve this as an open issue until the native listing and all read/write paths are reconciled. No frame-capacity or maximum nesting claim should be derived from the “13 x 10” comment alone.
 
 ## Confirmed opcode families
 
@@ -66,6 +76,7 @@ The text/dialogue VM is separate. `src/text/text_engine.c` has its own opcode-ta
 
 - Reconstruct the complete 256-entry handler table from authorized data and compare every entry to the enum/dispatch path.
 - Trace event-list discovery, slot scheduling, timer decrement and map-load reset in actual caller order.
+- Resolve the call-frame/depth overlap by auditing the native listing and every frame/depth read, write and clear path.
 - Document operand byte counts, pointer changes and flags for every opcode, including all neutral names.
 - Link map event points and scripts to concrete quest triggers only when data-bearing evidence is available.
 - Verify loop, call-depth, timeout, and bank-wrap behavior using source-level test fixtures or exact-ROM traces.
