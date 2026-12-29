@@ -1095,3 +1095,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Neuer Bericht `research/card-table.md`: beide Sessionvarianten, Exchange-Einsatz, Linienwahl, Zufallsmoduswahl, Matchauswertung und Auszahlungszweige aus dem gepinnten C-Quellstand verfolgt.
 - Bestätigte Grenzen: Funktionsindexstatus `verified` wurde nicht als neuer Laufzeittest ausgegeben. Tabellenpayload/Odds, sichtbarer Minispielname, symbolische Bedeutungen und Guthaben-Persistenz bleiben offen.
 - README-Index und zentraler Projektstand verlinken auf die neuen Seiten. Keine ROM- oder Originalressourcen in den Walker-Bereich kopiert.
+
+### Save-/Load-Persistenzpfad von Caller bis Feldsnapshot verbunden
+
+- Neuer Abschnitt in `research/menus-and-save.md`: `SaveGameFile → Feldsnapshot erfassen → Record packen → Slot schreiben`; Load prüft den Dateimarker und ruft Feld-Restore vor dem gepackten Record-Restore auf.
+- Feldsnapshot-Blöcke: 0x22C Eventflags, 0x164 Actor-/Recordbereich, 9 Objektzustandsbytes, 9 Szenenbytes und 4 Scriptflags; Map, Layer, Hintergrund plus drei unbenannte Bytes zusätzlich kopiert.
+- Innerer Prüfsummenpfad prüft 0x435 Bytes ab Bufferoffset 0x3BC8 gegen das Wort bei 0x3FFD. Nach erfolgreichem Unpack folgen Partyzählung/-verarbeitung und mehrere Rebuild-Handoffs.
+- Die SNES-Savepfade schreiben SRAM-Slots; eine INI-Datei gehört nicht zum hier untersuchten Original-Spielpfad. Host-Konfiguration des PC-Recompilers bleibt eine separate Analyse.
+- Belegstatus: Quellablauf aus gepinntem C nachvollzogen; keine Original-Laufzeit in diesem Arbeitsschritt. Vollständige Unterfeldkarte und Rebuild-Semantik bleiben offen.
