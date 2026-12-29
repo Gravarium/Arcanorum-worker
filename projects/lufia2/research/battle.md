@@ -659,4 +659,4 @@ Fundstellen: `src/battle/battle_action_work.c` (`Lufia2BattleActionRecordPointer
 
 Die Quellauflistung `recomp/program/usa.asm` enthält den Zugriff auf $85:9EEC, aber sie ist keine vollständige ROM-Dump-/Datenrepräsentation. `scripts/program_listing.py` beschreibt und implementiert, dass nur Programmcode in das Bild geschrieben und Grafik, Text, Karten und Audio auf null gesetzt werden; der erzeugte Datenbestand ist ausdrücklich nicht spielfähig. Im aktuellen Workspace wurde keine .sfc/.smc-Datei gefunden. Damit sind die Adresse und der Zugriffspfad auf die Pointertabelle belegt, ihre tatsächlichen Tabellenbytes und die konkrete Payload nicht.
 
-Fundstellen: `recomp/program/usa.asm` (Callsites bei $85:CE20/$85:CE??); `scripts/program_listing.py` (Modulbeschreibung und Zero-Fill-Verhalten); Workspace-Suche nach .sfc/.smc am 2026-12-29.
+Fundstellen: `recomp/program/usa.asm` (Tabellenzugriffe an den Listing-Zeilen 24309 und 74097); `scripts/program_listing.py` (Modulbeschreibung und Zero-Fill-Verhalten); Workspace-Suche nach .sfc/.smc am 2026-12-29.
