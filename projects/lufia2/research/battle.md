@@ -715,3 +715,15 @@ Das Byte WRAM_FIELD_BATTLE_RESULT liegt bei $7FF8A2 und wird im Kampf nicht nur 
 Daraus sind Kontrollflussbeobachtungen, keine vollständigen Spielsemantiken. Besonders Wert 2 ist als Resultnachrichten-/Loop-Exit-Zustand belegt, aber seine sichtbare Spielerbedeutung und alle erreichbaren Erzeuger müssen aus Daten und weiteren Callers bestimmt werden. Auch der genaue Zusammenhang zwischen Carry-Rückgaben von $85:93B7, Battle-Control-Flags und Resultatbyte braucht noch eine vollständige Caller-/Laufzeitprüfung.
 
 Fundstellen: battle/battle_outcome.c, battle/battle_action_presentation.c, battle/battle_collective_actions.c, battle/battle_loop_internal.c, battle/battle_lifecycle_internal.c, battle/battle_commands.c, field/field_battle_transition.c und world/world_scene.c. Keine ROM-Payload oder Originalspiel-Laufzeit wurde in diesem Schritt verwendet.
+
+
+## Vollständige Post-Loop-Reihenfolge bis zur Feldrückkehr
+
+Der Battle-Entry bei $81:8821 folgt im Quellcode dieser Kette: BattleBeginSession → Setup $81:8000 → Mainloop $81:886F → BattleFinishSession. Der Mainloop läuft Frame-Upkeep, gegebenenfalls Party-/Capsule-/Enemyaktionen, Tilemap-Cleanup und prüft dann den Ergebnisbyte.
+
+1. Wenn BattleFinishMainLoop Resultatbyte 0 liest, ruft es $85:E7BC, setzt A auf 29 und ruft $81:D9E1 (BattleResults). Dort werden abhängig von $0B51&$03 optionale 24-Bit-EXP-/Goldskalierungen angewendet, Meldungen und ein möglicher Itemreward verarbeitet, vorhandene nicht kampfunfähige Partyrecords erhalten jeweils den gespeicherten EXP-Wert, das Capsule-Record wird separat behandelt und Gold wird addiert. Danach wird der kumulative Kampfzähler aus $7FF8A5 hinzugefügt, sofern die 8-Bit-Addition keinen Carry erzeugt. Diese Resultatfolge ist im Detail auch im Abschnitt Ergebnisphase dieses Berichts beschrieben.
+2. Bei jedem Nichtnullresultatbyte überspringt BattleFinishMainLoop diesen Resultat-/Rewardcall. Daraus allein folgt nicht, ob der betreffende Ausgang Flucht, Niederlage, Skriptereignis oder ein anderer Sonderfall ist.
+3. Beide Pfade kehren aus dem Mainloop zurück in BattleFinishSession. Diese Routine stellt den gespeicherten Stack wieder her, ruft $85:EDBB und $85:EEA1 als Post-Loop-Schritte auf, führt $81:876B (BattleExit) aus und beendet danach den Battle-Sessionkontext: Scriptkontext nullen und gesicherte Register/Status/DB wiederherstellen.
+4. Der äußere Feld-Caller $83:845B nimmt anschließend den Feldpfad wieder auf. Er verzweigt anhand Battle-Source und Type/Value/Flags, löscht den Reload-Request $05B3 und ruft $83:85DC. Der Weltkarten-Caller besitzt eigene Pose-/Positionswiederherstellung und nutzt den Resultatwert 1 für den Übergang nach $83:ACEF.
+
+Damit sind die Call-Reihenfolge und die am Code sichtbaren Gates bestimmt. Nicht geklärt sind noch die vollständige Semantik von Resultat 2 und weiteren nicht-null Werten, alle Zugangswege zu ihnen, sowie ob Sonder-/Scriptkämpfe in allen Maps exakt denselben Reward- und Post-Loop-Pfad erreichen. Die Quelle zeigt keine ROM-Payload; keine Laufzeitprüfung erfolgte.
