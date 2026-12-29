@@ -63,3 +63,14 @@ Continue from the already mapped handler and `$97:F63B` lookup by tracing how th
 Added `tools/capsule_turn_eligibility_test.c`, which calls the reconstructed `Lufia2BattleQueueCapsuleTurn` entry with a 24-bit synthetic bus and caller DB `$97`, matching the API's documented calling convention. The two fixtures cover (1) a zero capsule pointer and (2) pointer `$10DF` with status byte `$2C`, which intersects the source's `$2C` no-turn mask. In both paths the routine returns before randomized priority generation and the 36-byte queue region remains unchanged. Local strict C11 compile/run passed 2 checks.
 
 This confirms the two early rejection paths in the extracted implementation only. It does not test an eligible turn because that path depends on the random-priority machinery and related synthetic state; it says nothing about ROM-authored battle values, actual Capsule actions, or runtime behavior.
+
+
+## Action parameter producer boundary
+
+The Capsule handler reads its 16-bit parameter from the 12-byte action work record at `$7F:F456` (base `$7F:F44E`, byte offset 8). It passes that value to the source-extracted `$81:F476` helper, which doubles the 16-bit parameter, indexes words from `$97:F63B`, and adds the table base to the loaded word. The handler then uses the resulting word as a two-part value: its low byte is sent through the action-message lookup call, and the transformed high byte is stored as the shared action-effect ID at `$7E:1548` (named via the palette-fade field alias). The common action runner follows.
+
+The 12-byte action work record is populated through the shared action-record loader/copy path. That path follows a record pointer selected by action state; the local source does not expose a Capsule-specific producer that establishes the authored parameter or its table entry. The battle-command writers found for attack, spell, item, and IP populate the staged party command parameter at `$7E:F00A`; they do not prove Capsule parameter values. A separate follow-up path can write parameter zero while staging action type 1, but that is not evidence for the Capsule action-table producer.
+
+- **Confirmed:** the handler input location, 16-bit parameter width, doubled lookup index, table base, low/high-byte split, effect-ID destination, and common action-runner call are source-defined. Generic action-record loading copies 12 bytes from the selected source record.
+- **Unknown:** which table rows are used by Capsule actions, who writes the reachable Capsule action-record parameter in original encounters, the values and meanings in `$97:F63B`, and complete target/effect semantics. The action table bytes are outside the currently available evidence; no ROM/runtime check was made.
+
