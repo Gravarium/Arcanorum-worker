@@ -286,7 +286,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Walker-Zweig `Gravarium/Arcanorum-worker` / `codex/lufia2-project-area-20261120` wurde mit dem aktuellen Workspace abgeglichen.
 - Im Workspace liegen `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590` und `snesrecomp-platform` `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
-- Im Walker-Bereich wurden vierzehn vorhandene Forschungs-/Projektdateien verifiziert. Vier vorgesehene Dateien sind dort noch nicht vorhanden: Quest-/Story, Feld/Kollision, Menüs/Speichern und Regionsvergleich.
+- Im Walker-Bereich wurden fünfzehn vorhandene Forschungs-/Projektdateien verifiziert. Vier vorgesehene Dateien sind dort noch nicht vorhanden: Quest-/Story, Feld/Kollision, Menüs/Speichern und Regionsvergleich.
 - Geänderte Walker-Dateien: `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Die Quellrepos, Submodule und ROM-Dateien sind nicht in den Walker-Unterordner kopiert. Das Inventar markiert diesen Unterschied ausdrücklich; es behauptet keine vollständige Spieleabdeckung.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Dokumentationsschritt.
