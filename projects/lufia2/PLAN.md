@@ -860,3 +860,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Korrektur: OpBitValue erhält eine Bitmaske, keinen nullbasierten Bitindex. Die Sessionzielauswahl testet Maske $02 (Bit 1), die Resume-/Destinationwahl Maske $80 (Bit 7). Eine frühere Notiz mit Maske $04 war falsch.
 - Korrektur im Kampfbericht: das Reward-Gate prüft A & $03 != 0, nicht Statusbit $08. Bei Treffer läuft ResultScaleReward für EXP und Gold, das jeweils einmal 24-Bit nach links schiebt, bei fehlendem Carry ein zweites Mal und danach begrenzt. Die semantische Bedeutung der unteren B51-Bits bleibt offen.
 - Quellstellen: core/cpu_ops.h, field_session_setup.c, battle_results.c und metadata/memory_map.toml. Berichte: research/battle.md, research/initialization-and-resets.md, research/map-and-event-index.md.
+
+
+### HP-Delta-Anwendung quellseitig präzisiert am 2026-12-29
+
+- Geprüft: Lufia2BattleApplyTargetAction ($85:D0CD), ApplyHitPointChange und WRAM_BATTLE_APPLIED_HP_CHANGE im aktuellen Decomp-Pin.
+- 16-Bit-Semantik: positive HP-Änderung wird an MaxHP begrenzt; negative Änderung wird per Carry-Unterlauf an null begrenzt; HP=0 setzt Statusmaske $04 und meldet Defeat.
+- Das incoming Delta wird vor dem Clamp in WRAM_BATTLE_APPLIED_HP_CHANGE ($7E:0A2E) kopiert und dort im Helper nicht überschrieben; UI-Verwendung dieses Slots bleibt separat zu prüfen.
+- Bericht: research/battle.md. Tabellenwerte, Vorberechnung der Deltaquellen und Original-Laufzeitpfade bleiben offen.
