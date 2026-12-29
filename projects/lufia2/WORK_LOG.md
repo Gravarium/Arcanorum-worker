@@ -765,3 +765,5 @@ Closed the source-side pending-list offset contract: `$7E:F028` is loaded into 1
 Enumerated additional byte-7/byte-8 consumers. State mask `$02` gates point-record lookup in one branch and action-2 record application in another; `$20` gates action-1 application; `$08/$10` feed interaction selection. Properties mask `$04` gates leader reaction and movement height comparison; `$02` selects the movement event path or, in interaction selection, a jump/push branch. No complete gameplay labels or exhaustive runtime set are inferred.
 
 Added the field-event consumer of byte-7 bit `$01`: IF/UNLESS cell-type opcodes test this bit after the `$F0` attribute-key gate, with gate-clear returning zero. This confirms another raw predicate caller while leaving the underlying map meaning unresolved.
+
+Checked direct WRAM literals against the byte-7/byte-8 array extents and found a cross-system alias: world-scene window streams begin at `$7F:D400`, inside the byte-8 array, and the scene reset writes that exact address. Recorded the byte overlap and its unresolved temporal lifetime; did not label it a bug without a concurrent-use path.

@@ -69,6 +69,12 @@ Der Consumer-Abgleich im Source zeigt folgende konkrete Tests. Die Bitnamen blei
 
 `Lufia2FieldProbeObjectAttributes` liefert die zusammengeführten Byte-8-/Byte-7-Werte für den Movement-Caller; die separate `Lufia2FieldProbeObjectProperties`-Routine hat im geprüften Source keinen direkten Aufruf. Der Event-Cell-Type-Opcode liest den Statebyte-1-Fall über denselben Key-/Gate-Vertrag. Diese Callsite-Inventur ordnet nur Branchwirkungen zu. Sie beweist weder gegenseitig ausschließende Bitfelder noch vollständige Gameplay-Namen, alle möglichen Callpfade oder konkrete Datenbelegung.
 
+## WRAM-Alias mit World-Scene-Streams
+
+`WRAM_FIELD_MAP_RECORD_BYTE8` beginnt bei `$7F:D386` und hat 224 Byte; sein letzter Slot liegt bei `$7F:D465`. `world_scene_layout.c` definiert `SCENE_WINDOW_STREAMS` ab `$7F:D400` mit deklariertem Bereich `$800` Byte. Damit überlappt der deklarierte Streambereich physisch die ersten `$66` Bytes des Properties-Arrays (Maprecord-Indizes `$7A..$DF`, biasierte Keys `$8A..$EF`). Die sichtbaren Resetstores schreiben unter anderem `$7F:D400`; diese Adresse ist Properties-Slot 122.
+
+Das belegt eine WRAM-Aliasbeziehung, aber keinen gleichzeitigen Datenkonflikt. Der World-Scene-Code läuft nur bei seinem `WorldSceneResourceEntry`-Gate; die Source-Auszüge belegen hier nicht, ob die Byte-8-Werte zu diesem Zeitpunkt noch live gebraucht werden oder vorher ersetzt/nicht geladen wurden. Weitere Ziele innerhalb des deklarierten Streambereichs können außerhalb des Properties-Arrays liegen. Die Phasen-/Lebensdauerfrage bleibt offen und ist für vollständige WRAM- und Szenen-Rekonstruktion relevant.
+
 ### Push-Zweig: Pending-Slot, Zielprüfung und Actor-Aktualisierung
 
 Wenn `byte[header+5] >= 2`, ruft der Object-VM-Pfad `Lufia2FieldFindPendingObject` mit den bereits in DP `$9F/$A0` bereitliegenden Probe-Koordinaten auf. Der Finder scannt die 48 Pending-Slots (`0..47`, `WRAM_FIELD_PENDING_RECORD_X_COUNT`) und vergleicht X und Y byteweise; Treffer gibt Slotindex X mit Carry clear zurück, kein Treffer setzt Carry und gibt die Anzahl zurück. Die Object-VM legt den Suchwert in `$7F:D0BE` ab und ruft danach `Lufia2FieldPushPendingObject`.
