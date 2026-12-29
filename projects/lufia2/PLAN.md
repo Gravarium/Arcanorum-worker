@@ -1103,3 +1103,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Innerer Prüfsummenpfad prüft 0x435 Bytes ab Bufferoffset 0x3BC8 gegen das Wort bei 0x3FFD. Nach erfolgreichem Unpack folgen Partyzählung/-verarbeitung und mehrere Rebuild-Handoffs.
 - Die SNES-Savepfade schreiben SRAM-Slots; eine INI-Datei gehört nicht zum hier untersuchten Original-Spielpfad. Host-Konfiguration des PC-Recompilers bleibt eine separate Analyse.
 - Belegstatus: Quellablauf aus gepinntem C nachvollzogen; keine Original-Laufzeit in diesem Arbeitsschritt. Vollständige Unterfeldkarte und Rebuild-Semantik bleiben offen.
+
+### PC-Port config.ini und Ctrl+R-Resetpfad getrennt vom Spielsave verfolgt
+
+- Neuer Bericht `research/pc-config-and-reset.md` verfolgt Host-Start, `EnsureDefaultConfig`, `platform.ini`, Launcher-Persistenz sowie Reset-Keydispatch in `src/main.c`.
+- Bestehende `config.ini` wird beim Start nicht durch Defaults ersetzt; bei fehlender Datei wird die eingebaute Vorlage geschrieben. Controllerbelegung wird laut Vorlage separat in `keybinds.ini` gehalten.
+- `Ctrl+R` lädt den nach dem ersten Frame erstellten Power-On-Snapshot. SRAM wird davor temporär gesichert und danach restauriert; die INI-Dateien bleiben außerhalb dieses Resetpfads.
+- SNES-Spielstände bleiben davon getrennt: vier SRAM-Dateien/Slots im Originalspielpfad. „INI zurücksetzen“ ist daher eine Host-Einstellungssache, kein SNES-Spielreset.
+- Quellbefund am Recompiler-Pin `8c0c315d036ce38f48c18c1c766c78c7082e180b`; kein GUI-Laufzeittest und kein Dateilöschtest durchgeführt. Vollständiger Settings-Reset-UI-Pfad bleibt offen.
