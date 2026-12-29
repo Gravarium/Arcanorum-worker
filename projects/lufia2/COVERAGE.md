@@ -71,3 +71,6 @@ Battle status-gate follow-up: `BATTLE_STATUS_NO_TURN_MASK` is the composite `$2C
 
 
 Timed-status expiry follow-up: the expiration scan walks two selector-mask groups, skips unresolved/downed targets, checks a selected record's `$80` timed flag, decrements its byte-`+6` timer, and at zero clears actor-status bit `$80` before the expiration phrase/message path. This does not clear no-turn bits `$04/$08/$20`. `Lufia2BattleExecuteTurns` calls expiry `$85:9099` then recovery `$85:8F67` after the queue's zero terminator; the early carry exit bypasses this sequence. See the [battle report](research/battle-encounters-turn-order-and-outcome.md); no ROM/runtime check was made.
+
+
+Battle target-slot join: status-scan masks resolve through $81:B2B5 into the common pointer sequence: party indices 0–3, Capsule index 4, enemy indices 5–10. This accounts for five party-side target bits with four active party pointers plus a distinct Capsule pointer. See the battle report and roster report.
