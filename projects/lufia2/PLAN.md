@@ -61,6 +61,7 @@ Ein Bereich gilt erst als implementierungsbereit, wenn die Regeln mit Quellen be
 - `research/party-and-progression.md`
 - `research/items-magic-equipment.md`
 - `research/capsule-monsters.md`
+- `research/arek-and-arek-daos-shrine.md`
 - `research/menus-and-save.md`
 - `research/region-differences.md`
 
@@ -148,3 +149,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Ablauf nachvollzogen: Sondernahrungs-Klassifizierung, Form-5-Sonderzweig, normale Nahrungstierwahl anhand 16-Bit-Schwellen, Meter-/Tierpfad und Formfortschritt bei Vergleich mit `$20`. Die ROM-Bytes der Tabellen waren nicht verfügbar; konkrete Schwellen, Itemzuordnung und sichtbare Bedeutung bleiben offen.
 - Keine neue ROM-Prüfung, keine Laufzeitbeobachtung und keine neuen Harness-Tests in diesem Teilschritt. Die zuvor dokumentierten 178 synthetischen Prüfungen ändern diesen Belegstatus nicht.
 - Nächste Schritte: Tabellen mit der exakten USA-ROM abgleichen, WRAM-Meterzellen zuordnen und Grenzfälle gezielt testen; danach den Save-Slot-Pack/Unpack-Harness erneut aufbauen.
+
+
+### Arek-/Schrein-Spur am 2026-12-29
+
+- Geprüft: `ENHANCEMENTS.md`, `src/lufia2_map_names.c`, `lib/lufia2-decomp/src/text/scene_text_resources.c` sowie verfügbare ROM-Dateien im Workspace.
+- Befund: Arek Daos Shrine ist in der Widescreen-Abdeckung genannt. Das ist Karten-/Darstellungsabdeckung und kein Beleg für einen Arek-Auftritt oder geheimen Trigger. Die tatsächlichen Namen und Text-/Eventdaten werden zur Laufzeit aus ROM-Ressourcen gelesen; im aktuellen Workspace lag keine `.sfc`-/`.smc`-Datei vor.
+- Geänderte Walker-Datei: `research/arek-and-arek-daos-shrine.md`; nächste Prüfung ist ROM-Mapname → Karten-ID → Event-/Text-/Objektverweise und globale Storyreferenzen.
+- Grenzen: keine ROM-Bytes analysiert, kein Eventpfad ausgeführt, keine Originalspielbeobachtung. Areks späterer Auftritt bleibt offen.
