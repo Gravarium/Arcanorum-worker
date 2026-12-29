@@ -22,6 +22,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/battle-action-execution-pipeline.md](research/battle-action-execution-pipeline.md) — queued turn-record loading, action preparation and action-type dispatch; enemy choice policy remains open.
 - [research/battle-script-vm.md](research/battle-script-vm.md) — battle script state, selected C opcode handlers, arithmetic and action fields; other opcodes run on LLE.
 - [research/battle-encounter-loading.md](research/battle-encounter-loading.md) — normal and special encounter loading, record consumption order, six enemy slots and placement bounds.
+- [research/battle-random-encounter-generation.md](research/battle-random-encounter-generation.md) — random group selection, party-count scaling, width filter, enemy-list shuffle and unresolved ROM table values.
 - [research/shared-rng-seed-refill.md](research/shared-rng-seed-refill.md) — shared 55-byte RNG table, boot seeding, XOR refill, scaled draws and cross-system state implications.
 
 ## Working basis
