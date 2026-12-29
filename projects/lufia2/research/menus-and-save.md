@@ -139,3 +139,16 @@ Der Speichervorgang ruft nach dem Previewaufbau den Packpfad auf. Dieser endet b
 
 **Hypothese:** Im normalen Save-Menüpfad stammen die 52 Bytes wahrscheinlich aus dem zuletzt dekodierten belegten Preview-Slot. Wenn kein belegter Slot existiert, ist die Quelle aus diesem Pfad allein nicht bestimmt.  
 **Offen:** Ob andere Child-/Runtimewriter zwischen Preview und Speichern eingreifen und ob diese Bytes bei Laden fachlich ausgewertet werden. Für beides gibt es hier keinen vollständigen Laufzeittrace.
+
+
+### Referenzsuche nach weiteren WRAM-Savebuffer-Zugriffen
+
+Eine Quellreferenzsuche über alle direkten `WRAM_SAVE_FILE_BUFFER`-Verwendungen im Decomp-Tree zeigt zusätzlich:
+
+- `save.c`: voller Slotdecoder schreibt Bufferoffsets 4..`0x7FF`; der Slotwriter liest diesen ganzen Nutzbereich.
+- `field_save_state.c`: snapshot-Schreibbereiche liegen bis zu den einzeln kopierten Bytes bei Bufferoffset `0x3BA`, also vor der offenen Tailspanne.
+- `battle_commands.c`: setzt beim Battle-Command-Setup nur die ersten `0xC0` Bufferbytes auf `$FF`.
+- `save_menu_build.c`, Tileeffect-Routinen und `menu_record_services.c`: die erfassten Zugriffe sind Lesen/Preview bzw. Tile-Quellzugriff.
+- Der direkte Save-Record-Schreiber `save_state_pack.c` endet beim dokumentierten Cursor `$7E:3FC8`.
+
+In den direkten symbolischen Bufferreferenzen wurde kein weiterer ausdrücklicher Writer für `$7E:3FC9–$7E:3FFC` gefunden. Das ist eine statische Quelltextsuche, kein vollständiger Alias-/Pointer-/Laufzeitbeweis: Child-Routinen mit indirekten WRAM-Pointern müssen separat ausgeschlossen werden. Das stützt die „letztes Preview“-Hypothese, beweist sie aber nicht.
