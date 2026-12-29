@@ -983,3 +983,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Inventar: 96 gepackte 16-Bit-Slots ab `$7E:0A8D`; ID-Maske `$01FF`, Mengenbits `$FE00`, Maximalmenge 99. Der Verbraucher scannt rückwärts, zieht eins ab und kompaktiert geleerte Slots hier nicht.
 - Quellbefund am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`; keine USA-Payload-/Laufzeitprüfung. Itemrecords, konkrete Effekte, Verhalten bei fehlendem Slot und Callers außerhalb dieses Menüpfads bleiben offen.
 - Bericht: `research/items-magic-equipment.md`.
+
+
+### Kampfstatus: Timerablauf und Recovery-Zielpfad präzisiert am 2026-12-29
+
+- Geänderte Dateien: `research/battle.md`, `README.md`.
+- Status-Scanfolge: fünf Partypositionen ab Maske `$10`, danach sechs Gegnerpositionen ab `$80`; gemeinsame Auflösung prüft Selektor, Actorrecord und Downed-Bit `$04`.
+- Timed Status: nur bei gesetztem `$80)-Bit wird Recordtimeroffset 6 als Byte dekrementiert. Exakt bei Ergebnis 0 wird nur das hohe Statusbit gelöscht und die Ablaufphrase 6 ausgegeben.
+- Recovery: Masken `$20`, `$10`, `$08` einzeln; jedes gesetzte Bit erhält einen eigenen RNG-Aufruf mit Grenze 7; genau Rückgabewert 4 löscht das jeweilige Bit. Die Quellbedingung wurde nicht als konkrete Prozentchance ausgegeben.
+- Quellbefund am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-Payload- oder In-Game-Prüfung. Konkrete Statusnamen, Record-Initialisierung und konkrete Zielzuordnung bleiben offen.
+- Bericht: `research/battle.md`.
