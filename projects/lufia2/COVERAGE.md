@@ -252,3 +252,6 @@ The [opcode dispatch report](research/field-event-opcode-table-and-dispatch.md) 
 
 
 Event-dispatch width: a width-aware analysis of the pinned code-only listing at `$80:CC35` (M1/X0) decodes the immediate as `LDA #$00; ROL A`; the carry from `ASL A` becomes the ninth bit before X16 `TAX`. Thus the full `opcode*2` index is consistent for all byte values in the source listing/C model. Exact US-ROM bytes and table words remain unverified. See [dispatch report](research/field-event-opcode-table-and-dispatch.md).
+
+
+Event opcode handler routing: source inventory accounts for 162/162 named handler constants across `EventScriptOpcode`, `Lufia2EventActorOpcode`, `Lufia2EventConditionOpcode`, `kEventCompares`, and `kEventCellOps`. Four names overlap the outer script and actor/object layers due to precharge plus semantic handling. Actual `$E5A4` table words, non-enum targets, authored-script reachability, and ROM/runtime confirmation remain open. See [handler-family report](research/event-opcode-handler-family-routing.md).
