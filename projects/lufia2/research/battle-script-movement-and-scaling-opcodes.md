@@ -1,0 +1,31 @@
+# Battle script movement and scaling opcodes
+
+## Scope and evidence
+
+This report traces source-visible effects and operand lengths for movement/action-state opcodes `$22`, `$37`, `$3C`, and `$57`. Evidence is the pinned `battle_script.c` and the listing in the source basis. It records storage effects and arithmetic sequence without assigning unverified presentation meanings. No ROM-backed script sample or runtime comparison was available.
+
+## Operand and effect map
+
+| Opcode ID | Handler | Bytes after opcode | Source-derived behavior |
+| --- | --- | ---: | --- |
+| `$22` | `MOVE_BY_STATS` | 5 | Reads a word, an encoded 16-bit value, then one byte. Writes the word to `$F45C`, sets `$F45A=$01DC` and action code `$0A`, adds the encoded value to stat indices `$08` and `$11`, stores the two's-complement of the sum in `$F462`, and sets `$F464=$20`. The final byte is consumed after these stores and has no subsequent C-side state write in this handler. |
+| `$37` | `JUMP_BACK` | 0 | Sets action code `$01`, action argument `$0000`, and `$F464=$40`. If `$F462` is zero, it sums stats `$04` and `$0D` plus the 16-bit value at `$F4CA`, stores the two's-complement result in `$F462`, then returns. |
+| `$3C` | `EXTEND_JUMP` | 0 | Reads stat `$08`. If `$F462` is nonzero, adds that stat to the magnitude represented by `$F462`, preserving its sign, and writes the updated value back. No script operand is read. |
+| `$57` | `SCALE_ACTION` | 3 | Reads a 16-bit action-bias word and one byte. The byte is always consumed: on the matching-actor path it becomes `WRAM_PARTY_STAT_MEMBER_INDEX`; otherwise the handler's fallback path consumes it. |
+
+`MOVE_BY_STATS`' first word and encoded value are distinct operands. The encoded value may resolve through the shared literal/variable format; the last byte's consumer is not represented as a named field in the current C routine.
+
+## `$57` scaling path
+
+The handler stores the first word in `WRAM_BATTLE_ACTION_BIAS`. It proceeds into the scaling body only when the first battler marker is not negative (bit 7 clear), and only when the resolved actor record's masked `$6E` value equals that bias. On the matching path, the third script byte is stored as the member-index multiplier.
+
+The selected record's field at offset `$14` is treated as signed by this helper: the caller takes its magnitude when negative, scales it, then restores its sign. Fields at offsets `$30` and `$42` are scaled when nonzero and then capped at 100. `BattleScaleActionValue` multiplies a 16-bit field by the 8-bit member-index multiplier, shifts the 24-bit product twice, returns the middle word, and saturates at `$7FFF` when the shifted result overflows or has the sign bit set. This description follows register and scratch operations; field labels and game-facing units remain unproven.
+
+The selector/record data needed to identify which actors and fields occur in authored scripts is still unavailable. This source path alone does not establish how often scaling runs or which values the original game supplies.
+
+## Evidence boundary
+
+- The operand lengths above are stable across the `$57` native C branch paths because both the matching and fallback paths consume the final byte.
+- `$22`'s fifth byte is fetched but is not written by the current handler body; no meaning is inferred from the fetch alone.
+- Addresses such as `$F45C`, `$F462`, `$F464`, `$F4CA`, and the selected-record offsets are internal storage references, not player-facing names.
+- Exact ROM table values, concrete encounter script sequences, and visual movement/animation parity remain open.
