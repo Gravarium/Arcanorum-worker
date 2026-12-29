@@ -16,7 +16,7 @@ This records the code's predicate and branch order. Status bit 2 is not given a 
 
 The status snapshot helper caches five pointer-based party status bytes and six fixed enemy status bytes. It reads them into the battle status cache before evaluating the outcome. The outcome-specific cleanup calls `Lufia2BattleClearRecordStatus` for the four party-record slots; this report does not assign meaning to each cleared bit.
 
-A separate `Lufia2BattleReleaseDefeatedEnemies` path checks enemy status bit 2 and clears selected enemy records, invalidates their sprite slots, and releases unused graphics groups. That routine uses a different status bit (`$04`) and record cleanup stage; its exact placement relative to every outcome branch requires the full caller trace.
+A separate `Lufia2BattleReleaseDefeatedEnemies` path checks enemy status bit 2 and clears selected enemy records, invalidates their sprite slots, and releases unused graphics groups. That routine tests the same raw bit (`$04`) but applies it in a separate record and sprite cleanup stage; its exact placement relative to every outcome branch requires the full caller trace.
 
 ## Result consumer
 
