@@ -1332,3 +1332,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - $85:EDBB führt 16-Bit-TRB mit Maske $FFFA auf sieben Statuswörtern ($0BBC + $BE×n) aus; erhalten bleiben $0001/$0004. $10EE wird null. Feldbedeutung dieser Statusbits bleibt offen.
 - $85:EEA1 überspringt Source 1/$FF; sonst schreibt es sechs Gruppenbytes plus Flagbyte in den 10-Byte-Encounterrecord bei $7FF756 + Resource×10. Der Offset entsteht über $4202/$4203/$4216.
 - Genaues Recordformat und Source-/Regionzuordnung sind weiter offen. Details in research/battle.md; statisch, ohne ROM-/Originalspiel-Laufzeittest.
+
+
+### Battle-Setup- und Exit-Menüzustand rückverfolgt (2026-12-29)
+
+- Setup lädt die persistierten 28 Submenu-Bytes; Exit packt die sieben temporären 7-Byte-Slots jeweils in vier Bytes zurück. Nibble-Differenzen, drei kopierte Bytes und zwei Direct-Page-Schreibwerte sind quellseitig kartiert.
+- $85:EDDB nullt bei Setup und Exit je vorhandenem Partyrecord 16 Bytes ab Offset $15 (vier Partyrecords).
+- Sichtbare Bedeutung der Submenu-Felder und genaue Semantik der bereinigten Partyrecordbytes bleiben offen. Details in research/battle.md; kein ROM-/Laufzeittest.
