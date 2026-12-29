@@ -264,3 +264,8 @@ Added a separate [world-map vehicle/movement report](research/world-map-vehicle-
 ## World-map encounter selection
 
 The new [encounter report](research/world-map-encounter-selection.md) maps the tile-center call, camera-cell counter and saturation edge, normal/special RNG gates, weighted group selection, and battle handoff. Source table values and semantic names for encounter kinds remain unresolved; the exact ROM was not used.
+
+
+## World encounter to battle-loader join
+
+The encounter report now follows staged world fields into battle loading: $7F:F8A0 becomes the battle-background ID; world sets source $7F:F8A3 to 1 and group/resource $7F:F8A4; the loader therefore calls the group generator and loads generated slot 0. Its source-$FF special-record path is distinct from the world special group-selection branch. The generator's six group bytes flow through $7F:F756..$7F:F75B into enemy group slots $1345..$134A. Table contents and background semantics remain open. See [world encounter report](research/world-map-encounter-selection.md).
