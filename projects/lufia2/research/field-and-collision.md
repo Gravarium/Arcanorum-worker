@@ -98,3 +98,19 @@ Der separate Helper `FieldClearCellFlagsAndPublish` (`$80:FBCE`) ruft über den 
 **Nicht belegt:** ob gepackte Daten für jeden Aufrufer frisch aus der ROM oder aus einem bereits veränderten WRAM-Zustand stammen; ob und wann jeder Callsite in normalen Spielsitzungen erreicht wird; konkrete Layer-/Mappayloadwerte; und die Laufzeitwirkung der Kantenmarkierungen auf echte Karten. Dafür fehlen ROM-/gamedata-Payload und Original-Laufzeitbeobachtung in diesem Workspace.
 
 **Fundstellen:** `src/field/field_map_install.c`, `field_session_setup.c` (Callsites `$83:AD5E/$83:B41C/$83:8592/$8E:B299`), `field_cell_edges.c` (`$80:F821` → `$80:ED0E`), `field_reload.c` (`$80:ED9C`), `field_publish.c` (`$80:FBCE`) und `field_diagnostics_control.c`.
+
+
+## Bewegungsprobe bis Metatile-Attributbyte
+
+Der Bewegungs-Handler (`Lufia2FieldHandlePlayerMovement`, `$83:BCC8`) hat zwei getrennte Prüfungen, die nicht als ein „Triggercheck“ zusammengefasst werden sollten:
+
+1. Bei gesetztem Feldkontrollbit `$01` liest er zunächst einen Feldschrittwert an der gespeicherten Step-Position (`$83:FB71`) und vergleicht den Schrittwert nach einem weiteren Hilfsaufruf. Ein Höhen-/Wertunterschied blockiert. Danach werden die Werte 4, 2 und 14 als Blockierfälle behandelt. Die Quelle sichert die Zahlen und Reihenfolge, nicht deren fachliche Namen.
+2. Danach ruft er den richtungsabhängigen Kollisionsdispatcher `$83:D87D`. Bei gesetztem Zero-Result geht es direkt in `CommitPlayerStep`; andernfalls folgen je nach Control-Bit weitere Zellwert-/Regionprüfungen.
+
+`$83:FB71` löst die Probe-Koordinate über `$83:F9D4` in einen Celloffset auf. Der Offset wird aus dem aktiven Slot-Tabellenoffset `$05AA`, der Cellbasis und der linearen Koordinate berechnet. Aus der 16-Bit-Zelle wird der Tile-/Metatileindex mit `CELL_TILE_MASK` gewonnen; dieser Index plus `WRAM_FIELD_METATILE_ATTRIBUTE_BASE` adressiert die Attributtabelle. Zurückgegeben wird deren **Bytewert**.
+
+Im freien Schrittpfad ruft `CommitPlayerStep` zuerst `$83:FC69`, `$83:C0EF` und dann `$83:FB71` auf. Der Wert wird mit 5 verglichen; der zusätzliche Richtungsvergleich auf 1 bestimmt, ob der anschließende Actor-Action-Aufruf den Wert 8 oder die Richtung erhält. Danach folgen Facingmarker-/Actorzustandsupdates und `FinishPlayerMovement`. Diese Folge beschreibt die dekompilierte Quelllogik, nicht den noch unbestätigten semantischen Namen für Wert 5.
+
+**Abgrenzung:** In diesem Pfad löst `$83:FB71` selbst keinen Eventscript- oder NPC-Dialogdispatch aus. Event-/Objektproben verwenden denselben Zellwert-Helper an anderen Callsites, etwa in `field_probe_records.c`; das ist ein separater Verbraucher. Die Zuordnung konkreter Attributwerte zu Gelände, Schritten, Begegnungen oder Triggern benötigt ROM-/gamedata-Werte und weitere Caller-Verfolgung.
+
+**Fundstellen:** `src/actor/actor_movement.c` (`$83:F9D4/$83:FB71`), `src/field/field_player_actions.c` (`$83:BCC8/$83:BD9C/$83:BDA2`), `src/field/field_probe_dispatchers.c` (`$83:D87D`), `src/field/field_probe_records.c`.
