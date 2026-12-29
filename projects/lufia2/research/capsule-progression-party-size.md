@@ -19,7 +19,7 @@ These dimensions are independently sourced and should not be collapsed into a si
 
 The battle setup code initializes `WRAM_BATTLE_CAPSULE_RECORD` to `$10DF`, then tests byte `$0A7F`. If that byte is `$FF`, its 8-bit increment wraps to zero and the setup replaces the capsule record pointer with zero. The turn queue only queues the capsule if this pointer is nonzero and the capsule record has no “cannot act” status bits. The battle-result path also skips capsule experience when `$0A7F` has its high bit set. Taken together, the source supports this narrow operational rule: `$0A7F = $FF` disables the capsule battle record/XP path; nonnegative values leave the record pointer enabled and do not trigger the XP early exit.
 
-The byte is still catalogued as unknown in the generated WRAM header and is also read/written as a menu/scene mode: default-record initialization writes `$FF`, while capsule-menu/session paths compare or write `7`. This prevents safely renaming it as a universal “capsule present” flag without tracing all caller contexts. It does establish the battle behavior of the sentinel value `$FF`, rather than merely inferring the behavior from storage sizes.
+The byte is still catalogued as unknown in the generated WRAM header. Other observed uses: default-record initialization writes `$FF`; capsule menu/session paths compare or write `7`, and the bulk capsule reset/load code loops over seven saved IDs when the byte is `7`; main-menu code uses the same byte as a special scene-mode gate. This prevents safely renaming it as a universal “capsule present” flag. It does establish the battle behavior of `$FF`, rather than merely inferring behavior from storage sizes.
 
 ## Capsule record selection
 
@@ -97,4 +97,6 @@ All paths below are relative to the pinned `lib/lufia2-decomp` submodule:
 - `src/battle/battle_targets.c` — four party record filling and separate capsule target-unavailable marker.
 - `src/battle/battle_setup_internal.c` — conditional setup of the separate capsule record pointer.
 - `src/battle/battle_turn_order.c` — separate capsule turn eligibility and queue insertion.
+- `src/battle/battle_results.c` — capsule experience early exit when `$0A7F` has its high bit set.
+- `src/system/default_records.c`, `src/field/field_session_setup.c`, `src/menu/menu_inventory_capsule_callers.c`, and `src/menu/menu_main_dispatch.c` — observed `$0A7F` initialization, `7` writes, and menu-mode reads.
 - `src/party/capsule_records.c`, `capsule_experience.c`, `capsule_stat_growth.c`, `capsule_feeding.c`, and `capsule_abilities.c` — capsule record and progression paths summarized above.
