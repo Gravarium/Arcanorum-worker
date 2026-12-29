@@ -1,0 +1,28 @@
+# Project state
+
+Updated 2026-12-29. This is a source audit and reconstruction archive, not a claim that Lufia II has been fully decompiled or that a 1:1 PC port is complete.
+
+## What is actually in scope
+
+The checked-out project is `Cellenseres/Lufia2SNESRecomp`, a recompilation/runtime project with the standalone `Lufia2Decomp` and `snesrecomp-platform` submodules pinned in [SOURCE_BASIS.md](SOURCE_BASIS.md). It contains a large set of native semantic routines, emulator/platform code, UI and widescreen assets, and documentation. This is the cloned technical basis currently available to continue from.
+
+It is not a recovered original C source tree. SNES behavior comes from 65816 code and data represented in the project/decompilation; source-level C names and comments are reconstruction interpretations. The checkout does not contain the commercial ROM, and this continuation did not inspect the uploaded ROM blob.
+
+## Confirmed progress from the source checkout and carried notes
+
+- The root and two submodule revisions are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md).
+- Existing project documentation includes a native runtime audit, verification notes, rendering runtime notes, settings, capture notes, a function index, memory map, architecture overview, SPC driver documentation, and decompilation status.
+- The latest source area investigated in this continuation is the graphics path: line-specific PPU register history is converted to an immutable portable frame capture; a generated PPU hook can record lines and intercept PPU memory writes; eligible captures may go to presenter jobs, while rejected/incomplete paths retain the serial renderer. See [graphics report](research/graphics-ppu-capture-and-offload.md).
+- Earlier notes carried in the conversation describe actor/object script lifecycle dispatch, pending object records, map object condition checks, and sound command/SPC transfer boundaries. Those notes are preserved as scoped research reports. They do not prove every opcode, caller, or runtime path.
+- Historical build notes report a Linux build and standalone decomp build succeeded. The same notes report no root CTest cases and a missing decomp CLI test script. See the qualifications in [SOURCE_BASIS.md](SOURCE_BASIS.md).
+
+## Current blockers to stronger completeness claims
+
+1. The exact US ROM is absent from the present workspace, so ROM hash, raw asset extraction, and ROM-to-source comparisons cannot be independently repeated here.
+2. Runtime behavior is only covered where tests/replays and fixtures exist. Prior notes are not a substitute for re-running those artifacts.
+3. Full map/event, dialogue, battle, item, capsule monster, save, RNG, sound, and graphics coverage is not demonstrated by the available progress notes. Use [COVERAGE.md](COVERAGE.md) as the current conservative ledger.
+4. Some paths depend on live PPU/APU state, caller context, or unavailable asset payloads. Keep these classified as unknown until evidence closes the gap.
+
+## Working rules
+
+For each next subsystem, state the exact source revision/files and evidence; classify conclusions as confirmed, inferred, or unknown; preserve original 65816 width, flags, ordering, and memory effects; add no guessed original values; and record the smallest reproducible build/test result. Do not equate function inventory size, an emulator build, or a successful sample replay with whole-game completeness.
