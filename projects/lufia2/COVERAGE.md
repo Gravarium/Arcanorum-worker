@@ -249,3 +249,6 @@ The [MP, attribute, and resource application report](research/battle-mp-attribut
 ## Field event opcode table lookup
 
 The [opcode dispatch report](research/field-event-opcode-table-and-dispatch.md) traces byte-index scaling, the 16-bit table-word read, specialized/default source dispatch families, the public one-op handoff boundary, and per-tick work-budget accounting. This does not inspect the original `$80:E5A4` table bytes or prove script reachability. The 174 documented byte IDs remain source-comment evidence only; unlabeled byte values are not classified as unsupported.
+
+
+Event-dispatch evidence boundary: the C model computes a full 16-bit `A*2` index, while the textual raw listing's `ASL/XBA/LDA/XBA/TAX` sequence has no M-width annotation. Do not treat high-bit opcode index equivalence as instruction-level verified until exact bytes and CPU width state are traced. See [dispatch report](research/field-event-opcode-table-and-dispatch.md).
