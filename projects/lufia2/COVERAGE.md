@@ -220,3 +220,6 @@ The synthetic multi-target fixture now also checks one action-record status-chan
 
 
 Action record provenance remains partial: `$85:CDFA` slot selection and party staging writes are mapped, but the original `$85:9EEC` pointer values and complete join to the 136-byte source-action pointer remain unknown.
+
+
+Status chance provenance boundary: confirmed the two `$110/$114` work-field overrides for negative HP changes and the target-count division of the full eight-chance-word range. Source action-pointer setup and complete authored-value provenance remain open; see [target-action report](research/battle-target-action-hp-mp-and-status.md).
