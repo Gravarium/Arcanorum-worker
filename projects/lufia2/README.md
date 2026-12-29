@@ -37,6 +37,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Field event VM execution and pointer contracts](research/field-event-vm-execution-and-pointer-contract.md)
 - [Field trigger to event slot path](research/field-trigger-to-event-slot-path.md)
 - [Field event list and condition records](research/field-event-list-and-condition-records.md)
+- [Arek/Daos evidence inventory](research/arek-daos-evidence-inventory.md)
 
 ## Provenance
 
