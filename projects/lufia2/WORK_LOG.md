@@ -447,3 +447,8 @@ Traced `$82:E691->$82:E6BE`: the selected spell is checked for each active menu-
 ## Spell shop purchase commit order
 
 The `$82:E167` route checks the selected price against 24-bit gold via `$82:9855` without mutation. If the subtraction leaves carry set, it calls `$82:983D` to charge, `$82:9971` to resolve the selected member record, `$82:E1DE` to insert the selected spell at the first `$FF` of the `+$96` list, then `$82:DE75` for post-transaction handling. This confirms price-check/charge/write order. Duplicate and applicability checks exist in per-member preparation, but input/UI enforcement connecting that state to every commit route remains open. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
+
+
+## Shop spell-state commit gate closed
+
+A whole-source callsite trace closes the normal shop member gate: `$82:E691` preparation assigns state 2 for ineligible, 3 for already present, or 0 for eligible/absent through `$86:8CF5`, which stores the supplied value in the member's animation slot. `$82:E167` reads that slot for the selected member and explicitly continues member selection on 2 or 3 before reaching price check, charge, or spell insertion. Thus neither disabled state can commit through this route. Other entry routes, stale-state behavior, and original runtime confirmation remain open. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
