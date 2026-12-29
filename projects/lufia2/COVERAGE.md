@@ -229,3 +229,8 @@ Battle status lifecycle: source maps the post-queue order (HP tick, timed expiry
 
 
 Status tick scratch provenance remains unknown at first entry: the immediate round/queue wrappers do not seed DP `$54`, while other battle-script paths reuse this generic scratch byte. Full predecessor action closure is still needed for a deterministic initial value.
+
+
+## Battle status evidence note
+
+Status tick arithmetic is documented at instruction-width level in [the lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md): the scratch location is the 16-bit direct-page word $54/$55 after REP #$20, including across the status-preserving RNG call. Its initial caller value, full queued-action predecessor closure, exact-ROM data, and runtime outcomes remain open.
