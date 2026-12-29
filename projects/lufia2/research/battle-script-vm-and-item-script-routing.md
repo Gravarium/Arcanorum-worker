@@ -32,7 +32,7 @@ The native dispatcher has source handlers for these broad families:
 - battle action state: action selection/queueing, spell action, summon, action work/record clearing, modifier clearing, timers, result flags
 - presentation and waits: status messages, display messages, effects, frame repeat/wait, popups, fade control
 
-This family list summarizes the native switch in `battle_script.c`; it is not an opcode-by-opcode semantic catalog.
+This family list summarizes the native switch in `battle_script.c`; it is not an opcode-by-opcode semantic catalog. The [opcode/handler ledger](battle-script-opcode-ledger.md) records the source's explicit IDs, unannotated handler constants, and unresolved table reachability.
 
 ## Coverage boundary
 
