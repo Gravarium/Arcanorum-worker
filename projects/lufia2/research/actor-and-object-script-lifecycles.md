@@ -68,3 +68,26 @@ Call-site search in the pinned decomp source found these families entering the s
 The shared allocator answers the slot-exhaustion question at the code level: it scans exactly 32 object actor slots and only initializes the first state byte without bit $80. The source does not establish a fallback queue or expansion beyond those 32 slots. This is separate from the 40-slot actor traversal and four active battle/menu party slots described in other reports.
 
 Call-site search is limited to this pinned C source checkout; it does not prove that every native/LLE call site is represented in C or that all script payloads are available. Opcode-to-map and spawn-ID-to-character mappings still require the missing data-bearing payloads.
+
+## Source-visible object opcode inventory
+
+The object VM reads the byte at its Y cursor, computes an outer handler-table offset from the high nibble, and reads a handler pointer from $83:F2C8. The bit $04 is also copied to carry before handler dispatch. Families $1x, $2x, $8x, $Ex and $Fx have secondary low-nibble tables in ObjectExecute. This describes dispatch mechanics only; without the table payload bytes and script streams, it does not establish which opcode values are reachable on any map.
+
+Names below are source labels from the pinned handler inventory. A label that repeats only a hexadecimal opcode is intentionally left semantically unresolved.
+
+| Family / opcode | Source-visible behavior label |
+|---|---|
+| $0x | Despawn slot |
+| $12, $13, $14 | NOP; center on screen; spin/zoom |
+| $1A, $1D | Sprite frame; mark blocked-event object |
+| $2C, $2F, $25, $3x, $8F, $FD | Set frame variants; $2F copies actor 0 position |
+| $2E | Set draw flags |
+| $4x, $5x, $6x, $7x, $80 | Wait; source label only; spawn child; loop start; loop end |
+| $82, $83, $E2, $EB, $F6, $F7 | Copy/reverse/calculate offsets; packed-nibble and byte offset forms |
+| $22, $23, $84, $8D, $EA, $F8, $F9 | Slot/field control or state-bit writes |
+| $26, $85, $8A, $A x, $EE, $F1 | Animation setup/take and child-spawn variants |
+| $F2 | Random display-offset jitter |
+| Event/object labels | Start leader/position/mode event; clear followers; apply, wake or react to map/object records; interact with a record; react to movement; probe and jump; queue sound; copy frame graphics; refresh map height; update height/draw state; clear occupancy; interpolate or approach position; set custom graphics |
+| Raw opcode labels | $19, $20, $28, $29, $2B, $8E, $89, $Cx, $Dx, $E3, $EC, $ED, $FB, $FC |
+
+The inventory is deliberately a partial semantic index, not a byte-complete disassembly of all second-level tables. Some source labels group several byte values (for example 3x); some dispatch to low-nibble sub-tables; and several entries retain raw opcode names. Exact operands, branch conditions, frame timing, map-specific reachability and no-op versus reserved distinctions remain to be traced from the native listing and script data.
