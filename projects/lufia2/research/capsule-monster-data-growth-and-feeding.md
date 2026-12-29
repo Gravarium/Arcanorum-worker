@@ -71,3 +71,8 @@ This confirms the form-state array, mapped-form array, initial-level lookup, and
 ## Synthetic feed-classification checks
 
 The archived [capsule resume harness](../tools/capsule_resume_test.c) now adds focused checks for the `$82:C647` food classifier and `$82:C492` food-meter pointer helper. On a synthetic memory bus it checks seven selected IDs map to `$7E:11C2 + ID`, item ID `$35` takes the special-food carry branch, the configured synthetic per-ID reversion item takes the special branch, and a different synthetic item takes the ordinary-food branch. The whole harness compiles with warnings-as-errors and passes 198 checks after a fresh standalone decomp build. This does not validate any original table values or the full food-tier/particle/evolution sequence, and does not use a ROM.
+
+
+## Synthetic form-state mapping check
+
+The same harness now exercises `Lufia2CapsuleRefreshSelectedForm` for seven selected IDs using synthetic form-state/table bytes. It verifies the per-ID source field is used as the table index, the mapped value lands in the matching per-ID form byte, and the separate selected/menu form value is not overwritten. The cases are controlled fixtures; they do not establish original form-state values or table contents.
