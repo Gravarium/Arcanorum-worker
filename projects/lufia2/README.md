@@ -61,3 +61,16 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 ## Provenance
 
 The technical basis is the attributed upstream project and its pinned submodules. This archive records what was inspected and what remains uncertain; it does not claim the upstream code or reconstructed behavior as independently authored. The original commercial ROM is not stored here. See [SOURCE_BASIS.md](SOURCE_BASIS.md) for exact revisions and the workspace limitation.
+
+## Reproducible capsule resume checks
+
+The standalone `tools/capsule_resume_test.c` uses a synthetic 24-bit memory bus. It checks capsule ID offset formulas, saved level/24-bit experience/stat load and store, record-pointer math for seven IDs and four forms, the level-experience cap, and ability unlock/reject/already-learned paths. It does not use a ROM and does not test the feeding tables.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-capsule-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-capsule-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/capsule_resume_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-capsule-resume-test
+build/lufia2-capsule-resume-test
+```
