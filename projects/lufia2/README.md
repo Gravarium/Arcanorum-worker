@@ -13,6 +13,7 @@ This folder keeps the investigation notes, reproducible source pins, and progres
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md): host/APU boundary and audio data transfer notes.
 - [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md): separates INI settings, console reset, SRAM preservation, and derived host state.
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md): maps original four-file encrypted SRAM records and keeps them distinct from host snapshots.
+- [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md): maps the saved records, table-driven progression, food/form paths, and codec.
 
 ## Provenance
 
