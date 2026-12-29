@@ -412,3 +412,8 @@ A pre-existing local synthetic harness in the ignored build directory was copied
 ## Port build cross-check
 
 Reran `cmake --build build/linux --parallel 2` after the standalone decomp build; the full Linux target completed with exit 0. No gameplay or ROM runtime was started.
+
+
+## Capsule food classifier harness extension
+
+Extended the archived synthetic C harness with ten checks: all seven selected Capsule IDs resolve to the food-meter byte at `$7E:11C2+ID`, item ID `$35` classifies into the special branch, a synthetic per-ID reversion-table match classifies special, and a different item classifies ordinary. Rebuilt/linked against the fresh standalone decomp library with warnings-as-errors and reran: **198 checks passed**. Updated README, capsule report, coverage, and project state. The fixtures are synthetic and establish no original item/table values; the full feeding threshold and animation path remains untested.
