@@ -168,3 +168,5 @@ Event variable follow-up: refined operand classes and call-frame behavior. `$FB-
 
 
 Event variable/reset follow-up: `$BF` resolves to `$7F:D133`, and map-reset `$83:B581` clears `$D114-$D133` with a 32-byte loop. The reset does not directly clear event pointers, slot bits, local-variable rows, or timers; `$80:E844` clears 32 four-byte call records and session setup separately initializes timers. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md) and [map-reset report](research/map-change-field-event-reset-scope.md).
+
+Event timer tick follow-up: source trace now records the ascending slot scan, decrement-before-resume byte behavior (`$81 → $80` resumes; `$80 → $7F` disarms), same-tick multi-slot resumes, and the final descending armed-slot scan. Runtime cadence and ROM-reachable timer combinations remain unverified. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
