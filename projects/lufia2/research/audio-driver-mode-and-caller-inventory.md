@@ -106,6 +106,20 @@ The host `Lufia2UploadSoundResourceSlot` path and SPC `RunCommand(COMMAND_UPLOAD
 
 This join explains why the `$14` mode is more than a generic “load sample” label: it establishes an instrument/sample record, allocates a directory entry, then consumes a separately sequenced data block. The eight header bytes and their described fields come from the pinned driver reconstruction. Actual USA-ROM header values, sample payloads, and real-hardware timing were not available or measured here. No instruction in this trace claims a cycle-exact handshake.
 
+## Queued resource path: `$12 → $1D → $16 → $17`
+
+The host sound queue uses a different, staged path from `$14`:
+
+1. The pending resource-ID array is four bytes at WRAM `$0590..$0593`; `$FF` is empty. `FindQueuedSoundResource` scans from slot 0 upward and selects the first non-`$FF` entry. Queue order is therefore slot order in this source routine; table contents and callers that enqueue each ID are still separate questions.
+2. `Lufia2BeginQueuedSoundResource` posts a transfer marker, saves the queued ID in direct-page `$54`, issues `$12`, and reads the SPC's 16-bit sample-allocation end from `$2140/$2141`. It then issues `$1D` to define a sample header without immediately transferring its sample block.
+3. The queued ID is passed to the host header-source routine `$80:98A5`, which sends the same eight-byte sample header and waits for the SPC's acknowledgment. The host then publishes the source bank, source cursor, and 16-bit source length in the sound-upload WRAM fields. The concrete pointer/length values depend on resource table data not available in this report.
+4. The destination address saved from command `$12` is written back as a 16-bit port word before command `$16`, setting the SPC upload cursor. The host marks transfer state pending, then the update path sends a block with `$17`, whose SPC step writes into the current upload cursor.
+5. A chunk uses at most `$100` bytes when the source length has a nonzero high byte; otherwise its 16-bit low-byte remainder is used. Pair traffic follows the `$2140/$2141/$2142` protocol described above. After a chunk completes the source cursor is updated, the high-byte length state is decremented, and a later queue update can send another chunk. The source path does not show a single whole-resource buffer transfer.
+6. When the current transfer is no longer pending, the update routine scans for the next queue ID. If no queued ID is started and a deferred sound command is present, it clears transfer state and sends that command through mode `$04` after upload completion.
+7. The source producer is now identified: `Lufia2PlaySoundResource` calls `Lufia2LoadSoundResource`; the latter accepts resource IDs below `$8F`, sends `$19` with the ID, reads a pointer from `$9A62 + 2*ID`, then copies bytes from that bank-$80 list into `$0590+Y` until it encounters `$FF`. Startup initializes all four queue bytes to `$FF` and the deferred command to `$FF`.
+
+The host and SPC maintain distinct cursors: the host source cursor/bank/length live in WRAM fields, while the SPC destination cursor is its upload cursor in ARAM. `$12` obtains the SPC's sample-allocation end, `$1D` consumes header metadata, `$16` sets the destination cursor, and `$17` streams payload bytes. The queue producer's copy loop has no explicit four-entry bound even though the consumer scans four slots; without the pointer-list contents, do not infer that every referenced list is at most four IDs or claim behavior for a longer list. Concrete resource mappings, partial/failure cases, and timing against original hardware remain open.
+
 ## Related transfer facts
 
 - The resource loader uses a table at `$80:9A62`, applies the `$8F` resource-ID limit, and treats `$FF` as a terminator. It issues modes `$19`, `$13`, and `$11` on its path. These are control-flow observations; no resource table contents were decoded in this report.

@@ -653,6 +653,12 @@ Extended the same audio inventory by joining observed host request bytes to the 
 
 Joined `Lufia2UploadSoundResourceSlot` / `Lufia2SendSoundResourceHeader` and the SPC `$14` step queue through the `$CD/$EF` acknowledgment, eight-byte descending-count header exchange, sample-directory/allocation update, paired ARAM payload transfer, sequence-byte replies, and `$2143=$FF` terminator. The report keeps ROM values and cycle-accurate timing open. This pass is source-only and ran no build or runtime suite.
 
+### Queued audio resource transfer
+
+Mapped the separate four-slot queue from `$0590..$0593` through first-occupied selection, `$12` sample-end read, `$1D` header-only definition, source bank/cursor/length publication, `$16` destination-cursor setup, and `$17` block transfer. The host source can send payload in `$100`-byte chunks and later release a deferred `$04` effect command when transfer state clears. Exact resource-table lists, failure behavior and ROM/hardware timing remain open. No build or runtime test was run.
+
+Follow-up cross-reference found the producer: `Lufia2LoadSoundResource` reads a per-ID pointer from `$9A62 + 2*ID` and copies bytes to the four-slot array until `$FF`; sound startup initializes four queue entries and the deferred-command byte to `$FF`. The copy loop has no explicit four-byte cap, so the actual per-ID list lengths and safety of longer lists remain data-dependent.
+
 
 ## Ancient Cave generator thresholds
 
