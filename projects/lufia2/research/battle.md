@@ -182,6 +182,14 @@ Die expliziten Setup-Handler schreiben Aktionscode und teilweise Argument in `$7
 
 Diese Tabelle beschreibt nur den vom VM-Handler gesetzten Dispatcherzustand. Sie ordnet Aktionscodes nicht allgemein sichtbaren Spielaktionen zu und sagt nichts darüber aus, ob ein Scriptopcode in einer konkreten Gegner-ROM-Tabelle vorkommt. Die bereits dokumentierten gemeinsamen Aktionshandler bleiben die Quelle für Wirkungsdetails.
 
+### Zielmaske: aktive Slots und Fallback
+
+Der gemeinsame Dispatcher ruft vor dem Aktionshandler `$81:B228` auf, um die Zielanforderung zu bereinigen. Der Helper `$81:B264` erzeugt die aktive Maske aus den Battlerrecord-Pointern: fünf Party-/Capsule-Slots und sechs Enemy-Slots werden gescannt; ein vorhandener Record gilt für diese Maske als aktiv, wenn Statusbit `0x04` nicht gesetzt ist. Die Maske legt die Enemy-Seite in Bit `0x80`; die unteren Bits markieren Slotpositionen.
+
+`Lufia2BattleResolveTargetMask` schreibt die angeforderte Maske in Direct Page `$24`, holt die aktive Maske und schneidet beide auf der angeforderten Seite zusammen. Gibt es mindestens ein angefordertes aktives Ziel, kommt genau diese Schnittmenge zurück. Gibt es keines, liest die Routine die aktive Maske der ausgewählten Seite erneut und wählt per RNG einen Slot aus einer sechsstelligen Slotmenge, bis dessen Bit in der aktiven Maske liegt. Die Ein-Bit-Werte kommen aus ROM-Adresse `$96:FFEC`. Bei leerer aktiver Seite geht der Pfad an den nativen Ausführungspfad zurück; der C-Port begrenzt die Kandidatensuche auf 65.536 Versuche.
+
+Die spätere Zielrecord-Auflösung nimmt das niedrigste gesetzte Slotbit; für Enemy-Slots wird zum Tabellenindex fünf addiert. Das beschreibt die technische Maske/Pointerauflösung. Es belegt nicht, welche Zieltoleranz oder Autoauswahl eine konkrete Aktion auslösen soll, da Aktions-/Scriptflags und ROM-Daten die Anfrage bilden.
+
 ## Status-Ticks und Rundengrenze
 
 `Lufia2BattleExecuteTurns` erreicht beim ersten Queueeintrag mit Actorbyte `0` die Rundengrenze und ruft in dieser Reihenfolge auf: `$81:C600` Status-Tick, `$85:9099` Ablaufprüfung zeitlich begrenzter Statuszustände und `$85:8F67` Erholungsprüfung. Damit sind diese Schritte im Quellpfad an die leere Turnqueue gebunden.
