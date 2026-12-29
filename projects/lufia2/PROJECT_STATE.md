@@ -1,6 +1,6 @@
 # Lufia II – Projektstand und Quellen
 
-Stand: 2026-11-20  
+Stand: 2026-12-29  
 Arbeitsbereich: `Gravarium/Arcanorum-worker/projects/lufia2/`  
 Arbeitsbranch: `codex/lufia2-project-area-20261120`
 
@@ -18,7 +18,7 @@ Der lokale Analysecheckout war:
 
 - Recompiler: `https://github.com/Cellenseres/Lufia2SNESRecomp`
 - Decomp-Submodul: `https://github.com/Cellenseres/Lufia2Decomp`
-- Platform-Submodul: `https://github.com/mstan/snesrecomp`
+- Platform-Submodul: `https://github.com/Cellenseres/snesrecomp-platform`
 
 Die geprüften lokalen Revisionen waren:
 
@@ -70,3 +70,11 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 4. Pro Bericht angeben, welche Referenz vorlag und ob Laufzeit geprüft wurde; abschließend eine Abdeckungsmatrix erstellen.
 
 Der Auftrag ist aktiv. Die vorliegende Dokumentation ist Zwischenstand, keine Abschlussbehauptung.
+
+## Neuester Befund: Party-Zielarray
+
+Im gepinnten Decomp-Checkout wurde der Zielrecordpfad statisch bis zum fünften Parteizielslot verfolgt. Vier Slots werden aus regulären Party-Recordpointern befüllt; Slot 4 wird beim Abschluss des Aufbaus auf unavailable gesetzt und im geprüften Ziel-/Battle-C-Code nicht wieder freigeschaltet. Das identifiziert den Slot nicht als Kapselziel. Der Bereich ist in `research/battle.md`, `research/capsule-monsters.md`, `PLAN.md` und `HANDOVER.md` dokumentiert. Es gab hierbei keinen ROM- oder Laufzeittest.
+
+## Quellenkorrektur
+
+Die URL des Plattform-Submoduls lautet `https://github.com/Cellenseres/snesrecomp-platform`; der geprüfte Gitlink-Pin bleibt `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`. Die exakten Repositories und drei Commitpins stehen in [SOURCE-CHECKOUT.md](SOURCE-CHECKOUT.md).
