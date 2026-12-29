@@ -7,7 +7,7 @@ import argparse
 import re
 from pathlib import Path
 
-EVENT_NAME = re.compile(r"\\bEVENT_OP_[A-Z0-9_]+\\b")
+EVENT_NAME = re.compile(r"\bEVENT_OP_[A-Z0-9_]+\b")
 
 
 def block_after(text: str, marker: str) -> str:
@@ -30,7 +30,7 @@ def block_after(text: str, marker: str) -> str:
 
 def enum_names(text: str) -> set[str]:
     body = block_after(text, "enum EventOpcodeHandler")
-    return set(re.findall(r"\\b(EVENT_OP_[A-Z0-9_]+)\\s*=", body))
+    return set(re.findall(r"\b(EVENT_OP_[A-Z0-9_]+)\s*=", body))
 
 
 def array_names(text: str, marker: str) -> set[str]:
