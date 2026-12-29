@@ -677,7 +677,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Sessionstart-Resetkaskade am 2026-12-29
 
 - Geprüft: `Lufia2FieldBeginSessionSetup`, `RunSessionSelection`, `SelectSessionDestination` und die Scene-Reset-Wrapper im gepinnten Submodul.
-- Der Sessionstart ruft `$83:ADCA` zunächst immer auf. Direct-Page-Byte `$47`, Bit 7, wählt danach entweder den direkten Map-2-Vorbereitungspfad oder Sessionauswahl. Der Auswahlpfad ruft `$83:ADCA` ein zweites Mal auf, verwendet anschließend `$83:B062` als `FieldRestore` und verzweigt über `$7E:0B51`, Bit 7. Bei Bit 7 klar ruft `SelectSessionDestination` nochmals `$83:ADDF` direkt auf.
+- Der Sessionstart ruft `$83:ADCA` zunächst immer auf. Direct-Page-Byte `$47`, Bit 7, wählt danach entweder den direkten Map-2-Vorbereitungspfad oder Sessionauswahl. Der Auswahlpfad ruft `$83:ADCA` ein zweites Mal auf, verwendet anschließend `$83:B062` als `FieldRestore` und verzweigt über `$7E:0B51 & $80`. Bei gelöschter Maske $80 ruft `SelectSessionDestination` nochmals `$83:ADDF` direkt auf.
 - Damit sind in diesem Branch zwei Scene-Clear-Wrapper-Aufrufe und im Zielwahlzweig ein zusätzlicher direkter Scene-Clear belegt. Fachliche Bedeutung der Bits ist im geprüften Ausschnitt nicht benannt und bleibt offen.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
 - Nächste Arbeit: Callers oberhalb des Sessionstart-Einstiegs untersuchen, um die DP-/WRAM-Branchbits nur mit belegten Quellen einem Spielzustand zuzuordnen.
@@ -820,7 +820,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$83:ADCA` wird direkt aus `Lufia2FieldBeginSessionSetup` (`$83:ACC3`) und `RunSessionSelection` (`$83:ACF5`) aufgerufen. Der zweite Pfad ruft danach `$83:B062` für Field-Display-Restore auf.
 - Der Boot-Handoff `$80:8281` wechselt nach Bank `$83` und übergibt an den Begin-Session-Einstieg `$83:ACB7`, der den Scene-Reset aufruft.
 - Im Begin-Pfad führt `DP:$47.bit7=0` direkt in Map-ID/Zielmap 2 und Session-Mapvorbereitung; gesetztes Bit verzweigt in Sessionauswahl.
-- Nach Reset+Displayrestore wählt `$7E:0B51-Maske $80 (Bit 7)` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
+- Nach Reset+Displayrestore wählt `$7E:0B51 & $80 (Maske; Bit 7)` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
 - Bericht: `research/initialization-and-resets.md`; aktuelle Pins dort ergänzt, frühere Passagen wurden anschließend gezielt gegen den aktuellen Checkout geprüft; der historische Commit ist im flachen lokalen Submodul nicht mehr verfügbar, daher ist kein direkter Git-Diff möglich.
 
 
