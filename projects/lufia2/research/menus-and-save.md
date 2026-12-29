@@ -121,7 +121,8 @@ Aus den expliziten `X`-Schreibschritten von `Lufia2SavePackState`, `Lufia2SavePa
 | Statebuffer-Copy, Y=`$E9..$00` | 234 (`0xEA`) | `$7E:3BD2–3CBB` |
 | gepackte Itemcounts, Y=`$FF..$00` | 256 (`0x100`) | `$7E:3CBC–3DBB` |
 | sieben gepackte Partyrecords | 7 × 61 | `$7E:3DBC–3F66` |
-| gepackter Capsule-Record | 23 | `$7E:3F67–3F7D` |\n| Capsule-Tailcopy | 63 (`$3F`) | `$7E:3F7E–3FBC` |
+| gepackter Capsule-Record | 23 | `$7E:3F67–3F7D` |
+| Capsule-Tailcopy | 63 (`$3F`) | `$7E:3F7E–3FBC` |
 | Battle-Submenu-Tailcopy | 28 (`$1C`) | `$7E:3FBD–3FD8` |
 
 Die 61 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 23 direkte HP-/MP-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes, ein gepacktes Equipment-Highbitbyte sowie drei gepackte High-/Statusbytes. Das Levelbyte ist separat von den 23 direkten Bytes gezählt.
