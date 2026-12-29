@@ -452,3 +452,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Walker-Dateien: `research/items-magic-equipment.md`, `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
 - Ohne ROM-Scriptbytes kein ID-Abgleich; kein Build/Test/Emulatorlauf in diesem Arbeitsschritt.
 - Nächste Arbeit: verfolgen, wie `$7E:09C9=2` nach Verlassen des Menüs in Scene-/Field-Transition umgesetzt wird; danach mit der echten Spellrecord-ID verknüpfen.
+
+### Quellcheckout: Programmcode gegen Spieldaten abgegrenzt am 2026-12-29
+
+- Geprüft: Hauptprojekt-README, `recomp/README.md`, `scripts/program_listing.py`, `recomp/program/usa.asm`, `.gitignore` und Verzeichnisbestand von `lib/lufia2-decomp`.
+- Befund: `usa.asm` enthält Programmlisting/Sprungtabellen; der Assembler baut nur Programbytes. Graphics/Text/Maps/Sound bleiben laut Scriptkommentar im erzeugten Image Nullbytes. Das Repo lädt Spielressourcen beim Nutzer aus ROM nach nicht versioniertem `gamedata`; diese Ordner und ROM fehlen im aktuellen Workspace. Native Logik kann weiter analysiert werden, konkrete Tabellenrecords/Questzuordnungen nicht aus dem Listing allein.
+- Walker-Dateien: `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`.
+- Keine ROMprüfung, Tests oder Build in diesem Schritt.
+- Nächste Schritte: verfügbare portable Datenextraktoren/Map-Header- und Eventpointerpfade auswerten; konkrete Questdaten erst wieder mit zugänglicher autorisierter USA-ROM prüfen.
