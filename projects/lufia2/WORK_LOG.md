@@ -267,3 +267,8 @@ Traced `$81:C5CF` from enemy turn actor markers: low one-hot bits select slot, b
 ## Enemy record construction linkage
 
 Traced six enemy slots from `$85:9EC8` pointer initialization and `$1345` slot keys through the `$FF` empty-slot branch and `$81:FC0B` record builder. The builder writes the slot key at record offset `$50` and resolves the matching bank-$96 source record through `$96:85C0`, confirming the script path's character key. Offset `$4A` is read as a script-relative offset, but its source field/value is not identified. Updated battle report/coverage.
+
+
+## `$4A` script-offset producer
+
+Parsed the dynamic field-copy loop in `$81:FC0B`: zero-terminated 3-byte entries carry an 8-bit selector and 16-bit value; selectors >=6 write to destination `$48 + 2*(selector-6)`. Selector 7 therefore supplies the word consumed at `$4A` by `$81:B1C9`. This closes the producer mechanism for the battler script offset but not its data values or per-enemy presence. Updated battle report/coverage.
