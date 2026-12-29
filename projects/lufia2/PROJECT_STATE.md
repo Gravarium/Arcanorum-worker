@@ -129,3 +129,8 @@ The status scan now joins to the battle roster pointer table: $81:B2B5 maps part
 ## Status UI to roster alignment
 
 The five status-marker records and five icon sprite states align with pointer indices 0–4: four battle party members plus Capsule. Source maps marker activation, status-byte copy, hidden conditions and table-driven icon cycling. The icon tables and rendered parity are not audited, so this is a structural mapping only.
+
+
+## Status icon table evidence limit
+
+The USA listing shows icon/period table references but omits their data locations. Its generated code-only image cannot supply the values, so icon-to-status names and period mappings remain unknown until a matching ROM or data dump is available. The structural five-slot UI mapping remains source-confirmed.
