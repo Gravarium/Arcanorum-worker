@@ -119,3 +119,12 @@ Queue maintenance has two different dead-actor paths:
 - `Lufia2BattleRemoveTurnQueueActor` searches the fixed `12*3` byte span; on a match it shifts later three-byte records left and zeroes the final slot. A miss returns at the span end without modifying the queue.
 
 The bound above is **conditional on the ordinary one-per-slot collection**. The C-level insertion body does not itself enforce it; this pass did not discover an ordinary second insertion site, but special follow-up paths or corrupted state should be audited independently before claiming a universal queue safety proof.
+
+
+## Queue consumption and turn dispatch
+
+The executor `Lufia2BattleExecuteTurns` at `$81:890A` reads the actor byte at the current queue cursor. Actor `$00` is the end marker: the routine runs the post-queue children at `$81:C600`, `$85:9099`, and `$85:8F67`, then leaves the loop. Actor `$FF` is a tombstone: it bypasses action loading and dispatch, then the cursor advances by one three-byte entry. Any other actor byte is passed through `$85:CDAA` to load its action record and `$81:A79A` to stage/route the action; afterward the executor calls `$85:93B7`. A carry result from that follow-up exits the loop early. On either loop exit, a separate cleanup call at `$81:894B` runs before the tilemap restoration work. The exact side effects of the `$85:93B7` call are not inferred here.
+
+At `$81:A867`, action dispatch initializes the target request and classifies actor marker `$20` separately. For any other marker it loads that battler's status and tests `BATTLE_STATUS_NO_TURN_MASK` (`$2C`); a set bit routes directly to `Lufia2BattleSkipAction` at `$81:A8A7`, which returns without entering a concrete action handler. Otherwise the low five bits of the staged action type select a word from the dispatch table at `$81:A867`; the source maps entries to attack, spell, item, defend, continue/collective, capsule, wait, alternate/follow-up, and other handlers. This dispatch-time check is distinct from the earlier queue-eligibility check: it can suppress an actor whose status changed after the queue was formed.
+
+These are source-level control-flow facts from `battle_actions.c`, `battle_action_dispatch.c`, and `battle_action_handlers.c`. They do not establish original-ROM table bytes, every action handler's effects, or the runtime ordering of status changes. No ROM fixture or battle replay was used.
