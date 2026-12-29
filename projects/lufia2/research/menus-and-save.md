@@ -73,3 +73,38 @@ Der Savepacker schreibt seinen Record in den SRAM-Arbeitsbuffer:
 3. Save-, Load-, Erase- und Fehlerdialoge in der USA-ROM mit echten Headern und UI-Aufrufen zuordnen.
 4. Save-Rückkehr mit Spielstart, Karteninstallierung, Partyrestore und RNG-Sequenz verknüpfen.
 5. Japan-/Deutschland-Formate separat prüfen.
+
+
+## Load-/Save-Reihenfolge und persistierter Feldzustand
+
+### Äußerer Dateipfad
+
+`Lufia2SaveGameFile` (`$80:90C9`) ruft zuerst `$8E:BA0D` auf, danach `$85:C954` zum Packen und anschließend `$80:9184` zum Schreiben des ausgewählten SRAM-Slots. `Lufia2LoadGameFile` (`$80:9099`) liest den Slot und prüft das obere Nibble des Headerbytes. Bei gültigem Marker ruft es in dieser Reihenfolge `$8E:B993` (Feldzustand restaurieren) und `$85:C60E` (Save-Record restaurieren) auf. Bei ungültigem Marker wird der Erfolgsstatus im Rückgabeframe nicht gesetzt.
+
+Der SRAM-Pfad umfasst vier Slots à `0x800` Bytes. Die äußere Prüfsumme über gespeicherte Stream-Wörter und die innere Recordchecksumme sind getrennte Prüfungen: Die innere Routine summiert ab Bufferoffset `0x3BC8` `0x0435` Bytes und vergleicht ihr Ergebnis mit dem Wort bei `0x3FFD`. Bei Abweichung kehrt der Record-Restore vor dem Unpacken der Party- und Feldrecords zurück.
+
+### Feldsnapshot
+
+`$8E:BA0D` und sein Restore-Gegenstück `$8E:B993` bewegen folgende Blöcke zwischen laufendem WRAM und dem Save-Buffer:
+
+| Umfang | Inhalt laut Quellbezeichner/Adresse |
+|---:|---|
+| `0x22C` Bytes | Eventflags |
+| `0x164` Bytes | Actor-/Recordbereich ab `$7E:05D2` (interne Bezeichnung bleibt unaufgelöst) |
+| 9 Bytes | Objektzustandsbits |
+| 9 Bytes | Szenenbytes ab `$7E:09DF` |
+| 4 Bytes | Feldscriptflags ab `$7F:D100` |
+
+Zusätzlich werden Map-ID, Layeroffset, Hintergrundbyte und drei WRAM-Bytes mit noch nicht bestätigter Fachbedeutung einzeln kopiert. Der Restore setzt das jeweils folgende Byte von Map-ID und Layeroffset auf null. Die Quellroutine belegt also konkrete Snapshotfelder; sie belegt keine globale Konfigurationsdatei oder pauschale Rücksetzung aller Spielzustände.
+
+### Innerer Record und Rebuild
+
+Der Record-Packpfad kopiert außerdem fünf Header-/Partybytes, einen `0xEA`-Byte-Bereich, `0x100` Bytes gepackte Itemcounts, sieben Partyrecords, einen Capsule-Record und gespeicherte Battle-Submenu-Werte. Die Partyrecords werden bitgepackt; der Unpackpfad rekonstruiert daraus Level, Vitals, EXP, Equipment-/Modifierbytes und weitere Felder. Für Capsule-Form- und Wortfelder existiert ein separater Pack-/Unpackpfad.
+
+Nach erfolgreichem Record-Unpack folgen mehrere Vorbereitungs-/Rebuild-Calls. Der Restore zählt die gespeicherten Party-IDs, verarbeitet aktive Einträge, und führt danach Partychecks aus. Damit ist belegt, dass Laden nicht nur Bytes kopiert. Die genaue Fachbedeutung aller undekodierten Felder sowie die Wirkung jedes Rebuild-Calls bleiben einzeln nachzuweisen.
+
+### Abgrenzung zu „INI“ und offenen Persistenzpfaden
+
+Im untersuchten Original-Spielpfad wird SRAM mit vier binären Save-Slots geschrieben; eine INI-Datei ist darin nicht vorhanden. Recompiler-/Launcher-Einstellungen sind eine andere Host-Anwendungsebene und dürfen nicht mit dem ursprünglichen Spielsave gleichgesetzt werden. Sie wurden hier nicht als Teil des SNES-Saveformats untersucht.
+
+Offen bleiben insbesondere die genaue Record-Unterfeldkarte über alle `0x435` Bytes, die vollständigen Bedeutungen der drei zusätzlichen Feldbytes und der fünf Restore-Vorbereitungshandoffs sowie Savepunkt-/Menübedingungen und Regionsabweichungen. Der Ablauf oben ist quellseitig nachverfolgt; in diesem Arbeitsschritt wurde kein Originalspiel geladen.
