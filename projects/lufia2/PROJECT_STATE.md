@@ -219,3 +219,8 @@ Enemy-side action dispatch is now connected to script execution: actor high-bit 
 ## Battler record pointer continuation
 
 The enemy script path now has a source-traced actor-to-record step: enemy turn collection produces `$80 | one-hot-slot`; `$81:C5CF` decodes that to a pointer from `$85:9EC8`. Non-enemy markers resolve party slots 0–3 and Capsule slot 4 through `$0A64`. This connects the queue identity to the battler script record before script dispatch; raw pointer data and zero-marker runtime behavior remain unknown.
+
+
+## Enemy battler-record source
+
+The `$50` script-related record field is now tied to its source: active enemy slot keys at `$1345` flow through the six-slot setup and `$81:FC0B`, which stores the key at `$50` and resolves the bank-$96 source record through `$96:85C0`. Empty `$FF` slots zero their pointer. The `$4A` script-offset source and its concrete data values are still unknown.
