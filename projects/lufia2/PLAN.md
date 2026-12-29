@@ -1031,3 +1031,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Bei ausreichend freier Gruppe und Platzierung ruft die Routine $85:E02D; Rückgabewert $FF bedeutet nicht verfügbar. Carry clear = Insert zulässig, gesetztes Carry = Caller verzweigt in den F245/F26A-Ausweichpfad ohne $85:E412.
 - Damit ist der direkte Action07-Caller geschützt, während Lufia2BattleInsertEnemy selbst keinen eigenen bounded Slot-Exit hat. Weitere Caller und Runtimezustände bleiben offen.
 - Quellen: battle_followup.c ($85:E0E4/$85:E02D/$85:E412), battle_collective_actions.c ($81:AC72), Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590. Keine ROM-/In-Game-Prüfung.
+### Shop-Kauf/Verkauf bis Bestand und Goldpfad verfolgt am 2026-12-29
+
+- Geänderte Dateien: research/items-magic-equipment.md, README.md.
+- Unit price: Itemrecord-Wortoffset $12; Rabatt nur bei nichtnull PRICE_ADJUST_MODE, aktivem Partyactor ID 1 und Discount-Item-ID $167; Rundung ceil(price/2). Quantity price ist ein 16×8-Bit-Produkt mit 24-Bit-Ausgabe.
+- Purchase cap: 99 minus Owned-/Equipped-Zähler; Mode 3 clamp zusätzlich auf Shopstock. Der Kauf prüft je nach MODE 0 Gold, sonst Exchange-Balance, nimmt das Item in einen existierenden oder freien gepackten Slot auf, dispatcht Zahlung und beendet die Transaktion.
+- Sale: Recordbyte-Bit $20 sperrt; bestätigte Menge wird aus dem Slot entfernt, Gesamtpreis dem 24-Bit-Gold gutgeschrieben und die Owned-Liste aktualisiert. Goldcredit cap: $98:967F (9.999.999).
+- Quellbefund am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590; keine ROM-/Runtimeprüfung. Konkrete Shopdaten, Itemnamen/Preise und sichtbare Modezuordnung offen.
+- Bericht: research/items-magic-equipment.md.
