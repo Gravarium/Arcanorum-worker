@@ -142,3 +142,8 @@ $85:EDBB bewirkt TRB-Maskierung an sieben Statuswörtern und leert $10EE. $85:EE
 ## Neuester Battle-Befund: gespeicherte Submenu-Auswahl
 
 Battle-Setup und Exit erhalten die sieben temporären Submenu-Slots über einen 7-zu-4-Byte-Codec; außerdem werden 16 Bytes je belegtem Partyrecord am Offset $15 genullt. Bytegenaue Operationen und offene Bedeutungen stehen in [research/battle.md](research/battle.md).
+
+
+## Neuester Befund: Encounterrecord-Rundreise
+
+Encounter-Generator, Battle-Loader und Post-Loop-Writer teilen dieselbe 10-Byte-Recordtabelle. Die Loader-Sourcematrix und die Weltkarten-Ausnahme sind dokumentiert; ein vollständiger späterer Roundtrip für generierte Nicht-Weltkarten-Encounter ist noch nicht belegt. Details: [research/battle.md](research/battle.md), [research/world-map-and-encounters.md](research/world-map-and-encounters.md).
