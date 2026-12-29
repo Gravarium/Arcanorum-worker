@@ -137,3 +137,8 @@ Battle-Entry, Resultatgate, Rewardpfad, gemeinsame Post-Loop-/Exit-Sequenz und a
 ## Neuester Battle-Befund: Status- und Encounter-Persistenz
 
 $85:EDBB bewirkt TRB-Maskierung an sieben Statuswörtern und leert $10EE. $85:EEA1 speichert bei freigegebenen Sourcewerten die übrigen Gegnergruppen in den 10-Byte-Encounterrecord. Masken-/Recordbedeutungen und Sourcezuordnung bleiben offen. Fundstellen und genaue Bytefolge: [research/battle.md](research/battle.md).
+
+
+## Neuester Battle-Befund: gespeicherte Submenu-Auswahl
+
+Battle-Setup und Exit erhalten die sieben temporären Submenu-Slots über einen 7-zu-4-Byte-Codec; außerdem werden 16 Bytes je belegtem Partyrecord am Offset $15 genullt. Bytegenaue Operationen und offene Bedeutungen stehen in [research/battle.md](research/battle.md).
