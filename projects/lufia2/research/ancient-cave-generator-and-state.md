@@ -52,3 +52,41 @@ The field battle transition routes result 1 on map IDs `$F0` and `$F1` to `$84:8
 `$84:8B9C` writes `$FF` to `WRAM_ANCIENT_CAVE_INVENTORY_MODE` before calling `Lufia2AncientCaveResetParty`. That reset clears the Cave party-side VRAM ranges described by the `$84:8B59` table and writes `$1402` to `$0A8D`. It only replays the saved Cave initial-item list when inventory mode is zero, so the defeat call skips that grant. It then invokes `$81:ED35` (`Lufia2PartyResetDefaultRecords`) and `$82:C2FD` (`Lufia2CapsuleReset`). The default-record routine clears its `$09F0..$11D7` WRAM buffer and unpacks seven records from bank `$85` data. Capsule reset only enters its reset branch when `$0A7F == 7`; that branch writes level 1 to seven saved capsule-level bytes, zeros 21 saved experience bytes, clears flags, and refreshes the selected capsule. The actual table values and selected-capsule state still depend on ROM data/WRAM.
 
 The Cave exit has a distinct mode test: `Lufia2AncientCaveExit` first collects Cave carry-items only when inventory mode is zero, restores the backed-up game ranges, and calls `ReturnCaveItems`. That helper returns the saved pre-Cave item list when mode is nonzero, otherwise it returns the Cave carry list. Thus `$FF` selects the saved-item branch if/when this exit routine runs; it does not select the carry-item branch. This is a source-level branch relationship and does not establish whether every defeat route reaches normal Cave exit without runtime/map data.
+
+
+## Source-derived generation thresholds (pinned decomp)
+
+The following details come from constants in `lib/lufia2-decomp/src/cave/wram.h` and comparison order in `ancient_cave.c`. They are exact source rules; the bucket percentages below are nominal counts assuming a uniformly distributed raw byte, not a measured runtime distribution.
+
+### Eight ordinary chest-content rolls
+
+For each of the eight 16-bit chest words, the code draws a raw 8-bit random byte and compares in this order:
+
+| Raw byte | Selection branch | Nominal values / 256 | Additional selection |
+|---|---|---:|---|
+| `$AE..$FF` | list A | 82 / 256 | random index into generated, floor-filtered list A |
+| `$81..$AD` | list B | 45 / 256 | random index into generated, floor-filtered list B |
+| `$63..$80` | spell | 30 / 256 | one of 35 candidate values; if already found in an active party record, use common-item branch |
+| `$5E..$62` | equipment | 5 / 256 | one of 41 table entries |
+| `$24..$5D` | common item | 58 / 256 | one of 9 table entries, selected by mean helper |
+| `$00..$23` | consumable | 36 / 256 | one of 31 table entries |
+
+The routine uses `CMP` plus carry branches, so thresholds are inclusive at their named byte values. List A/B membership remains dynamic: the generator scans item records, requires the field-usable bit, excludes either exclusion flag, and applies the current floor price cap before appending IDs to the corresponding list. The tables and actual item names/values remain ROM data, not recoverable from these constants alone.
+
+The scaled random-below helper is the Mode 7 multiply result `floor(r*n/256)` for a byte `r` and limit `n`, under the generator's verified D=0 context. The random-index helper doubles that index for a 16-bit table entry. The mean helper averages two scaled draws using an 8-bit add followed by a right shift. Its byte wrap must be retained for general limits; the currently identified room-size and common-item limits do not reach the 8-bit sum overflow.
+
+### Special chest gates
+
+- Story chest attempt: a raw byte below `$05` passes the initial roll (5 of 256 nominal byte values). It then chooses one of 9 kinds, checks the corresponding seen flag, and only writes the story item when that flag is clear. The seen-state prevents repeated placement of the same kind.
+- Scroll chest: the source requires floor `>= $15` (21 decimal), a nonnegative scroll state, then a scaled draw with limit `$3C` (60) that must be less than the floor. If draws are uniform, the conditional pass fraction is `floor/60` for floors 21 through 59, and 1 for floors 60 and above. This is gated by persistent session state; it is not an independent per-floor guarantee.
+- Treasure-room path: a raw byte below `$10` passes the initial 16-of-256 gate. The generator then scans candidate grid positions and requires another raw byte below `$80` for a candidate. If selected, the code attempts 13 object placements and 8 chest placements through the shared collision/proximity helpers; this does not guarantee all 21 records are accepted.
+
+### Room rectangle bounds and floor 99
+
+Room placement starts from cursor column 1, row 4. Each candidate row offsets by a scaled draw with limit 3 minus one (so the byte-level result is -1, 0, or +1); width and height are one plus a mean draw with limit 4 (nominally 1–4). A rectangle is accepted only when `column + width < 9` and `row + height < 15`. A 1-by-1 accepted rectangle is widened by one column. The candidate counter stops at 8 rooms; cursor advance and row rollover retain the original 8-bit operations. These bounds describe the source algorithm, not a statement that every floor successfully places eight rooms.
+
+At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
+
+## Evidence limit
+
+No table contents or generated map was reconstructed in this pass because the exact ROM is not mounted in the current workspace. No seed-by-seed ROM comparison or RNG distribution measurement was performed. The threshold table is based on pinned source control flow and constants only.
