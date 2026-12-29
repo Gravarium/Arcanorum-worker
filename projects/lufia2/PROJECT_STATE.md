@@ -89,3 +89,7 @@ Source cross-reference adds an actor-keyed Scene lookup: `ObjectReactToMapRecord
 ## Scene lookup format and cursor boundary
 
 The keyed scene search reads a group-relative directory word, then searches entries containing one key byte and one 16-bit target offset, terminating on `$FF`; miss is `$FFFF`. Scene operands are little-endian byte reads. Pointer wrap after reading `$FFFF` advances the bank and resets the cursor to `$8000`. The search body lacks an explicit iteration counter, so concrete terminator/data verification remains an open ROM-level task.
+
+## Session reset and pointer refresh
+
+Documented field-session sequences in `map-change-field-event-reset-scope.md`: the resume-setup path initializes map events, selects map scene base/bank, loads header and then performs actor installation; the `LoadSessionMap` path orders transition/actor work before event and scene-base initialization. Event call records are written with TDC fill and map-specific script/condition pointers are recomputed. Scene base/bank are overwritten, while script-bank/cursor are not cleared by the selector routine itself. Exact TDC value remains dependent on CPU direct-page state.
