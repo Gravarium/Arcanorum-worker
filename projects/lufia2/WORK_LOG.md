@@ -560,3 +560,7 @@ Added `tools/event_timer_step_test.c` to the archive and documented its one-comm
 ## Event point-offset opcode pass
 
 Traced `$83/$84` in the pinned event-actor source. Both consume a point selector and an 8-bit offset; `$83` reads the X point table and stages the sum at `$7F:D223`, while `$84` reads Y and stages at `$7F:D263`. The helper subtracts `$E0` from the selector with 8-bit arithmetic; the opcode clears carry before adding the offset, with no bounds check in this handler. Added a synthetic interpreter harness with two passing wrap cases. The source declares 64 point entries, but the contiguous `$E0-$FF` encoding covers indices 0–31; original authored coverage for the remainder is still unknown. No commercial ROM or runtime data was used.
+
+## Event point-variable transfer pass
+
+Traced the `$9D/$9E` path through `EventPointVariableOperands` and `EventOpCopyPointX`. It reads three operand bytes, derives an X-point index from `EventValue - $E0 + byte3` with 8-bit arithmetic, then copies between `$7F:D1A3` and `$7F:D074`; direction differs by opcode. Added and documented a two-case synthetic interpreter harness. Both copies pass with the chosen fixture. General operand-class semantics, bounds, authored event use, and ROM data remain open.
