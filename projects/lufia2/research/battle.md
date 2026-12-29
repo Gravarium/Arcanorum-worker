@@ -482,3 +482,16 @@ Die zuvor dokumentierte $81:AC72-Carry-Verzweigung wurde bis in $85:E0E4 (Lufia2
 - Der einzige direkte Caller von $85:E412, $81:AC72, verzweigt auf dieses Carry: bei gesetztem Carry läuft der Fehler-/Nachrichtenpfad ohne Enemy-Insert; bei gelöschtem Carry übergibt er den Parameter an den Insert. Der Insert selbst hat weiterhin keinen eigenen bounded Full-Slot-Fallback; für den bekannten direkten Caller ist die Kapazitätsprüfung davor belegt. Weitere mögliche indirekte/alternative Caller und abweichende Runtimezustände bleiben offen.
 
 **Fundstellen:** src/battle/battle_followup.c (Lufia2BattleCheckEnemyGraphicsCapacity $85:E0E4, Lufia2BattleFindEnemyGraphicsPlacement $85:E02D, Lufia2BattleInsertEnemy $85:E412), src/battle/battle_collective_actions.c (Lufia2BattleAction07), src/battle/battle_followup.c (graphics groups/weights/budget).
+
+### Kampfgruppen-Slots: reguläre Party, Kapselmonster und Zielauswahl
+
+Die festen WRAM-Recordgrenzen und die Feldparty-Schleife bezeichnen unterschiedliche Dinge:
+
+- `WRAM_BATTLE_PARTY_RECORDS_COUNT = 4`. Der Kampf setzt `BATTLE_PARTY_SIZE` darauf. `BattleCopyPartyFormation` schreibt den getrennten Party-Membercount nach `WRAM_BATTLE_PARTY_COUNT`, kopiert aber die Party-ID-/Recordpointerplätze 3, 2, 1, 0 in die vier Battle-Recordslots. Die Kampf-Befehls-/Prioritätsschleifen laufen ebenfalls über diese vier Slots.
+- Das Kapselmonster hat einen eigenen Pointer bei `WRAM_BATTLE_CAPSULE_RECORD`; der Setupcode setzt diesen gesondert, und der Turnqueuepfad prüft/queued den Capsule-Record getrennt. Es zählt daher nicht zu den vier regulären Party-Recordplätzen.
+- Die Zielauswahldaten reservieren fünf party-seitige Zielpositionen. Die ersten vier werden aus den vier regulären Battle-Records gebaut. Die fünfte Position liegt am Beginn des separat berechneten Capsule-Statusbytes; der Zielrecordbuilder setzt sie zunächst auf nicht verfügbar. Ob/wo ein späterer Pfad sie freischaltet, muss mit der vollständigen Capsule-Zielcallerfolge weiter geprüft werden.
+- Die Gegnerseite reserviert sechs Zielrecords und der Gegnerrecordbuilder füllt sie bis zum Sechs-Slot-Limit. Diese Grenze stimmt mit den sechs Battle-Enemy-Record-/Pointerplätzen überein.
+
+**Gesichert:** vier reguläre Party-Recordpointerplätze, ein separater Kapselrecord, fünf party-seitige Zielauswahlplätze (davon zunächst vier reguläre Partyrecords plus ein Capsule-Sonderplatz) und sechs Gegnerplätze. **Nicht daraus ableitbar:** die dynamische Anzahl tatsächlich aktiver Party-Mitglieder in jeder Kampfart oder eine Feld-/Weltkarten-Partygröße. Feldpartypositionen und Battle-Recordgrenzen sind getrennt zu behandeln.
+
+**Fundstellen am Decomp-Pin** `91041650eadc44c80801a24eca026ecf43689590`: `src/battle/battle_internal.h`, `battle_setup_internal.c` (`BattleCopyPartyFormation`), `battle_targets.c` (vier reguläre Zielrecords plus separat initialisierte Capsuleposition), `battle_turn_order.c` (Capsuleturn), `src/system/wram.h` (Record-/Targetarraygrößen). Keine ROM-/Laufzeitprüfung.
