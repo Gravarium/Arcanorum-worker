@@ -672,3 +672,8 @@ Added [field-event-opcode-table-and-dispatch.md](research/field-event-opcode-tab
 ## 2026-12-29: Event dispatch width caveat
 
 Compared the event-dispatch C model with the raw textual listing. The listing shows `ASL A; XBA; LDA #$2A00; XBA; TAX; JMP ($E5A4,X)` but omits M-width state, so the C `A*2` model's high-bit behavior is not yet confirmed at original-instruction level. The table data rows also remain unlocated in the code listing. Added this evidence boundary to [the dispatch report](research/field-event-opcode-table-and-dispatch.md); exact ROM/runtime evidence is still absent.
+
+
+## 2026-12-29: Event dispatch width resolved from listing
+
+Reassembled the pinned code-only USA listing and ran the 65816 CFG walker from `$80:CC35` at metadata entry M1/X0. The sequence decodes as `ASL A; XBA; LDA #$00; ROL A; XBA; TAX`; the ASL carry is transferred into A's high byte before the 16-bit index transfer. This confirms the C `opcode*2` index for all 256 byte values at listing/source level. Exact ROM bytes and the `$E5A4` data table remain unavailable. Corrected the report, project state, and coverage note; see [dispatch report](research/field-event-opcode-table-and-dispatch.md).
