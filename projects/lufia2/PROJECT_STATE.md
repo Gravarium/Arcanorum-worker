@@ -64,7 +64,7 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 
 ## Nächste Arbeit
 
-1. Die nun explizit bilanzierten Save-Cursorbereiche um die verbleibenden 36 Recordtailbytes ($7E:3FD9–$7E:3FFC) auf indirekte Writer und Restore-Handoffsemantik prüfen; die Bedeutungszuordnung aller Felder bleibt offen.
+1. Die offenen 36 Recordtailbytes (`$7E:3FD9–$7E:3FFC`) sind auf direkte symbolische Bufferwriter geprüft: keiner wurde gefunden. Indirekte Alias-/Pointerwriter und die genaue Bedeutung des Preview-Tails sind weiterhin offen; der explizite Save-Pack-Cursor endet bei `$7E:3FD8`.
 2. Externe Launcherbibliotheken auf einen separaten Factory-Reset-/Settings-Reset-UI-Pfad prüfen; Host-`Ctrl+R` und SNES-SRAM sind bereits abgegrenzt.
 3. Kampf-Audit bis zur Turnqueue-/Actionrecord-Auswahl erweitert: `$81:C254` erzeugt Enemyturns, `$81:890A` konsumiert sie, `$81:A79A` routet über `$85:CDD0`/`$85:CDFA` (first-set-bit + Seitenoffset, Pointertable `$85:9EEC`, 12-Byte-Copy) zu `$81:B1C9`; Recordfelder `$4A/$50` führen über `$81:FCE2` und `$81:FAC9` zur `$85:B452`-VM; Operanddecoder für 16-Bit-Literal/Variablendeskriptor, Bit-7 global/lokal, globales WRAM und zwei Battler-Lokalbasen ergänzt; danach `$81:A832`/`$81:A867`. Actor-/Pointerindex und die sechs 12-Byte-Enemy-action slots samt Reorder/Targetremap sind jetzt dokumentiert. Ohne ROM-/gamedata-Bytes bleiben die $85:9EEC-Pointerwerte, Feldsemantik und konkrete Gegner-Aktionen offen.
 4. Pro Bericht angeben, welche Referenz vorlag und ob Laufzeit geprüft wurde; abschließend eine Abdeckungsmatrix erstellen.
@@ -78,3 +78,8 @@ Im gepinnten Decomp-Checkout wurde der Zielrecordpfad statisch bis zum fünften 
 ## Quellenkorrektur
 
 Die URL des Plattform-Submoduls lautet `https://github.com/Cellenseres/snesrecomp-platform`; der geprüfte Gitlink-Pin bleibt `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`. Die exakten Repositories und drei Commitpins stehen in [SOURCE-CHECKOUT.md](SOURCE-CHECKOUT.md).
+
+
+## Neuester Save-/Restore-Befund
+
+Der Restore ruft `$81:EC56` (`Lufia2InitializeDefaultRecords`) vor der Prüfsumme auf. Bei Prüfsummenfehlern wird der Saved-State nicht entpackt, nachdem Default-Recorddaten bereits initialisiert wurden. Bei gültigem Save folgen Field-/Item-, sieben Party-, Capsule- und Tailübertragungen sowie aktive Party-Pointer-Nachchecks; ein Level-Mismatch kann die Defaultinitialisierung erneut auslösen. Die Defaultlöschung über WRAM-Port `$2180` beginnt bei `$09F0` und umfasst `$07E8` Bytes, getrennt vom Savebuffer. Quellbelege und Reihenfolge: [menus-and-save.md](research/menus-and-save.md). Direkte symbolische Suche fand keinen Writer in die finalen 36 Savebytes; vollständige indirekte Alias- und Laufzeitprüfung steht aus.
