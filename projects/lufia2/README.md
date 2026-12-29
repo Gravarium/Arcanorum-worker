@@ -10,6 +10,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/contact-class.md](research/contact-class.md) — field-contact calculation and battle selector trace.
 - [research/reset-save-config.md](research/reset-save-config.md) — SNES reset, SRAM save records, and desktop INI behavior.
 - [research/save-record-map.md](research/save-record-map.md) — outer SRAM slots and the packed inner save record.
+- [research/field-event-vm.md](research/field-event-vm.md) — field-event VM state, dispatcher and representative opcode families.
 
 ## Working basis
 
