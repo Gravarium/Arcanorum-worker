@@ -166,3 +166,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: `$83:B581` schreibt in 48 Bytes ab `$7F:D104`, vier 64-Byte-Eventpunktarrays ab `$7F:D1A3` bis `$7F:D2A2` und erneut 32 Eventwertbytes ab `$7F:D114`. Die Store-Werte werden durch `TDA` gebildet; D wird in der Funktion nicht geprüft oder gesetzt. Die Behauptung, alle Arrays seien mit Null initialisiert, benötigt daher einen belegten D=0-Callerpfad.
 - Doku erweitert: `research/initialization-and-resets.md`. Keine Tests ausgeführt; Quelllektüre allein.
 - Offen: vollständige CPU-/Direct-Page-Invariante durch sämtliche Map-Installationscaller verfolgen und gegebenenfalls das Audit-Pseudocode entsprechend einschränken.
+
+
+### Bridge-Invariante für Karten-Event-Reset am 2026-12-29
+
+- Nachprüfung von `src/decomp_bridge/actor_bridge.c`: `Lufia2DecompBridge_83B581` führt die C-Rekonstruktion nur bei PB=$83, M=8, X=16, D=0 und gültigem Stack aus; sonst läuft der Originalpfad weiter.
+- Präzisierung: Die C-Funktion überträgt D nach A, doch der akzeptierte Recompilerpfad garantiert D=0. Die Nullsetzung ist damit für diesen Bridgepfad belegt. Für beliebige native Originalpfade ist das keine separate Laufzeitmessung.
+- Geänderte Datei: `research/initialization-and-resets.md`. Keine Tests ausgeführt.
