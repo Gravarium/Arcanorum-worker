@@ -1,0 +1,41 @@
+# Battle script action, call, and wait operands
+
+## Scope and evidence
+
+This report maps script-byte consumption for selected action, child-call, message, popup, and wait handlers. Counts are bytes after the opcode. Evidence is the pinned `battle_script.c` and the checked-in USA listing, as identified by [SOURCE_BASIS.md](../SOURCE_BASIS.md). It documents source-level behavior only; authored script occurrences and ROM/runtime parity remain open.
+
+## Operand layouts
+
+| Opcode ID(s) | Handler | Bytes after opcode | Source-derived layout and behavior |
+| --- | --- | ---: | --- |
+| `$01` | `DISPATCH_ACTION` | 0 | Invokes child `$81:A832`; action data is read from battle state, not immediate script bytes. |
+| `$1E` | `STATUS_MESSAGE` | 1 | One byte stored as the status-message selector before loading the message. |
+| `$28–$2A,$2E,$41` | fixed action setup | 0 | Set action codes `$01,$04,$06,$0D,$0C` respectively; no script operand is read. |
+| `$2B` | `ACTION_3` | 2 | One literal little-endian word copied to the action argument. |
+| `$2C` | `SPELL_ACTION` | 1 | One spell-record ID byte. The handler checks cost/eligibility and sets battle action state; successful display setup writes a 120-frame wait counter. |
+| `$2D` | `SUMMON_ENEMY` | 1 | One summon argument byte, then child `$85:E0E4`. The child call does not consume further battle-script bytes. |
+| `$3D` | `PLAY_EFFECT` | 1 | One effect byte, then child `$81:895E`. |
+| `$3E` | `ACTION_11` | 1 | One byte copied to the action argument. |
+| `$42` | `CALL` | 2 | Little-endian table index. The handler doubles the index, reads a word from `$96:FADD + 2*index`, adds `$FADD`, saves the caller cursor/base/bank, and enters the selected bank-$96 sub-script. |
+| `$43` | `RETURN` | 0 | Restores caller cursor, cursor bank, script base, and script bank saved by `CALL`. |
+| `$47` | `DISPLAY_MESSAGE` | 2 | One `BattleScriptValue` word (literal or variable) becomes the wait-counter value, then child `$85:95FE` runs. |
+| `$49` | `WAIT_COUNTER` | 0 | Polls existing wait-counter state. Nonzero hands off to `$85:BE1A`; it consumes no operand byte. |
+| `$4A` | `REPEAT_FRAMES` | 1 | One repeat-count byte. Each iteration calls `$85:8A2F`, then `$85:EC81`, and decrements the 8-bit count. |
+| `$4B` | `SHOW_POPUPS` | 0 | Calls the popup child with fixed mode `$04`. |
+| `$4C` | `SHOW_POPUPS_MODE` | 1 | One explicit mode byte, then the popup child. |
+| `$51–$52` | result flags | 0 | Sets fixed result-flag bits; no immediate script data is read. `$51` additionally gates on the normal-result bit in `$F45A`. |
+| `$53–$54` | queued action `$09/$19` | 1 | One action-argument byte; action code is fixed by the opcode. |
+| `$5A` | `FADE_VALUE` | 1 | One byte copied to the palette-fade state. |
+
+The child addresses in this table describe calls made by the recovered C helper. A child suspension is an execution boundary, not extra operand consumption by the parent opcode.
+
+## Control and repeat edge behavior
+
+- `CALL` consumes its two-byte table index before saving the caller cursor. `RETURN` restores that post-operand cursor and the caller's saved jump base and banks.
+- `WAIT_COUNTER` has no timeout operand. The native case exits to the original polling continuation while the counter is nonzero; that is recorded as a handoff, not modeled as an ordinary VM wait.
+- `REPEAT_FRAMES` is a `do/while` loop: it executes the child pair once before decrement/check. A zero byte underflows to `$FF` after the first pass, yielding 256 iterations before the counter reaches zero. This follows the pinned source; whether authored scripts use zero as a repeat count is unknown.
+- `SHOW_POPUPS`' fixed mode and `SHOW_POPUPS_MODE`'s explicit byte are separate table entries with different instruction lengths.
+
+## Limits
+
+This closes the listed byte layouts, not the semantics of every child routine or the validity of call-table entries. The `$96:FADD` table contents, concrete script values, exact-ROM verification, and other remaining opcode families are open.
