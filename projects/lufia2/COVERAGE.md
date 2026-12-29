@@ -123,3 +123,6 @@ Post-battle event dispatch: `$83:8456` calls `$80:E722` with `Y=$000C`; the even
 
 
 Map-specific event base: `$80:E844` selects offset/bank by map ID from `$8F:8000/$8F:8002` with three-byte stride; `$FFFF` disables the base, otherwise the pointer and bank are rebased by `$8000/$8F`. It clears 13 four-byte event-call records and stores a separate map parameter from `$91:B8B5`. Battle-return list entry 6 searches this base, while actual map table values and script bodies remain unknown. See the [battle report](research/battle-encounters-turn-order-and-outcome.md) and [map event mapping](research/map-id-to-field-event-block.md).
+
+
+Fixed event-start selectors: audited X=0 callers to `$80:E722` pass Y values `$1E,$04,$02,$06,$00,$20,$00,$14,$22,$0C`, decoding by Y/2 to list keys 15,2,1,3,0,16,0,10,17,6. The final key 6 is battle return. These IDs do not name scripts; map event data resolves them, while dynamic callers use record-derived X/Y. See [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
