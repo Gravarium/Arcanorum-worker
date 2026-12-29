@@ -1,0 +1,50 @@
+# Party, field actor, and battle roster capacities
+
+Status: bounded source-level capacity mapping. Counts here describe distinct tables and arrays; they are not interchangeable party-size claims.
+
+## Evidence basis
+
+Pinned source files inspected from `Cellenseres/Lufia2SNESRecomp`:
+
+- `lib/lufia2-decomp/src/party/party_records.c`
+- `lib/lufia2-decomp/src/party/party_equipment.c`
+- `lib/lufia2-decomp/src/actor/party_scene.c`
+- `lib/lufia2-decomp/src/actor/actor_primary.c`
+- `lib/lufia2-decomp/src/actor/actor_secondary.c`
+- `lib/lufia2-decomp/src/actor/actor_scene_rebuild.c`
+- `lib/lufia2-decomp/src/battle/battle_setup_internal.c`
+- `lib/lufia2-decomp/src/battle/battle_turn_order.c`
+- `lib/lufia2-decomp/src/system/wram.h`
+- `lib/lufia2-decomp/metadata/memory_map.toml`
+
+This report is source evidence only. It does not derive original character names, story-specific party combinations, or field actor population from ROM data.
+
+## Confirmed structures and loops
+
+| Structure | Source-backed capacity | Evidence / boundary |
+| --- | ---: | --- |
+| Menu active party | 4 IDs | `party_records.c` defines `MENU_PARTY_CAPACITY=4`; add/remove checks this bound and updates `WRAM_MENU_PARTY_MEMBER_COUNT`. |
+| Party records traversed for equipment-stat rebuild | 7 records | `party_equipment.c` starts at `$0BAD`, uses record stride `$BE`, and the all-record routine iterates `PARTY_RECORD_COUNT=7`. This is a storage traversal count, not a claim that seven members can be active. |
+| Scene party actor ID list | 5 bytes | WRAM `$0926-$092A`; reset clears all five to `$FF`, then sets entry 0 to 0. Scene party rebuild scans indexes 0 through 4. |
+| Follow-slot link array | 5 bytes | WRAM `$09A1-$09A5`; clear routine initializes five links to `$FF`. Actor movement logic shifts links through this array. Exact member-to-link interpretation remains partially named. |
+| General actor state / ID arrays | 40 slots | WRAM declarations use 40 entries; field contact scanning starts at actor slot 8 and runs up to, but not including, slot 40. Scene rebuild also accepts 40 actor slots. |
+| Battle party records | 4 pointer slots | WRAM `$0A64` has count 4. Battle setup copies the active menu party count and loops all four ID/record pointer slots. |
+| Battle capsule record | separate pointer | WRAM `$0A6C` stores a capsule record pointer. Battle turn queue checks this pointer independently and queues a capsule actor only when its record is present and it passes the turn-status gate. |
+| Battle enemy records | 6 pointer slots | WRAM `$0A6E` has count 6, traversed independently from party and capsule. |
+
+## Important flow distinctions
+
+- Adding/removing menu party members changes the four-entry active-party ID array and member count. It does not resize the seven-record equipment-stat scan.
+- Battle setup copies the active count into a separate battle count and copies all four party ID/pointer slots. The capsule uses its own pointer; it is not a fifth active party record in that array.
+- Field scene setup reads a five-entry scene-party ID list and a five-byte follow-link array. The source supports five scene-party actor IDs, but the inspected code does not establish a universal mapping from each scene list index to a battle party member or follower role.
+- The general actor table has 40 slots. The presence of 40 actor slots does not mean 40 party members: it is the shared field actor capacity used by player/party actors, NPCs and other actor records.
+
+## Classification
+
+- **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; scene party IDs and follow links each have five entries; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.
+- **Inference:** scene party entry 0 is likely the leader because scene reset assigns it actor ID 0, with remaining entries available for additional visible party actors. The source evidence gathered here does not fully prove the role of all five entries or when each is populated.
+- **Unknown:** original names/IDs for the seven records; exact story/script rules that populate the five scene actor IDs; whether every scene uses all five; edge cases when battle party count is below four; runtime parity against the ROM.
+
+## Next bounded closure
+
+Trace the producers of `WRAM_SCENE_PARTY_IDS` and the party follower link shifts across a full scene transition, then document the first concrete scenario only if its source data values are available. Do not equate battle party capacity with field scene actor count.
