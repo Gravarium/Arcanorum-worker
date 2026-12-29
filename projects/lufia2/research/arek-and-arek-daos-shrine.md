@@ -67,3 +67,11 @@ Weitere Dateien desselben externen Commits liefern ergänzenden, aber weiterhin 
 2. Prüfen, ob Talk `0x12` ein Dialog mit Arek, ein dialogischer Verweis auf ihn oder Teil einer Szene ist; Sprite-/Actor-Erzeugung und Sprecher-IDs getrennt erfassen.
 3. Das Introereignis `0x7B` auf Map `0x02` gegen die Start-up- und Szenenlisten prüfen; danach mit der späteren Flagkette vergleichen.
 4. Den Tower-of-Truth-Abschnitt im Original beobachten und Sichtbarkeit, Sprecher, Flagwechsel und spätere Folgen dokumentieren.
+
+## Erneute lokale Literalsuche am 2026-12-29
+
+Die Suche wurde auf exakte Wortgrenzen für `Arek` und `Daos` beschränkt und über USA-/Japan-Programmlistings, Decomp-Quellen, Metadaten, `ENHANCEMENTS.md` und `docs` ausgeführt. Einziger Treffer war `ENHANCEMENTS.md:19`, das Arek Daos Shrine in der Widescreen-Abdeckung aufzählt. In den USA-/Japan-Programmlistings sowie den Decomp-Quellen und Metadaten gab es keine exakten Treffer.
+
+Zusätzlich ergab die Dateisuche im lokalen Referenzcheckout keine `gamedata`-Dateien, `maps.dat`, `text.dat` oder `Lufia2_StoryFlags.json`. Die externen Storyflag-Notizen können deshalb weiterhin nicht mit den Event-/Textbytes der exakten USA-ROM gegengeprüft werden.
+
+Das ist ein reproduzierbarer Befund über die verfügbaren lokalen Dateien. Es ist **kein Negativbeweis** für einen Arek-Auftritt: Die Programmlistings enthalten keinen Text-/Map-Payload, und die benötigten ROM-Tabellen liegen im Checkout nicht vor. Die externe Zuordnung Map `0xBD` / Talk `0x12` bleibt Sekundärquellen-Hinweis.
