@@ -293,3 +293,7 @@ The `$83:B8BF` call in field return is indexed as `Lufia2FieldProbeActorContact`
 ### Post-battle event list entry
 
 After the field contact rescan, the transition calls `$80:E722` with `X=0`, `Y=$000C`; the event VM uses `Y/2`, so this selects list entry 6 relative to the current field event base. If the base bank is active and a matching condition/script exists, the VM allocates a free event slot and stages its pointer/bank and context. Map-specific script contents and conditions remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+### Map-dependent event base
+
+`$80:E844` initializes the current event base from map ID: table `$8F:8000` is indexed at stride 3 for offset word plus bank byte; `$FFFF` produces base `$FFFF:$FF` (inactive), otherwise base is offset + `$8000` and bank + `$8F`. It also clears event-call records and loads a separate map parameter from `$91:B8B5`. The post-battle selector 6 is therefore resolved in map-specific event data. Concrete table entries/script body remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [map event mapping](research/map-id-to-field-event-block.md).
