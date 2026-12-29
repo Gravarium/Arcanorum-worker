@@ -37,3 +37,31 @@ Dieser Bericht beschreibt nur Verhalten, das im aktuell wiederhergestellten C-Qu
 ## Status
 
 Belegstatus: **Quellablauf teilweise nachvollzogen; Original-ROM-Laufzeit und vollständige Tabellen-/Questzuordnung offen.** Der synthetische Harness unter `tests/capsule_resume_test.c` besteht mit 178 Checks, einschließlich dreier Unlock-Fälle; Details und Wiederholungsbefehl stehen in `tests/README.md`. Keine ROM-Datei, kein Originalcode und keine extrahierten Originalressourcen werden in diesem öffentlichen Bereich abgelegt.
+
+## Fütterungs- und Formwechselpfad (Quellablauf)
+
+Gelesene Funktionen im selben Checkout:
+
+- `lib/lufia2-decomp/src/party/capsule_feed_actions.c`: Menü-/Fütterungssteuerung ab US-Adresse `$82:C683`, normale Tierwahl, Meteränderung und Formfortschritt.
+- `lib/lufia2-decomp/src/party/capsule_feeding.c`: Nahrungsklassifizierung, Anzeige, Auswahl des Nahrungswerts und Sonderform-Nahrung.
+- `lib/lufia2-decomp/src/party/capsule_feed_internal.h`: Arbeitsadressen und ROM-Tabellenadressen.
+
+### Bestätigte Kontrolllogik
+
+1. Die Fütterungsroutine setzt einen erwarteten CPU-Kontext voraus: PB `$82`, M=8, X=16, D=0, Dezimalmodus aus und Stack im angegebenen Bereich. Bei anderem Kontext übergibt sie an den Originalpfad zurück.
+2. Die Nahrungsklassifizierung vergleicht den Item-Record zunächst mit der Sonderkennung `$0035`. Für andere Items wird die zum ausgewählten Capsule-Slot gehörende 16-Bit-Zeile aus dem Reversions-Nahrungsbereich gelesen. Die Klassifizierungsroutine liefert den Sonderfall über Carry/Accumulator an den Aufrufer; sie enthält keine ausgeschriebenen Itemnamen.
+3. Der Sonderformpfad prüft das Formzustandsbyte des ausgewählten Slots. Er wählt abhängig vom gesetzten Sonderbit entweder den Eintrag aus der Evolutionsnahrungstabelle oder der Reversionsnahrungstabelle. Beim Evolutionszweig wird zusätzlich die aktuell ausgewählte Form mit dem zugehörigen Reversionsform-Eintrag verglichen. Nur bei passenden Tabellenwerten ändert er das Sonderbit und setzt die ausgewählte Form auf Form 5 beziehungsweise auf den gelesenen Reversionsformwert.
+4. Der normale Pfad liest den Nahrungseintrag aus dem Item-Record-Puffer bei `WRAM_RECORD_BUFFER + $12`. Werte unter `$00C8` werden von der Tierwahl früh abgewiesen. Für die übrigen Werte liest der Code 16-Bit-Grenzen aus `$8E:E466` und erhöht den Tabellenindex paarweise, bis der Vergleich die passende Grenze erreicht. Der daraus berechnete Index wird als Nahrungstier in `$154D` abgelegt.
+5. Danach vergleicht der Pfad die gewählte Nahrungsklasse mit dem vom Capsule-Menü gelieferten Slot-/Meterzustand. Ein akzeptierter Pfad aktualisiert den ausgewählten Meterwert; sobald der gelesene Wert genau `$20` erreicht, ruft er den Formfortschritt auf. Der Fortschritt setzt den Meter auf `$20`, erhöht die ausgewählte Form, aktualisiert den Form-/Recordzustand und setzt anschließend den zugehörigen Meterwert auf null. Diese Aussage beschreibt den Codepfad und nicht die vollständige Spielbedingung, unter der das Menü ihn aufruft.
+6. Der nicht akzeptierte Tierpfad verringert einen nichtnull Meter-/Tierwert und verwendet eine form- und tierabhängige ROM-Tabelle ab `$8E:E48A` für die weitere Reaktion. Die genauen Bytes und ihre sichtbare Bedeutung sind ohne ROM-Daten hier nicht belegt.
+
+### Was dieser Befund nicht belegt
+
+Die Quelllogik zeigt Auswahl, Vergleiche und Zustandsänderungen, aber der aktuelle Checkout enthält keine hier verfügbaren Originaltabellenbytes. Daher sind weder die konkreten Nahrungsklassen und Schwellen noch ihre Bezeichnungen, Items je Klasse, sichtbare Meterdarstellung, sämtliche Formgrenzen oder Folgen in einem Originalspielzustand verifiziert. Die Adresse `$8E:E48A` wird von mehreren lokalen Konstantennamen referenziert; ohne Abgleich mit den ROM-Bytes und dem gesamten Datenlayout wird sie hier nicht als eine eindeutig interpretierte Tabelle ausgegeben. Ein Quell- oder Synthetic-Harnesslauf beweist diese Werte nicht.
+
+### Nächste konkrete Prüfung
+
+- ROM-Tabelle `$8E:E466` und angrenzende Datenstruktur aus der exakt identifizierten USA-ROM lesen und Grenzen/Terminierung mit den aufrufenden Schleifen abgleichen.
+- Die Nahrungstier-/Meter-Zellen des Capsule-Menüs im WRAM-Schema eindeutig zuordnen.
+- Evolutions-/Reversionszeilen bei `$8E:E49A` und `$8E:E4A8` sowie Formdaten bei `$8E:E4B6` gegen die sieben Slot-IDs und zulässigen Formen tabellieren.
+- Je Tabellenzeile synthetische Grenzfälle (unter Schwelle, gleich Schwelle, dazwischen, genau `$20`) gegen die emulierten 8-/16-Bit-Operationen testen; danach getrennt im Originalablauf prüfen.
