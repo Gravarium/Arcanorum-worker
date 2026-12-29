@@ -51,3 +51,28 @@ Reassembled the code-only USA listing with `scripts/program_listing.py` and ran 
 This resolves the apparent discrepancy. In M1, the `LDA #$2A00` text contributes a one-byte immediate `$00`; the following byte `$2A` is the separate `ROL A` opcode. `ASL A` puts opcode bit 7 into carry and shifts the low seven bits left. The following XBA/LDA/ROL/XBA sequence places that carry bit in the high byte of A and the shifted low byte in A's low byte. With X16, TAX therefore obtains the full unsigned `opcode*2` value from 0 through $01FE. The source C expression is consistent with the listing-level instruction path, including opcodes at or above $80.
 
 This validates the reconstruction against the pinned textual listing and its declared M/X contract, not against a freshly supplied ROM image. Exact US-ROM bytes and the 256 table words at `$80:E5A4` remain unverified. The code-only listing has no identified data rows for those table entries; this is not evidence that the entries are absent from the ROM.
+
+## Reproduce the width-aware listing check
+
+From the pinned source checkout root, this analyzes only the generated code-only listing. Missing non-code resources and table data are zero-filled, so the test deliberately stops at the indirect jump:
+
+```sh
+python3 - <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, 'scripts')
+import cfg65816
+import program_listing
+image = program_listing.assemble(Path('recomp/program/usa.asm').read_text(encoding='utf-8'))
+rom = cfg65816.LoRom(image)
+summary = cfg65816.Analyzer(rom, state_limit=10000).analyze(0x80cc35, 1, 0)
+for pc in sorted(summary.instructions):
+    if 0x80cc35 <= pc <= 0x80cc3f:
+        mode = sorted(summary.modes[pc])[0]
+        insn = cfg65816.decode(rom, pc, *mode)
+        print(f'{pc:06X}', insn.text(), mode)
+print('states', summary.states, 'stops', summary.stops)
+PY
+```
+
+Observed decode: `80CC35 JSR $E8B9`, `80CC38 ASL A`, `80CC39 XBA`, `80CC3A LDA #$00`, `80CC3C ROL A`, `80CC3D XBA`, `80CC3E TAX`, and `80CC3F JMP ($E5A4,x)`; every listed instruction is M1/X0. The walker reports 15 states and stops at the dynamic indirect jump.
