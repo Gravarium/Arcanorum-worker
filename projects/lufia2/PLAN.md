@@ -791,3 +791,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$80:E7FA` sucht 3-Byte-Punktrecords hinter dem Pointerfeld in X: Sentinel, Eventlistenindex, X und Y. Caller setzen Pointeroffsets `$1A/$1C/$1E/$2A` (Object wake/apply, Leader-facing action, Object event probe, interaction event).
 - Bei Treffer wird das erste Recordbyte als verdoppelter Y-Index an `$80:E722` übergeben. Pointerfeld `$1E` wird zusätzlich als 3-Byte-Attributoverlayliste genutzt.
 - Bericht: `research/field-and-collision.md`. Konkrete pro-Map-Records bleiben ohne Payload unbekannt.
+
+
+### Punkt-Eventstart bis Timer ergänzt am 2026-12-29
+
+- Ein getroffener Punktrecord liefert über `$80:E7FA` den Eventlistenindex an `$80:E722`; der Eventresolver prüft den Eintrag und legt bei Scriptbasis ungleich `$FF` einen Slot an.
+- Acht Slots: der erste nicht-armed Timer wird gewählt; Startwert `$81`, Scriptpointer/Bank und Probe-X/Y werden gesichert. Bei voller Belegung fällt die Quelle auf Slot 0 zurück. `$80:CBAE` zählt armed Timer herunter und setzt fällige Scripts im Framepfad fort.
+- Bericht: `research/map-and-event-index.md`. Per-Map-Pointer-/Scriptwerte und Laufzeitverhalten bei voller Slotbelegung bleiben payload-/runtime-offen.
