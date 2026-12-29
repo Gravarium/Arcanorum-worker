@@ -16,22 +16,32 @@ Source: `lib/lufia2-decomp/src/field/field_actor_contact.c`, function `PublishAc
 
 The masks force table indexes to one of `0, 2, 4, 6`. The accumulator is explicitly put in 8-bit mode for the facing operations. The exact byte-add behavior should be read alongside the emulated CPU helper semantics before translating it to a host-language type.
 
-## What the next dispatcher proves
+## Confirmed battle-setup consumer
 
-In `src/field/field_battle_transition.c`, `Lufia2FieldBattleTransition` waits for the field column-upload count and runs children at `$80:93FE`, `$83:8E66`, and `$83:845B`. After the battle result branch, it reads `$7F:F8A3` (the value published as contact mode/source):
+The contact class is read in `lib/lufia2-decomp/src/battle/battle_setup_internal.c` by `BattlePrepareOpening` at the battle setup path corresponding to `$81:8000` onward. It first checks `$7F:F8A3` (contact source/mode). Only when that byte is zero does it read the class at `$7F:F8A1` and apply these cases:
 
-- when that byte is not `$FF`, it calls `$83:B8BF` after the transition setup;
+- `$7F`: set formation marker to `$FFFF`, control flags to 1.
+- `$80`: set formation marker to `$FFFF`, control flags to 2.
+- `$3F`: call the battle random scaler with argument 2; if the returned value is nonzero, set marker `$FFFF` and control flags to 1.
+- `$BF`: same random check, but control flags become 2.
+- Other values leave the initialized marker/control flags at 0/3.
+
+This proves specific downstream effects for these four class values in the zero-source branch. It does not prove which table orientations yield them or the narrative/encounter meaning of each class. When source is nonzero, this selector branch is skipped.
+
+## Field transition and post-battle handling
+
+In `src/field/field_battle_transition.c`, `Lufia2FieldBattleTransition` waits for the field column-upload count and runs children at `$80:93FE`, `$83:8E66`, and `$83:845B`. After the battle result branch, it reads `$7F:F8A3`:
+
+- when that byte is not `$FF`, it calls `$83:B8BF` after transition setup;
 - when it is `$FF`, it skips that actor-contact probe.
 
-The transition routine itself has no read of `$7F:F8A1` in its reconstructed C body. In the searched source modules, `$7F:F8A1` is written by the contact routine but has no other direct C read. This leaves the class consumer unresolved; a child call, indirect access, or not-yet-reconstructed native path may still read it.
+The encounter resume code in `src/field/encounter.c` uses neighboring fields `$7F:F8A2` (encounter type), `$7F:F8A3` (source) and `$7F:F8A4` (resource). For non-`$FF` source, type 1 calls `$80:93FE`; it then calls an actor routine using resource + `$50`; type 2 selects the mark path at `$8E:BAE7`, while other types select hide at `$8E:BB17`. These branches establish post-battle handling of the neighboring fields. They do not further decode the class byte.
 
-The encounter resume code in `src/field/encounter.c` uses neighboring fields `$7F:F8A2` (encounter type), `$7F:F8A3` (source) and `$7F:F8A4` (resource). For non-`$FF` source, type 1 calls `$80:93FE`; it then calls an actor routine using resource + `$50`; type 2 selects the mark path at `$8E:BAE7`, while other types select hide at `$8E:BB17`. These branches establish post-battle handling of the neighboring fields. They do **not** prove what contact-class values at `$7F:F8A1` mean.
+## Remaining evidence gap
 
-## Evidence gap
+The USA listing references both facing tables but does not show their payload in the inspected region. The file generator's documentation says unlisted ROM regions are zero-filled and the resulting image cannot run the game. Concrete table entries and their orientation mapping therefore remain **unknown**. We know how four resulting class values affect one battle setup path, but not how the facing tables produce those values or whether other classes have uses elsewhere.
 
-The USA listing references both table addresses but does not show the table payload in the inspected region. The file generator's documentation says unlisted ROM regions are zero-filled and the resulting image cannot run the game. Therefore the concrete entries and numeric contact-class meanings are **unknown from this evidence**. Do not infer the values from the indexes alone.
-
-Next, search the full listing and every direct/indirect read of `$7F:F8A1`, trace children called from `$83:83EB`, and locate the actual table bytes from a complete, authorized ROM image or complete data-bearing disassembly. Runtime observations should be recorded separately and must identify the exact ROM checksum.
+Next, recover the actual table bytes from a complete, authorized ROM image or complete data-bearing disassembly. Trace all other reads of `$7F:F8A1` and characterize the nonzero-source encounter path. Runtime observations should be recorded separately and must identify the exact ROM checksum.
 
 ## Reproduction
 
@@ -40,6 +50,7 @@ From the pinned local checkout:
 - inspect `lib/lufia2-decomp/src/field/field_actor_contact.c` at `PublishActorContact`;
 - inspect `lib/lufia2-decomp/src/field/field_battle_transition.c` at `Lufia2FieldBattleTransition`;
 - inspect `lib/lufia2-decomp/src/field/encounter.c` at `ResumeFieldAfterBattle`;
+- inspect `lib/lufia2-decomp/src/battle/battle_setup_internal.c` at `BattlePrepareOpening`;
 - inspect `recomp/program/usa.asm` for `LDA $83B9FE,X` and `LDA $83B9F6,X`;
 - inspect `scripts/program_listing.py` docstring, which states that non-program data is zero-filled.
 
