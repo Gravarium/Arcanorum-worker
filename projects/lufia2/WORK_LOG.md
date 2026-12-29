@@ -197,3 +197,8 @@ Compared the party command-selection/priority filter ($3C), party turn-builder t
 ## Host INI fallback behavior
 
 Traced Lufia's local config.ini/platform.ini readers: defaults are generated only for absent files; existing malformed files remain. Local text/bool reads are case-insensitive, strip #/; comments, use the first matching key, and return per-setting fallback values on absence or invalid bool literals. Documented graphics and feature defaults. ParseConfigFile's generic launcher parsing is external to this checkout and remains unresolved. Updated the [host settings report](research/host-settings-console-reset-persistence.md); no parser code or runtime config was changed.
+
+
+## Generic host INI parser boundary
+
+Read `ParseConfigFile`, `ParseOneConfigFile`, `GetIniSection`, and `ParseBool` in the pinned `snesrecomp` dependency. Confirmed seeded defaults; recognized `[Video]`/`[Emulation]` host sections; `[Lufia2Features]` rejected by the generic parser but subsequently read by Lufia's local parser; sequential assignments and relative `!include` handling; depth cap 10; and exact generic boolean spellings. Updated the host settings report and coverage ledger. Source audit only; no build, test, ROM, or runtime check.
