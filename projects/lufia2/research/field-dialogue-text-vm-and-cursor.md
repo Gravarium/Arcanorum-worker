@@ -142,3 +142,12 @@ Damit ist der Kontrollpfad **Map-ID → Scene-Basis/Bank → Event-Request-Key �
 ## Scene text reference codec
 
 Inspected `text/scene_text_resources.c`. `Lufia2TextExpandSceneString` scans source bytes at `$87:8000 + X` until NUL and writes to destination Y in WRAM bank `$7E`, preserving a NUL at the expanded end. A literal byte is copied directly. Byte `$0A` consumes three following reference bytes: first two form a 16-bit value masked with `$0FFF` for the dictionary byte offset; the high nibble of the third byte plus 2 gives the number of bytes copied. Thus this source routine supports expansion lengths 2–17 and advances X by three reference bytes while Y advances by expanded length. Actual dictionary values and decoded strings are absent here; no claim about particular dialogue content or complete caller reachability.
+
+## Zwei belegte Scene-Record-Suchaufrufe
+
+Der gemeinsame `Lufia2SceneScriptFindRecord`-Helper erhält nicht nur einen Request-Key; seine Caller wählen auch unterschiedliche Recordgruppen über X:
+
+- `Lufia2FieldBeginEventControl` wird nach `EVENT_OP_BEGIN_SCENE_CONTROL` aufgerufen. `field_event_control_script.c` setzt `X=4`, und `field_event_control.c` speichert den Event-Request-Key bei `$7E:120A`, sucht den Record und schreibt den resultierenden Y-Pointer als `TEXT_SCRIPT_POINTER`.
+- `Lufia2SceneScriptSelectRecord` setzt `X=6` und ruft denselben Finder mit dem Schlüssel in A auf. Ein Caller ist `ObjectReactToMapRecord` im Objekt-VM: Er übergibt die Actor-ID als Schlüssel. Findet die Suche keinen Pointer (`$FFFF`), setzt der Caller das Actor-Flagbit `$04` und einen Timerwert `$09`. Das belegt einen weiteren actorbezogenen Scene-Suchpfad, aber nicht die sichtbare Wirkung dieses Flags oder jeden konkreten Actor-Dialog.
+
+Die Konstanten X=`4` und X=`6` sind hier beobachtete Finder-Eingänge; ihre exakten Feldnamen/Recordgruppen sind nicht aus den vorhandenen Quellkommentaren bestätigt. Ein plausibler Datenaufbau mit getrennten Schlüsselgruppen ist eine **Hypothese**, bis die tatsächlichen Scene-Bytes untersucht sind. Die Map-ID-abhängige Scene-Basis/Bank bleibt der gemeinsame äußere Rahmen.
