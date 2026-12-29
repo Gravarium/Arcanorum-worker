@@ -93,3 +93,7 @@ The keyed scene search reads a group-relative directory word, then searches entr
 ## Session reset and pointer refresh
 
 Documented field-session sequences in `map-change-field-event-reset-scope.md`: the resume-setup path initializes map events, selects map scene base/bank, loads header and then performs actor installation; the `LoadSessionMap` path orders transition/actor work before event and scene-base initialization. Event call records are written with TDC fill and map-specific script/condition pointers are recomputed. Scene base/bank are overwritten, while script-bank/cursor are not cleared by the selector routine itself. Exact TDC value remains dependent on CPU direct-page state.
+
+## Scene-bootstrap text lifecycle
+
+Added source-traced start/transition/resume record codes, map-text pointer pair and temporary base restore, plus exact `SceneResetTextState`/`SceneBootstrapClearText` field lists. This improves the map-reset and text-state audit without claiming all scene WRAM is cleared: script bank, cursor, return pointers, choice state and actor data remain separately open.
