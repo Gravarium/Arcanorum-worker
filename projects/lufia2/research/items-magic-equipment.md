@@ -152,3 +152,31 @@ Bei Effektbyte 0 läuft der Special-Item-Handler und prüft zunächst Ziele. Son
 **Grenze:** Der Verbrauchshelper findet nur Einträge, deren Mengenbits gesetzt sind. Was passiert, falls ein Call ihn mit nicht gestapeltem/unerwartetem Eintrag erreicht oder kein passender Slot gefunden wird, wird vom normalen Callerpfad nicht sichtbar behandelt. Konkrete Itemrecordflags, Effektbytes, Itemnamen und die USA-Inventarpayload sind offen. Keine ROM- oder In-Game-Prüfung.
 
 **Fundstellen:** `src/menu/menu_list_actions.c` (`Lufia2MenuUseSelectedItem`, `$82:ABB1`), `src/menu/menu_special_effects.c` (`Lufia2MenuHandleSpecialItemEffect`, `Lufia2MenuConfirmSpecialItemUse`), `src/item/menu_application.c` (`Lufia2ApplyMenuItem`, `Lufia2CheckMenuItemTargets`), `src/item/inventory_menu_consume.c`, `src/item/inventory_consume.c`, `src/item/inventory_selection.c`, `src/system/wram.h`.
+
+## Shop: Kauf- und Verkaufstransaktionen
+
+Die Shop-Callerfolge ist am gepinnten Decomp-Quellcode über Auswahl, Mengenlimit, Preis, Bestandsänderung und Zahlungs-/Goldpfad verbunden. Sie dokumentiert Codeabläufe; die ROM-Itempayload und konkrete Shoplisten sind in dieser Auswertung nicht eingelesen.
+
+### Preis und Mengenlimit
+
+- Die Shopvorbereitung lädt das Itemrecord und nimmt dessen 16-Bit-Wort an Recordoffset $12 als Ausgangswert für den angezeigten Stückpreis. Der Preishelfer halbiert den Wert nur, wenn PRICE_ADJUST_MODE nicht null ist, die Partyliste einen Actor mit ID 1 enthält und die auf neun Bit maskierte Discount-Item-ID $167 ist. Halbierung wird aufgerundet: ceil(price/2). Die konkrete Bedeutung des Modus/Discount-Items wird nicht aus diesen Literalen geraten.
+- Ein Kaufpreis für mehrere Einheiten entsteht als 16-Bit-Stückpreis × 8-Bit-Menge über die gemeinsame Multiplikationsroutine; das 24-Bit-Produkt wird in WRAM_MENU_PURCHASE_PRICE geschrieben.
+- Die Item-Kaufvorbereitung bildet das Mengenlimit aus 99 minus zwei ein Byte breite Zustandszähler (besessene Menge und gezählte ausgerüstete Menge). Bei PRICE_ADJUST_MODE 3 wird zusätzlich ein stock-limit-Helper aufgerufen und die Menge auf den Shopbestand begrenzt. Die ausgewählte Menge wird separat im Shop-WRAM geführt.
+- Die Zählroutine traversiert die aktive Partyliste und vergleicht den gewählten Gegenstand mit den sechs Ausrüstungsslots jedes aktiven Memberrecords. Die Zähler werden nicht als sichtbare Regel für alle Shoptypen verallgemeinert; die Callsite und der Mode bestimmen den Kontext.
+
+### Kaufablauf
+
+- Beim Kauf prüft MODE 0 den verfügbaren 24-Bit-Goldstand mit WRAM_MENU_PURCHASE_PRICE; jeder andere Modus prüft den separaten 24-Bit-Exchange-Balance-Record. Die Check-Helfer führen die Subtraktion ohne Speichern aus; Carry zeigt, ob der Betrag gedeckt ist. Bei nicht ausreichendem Bestand verlässt der Kaufpfad mit seinem Fehler-/Nachrichtenstatus.
+- Nach der Bestandsprüfung ruft der Pfad die Itemaufnahme auf. Der Besitz-/Inventarhelper sucht dieselbe ID in den 96 Slots: bei vorhandenem Slot wird die gepackte Menge erhöht; sonst wird ein leerer Slot gesucht und ID plus Menge als gepackter 16-Bit-Eintrag geschrieben. Die Mengenlogik begrenzt einen Slot auf 99.
+- Danach dispatcht der Kaufpfad über den Shopzahlungs-Dispatcher auf Gold- oder Exchange-Abzug und schließt die Transaktion. Das gezeigte Ordering ist also: Deckungsprüfung → Itemaufnahme → Zahlung → Menüabschluss. Weitere Rückabwicklungs-/Fehlerzustände nach einer erfolgreichen Prüfung sind separat callerabhängig.
+
+### Verkauf
+
+- Der Verkauf lädt den ausgewählten gepackten Inventory-Slot, setzt die Item-ID für den Recordreader und lehnt den Verkauf ab, wenn der gelesene Recordbyte das Bit $20 trägt. Das ist eine exakte Sperrbedingung; die fachliche Flagbezeichnung wird ohne Itemrecordbelege nicht ergänzt.
+- Die Verkaufsvorbereitung nimmt die vorhandene Slotmenge als Obergrenze und lädt/adjustiert den Stückpreis. Nach Mengenbestätigung wird der 24-Bit-Gesamtpreis berechnet.
+- Bei Bestätigung wird der gewählte Slot mit $82:FAD0 um die verkaufte Menge reduziert, danach ruft der Verkauf $82:9808 zum Gutschreiben des Kaufpreises auf und baut anschließend die Owned-Itemliste neu auf.
+- Die Goldgutschrift addiert 24-Bit und klemmt den Goldstand bei $98:967F (9.999.999) fest. Der Goldspendepfad zieht ebenfalls 24-Bit vom gespeicherten Stand ab, nachdem der vorherige Check erfolgreich war.
+
+**Beleggrenze:** Preisfeldoffset, Rabattbedingung, Multiplikation, Mengenlimit, Sale-Flagtest, Inventory-Receive/Slot-Decrement, Check-/Spend-/Credit-Caller und Goldcap sind Quellbefunde. Konkrete Itempreise/-namen, Shoplisten, Stockdaten, Bedeutung der $167-Discount-ID, Modezuordnung zu sichtbaren Shoptypen und Original-Laufzeitbeobachtung bleiben offen. Keine ROM- oder In-Game-Prüfung.
+
+**Fundstellen:** src/menu/menu_shop_preparation.c (purchase/sale preparation, equipped count), src/menu/menu_shop_transactions.c (buy/sell/quantity), src/menu/menu_shop_equipment.c (item receive), src/menu/menu_shop_dispatch.c (pay selection), src/menu/menu_shop_exchange.c, src/menu/menu_spell_shop.c (price adjustment), src/menu/menu_context_services.c (gold credit), src/menu/menu_price_followup.c (gold check/spend), src/item/inventory_selection.c (packed receive), src/item/item_commands.c (slot decrement), src/system/wram.h.
