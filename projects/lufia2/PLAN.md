@@ -1125,5 +1125,6 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - `$82:EAF4 → $82:F20A` baut vier Slotvorschauen vor der Save-Eingabe. Für belegte Header ruft der Preview-Builder `$80:914B` auf; der Decoder schreibt den Slotstream in denselben 2-KiB-WRAM-Buffer.
 - Save-Eingabe läuft anschließend über `$82:EB50 → $82:EB55 → $80:90C9`. Der Packcursor überschreibt nur die dokumentierten Bereiche bis `$7E:3FC8`.
-- **Hypothese:** 52 nicht überschriebenen Bytes könnten im Save-Buffer aus dem zuletzt dekodierten Preview stammen. Nicht bestätigt: andere Writer/Child-Calls und Original-Laufzeitwerte wurden nicht getraced.
+- Quellbefund präzisiert: `Lufia2ReadGameFile` schreibt Bufferoffsets 4 bis 0x7FF, also einschließlich der Lücke bei 0x7C9–0x7FC. Der Packcursor endet vor ihr; `Lufia2WriteGameFile` verschlüsselt den vollständigen Nutzbereich einschließlich dieser Bytes.
+- **Hypothese:** Im normalen Save-Menü bleiben die Bytes aus dem zuletzt dekodierten belegten Preview bis zum Zielslot erhalten. Mögliche Zwischenwriter und fachliche Auswertung bleiben mangels Laufzeittrace offen.
 - `research/menus-and-save.md` ergänzt; README/Projektstand zeigen Hypothese und Beleggrenze getrennt.
