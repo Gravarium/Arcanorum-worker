@@ -323,3 +323,8 @@ Traced `$81:839F` and its helpers in `battle_encounter_generation.c`: four group
 ## Encounter group dimension lookup chain
 
 Traced the width helper calls to their table readers: `$81:FBC6` maps a group key through `$96:85C0/$96:85CF`; `$81:FB8E` indexes `$97:CA64` using the returned byte minus one and masks the word with `$1F1F`. The loader splits low/high bytes into encounter width `$1339..$133E` and height `$133F..$1344`; group keys occupy `$1345..$134A`. Added the lookup sequence to the [world encounter report](research/world-map-encounter-selection.md), project state and coverage ledger. This establishes the source path, not concrete sprite dimensions; no matching ROM data/runtime test was used.
+
+
+## Field encounter record load and post-battle persistence
+
+Traced source-zero field-record selection in `$81:81E6`: resource × 10 selects a record at `$7F:F756`; six group keys are consumed followed by one flag/work byte. Traced `$85:EEA1`: it gathers eligible remaining enemy keys, packs per-group flags, pads with `$FF`, and writes seven bytes back at the 10-byte stride index. The writer bypasses source 1 and `$FF`. Field actor contact derives the resource from actor ID minus `$50` and stages a contact mode, whose values remain unresolved. Added the path and limits to the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage ledger. Static source only; no ROM/runtime check.
