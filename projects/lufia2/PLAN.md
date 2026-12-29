@@ -606,3 +606,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Das ist keine transitive Garantie für verschachtelte Kindaufrufe oder breite Transfers. Die offene Aussage bleibt auf die direkten Helper begrenzt.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
 - Nächste Arbeit: Reload-Subcalls weiter verfolgen, besonders Actor-Rebuild und Abschluss bei `$83:B154`; Änderungen nur nach klaren Speicherbelegen festhalten.
+
+
+### Eventflag-Adressen vom Conditionarray abgegrenzt am 2026-12-29
+
+- Geprüft: `system/system_flag_read.c`, `text/text_engine.c`, `field/field_diagnostics.c`, `cave/cave_exit.c`, `field/field_scene_reset.c`.
+- Die regulären Eventflagpfade berechnen aus einer 8-Bit-Flagnummer den Byteindex `flag >> 3`; damit sind nur die 32 Bytes `$7E:077E-$7E:079D` erreichbar. Der Ancient-Cave-Carrypfad erzeugt Flagnummern im begrenzten Bereich `$C8-$D0`. Diese Zugriffe reichen nicht bis zum CHOICE_FLAGS-Bereich `$7E:093B-$7E:097A`.
+- Damit ist der Namensbereich `WRAM_EVENT_FLAGS` nicht als Alias für das gesamte 0x22C-Byte-Snapshotsegment zu verstehen; das Snapshotsegment fasst mehrere getrennte Felder zusammen.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
+- Nächste Arbeit: verbleibende Übergangs- und Eventscriptpfade nach anderen Schreibwegen in den Conditionbereich durchsuchen; die konkrete Datenbelegung bleibt payloadabhängig.
