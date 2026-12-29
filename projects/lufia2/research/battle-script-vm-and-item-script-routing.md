@@ -38,7 +38,7 @@ This family list summarizes the native switch in `battle_script.c`; it is not an
 
 - The dispatcher comment explicitly leaves other opcodes to the low-level interpreter (LLE). Unknown/unimplemented table targets hand off at `$85:B470`; they are not treated as proven no-ops.
 - `DECOMP_STATUS.md` records a 93-route table with native cases and original BRK/unimplemented gaps. Its detailed acceptance receipts are in the upstream private workspace and are not reproduced here. No claim is made that every route or every item script has a native semantic reconstruction.
-- The host-side loop limits native dispatch to 4096 iterations; after the budget it selects the end handler. This is visible in the C dispatcher and must be retained as a reconstruction boundary unless the surrounding interpreter contract is separately proven.
+- The host-side loop limits native dispatch to 4096 iterations; after the budget it replaces the resolved handler with zero, which reaches the default handoff at $85:B470. This is visible in the C dispatcher and must be retained as a reconstruction boundary unless the surrounding interpreter contract is separately proven.
 - Since no item/script data was extracted in this workspace, the exact opcode sequences used by individual items, equipment and spells remain unknown. The shared VM routing proves common execution infrastructure, not content equivalence or full script behavior.
 
 ## Next bounded work
