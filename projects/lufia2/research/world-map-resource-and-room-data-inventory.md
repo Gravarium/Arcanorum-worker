@@ -80,3 +80,15 @@ The companion `lufia2-resource` CLI exposes `list`, `check`, `extract`, and stan
 - `lib/lufia2-decomp/src/system/resource_format.c`
 - `lib/lufia2-decomp/include/lufia2/resource_format.h`
 - `lib/lufia2-decomp/tools/lufia2_resource.c`
+
+
+## Reproduced L2RD v6 inventory
+
+Ran from a fresh recursive archive checkout:
+
+```sh
+python3 projects/lufia2/tools/l2rooms_inventory.py \
+  projects/lufia2/upstream/Lufia2SNESRecomp/assets/widescreen/lufia2.l2rooms
+```
+
+The validator exited 0 and reported the exact asset SHA-256 `e670e56c7403da2d89221a925150cd097090ce9dbd204b3dc0d724ba4652cac3`, valid payload CRC32, version 6, 98 unique IDs, and one directory kind (`0`, all 98 records). Widths are 20–96 and heights 28–66; all 98 entries use paint band 8. Codec counts are 81 raw (`0`) and 17 codec-2; those 17 maps contain 2,706 paint records total, with 7,650 payload bytes across the map records. The embedded ROM SHA-256 reference is `7c34ecb16c10f551120ed7b86cfbc947042f479b52ee74bb3c40e92fdd192b3a`, but the tool explicitly reports `rom_file_was_checked: false`. These are host widescreen room metadata statistics, not a catalog of original ROM maps or complete map contents.
