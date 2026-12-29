@@ -71,11 +71,17 @@ The source-level dictionary reader takes a 16-bit dictionary index, reads a word
 
 This is strong source evidence for a dictionary-indexed text representation and window sizing, but not a decoded dictionary. Although the cloned `recomp/program/usa.asm` listing contains reads from `$8E:EA00`, it does not supply the actual bank data values in this workspace. The dictionary strings, pointer values, exact English text, and complete byte-to-character map therefore remain unknown here.
 
+### Per-map scene record bases
+
+The scene-record finder does not identify a map on its own. Field setup first selects a per-map base from an eight-byte record table beginning at `$87:8010`: it multiplies the current field map ID by eight, reads the word at the record start, adds `$8000` to form the bank-window pointer, and reads the adjacent bank byte with `$87` added. Those values become the scene-record base/bank consumed by the keyed lookup.
+
+The separate `Lufia2SceneRunMapText` path also indexes the same table with map ID times eight, but reads fields at offsets `+3` and `+5` for a script pointer/bank and then enters the text engine after scene-script pointer setup. Thus the source contains both a keyed scene-record path used by event control and a map-selected text path. The current source establishes their distinct setup; it does not provide table contents or prove how every map uses the map-text path.
+
 ## Classification
 
-- **Confirmed from pinned source:** event-VM scene-control handler → operand byte → keyed scene-record lookup → text pointer installation → per-field-tick text dispatch; dictionary-pointer lookup and NUL-terminated entry scan during pre-measurement; event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
+- **Confirmed from pinned source:** per-map eight-byte scene record selection; event-VM scene-control handler → operand byte → keyed scene-record lookup → text pointer installation → per-field-tick text dispatch; dictionary-pointer lookup and NUL-terminated entry scan during pre-measurement; event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
 - **Inference:** the event-control path is the bridge used for field/NPC dialogue when an event request resolves to text. A concrete NPC-to-text request should be traced through its caller and real scene records before asserting an individual dialogue route.
-- **Unknown:** actual dialogue and dictionary strings, pointer values, and full byte-to-character mapping; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
+- **Unknown:** actual dialogue and dictionary strings, per-map scene-table values and NPC request keys, and full byte-to-character mapping; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
 
 ## Next bounded closure
 
