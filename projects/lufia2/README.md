@@ -4,6 +4,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 
 ## Start here
 
+- [Project handover](HANDOVER.md): one-page orientation to the archive, exact cloned basis, existing findings, and limits.
 - [Project state](PROJECT_STATE.md): current evidence, progress, and blockers.
 - [Work log](WORK_LOG.md): completed investigations and artifacts in this archive.
 - [Source basis and reproducibility](SOURCE_BASIS.md): upstream repositories, exact commits, clone steps, build evidence, and ROM availability.
