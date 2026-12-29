@@ -97,3 +97,7 @@ Audited the pinned field VM dispatch source read-only. The handler enum has 155 
 ## Text-Interpreter byte classes and execution order
 
 Continued source audit in `text_engine.c`/`text_script_commands.c`. Documented `$10..$7F` glyph bytes, `$80+` subscript entry, low-byte control dispatch through `$80:CA14 + opcode*2`, bank/pointer and subscript-return handling, countdown/queued glyph upload timing, and choice/variable-branch setup. Added evidence limits to the [dialogue text VM report](research/field-dialogue-text-vm-and-cursor.md). These are pinned-source facts only; no ROM table bytes, text records or concrete NPC dialogue route were verified. No build/test/emulator run was done.
+
+## Field trigger and condition path
+
+Added [field-event-trigger-and-condition-paths.md](research/field-event-trigger-and-condition-paths.md). It maps the source-defined point-record search, selector-to-event-start mapping, separate position-event entry, and condition families for leader position, map cells, and object groups. Concrete map tables, staged record bytes, NPC/script joins, ROM opcode values, and runtime reachability remain open. Source-only inspection; no ROM, build, tests, or emulator run.
