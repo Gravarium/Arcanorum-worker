@@ -356,3 +356,6 @@ The target-action report now maps the eight-step add/remove status chance mask p
 
 
 The status-roll analysis is now connected to the `$80:8299` RNG scaling contract: a limit-100 call returns `0..99`, and the add/remove merges use a sample-below-chance threshold for chance bytes `0..100`. This establishes operation order, not original frequency or table values. The synthetic four-case step fixture uses in-range values and passes locally.
+
+
+A local synthetic regression sweep reran the seven listed battle/capsule harnesses and passed 255 checks total (5 action bias, 4 actor bias, 10 multi-target scaling, 1 empty target mask, 6 Capsule action-pointer arithmetic, 225 Capsule turn eligibility, 4 status-roll first-step checks). These fixtures do not use original ROM data or validate live gameplay.
