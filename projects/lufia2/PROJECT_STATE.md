@@ -55,6 +55,7 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 - Rätselbedingungen, Trigger, Gegenstände und Zustandsfortschreibung
 - vollständige Kampf-, Gegner-, Zauber-, Status-, XP- und Levelpfade
 - Inventar, Ausrüstung, Menüs und Persistenz: SRAM-Slots, Feldsnapshot, Record-Prüfsumme, Party-/Capsule-Pack/Unpack und Restore-Vorbereitung sind quellseitig nachverfolgt; Record-Unterfelder und mehrere Handoffs offen. Der Originalpfad nutzt SRAM, keinen INI-Dateipfad.
+- PC-Port-Konfiguration separat: vorhandene `config.ini` bleibt beim Start erhalten; Ctrl+R lädt Power-On-Snapshot, kopiert SRAM vorher/nachher und setzt die INIs nicht zurück ([Bericht](research/pc-config-and-reset.md)). Keine Factory-Reset-Funktion in den untersuchten Recompiler-/Platformpfaden gefunden; externe Launcherbibliotheken bleiben separat.
 - Kapselmonster, Gruppenlogik und belegbare Partygrenzen
 - Grafik-/Animationsdaten und vollständige Audiozuordnung
 - Ancient Cave und prozedurale Auswahl-/Generierungspfade
