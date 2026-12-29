@@ -818,3 +818,5 @@ Checked the initializer data boundary: `$85:B2A1` is not included in the USA cod
 Mapped the map-3 startup script lookup: after scene-base selection, `StartSessionMap` calls `$80:C12E` with key `$02` and list offset selector X=`$0004`, stores returned Y at `$7E:09B7`, prepares event control, and runs `$80:9CB8` before `$83:8000`. The record key match and script payload remain data-dependent and unavailable.
 
 Confirmed the initial scene-record payload boundary: `SCENE_RECORD_TABLE` is `$87:8010`, indexed by map ID, but the USA listing has no bank-$87 origin. Map 3 scene base/bank, key-$02 record, and script pointer therefore remain unresolvable without the ROM/data payload.
+
+Mapped the first field-loop iteration: `$83:8000` starts `RunFieldFrames(wait_first=true)`, so it waits at `$83:900C` before evaluating the controller/actor/request/reload/field flags. Documented the branch priority and the 4,096-iteration bound; the concrete first action remains data/runtime dependent.

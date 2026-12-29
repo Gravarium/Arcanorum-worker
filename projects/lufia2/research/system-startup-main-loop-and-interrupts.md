@@ -92,3 +92,15 @@ This establishes a first map-3 scene-record lookup key of `$02` and the initial 
 
 
 The scene-record table payload is absent as well: source indexes `$87:8010` (`SCENE_RECORD_TABLE`) by `map_id * 8`, but `recomp/program/usa.asm` contains no bank-$87 `org` section. The listing assembler therefore cannot provide Map 3's record base/bank or the searched `$02` entry. This is why the first script lookup is structurally traced but not resolved to a concrete script.
+
+
+### First field-loop frame boundary and action priority
+
+`Lufia2FieldRunLoop` (`$83:8000`) forces A/X to 8-bit, pushes the program bank into DB, and starts `RunFieldFrames(wait_first = true)`. Therefore the first loop iteration calls `$83:900C` (`Lufia2FieldWaitForNextFrame`) before inspecting field flags. The frame selector then sets the sound command to `$FF` and applies this priority:
+
+1. If `$7E:057C` is nonzero and the second controller high byte has bit `$10`, return to the wait path.
+2. If actor-state bit `$80` is clear, no field request is pending, and field flag `$80` is set: reload flag `$08` selects transition; otherwise field flag `$08` selects map change. The consumed field flags are cleared.
+3. Field flag `$20` selects scene change and is cleared.
+4. Otherwise run the normal field-update services.
+
+The static loop bounds one `RunFieldFrames` call to 4,096 iterations before handing off again at `$83:8004`. For the map-3 empty-slot path, this establishes the first frame wait and branch order. The actual first action depends on controller, actor, request, and field-flag values produced during the preceding scene/script setup; without Map 3 data and a runtime trace it is not assigned here.
