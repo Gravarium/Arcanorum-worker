@@ -36,3 +36,18 @@ Das Hauptprojekt liegt zusätzlich als echtes, auf den oben genannten Commit gep
 ## ROM- und Laufzeitbeleg
 
 Für diesen dokumentierten Arbeitsstand wurde keine ROM-Datei neu eingelesen. In diesem Walker-Unterordner liegt keine USA-ROM; der Git-Checkout enthält die Quellprojekte, aber keine Spiel-ROM. Frühere ROM-Uploads im Chat sind keine beständige Projektdatei und dürfen nicht als verfügbar vorausgesetzt werden. Deshalb trennen die Berichte Quellcodebefunde von ROM-bestätigten Werten und Laufzeitbeobachtungen. Neue ROM-Checksummen oder Laufzeitaussagen nur ergänzen, wenn die konkrete autorisierte Datei im Arbeitsbereich tatsächlich vorliegt und die Prüfung ausgeführt wurde.
+
+## Umfang der lokalen Quellbasis
+
+Der gepinnte Checkout enthält mehr als die C-Analyse, aber keine volle Original-ROM oder extrahierte `gamedata`:
+
+- `recomp/program/usa.asm` und `japan.asm` sind gepflegte Programmlistings einschließlich benutzter Sprungtabellen. Laut `recomp/README.md` wird damit das Programm rekonstruiert; europäische Fassungen verwenden das US-Programm.
+- `scripts/program_listing.py` assembliert nur Programbytes. Der Docstring sagt ausdrücklich, dass Grafik, Text, Karten und Sound im erzeugten Image Nullbytes bleiben und dieses Image das Spiel nicht ausführen kann.
+- Das Top-Level-README des Quellprojekts bestätigt: Die ROM ist nicht im Repository; die Spieldaten werden beim ersten Start aus einer vom Nutzer gewählten ROM nach `gamedata` extrahiert. `gamedata` ist in `.gitignore` ausgeschlossen.
+- `lib/lufia2-decomp` enthält die portable Rekonstruktion plus Quellmetadaten, keine ROM-Datenablage. Viele C-Routinen lesen originale Tabellenadressen (z. B. Eventoffset-/Mapheaderpointer); die Tabellenwerte werden durch das Programmlisting allein nicht bereitgestellt.
+
+**Was ohne ROM weitergeht:** native 65816-Programmlogik, Register-/WRAM-Schreibpfade, Dispatcher und aus Quellcode rekonstruierbare Struktur.
+
+**Was Quellcode-only nicht abschließt:** reale Map-/Event-/Text-/Spellrecord-/Gegner-/Grafik-/Audio-Datenwerte, konkrete Questzuordnungen und ROM-verifizierte Laufzeitpfade. Die bereits dokumentierten historischen Prüfsummen identifizieren die damals geprüften Fassungen, machen die ROMdateien in diesem aktuellen Workspace nicht verfügbar.
+
+Diese Grenze erklärt, weshalb der aktuelle lokale Checkout echte Fortschritte bei Regeln und Callerpfaden erlaubt, während konkrete Questscript- und Reset-Spell-Zuordnungen offen bleiben.
