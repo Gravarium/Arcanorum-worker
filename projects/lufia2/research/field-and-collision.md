@@ -157,3 +157,17 @@ Ein weiterer Verbraucher (`field_item_regions.c`) liest den Listenpointer aus `$
 **Offen:** tatsächliche Pointerwerte und Recorddaten, Bedeutung aller Recordbytes, Kartenzuordnung, Listengrößen sowie Overlap-Priorität in realen Maps. Diese benötigen die ROM-/gamedata-Payload; fachliche Namen aus den Feldoffsets abzuleiten wäre unbelegt.
 
 **Fundstellen:** `src/field/field_triggers.c` (`FieldRectSearch`, `$83:B66E/$B711/$B747`), `src/field/field_item_regions.c` (`REGION_LIST=$F000`, Record-Schritt 15), `src/field/field_record_search.c`.
+
+
+## Verbindung der Rechtecklisten mit dem Map-Header
+
+Der Map-Header-Lader erklärt, warum mehrere Feldsubsysteme dieselbe WRAM-Region `$7E:F000` lesen:
+
+- Für normale Karten wählt `FieldLoadMapHeader` den Headerpointer aus der 3-Byte-Tabelle ab `$CF:FCBC` anhand von `MapID*3`; bei Cave-Map-Flag bit 0 nimmt er den Cave-Headerpointer aus WRAM.
+- Er setzt als Ziel-/Indexwert `Y=$F000` und übergibt den ausgewählten Pointer dem Helper `$83:057D`. Danach lesen Map-Header- und Record-Consumer Daten aus `$7E:F000`.
+- Direkt nach dem Laden liest `MapHeaderPublishObjectAttributes` den Startoffset aus `$7E:F016/F017`. Ab diesem Offset verarbeitet es 10-Byte-Records bis Sentinel `$FF`, kopiert Recordbytes `+7/+8` in die globalen Maprecord-Arrays und verwendet damit denselben F000-Bereich als Header-/Datensatzquelle.
+- Die Rechteckscanner lesen Pointerfelder innerhalb dieser geladenen F000-Struktur (u. a. Offsets `$02/$06/$0A/$0C`). Die Item-Regionsfunktion verwendet den Pointer bei `$02`.
+
+Damit ist der **Quell-/Ladezusammenhang** belegt: Die F000-Records sind pro ausgewähltem Mapheader verfügbar und werden danach von Objektattribut-, Rechteck- und Itemregionspfaden konsumiert. Der Helper `$83:057D` ist in diesem Quellmodul nicht rekonstruiert; genaue Headerlänge, Pointerwerte und konkrete Recordbytes bleiben ohne ROM-/gamedata-Payload offen. Auch die unterschiedlichen Listenschritte beweisen für sich kein gemeinsames Recordformat.
+
+**Fundstellen:** `src/field/field_map_load.c` (`MapHeaderSource`, `$83:B5D3`, `$83:057D`, `$83:B635`), `field_triggers.c` (`$7E:F000`-Pointerlisten), `field_item_regions.c`, `docs/FUNCTION_INDEX.md` (Mapheaderpointer bei `$CF:FCBC`).
