@@ -126,3 +126,29 @@ Geprüft im aktuellen Checkout: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c
 
 Das beschreibt die C-Rekonstruktion und den Recompilerpfad, nicht eine neue SRAM-Aufzeichnung des Originals. Die Werte nach den vier Slotbytes enthalten den kompletten 2044-Byte-Stream; die Quelle dieser gesamten Nutzdatenregion und die Bedeutung aller Reserve-/Zwischenbytes außerhalb des 0x435-Byte-Records sind noch nicht vollständig tabelliert. Ebenso wurden beschädigte SRAM-Patterns hier nicht in Laufzeit getestet. Die lokalen Routinen wurden gelesen, aber in diesem Schritt nicht ausgeführt.
 
+
+
+## Karteninstallierung: selektiver Reset des Eventzustands
+
+Dieser Zusatz basiert auf dem gepinnten portablen Quellstand `Lufia2SNESRecomp` **8c0c315d036ce38f48c18c1c766c78c7082e180b** / `Lufia2Decomp` **91041650eadc44c80801a24eca026ecf43689590**. Er beschreibt einen Karteninstallierpfad, nicht den gesamten Reset beim Spielstart, Speichern/Laden oder Szenenwechsel.
+
+### Belegte Reihenfolge und Speicherwirkung
+
+1. `Lufia2FieldInstallMap` liest das Map-Flagbyte bei **$7E:05B6**. Der untersuchte Zweig führt die Karteninstallation aus, wenn **Bit 0 gelöscht** ist. Wenn das Bit gesetzt ist, wird dieser Installationszweig übersprungen; die Bedeutung des Bits in allen übrigen Aufrufern wird hier nicht verallgemeinert.
+2. Im Installationszweig ruft der portable Pfad zuerst **$80:EAE7** zum Laden der Map-Ressourcen auf. Danach ruft er bei **$83:B572** die Routine **$83:B581** (`Lufia2FieldResetMapEventState`) auf. Weitere Map-Installationsaufrufe folgen danach.
+3. Der Eventreset benötigt laut Entry-Guard 8-Bit-Akkumulator und 16-Bit-Index. Bei nicht passendem CPU-Kontext wird an **$83:B581** an den nativen Pfad übergeben.
+4. Bei passendem Kontext schreibt der Reset mit einem 8-Bit-A-Wert Null:
+   - **48 zusammenhängende Bytes** ab **$7F:D104** bis einschließlich **$7F:D133**;
+   - je **64 Bytes** in vier getrennten Punktarrays ab den Basen `WRAM_FIELD_EVENT_POINT_X`, `Y`, `COPY_X`, `COPY_Y` (X-Schleifenindex läuft 63 bis 0);
+   - **32 zusammenhängende Bytes** ab **$7F:D114** bis **$7F:D133** als Event-Value-Variable-Bereich.
+5. Der letzte 32-Byte-Write liegt vollständig innerhalb des zuerst gelöschten 48-Byte-Bereichs. Er wiederholt dort Nullschreibungen; das ist der beobachtete Quellablauf, keine angenommene Optimierung. Das WRAM-Headerlabel nennt für den Value-Variablebereich 31, während die Reset-Schleife durch Startwert 31 plus inklusive Nullindex 32 Bytes schreibt. Die Zählkonvention ist daher im Bericht als tatsächliche Schleifenlänge und nicht als Header-COUNT wiedergegeben.
+
+### Was dieser Reset nicht belegt
+
+Die Funktion löscht nach dem hier analysierten Code weder pauschal den gesamten WRAM noch alle Eventslots, alle allgemeinen Storyflags, Inventar, Partywerte oder Save-Daten. Der separate Slotreset, globale Flags, Objektpositionen und weitere Szeneninitialisierung müssen je nach Aufrufer separat verfolgt werden. Der Reset beweist auch nicht, dass die vom Nutzer beobachtete Reset-Zauberwirkung denselben Pfad benutzt; dafür braucht es eine konkrete Aufruf-/Scriptzuordnung.
+
+**Belegstatus:** Kontrollfluss, Flagbit-Test, Reihenfolge der beiden Map-Ressourcen-/Eventreset-Aufrufe und Byteanzahlen sind Quellbefunde. Eine ROM-basierte Adress-/Datenbestätigung oder Laufzeitbeobachtung wurde in diesem Schritt nicht gemacht. In der aktuellen lokalen Umgebung liegt keine `.sfc`/`.smc`-Datei im Workspace.
+
+### Quellstellen
+
+`lib/lufia2-decomp/src/field/field_map_install.c`, `field_event_reset.c` und `system/wram.h`. Bezugspunkte: Installer **$83:B53B–$83:B580**, Reset **$83:B581–$83:B5AC**, Map-Flag **$05B6**, Eventreset-Basen **$7F:D104**, **$7F:D114**, **$7F:D1A3** (Punkt-X-Basis) und zugehörige Y-/Copy-Arrays.
