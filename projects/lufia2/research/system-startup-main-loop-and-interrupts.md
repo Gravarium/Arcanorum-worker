@@ -1,0 +1,29 @@
+# Startup, main loop, and interrupt boundary
+
+Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, especially `src/main.c`, `src/lufia2_runtime.c`, and `src/lufia2_game_info.c`.
+
+## Desktop startup order
+
+1. The host resolves a positional or launcher-selected ROM path, anchors the working directory to the executable, migrates legacy SRAM, creates missing INI defaults, and loads host/game configuration.
+2. It loads the game image, selects the Japanese program path where applicable, applies language data or the selected Frue patch, extracts optional ROM UI panel assets, initializes map/Mode 7 host overlays, and resolves an MSU pack.
+3. It initializes SDL and keybindings, installs host/recomp hooks and optional port patches, then creates the SNES core with `SnesInit`.
+4. It ensures the SRAM directory and reads battery SRAM before the first guest frame; video/audio/achievement/rewind/savestate facilities are initialized.
+5. The main loop processes host events and state-generation changes, handles menus/rewind/pause, reads input, then calls `RtlRunFrame(input)`. It advances MSU, runs PPU draw/capture, host overlays, achievements, rewind and presentation.
+
+This describes host order in this source revision; option-gated patches and platform-specific boot paths can alter the details.
+
+## Guest frame and interrupt ownership
+
+`Lufia2RunOneFrame` uses a master-clock frame deadline. On the first call it initializes the 65816 state from the reset vector, preserves already-accounted host/core master and CPU cycle totals, starts the audio clock, initializes enabled native patches/hooks, and runs from the reset PC to an interpreter/native boundary.
+
+On later calls, enabled NMI is run first with an interrupt frame at the saved resume PC; then execution resumes to a boundary. A native reset handoff resets the resume PC and schedules the warm-reset continuation. IRQ processing is connected to the PPU timeline build. Errors set the runtime failure state and report the entry/resume/frame context.
+
+The build has several compile-time execution routes (hybrid LLE/AOT, optional native continuations, exact timing, native-wait/actor/DMA optimizations). A single source function name does not mean every build uses the same scheduler or binding set.
+
+## Reset and snapshot relation
+
+The host game-info registration uses `Lufia2ResetRuntime` as initialize and hardware-reset callback, has no separate session-reset callback, and sets minimum host snapshot version 9. Snapshot save/load hooks carry extra execution, MSU, SPC, and APU clock state. Console reset is described in the separate persistence report; game SRAM is retained across that host reset.
+
+## Limits
+
+This pass maps source ownership and ordering. It did not run a ROM boot or capture a fresh runtime trace. The exact boot-time cycle behavior, all interrupt timing variants, and interaction between every optional optimization and build configuration remain unverified here. The source checkout also does not include the user's ROM, so language/patch selection and initialization against that ROM cannot be reproduced from this workspace.
