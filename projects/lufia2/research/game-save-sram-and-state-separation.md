@@ -34,6 +34,23 @@ This is a confirmed accounting discrepancy between the inspected sequential writ
 
 These routines specify the field and source-region contracts, but not every semantic label or the final output offset for each compressed party field. The seven per-party output sizes and the mapping of all packed stat/status bits still need a traced cursor ledger or a verified fixture; do not infer them from the aggregate record length. The packer calculates and stores the checksum only after these regions are written; restore later validates each party member and may call a repair/preparation child. In `$85:DE6C`, `Lufia2SaveRecordChecksum` loads the passed `$0435` length, decrements Y to `$0434`, then sums descending through index 0 before returning. Thus all 1,077 bytes are read by the checksum even though the direct serializer writes accounted for above stop at relative `$410`; the remaining 36 bytes are checksum-covered. The helper does not establish whether those bytes were intentionally reserved or retain prior buffer contents.
 
+## Save-menu preview record
+
+The save-menu decoder at `$82:F22B` first checks the save-file validity path, then reads/decrypts a valid file before creating its preview. Four preview records begin at WRAM `$7E:A5F3`, spaced by `$12` bytes. The code populates the 18-byte record as follows:
+
+| Preview offset | Source/operation |
+| --- | --- |
+| `0` | Count of non-`$FF` entries among four roster bytes. |
+| `1..5` | Five bytes copied from save-buffer address `$7E:3BC8..$7E:3BCC`. |
+| `6` | Explicit zero. |
+| `7..10` | Four roster bytes copied from `$7E:3BCE..$7E:3BD1`. |
+| `11..14` | Per-roster-slot level preview derived from the member index and the table at `$82:F2C0`; an empty `$FF` slot is not written. |
+| `15` | Byte read from `$7E:3BF8`. |
+| `16` | Byte read from `$7E:3BF7`. |
+| `17` | Low two bits read from `$7E:3BF4`. |
+
+These are preview-source contracts, not complete semantic labels for the saved header fields. By the state-packer layout, `$7E:3BCE..$7E:3BD1` is the last four bytes of the five-byte block copied from field header `$7E:0A7B`; `$7E:3BF4/$3BF7/$3BF8` fall at field-state offsets `$22/$25/$26` in the subsequent copy. The menu reads these bytes after decrypting the whole save record. This proves their use in preview construction, not their meaning in gameplay. The first five preview bytes come directly from the first five-byte block copied from the party record at `$7E:0BAD`.
+
 ## Host SRAM persistence
 
 The game info sets the SRAM file path to `saves/save.srm` for the non-Japanese path and the configured Japanese save directory for Japanese language. The Lufia entry calls `RtlMigrateLegacySram("lufia2")` after anchoring the working directory to the executable and before config parsing. After `SnesInit`, it ensures the save directory and calls `RtlReadSram`, which calls migration again with the game-info title before opening the generic path. In the pinned `snesrecomp` dependency, migration runs only when the save root is exactly `saves`, the legacy title is nonempty, and `saves/save.srm` does not already exist. It copies `saves/<legacy_title>.srm` in 4 KiB chunks into `saves/save.srm`; it does not delete the legacy file, and the copy loop does not check write/close errors. Existing generic SRAM wins and suppresses migration.
