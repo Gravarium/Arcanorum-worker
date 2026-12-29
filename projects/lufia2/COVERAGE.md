@@ -19,7 +19,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 | Items / equipment | Unknown | No exhaustive data/behavior audit in archive. |
 | Capsule monsters | Unknown | Requested target; no complete growth, evolution, feeding, battle, and save-path audit yet. |
 | Menus / UI | Partial | Source has UI layout and rendering code. Native PPU frame capture/offload path is documented; original menu behavior and content are not fully audited. |
-| Save data / persistence / reset | Partial | Host INI startup/persist and console reset behavior are mapped in the [reset report](research/host-settings-console-reset-persistence.md). The console reset preserves SRAM; full game-save serialization/migration and any separate settings-reset UI remain open. |
+| Save data / persistence / reset | Partial | Host INI, console reset, original four-file encrypted SRAM records, checksum, validation, file paths, and host savestate separation are mapped in the [persistence report](research/game-save-sram-and-state-separation.md) and [reset report](research/host-settings-console-reset-persistence.md). Exact low-level migration, complete record schema, real-save compatibility, and settings-reset UI remain open. |
 | Graphics / animation | Partial | PPU capture/offload report maps line history, frame capture, eligibility, and fallback boundaries. Asset payload and full original visual parity remain unverified. |
 | Audio / SPC | Partial | SPC protocol/data transfer report covers host/APU boundary; no ROM-backed sample/track inventory or PCM equivalence claim here. |
 | RNG / arithmetic | Unknown | No global callsite and bit-width audit consolidated yet. |
