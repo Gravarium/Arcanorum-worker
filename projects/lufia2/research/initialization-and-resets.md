@@ -263,3 +263,8 @@ Prüfung der direkten Referenzen am Decomp-Pin 91041650eadc44c80801a24eca026ecf4
 - BattleResults ($81:D9E1) liest Bits 3 und 2 zur Belohnungsskalierung; AlternateDisplay liest Bit 2 zur Aktualisierung von SRAM-Flags. BattleCheckOutcome und FieldBattleTransition schreiben dieses Byte nicht direkt.
 
 Damit sind konkrete Nutzer und Schreibstellen belegt, aber keine globale Bedeutung der Bits. Insbesondere belegt das Ergebnis-1-Handoff an $83:ACEF nicht, dass der Kampf selbst Bit 7 setzt oder dass der Sessionzweig sicher Game Over darstellt. Ob ein übergeordneter Caller das Byte vor diesem Handoff setzt, bleibt offen.
+
+
+### Direkte Session-Handoffs ohne B51-Store
+
+Der aktuelle Callerabgleich umfasst die unmittelbaren Handoffs an $83:ACEF aus dem Textkommando RESTART_FIELD ($80), dem World-Encounter-Ergebnis 1 ($86), dem Feld-Menü-Rückkehrpfad ($83) und dem normalen Kampf-Niederlagezweig ($83). Diese Handoff-Blöcke setzen den Stack/Bankzustand, schreiben aber selbst kein $7E:0B51. Daraus folgt nur, dass die unmittelbaren Übergabeblöcke das Byte nicht direkt setzen; frühere Kindaufrufe bzw. der Zustand vor dem Handoff und die Laufzeitwerte bleiben gesondert offen.
