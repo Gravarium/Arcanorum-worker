@@ -27,6 +27,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/ancient-cave.md` | Generatorphasen, Ressourcen-/Lootbefunde und offene Graph-/Persistenzpfade |
 | `research/events-and-puzzles.md` | Event-VM-/Rätselgrundlagen und dokumentiertes Secret-Skills-Cave-Beispiel |
 | `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade |
+| `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
 | `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde |
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords sowie Spellpointer und MP-Kostenpfade |
