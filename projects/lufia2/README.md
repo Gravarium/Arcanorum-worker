@@ -176,3 +176,16 @@ build/lufia2-capsule-action-pointer-test
 ```
 
 The local strict C11 run passed all six checks.
+
+## Reproducible battle zero-target check
+
+`tools/battle_zero_target_mask_test.c` calls `Lufia2BattlePrepareTargetedAction` with a synthetic empty target mask and the source action's multi-target scaling flag set. It checks normal return at the loop exit, a stored target count of zero, and no child call (so no division or per-target application occurs). It tests this one control-flow edge only; it does not supply authored action values, exercise a selected target, or validate ROM/runtime behavior.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/battle_zero_target_mask_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-battle-zero-target-test
+build/lufia2-battle-zero-target-test
+```
+
+The local strict C11 run passed.
