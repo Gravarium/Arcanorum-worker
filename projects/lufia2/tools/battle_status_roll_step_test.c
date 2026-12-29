@@ -43,8 +43,8 @@ int main(void) {
     unsigned passed = 0u;
     passed += (unsigned)Run(0x85d43fu, 50u, 51u, 2u, 0x74u, 0x85d439u);
     passed += (unsigned)Run(0x85d43fu, 51u, 51u, 3u, 0x74u, 0x85d439u);
-    passed += (unsigned)Run(0x85d40du, 99u, 100u, 2u, 0x76u, 0x85d407u);
-    passed += (unsigned)Run(0x85d40du, 100u, 100u, 3u, 0x76u, 0x85d407u);
+    passed += (unsigned)Run(0x85d40du, 49u, 50u, 2u, 0x76u, 0x85d407u);
+    passed += (unsigned)Run(0x85d40du, 50u, 50u, 3u, 0x76u, 0x85d407u);
     if (passed != 4u) {
         fprintf(stderr, "FAIL battle status-roll step: %u/4 passed\n", passed);
         return 1;
