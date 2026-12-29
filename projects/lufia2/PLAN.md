@@ -1044,3 +1044,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der Shopkauf speichert den Belegungscount der 96 Inventoryslots. Falls kein passender Itemstack existiert und alle 96 Slots belegt sind, blockt ein $60-Vergleich im Buy-Handler vor Receive/Payment.
 - Das ergänzt die Stackgrenze 99: vorhandener Stack → Mengenlimit; neue ID → leerer Inventarslot nötig. Quellpfad dokumentiert; keine ROM-/Runtimeprüfung.
 - Bericht: research/items-magic-equipment.md.
+### Spell-Shop-Lernpfad bis Memberrecord verfolgt am 2026-12-29
+
+- Geänderte Dateien: research/items-magic-equipment.md, README.md.
+- Spell-Shop lädt Recordpreis aus Offset $10 und prüft je aktives Partylistenmember ein Bitmuster gegen Spellrecordbyte $0B. Danach werden bis zu 36 Spellbytes ab Memberrecord+$96 nach der 7-Bit-ID durchsucht.
+- Memberzustand 2 geht in Hinweis/Ablehnung, Zustand 3 in bereits-bekannt-Zweig, Zustand 0 zum Goldcheck. Bei genügender 24-Bit-Goldmenge wird der Preis abgezogen und die Spell-ID in das erste $FF-Byte des 36-Byte-Bereichs geschrieben.
+- Der Store hat keinen sichtbaren Fehlerstatus für 36 belegte Bytes und der Eligibility-Scan prüft nur auf Duplikat. Regeln/Payload, die diesen Zustand ausschließen könnten, bleiben zu prüfen; keine ROM-/Runtimeprüfung.
+- Bericht: research/items-magic-equipment.md.
