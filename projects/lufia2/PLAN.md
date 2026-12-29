@@ -717,3 +717,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Nach Headerrecords folgen Map-Eventinitialisierung, `FieldStartEvent` mit X=0/Y=`$001E` und EventTimerTick. Die Funktionsfolge ist belegt; Scriptbytes und sichtbares Verhalten bleiben ROM-/gamedata-abhängig.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
 - Nächste Arbeit: `FieldInstallMap`-Attributgridquelle, Mapresource-ID und Position/Actorinstall noch genauer mit Loader- und Destinationpfad verknüpfen.
+
+
+### Mapresource-/Sectionlayout verfolgt am 2026-12-29
+
+- Geprüft: `field_map_install.c`, `field_section_entries.c`, `field_sections.c`, `field_attributes.c` und Wram constants.
+- Im normalen Mapresource-Loader wird der erste Resource-Selector als 16-Bit `2*MapID + $003F` gebildet. Ein optionaler zusätzlicher Selector hängt von `$CF:F90E + MapID` und dem unteren Nibble des Worts `$CF:F9FE + 2*MapID` ab; es folgt der Wortwert plus `$0162`. Ein abschließender DecompressMapData-Selector ist Byte `$CF:F72E + MapID` plus `$0130`.
+- Sectionlayout im Stream: Countbyte, sechsbyteiges Listenpräfix, je Section 4-byte Recordprefix plus zwei Bytes pro Width×Height-Zelle. Width/Height sind Bytewerte. Der Packed-Attribute-Builder nimmt Bits `$30` aus Zellenbyte 1 und packt vier Zwei-Bit-Attribute pro Zielbyte ab `$7F:C000`.
+- Selector- und Tabellenpayloadwerte bleiben ohne ROM/gamedata offen. Keine Tests oder Laufzeitbeobachtung in diesem Schritt.
+- Walker-Datei: `research/map-and-event-index.md`.
+- Nächste Arbeit: Resource selector/Section branch conditions mit den tatsächlichen Layer-Slots und Map-Headerwerten verbinden; danach Grenzen und unbekannte Attribute-Codierung als getrennte Punkte aktualisieren.
