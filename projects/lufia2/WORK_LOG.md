@@ -808,3 +808,5 @@ Joined the outer title state `$00` to the empty-slot route. The `$82:E746` listi
 Confirmed the outer title entry in the checked-in USA listing: it clears DP `$30` and `$31`, then calls `$82:E746`; state `$00` therefore selects `$82:E75D` from the mapped inline table. The code after that call remains outside this specific new-game continuation map.
 
 Traced the title empty-slot return into `Lufia2FieldBeginSessionSetup` at `$83:ACB7`. Its `$7E:0B51` result bit `$80` selects resume versus destination; the four save-slot index values `$00..$03` clear that bit, then also clear bit `$02`, selecting map ID 3, parameter 2, position 3. `PrepareSessionMap` reaches `Lufia2FieldRunLoop` at `$83:8000`. Kept the map name, direct default-record initializer reachability, and ROM/runtime parity unresolved.
+
+Updated the startup/session report with the map-3 position lookup: destination X `$03` is a scene-record selector passed to `$80:C05C` on the reload-bit-0 path, not a confirmed tile coordinate. The map-3 header/record bytes are absent, so the first tile remains unknown even though the path reaches `$83:8000`.
