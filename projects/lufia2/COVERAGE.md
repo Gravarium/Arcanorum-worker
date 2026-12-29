@@ -24,7 +24,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 | Audio / SPC | Partial | SPC protocol/data transfer report covers host/APU boundary; no ROM-backed sample/track inventory or PCM equivalence claim here. |
 | RNG / arithmetic | Partial | [RNG report](research/random-generator-state-and-callsites.md) maps the 55-byte table generator, seed/refill/index rules, multiply-high scaling, boot seed branch, major caller families, and separate Ancient Cave and battle-drift paths. Exhaustive semantic callsite coverage and original-ROM sequence fixtures remain open. |
 | Ancient Cave | Partial | Generator grid/header structure, RNG helpers, item filtering, entry/exit carry, and defeat reset are mapped in the [Ancient Cave report](research/ancient-cave-generator-and-state.md). ROM table values, deterministic seed fixtures, complete encounter/loot distribution, and original-runtime parity remain open. |
-| Tests / build | Partial | The existing Linux build reran successfully (`cmake --build build/linux --parallel 2`, exit 0); CTest exits 0 but reports no tests found. Fresh configuration still has the recorded missing-OpenGL-dev-libraries limitation; no ROM runtime was run. |
+| Tests / build | Partial | The existing Linux build reran successfully (`cmake --build build/linux --parallel 2`, exit 0). `ctest --test-dir build/decomp-tests -N` reports zero registered tests: the decomp library is nested, so its test registration is guarded off, and the root forces optional platform smoke tests off; optional root battle test sources are absent. This is a test-coverage gap, not a passing test suite. Fresh configuration still has the recorded missing-OpenGL-dev-libraries limitation; no ROM runtime was run. |
 
 ## Evidence categories
 
