@@ -58,6 +58,16 @@ After the load helper returns, the menu sets a load-related bit in WRAM, updates
 
 `Lufia2TitleLoadSaveSelectionBits` also reads the low two header bits as selected slot and stores bits 2–3 separately. It probes the selected slot; if the slot is empty (carry set), it initializes the saved cursor to slot value 6 and row 0. Otherwise it initializes cursor value 7 and derives saved column and row bytes from the header. These values are UI navigation state, not the loaded game state.
 
+### Post-decode field and record restoration
+
+The two child calls after the decoded header are now mapped to local implementations:
+
+- `$8E:B993` is the entry for `Lufia2RestoreSavedFieldState`. It copies saved event flags (0x22C bytes), actor/object-related state (0x164 bytes), object state bits (9 bytes), scene bytes (9 bytes), and script flags (4 bytes) from the save work buffer back to their live WRAM/bank-$7F destinations. It also restores three field-state bytes, background state, map ID, and layer-table offset; the high bytes of the map ID and layer offset are zeroed.
+- `$85:C60E` is `Lufia2SaveRestoreState`. It first calls a setup helper, computes the checksum over save payload bytes beginning at buffer offset `$3BC8` for `$0435` bytes, and compares it with the saved checksum at `$7E:3FFD`. A mismatch returns through the checksum-failure path without applying party/capsule records. On a match, it restores field/item-count spans, unpacks seven character records, restores the capsule record and the two saved tails, prepares the party through five child helpers, runs a six-slot active-party loop, then checks the seven restored character records and conditionally calls a follow-up service.
+- `$81:EC56`, `$85:DE6C`, `$85:C754`, `$85:C8CF`, `$85:CBDC`, `$81:F789`, `$82:994E`, `$82:C515`, `$82:C261`, `$81:F4E9`, and `$85:C932` remain named by address where their complete semantics are not established in this pass.
+
+This closes the previously unknown identity of the two direct post-decode calls, but not every downstream field-init, party-preparation, or error-recovery effect. It also remains a source trace only; no SRAM fixture was loaded through the runtime.
+
 ### Field save-menu caller
 
 `Lufia2FieldRunSaveMenu` prepares field state, writes title state 5, dispatches through the title state handler at `$82:E746`, clears field reload flags, and restores the field context. The title-selection helper file contains separate routines for save selection and title selection mode; those routines are not equivalent to host INI settings or host savestates.
