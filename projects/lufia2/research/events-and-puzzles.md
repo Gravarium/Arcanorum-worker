@@ -224,3 +224,25 @@ Die Handlerenum gruppiert neben Kontrollfluss, Flag-/Variablenoperationen auch O
 ### Geprüfte Quellstellen
 
 `lib/lufia2-decomp/src/field/event_script_internal.h`, `field_event_script.c`, `field_event_value.c`. Bezugspunkte: Dispatchtabelle **$80:E5A4**, Byte/Wortleser **$80:E8B9/$80:E8AD**, GOTO **$80:D2A2**, Opcode-Limit-Handoff **$80:CC3F**. Für ROM-Daten-Zuordnung bleiben die Karten-/Listenquellen aus der obigen Quellenkarte maßgeblich; in diesem Arbeitsschritt wurden keine neuen ROMbytes dekodiert und kein Emulatorlauf ausgeführt.
+
+## Bedingungs-Opcodefamilien und Branchwirkung
+
+Im Feldscript-Dispatch sind folgende Condition-Familien direkt an Handleradressen gebunden. Die Liste beschreibt den Codepfad, nicht die konkrete Verwendung in einer Karte; dazu fehlen die zugehörigen Eventbytes.
+
+| Opcode | Codepfad / Test | Ergebnisbehandlung |
+|---|---|---|
+| `$12`, `$6D` | Leaderposition, Box oder Condition-Liste; Operandpräfix steuert Form | `$12` springt bei wahr; `$6D` negiert und springt bei wahr (= ursprünglicher Test falsch). |
+| `$13` | dieselbe Leaderprüfung | vergleicht das Ergebnis mit dem Scriptflag im Operand und speichert Vergleichsbit plus Wahrbit im Slot. |
+| `$15/$16/$6E`, `$17/$18/$6F`, `$72/$73/$74` | Mapzellenattribute gegen Maske `$09`, `$08` bzw. `$01`; Operand wählt Position, Box oder Liste | Je Familie: Ergebnis merken/mit Flag vergleichen, bei wahr springen, bei falsch springen. Die acht-/neun-Varianten verwenden die jeweilige invertierte Tail-Route aus `kEventCellOps`. |
+| `$04/$05/$70` | platzierte Objekte passenden Typs an Position, in Box oder Condition-Liste | `$05` speichert/vergleich Flag; `$04` springt bei wahr, `$70` bei falsch. Operandtyp wird intern um `$10` versetzt. |
+| `$14` | Sonderpfad: prüft zuerst Scriptflag; bei gesetzt sofort Sprung, sonst Zellenbedingung mit Maske `$09` | Der konkrete Code verzweigt nach der Zellenprüfung über den False-Tail. Nicht als generische OR-Bedingung vereinfachen, bis reale Operanden und ROM-Daten dazu geprüft sind. |
+| `$75/$76/$77` | Vergleich über `$7F:D0F4`: Control-Flagbit 0 plus Gleichheit des beanspruchten Objekt-Records mit Operand | `$75` hält Ergebnis; `$76` springt bei wahr, `$77` negiert und springt bei wahr. Trefferwert ist `$81`, Ausgangswert `$01`. |
+| `$87/$88/$89` | zwei Positionen auf derselben Mapzelle / demselben Tileindex vergleichen | Ergebnis halten, bei gleich springen, bei ungleich springen. Der Tileindex wird im Vergleich auf `$03FF` maskiert. |
+| `$94/$95/$96` | zwei Mapblöcke vergleichen | Ergebnis halten, bei Match springen, bei Nichtmatch springen. Der Vergleich liest Blockdaten aus den Layerdaten; genaue Puzzlebedeutung benötigt konkrete Operanden. |
+| `$20` | Liste von Actor-IDs bis `$FF`; prüft Actor-Flagbit 5 je gelisteten Actor | springt nur dann nicht, wenn alle gelisteten Actor das Bit gesetzt haben; nach 64 Einträgen ohne Terminator wird an `$80:E0A6` übergeben. |
+
+**Gemeinsamer Branchpfad:** Die `goto-if-true`-/`goto-if-false`-Tails speichern zuerst das Operandenbyte in der ersten Slotvariable und das Condition-Byte in den Slotbits. Bit 7 des Condition-Bytes steuert die Wahr/Falsch-Verzweigung. Ein genommener Branch addiert den gelesenen 16-Bit-Offset zur aktuellen 24-Bit-Skriptbasis; der nicht genommene Branch überspringt genau die zwei Offsetbytes. `Keep`-Tails speichern dieselben Resultatbytes ohne Branch. `$13` und bestimmte `$15/$17/$72`-Tails verwenden stattdessen den Vergleich des Condition-Bits mit einem Scriptflag.
+
+Condition-Listen werden über den Schlüssel `Y >> 1` gesucht. Der Suchpfad verwendet eine Tabelle relativ zur Skriptbasis; Einträge werden bis `$FF` gelesen. Beim Testen wird jeder Entrycode über die Tabelle ab `$80:E59E` in einen Handler aufgelöst. Die im C-Pfad benannten Ziele `$80:E15A`, `$80:E458` und `$80:CD88` decken Leader-in-Box, Zellen-in-Box und Objekte-in-Box ab; ein nicht unterstützter Tabellenwert wird als Handoff zurückgegeben. Die 65.536er Schleifengrenze ist eine Sicherheits-/Handoff-Grenze des rekonstruierten Ausführers, keine belegte normale Spieldatenlänge.
+
+Fundstellen: `src/field/event_script_internal.h` (Opcode-/Handleradressen), `src/field/field_event_conditions.c` (`EventConditionOpcode`, `EventOpLeader`, `EventOpCells`, `EventOpObjects`, `EventOpGotoOnFlagOrCell`, `EventOpD0F4`, `EventOpSameTiles`, `EventOpBlockMatches`, `TestConditionList`, `FindEventConditionList`).
