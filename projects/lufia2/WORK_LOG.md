@@ -4,6 +4,8 @@ This is a record of work represented in this archive. “Mapped” means source 
 
 ## Latest source audit
 
+Traced field actor descriptor lifecycle end-to-end across the reset loader, text commands, scene actor rebuild, and field-save capture. The 64 four-byte bank-$87 entries are staged in `$081E/$085E/$089E/$08DE`; `RevealActor` and `SetObjectLocation` mutate selected WRAM entries, and actor scene rebuild consults map/record IDs for `$10..$4F`. Field-save capture copies runtime actor bytes `$05D2..$0735`, not the descriptor arrays `$081E..$091D`. Recorded the precise source boundary and left post-load replay of relocations unresolved because actual scripts and map payloads are absent.
+
 Revisited the field actor capacity boundary in `field_session_setup.c`. Confirmed the loader reads 64 four-byte descriptor entries, the ordinary descending installer scans only indices 62 through 0, and a distinct follow-up checks descriptor 63's map byte at `$7E:089D`. If that map matches, the route calls `$8E:BC99` and emits reserved actor `$FD` at the current `$A7` destination; its restore helper uses the other descriptor-63 bytes at `$091D/$08DD/$085D` for actor sprite and tile coordinates. No explicit destination bound appears in either path before actor-slot writes. Updated the roster report and coverage ledger. This proves a source-level capacity gap, not an actual map overflow: authored map payload counts and descriptor populations are missing from the available source snapshot. No ROM or runtime comparison was available.
 
 

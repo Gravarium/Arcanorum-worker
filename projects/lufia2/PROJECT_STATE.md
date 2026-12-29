@@ -473,3 +473,7 @@ The new [shared-budget report](research/field-event-vm-shared-budget-and-handoff
 ## Latest actor-capacity clarification
 
 The field-session actor installer scans descriptor indices 62–0, then checks descriptor 63's map byte separately. A match routes through `$8E:BC99` and emits reserved actor `$FD`; the helper consumes descriptor-63 bytes at `$091D/$08DD/$085D` for actor sprite/tile coordinates. Both regular and reserved emission use the active-slot counter without an explicit 40-slot guard. This tightens the source-capacity gap but cannot establish a real overflow because per-map bank-$87 descriptor payloads are absent. See [the roster capacity report](research/party-field-actor-and-battle-roster-capacities.md).
+
+## Actor descriptor persistence boundary
+
+The new [actor map-record/save lifetime report](research/field-actor-map-record-and-save-lifetime.md) traces descriptor loading from bank `$87`, mutation by `RevealActor` and `SetObjectLocation`, and consumption by actor scene rebuild. The field-save capture copies `$7E:05D2..$7E:0735` as a separate runtime actor block; descriptor arrays `$7E:081E..$7E:091D` are not among its listed blocks. Whether a story flag or script reapplies a moved actor after a later scene reset remains unknown without authored map/script payloads.
