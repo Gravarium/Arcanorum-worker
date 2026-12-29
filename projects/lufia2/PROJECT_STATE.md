@@ -392,3 +392,9 @@ The source CTest configuration registers no decomp test because its `resource-cl
 ## Music resource path
 
 The [audio report](research/audio-spc-command-and-data-paths.md) now traces text song de-duplication, the `$80:941A` loader, `$3253` header check, header `+1A` branch, fixed/dynamic sample-list passes, 32-entry cache, header upload and mode `$12` handoff. The distinct prepare and play wrappers issue modes 7 and 2 after successful loading. Song/sample IDs, table bytes, SPC timing and PCM equivalence remain unknown.
+
+## Arek evidence check and archive location
+
+A bounded source-only search found no positive trace of another Arek scene, secret trigger, dialogue, or named asset in the pinned checkout. The result is not proof of absence because encoded script/text IDs, anonymous art, and a mounted exact ROM were not checked. Details and follow-up checks: [Arek appearance and hidden-trigger evidence](research/arek-appearance-and-hidden-trigger-evidence.md).
+
+All durable Lufia work remains grouped in this repository's separate `projects/lufia2/` area. The source basis, exact pinned root/submodule commits, clone instructions, and upstream submodule pointer are documented in [SOURCE_BASIS.md](SOURCE_BASIS.md). This project folder is separate from the CMS area.
