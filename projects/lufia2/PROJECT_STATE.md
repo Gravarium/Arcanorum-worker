@@ -153,4 +153,4 @@ Party formation swaps move IDs, battler pointers and complete four-byte marker r
 
 ## Command and turn status masks
 
-Source distinguishes no-command mask $3C from no-turn mask $2C. The former includes the selected-turn marker $10, while the latter excludes it; party command entry can skip an already-selected slot and the queued action can still execute. This is now documented in the battle report. Runtime behavior remains untested.
+Source distinguishes no-command mask $3C from no-turn mask $2C. The party turn builder tests bit $10 and stages action type $0F, but status recovery also processes bit $10; its semantic meaning is therefore not established as pure selection bookkeeping. The report now records consumers without assigning a player-facing name. Runtime behavior remains untested.
