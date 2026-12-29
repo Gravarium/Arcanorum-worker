@@ -56,3 +56,8 @@ The source producer is now traced through text party add/remove commands and the
 ## Battle target-mask pointer indexing
 
 The status scanner makes the pointer layout explicit. $81:B2B5 maps the lowest set bit in the low six bits to a target index and adds five for bit-7 enemy-side masks, then loads from the pointer sequence based at $0A64. Indices 0–3 select the four party pointers, index 4 selects the separately declared Capsule pointer at $0A6C, and indices 5–10 select six enemy pointers beginning at $0A6E. This explains why target logic has five party-side target bits even though the active party has four characters. The concrete mask sequence is in the battle status report.
+
+
+## Status icon slot count
+
+The status-marker updater and animation both traverse five records in parallel with pointer indices 0–4: the four party pointers plus Capsule. Marker records have a four-byte stride; the animation has five corresponding 13-byte sprite-state records. This is separate from the four party-only status-window traversal, which remains four members. Details are in the [battle report](battle-encounters-turn-order-and-outcome.md).
