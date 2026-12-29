@@ -922,3 +922,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Feldszene: fünf Scene-Party-IDs/Follow-Slots; Slot 0 wird beim Reset mit ID 0, Slots 1–4 mit `$FF` initialisiert. Rebuild kann wegen Single-Actor-/Hidden-Sprite-Bedingung vorher abbrechen.
 - Battle: vier normale Party-Records plus separater Kapselpointer im benachbarten fünften Pointer-Slot und sechs Gegnerpointer. CapsuleTurn wird getrennt von der dynamischen Partycount-Queue verarbeitet.
 - Belegstatus: Quell- und WRAM-Layout nachverfolgt; keine ROM-Payload- oder In-Game-Prüfung. Das beschreibt technische Kapazitäten, nicht beliebige NPC-Erweiterbarkeit.
+
+### Story-Actor-Persistenz und NPC-Map-Restore am 2026-12-29
+
+- Geänderte Datei: `research/initialization-and-resets.md`.
+- Quellbasis: Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp `91041650eadc44c80801a24eca026ecf43689590`; beide Pins und der Plattform-Submodule-Pin stehen im Projektindex.
+- Belegt: 64 Saved-Actor-Einträge zu je 4 Bytes werden in WRAM gelesen. Die Indizes 62 bis 0 werden als gewöhnliche Actors rückwärts verarbeitet; Index 63 wird als Reserved Actor getrennt wiederhergestellt. Map-Matching entscheidet, ob ein gespeicherter Actor in die laufende Szene übernommen wird.
+- Belegt: Story-Befehl `$80:B2B1` ändert die gespeicherte Map-ID und das Record-Byte. Bei einem Actor auf der aktuellen Map setzt er vorher State-Bit `$04` und leert dessen Map-Belegung.
+- Kapazitäten bleiben getrennt: 40 Live-Actor-Slots, fünf Scene-Party-Slots, vier Menü-/Battle-Mitglieder plus separater Capsule-Pointer. Daraus folgt keine bestätigte sichtbare NPC-Obergrenze pro Map.
+- Offene Belege: USA-ROM-Tabelle/Datensätze, Semantik der State- und Record-Bytes sowie tatsächliche Runtime-Sichtbarkeit und Slot-Allocator-Verhalten. Keine ROM- oder In-Game-Prüfung.
