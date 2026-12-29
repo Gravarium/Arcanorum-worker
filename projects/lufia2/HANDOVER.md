@@ -1,0 +1,59 @@
+# Lufia II project handover
+
+This file is the durable handover for the Lufia II work in this folder. It points to the exact technical basis, existing investigations, current limits, and continuation path. It is not a claim that the original game has been fully decompiled or that a complete 1:1 port exists.
+
+## Where the work lives
+
+The archive is `projects/lufia2/` in [Gravarium/Arcanorum-worker](https://github.com/Gravarium/Arcanorum-worker/tree/main/projects/lufia2). It is a standalone project area, separate from the CMS. The local source checkout used for the recorded inspection was `/workspace/Lufia2SNESRecomp`; that source checkout is not the archive and is not copied into this folder.
+
+Start with:
+- [README.md](README.md) for the complete report index.
+- [PROJECT_STATE.md](PROJECT_STATE.md) for present progress and limitations.
+- [SOURCE_BASIS.md](SOURCE_BASIS.md) for exact upstream pins, clone commands, ROM status, and build record.
+- [SOURCE_INVENTORY.md](SOURCE_INVENTORY.md) for source locations and interpretation cautions.
+- [COVERAGE.md](COVERAGE.md) for subsystem coverage.
+- [WORK_LOG.md](WORK_LOG.md) for chronological work entries.
+- [research/](research/) for bounded, source-backed subsystem reports.
+- [tools/](tools/) for small archive analysis utilities.
+
+## Exact cloned technical basis
+
+The inspected root checkout is [Cellenseres/Lufia2SNESRecomp](https://github.com/Cellenseres/Lufia2SNESRecomp), root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b` (tag `v1.0.2`). The clone's direct submodules are pinned as follows:
+
+| Component | Exact pinned revision |
+| --- | --- |
+| Root `Lufia2SNESRecomp` | `8c0c315d036ce38f48c18c1c766c78c7082e180b` |
+| `lib/lufia2-decomp` / Lufia2Decomp | `91041650eadc44c80801a24eca026ecf43689590` |
+| `lib/snesrecomp-platform` | `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6` |
+
+CMake also fetches pinned build dependencies, including `recomp-ui` at `b36636d4baf3c166c89f1ce91f16f9b248ca287b` and `snesrecomp` at `678b0656de909ffb9b762ff32dabc9e13425c811`. These are build dependencies rather than additional Git submodules. The checkout remote, HEAD, and direct submodule revisions were checked locally and match the pins above.
+
+Recreate the direct checkout with:
+
+```sh
+git clone --recurse-submodules https://github.com/Cellenseres/Lufia2SNESRecomp.git
+cd Lufia2SNESRecomp
+git checkout 8c0c315d036ce38f48c18c1c766c78c7082e180b
+git submodule update --init --recursive
+git submodule status
+```
+
+This technical basis is a recompilation/runtime project plus a semantic 65816 decompilation and data definitions. It is not recovered original C source. Keep upstream attribution and license notices attached to any reuse. This archive stores analysis and provenance, not copied upstream code or a commercial game ROM.
+
+## Work already indexed here
+
+The archive's report index covers startup and interrupts; field movement/collision; map resources, room inventory, objects and map changes; field triggers, event lists, event VM and dialogue VM; battle setup, turn ordering, action dispatch, stats/status, rewards and battle scripts; party capacities, level thresholds, stat growth and equipment; items, inventory, item use and spell learning; capsule monster data, growth, battle participation and turn routing; Ancient Cave generation; RNG state/callsites; graphics PPU capture/offload; audio/SPC routing; and host settings, console reset, SRAM and save-state separation.
+
+Reports trace concrete code/data paths and identify evidence level. For example, the capsule battle reports follow eligibility, turn-queue insertion, action routing and selected table use; the field reports follow trigger-to-event-slot dispatch and pointer/record contracts; and the save report separates the game's four SRAM records from host SRAM storage and emulator savestates. Check each report and [COVERAGE.md](COVERAGE.md) for specific addresses, callers, unresolved data values and confidence. These bounded traces must not be extrapolated to all call sites or full behavioral equivalence.
+
+## Evidence and limits
+
+- Reports are grounded in the pinned source/decompilation and checked-in documentation. Findings distinguish observed source facts from hypotheses and unknown paths.
+- The current workspace snapshot did not contain an `.sfc`/`.smc` file. A ROM uploaded in an earlier chat is not evidence that it is mounted in this workspace; no fresh hash or ROM comparison was performed here.
+- The L2RD room asset contains an intended ROM SHA-256 reference, but that reference has not been validated against a ROM file in this workspace.
+- The existing incremental build returned successfully, but CTest reported no tests. A clean configure/build did not complete because required graphics development libraries were unavailable. No claim of a clean executable build, gameplay run, or 1:1 equivalence is made.
+- Source reports cover selected and sometimes narrow paths. Full event-opcode coverage, complete tables, exact ROM correspondence, runtime behavior, audio/video parity, and complete port validation remain open where marked in the reports.
+
+## Continuation rule
+
+Continue from [PROJECT_STATE.md](PROJECT_STATE.md) and [COVERAGE.md](COVERAGE.md): choose the next concrete open path, inspect only the relevant pinned source and metadata, add a focused report with evidence references and explicit unknowns, then update the state, coverage, work log, and README index. Preserve exact source pins and do not invent missing game behavior. Use tests/builds when a concrete implementation or suitable fixture makes them meaningful; record what was actually executed and its result.
