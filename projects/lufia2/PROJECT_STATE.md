@@ -31,7 +31,7 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 - The desktop port's `EnsureDefaultConfig("config.ini")` creates defaults only when the file is absent. This file is host configuration, separate from original game SRAM; details are in [research/reset-save-config.md](research/reset-save-config.md).
 - The source checkout describes `program_listing.py` as producing an image with only program code filled and graphics, text, maps, and sound zeroed; it says that image cannot run the game.
 - The field-event VM uses a separate handler table at `$80:E5A4`, 8 timer slots, a 4096 per-tick opcode accounting limit, and distinct state for flags, variables, points and cursor pointers. See [research/field-event-vm.md](research/field-event-vm.md). Its call routine scans tagged ten-byte frames and overwrites frame 0 if no free tag remains; the last candidate frame overlaps the call-depth array, so safe capacity remains unresolved.
-- The text/dialogue VM is a separate interpreter at `$80:9CB8`, with cursor `$09B7/$09B9`, goto base `$099E/$09A0`, and handler table `$80:CA14`. A separate report records supported command families and leaves full table, stream classification and subscript-return coverage open: [research/dialogue-vm.md](research/dialogue-vm.md).
+- The text/dialogue VM is a separate interpreter at `$80:9CB8`, with cursor `$09B7/$09B9`, goto base `$099E/$09A0`, and handler table `$80:CA14`. A separate report records supported command families and open full-table/subscript-return work: [research/dialogue-vm.md](research/dialogue-vm.md). The text stream's mode split is now source-traced: with the window inactive it dispatches command bytes; with the window active, low bytes remain commands, `$10–$7F` are glyphs, and `$80+` select subscripts.
 - **Open source-layout contradiction:** the event header's “13 x 10 bytes” call-frame comment and offsets overlap the per-slot depth bytes at `$7F:D4E6`; the memory-map catalog instead describes 32 four-byte records cleared up to `$7F:D4E5`. The actual frame capacity/extent is unresolved and is not reported as verified.
 
 ## Not verified yet
@@ -58,6 +58,6 @@ The successful host build is not evidence of in-game equivalence. The CTest dire
 1. Recover the actual facing table bytes from an authorized ROM or complete data-bearing disassembly and compute all 16 player/actor orientation pairs.
 2. Trace the nonzero-source encounter path and verify how encounter type and actor resource are assigned.
 3. Reconcile all inner and outer save-format fields with the exact source addresses and complete restore order; verify with ROM-backed fixtures when available.
-4. Resolve the event call-frame/depth extent conflict from the native listing and all read/write/clear sites; trace dialogue stream classification and subscript returns.
+4. Resolve the event call-frame/depth extent conflict from the native listing and all read/write/clear sites; trace dialogue subscript returns and fill out the unnamed text handler table entries.
 5. Add focused, source-linked reports for battle, capsule monsters and Ancient Cave.
 6. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
