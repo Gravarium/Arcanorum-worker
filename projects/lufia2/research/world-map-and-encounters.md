@@ -83,3 +83,10 @@ Die Feld-/Battle-Pfade teilen die Recordtabelle bei $7FF756 mit einem 10-Byte-St
 Nach dem Battle schreibt $85:EEA1 sechs verbleibende Gruppenbytes plus Flagbyte in den durch $7FF8A4 gewählten 10-Byte-Slot, außer bei Source 1 und $FF. Der Weltkarten-Caller setzt Source 1, daher speichert dieser Post-Loop-Pfad für Weltkartenkämpfe keine Restgruppen in der Recordtabelle. Für andere Nichtnull-Sources ist nicht belegt, dass ein späterer Loader die geschriebene Resource-Slotnummer direkt liest: derselbe Sourcebereich generiert im Loader zunächst wieder in Slot 0. Die genaue Zuordnung zwischen Feldactor-Lebenszyklus, Sourcewert und späterem Source-0-Lesen bleibt offen.
 
 Byteoffsets, Branchmatrix und Grenzen stehen im [Battle-Bericht](battle.md). Dies belegt die kontrollflussseitige Verbindung, aber keine sichtbare Respawnregel oder konkrete Encounterpayload.
+
+
+## Feld-Actor-Roundtrip bis zum Restgruppen-Writeback
+
+Der Source-0-Reader hat einen passenden Feld-Actor-Producer: Reveal rechnet Actor-ID−$50 als Slot 0–31 an FieldGenerateEncounter weiter; der Generator schreibt in diesen 10-Byte-Slot. Der Feld-Contact-Writer speichert Direct Page als Source und Actor-ID−$50 als Resource. Der belegte Triggercaller verwendet Direct Page 0, sodass BattleLoadEncounter den Resource-Slot direkt lädt. Nach dem Kampf lässt Source 0 den $85:EEA1-Writer passieren, der verbleibende Gruppen/Flags in denselben Slot zurückschreibt.
+
+Das schließt den Quellpfad für Feld-Actor-Encounter, ohne zu behaupten, dass jedes Actor-/Map-/Eventresultat dieselbe Wiederverwendung ausführt. Weltkarte (Source 1) und Scriptbattle (Source $FF) haben getrennte Zweige. Die bytegenaue Kette und offenen Laufzeitbedingungen stehen im [Battle-Bericht](battle.md).
