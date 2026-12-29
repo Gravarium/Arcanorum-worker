@@ -175,3 +175,21 @@ Der Quellvergleich zeigt, dass „Reset“ in diesem Bereich mindestens drei ver
 Im Map-Display-Setup setzt der Quellpfad nach erfolgreichem Childcall an **$83:900C** unter anderem `WRAM_FIELD_FLAGS` und `WRAM_FIELD_MAP_FLAGS` auf Null. Danach schreibt er Null in acht zusammenhängende Timerbytes ab **$7F:D18C**, wartet/ruft den Setup-Child **$84:8328** und setzt einen Session-Zähler auf 8, bevor er den Mapsetup-Caller **$83:B503** aufruft. Die acht Timerbytes sind dieselben Adressen, die der Event-VM-Header als Eventslot-Timerbereich ausweist. Das ist eine direkte Adressüberlappung; der Zweck des Sessionablaufs ergibt sich aus den Aufrufen, nicht allein aus der Adresse.
 
 **Belegstatus:** Kontrollfluss, Schreibadressen und Schleifenlängen sind portable Quellbefunde. Für diese drei Pfade wurden keine neuen ROMbytes oder Emulatorframes geprüft. Aussagen zu Questflags, „INI“-Persistenz oder Reset-Zauberwirkung folgen daraus nicht, solange kein konkreter Caller-/Scriptpfad sie verbindet.
+
+
+## Save-/Restorepfad gegenüber Szenenreset
+
+Im selben Quellstand ist eine getrennte Kette belegt:
+
+- **Speichern:** `Lufia2SaveGameFile` ruft den Field-State-Capture bei **$8E:BA0D**, danach Recordpackung bei **$85:C954** und den Slot-Schreibpfad bei **$80:9184**. Die gespeicherten Bereiche schließen Eventflags, Actor-/Map-Arbeitsdaten, Objektzustandsbits, Szenenbytes und Scriptflags ein.
+- **Laden:** `Lufia2LoadGameFile` ruft den Slotleser bei **$80:914B**. Bei gültigem oberen Header-Nibble ruft es den Record-Restore bei **$85:C60E** und anschließend den Lade-/Menü-Folgepfad bei **$85:C60E**? Nein: **$85:C60E** ist hier der Restore-Einstieg; der unmittelbare zweite Childcall nach der Headerprüfung ist tatsächlich derselbe Zielpfad aus dem Save-Code. Der Record-Restore prüft den internen 0x435-Byte-Recordchecksum, überträgt den Field-State-Block, restauriert sieben Partyrecords und das Capsule-Record und ruft danach fünf Vorbereitungsschritte auf. Bei ungültigem Header wird ein Statusbit gesetzt und der Record-Restore übersprungen.
+- **Field-State-Helper:** `Lufia2RestoreSavedFieldState` kopiert die gespeicherten Blöcke zurück in Eventflags, Actor-/Objektzustand, Szenen-/Scriptbytes sowie Map-ID und Layerindex. Der Export ist separat im Quellcode beschrieben; dieser Befund allein beweist keinen direkten Caller aus dem Save-Record-Restore.
+- **Field-Display-Wiederherstellung:** `Lufia2FieldRestore` stellt PPU-/Displayarbeitszustände wieder her, installiert NMI und ruft am Ende **$83:B007**. Das ist ein Präsentations-/Field-Restore-Pfad und kein Beleg für den inhaltlichen Save-Restore oder den Saved-Scene-Reset.
+
+Der portable Body von **$85:C60E** enthält an seiner untersuchten Stelle keinen direkten Childcall auf **$83:ADDF** (Saved-Scene-Reset) oder **$83:B581** (Map-Event-Reset). Die fünf Prepare-Targets laufen nach Recordrestore, sind hier aber nicht transitiv als Resetpfad aufgelöst. Daher lässt sich aus dieser Analyse nicht behaupten, ob über einen späteren Caller einer der Resets indirekt folgt.
+
+### Reset-Zauber
+
+Der portable Menü-Spellpfad liest Spellrecord, Kosten und Scriptpointer aus dem Spellrecord und führt danach einen gemeinsamen Script-/Effect-Dispatcher aus. In der Quellrekonstruktion gibt es hier keine belegte, sichtbare Spell-ID „Reset“ mit eigener, eindeutig zugeordneter Teleport-/Raumzustandsfunktion. Ohne USA-ROM-Scriptbytes plus Spell-ID-Abgleich bleibt offen, ob die beobachtete Reset-Wirkung über einen speziellen Feldscript-Effekt, native Routine oder eine andere Tabellenzuordnung läuft. Die frühere Beobachtung aus dem Tutorialraum belegt das sichtbare Zurücksetzen dort, aber nicht die technische Caller-Verbindung zu den obigen generischen Resetpfaden.
+
+**Quellstellen:** `system/save.c`, `system/save_state_restore.c`, `system/field_save_state.c`, `field/field_restore.c`, `field/field_scene_reset.c`, `item/menu_application.c`. Keine neue ROM- oder Emulatorprüfung in diesem Abschnitt.
