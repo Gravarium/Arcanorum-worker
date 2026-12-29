@@ -1068,4 +1068,8 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Battle-WRAM hat vier reguläre Party-Recordpointerplätze, einen eigenen Capsule-Record und sechs Gegnerplätze. Die UI reserviert fünf Party-seitige Zielpositionen; die fünfte Capsule-Position wird im Zielrecordbuilder zunächst als nicht verfügbar markiert.
 - Feldpartypositionen 0–5 sind ein anderer Laufzeitpfad und dürfen nicht als Kampfgruppengröße gelesen werden. Der dynamische aktive Battle-Membercount wird separat mitgeführt; konkrete Sonderfälle bleiben offen.
 - `research/battle.md` und README aktualisiert. Quellen: `battle_setup_internal.c`, `battle_targets.c`, `battle_turn_order.c`, `system/wram.h`, Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`. Keine ROM-/Runtimeprüfung.
-\n### Encounter-Partycount und Gegnerkapazität getrennt am 2026-12-29\n\n- Der Encountergenerator zählt aktive Party-IDs in vier Quellpositionen, indiziert damit die Tabelle bei `$85:9EA1` und verwendet RNG-Helper für die Encounteranzahl. Sechs Slots bezeichnen den Enemy-Ausgabepuffer, nicht sechs Partyrecords.\n- README-Formulierung präzisiert; Tabellenpayload und reale Encounterwerte bleiben offen. Quelle `battle_encounter_generation.c`, Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.\n
+
+### Encounter-Partycount und Gegnerkapazität getrennt am 2026-12-29
+
+- Der Encountergenerator zählt aktive Party-IDs in vier Quellpositionen, indiziert damit die Tabelle bei `$85:9EA1` und verwendet RNG-Helper für die Encounteranzahl. Sechs Slots bezeichnen den Enemy-Ausgabepuffer, nicht sechs Partyrecords.
+- README-Formulierung präzisiert; Tabellenpayload und reale Encounterwerte bleiben offen. Quelle `battle_encounter_generation.c`, Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
