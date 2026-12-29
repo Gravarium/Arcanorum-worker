@@ -319,3 +319,10 @@ Die aufrufenden Codepfade schärfen die Resetgrenzen weiter:
 **Präzise Restlücke:** Aufrufstellen von Szenenreset und Field-Snapshot sind jetzt im Quellcode verbunden. Noch offen bleiben die tatsächliche Titelauswahl-/Continue-Verzweigung bis zu diesen Funktionen, die Datenoperanden hinter `$AA` sowie der vollständige Vergleich aller Kartenübergangsvarianten.
 
 Fundstellen: `src/field/field_session_setup.c` (`Lufia2FieldBeginSessionSetup`, `Lufia2FieldResumeSessionSetup`, `RunSessionSelection`); `src/field/field_scene_reset.c`; `src/field/field_map_load.c`; `src/field/field_event_script.c` (`Lufia2FieldInitializeMapEvents`); `src/system/save.c` (`Lufia2SaveGameFile`, `Lufia2LoadGameFile`); `src/system/field_save_state.c`.
+
+
+## RNG-Seeding im Boot-/Resetpfad
+
+Lufia2RunBootSequence ($80:8035) ruft $80:82E7 nur im Zweig mit passender Sound-Signatur auf. In diesem Zweig setzt er direkt zuvor $7E:0558 auf den festen Bytewert $96. Der andere Zweig führt Sound-Reset-Aufrufe aus, seeding aber in dieser Routine nicht erneut aus. $80:8000 setzt CPU-/Hardwarezustand und übergibt an den Bootcontroller; es setzt selbst keinen Seed. Damit ist $96 als initialer Codewert belegt, nicht eine zeitbasierte Entropiequelle. Reset-/Warmstart-RAM-Erhalt und welcher Signature-Zweig im jeweiligen echten Startfall aktiv ist, bleiben ohne Laufzeitbeleg offen.
+
+Spielstand-Codec ist ein eigener Seedpfad: Schreiben erzeugt einen Slotseed über RandomScale($70); Lesen nimmt Slotoffset 1. Beide seeden vor 2044 Nutzdatenziehungen neu. Das belegt keine Wiederherstellung des Zufallszustands von vor dem Speichern. Details und Byteformeln stehen in rng.md und menus-and-save.md.
