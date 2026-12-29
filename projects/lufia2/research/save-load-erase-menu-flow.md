@@ -224,3 +224,8 @@ For the empty-slot case traced above, `$82:E75D` loads the selected SRAM slot st
 After the editor's `$82:EC53` RTS, control resumes at `$82:E95C` in `$82:E941`; that wrapper returns to the `$82:E8CB` dispatch, which then returns to `$82:E8B2`. The shared dispatcher performs its post-handler layer/frame/display cleanup and returns to `$82:E75D`; that caller runs `SelectionCallerFinish` and returns at `$82:E77B` to the code that invoked `$82:E746`. This source/listing trace reaches the title-state caller boundary, but does not identify a following `$81:EC56` default-record initialization, SRAM write, or first gameplay-scene setup. The first new-game handoff remains unproven beyond that boundary.
 
 **Listing reproduction:** in `recomp/program/usa.asm`, the `$82:E746` block begins with `LDA $30; JSR $8028` and the inline targets start `5D E7 7C E7 ...`; state `$00` uses the first word `5D E7` → `$E75D`. This is a checked-in listing/source join, not a byte comparison to a mounted ROM.
+
+
+### Startup evidence for title state `$00`
+
+The checked-in USA listing also contains an outer entry sequence that executes `STZ $30; STZ $31; JSL $82E746` (listing lines 46809–46812). Since DP `$30` is the state input consumed by `Lufia2TitleStateDispatch`, this is direct listing evidence that this entry invokes the title dispatcher with state `$00`; the table above maps it to `$82:E75D`. The listing continues at `$80` code after the call, but that caller continuation is not fully joined to the new-game scene setup here. This confirms the title-state entry and still leaves the first gameplay handoff open.
