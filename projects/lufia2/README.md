@@ -30,6 +30,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Party base and derived stat calculations](research/party-base-and-derived-stat-calculation.md)
 - [Party equipment modifier rebuild](research/party-equipment-modifier-rebuild.md)
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
+- [Item record layout and loader](research/item-record-layout-and-loader.md)
 
 ## Provenance
 
