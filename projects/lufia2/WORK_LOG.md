@@ -2,6 +2,10 @@
 
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
+## Latest source audit
+
+Revisited the field actor capacity boundary in `field_session_setup.c`. Confirmed the loader reads 64 four-byte descriptor entries, the ordinary descending installer scans only indices 62 through 0, and a distinct follow-up checks descriptor 63's map byte at `$7E:089D`. If that map matches, the route calls `$8E:BC99` and emits reserved actor `$FD` at the current `$A7` destination; its restore helper uses the other descriptor-63 bytes at `$091D/$08DD/$085D` for actor sprite and tile coordinates. No explicit destination bound appears in either path before actor-slot writes. Updated the roster report and coverage ledger. This proves a source-level capacity gap, not an actual map overflow: authored map payload counts and descriptor populations are missing from the available source snapshot. No ROM or runtime comparison was available.
+
 
 ## Recorded investigations
 

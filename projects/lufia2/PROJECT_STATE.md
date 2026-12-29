@@ -468,3 +468,8 @@ A new [route inventory report](research/event-opcode-handler-family-routing.md) 
 ## Event VM budget and resume boundary
 
 The new [shared-budget report](research/field-event-vm-shared-budget-and-handoff.md) clarifies that one zeroed `EventRun` is shared across due slot scripts and fork-nested runs within a timer-body invocation. The 4096 check follows opcode-byte fetch/index preparation but precedes table-word/handler execution; at the limit the native path hands off at `$80:CC3F` with the opcode index prepared. Nine weighted dispatch sites add fixed 63/255 units, so the value is not a hard post-handler ceiling or measured SNES cycles. Original runtime continuation timing remains unverified.
+
+
+## Latest actor-capacity clarification
+
+The field-session actor installer scans descriptor indices 62–0, then checks descriptor 63's map byte separately. A match routes through `$8E:BC99` and emits reserved actor `$FD`; the helper consumes descriptor-63 bytes at `$091D/$08DD/$085D` for actor sprite/tile coordinates. Both regular and reserved emission use the active-slot counter without an explicit 40-slot guard. This tightens the source-capacity gap but cannot establish a real overflow because per-map bank-$87 descriptor payloads are absent. See [the roster capacity report](research/party-field-actor-and-battle-roster-capacities.md).
