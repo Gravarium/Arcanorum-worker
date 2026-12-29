@@ -55,3 +55,11 @@ Sicher ist nur: Der Ort ist in Widescreen-/Map- und Assetdaten vertreten. Aus de
 - `scripts/european_import.py`
 
 Diese vier Dateien beschreiben Port-/Assetarbeit. Keine davon enthält selbst einen vollständigen US-ROM-Eventkatalog.
+
+## Follow-up: exact-name scan of the pinned checkout
+
+I reran the search against the whole materialized checkout at root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`, using case-insensitive whole-word alternatives for `Arek`, `Arec`, and `Daos` (`rg -ni '\b(arek|arec|daos)\b'`, excluding Git metadata and image/audio/binary payloads). The complete readable-text result is four files: `ENHANCEMENTS.md`, `scripts/frue_import.py`, `scripts/european_import.py`, and `patches/SHRINE_GRAPHICS.md`. The contexts are the authored shrine-area label, a Foomy/Daos comment in the Frue import, a European shrine asset note, and the five-map graphics note. No matching name occurs in the readable decomp source or its metadata.
+
+This confirms the previous bounded project-text result and improves the search scope; it does not search strings encoded inside the US ROM or prove that no script refers to Arek under numeric IDs. `Lufia2IntroNmi` at `$80:92A4` still only establishes the known title-logo state handlers in its reconstructed C path. Unknown state-table targets hand off to the original execution path, so this function cannot rule out narrative content elsewhere.
+
+**Evidence class:** confirmed lexical results in the pinned checkout; original-ROM scene/trigger conclusion remains unknown. **Validation:** source inspection and exact whole-word text search only; no ROM/runtime check.
