@@ -69,3 +69,7 @@ Source cross-reference shows `$7E:F000` is reused by different field record fami
 ## Latest map event pointer join
 
 Source cross-reference confirms that `Lufia2FieldInitializeMapEvents` writes `$91:B8B5 + mapID*2` into `$7F:D1A0`, the same WRAM location declared as `WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET` and consumed by the object-condition list readers in bank `$91`. Event-script-base lookup is a separate `mapID*3` table at `$8F:8000`, with `$FFFF` sentinel and offset/bank rebasing. Added the dedicated report and index entry. ROM values and complete per-map joins remain open.
+
+## Scene lookup and text installation
+
+Source tracing now connects map-selected scene base/bank (`$87:8010/$87:8012`, stride 8) to field scene-control request-byte lookup and target text-pointer installation. The record reader handles relative targets and bank advance in the pinned source. This closes a source-level architectural path while preserving the unresolved data layer: no exact table bytes, per-map keys, NPC callers, dialogue text or full runtime reachability was verified. The expanded source chain is recorded in the dialogue VM and event-trigger reports.
