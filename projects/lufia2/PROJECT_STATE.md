@@ -344,3 +344,6 @@ Battle target preparation now has a synthetic two-target scaling fixture (10 pas
 
 
 The target-action report now traces the `$85:D025` action-bias producer: script-context and action-flag gates, two actor-marker resolver calls, byte addition and six shifts, conditional `$60` addition, and `DAMAGE_FACTOR` storage. Five synthetic wrapper checks pass with resolver return values stubbed. Actor-index and enemy-group data plus gameplay meaning remain unresolved.
+
+
+The actor-bias resolver now has four synthetic checks for its non-enemy lookup, active-enemy scan/group-flag complement, and no-enemy fallback. Its source-defined table-derived group index has no local bounds check; original data and valid index domain remain unknown.
