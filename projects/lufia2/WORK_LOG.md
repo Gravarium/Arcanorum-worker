@@ -292,3 +292,8 @@ Compared `$85:E174` in the checked-in USA listing against the pinned C routine. 
 ## Reproduced L2RD v6 metadata inventory
 
 Ran the archived `tools/l2rooms_inventory.py` against the recursively materialized upstream asset from the archive root. It exited 0; it reported 98 unique maps, all paint band 8, codec counts 81 raw and 17 codec-2, 2,706 paint records, 7,650 total payload bytes, and valid CRC32. Asset SHA-256 matched the existing recorded value. The header's ROM SHA-256 remains unchecked (`rom_file_was_checked: false`). Added the exact command and metrics to the [world-map/resource report](research/world-map-resource-and-room-data-inventory.md) and [coverage ledger](COVERAGE.md). This validates the L2RD metadata, not original ROM map contents.
+
+
+## Vehicle terrain probe and movement integration
+
+Traced `$8E:BBAF` through `$83:FB71` (metatile attribute reader) and `$83:FB12` (cardinal one-tile probe step). The routine requires current and destination metatile attribute byte `$06`, then uses a saved-state branch: hidden-party/sprite state `$7F:D0FE` nonzero queues actor update script `$48`; otherwise saved map/tile coordinates must match before it queues `$49`. Mapped the two player callers at `$83:BD67` (after movement-region check) and `$83:C1FE` (after a blocked-direction probe); accepted transition ends the current movement, rejection falls through to existing blocking/turn logic. Added the source-only path to the [movement report](research/field-movement-and-collision.md) and [coverage ledger](COVERAGE.md). The semantic terrain name, actor-state names, scripts' meaning, and runtime behavior remain unverified; no ROM/test/build was run.
