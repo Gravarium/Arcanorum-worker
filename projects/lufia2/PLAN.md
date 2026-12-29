@@ -1050,4 +1050,15 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Spell-Shop lädt Recordpreis aus Offset $10 und prüft je aktives Partylistenmember ein Bitmuster gegen Spellrecordbyte $0B. Danach werden bis zu 36 Spellbytes ab Memberrecord+$96 nach der 7-Bit-ID durchsucht.
 - Memberzustand 2 geht in Hinweis/Ablehnung, Zustand 3 in bereits-bekannt-Zweig, Zustand 0 zum Goldcheck. Bei genügender 24-Bit-Goldmenge wird der Preis abgezogen und die Spell-ID in das erste $FF-Byte des 36-Byte-Bereichs geschrieben.
 - Der Store hat keinen sichtbaren Fehlerstatus für 36 belegte Bytes und der Eligibility-Scan prüft nur auf Duplikat. Regeln/Payload, die diesen Zustand ausschließen könnten, bleiben zu prüfen; keine ROM-/Runtimeprüfung.
-- Bericht: research/items-magic-equipment.md.\n### Audio-Transfer- und Queuepfad quellseitig nachverfolgt am 2026-12-29\n\n- Neuer Bericht: `research/audio-system.md`; README-Systemübersicht aktualisiert.\n- Bootsound-Setup, Transferblöcke mit Acknowledge, Soundcommands/Moduswrites, vier Resource-Queue-Slots, 16-Bit-Quelllänge und Bankfortschritt sowie Reset der Soundresource-WRAmfelder nachvollzogen.\n- Konkrete Music-/SFX-IDs, Payload, APU-Interna und hörbare Laufzeit bleiben ohne ROM/gamedata offen. Quellstand: Decomp `91041650eadc44c80801a24eca026ecf43689590`, Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`.\n\n### Party-/NPC-Slotgrenzen getrennt dokumentiert am 2026-12-29\n\n- `research/initialization-and-resets.md` ergänzt: 40er Szenen-/Actorarrays, Feldparty-Positionen 0–5 und eigener 32er Objektzustands-Spawnscan sind als getrennte Belege erfasst.\n- Daraus folgt keine NPC-Höchstzahl: Party-/Sonderactorbelegung, Spriteverfügbarkeit und Kartenpayload bestimmen die tatsächliche Zahl.\n- README-Übersicht aktualisiert. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.\n
+- Bericht: research/items-magic-equipment.md.
+### Audio-Transfer- und Queuepfad quellseitig nachverfolgt am 2026-12-29
+
+- Neuer Bericht: `research/audio-system.md`; README-Systemübersicht aktualisiert.
+- Bootsound-Setup, Transferblöcke mit Acknowledge, Soundcommands/Moduswrites, vier Resource-Queue-Slots, 16-Bit-Quelllänge und Bankfortschritt sowie Reset der Soundresource-WRAmfelder nachvollzogen.
+- Konkrete Music-/SFX-IDs, Payload, APU-Interna und hörbare Laufzeit bleiben ohne ROM/gamedata offen. Quellstand: Decomp `91041650eadc44c80801a24eca026ecf43689590`, Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`.
+
+### Party-/NPC-Slotgrenzen getrennt dokumentiert am 2026-12-29
+
+- `research/initialization-and-resets.md` ergänzt: 40er Szenen-/Actorarrays, Feldparty-Positionen 0–5 und eigener 32er Objektzustands-Spawnscan sind als getrennte Belege erfasst.
+- Daraus folgt keine NPC-Höchstzahl: Party-/Sonderactorbelegung, Spriteverfügbarkeit und Kartenpayload bestimmen die tatsächliche Zahl.
+- README-Übersicht aktualisiert. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.
