@@ -27,7 +27,7 @@ Das Hauptrepo ist ein Submodul im Walker-Repo; die .gitmodules-Datei bestätigt 
 
 | Bereich | Aktueller dokumentierter Stand |
 |---|---|
-| Initialisierung und Reset | Boot, Feldszenen, Save-/Load-, Karten-Event-, Recovery- und Höhlenpfade; Lebenszyklusmatrix und einzelne Handoffs offen. [Bericht](research/initialization-and-resets.md) |
+| Initialisierung und Reset | Boot-, Session-, Szenenreset-, Save-/Load- und Map-Eventpfade getrennt; `$83:ACB7/$83:ACF5` → `$83:ADCA` → `$83:ADDF`; Save `$80:90C9` → `$8E:BA0D` → `$85:C954`, Load `$80:9099` → `$8E:B993` → `$85:C60E`; vollständige Titelauswahl-/Continue-/Kartenübergangszuordnung offen. [Bericht](research/initialization-and-resets.md) |
 | Weltkarte und Begegnungen | RNG-/Schrittzählerpfade und Auswahlstruktur verfolgt; konkrete Tabellenpayload und Gruppenzuordnung offen. [Bericht](research/world-map-and-encounters.md) |
 | Feld, Kollision und Maps | Bewegung/Probe, Spanbedingungen, Masken und Block-/Commit-Pfade; echte Mapattribute und konkrete Triggerfolgen offen. [Bericht](research/field-and-collision.md) |
 | Events, Quests und Rätsel | Event-/Textflags; Condition-Opcodefamilien und Branch-Tails quellseitig kartiert; Reset-Lebenszyklen getrennt: `$7E:077E–079D` wird im konkreten Szenen-Reset geleert, Feld-Snapshot sichert 0x22C Bytes ab `$7E:077E` plus separat `$7F:D100–D103`, Textopcode `$AA` löscht diesen Scriptflagblock; Secret Skills Cave mit Schalter-, Säulen-, Bodenplatten-, Tür- und RESET-Verhalten beobachtet; konkrete Quest-/Ortsketten offen. [Events](research/events-and-puzzles.md), [Quests](research/quests-and-story.md), [Map-/Eventindex](research/map-and-event-index.md) |
