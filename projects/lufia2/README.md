@@ -21,6 +21,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
+- [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 
 ## Provenance
 
