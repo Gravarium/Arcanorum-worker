@@ -192,3 +192,21 @@ Damit ist für `F002` eine gemeinsame 15-Byte-Recordfamilie belegt: Die erste Re
 **Beleggrenze:** Die Werte der Pointerfelder und Records sind nicht ausgelesen. Für den Punkt-Eventstart wurde der von einem konkreten Caller gewählte Pointerfeldoffset noch nicht mapübergreifend inventarisiert. Die Recordform beschreibt ausschließlich die Quellzugriffe; sie benennt keine Questbedeutungen oder tatsächlichen Kartentrigger.
 
 **Fundstellen:** `field_map_load.c`, `field_pending_initialization.c`, `field_event_triggers.c`, `field_attributes.c`, `field_triggers.c`, `field_item_regions.c`.
+
+
+### Punkt-Eventpointerfelder im Mapheader
+
+Die Punkt-Eventroutine vergleicht Probe-X/Y mit 3-Byte-Records (byte 0 = Eventlistenindex, +1 = X, +2 = Y). Caller setzen vor `$80:E7FA` den X-Offset des Pointerfelds; die Routine speichert Y, sucht mit Schritt 3 und stellt Y anschließend wieder her.
+
+| Pointerfeldoffset X | belegter Caller |
+|---:|---|
+| `$1A` | `ObjectWakeOrApplyRecord` (`object_vm.c`) |
+| `$1C` | Leader-Facing-Cell-Action (`field_leader_interaction.c`) |
+| `$1E` | Object-Event-Probe-Jump (`object_vm.c`) |
+| `$2A` | Object-Start-Interaction-Event (`field_object_motion_resources.c`) |
+
+Bei Treffer wird Recordbyte 0 verdoppelt und als Y-Index an `FieldStartEvent` übergeben. So ist die Zuordnung vom Probe-Punkt zum Eventlistenindex im Source belegt; welcher konkrete Mapheader jeweils welche Einträge enthält, bleibt payloadabhängig.
+
+Besonderheit: `$1E` ist auch das Pointerfeld, das `FieldBuildAttributes` für die 3-Byte-Attributliste mit Bit-`$04` verwendet. Beide Verbraucher lesen dieselbe Pointerquelle und denselben Recordschritt; das stützt ein gemeinsames Koordinatenlistenlayout. Dass jeder Eintrag in einer Karte gleichzeitig als Eventpunkt und Attributoverlay wirksam ist, folgt daraus ohne Mappayload nicht.
+
+**Fundstellen:** `field_event_triggers.c`, `field_event_script.c`, `field_leader_interaction.c`, `field_object_motion_resources.c`, `actor/object_vm.c`, `field_attributes.c`.
