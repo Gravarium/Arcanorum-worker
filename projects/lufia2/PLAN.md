@@ -875,3 +875,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geprüft: ScaleHitPointChange, ShiftDamageProduct und das gemeinsame 16×8-Multiply $80:834C. 24-Bit-Produkt, vier logische Rechtsshifts, High-Byte-Overflow-Handoff an $85:D243/$85:D2AB, anschließende Varianz- und Verteidigungsreihenfolge dokumentiert.
 - Der Safe-Path verwendet 16-Bit-Summen ohne Carry-Sättigung beim Addieren des Varianzanteils; kein Spieler-Kurzformel-Claim, weil Aktionsbereiche und Tabellenpayload fehlen.
 - Bericht: research/battle.md. Native Overflow-Fortsetzung und konkrete Data-/RNG-Eingaben bleiben offen.
+
+### Native-Overflow-Zweig des Kampfpfads am 2026-11-20
+
+- Systeme: HP-/Heilungsskalierung, native 65816-Fortsetzung und Resetvektor.
+- Geänderte Datei: projects/lufia2/research/battle.md.
+- Geprüfter Quellstand: Lufia2SNESRecomp 8c0c315d036ce38f48c18c1c766c78c7082e180b; Lufia2Decomp 91041650eadc44c80801a24eca026ecf43689590.
+- Belegstatus: USA-Listing für $85:D243/$85:D2AB assembliert und Bytes/Branchziele geprüft. BRK-Vektor $FFE6 zeigt auf $FFAA; Recompiler-Bridge behandelt $80:FFAA als Reset-Sprung zu $80:8000. Diese Aussagen betreffen den statischen Listing-/Bridgepfad.
+- Tatsächlich ausgeführte Prüfung: Listing in Python assembliert; Bytes an beiden Overflowadressen und Vektorbytes gelesen. Bridgefunktionen RunRomBreak/RunRomBoundary/RunResetJump gezielt gelesen. Kein ROM-Laufzeittest.
+- Offen: Erreichbarkeit mit legitimen Originaldaten sowie beabsichtigte Overflow-Semantik; noch kein Test über erlaubte Skalierungs-/Varianzwerte. Kein Sättigungswert behauptet.
