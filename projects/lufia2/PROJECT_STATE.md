@@ -297,3 +297,7 @@ After the field contact rescan, the transition calls `$80:E722` with `X=0`, `Y=$
 ### Map-dependent event base
 
 `$80:E844` initializes the current event base from map ID: table `$8F:8000` is indexed at stride 3 for offset word plus bank byte; `$FFFF` produces base `$FFFF:$FF` (inactive), otherwise base is offset + `$8000` and bank + `$8F`. It also clears event-call records and loads a separate map parameter from `$91:B8B5`. The post-battle selector 6 is therefore resolved in map-specific event data. Concrete table entries/script body remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [map event mapping](research/map-id-to-field-event-block.md).
+
+### Fixed field event-start callsite selectors
+
+The event VM report now indexes fixed-X callsites to `$80:E722`: map header `Y=$1E` → entry 15; pending init `$04` → 2; probe dispatcher `$02` → 1; position event `$06` → 3; session paths `$00/$20/$00` → 0/16/0; menu reload `$14/$22` → 10/17; battle return `$0C` → 6. These are decoded `Y/2` keys only; X selects a base-relative list-table offset and script meanings/data remain map-dependent. See [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
