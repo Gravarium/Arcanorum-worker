@@ -90,3 +90,13 @@ Dies sind Quellcodeabläufe aus dem festgehaltenen Checkout, keine unabhängig i
 2. Menü-MP-Abzug und Aufrufer der normalen sowie ungekosteten Spellhandler bis zum Auslöser zurückverfolgen.
 3. Spell-IDs und konkrete Records erst mit der exakten USA-ROM gegenprüfen; Namen, Kosten, Ziele und Wirkungen nicht aus dem Quellcode allein erfinden.
 4. Spell-Aktion bis zur Zielwirkung und Status-/HP-/MP-/Attributänderung durchverfolgen.
+
+### Spellrecord-Auflösung und Feldgrenze der Reset-Zuordnung
+
+- Die Spell-ID wird aus einem 8-Bit-WRAM-Feld gelesen, mit **2** multipliziert und als Index in die 16-Bit-Zeigertabelle ab **$95:FA5B** verwendet. Der gelesene Tabellenzeiger wird zu **$95:FA5B** addiert; so entsteht der Recordpointer im Bank-$95-Datenbereich.
+- Der generische Loader kopiert aus dem Record die Bytes **$00–$07** in den Namens-/Ausgabepuffer, schreibt Byte **$08** des Ausgabepuffers als Null und kopiert anschließend elf Quellbytes ab Recordoffset **$09**. Die Helper bei **$81:F3E4**, **$81:F3F4** und **$81:F404** lesen gezielt Recordoffsets **$0A**, **$0C** und **$08**. Im Menü-Usepfad wird der Scriptpointer aus Recordoffset **$12** geladen; Byte **$0C** wird dort als MP-Kostenbyte benutzt.
+- `Lufia2ApplyMenuSpell` kombiniert die Spellrecord-ID, Spelllisten-ID und Zielmaske, liest das Record, bereitet Scriptpointer/Name/Kosten vor und ruft gemeinsame Spell-/Actionpfade auf. Aus diesem generischen Ablauf ist keine spezielle Reset-Spell-ID oder deren konkrete Feldwirkung ableitbar.
+
+**Folgerung für Reset:** Der Code liefert eine eindeutige Stelle für den nächsten Abgleich: zuerst die echte Spell-ID und deren Recordpointer aus der USA-ROM-Tabelle bestätigen, danach Recordoffset `$12` bis zum Effekt-/Feldscript verfolgen. Ohne ROM-Recordbytes darf die im Tutorial beobachtete Rücksetzung nicht mit Map-Eventreset, Saved-Scene-Reset oder einem konkreten nativen Ziel gleichgesetzt werden.
+
+Fundstellen: `src/item/item_records.c` (`SpellRecordAddress`, `$81:F414`, `$81:F3E4/F3F4/F404`), `src/item/menu_application.c` (`$81:F2E7`) und `src/system/wram.h`.
