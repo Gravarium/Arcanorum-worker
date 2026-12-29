@@ -93,3 +93,7 @@ Inspected the pinned `snesrecomp` startup: `SnesInit` calls `snes_reset(g_snes, 
 ## Event-VM dispatch budget and source coverage
 
 Audited the pinned field VM dispatch source read-only. The handler enum has 155 unique opcode IDs in comments (`$00..$BD`); this measures documented enum mappings only, not the original 256-word ROM table. Traced the `$80:E5A4 + opcode*2` lookup, weighted per-tick budget of 4096, limit handoff `$80:CC3F`, and extra 255/63 costs assigned to heavy graphics/object/party/scroll/spawn families. Added these findings and evidence boundaries to the [event VM report](research/field-event-vm-execution-and-pointer-contract.md). No build, test, emulator run, or ROM-byte check was performed.
+
+## Text-Interpreter byte classes and execution order
+
+Continued source audit in `text_engine.c`/`text_script_commands.c`. Documented `$10..$7F` glyph bytes, `$80+` subscript entry, low-byte control dispatch through `$80:CA14 + opcode*2`, bank/pointer and subscript-return handling, countdown/queued glyph upload timing, and choice/variable-branch setup. Added evidence limits to the [dialogue text VM report](research/field-dialogue-text-vm-and-cursor.md). These are pinned-source facts only; no ROM table bytes, text records or concrete NPC dialogue route were verified. No build/test/emulator run was done.
