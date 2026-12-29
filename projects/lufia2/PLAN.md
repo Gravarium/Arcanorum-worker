@@ -754,4 +754,5 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Ein späterer `FieldReloadMap`-Pfad ruft `FieldBuildAttributes` (`$80:ED9C`) auf und erzeugt das finale Grid ab `$7E:4000`. Das ist für diesen Resume-Pfad belegt, nicht als universeller Ablauf für alle Mapwechsel.
 - Weitere Tracer-Callsites (`$83:B41C/$83:8592/$8E:B299`) und `FieldClearCellFlagsAndPublish` (`$80:FBCE`) sind getrennte Aufrufer. Letzterer entpackt, löscht Flags und publiziert, baut aber nicht unmittelbar das finale Attributgrid.
 - Bericht: `research/field-and-collision.md`. Keine ROM-/gamedata-Payload oder Original-Laufzeitbeobachtung verfügbar; echte Layerwerte und tatsächliche Aufrufhäufigkeit bleiben offen.
+- Die weiteren Tracer-Callsites sind eingeordnet: `$83:B41C` in `StartSessionMap`, `$83:8592` in `Lufia2FieldRunMapTransition`, `$8E:B299` in `Lufia2FieldSwitchDisplayScene`. Das sind getrennte Start-/Übergangspfade; keine Laufzeithäufigkeiten daraus abgeleitet.
 - Nächste Arbeit: die drei zusätzlichen Tracer-Callsites jeweils bis zu ihrem übergeordneten Setup-/Redraw-Grund verfolgen; anschließend Bewegungsprobe → Zellcode → Region/Event-Callbacks verbinden.
