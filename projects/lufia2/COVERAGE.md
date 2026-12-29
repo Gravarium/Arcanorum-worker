@@ -208,3 +208,6 @@ Battle target application follow-up: source now specifies the 16-bit HP/MP bound
 
 
 Battle status application follow-up: the source-level report records alternating add/remove chance offsets, eight compare/rotate steps, and the final status-mask merge. A four-case synthetic test covers the exported first-step boundary only. Full-loop, random-child, original table, and runtime validation remain open.
+
+
+Battle status thresholds: the `$80:8299` limit-100 scaler returns `0..99`; the status add/remove merge maps comparison-below-chance to set/clear respectively for in-range chance bytes. This is a threshold trace, not an original probability or table claim. The first-step fixture passes four synthetic cases.
