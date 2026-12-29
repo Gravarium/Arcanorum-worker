@@ -457,3 +457,8 @@ A whole-source callsite trace closes the normal shop member gate: `$82:E691` pre
 ## SPC startup and payload handshake
 
 Expanded the audio report with source-level port constants and order: boot startup source `$90:C000`, `$2140=$AB`/`$2141=$CD` handshake and marker writes, then pair-based payload transfer across `$2140-$2143`. The payload path publishes a 7-bit sequence and waits for its high-bit acknowledgement, advances source by pairs, handles source-bank wrap, and sends `$FF` on the mode port at completion. Reconstruction poll limits are distinguished from the original's waiting behavior; no live SPC or exact-ROM payload was tested. See [the audio report](research/audio-spc-command-and-data-paths.md).
+
+
+## SPC progress harness and reference-test availability
+
+Searched the full pinned checkout: the `tests/spc_driver` comparative suite named by `SPC_DRIVER.md` is not present, and no SPC-specific CTest is registered. Added `tools/spc_progress_test.c` to the archive and ran it against the freshly available decomp static library with strict C warnings; all 12 synthetic checks passed. Coverage is limited to header/payload cursor and remaining-count arithmetic, source/sequence wrap, and pair continuation threshold. It does not execute SPC port traffic, uploaded code, or ROM data. The README contains the exact compile/run command. See the [audio report](research/audio-spc-command-and-data-paths.md).
