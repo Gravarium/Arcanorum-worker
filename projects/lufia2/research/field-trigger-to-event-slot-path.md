@@ -1,0 +1,61 @@
+# Feldtrigger zu Eventslot: Kontakt- und Startpfad
+
+**Arbeitsstand:** statische Analyse der lokalen Quellbasis  
+**Beleggrenze:** keine neuen ROM-Bytes, kein Durchspielen und kein neuer Runtime-Lauf in dieser Einheit.
+
+## Ablauf im Feldupdate
+
+Der in `field_triggers.c` modellierte Updatepfad verbindet laufende Eventtimer, Interaktionskontakt, pending event und Regions-/Positionstrigger:
+
+1. `PrepareFieldTriggerChecks` sichert den Status und stellt A8/X16 für den Pfad her.
+2. `ContinueFieldTriggerChecks` ruft zuerst den Eventtimer-Update bei `$80:CBAE` auf.
+3. Der Kontaktpfad wird nur nach Prüfungen von `WRAM_WINDOW_MODE` und `WRAM_FIELD_CONTROL_FLAGS` ausgeführt. Er liest die Leader-Tileposition, setzt DB auf $7E und ruft den Touchscan bei `$83:B8BF` auf.
+4. Der Touchscan untersucht Actors 8 bis 39 auf Überlappung mit dem Spieler. Bei Überlappung prüft er relative Seite und die zugehörige Kartenkante; ein echter Kontakt wird an den Idle-/Kontaktpfad zurückgegeben. Dies ist ein Actor-Touch-Pfad, nicht der komplette Satz aller Triggerarten.
+5. Danach prüft `SelectPendingFieldEvent` Actor-State-Bits, Field-Control-Flags, einen Triggerzustand, Field-Flags und das Pending-Eventbyte `$7F:D0A3`. Nur wenn die Schranken passieren und das Pending-Byte nicht null ist, wird der pending event gestartet.
+6. Ein gestartetes Event setzt die Eventposition über `$80:E722` zurück und der Updatepfad kehrt nochmals zum Eventtimer-Update zurück.
+7. Zusätzlich führt `RunFieldTriggers` Regionsproben aus. `SelectFieldRegionProbe` und die nachfolgenden Helfer bestimmen, ob eine Kartenregion und ein Skript für die Region relevant sind. Die genauen Rechteck- und Datensatzformate sind in den angrenzenden Trigger-/Rectangle-Routinen definiert.
+
+Das ist eine Reihenfolge im rekonstruierten Quellpfad. Konkrete Szenen- oder Kartenereignisse lassen sich ohne die zugehörigen ROM-Datensätze nicht vollständig auf konkrete Scriptbytes zurückführen.
+
+## Start eines Events und Slotbelegung
+
+`Lufia2FieldStartEvent` führt `EventStartBody` aus. Der Body sucht eine passende Eventliste und, wenn kein vorhandener Eventzustand die Auswahl blockiert, sucht er den ersten Slot dessen Timer kein aktives Bit-7 aufweist. Er schreibt:
+
+- aktiven Timerwert `$81` in den Slot,
+- Call-Depth und interne Slot-/Eventinformationen,
+- den aktuellen Eventscript-Pointer und die Scriptbank,
+- Startkoordinaten des Triggers in die Slot-X-/Slot-Y-Felder.
+
+Die analysierten Konstanten legen acht Slots fest. Die Slot-Pointer beginnen bei `$7F:D134`, Timer bei `$7F:D18C`, X bei `$7F:D17C`, Y bei `$7F:D184`; Scriptpointer der gerade laufenden Ausführung werden getrennt bei `$7F:D197` plus Bankbyte `$7F:D199` veröffentlicht.
+
+Der getrennte Positionsstart `Lufia2FieldStartPositionEvent` startet über den gemeinsamen Starthelfer und kopiert anschließend die Probe-X-/Probe-Y-Koordinaten in die Felder des ausgewählten Slots. `Lufia2FieldStartEventAtProbe` sucht zuvor einen Event-Punktdatensatz; nur wenn die Suchroutine Carry setzt, wird der Eventstart ausgeführt.
+
+## Was diese Belege aussagen
+
+### Direkt im Source belegt
+
+- Der Eventtimer wird im Feldtriggerpfad vor Kontakt- und Pending-Event-Prüfungen aufgerufen.
+- Kontaktprüfung ist an Status-/Feldflags gebunden und verwendet Leader-Position sowie Actor-Touchscan.
+- Pending-Event-Start ist durch mehrere unabhängige Zustandsprüfungen gegated.
+- Eventstart speichert Fortsetzungspointer, Bank und Triggerposition slotbezogen.
+- Die Slotanzahl beträgt acht; der Startpfad sucht einen nicht aktiven Timerplatz.
+
+### Noch nicht belegt
+
+- Die konkrete Bedeutung jedes State-/Control-Flags in allen Spielzuständen.
+- Die vollständigen Conditions, Eventlisten und Scriptinhalte je Karte.
+- Welcher konkrete Slot oder Kontaktpfad in einer bestimmten Szene, inklusive Arek-Daos-Schrein, tatsächlich aufgerufen wird.
+- Ob alle beobachteten Sourcepfade und benannten Konstanten für die exakte US-ROM bytegenau bestätigt sind. Im aktuellen Checkout liegt die kommerzielle ROM nicht lokal vor.
+
+## Quellen
+
+- `lib/lufia2-decomp/src/field/field_triggers.c`: Feldupdate-Reihenfolge, Touchscan, Pending-Event-Gates und Regionsproben
+- `lib/lufia2-decomp/src/field/field_event_script.c`: `EventStartBody`, Eventlisten-/Slot-Auswahl und Eventslot-Initialisierung
+- `lib/lufia2-decomp/src/field/field_event_triggers.c`: Probe- und Positionsstart-Helfer
+- `lib/lufia2-decomp/src/field/field_event_pointer.c`: Veröffentlichung des laufenden Skriptpointers
+- `lib/lufia2-decomp/src/system/wram.h`: Eventpointer-, Slot- und Koordinatenadressen
+- `lib/lufia2-decomp/src/field/event_script_internal.h`: interne Slotanzahl und Tabellenkonstanten
+
+## Weiterarbeit
+
+Als nächster präziser Schritt ist die Form der Eventpunkt- und Eventlisten-Datensätze mit den Regionen-/Condition-Record-Routinen zu verknüpfen. Erst danach kann man einzelne Karten-/Schreinevents belastbar von Triggerfläche bis Scriptpointer verfolgen.
