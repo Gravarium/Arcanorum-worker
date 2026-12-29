@@ -114,3 +114,7 @@ Vor der $0435-Byte-Prüfsumme ruft der Restorepfad `$81:EC56` (`Lufia2Initialize
 ## Host-Reset: Restore Defaults UI-Gate
 
 Der allgemeine `recomp-ui`-Pin `b36636d4baf3c166c89f1ce91f16f9b248ca287b` enthält ein bestätigtes Settings-Modal, das laut UI Display/Audio/Controller/Launcherwahl zurücksetzt und ROM, SRAM sowie Save States behält. Das Lufia-CMake-Overlay ergänzt Feature-Defaults. In dieser Integration setzt `main.c` jedoch keinen `default_settings`-Pointer in `RecompLauncherCGameInfo`; das Modell zeigt den Restore-Button nur bei vorhandenem Pointer. Der Modalpfad ist daher statisch verborgen. Das ist Host-UI, getrennt vom `Ctrl+R`-Power-On-Reset und SNES-SRAM. Details/Quellstellen: [pc-config-and-reset.md](research/pc-config-and-reset.md).
+
+## Host-SRAM-Migration
+
+Vor Config-/Language-Auflösung migriert der Recompiler-Runtimepin alte `saves/lufia2.srm`-Daten nach `saves/save.srm`, falls die generische Datei fehlt. Es wird kopiert, nicht verschoben; vorhandenes `save.srm` verhindert die Migration und lässt die alte Datei liegen. Japanisch nutzt später separat `saves/japan/save.srm`, dessen Root den generischen Migrationspfad sperrt. Normaler Lufia-Shutdown schreibt über `RtlWriteSram`; Details und Versionspins: [pc-config-and-reset.md](research/pc-config-and-reset.md).
