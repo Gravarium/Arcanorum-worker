@@ -495,3 +495,12 @@ Die festen WRAM-Recordgrenzen und die Feldparty-Schleife bezeichnen unterschiedl
 **Gesichert:** vier reguläre Party-Recordpointerplätze, ein separater Kapselrecord, fünf party-seitige Zielauswahlplätze (davon zunächst vier reguläre Partyrecords plus ein Capsule-Sonderplatz) und sechs Gegnerplätze. **Nicht daraus ableitbar:** die dynamische Anzahl tatsächlich aktiver Party-Mitglieder in jeder Kampfart oder eine Feld-/Weltkarten-Partygröße. Feldpartypositionen und Battle-Recordgrenzen sind getrennt zu behandeln.
 
 **Fundstellen am Decomp-Pin** `91041650eadc44c80801a24eca026ecf43689590`: `src/battle/battle_internal.h`, `battle_setup_internal.c` (`BattleCopyPartyFormation`), `battle_targets.c` (vier reguläre Zielrecords plus separat initialisierte Capsuleposition), `battle_turn_order.c` (Capsuleturn), `src/system/wram.h` (Record-/Targetarraygrößen). Keine ROM-/Laufzeitprüfung.
+
+
+### Encountergröße nach aktiven Party-IDs
+
+Der zuvor als „Partygrößen-Generator für sechs Slots“ zusammengefasste Pfad ist präziser zu benennen: `Lufia2BattleBuildEncounter` zählt aktive IDs in den vier Quellpositionen 0–3. Dieser Count indiziert die Tabelle ab `$85:9EA1`; aus Tabellenbyte und RNG-Helpern entsteht die Zahl weiterer Gegner, bevor Encountergruppen expandiert werden. Der Enemy-Record-/Pointerpuffer ist auf sechs Positionen begrenzt. Die „sechs Slots“ gehören damit zur Gegnerkapazität/Encounterausgabe, nicht zu sechs regulären Partyrecords.
+
+**Offen:** Tabellenpayload bei `$85:9EA1`, tatsächliche Countwerte je Partyzustand, sowie vollständige RNG-Sequenz und konkrete Begegnungsergebnisse sind ohne ROM-/gamedata nicht verifiziert.
+
+**Fundstellen:** `src/battle/battle_encounter_generation.c` (`CountEncounterEnemies`, `ENEMY_COUNT = 6`), `src/system/wram.h` (vier reguläre Battle-Partyrecords, sechs Enemyrecords).
