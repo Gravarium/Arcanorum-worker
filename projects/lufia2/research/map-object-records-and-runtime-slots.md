@@ -110,6 +110,10 @@ Ein konkreter Verbraucher ist inzwischen bestätigt: `actor/object_vm.c` prüft 
 
 Die Script-Opcode-Bitmap `WRAM_FIELD_OBJECT_STATE_BITS` ist ein separater Zustandspool. Ihre IDs werden in Byteindex `id >> 3` und eine Bitmaske aus `$80:BE45[id & 7]` zerlegt; Test/Set/Clear greifen auf diesen Pool zu. Nicht mit dem Mapheader-Byte-7 State-Array verwechseln.
 
+Im geprüften Source werden die Maprecord-Byte-7/Byte-8-Arrays explizit nur von `MapHeaderPublishObjectAttributes` beschrieben; dort werden die Headerbytes 7 und 8 an Recordindex `+ record[0]` kopiert. Die Event-Opcode-Routinen lesen diese veröffentlichten Bytes, ändern aber stattdessen den separaten `WRAM_FIELD_OBJECT_STATE_BITS`-Pool. Dieser Pool umfasst neun Bytes im Save-State-Transfer. Die Bitroutine berechnet den Byteindex als `id >> 3` und prüft ihn nicht gegen neun; innerhalb des gespeicherten Pools liegen damit IDs `0..71`. Ob höhere IDs in authored Eventdaten vorkommen, ist ohne ROM-/Tabellenwerte offen.
+
+`Lufia2FieldResetObjectAnimation` schreibt in seinem Bitpool-Loop die Bytes 0 bis 7 (jeweils über ein 8-Bit-Store), nicht Byte 8; sein Wert kommt aus `cpu->direct_page`. Ob/wo Byte 8 vor oder nach diesem Helper anderweitig initialisiert wird, bleibt offen. Der Text-Party-Dispatcher routet außerdem den Helper `$83:8AC9` (Bit-Test) durch seine Child-Service-Tabelle.
+
 Die tatsächliche semantische Bedeutung aller übrigen Bits und Headerbytes erfordert weiteren Konsumentenabgleich und konkrete ROM-Datensätze. Die neutralen Namen „state“ und „properties“ sind Arbeitsnamen aus den WRAM-Feldern und kein vollständiges Designschema.
 
 ## Abgegrenzte Fakten
