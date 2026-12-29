@@ -31,6 +31,10 @@ Der Value-Variablenbereich liegt innerhalb des zuvor gelöschten 48-Byte-Bereich
 
 `Lufia2FieldInitializeMapEvents` bei `$80:E844` löscht separat 32 Event-Call-Records mit 4-Byte-Schrittweite und baut anschließend anhand der Map-ID den Scriptbasiszeiger auf.
 
+Scriptflags verwenden eine Bitbasis bei `$7F:D100`; Flag `n` wird über Byte `n >> 3` und Bit `n & 7` adressiert. Die Text-VM-Funktion für Befehl `$AA` beschreibt laut Kommentar genau `$7F:D100-D103` mit dem Direct-Page-Wert (TDC) und ist damit ein eigener Vier-Byte-Resetpfad. Der Map-Reset `$83:B581` beginnt bei `$7F:D104` und lässt diese ersten vier Bytes direkt unangetastet.
+
+Da die Scriptflagbasis nicht durch die Indexroutine begrenzt wird, würden höhere Flagindizes rechnerisch in `$D104` und darüber liegen, wo der Map-Reset andere Felder und die Value-Variablen beschreibt. Welche IDs die Originalskripte tatsächlich verwenden und ob diese Speicherbereiche bewusst als Union dienen, ist ohne ROM-/Datensatzprüfung offen. Daher ist nur die Adressgrenze bestätigt, nicht die globale/maplokale Semantik aller Flagbereiche.
+
 Die Resetfunktion `$83:B581` selbst schreibt nicht in die im Source benannten Bereiche:
 
 - Script-Flagbytes ab `$7F:D100`,
