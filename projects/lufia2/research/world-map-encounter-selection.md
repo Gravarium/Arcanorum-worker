@@ -1,0 +1,42 @@
+# World-map encounter selection and battle handoff
+
+Source inspected at the pinned root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, notably `world/world_scene.c`, `world/world_map.c`, and `world/world_random_word.c`. This report follows world-map encounter trigger and group selection; the downstream battle initialization and post-battle paths are covered separately in [battle flow](battle-encounters-turn-order-and-outcome.md).
+
+## When the encounter check runs
+
+`RunWorldMapFrames` calls `$86:9E4F` (apply region record), `$86:9C71` (encounter check), then `$86:9ADB` when both world position coordinates have low nibble `8`. Thus this call chain is centered on a world-map tile position, not every rendered frame position.
+
+The counter at `$7E:11E3` is incremented by the world-map streamer when the camera cell changes and saturates at `$FF`; `$86:9C71` uses it with previous value `$7E:11E4`. After a check that does not start an encounter, the current counter is copied into the previous-counter byte. A completed encounter resets the current counter to zero. This is a camera-cell counter in the inspected source, even though the encounter function uses a step-count local name.
+
+## Normal encounter gate
+
+The source checks, in order:
+
+1. `$7E:09EA != 0` or world-map mode nonzero: reject.
+2. Encounter lock `$7E:123F != 0`: reject.
+3. If previous count is `$FF`, accept immediately without an RNG draw.
+4. Require current count at least 6 and different from previous count.
+5. Compute an 8-bit random bound as `min(current + $D6, $FF)`. `$80:8299` returns a scaled byte in `0..bound-1`; encounter is accepted when the result is at least `$DC`.
+
+The exact source-derived normal chance is therefore zero at count 6, then `(bound - 220)/bound` for bound above 220, reaching `35/255` at saturation. This calculation is conditional on the gate and on a qualifying changed counter; it is not a per-button-press rate. If the count is already saturated and a failed check records previous count `$FF`, the next eligible check takes the immediate-wrap branch. The disabled/mode/lock gates precede this branch.
+
+## Region-weight selection
+
+For a normal encounter, the code derives a selector from world tile coordinates:
+`((tileY & $FC) << 4) + (tileX >> 2)`. It reads one byte from the selected-cell list at `$7F:E000`, multiplies that selector by 10, and treats the resulting offset as five adjacent two-byte entries in bank `$97`: group byte at `$97:C493 + offset`, weight byte at `$97:C494 + offset`, then stride 2. The routine sums five weights. A zero total exits with no encounter and does not draw the weighted-choice random value. Otherwise it calls the 16-bit scaled-random helper `$86:9E3B`, walks the same five weights cumulatively, and selects the corresponding group byte.
+
+After choosing a group it reads the current tile's world-map class through `$86:9A71`. Class `$10` stores encounter kind 0; any other class stores kind 4. Group, kind, and enabled state are staged at `$7F:8A4`, `$7F:8A0`, and `$7F:8A3` respectively. The table bytes and meanings of kind 0/4 are not present in this source-only report.
+
+## Special encounter branch
+
+When `$7E:09E1` is nonzero, the code uses special encounter selection instead of region weights. A nonzero lock byte at `$7E:09E0` rejects. Unless previous count is `$FF`, it resets current count to zero, draws with bound 100, and rejects results `$40..$63`; thus the gate accepts 40 of 100 scaled outcomes. A previous `$FF` skips this gate.
+
+It then draws with bound 6 and derives a table index from party level at `$7E:0BBB`: `level - 30`, clamp underflow to 0, cap values at 18, shift right once, then add the random value 0–5. It reads one group byte at `$7E:9DC7 + index` and stages encounter kind 3. Exact group-table values and story meaning of the special-encounter state remain unknown.
+
+## Battle transition and restore
+
+After group selection, the routine enables encounter state, animates the world-map transition, saves player pose and world tile coordinates, then calls `$81:8821`. Result value 1 leaves through the existing field/game-over handoff at `$83:ACEF`. Other results restore the saved world position/pose, rebuild the encounter scene, and clear the current counter. Exact result semantics are not renamed here.
+
+## Evidence limits
+
+This maps the source-defined trigger cadence, counter saturation, chance arithmetic, region weight lookup, special group-index arithmetic, staged encounter fields, and battle handoff. Original tables, map-specific group/weight values, ROM/runtime behavior, and the player-facing meaning of encounter kinds are unresolved without the matching ROM/data payload and runtime trace.
