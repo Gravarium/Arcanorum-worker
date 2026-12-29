@@ -242,3 +242,8 @@ Traced `$85:E174`: six-slot column-order detection, sort permutation, record cop
 ## Enemy action record producer boundary
 
 Traced the shared action loader: it calls child `$85:CCCE`, then copies a 12-byte record from `$7F:0000+X` to the pointer at DP `$B8`. The enemy reorder keeps six 12-byte action records aligned and remaps targets, but does not expose the action-record producer or AI choice rules. Recorded unknowns without extrapolating from record layout; updated battle report/coverage. No ROM or runtime case was used.
+
+
+## Action loader clarification
+
+Followed `$85:CCCE` through its implementation and corrected the earlier summary: it clears 132 bytes of action work. `$85:CDFA` then selects a pointer-table entry via A.low's first set bit and the bit-7 offset; the loader copies 12 staging bytes from `$7F:0000+X` to the DP `$B8` record. The staging producer and `$85:9EEC` table values remain unknown. Corrected the battle report and coverage ledger so the clear child is not described as an AI selector.
