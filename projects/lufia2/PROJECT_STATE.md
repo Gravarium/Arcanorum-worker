@@ -61,3 +61,7 @@ Expanded the dialogue report with byte-class thresholds, the `$80:CA14` indexed 
 ## Latest bounded field audit
 
 The new trigger/condition report records source-defined interaction point-record structure, the selector-byte-to-event-start path, position-event selector entry, a distinct rectangle-search helper, and event conditions over leader positions, map cells and object lists. This improves the field trigger execution model but does not close the data side: exact ROM point/event/scene records, their loaders, concrete NPC and map joins, full operands and reachability still require data evidence. No ROM-byte read, build, test, or runtime work occurred in this pass.
+
+## Latest map-data staging finding
+
+Source cross-reference shows `$7E:F000` is reused by different field record families rather than defining one universal record type. `Lufia2FieldLoadMapHeader` selects normal map or Cave header pointer/bank, calls `$83:057D` with target Y `$F000`, then traverses mapheader-related records in 10-byte increments. Other paths consume point and pending-object lists in 3-byte increments. Do not infer direct binary compatibility or exact overlay lifetime from address equality. The ROM values and loader child behavior remain open.
