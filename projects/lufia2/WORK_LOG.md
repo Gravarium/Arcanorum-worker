@@ -590,3 +590,6 @@ HP/MP application clamp follow-up: traced the 16-bit apply order at `$85:D0CD` i
 
 
 Battle status-roll step follow-up: traced the add/remove status mask initialization, alternating chance-byte offsets, compare carry insertion, eight rotations, and merge algebra. Added a four-case synthetic test for the exported first-step boundary; strict C11 compile/run passed against the pinned local decomp library. The test does not execute the full loop or verify ROM chance tables/random behavior. See [battle target-action report](research/battle-target-action-hp-mp-and-status.md) and [README](README.md).
+
+
+Status/RNG threshold link: connected the `$80:8299` limit-100 call to `Lufia2RandomScale`, which returns a value in `0..99`. The action applies an added or removed status when that sample is below its corresponding chance byte (for chance values in `0..100`); exact chance-table data and distribution are still unverified. Replaced the synthetic remove-path edge cases with in-range values and reran all four strict C11 step checks successfully.
