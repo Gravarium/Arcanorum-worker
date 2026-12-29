@@ -579,3 +579,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der Savecaller ruft Field-Capture vor dem Schreiben auf; der Loadcaller liest den Slot und ruft Field-Restore auf. Damit ist die Mitnahme der 64 Conditionbytes durch diesen Save-/Loadpfad quellseitig bestätigt. Andere Session-/Scene-Resets können sie separat löschen; deren zeitliche Interaktion mit dem konkreten Speichern ist nicht verallgemeinert.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, Tests, Build oder Laufzeitbeobachtung in diesem Schritt.
 - Nächste Arbeit: verbleibende Conditionbit-Produzenten und die Reihenfolge der konkreten Session-/Load-/Map-Transitions weiter verfolgen.
+
+
+### Save-/Load-Aufrufreihenfolge am 2026-12-29
+
+- Geprüft: `system/save.c`, `system/field_save_state.c`, `system/save_state_restore.c`, `field/field_reload.c`, `field/field_scene_reset.c`.
+- Speichern ruft Field-Capture (`$8E:BA0D`) vor Save-Record-Vorbereitung (`$85:C954`) und Slotwrite (`$80:9184`) auf. Laden liest den Slot (`$80:914B`), stellt bei erfolgreicher äußerer Headerbedingung zuerst den Field-Snapshot (`$8E:B993`) und danach den inneren Save-Record (`$85:C60E`) wieder her.
+- Der innere Recordpfad prüft zuerst seine 0x435-Byte-Prüfsumme und übernimmt danach Party-/Field-Recorddaten. Damit sind direkte Callerreihenfolge und Snapshotbereiche belegt; Endzustände nach allen Kindroutinen und die sichtbaren Folgen einer fehlerhaften inneren Prüfsumme sind hier nicht abgeleitet.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf in diesem Arbeitsschritt.
+- Nächste Arbeit: Übergänge nach dem Field-/Recordrestore und die Map-Reload-Kinder weiter auf Conditionbit-Schreibzugriffe prüfen; danach diese Lebenszyklusmatrix mit weiteren Systemzuständen abgleichen.
