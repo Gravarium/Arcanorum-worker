@@ -277,3 +277,8 @@ Parsed the dynamic field-copy loop in `$81:FC0B`: zero-terminated 3-byte entries
 ## Archive source materialization check
 
 Fresh-cloned `Gravarium/Arcanorum-worker` at `9115bd990abed37c8363acce84a2f70f1d00d473` and ran a recursive submodule checkout. The `projects/lufia2/upstream/Lufia2SNESRecomp` link resolved to the exact analyzed root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`; both pinned dependencies also checked out at their recorded SHAs. Updated [SOURCE_BASIS.md](SOURCE_BASIS.md) with the reproducible evidence. The source remains attributed upstream content referenced by a gitlink; no duplicate source blobs were copied into the archive. No ROM or gameplay test was involved.
+
+
+## Enemy action staging producer coverage boundary
+
+A targeted search of the pinned battle-source directory confirmed the six 12-byte enemy action rows at `$7F:F5A6..F5ED` are referenced by the enemy formation reorder/remap consumer; the shared action loader separately copies a selected 12-byte record from `$7F:0000+X`. No producer for either staging source was identified in the checked-in battle C sources. Updated the [battle report](research/battle-encounters-turn-order-and-outcome.md) and [coverage ledger](COVERAGE.md) to retain this as an explicit unknown, not an inferred AI rule. No ROM, build, test, or runtime trace was used.
