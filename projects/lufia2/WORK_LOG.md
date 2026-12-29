@@ -287,3 +287,8 @@ A targeted search of the pinned battle-source directory confirmed the six 12-byt
 ## Native listing cross-check: enemy target bytes
 
 Compared `$85:E174` in the checked-in USA listing against the pinned C routine. The 72-byte six-row table is permuted at a 12-byte stride; the subsequent target remapper examines/remaps only row bytes at offsets `+0` and `+2` (conditional on bit `$80`). Other row bytes are moved unchanged by this pass. Added the byte-level boundary and indirect-pointer caveat to the [battle report](research/battle-encounters-turn-order-and-outcome.md). This remains static source/listing evidence; it does not identify row field meanings, producers, or AI policy.
+
+
+## Reproduced L2RD v6 metadata inventory
+
+Ran the archived `tools/l2rooms_inventory.py` against the recursively materialized upstream asset from the archive root. It exited 0; it reported 98 unique maps, all paint band 8, codec counts 81 raw and 17 codec-2, 2,706 paint records, 7,650 total payload bytes, and valid CRC32. Asset SHA-256 matched the existing recorded value. The header's ROM SHA-256 remains unchecked (`rom_file_was_checked: false`). Added the exact command and metrics to the [world-map/resource report](research/world-map-resource-and-room-data-inventory.md) and [coverage ledger](COVERAGE.md). This validates the L2RD metadata, not original ROM map contents.
