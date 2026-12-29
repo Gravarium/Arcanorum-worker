@@ -84,6 +84,20 @@ build/lufia2-capsule-resume-test
 ```
 
 
+## Reproducible battle action-record pointer checks
+
+`tools/battle_action_record_pointer_test.c` checks the exported `$85:CDFA` action-record slot resolver with 12 synthetic one-hot markers and a fixture pointer table. It validates the low-bit position plus the optional high-bit base of 6 and the 16-bit lookup result; fixture pointer contents are not original table data.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-battle-action-record-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-battle-action-record-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/battle_action_record_pointer_test.c build/lufia2-battle-action-record-tests/liblufia2_decomp.a -o build/lufia2-battle-action-record-pointer-test
+build/lufia2-battle-action-record-pointer-test
+```
+
+
 ## Reproducible battle status-roll step checks
 
 `tools/battle_status_roll_step_test.c` calls the exported status-roll first-step boundary with a synthetic 24-bit bus. Four checks cover add/remove chance inputs below and equal to the threshold, the 8-bit mask rotation, the four-byte Y decrement, and the next boundary PC. It does not execute the full eight-roll loop or random child.
