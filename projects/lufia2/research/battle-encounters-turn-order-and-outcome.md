@@ -93,3 +93,17 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 1. Trace the concrete field and special encounter loaders into their source tables and record the produced battle-record layout.
 2. Follow turn queue insertion/comparison to establish exact ordering and tie behavior, preserving 65816 widths and random call order.
 3. Map action dispatch and status ticks as separate bounded reports, then connect caller flow to outcome handling.
+
+
+## Turnqueue insertion and priority jitter
+
+Source tracing of `battle_turn_order.c`, `battle_turn_queue.c`, and `battle_turn_priority.c` confirms the common queue contract:
+
+- A turn entry is three bytes: actor byte plus 16-bit priority. `BattleInsertTurnBody` scans from queue start until an actor byte is zero or finds an existing priority lower than the new one.
+- The comparison advances past entries whose priority is greater than **or equal to** the candidate. The queue is therefore descending by numeric priority, and equal-priority entries retain insertion order (new equal entries go after the earlier ones). Records after the insertion point shift backward by three-byte slots.
+- Enemy and capsule slots are considered only when the corresponding actor-record pointer is nonzero and `BATTLE_STATUS_NO_TURN_MASK` is clear. Their staged priority starts as the 16-bit sum of base priority and priority bonus. The source then applies spread factor `$0D`, derives a range from the high product word (increment, compare with 2, then ADC carry), calls `BattleRandomFraction` twice with that range, sums both draws, and adds them around the original priority after subtracting one range.
+- The final 16-bit correction has explicit underflow/overflow paths: if the subtracted base remains below zero after adding the draws, it loads the CPU direct-page register value into A; if addition overflows from a nonnegative base, it loads `$FFFF`. The input routine does not guard D=0, so interpreting the first path as a guaranteed zero clamp requires proving the caller's D state.
+- Selected party turns take a different path in this source: the queued priority is base plus bonus, with no `BattleRandomizeTurnPriority` call in `BattleQueueSelectedPartyTurn`. Party action publication then inserts the staged turn through the same sorted queue.
+- The queue WRAM declaration gives 12 three-byte entry slots. This report does not infer a maximum simultaneous actor count from the declaration alone; terminator movement and full-capacity edge behavior still need a focused proof/fixture.
+
+This confirms the ordering and stable-tie rule from implementation source. It does not confirm actual ROM priorities, random draw sequences for a battle, D-register caller state at every priority call, or the complete queue full case. No ROM-backed battle or runtime replay was run.
