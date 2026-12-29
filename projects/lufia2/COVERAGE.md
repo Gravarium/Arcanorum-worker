@@ -162,3 +162,6 @@ Event VM source follow-up: `$85`, `$B6`, and `$B7` now have explicit operand/wri
 
 
 Event-slot state follow-up: `$7F:D14C` slot-byte write/read paths now include allocation, condition storage, call/fork setup, branch tests, condition-to-flag behavior, and END disarm semantics. Bit meanings remain context-specific; see the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+Event variable follow-up: refined operand classes and call-frame behavior. `$FB-$FE` read four slot-local rows; `$FF` aliases the computed slot-X row; `$A0-$BF` follows a separate value-table path, with `$BF` beyond the declared count. `$A9/$AA` save/restore four locals and two condition bytes; map-script data meanings remain open.
