@@ -39,7 +39,6 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 Folgende Namen stehen in der vorgesehenen Forschungsstruktur, sind im Branch bei diesem Abgleich aber nicht abrufbar:
 
 - `research/quests-and-story.md`
-- `research/field-and-collision.md`
 - `research/menus-and-save.md`
 - `research/region-differences.md`
 
