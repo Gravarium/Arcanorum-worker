@@ -21,6 +21,16 @@ No ROM-backed execution was available in this workspace.
 - The discard-selected-slot menu path checks a discard-lock flag from the item record, clears the equipment slot, then calls `$82:FC97` and recalculates the member. The helper at `$82:FC97` increments the selected item ID's 4-bit counter in the saved `$7F:F080` region. This is separate from the 96-entry inventory stack list; the gameplay role of the per-item counter remains unknown.
 - The “equip strongest” menu path scores available inventory candidates per slot, applies selected candidates through `$82:F925`, then recalculates member stats. The scoring handlers are separate and their complete criteria are not reconstructed here.
 
+## Item class and member eligibility
+
+- The item loader helper at `$81:F1AB` reads item-record word 7 and places it at `WRAM_RECORD_BUFFER + $14`. Its two bytes are used by equipment selection: the low byte at `+$14` is read by `$82:F6F2`; the high byte at `+$15` is the item/member compatibility mask.
+- `$82:F6F2` shifts the low-byte mask right until the first set bit reaches carry and returns the zero-based bit index. This is the item-class selector supplied to equipment group list preparation. The code assumes a nonzero mask; a zero value would run through the byte shifts and wrap the 8-bit result rather than expressing a meaningful class.
+- `$82:BE04` indexes the equipment group pointer table at `$8E:E538` with the selected class. It obtains a member mask through `$82:9302`, reads each candidate's word 7, and marks the row available only when the item mask at `WRAM_RECORD_BUFFER + $15` AND the selected member mask is nonzero. Otherwise it marks the row unavailable.
+- The row availability byte is `$20` for available and `$24` for unavailable. The strongest-item scan also requires `$20`, so incompatible candidate rows are excluded before score comparison.
+- A related shop path computes a per-member preview flag by ANDing the item mask at `WRAM_RECORD_BUFFER + $15` with the member result from `$82:9302`. This is consistent with the equipment-list compatibility check, though the UI interpretation of the resulting flag is not expanded here.
+
+The source proves the mask operations and gating. It does not identify every character bit or equipment class from real item record bytes, because those tables were not available for a fresh extraction.
+
 ## Automatic strongest-item selection
 
 The `$82:BA65` menu path maintains a best-row value per slot offset and then applies each selected candidate through `$82:F925`.
