@@ -199,3 +199,8 @@ A synthetic C smoke check passed against the resource decoder for literal output
 ## Enemy formation reorder follow-up
 
 Source tracing now covers the `$85:E174` enemy reorder and its target-mask/turn-queue remapping. Display, auxiliary, battler and action records follow the six-slot permutation; bytes marked with bit 7 are preserved by the target remapper, live queue actors are remapped, and `$FF` tombstones are skipped. This is a data-identity path, not enemy AI behavior. Runtime and ROM data validation remain open.
+
+
+## Enemy action-selection boundary
+
+The shared action loader is now connected to enemy action storage: it requests a record via `$85:CCCE` and copies 12 bytes from `$7F:0000+X` through the direct-page pointer. The slot-reorder path keeps six records aligned and remaps target references. The record producer, AI choice policy, field semantics and decision tables remain unresolved; the report avoids treating the record stride as an AI schema.
