@@ -1117,8 +1117,8 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Save-Record-Cursor bis zur Prüfsumme bilanziert
 
 - Neue Cursorrechnung in `research/menus-and-save.md`: Header/Fieldbuffer/Itemcounts belegen `$7E:3BC8–$7E:3DBB`; sieben gepackte Partyrecords zu je 61 Bytes belegen `$7E:3DBC–$7E:3F66`; der gepackte Capsule-Record und die beiden Tails enden bei `$7E:3FD8`.
-- Die innere Prüfsumme deckt dagegen `$7E:3BC8–$7E:3FFC` ab. Der offene 36-Byte-Bereich `$7E:3FD9–$7E:3FFC` hat im expliziten Packcursor keinen zugeordneten Writer; der Submenu-Tail belegt `$3FC9–$3FD8` davon. Unbekannt, ob andere Writer ihn vorher setzen, er reserviert ist oder vorherigen Bufferinhalt enthält.
-- Die Cursorlängen pro Partyrecord (61 Bytes) folgen den direkten Packstores und sechs Bitplane-/High-Field-Packpfaden; die Angabe ist eine statische Quellrechnung, kein Original-ROM- oder Laufzeitvergleich.
+- Die innere Prüfsumme deckt dagegen `$7E:3BC8–$7E:3FFC` ab. Der offene 36-Byte-Bereich `$7E:3FD9–$7E:3FFC` hat im expliziten Packcursor keinen zugeordneten Writer. Der Submenu-Tail belegt `$3FBD–$3FD8`; Bytes `$3FC9–$3FD8` lagen innerhalb des zuvor fälschlich als Lücke bezeichneten 52-Byte-Bereichs. Unbekannt, ob andere Writer den verbleibenden Bereich vorher setzen, er reserviert ist oder vorherigen Bufferinhalt enthält.
+- Die 61 Bytes pro Partyrecord bestehen aus 23 HP/MP/EXP/Equipment/saved Bytes, 30 sechs-bit-gepackten Bytes, einem Levelbyte, drei Stat-Plane-Bytes sowie vier High-/Statusbytes; statische Quellrechnung, kein ROM-/Laufzeitvergleich.
 - README und Projektstand kennzeichnen diese 36 Bytes jetzt ausdrücklich als offene Lücke, nicht als Padding.
 
 ### Save-Menü-Preview als möglicher Writerkontext für Recordlücke verfolgt
