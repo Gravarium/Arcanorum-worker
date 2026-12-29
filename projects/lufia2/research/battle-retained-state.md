@@ -4,7 +4,7 @@
 
 ## Character and capsule status normalization
 
-`Lufia2BattleRetainPersistentStatuses` uses a 16-bit accumulator mask of `$FFFA` on seven character status words at `$0BBC + member * $BE`. The shared `OpTestBits` helper implements 65816 TSB/TRB-like behavior: it sets Z from the old value AND A, then for a clear operation writes `value & ~A`. With mask `$FFFA`, the result preserves only status bits 0 and 2 in each of those seven words. It then writes zero to the capsule status byte at `$10EE`.
+`Lufia2BattleRetainPersistentStatuses` uses a 16-bit accumulator mask of `$FFFA` on seven character status words at `$0BBC + member * $BE`. The shared `OpTestBits` helper implements 65816 TSB/TRB-like behavior: it sets Z from the old value AND A, then for a clear operation writes `value & ~A`. With mask `$FFFA`, the result preserves only status bits 0 and 2 in each of those seven words. The battle header names bit 2 (`$04`) as `BATTLE_STATUS_DOWNED`; bit 0 is not named here. It then writes zero to the capsule status byte at `$10EE`.
 
 This proves the exact source transformation; it does not, by itself, label the preserved status bits or establish every caller and timing context.
 
@@ -24,11 +24,12 @@ It then multiplies the field contact resource by the 10-byte row size and writes
 
 **Verified:** seven status words at stride `$BE`; `$FFFA` clear-mask semantics; capsule status zeroing; live/saved submenu record addresses and 7-byte/4-byte strides; packed-nibble load/store arithmetic; source-value skips `1` and `$FF`; six-enemy scan and raw status/group fields; compact list and `$FF` padding; resource-indexed 10-byte field-row writeback.
 
-**Unknown:** meanings of retained character status bits; call order and reset/exit boundaries for every helper; UI semantics of every submenu byte; semantic names for battle source values and enemy fields; all resulting data values without ROM/runtime fixtures.
+**Unknown:** meaning of retained status bit 0; call order and reset/exit boundaries for every helper; UI semantics of every submenu byte; semantic names for battle source values and enemy fields; all resulting data values without ROM/runtime fixtures.
 
 ## Source locations
 
 - `src/battle/battle_encounter_state.c`: `Lufia2BattleRetainPersistentStatuses`, submenu load/store, `Lufia2BattleStoreRemainingEncounter`.
 - `src/core/cpu_ops.h`: `OpTestBits` mutation and Z-flag behavior.
+- `src/battle/battle_internal.h`: `BATTLE_STATUS_DOWNED = $04`.
 - `src/system/wram.h`: live and saved submenu addresses/counts.
 - Source revision: `91041650eadc44c80801a24eca026ecf43689590`.
