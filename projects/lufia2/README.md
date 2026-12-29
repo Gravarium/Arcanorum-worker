@@ -96,3 +96,18 @@ build/lufia2-spc-progress-test
 ```
 
 The current run passed 12 synthetic checks. This is separate from CTest, which registers no tests in the current root build.
+
+## Reproducible event timer step checks
+
+`tools/event_timer_step_test.c` uses a synthetic 24-bit memory bus and calls the extracted event-timer step API directly. Its 12 checks cover the `$81 → $80` due handoff, `$80 → $7F` disarm, `$82 → $81` countdown, ascending two-slot continuation boundaries, and the final descending armed-slot scan. This verifies the extracted step/control contract only; it does not run an event script, establish frame cadence, or compare against a commercial ROM.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-event-timer-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-event-timer-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/event_timer_step_test.c build/lufia2-event-timer-tests/liblufia2_decomp.a -o build/lufia2-event-timer-step-test
+build/lufia2-event-timer-step-test
+```
+
+The local run passed all 12 checks. It is separate from CTest, which registers no tests in the existing root build.
