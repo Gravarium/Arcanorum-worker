@@ -707,3 +707,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Reloadbit `$10` bleibt semantisch unbenannt. Die direkte Resume-/Map-Reloadsequenz ruft `$83:ADDF` nicht auf; keine pauschale Aussage über indirekte Kinderwirkungen.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
 - Nächste Arbeit: Übergabe der Mapdestination- und Reloadfelder in `FieldLoadMapHeader`/`FieldInstallMap` bis zur ersten Event-/Objectinitialisierung weiter verbinden.
+
+
+### Map-ID bis Event-/Objektinitialisierung verbunden am 2026-12-29
+
+- Geprüft: `SessionDestination`, Mapheaderwahl, Mapinstaller, Event-Start und Pending-Object-Initialisierung.
+- `$05AC` (current Map ID) und `$05AE` (destination Map) sind verschiedene Felder. Headerpointertabellen und `SessionDestination` verwenden `$05AC`; Reloadbyte `$05B3` wird beim `SessionDestination`-Helper auf 1 gesetzt.
+- `WRAM_FIELD_MAP_FLAGS.bit0` wählt Cave-Headerpointer/`CaveBuildMapHeader` und überspringt den normalen Mapinstall-Block, wenn gesetzt; bei klarem Bit laufen reguläre Ressourcen-/Attributinstallation, Map-Eventreset, Pending Objects, Object Conditions und Saved Object Controls.
+- Nach Headerrecords folgen Map-Eventinitialisierung, `FieldStartEvent` mit X=0/Y=`$001E` und EventTimerTick. Die Funktionsfolge ist belegt; Scriptbytes und sichtbares Verhalten bleiben ROM-/gamedata-abhängig.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
+- Nächste Arbeit: `FieldInstallMap`-Attributgridquelle, Mapresource-ID und Position/Actorinstall noch genauer mit Loader- und Destinationpfad verknüpfen.
