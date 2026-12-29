@@ -168,7 +168,7 @@ Fundstellen: src/system/save.c, src/system/random.c, src/system/save_state_pack.
 
 ## Restore-Reihenfolge des 0x435-Byte-Records
 
-Der Restore-Entry bei $85:C60E ruft zunächst $81:EC56 auf, berechnet dann über $85:DE6C die Prüfsumme über $7E:3BC8–$3FFC (Länge $0435) und vergleicht sie mit dem gespeicherten Wort ab $7E:3FFD. Bei ungleicher Prüfsumme wird vor den nachfolgenden State-Unpack-Schritten zurückgegeben.
+Der Restore-Entry bei $85:C60E ruft zunächst $81:EC56 (`Lufia2InitializeDefaultRecords`) auf. Diese Routine initialisiert Default-Recorddaten, bevor über $85:DE6C die Prüfsumme über $7E:3BC8–$3FFC (Länge $0435) berechnet und mit dem gespeicherten Wort ab $7E:3FFD verglichen wird. Bei ungleicher Prüfsumme wird vor den Saved-State-Unpack-Schritten zurückgegeben; die zuvor initialisierten Defaultdaten bleiben als Ausgangszustand stehen.
 
 Bei gültiger Prüfsumme folgt diese quellseitig belegte Reihenfolge:
 
@@ -177,6 +177,8 @@ Bei gültiger Prüfsumme folgt diese quellseitig belegte Reihenfolge:
 3. Der Capsule-Record bei $119D wird entpackt. Danach werden die separaten Capsule-Stats und Battle-Submenu-Choices aus dem Recordtail in ihre jeweiligen WRAM-Arbeitsbereiche kopiert.
 4. Fünf Service-Calls laufen in Reihenfolge: $85:CBDC, $81:F789, $82:994E, $82:C515, $82:C261. Der Quellpfad belegt die Reihenfolge, die Semantik der nicht separat rekonstruierten Childs bleibt an deren eigenen Berichten gebunden.
 5. Für die aktiven Partyplätze werden die vier gespeicherten Pointerpositionen $0A80/$0A82/$0A84/$0A86 durchlaufen; jeder nichtnull Pointer führt zu $81:F4E9. Danach werden sieben Party-Level-Mismatch-Checks bei $85:C932 ausgeführt. Wenn der akkumulierte Mismatchwert nicht null ist, wird $81:EC56 erneut aufgerufen.
+
+`Lufia2InitializeDefaultRecords` richtet den WRAM-Port auf Adresse $09F0 ein und löscht dort $07E8 Bytes über `$2180`, bevor Default-Party- und Inventardaten sowie sieben Partyrecords initialisiert werden. Dieser dokumentierte Löschbereich liegt getrennt vom Savebuffer ab `$7E:3800`; er ist kein direkter Writer der offenen Save-Tailbytes `$7E:3FD9–$7E:3FFC`. Nach erfolgreichem Unpack laufen die vier aktiven Party-Pointerpositionen `$0A80/$0A82/$0A84/$0A86` (nichtnull → `$81:F4E9`), gefolgt von sieben Level-Mismatch-Checks bei `$85:C932`; ein nichtnulles Mismatch ruft `$81:EC56` erneut auf.
 
 Der Startcursor $3DBC nach den ersten vier Transfergruppen ist rechnerisch aus dem Code belegt; er ist keine vollständige Bedeutungszuordnung des Records. Die nachfolgenden Party-/Capsule-Serializer und Tailcopies sind als getrennte Codepfade nachgewiesen. Die bereits dokumentierte explizite Cursor-/Restlücke wird damit nicht geschlossen: Bytebedeutung und Alias-/Childwriter der offenen Bereiche bleiben einzeln offen. Kein Original-ROM-/Laufzeittest.
 
