@@ -59,3 +59,8 @@ Der getrennte Positionsstart `Lufia2FieldStartPositionEvent` startet über den g
 ## Weiterarbeit
 
 Als nächster präziser Schritt ist die Form der Eventpunkt- und Eventlisten-Datensätze mit den Regionen-/Condition-Record-Routinen zu verknüpfen. Erst danach kann man einzelne Karten-/Schreinevents belastbar von Triggerfläche bis Scriptpointer verfolgen.
+
+
+## Map-specific event-control to scene-text source join
+
+Extended this trigger-path report with the downstream source chain: map ID selects Scene record base/bank from `$87:8010/$87:8012` at 8-byte stride; the event-control opcode passes a byte key into `$83:BeginEventControl`; the scene-record search uses the keyed record block and installs its resulting Y as the text script pointer. This closes the source-level pointer chain, but actual map/event/NPC keys and target bytes remain unverified without ROM data.
