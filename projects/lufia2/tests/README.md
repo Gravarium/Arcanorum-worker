@@ -33,3 +33,10 @@ cc -std=c11 -Wall -Wextra -Werror \
 ```
 
 Voraussetzung ist ein zuvor erfolgreich gebauter Recompiler, der das statische Decomp-Archiv erzeugt. CTest bleibt davon getrennt und meldet aktuell `No tests were found!!!`.
+## Erneute Verifikation am 2026-12-29
+
+- Geprüfter Recompiler-Pin: `8c0c315d036ce38f48c18c1c766c78c7082e180b`; Decomp-Submodul: `91041650eadc44c80801a24eca026ecf43689590`.
+- `cmake --build build/linux --parallel 2` erfolgreich abgeschlossen.
+- `ctest --test-dir build/linux --output-on-failure` erfolgreich beendet, meldete aber weiterhin `No tests were found!!!`; CTest deckt derzeit keine registrierten Fälle ab.
+- Den standalone `capsule_resume_test.c` habe ich separat mit `-std=c11 -Wall -Wextra -Werror` gegen `liblufia2_decomp.a` neu kompiliert und ausgeführt: **178 Checks bestanden**.
+- Grenzen: synthetischer Bus und synthetische Tabellenwerte; keine ROM-Payload, keine originalen 65816-Pfade und kein In-Game-Verhalten getestet.
