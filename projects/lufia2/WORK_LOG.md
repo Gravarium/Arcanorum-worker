@@ -50,3 +50,8 @@ See [COVERAGE.md](COVERAGE.md) for the current system ledger and [PROJECT_STATE.
 ## Host SRAM migration and shutdown write path
 
 Inspected the Lufia entry call sites and the pinned `snesrecomp` RTL source. Documented the two startup migration calls, generic-file precedence, legacy-copy error handling, short-read behavior, and the difference between `RtlWriteSram` (the desktop shutdown call) and `RtlTryWriteSram` (temp/sync/backup implementation not called by the desktop path). Updated [the save report](research/game-save-sram-and-state-separation.md) and [project state](PROJECT_STATE.md). This was source inspection only; no filesystem fault-injection or runtime save test was performed.
+
+
+## Save payload pack/unpack structure
+
+Traced the `$85:C954` state-packer and `$85:C669` restore path plus party/capsule helpers in the pinned decompilation. Recorded the `$7E:3BC8` payload start and `$0435` length, the two 5-byte copies, 234-byte field-state copy, 256-byte packed item-count copy, seven `$BE`-stride party input records, party six-bit compression/sentinel behavior, capsule field regions, and 63+28-byte raw tails. Updated the save report, coverage table, and project state. Exact compressed output cursors, several semantic labels, ROM-backed fixtures, and runtime validation remain open; this pass did not run tests or modify game behavior.
