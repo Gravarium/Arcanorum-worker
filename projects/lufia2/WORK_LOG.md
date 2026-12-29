@@ -232,3 +232,8 @@ Mapped the `$80:8E9D` resource stream behavior from the checked-in decoder: 16-b
 ## Resource codec synthetic smoke check
 
 Ran a temporary C harness against `liblufia2_resource_format.a`; literal output, overlapping back-reference output, invalid pre-output reference rejection, and empty-stream result all matched the implementation's documented contracts. Added the standalone reproducible source at `tools/resource_codec_smoke.c` and updated the resource report/coverage. This is not a ROM fixture, not an original behavior test, and is not registered in CTest.
+
+
+## Enemy formation reorder and target identity
+
+Traced `$85:E174`: six-slot column-order detection, sort permutation, record copies (display, auxiliary, battler, action), pointer rebuilding, per-old-slot target-bit mapping, fixed action/scratch target fields, and live turn-queue actor remapping while skipping `$FF` tombstones and stopping at zero. The report calls out unstable equal-column swaps and keeps enemy AI choice semantics unknown. Updated battle report and coverage; no ROM/runtime check.
