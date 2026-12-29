@@ -51,3 +51,19 @@ Der gepinnte Checkout enthält mehr als die C-Analyse, aber keine volle Original
 **Was Quellcode-only nicht abschließt:** reale Map-/Event-/Text-/Spellrecord-/Gegner-/Grafik-/Audio-Datenwerte, konkrete Questzuordnungen und ROM-verifizierte Laufzeitpfade. Die bereits dokumentierten historischen Prüfsummen identifizieren die damals geprüften Fassungen, machen die ROMdateien in diesem aktuellen Workspace nicht verfügbar.
 
 Diese Grenze erklärt, weshalb der aktuelle lokale Checkout echte Fortschritte bei Regeln und Callerpfaden erlaubt, während konkrete Questscript- und Reset-Spell-Zuordnungen offen bleiben.
+### Datenlayout-Split ohne Payload
+
+`src/lufia2_game_data_layout.h` codiert konsekutive Image-Runs als `Länge << 3 | Typ`; `src/lufia2_game_data.c` verwendet Typen 1–6 als sechs separate gamedata-Dateien. Die Runwerte ermöglichen eine genaue Größeninventur, aber keinen Inhalt der extrahierten Bytes.
+
+| Typ | Laufzahl | Bytes | Laufzeitdatei |
+|---:|---:|---:|---|
+| 0 | 602 | 197.931 | Programmcode, nicht exportiert |
+| 1 | 10 | 283.749 | `text.dat` |
+| 2 | 1 | 1.680 | `font.dat` |
+| 3 | 8 | 1.226.682 | `graphics.dat` |
+| 4 | 3 | 126.618 | `music.dat` |
+| 5 | 4 | 661.445 | `maps.dat` |
+| 6 | 609 | 124.559 | `tables.dat` |
+| **Gesamt** | **1.237** | **2.622.664** | vollständiges US-Image laut Layout |
+
+Die Typ-/Längenkodierung wurde aus den Zahlen in `kGameDataRuns` mit `type = value & 7` und `length = value >> 3` aufsummiert; die Gesamtlänge stimmt mit `LUFIA2_GAME_DATA_IMAGE_SIZE = 0x2804C8` überein. Das Layout enthält außerdem CRC-32-Prüfwerte pro Datendatei. Es enthält keine Nutzdaten, Mapnamen, Scriptbytes oder Tabelleninhalte. Insbesondere die 661.445 Mapbytes und 124.559 Tabellenbytes sind weiterhin ROM-/gamedata-abhängig.
