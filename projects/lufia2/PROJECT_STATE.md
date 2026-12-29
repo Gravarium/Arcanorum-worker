@@ -1,0 +1,71 @@
+# Lufia II – Projektstand und Quellen
+
+Stand: 2026-11-20  
+Arbeitsbereich: `Gravarium/Arcanorum-worker/projects/lufia2/`  
+Arbeitsbranch: `codex/lufia2-project-area-20261120`
+
+Diese Seite ist der zentrale Einstieg in den fortlaufenden Audit. Sie hält fest, was tatsächlich im Walker-Arbeitsbereich liegt, worauf die Analyse basiert und welche Aussagen noch offen sind.
+
+## Ziel und Grenzen
+
+Ziel ist eine belegte technische Spezifikation der rekonstruierbaren Spielsysteme als Grundlage für ein später eigenständig programmiertes Spiel. Das ist derzeit kein fertiggestellter PC-Port und keine Behauptung einer vollständigen 1:1-Rekonstruktion. Ergebnisse aus portablen C-Routinen werden nicht automatisch als Original-Laufzeitbeobachtung ausgegeben.
+
+Jeder Bericht soll Fakten, Schlussfolgerungen und offene Punkte trennen. Keine vermeintlichen Originalwerte ergänzen, wenn die Belege fehlen. Keine Original-ROM, extrahierten Grafiken, Musik, Texte oder sonstige Spieldaten in diesem Bereich ablegen. Quellenherkunft und verwendete Projektstände bleiben sichtbar dokumentiert.
+
+## Arbeitsbasis und Herkunft
+
+Der lokale Analysecheckout war:
+
+- Recompiler: `https://github.com/Cellenseres/Lufia2SNESRecomp`
+- Decomp-Submodul: `https://github.com/Cellenseres/Lufia2Decomp`
+- Platform-Submodul: `https://github.com/mstan/snesrecomp`
+
+Die geprüften lokalen Revisionen waren:
+
+| Bestandteil | Revision |
+|---|---|
+| `Lufia2SNESRecomp` | `8c0c315d036ce38f48c18c1c766c78c7082e180b` |
+| `lib/lufia2-decomp` | `91041650eadc44c80801a24eca026ecf43689590` |
+| `lib/snesrecomp-platform` | `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6` |
+
+Das Walker-Projekt enthält Berichte und eigene Audit-Notizen, nicht die geklonten Quellbäume oder ROM-Ressourcen. Die Quellprojekte beschreiben selbst, dass die portable C-Rekonstruktion kein wiederherstellbarer Original-C-Quelltext und keine assemblierbare Disassemblierung ist. Sie modelliert Spielabläufe und CPU-/Speicherverträge für Recompiler und Werkzeuge.
+
+## ROM- und Laufzeitstatus
+
+Für den zuletzt geprüften lokalen Workspace lag keine `.sfc`- oder `.smc`-Datei und keine vollständige extrahierte Spielressourcenbasis vor. Frühere Uploads in einem Chat sind nicht automatisch Dateien im Workspace. Daher wird hier keine Prüfsumme als aktuell lokal verifiziert angegeben.
+
+Die bisher dokumentierten Ergebnisse stammen aus gepinntem C-Quellcode und dessen Funktionsindex. In den jüngsten Audit-Arbeitsschritten wurden keine Original-ROM- oder Spiel-Laufzeittests durchgeführt. Der Funktionsstatus `verified` im Referenzprojekt ist nicht gleichbedeutend mit einem in diesem Auftrag erneut ausgeführten Laufzeittest.
+
+## Vorhandene Ergebnisberichte
+
+- [Audio- und Soundtreiberpfade](research/audio-system.md) – Boot- und Transferablauf, Ports, Queue und Reset; konkrete Track-/ID-Bedeutungen offen.
+- [Initialisierung, Reset und Wiederherstellung](research/initialization-and-resets.md) – unterschiedliche Resetpfade und belegte Speicherbereiche; keine unbelegte globale INI-Analogie.
+- [Kampf](research/battle.md) – Dispatch bis zu Treffer-/Ressourcenwirkungen; die hier beschriebenen Grenzen und Party-/Gegner-Slots sind quellbezogen.
+- [Poker](research/poker.md) – Sitz-/Runden-/Hand-/Guthabenpfade; sichtbare Originalbezeichnung und Payload nicht bestätigt.
+- [Brettspielmodul](research/board-game.md) – 25 Zellen, Linien, Rundenzustand und Einsatzpfad; sichtbare Originalbezeichnung und Startdaten offen.
+- [Card-Table-/Spaltenpfad](research/card-table.md) – Walzen-/Spaltenähnlicher Pfad, Auswahl, Treffer und Auszahlung; sichtbarer Spielname sowie ROM-Payload offen.
+
+## Abdeckung laut aktuellem Arbeitsstand
+
+Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, ausgewählte Kampfpfade und mehrere optionale Tisch-/Minispielmodule. Die Detailtiefe ist je System unterschiedlich. Die folgende Gesamtfläche ist noch nicht abgeschlossen:
+
+- ROM-Layout, Header/Checksummen und Versionsvergleich USA/Japan/Deutschland
+- Hauptschleife, Szenenwechsel, Weltkarte, Karten-/Gebietsdaten
+- Bewegung, Kollision, Interaktion, NPCs und Dialog-/Event-VM
+- Rätselbedingungen, Trigger, Gegenstände und Zustandsfortschreibung
+- vollständige Kampf-, Gegner-, Zauber-, Status-, XP- und Levelpfade
+- Inventar, Ausrüstung, Menüs, Speicherstände und Persistenz
+- Kapselmonster, Gruppenlogik und belegbare Partygrenzen
+- Grafik-/Animationsdaten und vollständige Audiozuordnung
+- Ancient Cave und prozedurale Auswahl-/Generierungspfade
+- Arek: Intro-Auftritt, weitere Code-/Text-/Assetreferenzen und mögliche ungenutzte Pfade; bislang nicht nachgewiesen, dass er später im Spiel vorkommt
+- offene dynamische Laufzeitpfade, die der statische Quellstand allein nicht klärt
+
+## Nächste Arbeit
+
+1. Card-Table-Bericht in den Inhaltsindex aufnehmen.
+2. Weiter am nächsten belegbaren Spielsystem arbeiten und den Quell-Pin nennen.
+3. Pro Bericht klar angeben, welche Referenz tatsächlich vorlag und ob Laufzeit geprüft wurde.
+4. Zum Schluss eine Abdeckungsmatrix mit erledigt, teilweise, offen und nicht im Quellstand enthalten erstellen.
+
+Der Auftrag ist aktiv. Die vorliegende Dokumentation ist Zwischenstand, keine Abschlussbehauptung.
