@@ -163,3 +163,16 @@ build/lufia2-capsule-turn-eligibility-test
 ```
 
 The strict local C11 run passed 225 checks.
+
+## Reproducible capsule action-pointer checks
+
+`tools/capsule_action_pointer_test.c` calls the source-extracted `Lufia2CapsuleActionRecordPointer` against a synthetic 24-bit bus. Six fixtures check parameter doubling as a 16-bit value (including wrap at `$8000/$FFFF`), table-word fetch across the `$97→$98` bank boundary, and 16-bit base-plus-offset result arithmetic. The synthetic words are test fixtures and do not claim original action-table values or Capsule-action reachability.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/capsule_action_pointer_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-capsule-action-pointer-test
+build/lufia2-capsule-action-pointer-test
+```
+
+The local strict C11 run passed all six checks.
