@@ -407,3 +407,4 @@ The Ancient Cave report now records exact source thresholds for six ordinary che
 ## Event value alias joined to object probes
 
 The event VM report now establishes a cross-module alias: value operand `$BF` indexes `$7F:D133`, adjacent to 31 ordinary global value bytes `$A0..$BE`. Object probe routes `$86/$87` write mode 0/1 there before event startup; event opcode `$A7` writes the probed cell value there; map-event reset clears the full 32-byte span. This reconciles the 31-value count with operand range `$A0..$BF` without assigning one global semantic to the alias. Authored `$BF` uses and map/runtime context remain open.
+Latest pinned-source maintenance check: `cmake --build build/linux --parallel 2` passed; `ctest --test-dir build/linux --output-on-failure -N` found zero registered tests. Git checkout remained clean at root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b` with both expected submodule pins.
