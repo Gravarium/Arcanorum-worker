@@ -1245,3 +1245,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Save schreibt als Slotseed RandomScale($70) (0–111); Load verwendet Slotoffset 1. Beide Codecpfade initialisieren den RNG neu und verbrauchen 2044 skalierte Werte für Slotoffsets 4–$7FF.
 - In den geprüften Pack-/Restore-Feldern ist kein expliziter RNG-Tabellen-/Cursortransfer vorhanden. Warmstartpfad und RNG-RAM-Erhalt bleiben Laufzeitfragen.
 - Ergänzt: research/rng.md, research/menus-and-save.md, research/initialization-and-resets.md. Keine neue ROM-/Laufzeitprüfung.
+
+
+### Weltkarten-Gruppe bis zum Enemy-Vektor verfolgt (2026-12-29)
+
+- Weltkarte übergibt Stil, Quelle 1 und Gruppen-ID; Battle-Loader schaltet auf $81:839F und erzeugt Record 0 an $7F:F756.
+- Generator liest 8 Kandidatenbytes pro Gruppenindex, mischt die Candidate-Paare, begrenzt Gruppenauswahl nach Gesamtbreite <25, expandiert auf sechs Enemy-Slots und erzeugt ein Slotflagbyte. Die Count-Tabelle $85:9EA1 und Kandidatendaten bleiben payloadabhängig.
+- Details ergänzt in research/battle.md und research/world-map-and-encounters.md. Keine ROM-/Laufzeitprüfung in diesem Schritt.
