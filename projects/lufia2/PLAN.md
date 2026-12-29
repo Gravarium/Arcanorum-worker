@@ -1230,3 +1230,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Opcode $14 ($80:A074) liest Bedingungsbytes bis $FF; Dispatcher springt nur beim Rücksprung $80:A3C6, während $80:9D00 Textausführung fortsetzt.
 - Flag-Verknüpfungsbits, Bytevariablenvergleich, Kurzschlusszweige $20/$30, Comparatoren und acht Spezialpfade $C0–$F8 quellseitig protokolliert. Record- und Ortsbedeutungen bleiben ohne Skript-/Tabellenpayload offen.
 - Ergänzt: research/events-and-puzzles.md. Source-only-Ableitung, keine neue ROM- oder Laufzeitprüfung.
+
+
+### Feld-Party-Skriptbefehle bis zum Rebuilder verfolgt (2026-12-29)
+
+- Add/Remove bei $80:A5C8/$80:A5FF bearbeiten die fünf Scene-Party-ID-Slots in $7E:0926–$7E:092A; erfolgreiche Änderungen rufen $84:8204 zum Actor-Rebuild auf.
+- Duplikatpfad, Remove-Komprimierung/Sentinel und statischer Full-list-Overwritepfad sind beschrieben. Feldliste, Menü-Vierergruppe und Battle-Vierer plus separater Capsule-Record bleiben unterschiedliche Kapazitäten.
+- Ergänzt: research/party-and-progression.md. Codepfade nachverfolgt; keine ROM-Skriptzuordnung oder Laufzeitbeobachtung.
