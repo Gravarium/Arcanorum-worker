@@ -88,3 +88,19 @@ Die Event-VM hat acht laufende Slots. Der belegte Speicherzusammenhang ist:
 | Gemeinsames Condition-Arbeitsbyte | `$7F:D19A` | Temporäres Ergebnis der Condition-Prüfung; Bit 7 bedeutet wahr. |
 
 Quellbasis: `event_script_internal.h` Konstanten; `field_event_script.c` `Lufia2EventSleep`, `EventOpEnd`, Flaghandler und Condition-Speicherpfad. Die Tabellen belegen die VM-Speicherstruktur, aber nicht, welche konkreten Story-/Questflags in einer bestimmten Szene benutzt werden oder welche dieser Bereiche über jeden Reset-, Kartenwechsel- oder Save/Load-Pfad erhalten bleiben. Das bleibt ein separater Laufzeit-/Callerpfad.
+
+## Reset- und Save/Load-Lebenszyklus der Flagbereiche
+
+Die Quellpfade zeigen unterschiedliche Lebensdauern; daraus folgt keine einheitliche Regel „Questflags werden beim Kartenwechsel zurückgesetzt“.
+
+| Pfad | Bereich | Belegtes Verhalten | Grenze |
+|---|---|---|---|
+| `Lufia2FieldResetSavedScene` → `SceneClearActorState` | `$7E:077E–$7E:079D` | Die Resetloop schreibt 0 in 32 aufeinanderfolgende Bytes ab `WRAM_EVENT_FLAGS`. Das löscht den allgemeinen Text-/Eventflagbereich in diesem konkreten Szenen-Resetpfad. | `Lufia2FieldResetScene` ruft den Saved-Scene-Reset als einen von vier Child-Schritten auf. Nicht belegt ist, dass jeder Kartenwechsel oder jeder Spielstart genau diesen Pfad nutzt. |
+| `Lufia2CaptureFieldSaveState` / `Lufia2RestoreSavedFieldState` | Beginn `$7E:077E`, Länge `$022C` | Der Feld-Snapshot kopiert den zusammenhängenden WRAM-Block in den Save-Field-Buffer und beim Restore wieder zurück. | Der 0x22C-Byteblock reicht bis `$7E:09A9` und enthält weitere benachbarte Feldzustände; er darf nicht als 0x22C Eventflags interpretiert werden. |
+| `Lufia2CaptureFieldSaveState` / `Lufia2RestoreSavedFieldState` | `$7F:D100–$7F:D103` | Vier Feldskript-Flagbytes werden zusätzlich in einem separaten Save-Block kopiert und wiederhergestellt. | Das belegt den Feld-Snapshot-Pfad, nicht SRAM-Schreib-/Lesezeitpunkt oder Persistenz über jeden Reset. |
+| Textopcode `$AA` (`TextOpClearD100`) | `$7F:D100–$7F:D103` | Löscht die vier Feldskript-Flagbytes explizit durch zwei 16-Bit-Nullwrites. | Aus dem Opcode allein ist unbekannt, welche Szenen/Storyabschnitte ihn aufrufen. |
+| `Lufia2FieldResetMapEventState` | `$7F:D104–$7F:D133` | Löscht 48 Bytes ab `$7F:D104`; weitere Eventpunkte und 32 Feld-Eventvariablen werden in separaten Schleifen zurückgesetzt. | Der Routineumfang beginnt bei `$D104`, also nicht bei den vier Scriptflagbytes `$D100–$D103`. |
+
+**Folgerung:** Allgemeine Textflags und Feldskriptflags sind getrennte Nummernräume und Speicherbereiche. Der Reset eines Bereichs beweist keinen Reset des anderen. Für eine Quest muss der tatsächliche Aufrufer des Szenen-Reset- bzw. Textopcodepfads aus den Daten/Callern belegt werden; für dauerhafte Storywirkung muss zusätzlich der SRAM-/Save-Aufrufer verfolgt werden.
+
+Fundstellen: `src/field/field_scene_reset.c` (`SceneClearActorState`, `Lufia2FieldResetSavedScene`, `Lufia2FieldResetScene`); `src/system/field_save_state.c` (`TransferFieldSaveBlocks`, `Lufia2CaptureFieldSaveState`, `Lufia2RestoreSavedFieldState`); `src/text/text_engine.c` (`TextOpClearD100`, Opcode `$AA`); `src/field/field_event_reset.c` (`Lufia2FieldResetMapEventState`).
