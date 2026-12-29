@@ -108,3 +108,6 @@ Generated battle encounter construction: `$81:839F` reads four group-table words
 
 
 Encounter dimensions: group keys pass through `$81:FBC6` and `$81:FB8E`; a lookup word at `$97:CA64` is masked with `$1F1F` and split into low-byte encounter width and high-byte height arrays at `$1339..$1344`. Group keys are staged at `$1345..$134A`. Original lookup entries and measured sprite sizes remain unknown. See [world encounter report](research/world-map-encounter-selection.md).
+
+
+Field encounter records: source-zero loading selects a record by resource × 10 from `$7F:F756`, consumes six group keys plus one following byte, and post-battle writes six retained/padded keys plus a packed group-flag byte. That writer skips sources 1 and `$FF`. Actor contact supplies the resource as actor ID minus `$50`; source modes and trailing record bytes remain unresolved. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
