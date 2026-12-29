@@ -98,7 +98,7 @@ Das ist eine Quellbeschreibung der Felder und Zweige. Die Zuordnung von Actor-Hi
 `Lufia2BattleResults` (`$81:D9E1`) führt nach dem Kampf die Reward- und Level-Up-Ausgabe aus. Die Rekonstruktion belegt folgende Reihenfolge:
 
 1. Setzt den Ergebnis-/Anzeigezustand, aktualisiert Eingabe/Sprites und liest Kampfstatus.
-2. Wenn Statusbit `0x08` in `$0B51` gesetzt ist, verdoppelt sie EXP und Gold jeweils zweimal, mit 24-Bit-Sättigung nach jeder Reward-Skalierung. Damit ist der quellseitige 4x-Pfad bestätigt; wann genau das Flag gesetzt wird, ist noch nachzuverfolgen.
+2. Das Reward-Gate prüft, ob `$0B51 & $03` ungleich null ist. Dann ruft es für EXP und Gold jeweils `ResultScaleReward` auf: ein 24-Bit-Links-Shift; bei fehlendem Carry folgt ein zweiter Links-Shift; anschließend wird auf den implementierten 24-Bit-Maximalwert begrenzt. Der Maximalfaktor ist damit 4, sofern die Zwischenwerte keinen Carry erzeugen. Das Quelllisting enthält danach noch `BIT #$02`, aber keinen daran geknüpften Branch. Bedeutung der unteren B51-Masken bleibt offen.
 3. Zeigt die Ergebnisnachrichten und prüft das Itemreward-Feld. Bei gesetztem Reward wird der Item-Lade-/Vergabepfad aufgerufen.
 4. Iteriert die vier Party-IDs. Ein vorhandener Actorrecord erhält den vollen EXP-Reward, sofern sein Battle-Downed-Bit nicht gesetzt ist. Die Routine durchläuft anschließend seine Level-Up-Prüfungen und zeigt Level-Up-/Statmeldungen.
 5. Prüft das aktive Kapselmonster separat: sofern sein Slot aktiv und nicht kampfunfähig ist, addiert es ebenfalls den vollen EXP-Reward und führt seine Level-Up-/Statmeldungen aus.
@@ -237,7 +237,7 @@ Bei anderen Ergebniswerten setzt der Feldübergang Mosaic-/Fade-Steuerung zurüc
 
 ### Korrektur des Ergebnis-1-Handoffs
 
-Der Zielcode `$83:ACEF` ist in `docs/FUNCTION_INDEX.md` als `Lufia2FieldSelectSessionSetup` verzeichnet und delegiert an `RunSessionSelection` in `field_session_setup.c`. Dort entscheidet `WRAM $7E:0B51 & 0x80` zwischen Session-Resume und Zielauswahl. Der Zielauswahlpfad setzt entweder Map-ID `0x68` oder `0x03` (abhängig von Bit `0x04` desselben Zustandsbytes), Destination-Parameter `2`, X-Position `3` und startet Map-Setup. Das belegt einen Session-/Destination-Setup-Einstieg; es belegt nicht, dass `$83:ACEF` selbst „Game Over“ bedeutet. Die Verknüpfung dieses Pfads mit Ergebniscode `1` ist eine beobachtete Call-Kante aus dem Feld-Battle-Transition-Code, während die UI- und Recovery-Bedeutung dieses Zustandsbytes offen bleibt.
+Der Zielcode `$83:ACEF` ist in `docs/FUNCTION_INDEX.md` als `Lufia2FieldSelectSessionSetup` verzeichnet und delegiert an `RunSessionSelection` in `field_session_setup.c`. Dort entscheidet `WRAM $7E:0B51 & 0x80` zwischen Session-Resume und Zielauswahl. Der Zielauswahlpfad setzt entweder Map-ID `0x68` oder `0x03` (abhängig von Maske `0x02`, also Bit 1, desselben Zustandsbytes), Destination-Parameter `2`, X-Position `3` und startet Map-Setup. Das belegt einen Session-/Destination-Setup-Einstieg; es belegt nicht, dass `$83:ACEF` selbst „Game Over“ bedeutet. Die Verknüpfung dieses Pfads mit Ergebniscode `1` ist eine beobachtete Call-Kante aus dem Feld-Battle-Transition-Code, während die UI- und Recovery-Bedeutung dieses Zustandsbytes offen bleibt.
 
 ### Leave-Menüpfad
 
