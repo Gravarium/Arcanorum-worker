@@ -50,7 +50,7 @@ Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), 9-Bit-Itemrecord-ID aus Bit 6
 - Im Pfad von FieldInstallMap, wenn Map-Flagbit 0 die Ressourceninstallation freigibt, ist die Reihenfolge innerhalb dieses Helpers: Mapressourcen laden; Attributbereich vorbereiten; FieldResetMapEventState aufrufen; danach 80:EA5B; FieldApplyObjectConditions ($83:86EA); SavedObjectControls ($83:8728). Die Liste wird also im Installer nach dessen selektivem Eventreset ausgewertet.
 - FieldResetMapEventState löscht 48 Bytes ab $7F:D104, vier 64-Byte-Pointarrays und 32 Bytes ab $7F:D114. In dieser Routine gibt es keinen Schreibzugriff auf $7E:093B.
 - FieldResetSavedScene ruft SceneClearActorState auf; diese Routine setzt die 64 Bytes $7E:093B-$7E:097A auf 0. Das ist der belegte Clearpfad für das CHOICE_FLAGS-Aliasfeld.
-- Daraus folgt nur: Map-Eventreset selbst löscht CHOICE_FLAGS nicht; Saved-Scene-Reset tut es. Ob ein nachgelagerter Caller oder Save-Restore weitere Writes ausführt, ist separat zu verfolgen. Diese Funktionsschreibmengen belegen keine allgemeine Persistenz zwischen beliebigen Kartenwechseln.
+- Daraus folgt nur: Map-Eventreset selbst löscht CHOICE_FLAGS nicht; Saved-Scene-Reset tut es. Session-Setup ruft den Saved-Scene-Reset sowohl über den ResetScene-Wrapper als auch in der Destinationauswahl direkt auf. FieldReloadMap beginnt mit einem Display-/Reload-Reset und ruft FieldRestore sowie LoadMapHeader auf, aber keinen ResetScene-Wrapper. Das beschreibt die direkten Childsequenzen dieser Helfer; Childroutinen können weitere Zustände ändern, daher ist daraus keine vollständige Persistenzaussage für jeden Übergang abgeleitet. Save-Restore der 64 Bytes bleibt offen.
 
 ## Datenlayoutbezug
 
@@ -71,7 +71,8 @@ Referenz: Lufia2SNESRecomp 8c0c315d036ce38f48c18c1c766c78c7082e180b; Submodul Lu
 - src/field/field_object_initialization.c:18-61 — Objektbedingungsliste beim Kartenaufbau.
 - src/field/field_event_actors.c:2057-2160 — Suche aus bedingtem Eventobjekt und Treffer-/Fehlerpfad.
 - src/field/field_object_rewards.c:54-80,168-238,293-345,349-400 — ID-Abgleich, 9-Bit-Wert, Choice-Kandidaten sammeln und Auswahlbits ändern.
-- src/field/field_map_install.c:43-84, src/field/field_event_reset.c:10-33 und src/field/field_scene_reset.c:51-75,117-130 — Map-Reset versus Scene-Reset und Zeitpunkt der Objektbedingungsprüfung.
+- src/field/field_map_install.c:43-84, src/field/field_event_reset.c:10-33 und src/field/field_scene_reset.c:51-75,117-152 — Map-Reset versus Scene-Reset und Zeitpunkt der Objektbedingungsprüfung.
+- src/field/field_session_setup.c:130-174,209-241 und src/field/field_reload.c:66-82 — direkte Session-/Reload-Childsequenzen.
 - src/field/field_camera_services.c:107-118 — Byte 2 plus Byte-0-Bit-6 als 16-Bit-Ergebnis.
 - src/field/field_object_rewards.c:444-477 und src/item/inventory_receive.c:11-34 — Item-/Spellzweig und Übergabe des Itemrecord-Countbytes an Inventarlogik.
 - src/item/inventory.c:136-202 — Inventarslot und Countbyte-Verarbeitung.
