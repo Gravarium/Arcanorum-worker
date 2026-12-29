@@ -418,3 +418,8 @@ Source tracing of `$85:D0CD` now records the signed HP-delta transformation, ran
 ## Battle MP and attribute integer paths
 
 The new [MP, attribute, and resource application report](research/battle-mp-attribute-resource-application.md) traces the source arithmetic and application order. MP uses a signed-delta path distinct from HP, including complement-without-increment for negative deltas, an unsigned 16×8 variance product, defense subtraction with zero on underflow, and a negative-path re-negation. Attribute fields use seven relative offsets, a sign bit in the low byte, 16×8 multiplication, hardware 24/8 division by 100, then a rounded half-step before applying the sign. Resource application records requested deltas before clamping, applies HP first, skips ordinary MP/attribute updates on the defeat branch, and keeps scripted and non-scripted attribute destinations separate. These are source-level operation facts; semantic labels, original table values, ROM-backed inputs, and runtime outcomes remain open. The new report is indexed in [README](README.md).
+
+
+## Field event opcode lookup and dispatch boundary
+
+The new [opcode table and dispatch report](research/field-event-opcode-table-and-dispatch.md) traces the next script byte through `X=2*A`, the 16-bit read at bank-$80 `$E5A4+X`, and the source dispatcher. It separates byte IDs from target offsets and distinguishes the public one-op handoff boundary from the full interpreter loop. The per-tick opcode work cap and 1/63/255 accounting are source facts. Exact table words, authored-script reachability, and ROM/runtime confirmation remain open.
