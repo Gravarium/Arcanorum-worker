@@ -1,0 +1,41 @@
+# Actor and object script lifecycles
+
+## Evidence scope
+
+This report follows Cellenseres/Lufia2Decomp at 91041650eadc44c80801a24eca026ecf43689590, nested under Cellenseres/Lufia2SNESRecomp at 8c0c315d036ce38f48c18c1c766c78c7082e180b. It uses src/actor/actor_slots.c, actor_primary.c, actor_secondary.c, object_vm.c and actor_internal.h. This is a source-level account of selected dispatch and update paths. It does not claim that every handler, script payload, or runtime path is decoded.
+
+## Shared actor-slot traversal
+
+Verified in actor_slots.c: Lufia2UpdateActorSlots at $83:BB93 starts the actor update traversal and advances the actor slot until the slot counter reaches ACTOR_SLOT_COUNT, which is 40. For eligible slots, the dispatcher may call a primary service and then calls the secondary service at $83:D508. A separate service target is selected from state and field-control gates; some slots skip the primary service. This establishes that primary and secondary actor scripts can participate in one field update, but they are distinct dispatchers.
+
+The traversal records an execution boundary if a child service unwinds. It also checks the decimal flag at the loop boundary because the following ADC path expects binary arithmetic. This is a source-level CPU-state constraint, not a gameplay rule.
+
+## Primary actor script VM
+
+Verified in actor_primary.c: the primary dispatcher is $83:C7F8 and its handler table is $83:D467. It clears mask $14 from the current actor flags, obtains the actor-specific script pointer from WRAM, installs the pointer bank as the data bank, loads the 16-bit cursor into direct-page $2A, fetches an opcode byte, doubles the opcode index, and jumps through the handler table.
+
+The source defines the script-offset table at $91:A1D4 and a blocked-event script at $91:8F2B. The native handler path has a per-update limit of $10000 handler dispatches and a yield location at $83:C8D2. These constants describe modeled control flow; they do not prove all primary opcode semantics or map-specific script contents.
+
+## Secondary actor script VM
+
+Verified in actor_secondary.c: the secondary dispatcher begins at $83:D508. It loads the current actor's secondary script pointer from WRAM into direct-page $2A, fetches a byte, uses its high nibble to index the first dispatch table, and for groups D, E, and F reads the low nibble and dispatches through a second table. Other high-nibble groups resolve through the first table directly.
+
+StopSecondaryScript at $83:DA8A clears bit 7 in the actor state byte and clears that actor's walk counter. This is a concrete script-stop state transition. The start path also exists in actor_action.c: action $54 installs a secondary script pointer from the bank-$91 pointer table and sets actor-state bit $80. This supports an active/inactive lifecycle for this secondary script channel; it does not identify every action byte or all stop conditions.
+
+## Object script VM
+
+Verified in object_vm.c: the object script handler table begins at $83:F2C8, with grouped secondary dispatch tables for opcode families 1x, 2x, 8x, Ex and Fx. Lufia2ObjectRunScript loads the script pointer and enters the dispatch loop; Lufia2ObjectContinueScript resumes with the existing cursor. Each handler reports one of dispatch, saved-cursor, deferred, despawned or boundary flow. The loop returns on those non-dispatch outcomes and has a $10000 dispatch safety bound.
+
+Lufia2ObjectSlotsUpdate at $83:E03E iterates object slots 0 through 31. It considers a slot active when object-state bit $80 is set. For active objects it handles blink/draw flags, window-related state, delay counters and script execution. When the per-object delay at $7F:DFAE reaches zero, the update computes actor record offsets and runs that object's script. A separate animation path advances a step counter and changes the frame at a count of $20. The precise semantic meaning of every flag and delay is not established by this trace.
+
+## Separation from field event and dialogue VMs
+
+These actor/object script channels are separate from the field-event VM at $80:E5A4 and the text/dialogue VM at $80:9CB8. Their state, cursors and dispatch tables differ. A quest event can coordinate actors or text, but these source paths alone do not reveal which map script invokes which object or actor script.
+
+## Evidence labels and remaining work
+
+- Verified: the traversal count and service calls; primary and secondary dispatch shapes; object slot count and active-bit gate; object run/continue flow outcomes; secondary stop-state writes.
+- Hypothesis: the primary and secondary script channels jointly implement visible NPC behavior. Their code paths are actor-oriented, but an exhaustive mapping from script records to NPC roles is not present here.
+- Unknown: all opcode meanings, the complete table payloads, actor/object script data for individual maps, persistence of every cursor across yields, exact delay/animation semantics, and runtime reachability of each handler.
+
+Next useful trace: follow a representative map object from map-header event pointers through object-slot initialization, then identify the script pointer and its dispatched handler bytes from the pinned data/source checkout. Until those payloads are available, do not infer quest-specific behavior from handler names.
