@@ -548,3 +548,7 @@ Mapped additional restore targets to local source routines: default-record initi
 ## Event timer slot order and delay semantics
 
 Traced `RunEventTimerBody` and `EventTimerSlotDue` in the pinned source. Each tick scans slots 0 through 7. Armed timer bytes decrement first; the slot resumes only if the post-decrement low seven bits are zero (`$81 → $80` resumes, `$80 → $7F` disarms without resuming). A normally returning due script does not end the pass, so multiple slots can resume in one tick. Changes to higher-numbered slots can be observed later in that same pass; already-scanned lower slots are not revisited. A final reverse scan checks for any still-armed slot. Recorded in the [event VM execution report](research/field-event-vm-execution-and-pointer-contract.md) and [coverage index](COVERAGE.md). This is source-level behavior only; frame cadence and ROM-reachable combinations remain open, and no commercial ROM/runtime capture was used.
+
+## Clean source build and event-timer audit continuation
+
+Continued from the pinned source root `8c0c315d036ce38f48c18c1c766c78c7082e180b`. The event timer source trace is now recorded in the event VM report and coverage index. `cmake --build build/linux --parallel 2` completed successfully for the existing Linux build tree. `ctest --test-dir build/linux -N` reports zero registered tests; no timer-specific regression test was run. The local checkout has no ROM file, so these results verify compilation and source structure only, not runtime timing or original-ROM behavior.
