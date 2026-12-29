@@ -281,3 +281,7 @@ The group generator's width input now traces to `$81:FBC6` (group key -> bank-$9
 ## Field encounter record load and persistence
 
 Direct source-zero battles select a field record at `$7F:F756 + 10 * $7F:F8A4`; the loader consumes six group bytes plus the following flag/work byte. After battle, `$85:EEA1` collects retained group keys, packs their group flags, pads six slots with `$FF`, and writes seven bytes back at that record index. This write is skipped for source 1 and `$FF`; other source meanings remain unresolved. Actor contact stages resource as actor ID minus `$50`, but contact-mode semantics/data population remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+## Battle outcome and field return
+
+Outcome scan `$85:9418` checks four party and six enemy pointers; non-null records with status bit `$04` clear count as present. It writes result 0 when no enemy remains, or 1 when no party remains while enemies do. The field transition routes result 1 on maps `$F0/$F1` through `$84:8B9C` and otherwise to `$83:ACEF`; non-1 results return through field fade, source-dependent `$83:B8BF`, and `$80:E722`. Exact special-map/event semantics remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
