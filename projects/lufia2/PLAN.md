@@ -30,7 +30,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Ereignisse und Rätsel | Auslöser, Bedingungen, Schalter/Flags, Objekte, Rätselzustand, Lösung, Fehlschläge und Folgen je Ort | VM/Caller-Kontexte und USA-ROM-Index geprüft; in der Secret Skills Cave Arrow-Schalter, Säule/Bodenplatte/Tür und RESET im Original beobachtet; übrige Quest-/Rätselzuordnung offen ([research/events-and-puzzles.md](research/events-and-puzzles.md)) |
 | Initialisierung, Reset und Wiederherstellung | Spielstart, neues Spiel, Laden, Kartenwechsel, Ereigniszustand, Rast/Heilung, Niederlage, Ahnenhöhle und Wiederaufnahme | Boot-, Feldszene-, Save-/Load-, Recovery-, Karten-Event- und Höhlenroutinen erfasst; komplette Aufrufer-/Lebenszyklusmatrix offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
 | Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Spieler-Schritt/Probe, Spanbedingungen, Masken und Block-/Commit-Zweige quellseitig verfolgt; echte Attributdaten, Maskensemantik, Triggerfolge und Laufzeitpfade offen ([research/field-and-collision.md](research/field-and-collision.md)) |
-| Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Zielwirkungs-Reihenfolge, HP-/MP-Clamps und Skalierung quellseitig nachvollzogen; Aktionsdaten, KI, Tabellen und Laufzeitpfade offen ([research/battle.md](research/battle.md)) |
+| Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Zielwirkungs-Reihenfolge, HP-/MP-Clamps, Skalierung, Battler-Scriptresolver, VM-Opcodefetch und Script→Actiondispatch bis zum Actiontyp/Handler quellseitig nachvollzogen; konkrete Enemy-Scriptbytes, Tabellen und Laufzeitpfade offen ([research/battle.md](research/battle.md)) |
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | 24-Bit-EXP-Kurvenformel, Level-Up-Schleife und Stat-Growth-Ablauf quellseitig nachvollzogen; Charaktertabellen und genaue Statkurven offen ([research/party-and-progression.md](research/party-and-progression.md)) |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Itemrecordlayout, Inventarmenge, sechs Ausrüstungsslots und Modifier-Rebuild quellseitig verfolgt; Wirkwerte, Restriktionen, Shops, Zauber und ROM-Tabellen offen ([research/items-magic-equipment.md](research/items-magic-equipment.md)) |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
@@ -1131,3 +1131,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Ein Rohlisting-Treffer `STA $3FCE,Y` wurde über den Weltkarten-DB-Kontext `$86` als Bank-`$86`-Zugriff ausgeschlossen; er ist kein Savebuffer-Writer in Bank `$7E`.
 - Referenznotiz dazu: `research/menus-and-save.md`. Kein vollständiger dynamischer Alias- oder Original-Laufzeitbeweis.
+
+
+### Battler-Script- und Aktionsdispatch (2026-12-29)
+
+- Systeme: Auflösung von Battler-Scriptpointer/Default, Battle-Script-VM und Übergang in Actiontypdispatch.
+- Geänderte Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Geprüfter Quellstand: Lufia2SNESRecomp `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp `91041650eadc44c80801a24eca026ecf43689590`, Plattform `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
+- Belegstatus: `$81:B1A3` / `$81:B1C9` Scriptwahl, `$85:B452` Opcodefetch-/Pointertabelle, Opcode `$01` als Call `$81:A832`, und Actiontyp `$1F`-Maske plus Lookup `$81:A867` aus gepinntem C nachvollzogen. Der allgemeine Battler-Resolver belegt keine konkrete Gegner-AI.
+- Grenzen: keine ROM-/gamedata-Scriptbytes im Workspace; keine neue Laufzeitausführung und kein Emulatortrace in diesem Schritt. Konkrete Gegnerauswahl, Gewichte/Branches und Scriptoperanden bleiben offen.
