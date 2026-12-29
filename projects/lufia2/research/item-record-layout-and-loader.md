@@ -36,7 +36,7 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 | `+$0x1E` through `+$0x2B` | Seven consecutive 16-bit values feed party equipment modifier accumulation and equipment comparison. | Their semantic stat labels and actual item values remain open. |
 | `+$0x1C` | Battle action support uses this record-buffer offset as input to its item/equipment script pointer path. | Exact type and relation to the menu-use field are not established. |
 
-The item name and record data overlap in shared WRAM by design: the loader clears the shared buffer and then populates the name and decoded fields at separate base offsets. Do not treat the scratch buffer as a permanent per-item object.
+The item name and decoded fields share a scratch region in WRAM but use separate base offsets: the name starts at $0B77, and decoded fields start at $0B84. Do not treat the scratch buffer as a permanent per-item object.
 
 ## Safe conclusions versus unknowns
 
