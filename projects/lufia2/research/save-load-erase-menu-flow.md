@@ -213,3 +213,14 @@ This closes the earlier uncertainty specifically for the `$82:F660` edge: mode `
 `$82:838F` (`Lufia2MenuClearLayers`) writes zero words across `$7E:2000..$7E:27FE` and `$7E:3000..$7E:37FE`, sets the redraw flags to `$88`, and invokes `$82:93C2` through its redraw-wait boundary. `$82:93C2` saves the incoming accumulator and processor status, switches A to 8-bit, and polls direct-page NMI frame counter `$00` until it changes; its source model caps polling at 65,536 iterations and then hands off at `$82:93C8` if no change is observed. On success it restores status and A and returns at `$82:93CE`. `$86:8DBB` then clears HDMA enable `$420C`, direct-page menu input/frame/layer/palette/tilemap request bytes, and the four bytes at `$7E:1565..$7E:1568`.
 
 This closes the effects of three post-dispatch children at source level. If any of these waits or children exits through a non-return boundary, later cleanup is not reached on that execution. The original ROM's frame timing and these boundary paths have not been compared against a separate ROM/runtime capture.
+
+
+### Title state `$00` to empty-slot name entry and return
+
+The `$82:E746` title-state dispatcher has an inline table in the checked-in USA listing. Its first word is `$E74B = 5D E7`, so state `$00` targets `$82:E75D` (`Lufia2TitleOpenSaveSelection`). This is the title-selection caller, distinct from the in-field caller's state `$05` → `$82:E861`.
+
+For the empty-slot case traced above, `$82:E75D` loads the selected SRAM slot state through `$82:E998`; the empty-slot result sets `$7E:09C2` to 6. The caller sets inner mode `$7E:1558` from DP `$30` (state `$00`) and enters `$82:E8B2`. `$82:F660` does not alter that mode. `$82:E8CB` therefore selects `$82:E941` (`Lufia2SaveOpenMenu`), whose `$82:E9D5` action loop sees `$7E:09C2 == 6` and, on confirm, tail-jumps to name entry `$82:EBF2`.
+
+After the editor's `$82:EC53` RTS, control resumes at `$82:E95C` in `$82:E941`; that wrapper returns to the `$82:E8CB` dispatch, which then returns to `$82:E8B2`. The shared dispatcher performs its post-handler layer/frame/display cleanup and returns to `$82:E75D`; that caller runs `SelectionCallerFinish` and returns at `$82:E77B` to the code that invoked `$82:E746`. This source/listing trace reaches the title-state caller boundary, but does not identify a following `$81:EC56` default-record initialization, SRAM write, or first gameplay-scene setup. The first new-game handoff remains unproven beyond that boundary.
+
+**Listing reproduction:** in `recomp/program/usa.asm`, the `$82:E746` block begins with `LDA $30; JSR $8028` and the inline targets start `5D E7 7C E7 ...`; state `$00` uses the first word `5D E7` → `$E75D`. This is a checked-in listing/source join, not a byte comparison to a mounted ROM.
