@@ -368,3 +368,8 @@ Added `tools/test_l2rooms_inventory.py` with synthetic fixtures for valid raw an
 ## Special battle loss fade path
 
 Mapped the branch predicate (result 1, source bit 7 set, resource not 11/37) and the `$85:EAEF` sequence: message index `$F22A`, sound-service entries with A=`$D2`, battler loop `$0F..0` through `$81:B444` with palette level `$40` descending by 2, CGRAM buffer staging at `$7F:F1DB`, 45 upkeep frames, and final brightness levels `$0E..0` with four frame calls per level. Added source-level detail and asset/runtime limits to the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage. No ROM or visual runtime was used.
+
+
+## Ancient Cave battle defeat map linkage
+
+Cross-checked the battle transition's `$F0/$F1` exception against Cave/session source. `$84:8B9C` is `Lufia2AncientCaveDefeat`; map destination `$F0` invokes floor generator `$83:9E31`, and floor `$63` (99) assigns map ID `$F1`. The defeat handler marks inventory mode `$FF`, runs Cave party reset, increments/clamps a 16-bit defeat count, and stages field/reload flags. Updated the battle and Ancient Cave reports plus project state and coverage. This is static source evidence, with original display/runtime behavior still open.
