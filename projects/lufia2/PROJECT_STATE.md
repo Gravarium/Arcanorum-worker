@@ -423,3 +423,6 @@ The new [MP, attribute, and resource application report](research/battle-mp-attr
 ## Field event opcode lookup and dispatch boundary
 
 The new [opcode table and dispatch report](research/field-event-opcode-table-and-dispatch.md) traces the next script byte through `X=2*A`, the 16-bit read at bank-$80 `$E5A4+X`, and the source dispatcher. It separates byte IDs from target offsets and distinguishes the public one-op handoff boundary from the full interpreter loop. The per-tick opcode work cap and 1/63/255 accounting are source facts. Exact table words, authored-script reachability, and ROM/runtime confirmation remain open.
+
+
+The event-dispatch follow-up now records a raw-listing caveat: `usa.asm` shows `ASL A; XBA; LDA #$2A00; XBA; TAX; JMP ($E5A4,X)` but does not state the live M/B width state. The C model's 16-bit `A*2` table index is confirmed as a source abstraction; 9-bit high-opcode equivalence is still unverified at instruction level. The listing contains no identified `$E5A4` table data rows. See [the opcode dispatch report](research/field-event-opcode-table-and-dispatch.md).
