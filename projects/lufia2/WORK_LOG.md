@@ -541,3 +541,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Event-variable follow-up: corrected the earlier shorthand: `$FB-$FE` are four current-slot local rows, while `$FF` computes an address in the adjacent slot-X array. A loaded `$C0-$DF` byte becomes index `$00-$1F` for variable-array callers. The separate Value operand path maps `$A0-$BF` into `$7F:D114...`, with `$BF` touching the byte just outside the declared 31-byte range. `$A9/$AA` preserve and restore four locals plus both condition bytes; forks share the argument expansion path. Full detail is in the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+- Event state/reset follow-up: resolved the Value operand `$BF` address boundary with the map-reset loop. `$A0-$BF` addresses `$7F:D114-$D133`, and `$83:B581` explicitly writes 32 bytes there (also covered by its overlapping `$D104-$D133` clear). Slot pointers, slot bits, locals and timers start after `$D133`; the map reset body does not clear them directly. `$80:E844` separately clears 32 four-byte call records; session setup separately resets eight timers. Details are in the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
