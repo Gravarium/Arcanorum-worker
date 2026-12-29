@@ -20,6 +20,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md)
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
+- [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
@@ -43,6 +44,8 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Map ID to field event block](research/map-id-to-field-event-block.md)
 - [Map object records and runtime slots](research/map-object-records-and-runtime-slots.md)
 - [Map-change field event reset scope](research/map-change-field-event-reset-scope.md)
+
+- [L2RD room inventory tool](tools/l2rooms_inventory.py)
 
 ## Provenance
 
