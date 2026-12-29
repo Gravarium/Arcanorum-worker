@@ -25,6 +25,17 @@
 
 These are data fields in the current code path. Their full semantic origin and all action-record producers still require a cross-system trace.
 
+## Where these fields come from
+
+A first producer trace narrows the open questions:
+
+- `Lufia2BattleCalculateActionBias` at `$85:D025` writes the two-byte slot at `+4` (called `DAMAGE_FACTOR` by the target-action consumer). It calls `$85:D080` for source/target actor-derived bias flags, combines the results, shifts the aggregate left six bits and may add `$60` before storing the low byte. The field name and code path are clear; its full gameplay interpretation is not yet established.
+- Battle-script opcode `$20` reads two byte operands and writes them to `$7F:F45E` and `$7F:F460`, which correspond to target-action fields `+16` and `+18`. Their values therefore come from script operands for that action path, but the ROM-resident script payload is needed to inventory concrete values and determine the comparison convention.
+- Script opcodes `$21` and `$23` set `$7F:F462` (signed HP delta, `+20`) from a negated script value and set `$7F:F464` (HP variance, `+22`) to `$20`. Opcode `$21` also writes action code 5 and a related setup field at `$F45A`; opcode `$23` writes `$F45A=$20`.
+- Script opcodes `$24–$27` access battler-record words/bytes through ROM offset tables at `$85:9F04` and `$85:9F0F`. The table bytes and script operands are needed to determine whether those indexed writes populate MP/status/other fields for each action.
+
+So the target-action record is partly calculated in native code and partly configured by the battle script VM. The script/table mapping remains incomplete without the data payload.
+
 ## Target-action order
 
 The traced order is:
@@ -48,11 +59,11 @@ The traced order is:
 
 ## Facts, limits, and next verification
 
-**Verified:** action-record offsets above; call order; scaled RNG contract; 24-bit multiplication helper; 4-bit product shift; distinct damage/recovery code paths; explicit HP/MP bounds and defeat handling.
+**Verified:** action-record offsets above; target-record script producers for selected fields; action-bias computation path; call order; scaled RNG contract; 24-bit multiplication helper; 4-bit product shift; distinct damage/recovery code paths; explicit HP/MP bounds and defeat handling.
 
-**Not verified:** the complete mathematical meaning of every action-record value; how every weapon, spell, enemy action, resistance, critical, guard, and multi-hit producer populates this record; which effects modify target-defense or damage-factor fields; and exact numeric tables/behaviors across ROM versions.
+**Not verified:** the full meaning of the computed action-bias factor; values in the battle-record offset tables; all ROM-resident battle scripts and concrete operands; how every weapon, spell, enemy action, resistance, critical, guard, and multi-hit producer populates this record; which effects modify target-defense or damage-factor fields; and exact numeric tables/behaviors across ROM versions.
 
-**Next work:** trace all producers of offsets +4, +16, +18, +20/+22, and +26/+28 through action preparation and script handlers; then document individual physical, magic, healing, status, and multi-hit families separately. A ROM-backed fixture or controlled runtime comparison is still required to validate concrete numeric outcomes.
+**Next work:** recover/inspect the battle-script and record-offset payload, then trace producers of +26/+28 and target-defense/status modifiers; document individual physical, magic, healing, status, and multi-hit families separately. A ROM-backed fixture or controlled runtime comparison is still required to validate concrete numeric outcomes.
 
 ## Source locations
 
