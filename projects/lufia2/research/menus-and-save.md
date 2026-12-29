@@ -153,3 +153,12 @@ Eine Quellreferenzsuche über alle direkten `WRAM_SAVE_FILE_BUFFER`-Verwendungen
 - Das USA-Programmlisting enthält in der Weltkartenroutine auch `STA $3FCE,Y`. Der Decomp-Einstieg verlangt DB=`$86`; dies ist `$86:3FCE,Y`, kein Zugriff auf den Savebuffer in Bank `$7E`.
 
 In den direkten symbolischen Bufferreferenzen wurde kein weiterer ausdrücklicher Writer für `$7E:3FC9–$7E:3FFC` gefunden. Das ist eine statische Quelltextsuche, kein vollständiger Alias-/Pointer-/Laufzeitbeweis: Child-Routinen mit indirekten WRAM-Pointern müssen separat ausgeschlossen werden. Das stützt die „letztes Preview“-Hypothese, beweist sie aber nicht.
+
+
+## Seedquelle und Generatorzustand nach Save/Load
+
+Der Seed in Slotoffset 1 wird beim **Schreiben** nicht aus Uhrzeit oder einem getrennten Hardwarewert gelesen: $80:9184 zieht ihn über $80:8299 mit Eingabegrenze $70, daher ist der Codepfadwert 0–111, speichert ihn in Slotbyte 1 und kopiert ihn nach $7E:0558. Danach initialisiert $80:82E7 den RNG und der Encoder verbraucht 2044 weitere skalierte Ziehungen.
+
+Beim **Lesen** kopiert $80:914B den gespeicherten Slotseed aus Offset 1 nach $7E:0558, seeding den RNG erneut und verbraucht beim Dekodieren genau einen skalierten Wert pro Nutzbyte. Die untersuchten Save-Pack-/Restore-Übertragungen kopieren Feld-/Itemzustand, sieben Charakterrecords, Kapseldaten und weitere definierte Felder; sie listen weder die 55 RNG-Tabellenbytes noch den RNG-Cursor als Savebereich. Deshalb ist kein Erhalt des RNG-Zustands vom Moment vor dem Save belegt. Save und Load haben einen reproduzierbaren Codec-RNG-Pfad, der durch den Slotseed bestimmt wird.
+
+Fundstellen: src/system/save.c, src/system/random.c, src/system/save_state_pack.c, src/system/save_state_restore.c, include/lufia2/save_buffers.h, src/system/wram.h. Kein neuer Spielstand und keine ROM-Datei zur Laufzeit verwendet.
