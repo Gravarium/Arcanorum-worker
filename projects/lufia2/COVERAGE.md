@@ -193,3 +193,6 @@ Capsule action pointer helper: six passing synthetic checks cover the doubled 16
 
 
 Battle target preparation: one synthetic empty-mask check confirms zero target count exits before multi-target scaling or per-target application, even with source flag `$0100`. Authored reachability and selected-target scaling remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle multi-target preparation: ten synthetic checks cover the `$0100` scaling gate with two targets, signed first-range scaling, second-range division, helper call counts, and copied work values. The test uses a synthetic factor and stubs target application; original factor values, real target outcomes, and ROM/runtime confirmation remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
