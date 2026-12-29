@@ -30,6 +30,8 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 - Field movement and collision are partially mapped: fine-position math, occupancy, directional masks, and height probes. Complete flag meaning and caller/runtime composition remain open.
 - Current validation: this continuation reran `cmake --build build/linux --parallel 2` successfully (exit 0). `ctest --test-dir build/linux --output-on-failure` also returned exit 0 but reported that no tests were found. A fresh configure completed decomp manifest/CFG analysis but stopped at missing OpenGL development libraries after using SDL's headless configuration flag. See [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
+- The field-script flag save path is now traced end to end in [the reset report](research/map-change-field-event-reset-scope.md): save-game call order captures D100-D103 into the 2-KiB work buffer, packs the record/checksum, then writes/encrypts the selected SRAM file; load reverses the path. This is pinned-source evidence only; there is still no fresh ROM or real-save runtime comparison.
+
 ## Current blockers to stronger completeness claims
 
 1. The exact US ROM is absent from the present workspace, so ROM hash, raw asset extraction, and ROM-to-source comparisons cannot be independently repeated here.
