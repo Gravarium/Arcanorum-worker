@@ -61,6 +61,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle script selection and record operands](research/battle-script-selection-record-operands.md)
 - [Battle script movement and scaling opcodes](research/battle-script-movement-and-scaling-opcodes.md)
 - [Battle script mask, result, and reset opcodes](research/battle-script-mask-result-reset-opcodes.md)
+- [Complete battle script operand-width matrix](research/battle-script-complete-operand-width-matrix.md)
 - [Battle opcode table inventory tool](tools/battle_opcode_table_inventory.py)
 - [Battle opcode table inventory tests](tools/test_battle_opcode_table_inventory.py)
 - [Field event VM execution and pointer contracts](research/field-event-vm-execution-and-pointer-contract.md)
