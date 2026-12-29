@@ -1289,3 +1289,9 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Actorcode wird über Sidebit $80 und das niedrigste gesetzte Slotbit in einen Index 0–11 übersetzt; der 16-Bit-Pointer kommt aus $85:9EEC.
 - Der Actionrecordloader ruft $85:CCCE auf und kopiert 12 Bytes über den Direct-Page-Pointer $B8. Enemy-Actions bei $7F:F5A6 sind sechs 12-Byte-Slots; Reorder permutiert sie mit den Enemy-Battlerrecords und remappt Targetbytes.
 - Tabellenpointer, Recordfeldnamen/-payload und konkrete gegnerindividuelle Scripts bleiben offen, weil ROM-/gamedata-Payload nicht vorlag. Fundstellen in research/battle.md.
+
+### Grenze der ROM-Listing-Daten festgehalten (2026-12-29)
+
+- `recomp/program/usa.asm` belegt Codezugriffe, enthält aber nicht die vollständigen ROM-Daten. `scripts/program_listing.py` setzt nicht gelistete Datenbereiche auf null; das erzeugte Bild ist laut Scriptdoc nicht spielfähig.
+- Im aktuellen Workspace keine .sfc/.smc-Datei gefunden. Die Pointer-/Scriptdaten bei $85:9EEC sind daher adressiert, aber ihre Payloadwerte nicht auslesbar.
+- Umfang und Beleggrenze in research/battle.md dokumentiert.
