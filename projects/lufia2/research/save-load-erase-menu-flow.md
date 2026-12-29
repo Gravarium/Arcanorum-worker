@@ -46,9 +46,21 @@ The separate slot-action path checks whether the selected slot is present. One b
 
 This establishes that the source's confirmed erase branch clears the full 8 KiB SRAM window, not only one 2 KiB slot. It does not establish the visible prompt wording, which confirmation row corresponds to a displayed label, or behavior if the host SRAM service fails.
 
-### Save/load title state and caller context
+### Load caller and record decode
 
-`Lufia2FieldRunSaveMenu` prepares field state, writes title state 5, dispatches through the title state handler at `$82:E746`, clears field reload flags, and restores the field context. The save-selection path also branches to the source name-entry chain in one slot-action branch. The title-selection helper file contains separate routines for save selection bits and title selection mode; those routines are not equivalent to host INI settings or host savestates.
+In `Lufia2SaveRunSlotActions`, the menu probes the selected slot with `$80:905F`. The probe tests the slot header's high nibble against `$F0`: carry set means the slot is marked empty, matching `Lufia2ClearGameFile`'s empty-header byte `$F0`. That branch enters the name-entry action chain. When carry is clear, the routine reaches `$80:9099` (`Lufia2LoadGameFile`) with the selected menu slot index.
+
+`Lufia2LoadGameFile` calls `Lufia2ReadGameFile`, then inspects the high nibble of the decoded save-buffer header. If that nibble is zero it calls child routines at `$8E:B993` and `$85:C60E`; their full meanings and post-load state transition are outside this source pass. The alternate branch sets bit 0 in a saved status word before returning.
+
+`Lufia2ReadGameFile` resolves the selected 2 KiB slot address, reads the seed byte at slot offset 1 into `WRAM_RANDOM_SEED_WORK`, calls the RNG setup routine, and decodes bytes from offset 4 up to (but not including) offset `$0800` into the save work buffer using a per-byte random helper and subtract/complement/increment operations. It then copies the slot header byte into the buffer. This is a source-level transform trace, not a byte-for-byte fixture test.
+
+After the load helper returns, the menu sets a load-related bit in WRAM, updates the low two SRAM header bits with the selected slot index, requests a sound, and returns with carry clear. The later field/title handoff is not established by this routine alone.
+
+`Lufia2TitleLoadSaveSelectionBits` also reads the low two header bits as selected slot and stores bits 2–3 separately. It probes the selected slot; if the slot is empty (carry set), it initializes the saved cursor to slot value 6 and row 0. Otherwise it initializes cursor value 7 and derives saved column and row bytes from the header. These values are UI navigation state, not the loaded game state.
+
+### Field save-menu caller
+
+`Lufia2FieldRunSaveMenu` prepares field state, writes title state 5, dispatches through the title state handler at `$82:E746`, clears field reload flags, and restores the field context. The title-selection helper file contains separate routines for save selection and title selection mode; those routines are not equivalent to host INI settings or host savestates.
 
 ## Hypotheses and unknowns
 
