@@ -1,0 +1,21 @@
+# Lufia II reconstruction project
+
+This directory is the durable project record for the Lufia II SNES analysis and PC-port reconstruction work. It holds findings, evidence pointers, source revisions, progress, and open questions. It does not contain a ROM, extracted copyrighted assets, or a duplicate source checkout.
+
+## Files
+
+- [PROJECT_STATE.md](PROJECT_STATE.md) — current scope, verified status, limits, and next work.
+- [SOURCE_CHECKOUT.md](SOURCE_CHECKOUT.md) — exact upstream repositories and pinned revisions used by the local working copy.
+- [research/contact-class.md](research/contact-class.md) — current field-contact computation and evidence gap.
+
+## Working basis
+
+The active working copy is `Cellenseres/Lufia2SNESRecomp`, with the companion static decompilation and SNES platform checkouts listed in [SOURCE_CHECKOUT.md](SOURCE_CHECKOUT.md). Keep source attribution and revision pins with any findings derived from those checkouts. This archive is separate from the CMS application code.
+
+## Evidence labels
+
+- **Verified** means directly supported by the cited source routine, generated listing, or repository metadata.
+- **Hypothesis** means a plausible interpretation that still needs a confirming source path or controlled runtime observation.
+- **Unknown** means the available material does not settle the point.
+
+The project is not a complete decompilation or verified 1:1 port yet. Read [PROJECT_STATE.md](PROJECT_STATE.md) for what has and has not been established.
