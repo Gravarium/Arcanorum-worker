@@ -40,3 +40,10 @@ After group selection, the routine enables encounter state, animates the world-m
 ## Evidence limits
 
 This maps the source-defined trigger cadence, counter saturation, chance arithmetic, region weight lookup, special group-index arithmetic, staged encounter fields, and battle handoff. Original tables, map-specific group/weight values, ROM/runtime behavior, and the player-facing meaning of encounter kinds are unresolved without the matching ROM/data payload and runtime trace.
+
+
+## Join from world selection into battle setup
+
+The shared WRAM fields resolve at the next layer. World encounter selection writes style/kind to `$7F:F8A0`, source/enabled byte `$7F:F8A3 = 1`, and the selected group/resource to `$7F:F8A4`; `$7F:F8A2` is the battle result byte. At `$81:81E6`, `Lufia2BattleLoadEncounter` copies `$7F:F8A0` to `WRAM_BATTLE_BACKGROUND_ID`. It reads source `$7F:F8A3`: source `$FF` takes the separate special-record path, whereas world source 1 takes the generated group path. That path passes `$7F:F8A4` as the group selector to `$81:839F` (`Lufia2BattleGenerateEncounterRecord`), then loads generated encounter slot 0. So the world's branch chosen from `$7E:9DC7` is not the battle loader's source-`$FF` special encounter table at `$97:C53D`; both world normal and world special group choices enter the group generator.
+
+The generator stores the six selected enemy group bytes in the record region beginning at `$7F:F756`; the loader reads those six bytes into the enemy sprite-group slots at `$1345..$134A`, then reads the following byte for its encounter-position/flag work. The group table at `$97:BE93` and concrete selected values remain unavailable here. The battle loader's direct use of `$7F:F8A0` establishes that the local world-scene “kind” byte becomes the battle-background ID; its visual mapping still requires the table/assets and runtime.
