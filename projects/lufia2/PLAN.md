@@ -993,3 +993,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Recovery: Masken `$20`, `$10`, `$08` einzeln; jedes gesetzte Bit erhält einen eigenen RNG-Aufruf mit Grenze 7; genau Rückgabewert 4 löscht das jeweilige Bit. Die Quellbedingung wurde nicht als konkrete Prozentchance ausgegeben.
 - Quellbefund am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-Payload- oder In-Game-Prüfung. Konkrete Statusnamen, Record-Initialisierung und konkrete Zielzuordnung bleiben offen.
 - Bericht: `research/battle.md`.
+
+### Kampfzielauswahl von UI bis Actor-Maske nachvollzogen am 2026-12-29
+
+- Geänderte Dateien: research/battle.md, README.md.
+- $81:D4E0 baut UI-Zielrecords mit 4-Byte-Stride: fünf Partyplätze (inklusive eines hier nicht verfügbaren Capsule-Platzes) und sechs Gegnerplätze. Verfügbarkeitsbyte und Selected-Byte liegen jeweils bei Recordoffset +2/+3.
+- Modus $02: aktuelle Einzelwahl direkt bestätigen. Modus $03: Partyziele markieren und bei Selected-Byte-Summe $FE abschließen. Übrige Modi markieren/entmarkieren und bestätigen; Cancel entmarkiert zunächst, sonst verlässt die Auswahl.
+- Auswahl wird aus verfügbaren markierten Slots als Maske veröffentlicht. Gegnerseite ergänzt $80; die spätere Indexauflösung nimmt das niedrigste gesetzte Bit und addiert für Gegner 5.
+- Geprüfte Quellstellen: battle_targets.c, battle_util.c, system/wram.h, am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590. ROM-Tabellenbytes, konkrete Gegnerrecorddaten und Original-UI-Laufzeit bleiben offen.
+- Bericht: research/battle.md.
