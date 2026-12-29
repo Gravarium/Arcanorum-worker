@@ -290,3 +290,18 @@ Damit lautet die Sessionreihenfolge in `InstallSessionActors`: mapbezogener Text
 Zusätzlicher Slotbefund: `Lufia2TextFindFreeActorSlot` (`$80:C1C3`) sucht den ersten Sprite-Slot mit ID `$FF` in einem 40-Einträge-Array, schreibt seinen Index nach DP `$A7` und ruft danach Party-Offset-Vorbereitung auf. Bei vollem Array kehrt der Helper mit Carry gesetzt zurück. Das belegt einen 40-Slot-Suchpfad, aber nicht, dass alle 40 Plätze normale sichtbare NPCs sind oder gleichzeitig genutzt werden.
 
 **Prüfung:** Quellpfade `scene_bootstrap.c`, `text_scene_setup.c`, `field_session_setup.c`, WRAM-Konstanten und Funktionsindex am Decomp-Pin. Keine ROM- oder Laufzeitprüfung.
+
+
+### Party- und NPC-Slots: belegte Grenzen, keine NPC-Höchstzahl
+
+Der Actor-/Partycode enthält mehrere unterschiedliche Slotbereiche. Sie dürfen nicht zu einer einzigen Kapazitätszahl zusammengezogen werden:
+
+- `WRAM_ACTOR_ID`, `WRAM_ACTOR_STATE`, Sprite-/Positions- und weitere Szenenfelder sind als Arrays mit je 40 Einträgen definiert. `Lufia2ActorResetSceneSlots` initialisiert sie mit Index 39 abwärts; `Lufia2ActorRebuildSceneState` durchläuft ebenfalls 39 bis 0 und bearbeitet Slots mit zugewiesenem Sprite (Spritewerte `$FE` und `$FF` gelten in diesem Pfad als nicht belegt).
+- `Lufia2FieldRebuildPartyActors` prüft zunächst die Party-Spritefelder 5 bis 0 und läuft anschließend über Party-ID-Positionen 0 bis 5. Die Routine kann also bis zu sechs Feldparty-Positionen abarbeiten; sie beendet die Schleife bei einem inaktiven/negativen ID-Wert sowie bei gesetztem Single-Actor-Modus oder versteckter Party-Spritebedingung. Das ist eine Feld-Actor-Implementierung, kein Beleg für sechs gleichzeitig aktive Kampfmitglieder.
+- `Lufia2ActorSpawn` sucht freie Einträge im 32-Byte-`WRAM_OBJECT_STATE`-Array (Index 0 bis 31; freier Zustand anhand Bit `$80`) und initialisiert dort einen sekundären Actor-/Objekt-Scriptpfad. Diese Spawn-Grenze ist separat von den 40er Szenenarrays definiert; sie kann ohne vollständige Slot-/Calleranalyse nicht als zusätzliche Kapazität zu den 40 addiert werden.
+
+**Gesichert:** 40 Einträge in den zentralen Szenen-/Actorarrays, eine Party-Szenenschleife für Positionen 0–5 und ein Objekt-Spawnscan über 32 Zustandsbytes.
+
+**Weiter offen:** höchste Zahl gleichzeitig sichtbarer, nicht zur Party gehörender NPCs, weil verfügbare Plätze von Party-Actors, Sonder-/Reserved-Actors, Objektspawn, Spriteverfügbarkeit und konkreten Kartenrecords abhängen. Die Zahlen oben beschreiben Array-/Loopgrenzen, nicht die tatsächliche Belegung einer Karte. Für den sichtbaren NPC-Maximalwert braucht es konkrete Map-/Objektpayload und eine belegte Laufzeitszene.
+
+**Fundstellen am Decomp-Pin** `91041650eadc44c80801a24eca026ecf43689590`: `src/actor/actor_scene_rebuild.c` (40er Reset-/Rebuildschleife), `src/actor/party_scene.c` (Partypositionen 5..0 und 0..5), `src/actor/actor_slots.c` (32er `WRAM_OBJECT_STATE` Spawnscan), `src/system/wram.h` (Arraygrößen).
