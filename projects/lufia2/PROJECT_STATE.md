@@ -118,3 +118,8 @@ Die 10-Byte-Encounterrecordtabelle ab $7FF756 wurde writer-/readerseitig verbund
 ## Neuester Befund: Feld-Actor-Encounter-Roundtrip geschlossen
 
 Der Source-0-Read-/Write-Pfad ist einem konkreten Feld-Actor-Flow zugeordnet: Reveal wählt Actor-ID−$50 als Slot, Feldkontakt schreibt bei Direct Page 0 Source 0 und dieselbe Resource, der Battle-Loader lädt diesen Slot direkt und der Post-Loop schreibt Restgruppen zurück. Das ist eine statische Pfadzuordnung, keine Laufzeitgarantie für erneute Actorsichtbarkeit/-nutzung. Weltkarten-Source 1 und Scriptbattle-Source $FF bleiben getrennt. Details: [battle.md](research/battle.md) und [world-map-and-encounters.md](research/world-map-and-encounters.md).
+
+
+## Neuester Befund: Feld-Actor-Zustand nach dem Kampf
+
+Die Rückkehrkette nach Source-0-Feldkampf ist weiter verfolgt: Type 1 spielt $099D; Actor-ID wird aus Resource+$50 wiedergefunden; Type 2 erhält Timer 2/Flag $10; andere Types verstecken den Actor über Statebit $04/Flagbit $20 und Map-Occupancy-Clear. Ein späterer Reveal löscht die Hidebits und generiert den Encounter-Slot erneut. Konkrete Reveal-Trigger und sichtbare Contact-Class-Bedeutungen bleiben offen. Details: [battle.md](research/battle.md) und [field-and-collision.md](research/field-and-collision.md).
