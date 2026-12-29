@@ -1300,4 +1300,5 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 
 - `$81:EC56` (`Lufia2InitializeDefaultRecords`) läuft vor der Prüfsumme über `$3BC8–$3FFC` ($0435 Bytes). Bei Mismatch kehrt der Pfad vor dem Saved-State-Unpack zurück, nachdem Default-Recorddaten initialisiert wurden.
 - Bei gültigem Record: 5+5 Headerbytes, $EA Field-State-Bytes, $100 Itemcount-Bytes; Cursor danach $3DBC. Dann sieben Partyrecords, Capsule-Record und zwei gespeicherte Tails.
-- TEMP REPLACEMENT
+- Es folgen fünf Setup-Service-Calls, die vier aktiven Party-Pointerpositionen `$0A80/$0A82/$0A84/$0A86` (nichtnull → `$81:F4E9`) und sieben Partychecks: 3-Byte-EXP ab Recordoffset `$5F` wird gegen den nächsten Levelschwellwert ab `$62` verglichen; bei EXP ≥ Schwelle und Levelbyte `$0E` ungleich 99 zählt der DP-Mismatchzähler hoch. Ein nichtnuller Zähler ruft `$81:EC56` erneut auf; übrige Childsemantik bleibt offen.
+- Das ist eine Reihenfolge-/Offsetbestätigung, keine vollständige Bedeutungszuordnung der gesamten $0435-Byte-Spanne. Details in research/menus-and-save.md; kein ROM-/Laufzeittest.
