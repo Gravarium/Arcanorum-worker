@@ -75,3 +75,8 @@ Die Textbefehle f체r Add/Remove wurden bis zum Feld-Actor-Rebuilder verfolgt. F�
 ## Zus채tzlicher Befund: RNG-Seed-Lebenszyklus
 
 Der Bootseed $96 und der Save-Codecseed sind getrennt: Boot seeding in einem Sound-Signaturzweig; Save nutzt RandomScale($70) als Slotseed und verbraucht 2044 Werte zum Codieren bzw. Decodieren. In den gepr체ften Save-Pack-/Restore-Routinen gibt es keinen expliziten Transfer der RNG-Tabelle/des Cursors. Siehe RNG (research/rng.md), Save (research/menus-and-save.md) und Reset (research/initialization-and-resets.md); Warmstart-RAM-Verhalten bleibt offen.
+
+
+## Zus채tzlicher Befund: Weltkarte bis Encounterrecord
+
+Die Weltkarte 체bergibt Stil, Quelle und Gruppen-ID an den Battle-Loader. Der Generator liest einen 8-Byte-Kandidatenblock, mischt und begrenzt Gruppen nach Gesamtbreite und schreibt sechs Gegnerpl채tze samt Slotflagbyte in den dynamischen Record bei $7F:F756. Schleifen- und Adresspfade sind dokumentiert, konkrete Monster-/Gruppendaten bleiben payloadabh채ngig. Siehe [World encounters](research/world-map-and-encounters.md) und [Battle generator](research/battle.md).
