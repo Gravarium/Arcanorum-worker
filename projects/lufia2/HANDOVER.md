@@ -80,3 +80,8 @@ Der Bootseed $96 und der Save-Codecseed sind getrennt: Boot seeding in einem Sou
 ## Zusätzlicher Befund: Weltkarte bis Encounterrecord
 
 Die Weltkarte übergibt Stil, Quelle und Gruppen-ID an den Battle-Loader. Der Generator liest einen 8-Byte-Kandidatenblock, mischt und begrenzt Gruppen nach Gesamtbreite und schreibt sechs Gegnerplätze samt Slotflagbyte in den dynamischen Record bei $7F:F756. Schleifen- und Adresspfade sind dokumentiert, konkrete Monster-/Gruppendaten bleiben payloadabhängig. Siehe [World encounters](research/world-map-and-encounters.md) und [Battle generator](research/battle.md).
+
+
+## Zusätzlicher Befund: Kapselturn
+
+Der Capsule-Recordpointer und Statusmaskentest entscheiden, ob Actorbyte $10 in die gemeinsame drei Byte breite Turnqueue kommt. Er nutzt sechs skalierte RNG-Ziehungen für seinen Prioritätswurf und routet danach über Actionrecordload zum konfigurierten Battle-Script. Das belegt den Ablauf, aber keine konkrete Kapselaktion oder AI-Auswahl. Details: [capsule-monsters.md](research/capsule-monsters.md) und [battle.md](research/battle.md).
