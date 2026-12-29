@@ -153,7 +153,7 @@ The local run passed all six checks.
 
 ## Reproducible capsule turn eligibility checks
 
-`tools/capsule_turn_eligibility_test.c` calls the source-extracted capsule turn queue routine on a synthetic 24-bit bus. Two cases verify that a null capsule record pointer and a nonzero pointer with status bits in the shared no-turn mask leave the 36-byte turn-queue region untouched. Both branches return before random-priority generation. The fixture does not test an eligible Capsule turn, action parameters, original battle data, or ROM/runtime behavior.
+`tools/capsule_turn_eligibility_test.c` calls the source-extracted capsule turn queue routine on a synthetic 24-bit bus. The harness verifies that a null capsule record pointer leaves the 36-byte turn-queue region untouched, then tests all 224 status-byte values whose bits intersect the shared `$2C` no-turn mask; each masked case also leaves the queue untouched. Both branches return before random-priority generation. The fixture does not test an eligible Capsule turn, action parameters, original battle data, or ROM/runtime behavior.
 
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 
@@ -162,4 +162,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-turn-eligibility-test
 ```
 
-The local run passed both checks.
+The strict local C11 run passed 225 checks.
