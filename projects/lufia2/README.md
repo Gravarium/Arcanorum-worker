@@ -60,6 +60,10 @@ Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekt
 
 Der Arbeitsauftrag gilt für das **gesamte Spielsystem**. Dazu gehören auch Questketten und konkrete Rätsel pro Ort sowie sämtliche Wege, auf denen Spielzustände initialisiert, zurückgesetzt, gespeichert, geladen, geheilt oder nach einem Szenenwechsel wiederhergestellt werden. Ein allgemeiner VM-Befund gilt nicht als fertige Quest- oder Rätselanalyse.
 
+## Aktueller Build- und Teststatus
+
+Der gepinnte Linux-Release-Checkout wurde sauber neu gebaut; `Lufia2Recomp` wurde erfolgreich gelinkt. Für den Hauptbuild sind keine CTest-Tests registriert. Vorhandene Plattform-Smokes bestanden in einem temporären Runner, nachdem ungültige Mode-7-Testfixtures korrigiert wurden; das optionale offizielle Testsetup des gepinnten Plattform-Submoduls verweist außerdem auf mehrere nicht vorhandene Testdateien. Details, Befehle und Grenzen stehen im neuesten [Arbeitsprotokoll](PLAN.md).
+
 ## Codebefunde zu RNG und Ahnenhöhle
 
 Der Referenzstand wurde auf `cc7e14744606e2e3b642101e8d440d8cc0e1f98f` festgesetzt. Der RNG nutzt eine 55-Byte-Tabelle mit in-place XOR-Refills. Zufallswerte mit Grenze entstehen durch das obere Produktbyte. Die Seedroutine mischt die Tabelle vor dem ersten anschließenden Bytezugriff dreimal vor; dieser Zugriff löst wegen des gespeicherten Index 54 noch einen Refill aus. Herkunft des Seedwerts und Aufrufpfad bleiben offen.
