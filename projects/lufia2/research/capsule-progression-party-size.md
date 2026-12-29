@@ -19,7 +19,7 @@ These dimensions are independently sourced and should not be collapsed into a si
 
 The battle setup code initializes `WRAM_BATTLE_CAPSULE_RECORD` to `$10DF`, then tests byte `$0A7F`. If that byte is `$FF`, its 8-bit increment wraps to zero and the setup replaces the capsule record pointer with zero. The turn queue only queues the capsule if this pointer is nonzero and the capsule record has no “cannot act” status bits. The battle-result path also skips capsule experience when `$0A7F` has its high bit set. Taken together, the source supports this narrow operational rule: `$0A7F = $FF` disables the capsule battle record/XP path; nonnegative values leave the record pointer enabled and do not trigger the XP early exit.
 
-The byte is still catalogued as unknown in the generated WRAM header. Other observed uses: default-record initialization writes `$FF`; capsule menu/session paths compare or write `7`, and the bulk capsule reset/load code loops over seven saved IDs when the byte is `7`; main-menu code uses the same byte as a special scene-mode gate. This prevents safely renaming it as a universal “capsule present” flag. It does establish the battle behavior of `$FF`, rather than merely inferring behavior from storage sizes.
+The byte is still catalogued as unknown in the generated WRAM header. Other observed uses: default-record initialization writes `$FF`; capsule menu/session paths compare or write `7`, and the bulk capsule reset/load code loops over seven saved IDs when the byte is `7`; main-menu code toggles this scene-mode value between `7` and `$FF`. A direct symbol/address search in the pinned C source finds stores of those two values, but no explicit store of values `0–6`; indirect/native paths are not ruled out. This prevents safely renaming it as a universal “capsule present” flag. It does establish the battle behavior of `$FF`, rather than merely inferring behavior from storage sizes.
 
 ## Capsule record selection
 
@@ -92,6 +92,7 @@ All paths below are relative to the pinned `lib/lufia2-decomp` submodule:
 
 - `src/system/wram.h` — scene, menu, battle party, capsule record, and target array sizes/addresses.
 - `src/field/field_scene_reset.c` — initialization of the five scene party ID cells.
+- `src/actor/party_scene.c` — rebuild loops all five scene indices and initializes a scene actor for each non-`$FF` ID; this proves five possible records, not the identity/composition of the fifth actor.
 - `src/text/text_party_commands.c` — field party add/remove scans over the five-cell list.
 - `src/party/party_records.c` — four-member menu party add/remove behavior.
 - `src/battle/battle_targets.c` — four party record filling and separate capsule target-unavailable marker.
