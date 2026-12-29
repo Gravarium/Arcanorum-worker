@@ -1216,3 +1216,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$83:BCC8` ruft `$83:BDFC` nur im Richtungsmarkerzweig auf; `$83:BDFC` hat einen nichtnull Actionrequest, einen internen Wert-/Richtungscheck und startet bei Carry-set `$80:E722` mit `X=0,Y=2` (Maplisten-Kontext 0, Schlüssel 1).
 - Der Rückgabecarry steuert den anschließenden Bewegungsabschluss bzw. Blockierpfad. Konkrete Richtungs-/Maptabellenpayload und semantischer Actionbyte-Name bleiben offen.
 - Ergänzt: `research/field-and-collision.md`. Quellcodeableitung, keine Original-ROM-Laufzeitprüfung.
+
+
+### Sauberer Release-Build am 2026-12-29
+
+- Im gepinnten Checkout `reference/Lufia2SNESRecomp` wurde ein sauberer Release-Build bis zum Linken von `build/linux/Lufia2Recomp` fortgesetzt; der vollständige Build und der anschließende inkrementelle Build endeten mit Exitcode 0.
+- `ctest --test-dir build/linux -N` ergab 0 registrierte Tests. Das bestätigt keine Laufzeitabdeckung.
+- Keine Quelländerung im Referenzcheckout, keine ROM und keine vollständige `gamedata` im Buildlauf verwendet. Details und Grenzen: [tests/README.md](tests/README.md).
