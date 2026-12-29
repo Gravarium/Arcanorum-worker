@@ -308,4 +308,4 @@ The event VM report now indexes fixed-X callsites to `$80:E722`: map header `Y=$
 
 ## L2RD inventory parser tests
 
-Added `tools/test_l2rooms_inventory.py` with four synthetic cases: a valid raw empty map, duplicate IDs, payload CRC mismatch, and compressed decoded-size rejection. The exact parser copied from the archive and these tests ran via unittest in `/tmp`; all 4 passed. This validates structural checks only and does not verify original ROM identity or map payload correctness. Reproduction command: `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`.
+Added `tools/test_l2rooms_inventory.py` with five synthetic cases: valid raw and codec-2 maps, duplicate IDs, payload CRC mismatch, and compressed decoded-size rejection. The exact current test file and archived parser ran via unittest in `/tmp`; all 5 passed. This validates structural checks only and does not verify original ROM identity or map payload correctness. Reproduction command: `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`.
