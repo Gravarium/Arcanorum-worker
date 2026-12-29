@@ -1,0 +1,57 @@
+# Lufia-II-Projekt: zentrale Übergabe
+
+Dieser Eintrag bündelt den bisherigen Arbeitsstand im separaten Walker-Bereich. Er ist der Einstieg nach einem Chat- oder Kontextwechsel; die verlinkten Berichte enthalten detaillierte Funktionspfade und Belege.
+
+**Ablage:** Gravarium/Arcanorum-worker/projects/lufia2/  
+**Arbeitsbranch:** codex/lufia2-project-area-20261120  
+**Ziel:** ein belegtes technisches Verständnis der Spielsysteme als Grundlage für ein eigenständiges 2D-Spiel und, soweit später möglich, einen originalgetreuen PC-Port. Das Projekt ist nicht abgeschlossen.
+
+## Was bereits gesichert ist
+
+- Quellenherkunft und Clone-Basis sind festgehalten. Der Recompiler ist unter reference/Lufia2SNESRecomp als Git-Submodul verknüpft; die Decomp- und Plattform-Untermodule sind auf konkrete Commits gepinnt. Siehe [SOURCE-CHECKOUT.md](SOURCE-CHECKOUT.md).
+- ROM-Fassungen und bekannte Prüfsummen, lokale Verfügbarkeit, Datenextraktionsgrenzen und Laufzeitbelegstatus sind dokumentiert. Siehe [README.md](README.md) und [research/source-map.md](research/source-map.md).
+- Die vorhandenen Berichte beschreiben nachverfolgte Zustands-, Kontroll- und Datenpfade der Spielsysteme. Sie unterscheiden Quellcodebefunde, synthetische Harnessprüfungen, ROM-Datenprüfungen, Originalbeobachtungen und offene Hypothesen.
+- Kleine Analysewerkzeuge und Prüf-Harnesses liegen unter tools/ und tests/; Inventar und Prüfumfang stehen in [research/project-inventory.md](research/project-inventory.md) und [tests/README.md](tests/README.md).
+
+## Exakte Clone-Basis
+
+| Bestandteil | Repository | Gepinnter Commit |
+|---|---|---|
+| SNES-Recompiler und Projekt-Submodule | [Cellenseres/Lufia2SNESRecomp](https://github.com/Cellenseres/Lufia2SNESRecomp) | 8c0c315d036ce38f48c18c1c766c78c7082e180b |
+| Portable Decomp-/Spiellogik | [Cellenseres/Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp) | 91041650eadc44c80801a24eca026ecf43689590 |
+| SNES-Recompiler-Plattform | [Cellenseres/snesrecomp-platform](https://github.com/Cellenseres/snesrecomp-platform) | 25dc98101fa9fdc1aead9c8c0c75c154cf1958b6 |
+
+Das Hauptrepo ist ein Submodul im Walker-Repo; die .gitmodules-Datei bestätigt Pfad und Repository-URL. Die Befunde beziehen sich auf die oben genannten Revisionen, nicht automatisch auf aktuelle main-Branches. Die Reproduktion steht in [SOURCE-CHECKOUT.md](SOURCE-CHECKOUT.md).
+
+## Analysierte Bereiche und vorhandene Berichte
+
+| Bereich | Aktueller dokumentierter Stand |
+|---|---|
+| Initialisierung und Reset | Boot, Feldszenen, Save-/Load-, Karten-Event-, Recovery- und Höhlenpfade; Lebenszyklusmatrix und einzelne Handoffs offen. [Bericht](research/initialization-and-resets.md) |
+| Weltkarte und Begegnungen | RNG-/Schrittzählerpfade und Auswahlstruktur verfolgt; konkrete Tabellenpayload und Gruppenzuordnung offen. [Bericht](research/world-map-and-encounters.md) |
+| Feld, Kollision und Maps | Bewegung/Probe, Spanbedingungen, Masken und Block-/Commit-Pfade; echte Mapattribute und konkrete Triggerfolgen offen. [Bericht](research/field-and-collision.md) |
+| Events, Quests und Rätsel | Event-/Textflags und VM-/Condition-Grundlagen; Secret Skills Cave mit Schalter-, Säulen-, Bodenplatten-, Tür- und RESET-Verhalten beobachtet; vollständige Quest- und Ortsketten offen. [Events](research/events-and-puzzles.md), [Quests](research/quests-and-story.md), [Map-/Eventindex](research/map-and-event-index.md) |
+| Kampf | Queue/Initiative, Zielwirkung, Status, Recovery, Ergebnis-/Exit-Cleanup, Zielauswahl, Encounter-Loader, Enemy-Slots und dynamischer Insert quellseitig nachverfolgt; Actor-/Encounter-/Scriptdaten und Laufzeitpfade offen. [Bericht](research/battle.md) |
+| Party und Fortschritt | EXP-Kurvenformel, Levelschleife und Stat-Growth-Ablauf nachvollzogen; Tabellenwerte und exakte Kurven offen. [Bericht](research/party-and-progression.md) |
+| Items, Ausrüstung, Zauber und Shops | Recordlayouts, Inventar-/Ausrüstungs- und Kauf-/Verkaufpfade, Spellpointer, Kosten/MP und Spell-Shop-Lernprüfung verfolgt; konkrete Daten/Wirkungen offen. [Bericht](research/items-magic-equipment.md) |
+| Kapselmonster | Feeding-/Formfortschrittslogik und Recordpfade; 178 synthetische Harnesschecks bestanden; Tabellenwerte und ROM-Laufzeit offen. [Bericht](research/capsule-monsters.md) |
+| Ancient Cave | Generatorphasen, Zufall, Itemfilter und ausgewählte USA-Lootdaten geprüft; vollständige Raumgraph-/Objekt-/RNG- und Persistenzpfade offen. [Bericht](research/ancient-cave.md) |
+| Speichern und Menüs | vier SRAM-Slots, Checksumme, gepackter Record, Preview-/Save-Aufrufer und Restore-Teilpfade; 52 Bytes im Save-Record sind quellseitig unzugeordnet. [Bericht](research/menus-and-save.md) |
+| RNG | Seed-/Refill-/Skalierungsroutinen und Höhlenhelfer; Harness deckt ausgewählte mathematische Fälle, nicht den spielweiten Aufrufstrom. [Bericht](research/rng.md) |
+| Audio | Boottransfer, APU-Portprotokoll, Queues und Reset; Track-/Ressourcenzuordnung und Hörprüfung offen. [Bericht](research/audio-system.md) |
+| PC-Port-Konfiguration | vorhandene config.ini bleibt beim Start; Ctrl+R lädt den Power-On-Snapshot und erhält SRAM, setzt INIs nicht zurück. [Bericht](research/pc-config-and-reset.md) |
+| Optionale Tischspiele | Brettspiel, Poker und Card-Table-/Spaltenpfade quellseitig untersucht; konkrete Payload, sichtbare Namen und Auszahlungsdaten teilweise offen. [Brettspiel](research/board-game.md), [Poker](research/poker.md), [Card Table](research/card-table.md) |
+| Arek / Arek Daos Shrine | Intro-/Text-/Schreinspur mit offenen ROM-Belegen; späterer Auftritt oder geheimer Trigger ist nicht belegt. [Bericht](research/arek-and-arek-daos-shrine.md) |
+| Regionen | USA-/Japan-Programmpfade und Adressmappings sowie europäischer US-Codepfad dokumentiert; vollständiger Daten-/Gameplayvergleich offen. [Bericht](research/region-differences.md) |
+
+## Grenzen und belegte Prüfungen
+
+- Historisch bereitgestellte ROM-Kennungen stehen in README.md. Sie belegen nicht, dass die ROM-Binärdateien im aktuellen Workspace liegen. Zuletzt war dort keine ROM und keine vollständige extrahierte gamedata vorhanden.
+- Eine ausgewählte USA-ROM-Prüfung dekodierte 680/680 Ressourcen; ausgewählte Ancient-Cave-Lootdaten wurden gelesen. Japan wurde erkannt, aber nicht mit dem USA-Programm vollständig verglichen.
+- Der öffentliche Referenzcheckout enthält eine portable C-Rekonstruktion und gepflegte Programmlistings, keinen wiederherstellbaren Original-C-Code und keine vollständige ROM-Payload. Map-, Grafik-, Text-, Gegner-, Spell-, Audio- und sonstige Datentabellen bleiben teilweise ROM-/gamedata-abhängig.
+- Synthetische C-Harnesses prüfen rekonstruierte Routinen gegen unabhängige Formeln. Das ist keine Ausführung der originalen SNES-ROM. Im Referenzcheckout wurden keine CTest-Fälle gefunden; frühere Builds und Harness-Ergebnisse sind mit Grenzen im [Arbeitsprotokoll](PLAN.md) notiert.
+- Im öffentlichen Walker-Bereich bleiben ROM-Dateien und extrahierte Originalressourcen außen vor. Die Source-Pins und funktionalen Analyseberichte bleiben sichtbar, sodass die Herkunft der Referenz nicht verschleiert wird.
+
+## Arbeitsfortsetzung
+
+Der vollständige Status ist in [PROJECT_STATE.md](PROJECT_STATE.md) zusammengefasst. Für die laufende Aufgabenliste und datierte Prüfschritte siehe [PLAN.md](PLAN.md). Weiterarbeiten am nächsten offenen, belegbaren Systempfad; bei jedem Schritt konkrete Fundstellen, tatsächlich ausgeführte Prüfungen und offene Daten-/Laufzeitlücken festhalten. Keine Vollständigkeit behaupten, solange die offenen Bereiche nicht geprüft sind.
