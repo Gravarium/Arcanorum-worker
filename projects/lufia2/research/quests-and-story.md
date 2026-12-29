@@ -72,3 +72,19 @@ Solange einer dieser Belege fehlt, wird die Kette als teilweise oder offen marki
 - `src/text/text_conditions.c`, `src/text/text_party_commands.c`: Dialogbedingungen und questrelevante Party-/Item-/Gold-/Objektaktionen.
 - `src/field/field_event_triggers.c`: Trigger am Probe- und Positionspfad.
 - `docs/FUNCTION_INDEX.md`: Adress- und Verified-Index der genannten Routinen.
+
+## Feldskriptzustand: Flagnummer und acht Ausführungsslots
+
+Der Feldskript-Flagraum `$7F:D100` wird direkt aus dem Operand `n` adressiert: Byteindex ist `n >> 3`, Bitmaske ist `1 << (n & 7)` (die konkrete Maske wird aus `$80:BE45` gelesen). Opcodefamilien `$01/$0C` verzweigen bei gesetzt/gelöscht; `$08/$09` setzen/löschen. Diese Nummern gehören zur Feldskript-VM und sind nicht automatisch dieselben wie die allgemeinen Text-/Eventflags bei `$7E:077E`.
+
+Die Event-VM hat acht laufende Slots. Der belegte Speicherzusammenhang ist:
+
+| Zustand | Basis / Layout | Belegter Zweck |
+|---|---|---|
+| Resume-Zeiger | `$7F:D134`, 3 Bytes pro Slot | 16-Bit-Zeiger plus Bankbyte; `EventSleep` legt den Fortsetzungspunkt hier ab. |
+| Slot-Bits | `$7F:D14C`, 1 Byte pro Slot | Bedingungsbyte; Handler `$19` prüft Bit 7. |
+| Slotvariablen | `$7F:D15C + 8*v + slot`, `v=0..3` | Vier 8-Bit-Werte pro Slot, mit 8-Byte-Stride zwischen Variablen. |
+| Timer/armed | `$7F:D18C`, 1 Byte pro Slot | Bit 7 markiert armed; Bits 0–6 tragen den Framewert. `$00`-Ende disarmt den Slot; Wait setzt Bit 7 und speichert den Resume-Zeiger. |
+| Gemeinsames Condition-Arbeitsbyte | `$7F:D19A` | Temporäres Ergebnis der Condition-Prüfung; Bit 7 bedeutet wahr. |
+
+Quellbasis: `event_script_internal.h` Konstanten; `field_event_script.c` `Lufia2EventSleep`, `EventOpEnd`, Flaghandler und Condition-Speicherpfad. Die Tabellen belegen die VM-Speicherstruktur, aber nicht, welche konkreten Story-/Questflags in einer bestimmten Szene benutzt werden oder welche dieser Bereiche über jeden Reset-, Kartenwechsel- oder Save/Load-Pfad erhalten bleiben. Das bleibt ein separater Laufzeit-/Callerpfad.
