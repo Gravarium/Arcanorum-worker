@@ -1,0 +1,47 @@
+# Item use and consumption flow
+
+## Scope and evidence
+
+This report follows field-menu item selection through eligibility, target validation, application, and inventory consumption in the pinned source basis recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Primary files:
+
+- `lib/lufia2-decomp/src/menu/menu_list_actions.c`
+- `lib/lufia2-decomp/src/item/menu_application.c`
+- `lib/lufia2-decomp/src/item/inventory_menu_consume.c`
+- `lib/lufia2-decomp/src/item/inventory_consume.c`
+- `lib/lufia2-decomp/src/item/item_commands.c`
+
+This is source evidence. No ROM-backed execution was available.
+
+## Confirmed menu sequence
+
+For a selected item, `Lufia2MenuUseSelectedItem` at `$82:ABB1`:
+
+1. Loads the selected item record through `$82:FBEE` and rejects an empty selection.
+2. Selects the use-context flag from item-record byte `WRAM_RECORD_BUFFER + $0D`: bit `$01` for context value 2, otherwise bit `$40`. A clear requested bit rejects the use.
+3. Reads the effect field at `WRAM_RECORD_BUFFER + $0F`. If it is zero, the routine calls the direct-use helper at `$82:AE6F`; helper carry set rejects, otherwise the UI finishes the use path.
+4. For a nonzero effect field, it prepares the menu list and repeatedly selects a target. Each selected target is checked through `$81:EFDF` (`Lufia2CheckMenuItemTargets`). A failed target check routes through the menu's retry/cancel handling. A valid target leads to `$81:EF93` (`Lufia2ApplyMenuItem`) followed immediately by `$81:F034` (`Lufia2InventoryConsumeMenuItem`).
+5. After application and consumption, the menu updates/clears target state, redraws, and reloads the item before offering another target. The outer loop can therefore apply a multi-target item to more than one selected target while re-reading the remaining inventory quantity.
+
+This establishes the source ordering: application occurs before the one-unit inventory consume call for each accepted target.
+
+## Application and target checking
+
+- Both target checking and application copy the selected item ID into working state, initialize the action target mask from `WRAM_MENU_EFFECT_TARGET_MASK`, and load the item record.
+- Both load a 16-bit item record value at `WRAM_RECORD_BUFFER + $16` into Y and set the script data bank to `$96`. They initialize `WRAM_MENU_EFFECT_KIND` to zero before entering the shared script/action chain.
+- Application calls `$81:FAC9`, `$85:CD8C`, `$85:CE21`, and `$85:CD10` in that order.
+- Target checking calls `$81:FAC9`, `$85:CD8C`, and `$85:D711`; it converts the final carry into a byte result and returns carry set when that result is zero.
+- The script argument, action target, item record pointer, and returned effect state are shared through WRAM. This report does not assign names to all script commands or treat the child address sequence as a complete item VM specification.
+
+## Consumption mechanics
+
+- `Lufia2InventoryConsumeMenuItem` masks the item ID to nine bits, ORs in `$0200`, and calls `$81:F15B` (`Lufia2InventoryConsumeRequestedItem`). The marker encodes a request for one item using the inventory's quantity field.
+- The consume routine finds the first matching nonempty inventory entry by scanning the 96 packed 16-bit inventory slots from the end toward the beginning. It extracts the requested quantity from the upper seven bits.
+- The slot-removal routine subtracts that quantity. If a remainder remains, it writes the updated quantity with the same item ID; otherwise it clears the entry.
+- Since the menu consumer sets the one-unit marker, this path consumes one matching item per accepted target iteration. The exact behavior for duplicate stacks follows the reverse scan: the last matching entry encountered by that scan is selected.
+
+## Limits and open questions
+
+- Zero-effect direct-use behavior routes to `$82:AE6F`; the complete helper semantics and whether all such effects consume an item are not described here.
+- The item record's `+$0D` flag meanings are context-dependent; this report records the specific gates without assigning broad names.
+- The script/data field at `+$16`, all target script commands, action effects, and retry/cancel message meaning need full opcode/caller coverage.
+- This path is source-mapped only. A deterministic fixture should verify target failure, success, repeated targets, multiple stacks, and depletion-to-empty against the exact ROM when available.
