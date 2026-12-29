@@ -83,3 +83,8 @@ Traced `$82:F22B` preview construction: four 18-byte records at `$7E:A5F3 + slot
 Cross-referenced all source references to the 2 KiB `$7E:3800` buffer. The load decrypt loop populates offsets `$0004..$07FF` (including the tail) and separately copies byte `$00`; clear-slot path zeroes the full 2 KiB buffer, battle command setup writes only `$7E:3800..$7E:38BF`, battle tile copying reads it as source, and menu alternate-graphics selection reads `$7E:3810`. Normal state packing leaves the checksum-covered trailing 36-byte span untouched. Updated the save report, coverage and project state; new-game initialization is still unresolved.
 
 Correction from byte-level review of `$80:914B`: the game read/decrypt routine writes decrypted offsets `$0004..$07FF` and copies byte `$00`, leaving work-buffer offsets `$0001..$0003` untouched. The trailing 36-byte span is inside the decrypted range and is refreshed from SRAM on load. Corrected the report and coverage wording.
+
+
+## Cold-start save-buffer initialization
+
+Inspected the pinned `snesrecomp` startup: `SnesInit` calls `snes_reset(g_snes, true)`, which zeroes all `0x20000` WRAM bytes. Lufia's boot clear only covers mirror offsets `$0000..$1DFF`; the buffer at `$7E:3800` is outside it. Thus the pinned PC runtime's fresh hard-start buffer begins zero, while continuation loads refresh bytes `$0004..$07FF` from SRAM. Exhaustive unbound game writes between cold start and a new-game save remain unverified. Updated save report, coverage and project state.
