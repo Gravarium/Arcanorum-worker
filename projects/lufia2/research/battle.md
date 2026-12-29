@@ -163,6 +163,25 @@ Bei Immediate-Werten holt `BattleScriptValue` ein 16-Bit-Wort; Bit 15 kennzeichn
 
 Opcode-Zuordnung und Namen stammen aus dem C-Dispatch in `battle_script.c`; sie sind keine Auswertung konkreter Scriptbytes der USA-ROM. Insbesondere fehlen weiterhin genaue Script-Daten, menschenlesbare Bedingungs-/Aktionssemantik je Record und die ROM-Zuordnung realer Gegnerentscheidungen. Die nicht im C-switch aufgeführten Handler werden hier nicht semantisch beschrieben.
 
+### Brücke vom Script zum Aktionsdispatcher
+
+Opcode `$01` ruft aus der Battle-Script-VM den gemeinsamen Dispatcher `$81:A832` auf. Vor dem Childcall werden Actor-Lokalbasen, Scriptpointer, Scriptbasis und Banken im VM-Kontextstack gesichert. Nach der Rückkehr wird der Aktionsarbeitsbereich gelöscht und der gesicherte Scriptkontext wiederhergestellt. Das belegt, dass ein Script eine reguläre Battleaktion auslösen und danach weiterlaufen kann; das konkrete Aktionsverhalten bleibt beim gemeinsamen Dispatcher und seinen Handlern.
+
+Die expliziten Setup-Handler schreiben Aktionscode und teilweise Argument in `$7F:F454` und `$7F:F456`:
+
+| Scriptopcode | Geschriebener Aktionscode | Argument |
+|---|---:|---|
+| `$28` | 1 | 0 |
+| `$29` | 4 | unverändert |
+| `$2A` | 6 | unverändert |
+| `$2B` | 3 | folgendes 16-Bit-Wort |
+| `$2E` | 13 | unverändert |
+| `$3E` | 11 | folgendes Byte |
+| `$41` | 12 | unverändert |
+| `$53` / `$54` | 9 / 25 | folgendes Byte; zusätzlich wird der aktuelle Direct-Page-Wert ins Bedingungsfeld geschrieben |
+
+Diese Tabelle beschreibt nur den vom VM-Handler gesetzten Dispatcherzustand. Sie ordnet Aktionscodes nicht allgemein sichtbaren Spielaktionen zu und sagt nichts darüber aus, ob ein Scriptopcode in einer konkreten Gegner-ROM-Tabelle vorkommt. Die bereits dokumentierten gemeinsamen Aktionshandler bleiben die Quelle für Wirkungsdetails.
+
 ## Status-Ticks und Rundengrenze
 
 `Lufia2BattleExecuteTurns` erreicht beim ersten Queueeintrag mit Actorbyte `0` die Rundengrenze und ruft in dieser Reihenfolge auf: `$81:C600` Status-Tick, `$85:9099` Ablaufprüfung zeitlich begrenzter Statuszustände und `$85:8F67` Erholungsprüfung. Damit sind diese Schritte im Quellpfad an die leere Turnqueue gebunden.
