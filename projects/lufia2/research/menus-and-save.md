@@ -108,3 +108,22 @@ Nach erfolgreichem Record-Unpack folgen mehrere Vorbereitungs-/Rebuild-Calls. De
 Im untersuchten Original-Spielpfad wird SRAM mit vier binären Save-Slots geschrieben; eine INI-Datei ist darin nicht vorhanden. Recompiler-/Launcher-Einstellungen sind eine andere Host-Anwendungsebene und dürfen nicht mit dem ursprünglichen Spielsave gleichgesetzt werden. Sie wurden hier nicht als Teil des SNES-Saveformats untersucht.
 
 Offen bleiben insbesondere die genaue Record-Unterfeldkarte über alle `0x435` Bytes, die vollständigen Bedeutungen der drei zusätzlichen Feldbytes und der fünf Restore-Vorbereitungshandoffs sowie Savepunkt-/Menübedingungen und Regionsabweichungen. Der Ablauf oben ist quellseitig nachverfolgt; in diesem Arbeitsschritt wurde kein Originalspiel geladen.
+
+
+### Cursorrechnung für den gepackten Inner-Record
+
+Aus den expliziten `X`-Schreibschritten von `Lufia2SavePackState`, `Lufia2SavePackPartyRecord` und den Tail-Copy-Routinen ergibt sich folgende überprüfbare Cursorrechnung. Adressen sind relativ zum 16-Bit-WRAM-Offset; Enden sind inklusiv.
+
+| Bereich | Länge | belegter Cursorbereich |
+|---|---:|---|
+| kopierte fünf Bytes vom Party-/DP-Record | 5 | `$3E:3BC8–3BCC` |
+| fünf Bytes aus `$0A7B–$0A7F` | 5 | `$3E:3BCD–3BD1` |
+| Statebuffer-Copy, Y=`$E9..$00` | 234 (`0xEA`) | `$3E:3BD2–3CBB` |
+| gepackte Itemcounts, Y=`$FF..$00` | 256 (`0x100`) | `$3E:3CBC–3DBB` |
+| sieben gepackte Partyrecords | 7 × 62 | `$3E:3DBC–3F6D` |
+| Capsule-Tailcopy | 63 (`$3F`) | `$3E:3F6E–3FAC` |
+| Battle-Submenu-Tailcopy | 28 (`$1C`) | `$3E:3FAD–3FC8` |
+
+Die 62 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 24 direkte Vital-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes und vier gepackte High-/Statusbytes.
+
+Damit reichen die hier identifizierten Cursor-Schreibbereiche von `$3BC8` bis einschließlich `$3FC8`. Die innere Prüfsumme umfasst laut `Lufia2SaveRestoreState` jedoch `0x435` Bytes von `$3BC8` bis `$3FFC`. Somit bleiben `$3FC9–$3FFC` (52 Bytes) in der expliziten Cursorrechnung unzugeordnet. Die Routine zählt sie in der Prüfsumme mit, aber der aktuelle Pfad weist ihnen keine Bedeutung zu. **Nicht belegt** ist, ob andere Writer sie vor dem Packen setzen, ob sie reserviert sind oder ob ihr Inhalt aus vorherigem Bufferzustand stammt. Bis zur Caller-/Writerprüfung darf der Bereich weder als Padding noch als fachlicher Datensatz bezeichnet werden.
