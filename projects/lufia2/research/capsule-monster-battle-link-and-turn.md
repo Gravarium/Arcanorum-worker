@@ -1,6 +1,6 @@
 # Capsule monster battle link and turn eligibility
 
-Status: bounded source-level path. This report covers battle pointer setup, turn eligibility and reward routing; it does not claim a full capsule ability/action reconstruction.
+Status: bounded source-level path. This report covers battle pointer setup, turn eligibility, reward routing, and the action-parameter lookup boundary; it does not claim a full capsule ability/action reconstruction.
 
 ## Evidence basis
 
@@ -12,6 +12,11 @@ Pinned source files inspected from `Cellenseres/Lufia2SNESRecomp`:
 - `lib/lufia2-decomp/src/battle/battle_setup_internal.c`
 - `lib/lufia2-decomp/src/battle/battle_turn_order.c`
 - `lib/lufia2-decomp/src/battle/battle_action_prepare.c`
+- `lib/lufia2-decomp/src/battle/battle_action_records.c`
+- `lib/lufia2-decomp/src/battle/battle_action_work.c`
+- `lib/lufia2-decomp/src/battle/battle_special_actions.c`
+- `lib/lufia2-decomp/src/battle/battle_action_followups.c`
+- `lib/lufia2-decomp/src/battle/battle_party_commands.c`
 - `lib/lufia2-decomp/src/battle/battle_results.c`
 - `lib/lufia2-decomp/src/battle/battle_internal.h`
 - `lib/lufia2-decomp/src/system/wram.h`
