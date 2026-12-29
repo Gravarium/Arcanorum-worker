@@ -107,3 +107,15 @@ Source tracing of `battle_turn_order.c`, `battle_turn_queue.c`, and `battle_turn
 - The queue WRAM declaration gives 12 three-byte entry slots. This report does not infer a maximum simultaneous actor count from the declaration alone; terminator movement and full-capacity edge behavior still need a focused proof/fixture.
 
 This confirms the ordering and stable-tie rule from implementation source. It does not confirm actual ROM priorities, random draw sequences for a battle, D-register caller state at every priority call, or the complete queue full case. No ROM-backed battle or runtime replay was run.
+
+
+## Queue capacity and removal contract
+
+The fixed WRAM declarations are four battle-party actor-record slots and six enemy-record slots. `BattleQueueCapsuleTurn` contributes at most one capsule entry in its shown pass. If each eligible party/enemy/capsule slot is inserted at most once, the normal collection has at most `4 + 6 + 1 = 11` active entries in a 12-slot queue, leaving one zero actor terminator. `BattleInsertTurnBody` shifts the old terminator along with entries when inserting inside that normal capacity, but it contains no explicit guard for inserting beyond the allocated 12 records.
+
+Queue maintenance has two different dead-actor paths:
+
+- `Lufia2BattleInvalidateTurnQueueActor` scans entries to the zero actor terminator and changes matching actor bytes to `$FF`. `Lufia2BattleExecuteTurns` skips a nonzero `$FF` entry and advances by three bytes, so invalidation preserves the positions of remaining queued turns.
+- `Lufia2BattleRemoveTurnQueueActor` searches the fixed `12*3` byte span; on a match it shifts later three-byte records left and zeroes the final slot. A miss returns at the span end without modifying the queue.
+
+The bound above is **conditional on the ordinary one-per-slot collection**. The C-level insertion body does not itself enforce it; this pass did not discover an ordinary second insertion site, but special follow-up paths or corrupted state should be audited independently before claiming a universal queue safety proof.
