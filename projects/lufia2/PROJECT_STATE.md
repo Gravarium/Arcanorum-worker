@@ -333,3 +333,5 @@ The Capsule battle report now traces the action work parameter at `$7F:F456` thr
 The readable-text scan for `Arek/Arec/Daos` was rerun on the pinned checkout and returns the same four files already listed in the Arek report. This confirms only the checkout's readable names and comments; encoded ROM text, numeric event references and hidden runtime triggers remain untested.
 
 These additions are archived in [the Capsule battle report](research/capsule-monster-battle-link-and-turn.md), [Coverage](COVERAGE.md), and [Work log](WORK_LOG.md).
+
+The Capsule action-pointer helper also has six passing strict C11 synthetic checks for parameter doubling, 16-bit wrap, bank-crossing lookup, and result arithmetic. No original table words were used; source-data reachability is still unknown.
