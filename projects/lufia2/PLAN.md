@@ -1140,3 +1140,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geprüfter Quellstand: Lufia2SNESRecomp `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp `91041650eadc44c80801a24eca026ecf43689590`, Plattform `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
 - Belegstatus: `$81:B1A3` / `$81:B1C9` Scriptwahl, `$85:B452` Opcodefetch-/Pointertabelle, Opcode `$01` als Call `$81:A832`, und Actiontyp `$1F`-Maske plus Lookup `$81:A867` aus gepinntem C nachvollzogen. Der allgemeine Battler-Resolver belegt keine konkrete Gegner-AI.
 - Grenzen: keine ROM-/gamedata-Scriptbytes im Workspace; keine neue Laufzeitausführung und kein Emulatortrace in diesem Schritt. Konkrete Gegnerauswahl, Gewichte/Branches und Scriptoperanden bleiben offen.
+
+
+### Battlerrecord-Felder präzisiert (2026-12-29)
+
+- `$81:B1C9` liest den Wert an resolved WRAM-Base + `$4A` als relativen Scriptoffset in Y. Wenn er null ist, setzt der Aufrufer Y auf `$EF20` und startet über die relative Routine den Default `$85:EF20`.
+- Bei nichtnull Offset liest `$81:B1C9` separat Recordfeld `$50` als Actor-/Charakter-ID. `$81:FCE2` löst die `$96`-Recordbasis; `$81:FAC9` addiert den relativen Offset und ruft danach `$85:B452`.
+- Damit sind Offset `$4A` und Actor-ID `$50` funktional getrennt. Die Payloadwerte pro Gegner bleiben mangels ROM-/gamedata offen.
+- Fundstellen: `battle_action_script.c`, `battle_character.c`, `battle_relative_script.c`, `battle_script.c`; Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
+- Nur Quelltextanalyse; keine neue ROM-/Laufzeitprüfung.
