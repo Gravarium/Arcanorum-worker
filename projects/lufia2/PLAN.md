@@ -270,3 +270,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/items-magic-equipment.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
 - Offen: Semantik der Itemfelder, konkrete USA-Tabellenwerte, Restriktionen, Shop-/Verbrauchsaufrufer, Modifier-Signs/Caps sowie Zauberrecords und Kosten-/Effektregeln.
+
+
+### Spell-Record und MP-Kostenpfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `item_records.c`, `menu_application.c`, `battle_action_handlers.c`, `battle_action_followups.c`, `system/wram.h`.
+- Befund: Spell-ID indiziert die Zeigertabelle `$95:FA5B`; `$81:F414` kopiert acht Recordbytes, fügt im Arbeitsbuffer ein Nullbyte an Offset 8 ein und kopiert elf weitere Bytes. Recordbyte `$0C` wird im normalen Kampfzauberpfad als MP-Kostenwert abgezogen, im Menüpfad in das Kostenfeld geladen und geprüft. Ein separates Battle-Followup führt Spell-ID + `$12` aus, ohne in dieser Routine MP abzuziehen.
+- Geänderte Walker-Dateien: `research/items-magic-equipment.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Kostenbyte-Semantik ist nur für den verfolgten Kampfhandler belegt; Menüabzug und konkrete Werte/Spell-IDs bleiben offen.
+- Nächste Schritte: Menü-Abzug-/Aufruferkette vollständig verfolgen und Spell-IDs vom Record über Script, Zielauswahl und Zielwirkung bis zur HP-/MP-/Statusänderung verbinden.
