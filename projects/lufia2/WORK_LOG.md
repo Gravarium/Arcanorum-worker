@@ -641,6 +641,24 @@ Searched the pinned checkout's searchable USA/Japan program listings, text-suppo
 
 Confirmed the user-requested location is the separate repository folder `Gravarium/Arcanorum-worker/projects/lufia2/`, outside the CMS. The exact upstream clone basis and pinned submodule revisions are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md), and the upstream root is represented by the pinned Git submodule pointer under `upstream/Lufia2SNESRecomp`; this archive stores reports and provenance rather than copying the upstream source files into the report tree.
 
+## Audio driver mode inventory
+
+Added [audio-driver-mode-and-caller-inventory.md](research/audio-driver-mode-and-caller-inventory.md). It inventories source-observed host request bytes, `$2140/$2141` payload/read actions, and wait behavior across the pinned sound command, driver, queue, table, transfer, and upload modules. The mode bytes are not assigned SPC-side semantics. No build, test, ROM read, SPC trace, or runtime check was performed for this documentation-only pass.
+
+### SPC-side command join
+
+Extended the same audio inventory by joining observed host request bytes to the pinned SPC command enum, `RunCommand` switch, and `SPC_DRIVER.md` routine table. Documented all 33 command values `$01..$21`, identified four command bytes with no named host wrapper in the searched modules, and called out `$19` as an important naming trap: the host resource-load wrapper sends the SPC's stop-effect-group command before later sample/instrument steps. This join follows pinned source and upstream driver notes; the driver comparison suite was not rerun, and no ROM/runtime check was made.
+
+### Sample upload port sequence
+
+Joined `Lufia2UploadSoundResourceSlot` / `Lufia2SendSoundResourceHeader` and the SPC `$14` step queue through the `$CD/$EF` acknowledgment, eight-byte descending-count header exchange, sample-directory/allocation update, paired ARAM payload transfer, sequence-byte replies, and `$2143=$FF` terminator. The report keeps ROM values and cycle-accurate timing open. This pass is source-only and ran no build or runtime suite.
+
+### Queued audio resource transfer
+
+Mapped the separate four-slot queue from `$0590..$0593` through first-occupied selection, `$12` sample-end read, `$1D` header-only definition, source bank/cursor/length publication, `$16` destination-cursor setup, and `$17` block transfer. The host source can send payload in `$100`-byte chunks and later release a deferred `$04` effect command when transfer state clears. Exact resource-table lists, failure behavior and ROM/hardware timing remain open. No build or runtime test was run.
+
+Follow-up cross-reference found the producer: `Lufia2LoadSoundResource` reads a per-ID pointer from `$9A62 + 2*ID` and copies bytes to the four-slot array until `$FF`; sound startup initializes four queue entries and the deferred-command byte to `$FF`. The copy loop has no explicit four-byte cap, so the actual per-ID list lengths and safety of longer lists remain data-dependent.
+
 
 ## Ancient Cave generator thresholds
 
