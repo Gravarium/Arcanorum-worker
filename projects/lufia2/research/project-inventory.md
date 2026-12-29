@@ -39,11 +39,11 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 
 ## Im Plan vorgesehene, aktuell nicht vorhandene Dateien
 
-Folgende Namen stehen in der vorgesehenen Forschungsstruktur, sind im Branch bei diesem Abgleich aber nicht abrufbar:
+Folgender Name steht in der vorgesehenen Forschungsstruktur, ist im Branch bei diesem Abgleich aber nicht abrufbar:
 
-- `research/region-differences.md`
+- research/region-differences.md
 
-Derzeit zugehörige Befunde sind teilweise in `README.md`, `PLAN.md`, `research/events-and-puzzles.md` und `research/initialization-and-resets.md` zusammengefasst. Das ersetzt keine vollständige Datei oder vollständige Spielabdeckung. Die fehlenden Dateien werden erst mit konkreten, belegten Befunden angelegt, nicht als leere Platzhalter.
+Quest-/Storypfade und Menüs/Speichern haben inzwischen eigene Berichte. Das Regionenvergleichsblatt wird erst mit konkreten Regionsbelegen angelegt, nicht als leere Platzhalter.
 
 ## Grenzen dieses Inventars
 
