@@ -255,3 +255,6 @@ Event-dispatch width: a width-aware analysis of the pinned code-only listing at 
 
 
 Event opcode handler routing: source inventory accounts for 162/162 named handler constants across `EventScriptOpcode`, `Lufia2EventActorOpcode`, `Lufia2EventConditionOpcode`, `kEventCompares`, and `kEventCellOps`. Four names overlap the outer script and actor/object layers due to precharge plus semantic handling. Actual `$E5A4` table words, non-enum targets, authored-script reachability, and ROM/runtime confirmation remain open. See [handler-family report](research/event-opcode-handler-family-routing.md).
+
+
+Event VM work scheduling: `run.total` is shared across due event slots and recursive fork runs in one timer-body invocation. The 4096 check hands off at `$80:CC3F` after fetching the opcode but before handler execution; selected operations add fixed 63/255 weights and can overshoot the threshold. This is a port source budget, not measured game timing or a hard ceiling. See [budget report](research/field-event-vm-shared-budget-and-handoff.md).
