@@ -411,3 +411,6 @@ Latest pinned-source maintenance check: `cmake --build build/linux --parallel 2`
 ## Event opcode handler/comment inventory
 
 A reproducible inventory tool now counts 162 `EVENT_OP_*` handler constants, 145 constants with inline opcode-byte labels, 17 without labels, and 174 distinct byte IDs explicitly documented/ranged in comments. Two handlers have multiple byte IDs (END: 11; point arithmetic: 20); no ID in the comments is assigned to multiple constants. This is source-comment coverage only, not a reconstruction of the `$80:E5A4` ROM table; the 82 unlabeled byte values are not thereby proven unsupported. See [inventory report](research/event-opcode-byte-label-inventory.md) and [tool](tools/event_opcode_inventory.py).
+## Battle HP-change integer path
+
+Source tracing of `$85:D0CD` now records the signed HP-delta transformation, random variance call order, exact two-stage 24-bit multiply/truncation, 16-bit intermediate wrap, defense underflow behavior at D=0, and damage-factor reduction. The formulas and limits are in [battle-hp-change-integer-path.md](research/battle-hp-change-integer-path.md). Parent target-action verification exists in pinned upstream records, but this pass did not rerun it; full action-record/script input provenance and ROM RNG sequence checks remain open.
