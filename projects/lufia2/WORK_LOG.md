@@ -348,3 +348,8 @@ Traced the `$80:E722` call at `$83:8456`: the caller sets `X=0`, `Y=$000C`; even
 ## Map event base used by battle return
 
 Followed `$80:E722`'s current base to map initialization at `$80:E844`. Map ID indexes a three-byte row at `$8F:8000` (offset word and bank byte); `$FFFF` disables the base, otherwise values are rebased by `$8000/$8F`. Initialization clears 13 four-byte event-call records and fetches a distinct map parameter from `$91:B8B5`. Documented that post-battle list entry 6 resolves against that map-specific base in the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage, with a cross-link to the [map event block report](research/map-id-to-field-event-block.md). Table values and script content remain data gaps.
+
+
+## Fixed field event-start callsite inventory
+
+Compared fixed-X `$80:E722` callers and decoded each Y/2 selector: map header 15, pending initialization 2, probe dispatcher 1, position-event starter 3, session setup paths 0/16/0, menu reloads 10/17, and battle return 6. Recorded the source callsites and the fact that X selects a base-relative table location while dynamic object/event callers remain separate. Updated the [event VM report](research/field-event-vm-execution-and-pointer-contract.md), project state and coverage. Selector values do not identify script semantics; map-specific event data is still needed.
