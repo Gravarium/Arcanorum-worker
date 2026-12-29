@@ -206,7 +206,7 @@ The local strict C11 run passed.
 
 ## Reproducible battle multi-target scaling checks
 
-`tools/battle_multi_target_scale_test.c` drives `Lufia2BattlePrepareTargetedAction` with two selected targets and the multi-target flag set. Its synthetic factor is `$80`; the harness calls the extracted 16×8 multiply helper and models the SNES divider registers. Ten checks cover target counts, signed scaling and truncation in the first field range, division in the second range, copied work fields, and the multiply/divide/target child call counts. Target bias/application children are stubbed, so this validates preparation/scaling only. It does not use original table values or verify damage outcomes or ROM/runtime behavior.
+`tools/battle_multi_target_scale_test.c` drives `Lufia2BattlePrepareTargetedAction` with two selected targets and the multi-target flag set. Its synthetic factor is `$80`; the harness calls the extracted 16×8 multiply helper and models the SNES divider registers. Eleven checks cover target counts, signed scaling and truncation in the first field range, division in the second range, a synthetic status-chance word at offset +120 divided from 99 to 49 and copied to the working action, other copied work fields, and the multiply/divide/target child call counts. Target bias/application children are stubbed, so this validates preparation/scaling only. It does not use original table values or verify damage outcomes or ROM/runtime behavior.
 
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 
@@ -215,7 +215,7 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-battle-multi-target-scale-test
 ```
 
-The local strict C11 run passed all ten checks.
+The local strict C11 run passed all eleven checks.
 
 ## Reproducible battle action-bias checks
 
