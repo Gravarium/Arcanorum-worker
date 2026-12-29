@@ -564,3 +564,7 @@ Traced `$83/$84` in the pinned event-actor source. Both consume a point selector
 ## Event point-variable transfer pass
 
 Traced the `$9D/$9E` path through `EventPointVariableOperands` and `EventOpCopyPointX`. It reads three operand bytes; byte 2 resolves through `EventValue`, then `(value - $E0) + byte3` is calculated as an 8-bit point index. Byte 1 passes through `EventVariable` as a variable-table index, with `$FB-$FE` selecting current-slot locals and `$FF` entering an adjacent slot-based stride position. The copy direction differs by opcode between `$7F:D1A3` and `$7F:D074`. Expanded the synthetic interpreter harness to check both directions with literal/passthrough and global value-table operand cases; all four checks pass. Table bounds and authored event use remain open.
+
+## Event point-box setters
+
+Traced `$55/$69` through `EventOpSetPoint` and `$80:E92A` area resolution. `$55` uses its target byte directly; `$69` resolves that byte through `EventValue`; both subtract `$E0` and write X, Y, copy-X, and copy-Y arrays. The second operand is value-resolved and can select a slot box, another script point, a map-list record, or the position resolver. Confirmed one important edge: a failed map-list lookup leaves scratch box bytes unchanged before the setter copies them, so values depend on prior state. Added a synthetic interpreter harness for both direct and value-table target selection; both point-to-point cases pass. The other area branches and ROM-authored operands remain unverified.
