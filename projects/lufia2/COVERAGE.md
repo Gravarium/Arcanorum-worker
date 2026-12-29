@@ -120,3 +120,6 @@ Battle exit actor contact scan: source-gated `$83:B8BF` is the field actor-conta
 
 
 Post-battle event dispatch: `$83:8456` calls `$80:E722` with `Y=$000C`; the event start helper uses `Y/2`, selecting current-base list entry 6. A valid matching entry allocates a free event slot and stages script pointer/bank/context. Map-specific list data, conditions and script body remain unresolved. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+Map-specific event base: `$80:E844` selects offset/bank by map ID from `$8F:8000/$8F:8002` with three-byte stride; `$FFFF` disables the base, otherwise the pointer and bank are rebased by `$8000/$8F`. It clears 13 four-byte event-call records and stores a separate map parameter from `$91:B8B5`. Battle-return list entry 6 searches this base, while actual map table values and script bodies remain unknown. See the [battle report](research/battle-encounters-turn-order-and-outcome.md) and [map event mapping](research/map-id-to-field-event-block.md).
