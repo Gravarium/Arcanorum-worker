@@ -506,3 +506,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Conditionbyte 2 wurde in den verfolgten Pfaden nicht gelesen. Seine Semantik bleibt offen. Der konkrete Drei-Byte-Listeneintrag kann daher nicht vollständig erklärt werden.
 - Bericht `research/map-and-event-index.md` präzisiert. Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
 - Nächste Arbeit: Schreib- und Leserpfade für CHOICE_FLAGS im Reward-/Event-/Menüablauf verbinden und abgrenzen, danach erneut prüfen, ob Conditionbyte 2 an anderen Callern verwendet wird.
+
+
+### Rewardauswahl und CHOICE_FLAGS am 2026-12-29
+
+- Verfolgt: GatherCollectedChoices, ApplyConditionReward und ChooseCollectedObjects in field_object_rewards.c plus Conditionresolver.
+- Befund: Reward-Sammelpfad überspringt Mapcondition-Records, wenn Byte 0 Bit 5 gesetzt ist. Für andere Records ruft er den Resolver auf; bei gesetztem Bit in CHOICE_FLAGS übernimmt er Byte 1 als Kandidatenwert. Der Auswahlpfad markiert den gewählten Kandidatenwert mit Bit 15 und löscht danach das zugehörige CHOICE_FLAGS-Bit. Der Bedingungsresolver benutzt Byte 0 Bit 7 als Erweiterung um 32 Bytes und Byte 1 als Bitnummer in dem 64-Byte-Bitarray.
+- Direkt bestätigt sind die Bitoperationen und Reihenfolge, nicht die fachliche Bedeutung jedes Kandidatenwerts oder der zugrunde liegenden Mapcondition.
+- Noch offen: Bit 6 und Byte 2 des 3-Byte-Records, sonstige CHOICE_FLAGS-Produzenten sowie die konkreten Karten-/Rewardrecords. Bericht in research/map-and-event-index.md aktualisiert.
+- Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
+- Nächste Arbeit: Feld-/Menücaller der Kandidaten- und Belohnungspfade über Texte, Itemrecord und Rückgabestatus verbinden; Byte-2-Nutzung weiter repositoryweit suchen.
