@@ -105,3 +105,7 @@ Der Actorcode wird auf einen 16-Bit-Pointer aus $85:9EEC abgebildet; der Loader 
 ## Datenzugriff begrenzt: ROM-Payload fehlt im aktuellen Workspace
 
 Die USA-Programmliste zeigt Referenzen auf $85:9EEC, stellt aber keine vollständigen ROM-Daten bereit: `program_listing.py` füllt nicht gelistete Bereiche mit null und erklärt das Ergebnis für nicht spielfähig. Bei der Workspace-Suche lag keine .sfc/.smc-Datei vor. Deshalb können Pointeradressen und Caller belegt werden, während Tabellenwerte und konkrete Gegneraktionen offen bleiben. Details: [battle.md](research/battle.md).
+
+## Zusätzlicher Befund: Save-Restore-Reihenfolge
+
+Der Save-Restorepfad prüft zuerst die $0435-Byte-Prüfsumme; bei mismatch folgt kein State-Unpack. Bei Treffer werden Header, $EA Field-State-Bytes und $100 Itemcount-Bytes geladen, danach sieben Partyrecords, Capsule-Record und Tails. Setup-Services, aktive Partypointer und sieben Level-Mismatch-Checks folgen. Die vollständige Bytebedeutung bleibt offen. Details: [menus-and-save.md](research/menus-and-save.md).
