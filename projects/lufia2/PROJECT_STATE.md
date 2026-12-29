@@ -118,4 +118,4 @@ The turn-gate mask is now cross-referenced with the source status-recovery path 
 
 ## Timed status expiration continuation
 
-The battle report now maps the per-target expiration timer: selected record flag `$80`, countdown byte `+6`, and timer-zero branch clearing actor-status bit `$80` before the expiration message. The scan skips downed/unresolved targets and walks two selector-mask groups. The no-turn bits `$04/$08/$20` are not cleared by this expiration path. The source checkout does not show a named C caller, so phase/frequency remain unknown; no ROM/runtime verification was performed.
+The battle report now maps the per-target expiration timer: selected record flag `$80`, countdown byte `+6`, and timer-zero branch clearing actor-status bit `$80` before the expiration message. The scan skips downed/unresolved targets and walks two selector-mask groups. The no-turn bits `$04/$08/$20` are not cleared by this expiration path. `Lufia2BattleExecuteTurns` calls expiry `$85:9099` followed by recovery `$85:8F67` after the zero terminator; an early carry exit bypasses it. Runtime behavior remains unverified.
