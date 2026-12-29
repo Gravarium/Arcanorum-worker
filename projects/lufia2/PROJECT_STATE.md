@@ -340,7 +340,7 @@ The Capsule action-pointer helper also has six passing strict C11 synthetic chec
 Battle target-action preparation now has one synthetic empty-target-mask check: flag `$0100` plus zero selected targets stores count zero and exits without child calls or division. This closes only the source control-flow edge; real action producers, nonempty target scaling, and ROM/runtime confirmation remain open.
 
 
-Battle target preparation now has a synthetic two-target scaling fixture (10 passing checks) using factor `$80`; it validates signed and positive scaling/truncation, the second field range, divider and multiplier call counts, and copied working fields. Target bias/application children are stubs. The empty-mask test checks both stored count fields. Original factor table, real action producers, and target outcome/runtime evidence remain open.
+Battle target preparation now has a synthetic two-target scaling fixture (11 passing checks) using factor `$80`; it validates signed and positive scaling/truncation, the second field range, status-chance word division at offset +120, divider and multiplier call counts, and copied working fields. Target bias/application children are stubs. The empty-mask test checks both stored count fields. Original factor table, real action producers, and target outcome/runtime evidence remain open.
 
 
 The target-action report now traces the `$85:D025` action-bias producer: script-context and action-flag gates, two actor-marker resolver calls, byte addition and six shifts, conditional `$60` addition, and `DAMAGE_FACTOR` storage. Five synthetic wrapper checks pass with resolver return values stubbed. Actor-index and enemy-group data plus gameplay meaning remain unresolved.
