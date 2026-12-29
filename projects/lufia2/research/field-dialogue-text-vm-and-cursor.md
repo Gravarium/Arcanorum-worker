@@ -104,3 +104,20 @@ Position events have a separate caller that enters the same event start routine 
 ## Next bounded closure
 
 Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.
+
+
+## Text-Interpreter: Byteklassen, Steuerfluss und Render-Takt
+
+Weitere Quellcodeprüfung des Text-/Cutscene-Interpreters (`src/text/text_engine.c` und `src/text/text_script_commands.c`):
+
+- `$80:9CB8` ist der Engine-Schritt. Vor dem Lesen wird der Druck-Countdown geprüft; wenn er nicht abgelaufen ist, yieldet der Schritt. Sonst lädt `TextStepEnterScript` den gespeicherten Scriptpointer und Scriptbank, setzt die Datenbank auf diese Bank und behandelt ausstehende Subscript-Rückkehrzähler.
+- `TextScriptHead` speichert Y als Scriptpointer und klassifiziert den nächsten Bytewert: unter `$10` wird er als Steueropcode weitergereicht; `$10..$7F` wird als Glyphnummer gesetzt und zum Druckpfad geleitet; ab `$80` wird der Subscript-Aufrufpfad genommen. Das ist der Quellcodevertrag dieser Funktion, nicht eine Dekodierung aller Textbytes im Original-ROM.
+- Steueropcodes werden über `$80:CA14 + opcode*2` zu Handleradressen aufgelöst. Die Engine verarbeitet danach eine Folge spezialisierter Familien (Cave/visibility/script/state/actor/scene/field/render/tile/system/menu/party/color/object/camera). Ein unbekannter oder nicht abgeschlossener Pfad kann an eine native Adresse zurückgeben; das ist kein Beweis, dass das ROM-Steuerbyte undefiniert ist.
+- Subscript-Offsets liegen laut Quellkonstanten in einer Tabelle ab `$8E:EA00`; Call/Return-Zustand umfasst Scriptpointer und Bank plus einen Wiederholungszähler. Die Text-Bank wird für jedes Script als DB geladen. Byte-/Pointerübergänge über Bankgrenzen müssen daher im Interpreterpfad erhalten bleiben.
+- Glyphdruck speichert den Scriptpointer, erzeugt aus 16 Byte Fontdaten pro Glyph 32 Byte Tilematerial mit Attribut, queued die VRAM-Kopie an Basisadresse `$1800` und setzt Druckdelay/Typing-Sound. Ein Zeilenupload kann den Druckschritt zusätzlich unterbrechen. Textsichtbarkeit ist daher an Tick-/Uploadfortschritt gebunden; ein Dialogdump allein bildet die sichtbare Ablaufreihenfolge nicht ab.
+- Choice-Setup speichert Anzahl, Scriptbank und Tabellenpointer; die Auswahlroutine navigiert über den Choice-Index und berechnet aus dem Pointer die gewählte Zielposition. Der Textbericht zeichnet dadurch eine belegte Auswahl-Kontrollflusskomponente auf; ohne konkrete Daten sind weder sichtbare Antworttexte noch deren konkrete Zielskripte bestimmt.
+- Im Scriptcommand-Modul behandelt ein Befehl Typing-Sound/zeitgesteuerte Pause, ein anderer wiederholt Scriptbytes, ein anderer initialisiert Choice-Tabelle, und `$80:A041` verarbeitet einen Variablenvergleich mit Branchziel. Dies zeigt, dass Textskripte neben Glyphen auch Zustand, Zeit und Verzweigungen enthalten.
+
+### Evidenzgrenzen dieses Zusatzes
+
+Bestätigt sind hier nur im gepinnten Quellcode sichtbare Schwellen, Pointer-/Bank- und Dispatchabläufe, benannte Zustandsfelder und Render-Takt. Nicht geprüft wurden die Originalbytes bei `$80:CA14`/`$8E:EA00`, die reale Liste aller Textopcodes, konkrete Text-/Choice-Daten, NPC→Event→Scene→Text-Ziele oder sichtbare Laufzeitreihenfolge. Keine ROM, kein Emulator und kein Build/Test wurden in dieser Arbeitseinheit verwendet.
