@@ -126,3 +126,14 @@ These are source effects from `field_event_script.c`, `event_script_internal.h`,
 | `$B7` | Clears bit 1 in `$7E:0622`, then marks that actor's map occupancy through `$83:FA3F`. | Authored purpose and event-data reachability. |
 
 The `$B6/$B7` handlers save the current event slot, temporarily select actor slot zero for actor-record offset resolution, run the map-occupancy operation, and restore the event slot. `$85` writes are confirmed from `field_event_actors.c` and `system/wram.h`; the B6/B7 state and map-record sequence is confirmed in the same source plus actor occupancy helpers. No player-facing alias or concrete event script is inferred.
+
+
+## Event-slot bit-byte writers and readers
+
+A whole-source search for `EVENT_SLOT_BITS` finds three direct writer paths:
+
+1. `$80:E722` allocates a free slot, initializes its timer/call depth/pointer, and writes the low byte of D (`TDC`) into the slot-bit byte. The main script runner's supported entry contract requires D=0, but the start wrapper itself does not independently validate D; keep the initialization expression separate from the caller-dependent value.
+2. Event condition keep/branch paths write the full `EVENT_CONDITION` byte to the current slot via `StoreConditionResult`/`EventKeepResult`. This byte is not necessarily a simple 0/1: the source can use `$FF` for true, and flag-comparison keeps bit 7 while putting mismatch in bit 0.
+3. `EventArguments`, called by `$A9` (call) and `$26/$27` (fork paths), copies `EVENT_CONDITION` into the selected slot's bit byte while initializing/entering its call or child context.
+
+Readers include `$19/$1E/$2B` (slot-byte bits 7 and 0), `$26/$27` fork decision (bit 0), `$29` store-condition (bit 7), and object-bit-by-result (bit 7). `$00`/END disarms the slot by writing the DP low byte into the timer array; it does not clear the slot-bit byte. A later fresh list-entry allocation rewrites that byte; fork/call context writes it from `EVENT_CONDITION`. This establishes storage and lifecycle edges, not a universal semantic label for either bit. The search covers direct named references in the pinned source; computed or unmodeled indirect accesses remain possible.
