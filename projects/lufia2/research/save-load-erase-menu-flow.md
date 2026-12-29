@@ -68,6 +68,19 @@ The two child calls after the decoded header are now mapped to local implementat
 
 This closes the previously unknown identity of the two direct post-decode calls, but not every downstream field-init, party-preparation, or error-recovery effect. It also remains a source trace only; no SRAM fixture was loaded through the runtime.
 
+### Restore-helper follow-through
+
+Several deeper helper targets in the restore path resolve to concrete source routines:
+
+- The pre-check call to `$81:EC56` is `Lufia2InitializeDefaultRecords`. It initializes record buffers, copies default party IDs and inventory, unpacks the seven default party records, sets the capsule-context sentinel, and calls three menu/inventory services. It runs before the saved-payload checksum gate in `$85:C60E`.
+- `$85:DE6C` is `Lufia2SaveRecordChecksum`. It walks the requested byte span using the source's 8-bit accumulator / byte-swap accumulation sequence and returns the checksum word for comparison.
+- `$85:C754` is `Lufia2SaveUnpackPartyRecord`. It restores HP/MP and experience bytes, equipment bytes, saved fields, six-bit packed values, stat high-bit planes, and packed high pairs. The six-bit sentinel `$3F` expands to `$FF` in the reconstructed field.
+- `$85:C8CF` is `Lufia2SaveUnpackCapsuleRecord`. It separates form-field high bits from their low three-bit values and restores packed low bits into capsule word fields.
+- `$85:C932` is `Lufia2SaveFlagPartyLevelMismatch`. It compares each saved 24-bit experience value with its next-level threshold; when experience has reached the threshold and saved level is below 99, it increments a mismatch counter.
+- `$85:CBDC` is `Lufia2SaveRestorePartyBaseStats`. It loops over seven party records, selects each saved level, calls the source level/experience helpers, and writes the resulting base-stat values into the selected record.
+
+These source links explain more of the call sequence, but the remaining helper targets are still tracked by address where their effects are not independently mapped. No test fixture has yet driven a full saved record through this chain.
+
 ### Field save-menu caller
 
 `Lufia2FieldRunSaveMenu` prepares field state, writes title state 5, dispatches through the title state handler at `$82:E746`, clears field reload flags, and restores the field context. The title-selection helper file contains separate routines for save selection and title selection mode; those routines are not equivalent to host INI settings or host savestates.
