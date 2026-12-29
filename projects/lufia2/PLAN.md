@@ -486,3 +486,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Diese sind Adress-/Layoutzuordnungen anhand des gepinnten Metadatenheaders, keine Dekodierung der Payload. Keine ROM oder `gamedata` gelesen und kein Spiel-Laufzeittest.
 - Walker-Dateien: `tools/map_data_runs.py`, `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`.
 - Nächste Arbeit: Datenpayload-basierten Parser/Export erst aufsetzen, wenn die referenzierte ROM samt erzeugbarer `gamedata` im Workspace verfügbar ist; unabhängig davon die Quellpfade der Map-/Eventindexierung weiter nachverfolgen.
+
+
+### Map-/Eventindex und Objektbedingungslisten am 2026-12-29
+
+- Im Quellpfad Mapheaderloader → Eventinitialisierung → Object-Initialisierung die Tabellenstrides und Pointerverwendung verfolgt.
+- Korrektur des vorherigen Layoutkurzbefunds: `$91:B8B5 + 2*MapID` liefert den 16-Bit-Offset auf eine map-spezifische Objektbedingungsliste in Bank `$91`, nicht ein direktes Eventparameterwort. Liste wird von Kartenobjektinitialisierung, bedingtem Eventobjekt, Rewardabgleich und Gruppenobjektzählung verwendet.
+- Bestätigt: regulärer Mapheaderindex `$CF:FCBC` nutzt drei Byte pro Map-ID; Flagbit 0 routet den Headerloader stattdessen zum WRAM-Caveheaderpointer. Eventbasisindex `$8F:8000` nutzt 16-Bit-Offset plus Bankbyte mit drei Byte pro Map-ID. Mapheaderrecords werden in 10-Byte-Schritten gelesen; Objektbedingungslisten in 3-Byte-Schritten bis `$FF`, erstes Byte maskiert mit `$1F`.
+- Bericht: `research/map-and-event-index.md`; Quellstellen und offene Datenfragen sind dort einzeln angegeben. `SOURCE-CHECKOUT.md` und `README.md` berichtigt.
+- Keine ROM-/gamedata-Payload gelesen, kein Build und kein Laufzeittest. Konkrete Werte und Bedingungsbyte-Semantik bleiben offen.
+- Nächste Arbeit: Verzweigungen der Objektbedingungsresolver `$8E:C338/$8E:C34F` bis zu den Datenbytes zurückverfolgen; danach map-spezifische Einträge nur mit verfügbarer Payload enumerieren.
