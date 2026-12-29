@@ -132,3 +132,8 @@ Resultat-Schreiber bei $85:93B7, $81:B08A und $81:AB94 sowie die Leser in Loop, 
 ## Neuester Battle-Befund: Post-Loop und Rückkehr
 
 Battle-Entry, Resultatgate, Rewardpfad, gemeinsame Post-Loop-/Exit-Sequenz und anschließende getrennte Feld-/Weltkartenrückkehr sind miteinander verknüpft. Resultatbyte 0 führt zu BattleResults, Nichtnull überspringt den Rewardcall; beide Pfade führen in die gemeinsame Exit-/Session-Cleanup-Reihenfolge. Details: [research/battle.md](research/battle.md). Statische Quellprüfung, kein ROM-/Laufzeittest.
+
+
+## Neuester Battle-Befund: Status- und Encounter-Persistenz
+
+$85:EDBB bewirkt TRB-Maskierung an sieben Statuswörtern und leert $10EE. $85:EEA1 speichert bei freigegebenen Sourcewerten die übrigen Gegnergruppen in den 10-Byte-Encounterrecord. Masken-/Recordbedeutungen und Sourcezuordnung bleiben offen. Fundstellen und genaue Bytefolge: [research/battle.md](research/battle.md).
