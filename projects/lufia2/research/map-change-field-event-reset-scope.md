@@ -42,7 +42,15 @@ Die Resetfunktion `$83:B581` selbst schreibt nicht in die im Source benannten Be
 - Eventtimer ab `$7F:D18C`,
 - Event-Skriptbasis ab `$7F:D194`.
 
-Das heißt nur, dass diese Adressen von genau diesem Reset-Body nicht direkt beschrieben werden. Map-Header-/Scriptinitialisierung im restlichen Ladepfad kann sie unabhängig davon lesen oder ändern; daraus folgt keine Persistenzgarantie.
+Andere Pfade behandeln Teile davon gezielt:
+
+- `field_session_setup.c` in `PrepareMapDisplay` schreibt den TDC-Wert in alle acht Timerbytes `$7F:D18C-$7F:D193`.
+- Im selben Session-Setup schreibt `EnterWorldMap` den TDC-Wert als zwei 16-bit Stores nach `$7F:D100` und `$7F:D102` (vier Bytes insgesamt).
+- `text_engine.c`-Opcode `$AA` schreibt ebenfalls die ersten vier Bytes ab `$7F:D100`.
+- `field_save_state.c` kopiert genau vier Bytes ab `$7F:D100` zwischen Live-WRAM und dem Field-Save-Puffer. Das belegt, dass diese vier Bytes in diesem Save-State-Transfer mitgeführt werden; es beweist nicht allein den kompletten SRAM-/Spielstand-Speicherzyklus.
+- Kein in dieser Recherche gefundener Writer setzt pauschal alle Eventslot-Pointer oder die ganze Scriptbasis zurück. WAIT/END/Eventstart ändern einzelne Timer-/Pointer-Slots im normalen VM-Fluss.
+
+Das heißt: Mapwechsel-Reset, Session-Setup, Textbefehl und Save-State-Transfer sind getrennte Lifecycle-Pfade. Die höhere Flag-ID-Semantik bleibt wegen der adressmäßigen Überschneidung mit weiteren WRAM-Feldern ungeklärt; aus den ersten vier gesicherten Bytes darf nicht auf ein vollständiges Flagschema geschlossen werden.
 
 ## Gesicherte Aussage über Resetverhalten
 
