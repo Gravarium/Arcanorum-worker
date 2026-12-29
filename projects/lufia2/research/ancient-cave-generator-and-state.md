@@ -83,7 +83,7 @@ The scaled random-below helper is the Mode 7 multiply result `floor(r*n/256)` fo
 
 ### Room rectangle bounds and floor 99
 
-Room placement starts from cursor column 1, row 4. Each candidate row offsets by a scaled draw with limit 3 minus one (so the byte-level result is -1, 0, or +1); width and height are one plus a mean draw with limit 4 (nominally 1–4). A rectangle is accepted only when `column + width < 9` and `row + height < 15`. A 1-by-1 accepted rectangle is widened by one column. The candidate counter stops at 8 rooms; cursor advance and row rollover retain the original 8-bit operations. These bounds describe the source algorithm, not a statement that every floor successfully places eight rooms.
+Room placement starts from cursor column 1, row 4. Each candidate row offsets by a scaled draw with limit 3 minus one (so the byte-level result is -1, 0, or +1); width and height are one plus a mean draw with limit 4 (nominally 1–4). A rectangle is accepted only when `column + width < 9` and `row + height < 15`. A 1-by-1 accepted rectangle is widened by one column. The accepted-room counter stops at 8, but the code returns immediately when it reaches 8, before calling the fill helper for that rectangle; therefore at most seven accepted rectangles are passed to `Lufia2CaveFillRoom`. Cursor advance and row rollover retain the original 8-bit operations. These bounds describe the source algorithm, not a statement that every floor successfully fills seven rooms.
 
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
