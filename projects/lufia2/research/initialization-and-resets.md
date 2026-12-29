@@ -219,11 +219,11 @@ Das sind insgesamt mindestens **`0x3BB` Bytes** ab Bufferbeginn, inklusive der v
 Im gepinnten Quellstand sind zwei direkte Caller von `$83:ADCA` belegt:
 
 - **Boot-/Begin-Session:** `Lufia2FieldBeginSessionSetup` (`$83:ACB7`) ruft `FieldResetScene` am Site `$83:ACC3` auf. Danach prüft es Direct-Page-Byte `$47.bit7`: bei Bit 7 = 0 setzt es Map-ID und Zielmap auf 2, Zielparameter 0, Destination-X 6 und Reload-Flag 1 und geht direkt in `PrepareSessionMap`; bei Bit 7 = 1 läuft es in `RunSessionSelection`.
-- **Sessionauswahl/Fortsetzen:** `RunSessionSelection` ruft `FieldResetScene` am Site `$83:ACF5`, danach den Präsentations-/Field-Restore `$83:B062` am Site `$83:ACF9`. Im Fortgang entscheidet `WRAM $7E:0B51.bit7`: clear führt in `SelectSessionDestination`; set führt in `Lufia2FieldResumeSessionSetup`.
+- **Sessionauswahl/Fortsetzen:** `RunSessionSelection` ruft `FieldResetScene` am Site `$83:ACF5`, danach den Präsentations-/Field-Restore `$83:B062` am Site `$83:ACF9`. Im Fortgang entscheidet `WRAM $7E:0B51 & $80`: clear führt in `SelectSessionDestination`; set führt in `Lufia2FieldResumeSessionSetup`.
 
 Damit ist der Scene-Reset als gemeinsamer Teil der Begin-/Selection-Session-Sequenzen belegt; Reset und Restore sind unmittelbar nacheinander, bevor die jeweilige Destination-/Resume-Verzweigung ausgeführt wird. `$83:B062` setzt PPU-/Field-Displayzustände zurück und baut Anzeigezustand wieder auf; der Inhaltssnapshot-Restore bleibt ein eigener Pfad aus Save-Record-Wiederherstellung.
 
-**Nicht belegt:** fachliche Namen für DP `$47.bit7` und `$7E:0B51.bit7`, der vollständige externe Caller-/Title-Menüpfad für jede Kombination, sowie ob jede Sessionaufnahme „Continue“ oder ein anderer Übergang ist. Die Bits werden deshalb als Branch-Gates dokumentiert und nicht als benannte Spieloptionen interpretiert.
+**Nicht belegt:** fachliche Namen für DP `$47.bit7` und `$7E:0B51 & $80`, der vollständige externe Caller-/Title-Menüpfad für jede Kombination, sowie ob jede Sessionaufnahme „Continue“ oder ein anderer Übergang ist. Die Bits werden deshalb als Branch-Gates dokumentiert und nicht als benannte Spieloptionen interpretiert.
 
 **Fundstellen:** `src/field/field_session_setup.c` (`$83:ACB7/$83:ACEF/$83:ACF5/$83:ACC3/$83:ACF9`), `field_scene_reset.c` (`$83:ADCA/$83:ADDF`), `field_restore.c` (`$83:B062`), `docs/FUNCTION_INDEX.md`. Diese Prüfung ist source-only und keine ROM-/Runtime-Validierung.
 
@@ -257,10 +257,10 @@ Grenze: Der statische Pfad benennt weder den UI-Text noch eine vollständige Gam
 
 Prüfung der direkten Referenzen am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590 zeigt, dass $7E:0B51 nicht allein aus dem Kampfresultat interpretiert werden darf:
 
-- Lufia2FieldSelectSessionSetup liest Bit 7 in RunSessionSelection: klar führt zur Destination-Auswahl, gesetzt zu ResumeSessionSetup. SelectSessionDestination liest zusätzlich Bit 2 und wählt abhängig davon Map 0x68 oder Map 0x03.
+- Lufia2FieldSelectSessionSetup testet in RunSessionSelection Maske $80 (Bit 7): klar führt zur Destination-Auswahl, gesetzt zu ResumeSessionSetup. SelectSessionDestination testet zusätzlich Maske $02 (Bit 1) und wählt abhängig davon Map 0x68 oder Map 0x03.
 - Lufia2SaveRunMenuActions ($82:E9D5) schreibt nach erfolgreicher Slotbestätigung den aktuellen WRAM_MENU_LIST_INDEX nach $7E:0B51 ($82:EA11).
-- Lufia2SaveRunSlotActions ($82:EA3B) löscht $7E:0B51 in einem eigenen Slotpfad ($82:EA8D). Ein anderer Save-Action-Zweig testet Bit 7 und verändert danach SRAM-Flags; der Wert wird dabei nicht als dauerhafte Storybedeutung benannt.
-- BattleResults ($81:D9E1) liest Bits 3 und 2 zur Belohnungsskalierung; AlternateDisplay liest Bit 2 zur Aktualisierung von SRAM-Flags. BattleCheckOutcome und FieldBattleTransition schreiben dieses Byte nicht direkt.
+- Lufia2SaveRunSlotActions ($82:EA3B) löscht $7E:0B51 in einem eigenen Slotpfad ($82:EA8D). Ein anderer Save-Action-Zweig testet Maske $80 und verändert danach SRAM-Flags; der Wert wird dabei nicht als dauerhafte Storybedeutung benannt.
+- BattleResults ($81:D9E1) gate't die Belohnungsskalierung mit A & $03 != 0 und liest dazwischen Maske $02 ohne nachfolgenden Branch; AlternateDisplay testet Maske $02 zur Aktualisierung von SRAM-Flags. BattleCheckOutcome und FieldBattleTransition schreiben dieses Byte nicht direkt.
 
 Damit sind konkrete Nutzer und Schreibstellen belegt, aber keine globale Bedeutung der Bits. Insbesondere belegt das Ergebnis-1-Handoff an $83:ACEF nicht, dass der Kampf selbst Bit 7 setzt oder dass der Sessionzweig sicher Game Over darstellt. Ob ein übergeordneter Caller das Byte vor diesem Handoff setzt, bleibt offen.
 
