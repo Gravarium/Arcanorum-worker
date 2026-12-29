@@ -61,3 +61,9 @@ Cross-reference of every feeding-related table base, the adjacent referenced bas
 | `$8E:E4C4` | Initial level lookup is indexed by Capsule ID; growth factors begin at `$8E:E4CB`. | Seven byte positions (7 bytes). |
 
 These lengths are address/index-layout deductions from named source references and adjacent bases. They are **not** a byte-level ROM extraction; padding/overlap and actual contents still need validation against the exact ROM. In particular, the threshold-list length remains unresolved because its next known base begins at an odd offset relative to its word reads.
+
+## Form-state and initial-level consumers
+
+A follow-up through the setup writers confirms the seven-slot use of the `$8E:E4C4` initial-level area: when a Capsule is created from menu selection, `Lufia2CapsuleOpenSelection` writes form-state `1` for the selected ID and loads that ID's initial-level byte through `ROM_CAPSULE_INITIAL_LEVELS + ID` into the saved-level array. Later, `Lufia2CapsuleSetForms` loops IDs `0..6`; for each nonzero saved form-state it uses that byte as an index into the one-byte form-type data based at `$8E:E485`, then writes the mapped type to `WRAM_CAPSULE_FORMS + ID` (`$7E:11A6+ID`). `Lufia2CapsuleRefreshSelectedForm` repeats that mapping for the selected ID.
+
+This confirms the form-state array, mapped-form array, initial-level lookup, and selected-form value are distinct fields. The special-form path writes `WRAM_CAPSULE_SELECTED_FORM` (a menu/work value), while the per-ID mapping reads `WRAM_CAPSULE_FORM_STATES`; they must not be collapsed into one form ID without tracing the caller. The source does not validate the full form-state index before table access, so the five bytes before `$8E:E48A` are not, by themselves, proof of every reachable index or a complete form catalogue. The seven-byte initial-level shape is supported by both the selected-ID lookup and the next named table base at `$8E:E4CB`; values remain unavailable.
