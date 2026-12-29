@@ -128,6 +128,16 @@ Für Party, Kapselmonster und jeden lebenden Gegner wird diese Routine vor dem Q
 
 `Lufia2BattleRunBattlerScript` (`$81:B1C9`) liest den aktuellen Battler, ermittelt über `$81:C5CF` den Sprite-/Actorbezug und prüft das zugehörige Scriptfeld. Ist ein Script vorhanden, wird über `$81:FCE2` der Scriptpointer geladen, im Kontext mit Bank `$96` abgelegt und an den gemeinsamen Scriptstart `$81:FAC9` übergeben. Fehlt das Script, wird Pointer `$EF20` in Bank `$85` als Default gewählt. Damit ist der Resolver samt Fallback belegt, aber noch nicht, welche Scriptdaten pro Gegner welche konkrete Aktion wählen, wie Bedingungen/Targets funktionieren oder ob der Scriptcaller in allen Gegnerzügen gleich ist. Diese KI-Regeln bleiben offen.
 
+### Gegner-Battlerskript und VM-Kontext
+
+Der Scriptresolver verzweigt nach Actorklasse. `Lufia2BattleRunBattlerScript` bei `$81:B1C9` liest den aktuellen Actor aus `$7F:FF44E`, löst ihn mit `$81:C5CF` auf und prüft das zugehörige Scriptfeld am Actorrecord. Bei vorhandenem Script lädt `$81:FCE2` den Pointer; der Resolver setzt Scriptbasis `$0A42` und Bank `$96`. Ist das Feld null, verwendet er Basispointer `$EF20` und Bank `$85`. Beide Pfade starten den gemeinsamen Runner `$81:FAC9`.
+
+Der Config-Scriptpfad für den Capsule-Akteur ist getrennt: `$81:B1A3` nimmt bei aktivem Gatefeld `$1129` Pointer `$1124` und Bank `$1126`; sonst ebenfalls Default `$85:EF20`. Das ist eine Resolverbeschreibung; Feldnamen und Werte sind nicht aus konkreten USA-ROM-Records bestätigt.
+
+Der VM-Einstieg `$85:B452` nutzt einen 24-Bit-Ausführungspointer in Direct Page `$BB-$BD`, Scriptbasis `$0A42` und Basisbank `$0A44`. Der ausgewählte Actorkontext hält lokale Basen in `$BE-$C0` bzw. `$C1-$C3`. Actorauflösung verzweigt anhand der Seite/Slotkennung zwischen Partyrecordbereich ab `$0A64` und Gegnerpointertabelle `$85:9EC8`. Der Kontextstack bei `$7F:F986` sichert beim Wechsel die lokalen Basen sowie Pointer, Basis und Banken und stellt sie beim Rücksprung wieder her. Globale VM-Zustände umfassen unter anderem `$7F:F40E` (Scriptvariablen), `$7F:F42E` (Bedingung) und `$7F:F454` (aktuelle Aktion).
+
+Damit ist die Ausführungs- und Kontextmechanik eingegrenzt. Noch offen bleiben der Opcode-/Operandkatalog dieses VM-Zweigs, die Bedeutung sämtlicher Recordfelder, konkrete Gegner-Scripte und die Verknüpfung einzelner Opcodes mit gewählten Aktionen. Ohne USA-ROM-Daten oder Laufzeitbelege lassen sich daraus keine konkreten KI-Regeln ableiten.
+
 ## Status-Ticks und Rundengrenze
 
 `Lufia2BattleExecuteTurns` erreicht beim ersten Queueeintrag mit Actorbyte `0` die Rundengrenze und ruft in dieser Reihenfolge auf: `$81:C600` Status-Tick, `$85:9099` Ablaufprüfung zeitlich begrenzter Statuszustände und `$85:8F67` Erholungsprüfung. Damit sind diese Schritte im Quellpfad an die leere Turnqueue gebunden.
