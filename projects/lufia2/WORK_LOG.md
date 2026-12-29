@@ -422,3 +422,8 @@ Extended the archived synthetic C harness with ten checks: all seven selected Ca
 ## Capsule form mapping synthetic boundary checks
 
 Added seven test cases over Capsule IDs `0..6` with deliberately synthetic form-state values/table bytes. The harness verifies each per-ID state selects the mapped-form byte at the table base and writes to the corresponding per-ID mapped-form field; it also checks the separate selected/menu form value remains unchanged. Recompiled with warnings-as-errors against the fresh decomp library and reran: **213 synthetic checks passed**. Uploaded the exact tested source and updated README, report/coverage and project state. The fixture confirms index/dataflow only; it does not assert which form-state values occur in the original game or validate ROM contents.
+
+
+## Menu party membership and record refresh
+
+Added a source/listing trace for the four-entry menu party list: add/remove scan and shift behavior, `$85:9EBA` record-pointer rebuild, status-byte clear, and HP/MP recovery copies. The report keeps this four-slot working list distinct from stored roster and field follower capacities. Evidence is the pinned recovered C plus USA listing around `$81:F5ED-$F7BD`; character-table values, caller/story population, status meaning, and runtime behavior remain unresolved. No ROM/save fixture was used. See [the menu party report](research/menu-party-membership-and-record-refresh.md).
