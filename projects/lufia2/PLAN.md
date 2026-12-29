@@ -542,3 +542,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Gegen den Itemrecord-/Inventarcode geprüft: Inventarsuche maskiert Itemrecords mit $01FF; ApplyConditionReward setzt Byte 2 sowie Bit 6 in genau diese neun ID-Bits.
 - Frühere Arbeitsnotiz, die Bit 6 als Countmarker bezeichnete, ist korrigiert. Der Ertragpfad erhält damit einen Itemrecord-Schlüssel; Menge/Inventar-Count folgt den separaten Itemrecordfeldern.
 - Bericht research/map-and-event-index.md enthält die Korrektur samt Quellstellen. Keine ROM-/gamedata-Payload oder Laufzeitprüfung.
+
+
+### Reward-/Objekt-/Eventverkettung am 2026-12-29
+
+- GatherCollectedChoices durchläuft eine Wortzeigerfolge an $91:B8B5 + X ab X=2 bis $FFFF bzw. Grenze $1E2; jeder Offset führt in eine 3-Byte-Mapconditionliste. Einträge mit Byte0-Bit5 werden im Choice-Sammelpfad ausgelassen; gesetztes CHOICE_FLAGS-Bit führt zum Kandidaten Byte1.
+- Der Auswahlpfad markiert den gewählten Kandidatenwert mit $8000 und löscht das passende CHOICE_FLAGS-Bit. Rewardclaim sucht zuvor die Objekt-ID (Byte0&$1F) im aktuellen Kartenrecordset. ApplyConditionReward prüft dasselbe Bit und übergibt anschließend die 9-Bit-Item-ID aus Byte2/Bit6 in den Item-/Inventarpfad.
+- Bedingte Objektregion opcode $D5 liest eine Objekt-ID aus dem Script, sucht denselben Mapconditionrecord und benutzt sein Conditionbit zur Auswahl zwischen Eventrecord-Koordinaten bei +2/+6. Fehlende ID führt zum Missing-Object-Pfad. Eventopcodes $05/$04/$70 prüfen dagegen platzierte Objekttypen n+$10 über Position/Box/Boxliste; sie sind ein separater Decoderpfad.
+- Dokumentiert in research/map-and-event-index.md. Keine ROM-/gamedata-Payload; konkrete Records, Scripts, Map-ID-Zuordnung und tatsächliche Laufzeitreihenfolge offen. Keine Tests, kein Build.
+- Nächste Arbeit: den direkten Eventobjekt-Handler mit Field-Object-Recordlayout und Mapinstallation verbinden und prüfen, wann der Reset/Restore der Conditionbits relativ zu Kandidaten-/Rewardpfaden läuft.
