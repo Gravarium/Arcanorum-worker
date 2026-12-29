@@ -282,3 +282,8 @@ Fresh-cloned `Gravarium/Arcanorum-worker` at `9115bd990abed37c8363acce84a2f70f1d
 ## Enemy action staging producer coverage boundary
 
 A targeted search of the pinned battle-source directory confirmed the six 12-byte enemy action rows at `$7F:F5A6..F5ED` are referenced by the enemy formation reorder/remap consumer; the shared action loader separately copies a selected 12-byte record from `$7F:0000+X`. No producer for either staging source was identified in the checked-in battle C sources. Updated the [battle report](research/battle-encounters-turn-order-and-outcome.md) and [coverage ledger](COVERAGE.md) to retain this as an explicit unknown, not an inferred AI rule. No ROM, build, test, or runtime trace was used.
+
+
+## Native listing cross-check: enemy target bytes
+
+Compared `$85:E174` in the checked-in USA listing against the pinned C routine. The 72-byte six-row table is permuted at a 12-byte stride; the subsequent target remapper examines/remaps only row bytes at offsets `+0` and `+2` (conditional on bit `$80`). Other row bytes are moved unchanged by this pass. Added the byte-level boundary and indirect-pointer caveat to the [battle report](research/battle-encounters-turn-order-and-outcome.md). This remains static source/listing evidence; it does not identify row field meanings, producers, or AI policy.
