@@ -67,3 +67,5 @@ Checked the enclosing `$80:90C9` sequence as well: field-save capture `$8E:BA0D`
 ## Arek/Daos shrine evidence scope
 
 Rechecked the existing project references and separated five Daos Shrine map resources (`0x126–0x12A`) from the shrine graphics repair resources (`0x10E`, `0x130`, `0x147`, `0x15C`). Confirmed the documented BPS leaves scripts, actor records, palette and code untouched. Also distinguished `$80:92A4` `Lufia2IntroNmi` (logo/title sequence) from the narrative opening. Updated the Arek/Daos report and project state. The original US ROM is not mounted here, so no complete encoded text/event sweep was performed; no claim that Arek's absence from other original-ROM paths is proved.
+
+Followed the length into `$85:DE6C`: the checksum helper loads `$0435`, decrements to `$0434`, and sums indices `$0434..$000`. The 36-byte unresolved tail is therefore definitely included in checksum calculation; this does not establish whether it is reserved or carries prior buffer bytes. Added this proof and caveat to the save report.
