@@ -1269,3 +1269,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Im geprüften Ziel-/Battle-Code kein späterer Writer gefunden; Cursoravailability prüft dieses Byte und überspringt den Slot.
 - Kein Beleg, dass der fünfte Slot für ein Kapselziel gedacht ist. Kapselpointer, Koordinaten, Freischaltpfad und mögliche native Laufzeitwritable bleiben unbekannt.
 - Details in research/battle.md und research/capsule-monsters.md. Keine ROM-/Laufzeitprüfung.
+
+### Battle-Target-Auswahlmodus rekonstruiert (2026-12-29)
+
+- Request-Bit 7 wählt die Startseite; Partycursor kennt fünf Records, Gegnersuche und Gegnercursor nutzen sechs Slots. Vertikaler Partywechsel folgt Nachbartabellen; seitliche Bewegung überspringt unavailable Records.
+- Low-2-Modus 2 akzeptiert den Cursorrecord direkt; Modus 3 summiert Selected-Bytes der vier regulären Parteislots bis $FE; andere Werte nutzen Markierung und erneute Bestätigung. Maskenbildung schließt unavailable Records aus.
+- Damit bleibt der fünfte Party-Slot bei $FF gesperrt und kommt nicht in die Zielmaske. Sein Zweck ist weiterhin nicht belegt.
+- Ablaufdetails in research/battle.md und research/capsule-monsters.md. Keine ROM-/Laufzeitprüfung.
