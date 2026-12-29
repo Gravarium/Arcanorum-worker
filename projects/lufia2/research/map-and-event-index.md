@@ -234,6 +234,16 @@ Der Slot-Timer wird auch durch Wait-Opcode `$11` aus dem laufenden VM-Script bed
 - Wenn `$80:CBAE` einen fälligen Slot findet, lädt `$80:CBCC` dessen 16-Bit-Zeiger und Bank zurück in den aktiven Scriptzustand, setzt DB auf die Scriptbank und ruft die VM erneut auf.
 - Ein Scriptdurchlauf ist im rekonstruierten Dispatcher auf 4096 Opcode-Ausführungen begrenzt; der Quellpfad übergibt dann an `$80:CC3F`. Die Fork-/Call-Verschachtelung hat separat ein Limit von 8 Ebenen.
 
-Das belegt das Fortsetzungsformat und die Kontrolle zwischen VM und Timer. Die genaue Wait-Dauer an Randwerten (insbesondere Operand 0), Laufzeitlatenz und Originalverhalten bei Grenzfällen sind ohne ROM-/Emulatortrace nicht bestätigt; hier werden daher keine „Frames bis sichtbare Aktion“-Zusagen abgeleitet.
+Das belegt das Fortsetzungsformat und die Kontrolle zwischen VM und Timer. Die Wait-Arithmetik lässt sich statisch exakt aus `EventOpWait`, `Lufia2EventSleep` und `EventTimerSlotDue` herleiten: Der Timer wird als `operand | $80` gespeichert; pro Timeraufruf wird ein armed Wert dekrementiert und danach mit `$7F` maskiert. Bei Ergebnis 0 wird das Script fortgesetzt.
+
+| Operand | gespeicherter Timer | Folge bei späteren Timeraufrufen |
+|---:|---:|---|
+| `$00` | `$80` | wird zu `$7F`; Armed-Bit ist weg, Script wird dadurch nicht fortgesetzt |
+| `$01` | `$81` | nach 1 Timeraufruf zu `$80`; Script wird fortgesetzt |
+| `$02` | `$82` | nach 2 Timeraufrufen zu `$80`; Script wird fortgesetzt |
+| `$7F` | `$FF` | nach 127 Timeraufrufen zu `$80`; Script wird fortgesetzt |
+| `$80`–`$FF` | identisch zu `operand & $7F` | effektiver Count ist das untere 7-Bit-Feld |
+
+**Sourcebefund, keine Laufzeitmessung:** Operand 0 disarmt nach einem Timeraufruf, ohne den Scriptresume auszulösen. Für nichtnullige Werte 1–127 wird die Fortsetzung nach genau so vielen späteren Timeraufrufen erreicht. Diese Aufrufe sind nicht automatisch gleichbedeutend mit sichtbaren Frames, da der Timer an mehreren Feldpfaden aufgerufen wird. Original-ROM-Verhalten und tatsächliche Einsatzhäufigkeit dieser Randwerte sind weiterhin nicht geprüft.
 
 **Fundstellen:** `src/field/field_event_script.c` (`EventOpWait/$80:D319`, `Lufia2EventSleep/$80:D31C`, `EventRunScript`, `EventResumeSlot/$80:CBCC`, `$80:CBAE`), `event_script_internal.h`.
