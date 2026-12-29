@@ -914,3 +914,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Exakte Wortsuche nach Arek/Daos über USA-/Japan-Programmlistings, Decomp-Source, Metadaten, ENHANCEMENTS.md und docs: einziger Treffer `ENHANCEMENTS.md:19` (Arek Daos Shrine in Widescreen-Abdeckung).
 - Lokale Dateisuche fand keine gamedata, maps.dat, text.dat oder Lufia2_StoryFlags.json. Deshalb kein zusätzlicher direkter Event-/Textbeleg.
 - Das Ergebnis gilt nur für den verfügbaren Checkout; es ist kein Negativbeweis gegen einen späteren Arek-Auftritt. Externe Storyflag-Zuordnungen bleiben ungeprüft gegen die exakte USA-ROM.
+
+### Party-/Feld-/Battle-Slotgrenzen nachvollzogen am 2026-12-29
+
+- Geänderte Datei: research/party-and-progression.md.
+- Menügruppe: vier IDs/Recordpointer; PartyAdd sucht 4 Slots und unterscheidet voll (A=1, Carry) von Duplikat (A=2, Carry).
+- Feldszene: fünf Scene-Party-IDs/Follow-Slots; Slot 0 wird beim Reset mit ID 0, Slots 1–4 mit `$FF` initialisiert. Rebuild kann wegen Single-Actor-/Hidden-Sprite-Bedingung vorher abbrechen.
+- Battle: vier normale Party-Records plus separater Kapselpointer im benachbarten fünften Pointer-Slot und sechs Gegnerpointer. CapsuleTurn wird getrennt von der dynamischen Partycount-Queue verarbeitet.
+- Belegstatus: Quell- und WRAM-Layout nachverfolgt; keine ROM-Payload- oder In-Game-Prüfung. Das beschreibt technische Kapazitäten, nicht beliebige NPC-Erweiterbarkeit.
