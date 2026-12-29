@@ -42,6 +42,15 @@ The source exposes two distinct record layers that should not be conflated:
 Added `tools/battle_action_record_pointer_test.c`. Twelve synthetic markers check the one-hot slot formula and table lookup across indices 0–11 using a fixture pointer table. It validates selector arithmetic only, not the original `$85:9EEC` values or the join from a staged 12-byte command record to the 136-byte source-action pointer at DP `$B5`. Consequently, the status chance words in that 136-byte record are still not assigned to a specific original action/table entry here.
 
 
+## Status chance producer boundary
+
+The eight status chance words are read from the 136-byte source-action record through DP `$B8` after it has been copied into the per-target working record. The compact script request at `$7F:F454/$7F:F456` does not itself contain those chance values. The code/source connection that fills the 24-bit source pointer at DP `$B5` with a particular authored 136-byte record is not established by this pass.
+
+Two concrete mutations are visible in `Lufia2BattleApplyTargetAction`: when the staged HP-change word is negative, it compares the high-side bit of source and target markers and writes either 20 (different sides) or 100 (same side) to both work offsets +110 and +114 before target scripts run. Those two offsets fall within the remove-chance sequence, but this routine does not name which status bits they represent. Other chance words are carried from the source action record unless another producer changes them; a complete producer/write census for every record variant remains open.
+
+For actions with flag bit `$0100` and more than one selected target, `ScaleTargetFields` divides each 16-bit field from offsets +92 through +134 by target count before per-target copying. This range includes all eight alternating add/remove chance-word offsets. The synthetic multi-target fixture checks only one such word (+120: 99 becomes 49 for two targets); that fixture establishes loop behavior, not an original chance value.
+
+
 ## Target prechecks and scripts
 
 1. The target actor is resolved through $85:C168.
