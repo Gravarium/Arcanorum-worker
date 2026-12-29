@@ -353,3 +353,8 @@ Followed `$80:E722`'s current base to map initialization at `$80:E844`. Map ID i
 ## Fixed field event-start callsite inventory
 
 Compared fixed-X `$80:E722` callers and decoded each Y/2 selector: map header 15, pending initialization 2, probe dispatcher 1, position-event starter 3, session setup paths 0/16/0, menu reloads 10/17, and battle return 6. Recorded the source callsites and the fact that X selects a base-relative table location while dynamic object/event callers remain separate. Updated the [event VM report](research/field-event-vm-execution-and-pointer-contract.md), project state and coverage. Selector values do not identify script semantics; map-specific event data is still needed.
+
+
+## Map event base USA-listing cross-check
+
+Checked the `$80:E844` consumer in `recomp/program/usa.asm`: it loads `$8F:8000,X`, compares `$FFFF`, applies the `$8000/$8F` rebase on present entries, and reads the bank byte at `$8F:8002,X`. The listing has no `org $8F` data section, so it supplies no table rows. Added this limited cross-check to the [map event report](research/map-id-to-field-event-block.md), project state and coverage. No ROM table values were claimed.
