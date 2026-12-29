@@ -113,3 +113,8 @@ Das Setup-/Exit-Paar für Battle-Submenuzustand ist dokumentiert: ein 28-Byte-Pu
 ## Neuester Befund: Encounterrecord-Rundreise und Source-Gates
 
 Die 10-Byte-Encounterrecordtabelle ab $7FF756 wurde writer-/readerseitig verbunden. Source 0 lädt den Resource-Slot direkt; Source 1–254 generiert temporär Slot 0; Source $FF nutzt einen Special-Encounter-Payload. Der Post-Loop speichert Restgruppen nur bei Source ungleich 1/$FF. Da die Weltkarte Source 1 setzt, schreibt dieser Post-Loop für Weltkartenkämpfe keine Restgruppen in die Slot-Tabelle. Ob Resource-Slots anderer generierter Quellen später als Source 0 gelesen werden, bleibt offen. Details: [battle.md](research/battle.md) und [world-map-and-encounters.md](research/world-map-and-encounters.md).
+
+
+## Neuester Befund: Feld-Actor-Encounter-Roundtrip geschlossen
+
+Der Source-0-Read-/Write-Pfad ist einem konkreten Feld-Actor-Flow zugeordnet: Reveal wählt Actor-ID−$50 als Slot, Feldkontakt schreibt bei Direct Page 0 Source 0 und dieselbe Resource, der Battle-Loader lädt diesen Slot direkt und der Post-Loop schreibt Restgruppen zurück. Das ist eine statische Pfadzuordnung, keine Laufzeitgarantie für erneute Actorsichtbarkeit/-nutzung. Weltkarten-Source 1 und Scriptbattle-Source $FF bleiben getrennt. Details: [battle.md](research/battle.md) und [world-map-and-encounters.md](research/world-map-and-encounters.md).
