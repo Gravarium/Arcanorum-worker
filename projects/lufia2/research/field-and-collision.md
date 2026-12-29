@@ -210,3 +210,17 @@ Bei Treffer wird Recordbyte 0 verdoppelt und als Y-Index an `FieldStartEvent` ü
 Besonderheit: `$1E` ist auch das Pointerfeld, das `FieldBuildAttributes` für die 3-Byte-Attributliste mit Bit-`$04` verwendet. Beide Verbraucher lesen dieselbe Pointerquelle und denselben Recordschritt; das stützt ein gemeinsames Koordinatenlistenlayout. Dass jeder Eintrag in einer Karte gleichzeitig als Eventpunkt und Attributoverlay wirksam ist, folgt daraus ohne Mappayload nicht.
 
 **Fundstellen:** `field_event_triggers.c`, `field_event_script.c`, `field_leader_interaction.c`, `field_object_motion_resources.c`, `actor/object_vm.c`, `field_attributes.c`.
+
+### Spielerbewegung → Sonder-Schritt-Ereignis
+
+Der gewöhnliche Bewegungsdispatch und der Eventstart sind nur in einem engen Zweig gekoppelt:
+
+1. `Lufia2FieldHandlePlayerMovement` (`$83:BCC8`) prüft zuerst Feld-Control-Flags `$1C`; bei gesetztem Sperrbit-Set beendet es den Ablauf ohne Bewegungs-/Eventpfad.
+2. Nach Schritt-/Zell-/Kollisionsprüfungen gelangt der interne `TryMovementRegion`-Pfad zur Richtungsprüfung. Wenn die aktuelle Eingaberichtung dem gespeicherten `WRAM_FIELD_FACING_CHANGE_MARKER` entspricht, wird `$83:BDFC` (`Lufia2FieldTryLeaderLowerStep`) aufgerufen. Dieser Sonderpfad wird also nicht als allgemeiner Eventcheck bei jedem Schritt aufgerufen.
+3. `$83:BDFC` verlangt zunächst einen nichtnull `DP_REQUESTED_ACTION`, prüft über `$83:C0EF` und `$83:FB71` den aktuellen Schrittzustand und setzt nur bei internem Aktionswert `1` fort. Danach wird über die Richtungsindex-Tabelle ab `$83:BE33` ein Richtungsziel gewählt; bei Carry-clear endet der Sonderpfad ohne Eventstart.
+4. Bei erfolgreicher Richtungsprüfung startet er `$80:E722` (`Lufia2FieldStartEvent`) mit `X=0`, `Y=2`. Damit wird Kartenlisten-Kontext `$00`, Schlüssel `$01` (`Y/2`) gesucht. Nach dem Start folgen Aktionswert `+8`, `$83:D350` und `$83:C7C7`; der Helper liefert Carry-set an die Bewegungsroutine zurück.
+5. Die Bewegungsroutine wertet dieses Carry aus und beendet bei Carry-set mit `FinishPlayerMovement`; sonst fällt sie auf den normalen Blockierpfad zurück.
+
+Das belegt die Kopplung eines speziellen Lower-Step-Requests an Listen-Schlüssel `$01` sowie den Kontrollfluss bis zur Bewegungsentscheidung. Der fachliche Name des Actionbytes `1`, die Einträge der Richtungs-/Maptabellen und das konkrete Kartenereignis bleiben ohne Payload offen. Es ist daher kein Beleg dafür, dass jeder blockierte Schritt ein Script startet.
+
+Fundstellen: `src/field/field_player_actions.c` (`Lufia2FieldHandlePlayerMovement`, `TryMovementRegion`, `$83:BD74`-Zweig); `src/field/field_probe_dispatchers.c` (`Lufia2FieldTryLeaderLowerStep`); `src/field/field_event_script.c` (`Lufia2FieldStartEvent`); `docs/FUNCTION_INDEX.md` (`$83:BCC8`, `$83:BDFC`, `$80:E722`).
