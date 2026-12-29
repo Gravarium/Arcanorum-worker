@@ -504,3 +504,20 @@ Der zuvor als „Partygrößen-Generator für sechs Slots“ zusammengefasste Pf
 **Offen:** Tabellenpayload bei `$85:9EA1`, tatsächliche Countwerte je Partyzustand, sowie vollständige RNG-Sequenz und konkrete Begegnungsergebnisse sind ohne ROM-/gamedata nicht verifiziert.
 
 **Fundstellen:** `src/battle/battle_encounter_generation.c` (`CountEncounterEnemies`, `ENEMY_COUNT = 6`), `src/system/wram.h` (vier reguläre Battle-Partyrecords, sechs Enemyrecords).
+
+
+### Battler-script-VM bis zur konkreten Aktionsdispatch
+
+Der statische Pfad zeigt, wie ein für einen Battler gewähltes Script eine Kampfaktion ausführt. Das klärt den Übergang von Scriptbytecode zum bestehenden Actionhandler; es verrät für sich allein noch nicht, welche Scriptbytes oder AI-Entscheidungen ein konkreter Gegnerdatensatz enthält.
+
+- **Scriptauflösung:** `$81:B1A3` nimmt bei gesetztem Konfigurationskennzeichen (`$11:29`) den Pointer und Bank aus `$11:24/$11:26`; andernfalls setzt es den Standardpointer `$85:EF20`. Danach ruft es den Scriptrunner `$81:FAC9` auf.
+- **Battlerauflösung:** `$81:B1C9` beginnt mit dem Battlerwert in `$7F:F44E` und ruft `$81:C5CF` zum Auflösen des Actorrecords. Ist dessen Scriptindikator am Recordoffset `$4A` vorhanden, wird über `$81:FCE2` der Scriptpointer aus Recordoffset `$50` abgeleitet und die Bank auf `$96` gesetzt. Ohne solchen Pointer folgt derselbe Default `$85:EF20`. Dieser Resolver ist ein allgemeiner Battler-Script-Einstieg; die konkrete Recordpayload der Gegner liegt dem öffentlichen Decomp-Checkout nicht bei.
+- **VM-Leseschritt:** `$85:B452` liest Opcodebytes über den 24-Bit-Cursor im Direct Page bei `$BB` plus Bank `$BD`. Der Opcode wird verdoppelt und als Index in die Handlerpointertabelle ab `$85:B483` verwendet. Opcode `$00` beendet mit Resultat 0; Opcode `$4F` beendet mit Resultat `$FF`. Der VM-Lauf hat in dieser C-Ausführung ein internes Budget von 4096 Iterationen; bei Überschreitung wird der Pfad als Ausführungs-Handoff gemeldet. Das ist eine Sicherheits-/Modellgrenze der rekonstruierten Routine und keine belegte Spielgrenze für Gegneraktionen.
+- **Script zu Actiondispatcher:** Opcode `$01` (`DISPATCH_ACTION`) speichert den Scriptkontext, ruft `$81:A832` auf und löscht nach erfolgreicher Rückkehr den Action-Work-Bereich, bevor der gespeicherte Scriptkontext wiederhergestellt wird. Unteroperationen können wegen noch nicht modellierter Child-Routinen an einen Handoff zurückgeben.
+- **Action-Auswahl:** `$81:A832` ermittelt die Zielmaske, schreibt sie in die Actionanforderung und liest anschließend den Actiontyp aus `WRAM_BATTLE_ACTION_WORK + 6`. Es maskiert den Typ mit `$1F`, verdoppelt ihn und indiziert die 32-Wort-Tabelle bei `$81:A867`. Im rekonstruierten Handlerdispatch verweisen Typen `$08` und `$18` auf `$81:AC72` (Action07); weitere Tabellenziele umfassen Angriff, Spell, Item, Defense, IP, Capsule und Wait. Ein Statusbit kann den Actioncall vorher überspringen.
+- **Scriptaktionen sind nicht gleich Gegner-KI:** Der VM stellt zusätzlich Kontrollfluss, Zufallsbranch, Werte-/Statoperationen, Recordbytes, Partyflags, Spellaktionen, Nachrichten, Effekte und Summon-Enemy bereit. Damit lassen sich Bedingungen und Scriptwirkungen aus dem Interpreter beschreiben. Ohne die tatsächlichen ROM-/gamedata-Scriptbytes lässt sich aber nicht belegen, welche Sequenz ein bestimmter Gegner benutzt oder wie oft ein Gegner eine Aktion auswählt.
+
+**Sicher bestätigt aus gepinntem Quelltext:** Scriptpointerfallback, Battler-Recordauflösung, Opcodefetch-/Tablelookup, `DISPATCH_ACTION`-Callkette und Actiontypmaskierung/Tabellenindex.  
+**Nicht bestätigt:** konkrete Enemy-Action-Scripts, ihre ROM-Operandbytes, Gegnerwahlgewichte/Verzweigungen, der vollständige Callpfad bis zum Spielzustand und Verhalten im Original zur Laufzeit.
+
+**Fundstellen am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`:** `src/battle/battle_action_script.c` (`$81:B1A3`, `$81:B1C9`); `src/battle/battle_script.c` (`$85:B452`, Opcodehandler, `$01` bei `$85:B53D`); `src/battle/battle_action_dispatch.c` (`$81:A832`, `$81:A867`).
