@@ -492,3 +492,8 @@ Added a source map for the field condition dispatcher: opcode-byte families and 
 ## Menu grid input and cursor
 
 Added a source map for controller edge generation, the ordered input mask table, cursor actions, row/column movement and wrap paths, edge returns, per-frame polling, wait helpers, and saved cursor restoration. Internal codes remain literal and the report leaves player-facing labels and runtime behavior unresolved. Linked the report in README and expanded the Menus/UI coverage row. See [the menu cursor report](research/menu-grid-input-cursor-and-scroll.md).
+
+
+## Main-menu selection and dispatch
+
+Added a source map for main-screen initialization, menu input return-code handling, selected-list dispatch, shortcut branches, scene/auxiliary transitions, and the common inline handler-table pointer contract. It records numeric indices, source tables, and addresses without inventing user-facing labels. Linked it from README and expanded the menu coverage row. Handler-table contents, screen text/assets, complete action paths, and ROM/runtime confirmation remain open. See [the main-menu report](research/main-menu-selection-and-dispatch.md).
