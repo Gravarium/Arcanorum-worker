@@ -97,3 +97,7 @@ Documented field-session sequences in `map-change-field-event-reset-scope.md`: t
 ## Scene-bootstrap text lifecycle
 
 Added source-traced start/transition/resume record codes, map-text pointer pair and temporary base restore, plus exact `SceneResetTextState`/`SceneBootstrapClearText` field lists. This improves the map-reset and text-state audit without claiming all scene WRAM is cleared: script bank, cursor, return pointers, choice state and actor data remain separately open.
+
+## Battle turn queue audit
+
+Added source-traced queue ordering: actor plus 16-bit priority records, descending sort, stable equal-priority insertion, enemy/capsule status gating, randomized spread path (`$0D`, two draws), and party base+bonus path. Recorded D-register-dependent underflow correction and left full-capacity queue behavior unverified. No battle runtime or ROM fixture was used.
