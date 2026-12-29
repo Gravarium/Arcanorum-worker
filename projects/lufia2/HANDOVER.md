@@ -97,3 +97,7 @@ Die Target-VM unterscheidet Startseite über Request-Bit 7 und Bestätigung übe
 ## Zusätzlicher Befund: Zielmasken-Fallback
 
 Der Resolver behält angeforderte aktive Ziele bei; wenn keine aktive Schnittmenge besteht, wählt er über RandomScale(6) aus einer ROM-Bit-Tabelle wiederholt ein aktives Ziel derselben Seite. PartyActiveMask umfasst vier reguläre Slots, EnemyActiveMask sechs. Tabellendaten sind in dieser Quellprüfung nicht gelesen; keine Laufzeitprüfung. Siehe [battle.md](research/battle.md).
+
+## Zusätzlicher Befund: Enemy-Turnrecord-Pfad
+
+Der Actorcode wird auf einen 16-Bit-Pointer aus $85:9EEC abgebildet; der Loader kopiert daraus 12 Bytes in den Actionrecord-Arbeitsbereich. Sechs Enemy-Actionslots zu je 12 Bytes werden bei Enemy-Reorder synchron permutiert und Zielmaskenbytes remappt. Konkrete Pointer und Actionpayloads bleiben datenabhängig und unbekannt. Details und Callersequenz: [battle.md](research/battle.md).
