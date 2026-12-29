@@ -62,3 +62,8 @@ These are structural arithmetic facts from the emulated 65816 operations. This r
 - The random comparison branch labels and complete hit/critical/defense behavior remain unconfirmed until the producers of hit chance, damage scale, damage factor, and target-defense inputs are traced together.
 - The supplied code gives reproducible fixed-width operation order, but there is no ROM trace or independent fixture here to validate it against original runtime behavior.
 - Next: trace the work-area producer and the item/spell action scripts that fill these fields, then capture their tables and random-call order separately.
+
+
+## Empty target-mask edge check
+
+A separate synthetic fixture in `tools/battle_zero_target_mask_test.c` calls `Lufia2BattlePrepareTargetedAction` with an empty target mask while the source action flag word has bit `$0100` set. The extracted routine returns at `$85:CF67`, stores target count zero, and makes no child call. Since the scaling branch requires target count greater than one, this confirms this fixture does not reach hardware division or target application. Strict C11 compile/run passed. It is a control-flow edge test only; it does not establish an authored zero-target action or any original runtime behavior.
