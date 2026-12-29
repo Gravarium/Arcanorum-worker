@@ -190,3 +190,6 @@ Capsule effect consumers: shared action presentation source has a `$FF` effect-I
 
 
 Capsule action pointer helper: six passing synthetic checks cover the doubled 16-bit parameter index, bank-crossing word fetch, and 16-bit base-plus-offset result. The helper has no local parameter/table bound; 16-bit index wrap and adjacent-bank reads are confirmed. Original `$97:F63B` table words, Capsule producer/reachability, and ROM/runtime confirmation remain open. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
+
+
+Battle target preparation: one synthetic empty-mask check confirms zero target count exits before multi-target scaling or per-target application, even with source flag `$0100`. Authored reachability and selected-target scaling remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
