@@ -233,4 +233,4 @@ Status tick scratch provenance is source-mapped for this path: `$85:DCEA` overwr
 
 ## Battle status evidence note
 
-The lifecycle report traces the 16-bit arithmetic and its direct producer at `$85:DCEA`: the current actor’s HP-derived limit is stored at `$54/$55`, then used with the returned random-fraction value. Exact ROM data, random outputs, status names, and runtime outcomes remain open.
+The lifecycle report maps the 16-bit tick formula from source: three bounded draws form a 16-bit fraction, a high-word multiply yields `F=floor(L*R/65536)`, and the applied amount is `max(1, F+floor(L/2))` with `L=ceil(HP/20)`. The ceiling depends on the source-level `D=0` invariant. Exact ROM tables, random sequences, status names, and runtime outcomes remain open.
