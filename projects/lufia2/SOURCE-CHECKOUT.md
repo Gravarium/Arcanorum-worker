@@ -87,8 +87,8 @@ Beim geprüften Layout ergab der Lauf:
 | SNES-Adresse | Imageoffset | Exporttyp/Run | Quellzuordnung |
 |---|---:|---|---|
 | `$CF:FCBC` | `0x27FCBC` | maps, Run 1235 | Kartenheader-Pointertabelle; Tabellenrun umfasst `0x2D6` Bytes (= 242 × 3 Bytes) bis `$CF:FFF1` |
-| `$91:B8B5` | `0x08B8B5` | maps, Run 1219 | Map-Eventparameter-Tabelle |
+| `$91:B8B5` | `0x08B8B5` | maps, Run 1219 | Map-ID-indexierter 16-Bit-Zeiger auf Objektbedingungsliste in Bank `$91` |
 | `$8F:8000` | `0x078000` | graphics, Run 1214 | Eventscriptoffsettabelle laut Feldloader |
 | `$95:FA5B` | `0x0AFA5B` | tables, Run 1220 | Spellrecord-Pointertabelle |
 
-Die Typnamen sind Exportgruppen aus `gamedata`, nicht sichere Bedeutungen der Bytes: Eine vom Code als Eventscript-Tabelle verwendete Adresse liegt laut Split im Typ `graphics`. Das Tool identifiziert den Storage-Run, nicht die Datenstruktur. Es enthält keine Payload und ersetzt kein ROM-Dekodieren. Mit der Tabelle können wir bei verfügbarer `maps.dat`/`tables.dat` die konkreten Records gezielt extrahieren und gegen Feld-/Spellcode abgleichen.
+Die Typnamen sind Exportgruppen aus `gamedata`, nicht sichere Bedeutungen der Bytes: Eine vom Code als Eventscript-Tabelle verwendete Adresse liegt laut Split im Typ `graphics`. Das Tool identifiziert den Storage-Run, nicht die Datenstruktur. Es enthält keine Payload und ersetzt kein ROM-Dekodieren. Die genauere Quellverkettung von Mapheader, Eventscriptbasis und Objektbedingungsliste steht in [Map-/Eventindex](research/map-and-event-index.md). Mit verfügbarer Payload können die konkreten Records gezielt extrahiert und gegen Feld-/Spellcode abgeglichen werden.
