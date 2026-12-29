@@ -507,3 +507,8 @@ Added a source map connecting the slot-selection UI with the previously document
 ## Save slot load path
 
 Extended the save-menu report into the actual load caller and decoder. The slot high-nibble probe now distinguishes the `$F0` empty marker from a valid slot; the valid branch reaches `$80:9099`, which calls the `$80:914B` decoder. The report records seed-byte loading, random-assisted decode of bytes `$0004..$07FF`, header restoration, and the two post-decode child calls without assigning their meaning. It also maps title-menu selection bits to saved cursor state, separate from game load state. Coverage now reflects that slot decode is traced while final handoff, child effects, and runtime fixture checks remain open.
+
+
+## Post-load state restoration
+
+Traced both direct child calls following save decode. `$8E:B993` restores saved field flags, actor/object state, scene/script bytes, map/layer/background values; `$85:C60E` gates restore on the payload checksum, then unpacks seven party records, capsule state and saved tails before party preparation and record checks. The report preserves unresolved child addresses and explicitly remains static. Coverage now distinguishes mapped direct handlers from open downstream effects and ROM fixture validation.
