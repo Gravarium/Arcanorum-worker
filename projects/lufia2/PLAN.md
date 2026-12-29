@@ -1283,3 +1283,9 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Gewünschte und aktive Zielbits werden geschnitten. Ist die Schnittmenge leer, wählt der Resolver per RandomScale(6) wiederholt aus der Bit-Tabelle ab $96:FFEC, bis ein aktiver Slot getroffen wird.
 - Tabellendaten und konkrete Request-Ursprünge bleiben payload-/callerabhängig; kein ROM-/Laufzeittest.
 - Details: research/battle.md.
+
+### Enemy-Turnrecord-Callerpfad abgegrenzt (2026-12-29)
+
+- Actorcode wird über Sidebit $80 und das niedrigste gesetzte Slotbit in einen Index 0–11 übersetzt; der 16-Bit-Pointer kommt aus $85:9EEC.
+- Der Actionrecordloader ruft $85:CCCE auf und kopiert 12 Bytes über den Direct-Page-Pointer $B8. Enemy-Actions bei $7F:F5A6 sind sechs 12-Byte-Slots; Reorder permutiert sie mit den Enemy-Battlerrecords und remappt Targetbytes.
+- Tabellenpointer, Recordfeldnamen/-payload und konkrete gegnerindividuelle Scripts bleiben offen, weil ROM-/gamedata-Payload nicht vorlag. Fundstellen in research/battle.md.
