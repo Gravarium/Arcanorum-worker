@@ -1,0 +1,41 @@
+# Enemy defeat rewards, experience, gold, and drops
+
+## Source scope
+
+This report follows the enemy defeat path in `battle_target_action.c`, the item-drop routine in `battle_action_support.c`, and the result distribution path in `battle_results.c`, plus reward field declarations in `system/wram.h`. Exact revisions are in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level evidence only; no ROM-backed loot fixture or runtime battle was available.
+
+## Enemy record reward bytes and name caution
+
+When a target marker has enemy-side bit $80 and its HP reaches zero, `DefeatTarget` places the enemy ID from actor-record offset $50 into $09FA and calls $81:FBDB. The called helper reads four bytes from the enemy resource record selected through the pointer table at $96:85C0 and writes them to $09FC-$09FF.
+
+The defeat caller then consumes:
+- $09FC-$09FD as a 16-bit value added to the 24-bit battle experience reward;
+- $09FE-$09FF as a 16-bit value added to the 24-bit battle gold reward.
+
+The helper's source comment/name calls these bytes a “sprite box,” but this callsite demonstrably consumes the first and second words as experience and gold inputs. Treat the field naming as unresolved and preserve the callsite-backed behavior.
+
+The three-byte reward accumulators are declared at WRAM $1605 (experience) and $1608 (gold); item reward is at $160B.
+
+## Drop record scan
+
+- The drop routine starts from the same enemy resource pointer table at $96:85C0, then scans the extension beginning at record offset $21 (decimal 33).
+- It advances through tagged three-byte entries until a zero terminator. When the tag byte equals 3, it reads the following 16-bit drop record.
+- The routine derives a chance byte by exchanging the record's bytes and shifting the high byte right by one. It calls the random-scale child with range 100; only a sample below that chance advances to a second roll with range 4. The second sample must equal 1.
+- On both passing conditions, it stores the low nine bits of the record ORed with $0200 as the dropped-item value. A zero drop record or terminator leaves the drop output zero.
+- Defeat handling performs the drop roll only while the battle item-reward field is zero, then copies the output into that field. This source path therefore preserves the first nonzero item reward already stored by another path.
+
+The record scan and bit operations are confirmed from source. Exact table contents and real probabilities for each enemy cannot be enumerated without the table bytes/runtime fixture.
+
+## Result distribution
+
+- Battle result presentation at $81:D9E1 uses 24-bit addition for reward totals and clamps totals at 9,999,999 (bytes $7F,$96,$98 in little-endian order).
+- Each non-downed party battler record receives the full battle experience reward in its experience field. The routine then checks for level progression and runs the level/stat display path.
+- If the capsule is present and not downed, it also receives the full battle experience reward through its capsule progression path.
+- The accumulated gold reward is added once to the player's gold. If an item reward is present, the result path passes it to the inventory-add routine and shows the item line only when that routine's carry result permits.
+- A battle-state bit at $0B51 gates the reward-scaling routine for experience and gold. That routine doubles the 24-bit value, doubles again when the first shift does not overflow, and clamps to the same cap. The exact user-facing meaning of this gate remains unconfirmed here.
+
+## Limits
+
+- No enemy resource bytes were read from a mounted original ROM in this workspace; no per-enemy EXP/GOLD/drop catalog is claimed.
+- The helper's name/comment conflicts with how the defeat callsite consumes its four output bytes; resolve against table metadata and ROM documentation before renaming the record fields globally.
+- Reward distribution to members is source-visible, but exact level curves/stat tables and alternate battle modes still require separate tracing.
