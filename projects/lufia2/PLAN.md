@@ -257,7 +257,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Korrektur des Ergebnis-1-Handoffs am 2026-12-29
 
 - Nachgeprüft: `$83:ACEF` im Funktionsindex und `field_session_setup.c`.
-- Korrektur: `$83:ACEF` ist `Lufia2FieldSelectSessionSetup`, kein belegter Game-Over-Einstieg. Es wählt zwischen Session-Resume und Zielauswahl; der Zielpfad setzt Map `0x68` oder `0x03` abhängig von `$7E:0B51 & 0x04` und beginnt Map-Setup.
+- Korrektur: `$83:ACEF` ist `Lufia2FieldSelectSessionSetup`, kein belegter Game-Over-Einstieg. Es wählt zwischen Session-Resume und Zielauswahl; der Zielpfad setzt Map `0x68` oder `0x03` abhängig von `$7E:0B51 & 0x02` und beginnt Map-Setup.
 - Geänderte Walker-Datei: `research/battle.md`. Frühere Formulierung, die den Handoff als Game-Over-/Recovery-Kette bezeichnete, wurde präzisiert. Der tatsächliche Niederlagenpfad und die Semantik der Zustandsbits bleiben offen.
 - Keine Tests oder ROM-Laufzeitprüfung in diesem Schritt.
 
@@ -820,7 +820,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$83:ADCA` wird direkt aus `Lufia2FieldBeginSessionSetup` (`$83:ACC3`) und `RunSessionSelection` (`$83:ACF5`) aufgerufen. Der zweite Pfad ruft danach `$83:B062` für Field-Display-Restore auf.
 - Der Boot-Handoff `$80:8281` wechselt nach Bank `$83` und übergibt an den Begin-Session-Einstieg `$83:ACB7`, der den Scene-Reset aufruft.
 - Im Begin-Pfad führt `DP:$47.bit7=0` direkt in Map-ID/Zielmap 2 und Session-Mapvorbereitung; gesetztes Bit verzweigt in Sessionauswahl.
-- Nach Reset+Displayrestore wählt `$7E:0B51.bit7` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
+- Nach Reset+Displayrestore wählt `$7E:0B51-Maske $80 (Bit 7)` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
 - Bericht: `research/initialization-and-resets.md`; aktuelle Pins dort ergänzt, frühere Passagen wurden anschließend gezielt gegen den aktuellen Checkout geprüft; der historische Commit ist im flachen lokalen Submodul nicht mehr verfügbar, daher ist kein direkter Git-Diff möglich.
 
 
@@ -853,3 +853,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Unmittelbare Übergaben an $83:ACEF aus RESTART_FIELD, World-Encounter-Ergebnis 1, Feld-Menü-Rückkehr und Battle-Niederlage geprüft.
 - Diese Handoff-Blöcke schreiben $7E:0B51 nicht direkt. Das entscheidet weder über frühere Kindaufrufe noch den Wert im Laufzeitpfad.
 - Bericht: research/initialization-and-resets.md.
+
+
+### B51-Bitmasken mit 65816-BIT gegengeprüft am 2026-12-29
+
+- Korrektur: OpBitValue erhält eine Bitmaske, keinen nullbasierten Bitindex. Die Sessionzielauswahl testet Maske $02 (Bit 1), die Resume-/Destinationwahl Maske $80 (Bit 7). Eine frühere Notiz mit Maske $04 war falsch.
+- Korrektur im Kampfbericht: das Reward-Gate prüft A & $03 != 0, nicht Statusbit $08. Bei Treffer läuft ResultScaleReward für EXP und Gold, das jeweils einmal 24-Bit nach links schiebt, bei fehlendem Carry ein zweites Mal und danach begrenzt. Die semantische Bedeutung der unteren B51-Bits bleibt offen.
+- Quellstellen: core/cpu_ops.h, field_session_setup.c, battle_results.c und metadata/memory_map.toml. Berichte: research/battle.md, research/initialization-and-resets.md, research/map-and-event-index.md.
