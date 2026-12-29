@@ -6,6 +6,8 @@ Dieser Bericht beschreibt die Host-Anwendung im gepinnten `Lufia2SNESRecomp`-Che
 
 - Recompiler: `8c0c315d036ce38f48c18c1c766c78c7082e180b`
 - Decomp-Submodul: `91041650eadc44c80801a24eca026ecf43689590`
+- CMake-gepinntes SNES-Runtime-Backend (`LUFIA2_SNESRECOMP_REVISION`): `678b0656de909ffb9b762ff32dabc9e13425c811`
+- CMake-gepinntes `recomp-ui`: `b36636d4baf3c166c89f1ce91f16f9b248ca287b`
 
 Die Befunde stammen aus `src/main.c` sowie `lib/snesrecomp-platform/src/host_boot_desktop.c`. Keine Datei wurde im Workspace verändert, zurückgesetzt oder gelöscht. Die Funktionen sind aus dem Quellcode verfolgt; kein GUI-Laufzeittest dieses Verhaltens wurde ausgeführt. Das UI-Backend `recomp-ui` wird durch CMake mit Pin `b36636d4baf3c166c89f1ce91f16f9b248ca287b` in den Build-Cache geladen; die Keybind- und Resetmodellpfade konnten deshalb quellseitig zusätzlich geprüft werden. Der Fetch-Quellbaum liegt unter `build/linux/_deps` und ist kein Git-Submodul.
 
@@ -21,6 +23,13 @@ Vor dem Einlesen der Einstellungen verankert der Host das Arbeitsverzeichnis am 
 
 Aus diesem Pfad folgt: ein Start mit vorhandener INI setzt sie nicht automatisch zurück. Ein fehlender INI-File wird neu angelegt. Das Launcher-UI enthält zwar einen bestätigungspflichtigen „Restore Defaults“-Pfad; für diese Lufia-Integration ist die Schaltfläche im aktuellen Hostmodell jedoch nicht freigeschaltet (siehe unten).
 
+## SRAM-Migration und Dateipfade
+
+Der Runtimepin `678b0656de909ffb9b762ff32dabc9e13425c811` definiert `RtlMigrateLegacySram` in `runner/src/common_rtl.c`. Beim normalen Root `saves` liest der Helper zuerst `saves/save.srm`: existiert die Datei, wird nichts migriert. Fehlt sie, sucht der Code `saves/lufia2.srm` und kopiert sie in 4096-Byte-Blöcken nach `saves/save.srm`. Die alte Datei wird nicht entfernt. Ein Fehler beim Öffnen des Ziels lässt die Quelle stehen; der Kopierloop prüft `fwrite` nicht und ist kein transaktionaler Umzug.
+
+`ResolveRomWithLauncher` ruft `RtlMigrateLegacySram("lufia2")` nach dem Anchoring an den Executable-Ordner auf, bevor Konfiguration/Languages aufgelöst werden. `RtlReadSram` ruft die Migration später erneut als Fallback auf. Für japanische Gamedata setzt `main.c` nach ROMauflösung den Root auf `saves/japan`; dort ist die generische Legacy-Migration durch den Root-Guard gesperrt. Der japanische Runtime-Pfad ist `saves/japan/save.srm`, der normale Pfad `saves/save.srm`. `gi.sram_path` gibt dem Launcher denselben Regionspfad für sein Saves-Panel.
+
+Beim normalen Lufia-Prozessende ruft `main.c` `RtlWriteSram` auf. Diese Routine schreibt den aktuellen SRAM in die Root-`save.srm` und versucht, den bisherigen Datensatz als `.bak` zu rotieren; der Helper `RtlTryWriteSram` (mit `.tmp`/Sync) ist im untersuchten Lufia-`main.c` nicht der Shutdown-Aufrufer. Es wurden keine vorhandenen Save-Dateien angefasst und kein echter Migrationslauf ausgeführt.
 ## Weitere Konfigurationsschreibpfade
 
 `config.ini` wird nicht nur bei der Ersterzeugung gelesen: Nach Rückkehr aus dem Launcher schreibt `main.c` die übernommenen Standardoptionen mit `WriteConfigFile("config.ini")`. Danach werden zusätzliche Lufia-/Grafikwerte, die laut Kommentar nicht vollständig von `mmx_config.c` persistiert werden, gezielt mit `PersistInt`/`PersistText` beziehungsweise `launcher_ini_kv_write` abgelegt. Auch spätere UI-Aktionen wie Vollbild, Fenstergröße, Renderer und Widescreen rufen Persistenzhelfer auf. `platform.ini` wird in den geprüften Startpfaden für `Video/VSync` eingelesen und bei Fehlen mit dem kleinen Default erzeugt.
