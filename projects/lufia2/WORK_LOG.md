@@ -191,4 +191,4 @@ Mapped the battle formation swap: it exchanges party IDs, two-byte battler point
 
 ## Party command gate versus queued turn gate
 
-Compared the party command-selection/priority filter ($3C) with selected-turn staging ($10) and queue/action no-turn checks ($2C). The selected-turn bit is included in the no-new-command mask but excluded from the execution-blocking mask, allowing an already-staged party turn to execute without prompting that member twice. Added the exact distinction to the battle report. No ROM or runtime case was used.
+Compared the party command-selection/priority filter ($3C), party turn-builder test (bit $10, source-named TURN_SELECTED), queue/action no-turn checks ($2C), and the recovery path's test of bit $10. The evidence supports different phase-specific consumers, but does not support describing $10 as pure queue bookkeeping or naming its player-facing status. Updated the battle report accordingly. No ROM or runtime case was used.
