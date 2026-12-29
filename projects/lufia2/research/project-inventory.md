@@ -35,6 +35,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; vier reguläre Partyrecords, separater Capsule-Record, fünf Party-Zielpositionen und sechs Gegnerplätze |
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
 | `research/audio-system.md` | Bootsoundtransfer, APU-Porthandshake, Soundcommandpfade, Resourcequeue, WRAM-Zustand und Reset; Payload/Trackzuordnung offen |
+| `research/board-game.md` | Brettspielmodul: 25-Zellenraster, 12 Linien, Drawcount-/Gruppenpfad, Stakewahl, Near-Lines und Auszahlung; Payload-/Paytablegrenzen offen |
 | `research/poker.md` | Poker-Tischspiel: Eintritt, vier Sitzindexe, Stakes/Pot, Tie-Carryover, Handwertungshelpers und offene Daten-/UI-Fragen |
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords, Kauf/Verkauf, Spellpointer/MP-Pfade sowie Spell-Shop-Lernprüfung mit 36 Spellslots, Eligibility-/Known-Checks, Zahlung und Store im ersten freien Slot |
 | `research/capsule-monsters.md` | Kapselmonster, Fütterung, Formfortschritt und Status der synthetischen Quellchecks |
