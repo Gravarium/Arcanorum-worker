@@ -60,6 +60,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Map event block and object-condition pointer](research/map-event-block-and-object-condition-pointer.md)
 - [Field condition opcode and result flow](research/field-condition-opcode-and-result-flow.md)
 - [Menu grid input, cursor, and scrolling](research/menu-grid-input-cursor-and-scroll.md)
+- [Main-menu selection and dispatch](research/main-menu-selection-and-dispatch.md)
 
 - [L2RD room inventory tool](tools/l2rooms_inventory.py)
 - [L2RD synthetic parser tests](tools/test_l2rooms_inventory.py): run with `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`
