@@ -172,3 +172,8 @@ Mapped the status UI's five four-byte marker records and five 13-byte sprite-sta
 ## Status-icon table boundary
 
 Checked the referenced USA listing locations: the status mask/tile tables in bank $85 fall in an omitted listing gap, and the period table references in bank $97 have no corresponding org/data segment. The code-only listing generator leaves non-code regions zero. This confirms table values cannot be recovered from that listing image. Updated the battle report and source-basis note; no ROM/runtime test was done.
+
+
+## Status recovery register dataflow
+
+Mapped the cure sequence ($20,$10,$08), RNG scale bound 7, success comparison 4, per-bit clear and phrase/message routes. The C implementation intentionally leaves later BIT tests operating on child-returned A and does not reload battler status each iteration. This makes the dataflow conditional across RNG/message calls; do not model it as three independent checks of a cached status byte. The USA listing omits the $85:8Fxx routine, so no raw-listing cross-check was possible. No ROM/runtime validation was performed.
