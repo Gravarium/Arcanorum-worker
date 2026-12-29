@@ -98,3 +98,8 @@ Der Resultatbyte-Pfad wurde von den Outcome-, Präsentations- und Collective-Act
 ## Neuester Befund: Post-Loop, Belohnungen und Session-Exit
 
 Die Callkette vom Battle-Entry über Mainloop und Resultatbyte bis zu Belohnungen, Post-Loop, BattleExit und Session-Cleanup ist dokumentiert. Resultatbyte 0 führt in den BattleResults-/Rewardpfad; Nichtnull überspringt diesen Call, teilt aber den nachfolgenden Battle-Exit. Der Feld- und Weltkarten-Caller setzt danach seine eigene Rückkehrlogik fort. Verbleibende Semantik-/Erreichbarkeitsfragen stehen in [research/battle.md](research/battle.md); kein ROM-/Laufzeittest.
+
+
+## Neuester Befund: Post-Loop-Status und Encounter-Persistenz
+
+Die beiden Cleanup-/Persistenzhelfer nach dem Battle-Mainloop sind jetzt bis zu ihren Schreibwirkungen untersucht. $85:EDBB lässt in sieben Charakterstatuswörtern nur Bitmaske $0005 übrig und nullt $10EE; die Bedeutungen bleiben datenabhängig. $85:EEA1 speichert für Sourcewerte außer 1/$FF sechs überlebende Gegnergruppen plus Flagbyte in einen Encounterrecord mit 10-Byte-Stride. Details und Grenzen: [research/battle.md](research/battle.md). Statischer Quellbefund, kein ROM-/Laufzeittest.
