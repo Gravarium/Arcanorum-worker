@@ -121,3 +121,19 @@ Weitere Quellcodeprüfung des Text-/Cutscene-Interpreters (`src/text/text_engine
 ### Evidenzgrenzen dieses Zusatzes
 
 Bestätigt sind hier nur im gepinnten Quellcode sichtbare Schwellen, Pointer-/Bank- und Dispatchabläufe, benannte Zustandsfelder und Render-Takt. Nicht geprüft wurden die Originalbytes bei `$80:CA14`/`$8E:EA00`, die reale Liste aller Textopcodes, konkrete Text-/Choice-Daten, NPC→Event→Scene→Text-Ziele oder sichtbare Laufzeitreihenfolge. Keine ROM, kein Emulator und kein Build/Test wurden in dieser Arbeitseinheit verwendet.
+
+
+## Mapabhängige Scene-Record-Basis und Event-Control-Join
+
+Die Feldinitialisierung wählt eine separate Scene-Record-Basis pro Map. `Lufia2FieldSelectSceneRecordBase` berechnet `mapID * 8`, liest das Offsetwort ab `$87:8010 + mapID*8`, addiert `$8000` und setzt `WRAM_SCENE_RECORD_BASE`; das Bankbyte liegt bei `$87:8012 + mapID*8`, wird um `$87` rebased und in `WRAM_SCENE_RECORD_BANK` gespeichert. Das ist eine eigene Szene-Record-Tabelle und nicht die Map-Event-Skriptblock-Tabelle ab `$8F:8000`.
+
+Der Quelljoin für eine Event-Control-Anforderung ist:
+
+1. Das Event-Opcode `EVENT_OP_BEGIN_SCENE_CONTROL` liest ein Byte aus dem Feld-Eventscript.
+2. Es ruft `Lufia2FieldBeginEventControl` in Bank `$83` auf; die Routine speichert das Requestbyte bei `$7E:120A` und ruft `Lufia2SceneScriptFindRecord` auf.
+3. Der Caller setzt `X=4`. `FindRecord` verwendet den request key aus A und den mapabhängigen `SCENE_RECORD_BASE/BANK`-Zustand. Es liest Wortwerte über den Scene-Operandreader und sucht einen Bytekey; `$FF` liefert den no-match-Pfad (`Y=$FFFF`).
+4. Beim Treffer liest der Pfad einen Wortoffset, addiert die Scene-Basis, setzt die passende Scriptbank und sucht die Zielposition auf. `FieldBeginEventControl` schreibt das resultierende Y in `TEXT_SCRIPT_POINTER`; danach wird Text-Control-Zustand vorbereitet und der Textengine-Step aufgerufen.
+
+Der Reader behandelt relative Scene-Werte bankübergreifend: Werte mit gesetztem Vorzeichenbit werden als Ziel-Y verwendet; nichtnegative relative Werte werden um `$8000` rebased und erhöhen die Scenebank. Diese Pointerbehandlung ist im Source abgebildet; konkrete Offsetwerte und die komplette genaue Unterrecordstruktur sind nicht durch extrahierte ROMbytes bestätigt.
+
+Damit ist der Kontrollpfad **Map-ID → Scene-Basis/Bank → Event-Request-Key → Scene-Record-Suche → Textpointer** auf Source-Ebene geschlossen. Er belegt weder, welcher NPC einen konkreten Key liefert, noch den Dialogtext oder die Auswahl des passenden Map-Records im Original-ROM. Diese Datenjoins bleiben offen.
