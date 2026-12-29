@@ -1080,3 +1080,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Neuer Bericht `research/poker.md`; Einstieg/Eintritt, vier Sitzindexe, Stake-/Pot-/Tie-/Replaypfad und Handwertungshelpers dokumentiert.
 - Belegt: Eintrittsabzug 10 aus Exchange-Guthaben; dreibyteiger Balancepfad; Carryover-Grenze 60.000; Handwertung untersucht Rangmatches, Rangfolgen und Suitmasken. Gegnerrohwerte und UI-Kategorien werden nicht geraten.
 - Offen: Deck-/Kartentabellen, Spieltexte, AI-/RNG-Aufrufreihenfolge und vollständige Auszahlungsgrenzen. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.
+
+
+### Brettspielmodul: Raster-, Draw- und Auszahlungspfade dokumentiert am 2026-12-29
+
+- Neuer Bericht `research/board-game.md`; 25 Zellen, 12 Linienprüfungen, 13/14 Drawcount-Initialisierungen, Ziehungs-/Gruppenauswahl, Stakebegrenzung und Pay-/Balancepfad dokumentiert.
+- Belegte Regeln: Erfolgsgrenze für Linienwert mindestens 100; Near-Lines 88–99; Linienbonuszählung ab 101 und weiterer Schritt ab 108; Stake 1–99; Exchange-Balance-Cap 9.999.999. Keine konkreten Symbolnamen oder Tabellenwerte erfunden.
+- README-Systemübersicht aktualisiert. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.
