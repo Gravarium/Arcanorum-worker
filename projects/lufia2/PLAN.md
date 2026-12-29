@@ -1276,3 +1276,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Low-2-Modus 2 akzeptiert den Cursorrecord direkt; Modus 3 summiert Selected-Bytes der vier regulären Parteislots bis $FE; andere Werte nutzen Markierung und erneute Bestätigung. Maskenbildung schließt unavailable Records aus.
 - Damit bleibt der fünfte Party-Slot bei $FF gesperrt und kommt nicht in die Zielmaske. Sein Zweck ist weiterhin nicht belegt.
 - Ablaufdetails in research/battle.md und research/capsule-monsters.md. Keine ROM-/Laufzeitprüfung.
+
+### Battle-Targetmasken-Resolver nachvollzogen (2026-12-29)
+
+- ActiveMask filtert battler mit Recordpointer und Statusbit 2 aus; Party scannt 4 reguläre Slots, Enemy scannt 6 und markiert Side in Bit 7.
+- Gewünschte und aktive Zielbits werden geschnitten. Ist die Schnittmenge leer, wählt der Resolver per RandomScale(6) wiederholt aus der Bit-Tabelle ab $96:FFEC, bis ein aktiver Slot getroffen wird.
+- Tabellendaten und konkrete Request-Ursprünge bleiben payload-/callerabhängig; kein ROM-/Laufzeittest.
+- Details: research/battle.md.
