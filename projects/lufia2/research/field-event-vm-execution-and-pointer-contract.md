@@ -17,6 +17,8 @@ Die Feld-VM ist kein einzelner einfacher „Textskript“-Interpreter: Ihre Hand
 | Opcode-Index | Der Opcode wird als 8-bit Wert behandelt; `PrepareEventOpcode` berechnet den Tabellenoffset `opcode * 2`. |
 | Run loop | `EventRunScript` liest den nächsten Byte, wählt den Handler und interpretiert die Handler-Rückgabe: NEXT setzt fort, END und YIELD beenden den aktuellen Durchlauf, alle übrigen Flows geben einen Handoff-PC zurück. |
 | Arbeitsbudget | `EVENT_OPCODE_LIMIT` ist 4096. Handler mit großen Nebenwirkungen addieren zusätzlich 63 oder 255 Einheiten zu `run.total`; beim Erreichen des Limits wird an die Originalroutine bei $80:CC3F übergeben. Das ist ein Schutz-/Ausführungsbudget im Port, kein nachgewiesenes Spiel-Limit pro Skript. |
+
+The 4096 budget's shared lifetime, charge sites and exact handler-boundary handoff are detailed in [the event VM budget report](field-event-vm-shared-budget-and-handoff.md).
 | Eventslots | `EVENT_SLOT_COUNT` ist 8. Timerwerte und Pointer liegen laut internen Konstanten bei $7F:D18C und $7F:D134. Timer werden in `RunEventTimerBody` pro Slot geprüft; fällige Scripts werden fortgesetzt. |
 | WAIT | Opcode $11 liest einen Byte-Wert, markiert den Slot-Timer mit Bit 7 und speichert die Fortsetzungsadresse (Y und DB) im Slotpointer. Liefert YIELD, damit der Scriptlauf für diesen Tick endet. |
 | END | Der END-Handler disarmt den aktuellen Slot, indem er das Timerbyte aus dem Direct-Page-Slotindex speichert, und liefert END. Mehrere Opcode-IDs teilen sich laut Enum diesen Handler. |
