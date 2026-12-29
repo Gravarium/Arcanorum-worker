@@ -27,6 +27,16 @@ No ROM table values or runtime battle were inspected in this pass.
 - Battle finalization first sets the battle capsule record pointer `$0A6C=$10DF`. It then tests `$0A7F+1`; when `$0A7F=$FF`, it resets that battle pointer to zero. This pointer is separate from the four party record pointers.
 - `$0A88` and `$0A6C` are separate pointer fields with different consumers. The source memory map names the former capsule-character record pointer and the latter battle capsule record pointer. Default setup assigns `$0A88=$10DF`; the two fields must not be merged even when they can hold the same work-block address.
 
+### Producer sites found in source
+
+- `Lufia2InitializeDefaultRecords` sets `$0A88=$10DF` and `$0A7F=$FF`.
+- `Lufia2CapsuleInitializeSavedRecords` clears capsule saved stats, initializes levels/experience, then sets `$0A7F=$FF`.
+- `Lufia2CapsuleOpenSelection` sets `$0A7F=7` on the path that enters capsule mode and then calls the form/stat refresh routines. The already-active path restores the prior selection and refreshes the selected capsule.
+- `SelectSessionDestination` sets `$0A7F=7` when bit 1 of `$0B51` is set, before calling the capsule reset path.
+- A source search for the named `$0A88` field found its direct write in default record initialization; the read sites include battle action preparation and battle experience results. This source search does not rule out indirect writes through generic memory helpers.
+
+Together, these sites explain the observed FF/7 values in the capsule flow, while the separate main-menu scene-mode consumer prevents treating `$0A7F` as one globally stable boolean.
+
 ### Turn scheduling
 
 The capsule turn queue loads the record pointer from `$0A6C`. It schedules an actor only if that pointer is nonzero and the capsule record passes the same battle-status no-turn mask check used by battlers. The queued actor marker is `BATTLE_ACTOR_CAPSULE=$10`; turn priority is randomized and inserted through the shared turn queue. The capsule is therefore a separate possible combat actor, not a fifth party pointer.
@@ -45,4 +55,4 @@ These are source-level routing and gating facts. They do not prove which specifi
 
 ## Next bounded closure
 
-Trace the producers of `$0A88` and `$0A7F` across capsule menu selection and battle entry, then connect one capsule action request through its action handler. Do not infer the original monster/form from the temporary work pointer alone.
+Trace one capsule action request through its action handler, then verify the exact mode transitions against source data/runtime if available. Do not infer the original monster/form from the temporary work pointer alone.
