@@ -27,3 +27,11 @@ The host game-info registration uses `Lufia2ResetRuntime` as initialize and hard
 ## Limits
 
 This pass maps source ownership and ordering. It did not run a ROM boot or capture a fresh runtime trace. The exact boot-time cycle behavior, all interrupt timing variants, and interaction between every optional optimization and build configuration remain unverified here. The source checkout also does not include the user's ROM, so language/patch selection and initialization against that ROM cannot be reproduced from this workspace.
+
+## Boot-time state-6 title dispatch
+
+The boot handler compares the controller word at direct page `$46` with `$3000`. If equal, it writes `$06` to direct page `$30` and calls `$82:E746`; otherwise it skips this title-state dispatch and hands off to `$80:8281`. The user-facing meaning of the `$3000` controller combination is not assigned here.
+
+The checked-in USA listing resolves title-dispatch state 6 at `$82:E757` to `$82:E87B` (`Lufia2MenuOpenClearedSaveSelection`). That routine prepares the save-selection screen, resets the menu selection reference, and calls `$82:E8B2`. The save-mode dispatcher `$82:E8CB` has `$28 EE` at `$82:E8DA`, so mode 6 resolves to `$82:EE28` (`Lufia2SaveRunEraseSelection`) if the mode remains 6 after the opaque `$82:F660` child called by `$82:E8B2`.
+
+This is a conditional boot-time save-selection/erase-menu route, not evidence that the game starts a new adventure. No erase is inferred without the confirmation path, and the `$3000` input meaning and child side effects remain unverified. The address bytes were reproduced from `recomp/program/usa.asm` using `scripts/program_listing.py`; this is listing-derived, not a comparison with the user's separate ROM.
