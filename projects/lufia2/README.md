@@ -21,6 +21,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Board-game session and payouts](research/board-game-session-and-payout-source-map.md)
 - [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md)
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md)
+- [Save, load, and erase menu flow](research/save-load-erase-menu-flow.md)
 - [Capsule monster battle link and turn](research/capsule-monster-battle-link-and-turn.md)
 - [Capsule combat turn queue and action routing](research/capsule-turn-queue-and-action-routing.md)
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md)
