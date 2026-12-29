@@ -1062,4 +1062,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `research/initialization-and-resets.md` ergänzt: 40er Szenen-/Actorarrays, Feldparty-Positionen 0–5 und eigener 32er Objektzustands-Spawnscan sind als getrennte Belege erfasst.
 - Daraus folgt keine NPC-Höchstzahl: Party-/Sonderactorbelegung, Spriteverfügbarkeit und Kartenpayload bestimmen die tatsächliche Zahl.
 - README-Übersicht aktualisiert. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.
-\n### Kampfparty- und Kapsel-Slots getrennt dokumentiert am 2026-12-29\n\n- Battle-WRAM hat vier reguläre Party-Recordpointerplätze, einen eigenen Capsule-Record und sechs Gegnerplätze. Die UI reserviert fünf Party-seitige Zielpositionen; die fünfte Capsule-Position wird im Zielrecordbuilder zunächst als nicht verfügbar markiert.\n- Feldpartypositionen 0–5 sind ein anderer Laufzeitpfad und dürfen nicht als Kampfgruppengröße gelesen werden. Der dynamische aktive Battle-Membercount wird separat mitgeführt; konkrete Sonderfälle bleiben offen.\n- `research/battle.md` und README aktualisiert. Quellen: `battle_setup_internal.c`, `battle_targets.c`, `battle_turn_order.c`, `system/wram.h`, Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`. Keine ROM-/Runtimeprüfung.\n
+
+### Kampfparty- und Kapsel-Slots getrennt dokumentiert am 2026-12-29
+
+- Battle-WRAM hat vier reguläre Party-Recordpointerplätze, einen eigenen Capsule-Record und sechs Gegnerplätze. Die UI reserviert fünf Party-seitige Zielpositionen; die fünfte Capsule-Position wird im Zielrecordbuilder zunächst als nicht verfügbar markiert.
+- Feldpartypositionen 0–5 sind ein anderer Laufzeitpfad und dürfen nicht als Kampfgruppengröße gelesen werden. Der dynamische aktive Battle-Membercount wird separat mitgeführt; konkrete Sonderfälle bleiben offen.
+- `research/battle.md` und README aktualisiert. Quellen: `battle_setup_internal.c`, `battle_targets.c`, `battle_turn_order.c`, `system/wram.h`, Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`. Keine ROM-/Runtimeprüfung.
