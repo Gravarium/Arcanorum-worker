@@ -178,3 +178,6 @@ Event VM coordinate update: traced `$83/$84` selector decoding, X/Y source array
 Event VM point-variable transfer: `$9D/$9E` now have a three-byte operand trace, class-specific value/local handling, and X-point/variable-table copy direction. Four synthetic interpreter checks pass across passthrough and global value-table paths. Table bounds and original map usage remain unknown; see the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
 
 Event VM point-box setters: `$55/$69` now have a source trace for direct versus value-resolved target selectors, four-field point writes, and shared area-source branches. Six synthetic interpreter checks cover point source, `$FB` slot box, found/missing list records, actor-position lookup, and scratch retention. Other operand values and authored map use remain unverified; see the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+Capsule battle turn gate: the source-extracted queue entry has two passing synthetic checks for zero record pointer and status-byte intersection with mask `$2C`; both preserve the queue region and exit before random priority. Eligible capsule scheduling, original parameter/table reachability, and ROM/runtime confirmation remain open. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
