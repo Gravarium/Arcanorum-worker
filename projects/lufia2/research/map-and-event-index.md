@@ -89,6 +89,20 @@ Diese Callers teilen sich den technischen Sessionauswahleinstieg, aber der Codea
 
 Quellen: `src/field/field_session_setup.c`, `src/text/text_system_commands.c`, `src/field/field_update.c`, `src/field/field_battle_transition.c`, `src/world/world_scene.c`, `docs/FUNCTION_INDEX.md`.
 
+
+### Unterschiedliche Übergabedaten der Rückkehr-Caller
+
+Die Quellcaller unterscheiden sich vor dem gemeinsamen Einstieg `$83:ACEF`:
+
+- **Textkommando `RESTART_FIELD`:** setzt Stack auf `$1FFF`, Programmbank auf `$83`, übergibt dann an `$83:ACEF`. Im Kommando selbst ist kein Map-/Battle-Resultat-Gate.
+- **Menü-Rückkehr:** `Lufia2FieldMenuRequestWithServices` übergibt nach Menüaufruf und Wiederherstellung des Stackwerts `$1FFF` an `$83:ACEF`.
+- **Kampfrückkehr:** erst nach Warten auf leeren Field-Uploadzähler, Audio-/Übergangs-Children und Lesen von `WRAM_FIELD_BATTLE_RESULT`. Nur Wert `1` wählt den Sonderzweig; auf Maps `$F0/$F1` wird ein anderer Child (`$84:8B9C`) gerufen. Auf anderen Map-IDs wird der Stack auf `$1FFF` gesetzt und `$83:ACEF` erreicht. Andere Resultatwerte laufen in den Fade-/Map-Reentry-Pfad.
+- **Weltkartenbegegnung:** `WORLD_ENCOUNTER_RESULT == 1` setzt Stack `$1FFF`, Programmbank `$83` und springt zu `$83:ACEF`; andere Werte stellen gesicherte Positionen wieder her.
+
+Die Nummer `1` in Battle- und World-Resultatfeldern ist nur als jeweilige Vergleichskonstante bestätigt. Eine gemeinsame fachliche Bedeutung ist aus diesen Aufrufern nicht belegt.
+
+Quellen: `src/field/field_update.c` (FieldMenuRequest), `src/field/field_battle_transition.c` (BattleReturn), `src/world/world_scene.c` (RunWorldEncounter), `src/text/text_system_commands.c` (`RESTART_FIELD`), `src/field/field_session_setup.c` (`Lufia2FieldSelectSessionSetup`).
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
