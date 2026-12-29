@@ -4,7 +4,7 @@
 
 Diese Datei sammelt Rücksetz- und Wiederaufnahmewege quer durch das Spiel. **Reset** bedeutet hier nicht eine einzelne Funktion: Kaltstart, Standarddatensatz, Event-Neustart, Heilung, Laden und Ahnenhöhlen-Reset schreiben jeweils andere Zustandsbereiche. Der im Secret-Skills-Cave getestete Reset-Zauber ist ein eigener Rätselraum-Reset und kein Beleg für einen globalen Spiel-, Speicher- oder Konfigurationsreset.
 
-Referenzstand: `Lufia2Decomp` `cc7e14744606e2e3b642101e8d440d8cc0e1f98f`. Die unten genannten öffentlichen Funktionen tragen im Index den Status `verified`; die private ROM-Differentialprüfung wurde in diesem Auftrag nicht wiederholt. Der Ablauf wurde aus C rekonstruiert. Für die konkreten Aufrufpfade aus Spielzuständen und für sichtbare Originalspiel-Ergebnisse bleibt die Matrix teilweise offen.
+Referenzstand für die hier ergänzten Callsite-Prüfungen: Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp-Submodul `91041650eadc44c80801a24eca026ecf43689590`. Frühere Abschnitte dieser Datei wurden zu einem älteren Pin erstellt; ihre jeweiligen Fundstellen sind mit dem heutigen Pin noch gegenzuprüfen. Die unten genannten öffentlichen Funktionen tragen im Index den Status `verified`; die private ROM-Differentialprüfung wurde in diesem Auftrag nicht wiederholt. Der Ablauf wurde aus C rekonstruiert. Für die konkreten Aufrufpfade aus Spielzuständen und für sichtbare Originalspiel-Ergebnisse bleibt die Matrix teilweise offen.
 
 ## Vorläufige Reset-Matrix
 
@@ -212,3 +212,17 @@ Die Field-Capture-/Restore-Routine verwendet den Savebuffer ab **$7E:3800**. Die
 | `+$3BA` | 1 | Hintergrundwert |
 
 Das sind insgesamt mindestens **`0x3BB` Bytes** ab Bufferbeginn, inklusive der vorangehenden Header-/Zwischenbytes. Der Capturepfad kopiert die Livebereiche in diese Offsets; der Restorepfad kopiert sie zurück und schreibt Map-ID sowie Layerindex jeweils mit auf 16 Bit verbreitertem Null-Highbyte in ihre Livefelder. Diese Bytezuordnung ist quellbelegt. Die semantische Bedeutung aller 9 Actor-/Scene-Sonderbytes und der drei zusätzlichen Zustandsbytes ist nicht vollständig geklärt.
+
+
+### Session-Setup-Reset: konkrete Caller und Branch-Gates
+
+Im gepinnten Quellstand sind zwei direkte Caller von `$83:ADCA` belegt:
+
+- **Boot-/Begin-Session:** `Lufia2FieldBeginSessionSetup` (`$83:ACB7`) ruft `FieldResetScene` am Site `$83:ACC3` auf. Danach prüft es Direct-Page-Byte `$47.bit7`: bei Bit 7 = 0 setzt es Map-ID und Zielmap auf 2, Zielparameter 0, Destination-X 6 und Reload-Flag 1 und geht direkt in `PrepareSessionMap`; bei Bit 7 = 1 läuft es in `RunSessionSelection`.
+- **Sessionauswahl/Fortsetzen:** `RunSessionSelection` ruft `FieldResetScene` am Site `$83:ACF5`, danach den Präsentations-/Field-Restore `$83:B062` am Site `$83:ACF9`. Im Fortgang entscheidet `WRAM $7E:0B51.bit7`: clear führt in `SelectSessionDestination`; set führt in `Lufia2FieldResumeSessionSetup`.
+
+Damit ist der Scene-Reset als gemeinsamer Teil der Begin-/Selection-Session-Sequenzen belegt; Reset und Restore sind unmittelbar nacheinander, bevor die jeweilige Destination-/Resume-Verzweigung ausgeführt wird. `$83:B062` setzt PPU-/Field-Displayzustände zurück und baut Anzeigezustand wieder auf; der Inhaltssnapshot-Restore bleibt ein eigener Pfad aus Save-Record-Wiederherstellung.
+
+**Nicht belegt:** fachliche Namen für DP `$47.bit7` und `$7E:0B51.bit7`, der vollständige externe Caller-/Title-Menüpfad für jede Kombination, sowie ob jede Sessionaufnahme „Continue“ oder ein anderer Übergang ist. Die Bits werden deshalb als Branch-Gates dokumentiert und nicht als benannte Spieloptionen interpretiert.
+
+**Fundstellen:** `src/field/field_session_setup.c` (`$83:ACB7/$83:ACEF/$83:ACF5/$83:ACC3/$83:ACF9`), `field_scene_reset.c` (`$83:ADCA/$83:ADDF`), `field_restore.c` (`$83:B062`), `docs/FUNCTION_INDEX.md`. Diese Prüfung ist source-only und keine ROM-/Runtime-Validierung.
