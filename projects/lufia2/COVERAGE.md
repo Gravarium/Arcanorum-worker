@@ -138,3 +138,6 @@ Special loss exit: result 1 plus high-bit source and resource not 11/37 routes t
 
 
 Ancient Cave battle defeat linkage: result 1 on `$F0/$F1` calls `$84:8B9C` (`Lufia2AncientCaveDefeat`). Session load of `$F0` enters floor generation, and floor `$63` writes `$F1`; the defeat routine resets Cave party state and increments a wrap-clamped counter. The cross-system map relationship is source-confirmed; exact presentation remains runtime/data-unverified. See [battle](research/battle-encounters-turn-order-and-outcome.md) and [Ancient Cave](research/ancient-cave-generator-and-state.md).
+
+
+Ancient Cave defeat reset: mode `$FF` skips replaying initial Cave items and dispatches default-record and conditional Capsule reset. If Cave exit later runs, nonzero mode returns saved pre-Cave items; mode 0 returns Cave carry-items. This is branch behavior, not a claim that every defeat route reaches ordinary Cave exit. See [Ancient Cave report](research/ancient-cave-generator-and-state.md).
