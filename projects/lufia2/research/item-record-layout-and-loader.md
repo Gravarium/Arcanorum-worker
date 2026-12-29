@@ -34,7 +34,7 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 | `+$0x15` | High byte of item record word 7; ANDed with a member mask for equipment eligibility and shop preview. | Character-bit meanings require table data. |
 | `+$0x16` | A 16-bit value is loaded into Y and used with bank $96 in menu item application. | Treat as a script/data reference used by the caller; the global record schema is not fully proven. |
 | `+$0x1E` through `+$0x2B` | Seven consecutive 16-bit values feed party equipment modifier accumulation and equipment comparison. | Their semantic stat labels and actual item values remain open. |
-| `+$0x1C` | Battle action support uses this record-buffer offset as input to its item/equipment script pointer path. | Exact type and relation to the menu-use field are not established. |
+| `+$0x1C` | Battle item and equipment script setup loads this value as a relative offset from the item record pointer in bank $96; the battle-item path selects a fallback script when it is zero. | The menu item-use path uses a separate field at `+$0x16`; opcode meanings remain open. |
 
 The item name and decoded fields share a scratch region in WRAM but use separate base offsets: the name starts at $0B77, and decoded fields start at $0B84. Do not treat the scratch buffer as a permanent per-item object.
 
