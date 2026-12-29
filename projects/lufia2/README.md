@@ -22,6 +22,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
+- [Battle target action: HP, MP, attributes, and status](research/battle-target-action-hp-mp-and-status.md)
 
 ## Provenance
 
