@@ -244,3 +244,8 @@ Audio follow-up: source now maps the text song request through prepare/play wrap
 ## Battle MP and attribute scaling
 
 The [MP, attribute, and resource application report](research/battle-mp-attribute-resource-application.md) adds a bounded source trace for signed MP delta/variance/defense arithmetic, seven action attribute fields and their multiply/divide/rounding sequence, and HP→MP→attribute application order with pre-clamp result recording. Exact field meanings, authored values, ROM inputs, and runtime parity remain unknown. No ROM or emulator run was used for this report.
+
+
+## Field event opcode table lookup
+
+The [opcode dispatch report](research/field-event-opcode-table-and-dispatch.md) traces byte-index scaling, the 16-bit table-word read, specialized/default source dispatch families, the public one-op handoff boundary, and per-tick work-budget accounting. This does not inspect the original `$80:E5A4` table bytes or prove script reachability. The 174 documented byte IDs remain source-comment evidence only; unlabeled byte values are not classified as unsupported.
