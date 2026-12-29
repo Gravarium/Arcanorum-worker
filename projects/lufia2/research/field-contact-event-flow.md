@@ -9,7 +9,7 @@ This report links the field actor-contact code to the field trigger scheduler an
 1. Prepare widths/state, then call `$80:CBAE` to update the eight field-event timers and resume due slots.
 2. Select whether field contact processing proceeds. The selection reads `WRAM_WINDOW_MODE` and branches according to bit 0.
 3. When selected, call field idle/update `$83:80CD`, prepare the player tile position, then call actor touch scan `$83:B8BF`.
-4. After contact handling, evaluate a separate pending-event candidate in WRAM `$7F:D0A3`. It must be nonzero and the actor/control/field state checks in `SelectPendingFieldEvent` must allow it.
+4. After contact handling, evaluate a separate event-start gate using WRAM `$7F:D0A3`. It must be nonzero and the actor/control/field state checks in `SelectPendingFieldEvent` must allow it. The field trigger source calls this a pending-event value, but the canonical memory map names the same byte as the second claimed-actor ID; this semantic alias is unresolved.
 5. The pending-event path marks an actor-state bit, calls `$83:C0EF`, sets X/Y to zero and calls `$80:E722` to start the first event-list entry. It then resumes event timers.
 6. A separate region-probe sequence checks stair/slope, event, and area rectangles. Some branches call region-specific script/scene handlers.
 
@@ -57,12 +57,12 @@ The pending-event route and post-battle event-list restart both reach this event
 - Touch scan covers actor slots 8–39 and requires overlap plus edge/actor checks before publishing contact.
 - Contact publication writes the class/source/resource fields and calls `$83:83EB`.
 - The battle transition distinguishes source `$FF` from other source values and starts event-list entry 0 after the battle path.
-- A separate pending-event byte at `$7F:D0A3` is gated by actor, field-control and field-state flags before `$80:E722` is called.
+- A separate gate tests nonzero at `$7F:D0A3` before `$80:E722` is called. The same byte is catalogued as the second claimed-actor byte and has producers writing `$01`, `$20`, caller-provided values, and `$FF` as part of clearing the claimed pair. The gate does not decode the byte into an event-list index.
 
 ### Still unknown
 
 - Exact bytes in the contact-facing tables and all orientation outcomes.
-- The semantic name and producer of every pending-event value at `$7F:D0A3`.
+- The semantic role of `$7F:D0A3`: it is catalogued as the second claimed-actor byte, written with action/mode-like values, and only tested as nonzero by the trigger path. Its exact producer/consumer contract is unknown.
 - The map/NPC/quest data that populates event lists and rectangle records.
 - Whether a given contact selector means a battle, scripted event, or another transition in every caller context.
 - Full ordering of asynchronous rendering, fade, and hardware callbacks under runtime execution.
