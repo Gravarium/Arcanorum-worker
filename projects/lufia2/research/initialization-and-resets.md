@@ -280,3 +280,13 @@ Am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590` wurden `field_scene_res
 - Die fünf Scene-Party-Slots sind ebenfalls kein NPC-Kapazitätsmaß: Menü- und Battle-Party besitzen vier normale Mitglieder; der Battle-Capsule-Pointer ist separat. Diese Grenzen stammen aus separaten Quellpfaden.
 
 **Belegt:** Tabellenbreiten/Indizes, Mapvergleich und Restore-/Schreibreihenfolge im Decomp-Quelltext sowie WRAM-Kapazitätskonstanten. **Offen:** Nutzdaten der Saved-Actor-Tabelle in der exakten USA-ROM, die Bedeutung aller State-/Record-Bytes, genaue Slot-Allocator-Semantik und tatsächlich gleichzeitig sichtbare Actorzahl pro Map. Keine Laufzeitbeobachtung.
+
+### Korrektur: `$80:BEAF` ist der Map-Text-Runner
+
+Die vorher offene Zuordnung des Session-Aufrufs ist jetzt anhand von `FUNCTION_INDEX.md` und `field/scene_bootstrap.c` geklärt: `$80:BEAF` ist `Lufia2SceneRunMapText`, kein Actor-Slot-Allocator. Er berechnet für die aktuelle Map den 8-Byte-Eintrag in der Tabelle ab `$87:8010`, liest daraus einen relativen Scriptpointer (Offset +3) und die Scriptbank (Offset +5), richtet die Scene-Record-Basis ein und ruft anschließend den Text-/Event-Enginepfad `$80:9CB8` auf. Die Routine setzt davor den Zählerwert 8 in den Scene-Text-Kontext und löscht danach Textzustand/-kontrolle. Die Bedeutung der einzelnen Recordbytes und der bedingten Scriptinhalte ist ohne ROM-Payload nicht bestimmt.
+
+Damit lautet die Sessionreihenfolge in `InstallSessionActors`: mapbezogener Text-/Eventpfad `$80:BEAF`, danach `$83:B5AD`, dann gespeicherte Actorrecords 62 bis 0; der Reserved Actor läuft separat. Map-Text kann also vor dem Restore der Saved-Actor-Einträge ausgeführt werden. Welche konkreten Maps dort Actors bewegen/platzieren oder Storyzustand ändern, bleibt ohne die tatsächlichen Tabellen-/Scriptdaten offen.
+
+Zusätzlicher Slotbefund: `Lufia2TextFindFreeActorSlot` (`$80:C1C3`) sucht den ersten Sprite-Slot mit ID `$FF` in einem 40-Einträge-Array, schreibt seinen Index nach DP `$A7` und ruft danach Party-Offset-Vorbereitung auf. Bei vollem Array kehrt der Helper mit Carry gesetzt zurück. Das belegt einen 40-Slot-Suchpfad, aber nicht, dass alle 40 Plätze normale sichtbare NPCs sind oder gleichzeitig genutzt werden.
+
+**Prüfung:** Quellpfade `scene_bootstrap.c`, `text_scene_setup.c`, `field_session_setup.c`, WRAM-Konstanten und Funktionsindex am Decomp-Pin. Keine ROM- oder Laufzeitprüfung.
