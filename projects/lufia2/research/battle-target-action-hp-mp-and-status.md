@@ -30,6 +30,18 @@ The field names are the decompilation's semantic labels. Their use in this routi
 
 This provides the source-level producer/consumer link for the work area. It does not establish a human-readable meaning for every copied byte, and repeated-target scaling has not been compared against an original-ROM run.
 
+## Action request and record-slot boundary
+
+The source exposes two distinct record layers that should not be conflated:
+
+- The battle script request fields `$7F:F454` and `$7F:F456` hold an action code and argument. They route through the action selector/handler path; the request fields themselves do not directly carry the 136-byte HP/MP/status work record. See [battle script action requests](battle-script-action-requests.md).
+- `Lufia2BattleActionRecordPointer` at `$85:CDFA` stores its input marker at `$7E:09FB`. It sets a base index of 6 when marker bit 7 is set, shifts the marker right until the first set low bit exits through carry, adds the resulting one-hot bit position to that base, doubles the slot index, and reads a 16-bit pointer from `$85:9EEC` into X. For one-hot low-six-bit markers, this is a source-confirmed index formula; the table's pointer values are not identified by the code path.
+- `Lufia2BattlePublishPartyAction` uses that returned X as an offset into `$7F:0000` and writes the staged actor, target mask, action type, and parameter at offsets 0, 2, 6, and 8. This publishes a compact action record; it does not populate all 12 bytes in that helper.
+- `Lufia2BattleLoadActionRecord` clears the action-work area through `$85:CCCE`, resolves a record-slot pointer through `$85:CDFA`, then copies 12 bytes from `$7F:0000+X` through the direct-page pointer at `$B8`. Separately, `Lufia2BattlePrepareTargetedAction` takes a 24-bit source pointer from `$B5`, a work pointer from `$B8`, copies 136 bytes, and then performs its target-count adjustments.
+
+Added `tools/battle_action_record_pointer_test.c`. Twelve synthetic markers check the one-hot slot formula and table lookup across indices 0–11 using a fixture pointer table. It validates selector arithmetic only, not the original `$85:9EEC` values or the join from a staged 12-byte command record to the 136-byte source-action pointer at DP `$B5`. Consequently, the status chance words in that 136-byte record are still not assigned to a specific original action/table entry here.
+
+
 ## Target prechecks and scripts
 
 1. The target actor is resolved through $85:C168.
