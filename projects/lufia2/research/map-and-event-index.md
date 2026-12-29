@@ -151,6 +151,17 @@ Für die gewählte Layersektion multipliziert der Code Width × Height, rundet d
 
 Quellen: `src/field/field_map_install.c`, `src/field/field_section_entries.c`, `src/field/field_sections.c`, `src/field/field_attributes.c`, `src/system/wram.h`, `docs/FUNCTION_INDEX.md`.
 
+
+### Section-Slots zur aktiven Layerauswahl verbunden
+
+`FieldLoadSectionRecords` legt pro Section parallele Records in Bank `$7F` ab: Recordpointer ab `$D000`, Cellbasepointer ab `$D008`, Width ab `$D010`, Height ab `$D018` und Sectionwort ab `$D020`. Der Slotfortschritt in `$7F:D038` wird pro Section um zwei Bytes erhöht. Width/Height kommen als je ein Inputbyte aus dem Stream; die Tabellenfelder werden als 16-Bit-Slots adressiert.
+
+`WRAM_FIELD_LAYER_TABLE_OFFSET` bei `$05AA` wird in den Layer-/Attributroutinen direkt als Byteoffset in diesen parallelen Arrays verwendet. `FieldResetPresentationState` setzt `$05AA=$02` und `$05AB=0`, was rechnerisch Slotindex 1 auswählt (`2*1`). `FieldBuildPackedAttributes`, `FieldPublishSectionSize` und `FieldBuildAttributes` lesen die Width-/Height-/Cellbasewerte über genau diesen Offset. Damit ist die Verbindung vom Sectionrecord zur aktiven Layerauswahl quellseitig geschlossen.
+
+Grenze: Die Quellstruktur besitzt mehrere 16-Bit-Slots; ohne Mapresourcepayload ist nicht belegt, ob der gewählte Slot für jede konkrete Map existiert, welcher sichtbaren Ebene er entspricht oder welche Werte er enthält. Das Offset `2` ist hier nur der numerische Slotindex 1, keine fachliche Layerbezeichnung.
+
+Quellen: `src/field/field_section_entries.c`, `src/field/field_sections.c`, `src/field/field_attributes.c`, `src/field/field_presentation_reset.c`, `src/field/field_cell_view.c`, `src/system/wram.h`.
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
