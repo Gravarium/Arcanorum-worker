@@ -791,3 +791,18 @@ Für den üblichen Feld-Actor-Encounter lässt sich jetzt ein konkreter Source-0
 4. BattleStoreRemainingEncounter ($85:EEA1) überspringt Sources 1/$FF, nicht aber 0. Es schreibt die verbleibenden sechs Gruppenbytes plus Flagbyte in denselben Resource-Slot.
 
 Damit ist der statische Feld-Actor-Roundtrip: Reveal/Encountergenerierung → Kontakt → Source-0-Recordload → Battle → Restgruppen-Writeback auf denselben Slot. Das belegt keine Laufzeitgarantie, dass Actor und Slot nach jedem Ergebnis erneut aktiv werden, und sagt noch nichts über konkrete Monsterpayloads. Die getrennten Weltkarten- und Scriptbattlepfade bleiben bei Source 1 beziehungsweise $FF und benutzen andere Gates. Fundstellen: field/field_actor_visibility.c, field/field_triggers.c, field/field_actor_contact.c, battle/field_encounter_selection.c, battle/battle_encounter_generation.c, battle/battle_encounter_loader.c und battle/battle_encounter_state.c. Kein ROM-/Originalspiel-Laufzeittest.
+
+
+## Feld-Actor nach dem Kampf: Musikzweig, Markierung oder Hide/Reveal
+
+Der Source-0-Encounter schreibt beim Kontakt den Contact-Class-Byte nach $7FF8A2 und Actor-ID−$50 nach $7FF8A4. Bei Battle-Rückkehr liest ResumeFieldAfterBattle diese Werte weiter:
+
+1. Type 1 lädt den Wert $099D und ruft $80:93FE (Lufia2PlaySong) auf.
+2. Danach wird aus Resource+$50 die Actor-ID rekonstruiert und $80:BF92 sucht den Actor-Slot in den Actor-IDs.
+3. Type 2 ruft $8E:BAE7: setzt den Actor-Primary-Timer auf 2 und setzt Flagbit $10.
+4. Jeder andere Type ruft $8E:BB17: ActorState erhält Bit $04, ActorFlags erhält Bit $20 und der Actor wird aus der Map-Occupancy gelöscht.
+5. Danach löscht der Feldpfad den Reload-Request $05B3 und ruft $83:85DC.
+
+Der Hide-Zweig hat einen passenden Reveal-Pfad: Lufia2FieldRevealActorState löscht ActorState-Bit $04; wenn ActorFlag $20 gesetzt ist, löscht es dieses Flag und gibt Actor-ID−$50 an FieldGenerateEncounter weiter. Damit ist statisch belegt, dass ein zuvor versteckter encounter-markierter Actor über den Reveal-Code erneut einen Encounter-Slot generieren kann. Wann der Reveal-Pfad für einen konkreten Actor wieder läuft, hängt von Map-/Camera-/Event-Aufrufen ab und ist hier nicht bestimmt. Ebenso bleiben die sichtbaren Bedeutungen der Contact-Class-Werte 1 und 2 ohne ROM-/Actorpayload und Laufzeitbeobachtung offen.
+
+Fundstellen: field/encounter.c (ResumeFieldAfterBattle), field/field_actor_contact.c (Contact-Class und Resource), field/field_actor_visibility.c (Hide/Reveal), field/field_camera_services.c (MarkEncounterActor), field/field_actor_select.c (ID→Slot) und system/music.c. Statische Quellprüfung, kein Originalspiel-Laufzeittest.
