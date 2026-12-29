@@ -31,7 +31,7 @@ Danach die beiden Submodule auf die im obigen Tableau aufgeführten Commit-IDs p
 - `tests/README.md` beschreibt die vorhandenen, tatsächlich ausgeführten Harness-Prüfungen samt Grenzen.
 - `research/project-inventory.md` führt Dateien im Walker-Projekt und unterscheidet sie vom externen Referenzcheckout.
 
-Die C-/Assembly-Referenzrepositorien sind in diesem Projektbereich als gepinnte externe Quellen dokumentiert, nicht als zweite Vollkopie eingecheckt. Das vermeidet einen unübersichtlichen doppelten Quellbaum und hält Submodule/Urheberschaft nachvollziehbar. Es ist daher wichtig, die Forschungsberichte zusammen mit den oben festgelegten Quellständen zu lesen.
+Das Hauptprojekt liegt zusätzlich als echtes, auf den oben genannten Commit gepinntes Git-Submodul unter [`reference/Lufia2SNESRecomp`](reference/Lufia2SNESRecomp). Dessen beide Submodule werden durch `git submodule update --init --recursive` nachgeladen. So ist der geklonte Arbeitsstand im Walker-Projekt direkt verknüpft, ohne eine zweite Vollkopie des Quellbaums in den Walker-Git-Verlauf zu schreiben. Die Forschungsberichte stehen daneben und benennen ihre Fundstellen und Beleggrenzen.
 
 ## ROM- und Laufzeitbeleg
 
