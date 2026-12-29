@@ -163,7 +163,7 @@ The pinned function index identifies `$82:E861` as `Lufia2MenuOpenAlternateSaveS
 
 `Lufia2MenuOpenAlternateSaveSelection` calls `$82:E8B2`. That routine copies direct-page `$30` into `$7E:1558`, calls `$82:F660`, reloads `$7E:1558`, and dispatches through `$82:E8CB`. The USA listing at `$82:E8CB` starts with `JSR $8028`; its inline table includes bytes `F4 EA` at `$82:E8D8`. If the mode reaching this dispatch is still `$05`, the selector's `2 * state + 1` lookup reads `$82:E8D8` and targets `$82:EAF4`, which the function index identifies as `Lufia2SaveRunSelection`.
 
-The direct recovered path therefore establishes: field state `$05` → `$82:E861` → `$82:E8B2` → mode-table dispatch; the mode-5 table entry is `$82:EAF4` (`Lufia2SaveRunSelection`). `$82:E8B2` reloads the mode after `$82:F660`, whose complete effects are not independently established here, so the final edge is conditional on that mode remaining `$05`. This is a source/listing-derived menu route and does not prove a new-game transition or the name-entry path's continuation.
+The direct recovered path therefore establishes: field state `$05` → `$82:E861` → `$82:E8B2` → mode-table dispatch; the mode-5 table entry is `$82:EAF4` (`Lufia2SaveRunSelection`). `$82:E8B2` reloads the mode after `$82:F660`. The helper copies field and inventory buffers into disjoint snapshot ranges and does not write `$7E:1558`, so the mode-5 edge remains `$82:EAF4` for this traced helper path. This is a source/listing-derived menu route and does not prove a new-game transition or the name-entry path's continuation.
 
 ### Empty-slot name editor writes and return edge
 
@@ -179,7 +179,7 @@ The same `$82:E8CB` listing table has `$41 E9` at `$82:E8CE`, so mode `$00` targ
 
 If `$7E:09C2` is 6, `$82:E9D5` skips `$82:EA3B` and enters its own input loop. On its confirm path it clears DP `$22`, calls `$82:9971`, copies the menu list index to `$7E:0B51`, and tail-jumps directly to `$82:EBF2`. The name editor's `$82:EC53` RTS then returns to `$82:E95C`, the call site in `$82:E941`; it does not return to `$82:EA38`. `Lufia2TitleLoadSaveSelectionBits` sets `$7E:09C2` to 6 when the selected SRAM slot is empty, so this direct route is the source-established branch for an empty slot selected through that title-selection setup.
 
-After the `$82:E9D5` child returns, `$82:E941` returns to its own caller at `$82:E95C`. The confirmation child's carry is retained as a branch input, but the menu layer does not assign it a player-facing meaning. This mode-$00 chain is distinct from mode `$05` → `$82:EAF4` (`Lufia2SaveRunSelection`). Both table lookups use `$82:E8CB` after `$82:F660`; possible changes to the mode by that opaque child remain unverified. The mode-$00 path has two different name-entry routes: `$7E:09C2 == 6` tail-jumps directly from `$82:E9D5`, while other values call `$82:EA3B`, whose own empty-slot test can also tail-jump to the editor. Neither route proves a later SRAM write or the first gameplay-scene handoff.
+After the `$82:E9D5` child returns, `$82:E941` returns to its own caller at `$82:E95C`. The confirmation child's carry is retained as a branch input, but the menu layer does not assign it a player-facing meaning. This mode-$00 chain is distinct from mode `$05` → `$82:EAF4` (`Lufia2SaveRunSelection`). Both table lookups use `$82:E8CB` after `$82:F660`; the now-mapped helper leaves the mode byte `$7E:1558` untouched. The mode-$00 path has two different name-entry routes: `$7E:09C2 == 6` tail-jumps directly from `$82:E9D5`, while other values call `$82:EA3B`, whose own empty-slot test can also tail-jump to the editor. Neither route proves a later SRAM write or the first gameplay-scene handoff.
 
 ## Outer title and field caller boundary
 
@@ -190,3 +190,17 @@ The post-menu callers separate the title path from the in-field save path:
 - The field save-menu caller `Lufia2FieldRunSaveMenu` sets title-state byte `$30` to `$05`; after the state dispatch returns, it clears field reload flags and restores field context. That is a field-menu boundary, separate from title state `$00`.
 
 None of these outer wrapper bodies directly calls `$81:EC56` (default-record initialization), a save writer, or `Lufia2FieldBeginSessionSetup`. The shared `$82:E8B2` does call children `$82:F660`, `$82:E8CB`, `$82:838F`, `$82:93C2`, and `$86:8DBB`; the full effects of all those child paths are not established here. So the traced name-editor return reaches a title/field menu caller, but this pass still does not establish a new-game initialization, persistence write, or the first gameplay-scene handoff.
+
+
+### `$82:F660` field and inventory snapshot
+
+The shared child at `$82:F660` is `Lufia2MenuSaveFieldBuffers` (`src/menu/menu_context_services.c`). With its expected CPU widths (A 8-bit, X/Y 16-bit, decimal clear), it performs two byte copies:
+
+- `$7E:0100..$7E:11D7` (4,312 bytes, the low OAM/field buffer span) → `$7E:93C0..$7E:A497`.
+- `$7F:F080..$7F:F1DA` (347 bytes, the packed inventory-count span) → `$7E:A498..$7E:A5F2`.
+
+The sizes come from `WRAM_UNK_7E93C0_COUNT` and `WRAM_UNK_7EA498_COUNT` in `src/system/wram.h`. The matching restore helper `Lufia2MenuRestoreSavedFieldBuffers` at `$82:F682` copies those spans back in the reverse direction (`src/menu/menu_record_services.c`). The 72-byte save-menu preview begins at `$7E:A5F3`, immediately after the second snapshot, so these copies do not overwrite that preview. The snapshot destinations also do not overlap `$7E:1558`; consequently the `$82:E8B2` caller's mode byte is not changed by `$82:F660` itself.
+
+This closes the earlier uncertainty specifically for the `$82:F660` edge: mode `$05` written by the field caller survives this helper and reaches the `$82:E8CB` mode table, whose checked-in listing entry dispatches to `$82:EAF4`. It does not resolve effects of later child calls in `$82:E8B2`, nor prove a new-game initialization or the first gameplay-scene handoff.
+
+**Reproduction:** inspect `src/menu/menu_context_services.c` (`Lufia2MenuSaveFieldBuffers`), `src/menu/menu_record_services.c` (`Lufia2MenuRestoreSavedFieldBuffers`), and the listed WRAM constants in `src/system/wram.h`. These are pinned source findings; no separate-ROM runtime comparison was performed in this pass.

@@ -797,3 +797,6 @@ Joined pool offset 8 to `$7F:D09D`: `player_controller.c` and `field_player_acti
 Traced the EventBitOperand encoding and text-party `TEST_OBJECT_BIT`: event literals `$00..$BF` pass through, `$C0..$FA` map to `$00..$3A`, `$FB..$FF` select a variable, and text supplies a direct next-byte operand. Since the bit helper has no bound guard and the save block is nine bytes, IDs above `$47` are a possible out-of-pool access by source contract; actual authored reachability is unknown without ROM/text payload data.
 
 Followed the `$FB..$FF` variable branch: it loads a byte, maps `$C0..$DF` to `$00..$1F`, and preserves `$E0..$FF`; static output can still reach `$FF`. Updated the range note and kept actual variable contents/reachability unknown.
+
+
+Mapped the shared `$82:F660` helper used by title and field save-selection dispatch. It snapshots 4,312 bytes from `$7E:0100` to `$7E:93C0` and 347 bytes from `$7F:F080` to `$7E:A498`; `$82:F682` restores both spans. The destinations are disjoint from dispatch mode `$7E:1558` and the adjacent save-menu preview at `$7E:A5F3`, so this helper cannot change the mode that the caller reloads. Updated the save/load menu flow, project state, and coverage notes. This closes only the F660 uncertainty; later menu children and first gameplay-scene handoff remain open. No ROM runtime comparison in this pass.
