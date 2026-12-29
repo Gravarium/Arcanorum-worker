@@ -1192,3 +1192,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Szenen-Reset löscht `$7E:077E–$7E:079D` (32 allgemeine Text-/Eventflagbytes) im belegten `SceneClearActorState`-Pfad; keine Aussage über jeden Kartenwechsel.
 - Feld-Snapshot kopiert den `$7E:077E`-Block mit Länge `$022C` und separat `$7F:D100–$7F:D103` (vier Feldskript-Flagbytes); Textopcode `$AA` löscht diese vier Scriptbytes. `$7F:D104–$7F:D133` ist der getrennte 48-Byte-Map-Eventreset.
 - Belegt in `research/quests-and-story.md`; konkreter Story-Caller und SRAM-Timing bleiben offen.
+
+### Reset-/Save-Caller bis zu den Einstiegspunkten verknüpft (2026-12-29)
+
+- `$83:ACB7` und `$83:ACF5` rufen `$83:ADCA` als Session-Setup-Zweige auf; `$83:ADCA` ruft `$83:ADDF` als Resetbaustein auf.
+- Sessionresume und Mapheader rufen `$80:E844` zur Map-Eventinitialisierung auf; diese Routine leert Map-Eventrecord-Slots ab `$7F:D466`, nicht den allgemeinen Eventflagblock `$7E:077E`.
+- Save `$80:90C9` ruft Feldsnapshot `$8E:BA0D`, dann Packer `$85:C954`; Load `$80:9099` ruft beim gültigen Buffermarker `$8E:B993` und anschließend `$85:C60E`.
+- Konkrete `$AA`-Textcaller sowie vollständige Auswahl-/Übergangszuordnung bleiben daten-/dispatcherabhängig. Details in `research/initialization-and-resets.md`.
