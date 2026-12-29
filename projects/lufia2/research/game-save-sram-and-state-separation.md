@@ -83,3 +83,14 @@ The snapshot includes extra game execution, MSU, SPC, and APU clock state throug
 The pinned decomp status contains historical verification notes for original-ROM comparisons of save, validation, checksum, and encrypted read/write routines. Those notes report synthetic SRAM in their harnesses and explicitly say that real save files were not read or written. They are bounded routine evidence, not a current full save-system runtime test. No ROM or SRAM fixture is present in this workspace, so this continuation did not compute a real record checksum or exercise the file paths.
 
 Open items: verified behavior across real filesystem failures (especially short reads/writes, rename failures, and interrupted shutdown); every save-menu/power-loss path; the complete per-byte plaintext record schema and version/compatibility rules; real-ROM and cross-language save compatibility; and runtime behavior for corrupted records under actual caller states.
+
+
+## SRAM namespace migration and write variants
+
+At desktop startup Lufia calls `RtlMigrateLegacySram("lufia2")`; `RtlReadSram` also calls the migrator using the runtime game's internal title. In the pinned `snesrecomp` source, migration is restricted to save root exactly `saves`, and maps `saves/lufia2.srm` to the generic `saves/save.srm`. If `save.srm` can be opened for reading, migration stops even when it is empty or incomplete. Otherwise it copies the legacy file in 4096-byte chunks to a newly opened `save.srm`; the loop does not validate final write counts, flush, fsync, or close status. It keeps the legacy file. A copy failure can therefore leave a destination that blocks a later retry; exact partial-failure outcomes are not exercised.
+
+The Japanese program path selects a separate save root (`LUFIA2_JAPANESE_SAVES`) before `RtlReadSram`; the migration routine deliberately refuses any root other than literal `saves`. This protects the distinct Japanese layout from the `lufia2.srm` migration rule. The launcher metadata advertises `save.srm` for USA/non-Japanese and the language-specific root's `save.srm` for Japanese.
+
+Two runtime SRAM write functions have different guarantees. `RtlTryWriteSram` writes a `.tmp`, checks full write/flush/fsync-or-commit/close, rotates one `.bak`, then renames; on publication failure it attempts to restore `.bak`. `RtlWriteSram` instead renames current to `.bak` and writes the new current file directly, checking only whether `fopen` succeeded; write and close results are unchecked. The Lufia host calls `RtlWriteSram` at shutdown. These source-level branches explain why normal SRAM writes and the separate retry-capable writer must not be summarized as one persistence behavior.
+
+**Evidence class:** confirmed from pinned source and Lufia call sites. No SRAM fixture, migration fixture, failure injection, ROM, or runtime test was used.
