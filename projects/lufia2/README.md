@@ -215,3 +215,16 @@ build/lufia2-battle-action-bias-test
 ```
 
 The local strict C11 run passed all five checks.
+
+## Reproducible actor-bias lookup checks
+
+`tools/battle_actor_bias_flag_test.c` exercises the extracted `Lufia2BattleReadActorBiasFlag` routine with synthetic actor-index and enemy-group data. Four checks cover the non-enemy table-bit path, active-enemy scan and mapped group-flag complement, and the no-qualifying-enemy fallback. The table/group bytes are fixtures; this does not establish original values or player-facing semantics.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/battle_actor_bias_flag_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-battle-actor-bias-flag-test
+build/lufia2-battle-actor-bias-flag-test
+```
+
+The local strict C11 run passed all four checks.
