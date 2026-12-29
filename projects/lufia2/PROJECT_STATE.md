@@ -85,3 +85,7 @@ The map-record report now includes the indexed scene-graphics resource list: nor
 ## Actor-keyed Scene search
 
 Source cross-reference adds an actor-keyed Scene lookup: `ObjectReactToMapRecord` passes an Actor ID to the shared Scene selector with X=`6`, and handles no record by setting actor flag `$04` and timer `$09`. Event-control uses X=`4` with a script request byte. This expands the known source call graph, but the selector meanings, concrete records and displayed behavior remain unverified.
+
+## Scene lookup format and cursor boundary
+
+The keyed scene search reads a group-relative directory word, then searches entries containing one key byte and one 16-bit target offset, terminating on `$FF`; miss is `$FFFF`. Scene operands are little-endian byte reads. Pointer wrap after reading `$FFFF` advances the bank and resets the cursor to `$8000`. The search body lacks an explicit iteration counter, so concrete terminator/data verification remains an open ROM-level task.
