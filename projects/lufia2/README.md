@@ -103,3 +103,8 @@ Der Karteninstaller ruft bei gelöschtem Map-Flagbit 0 nach dem Laden der Ressou
 3. Karten-IDs Orts-/Szenenbezeichnungen zuordnen und Ereignis-/Textskripte systematisch in Quest- und Rätselabläufe übersetzen.
 4. Kampf, Gruppenwerte, Erfahrung, Ausrüstung, Zauber und Kapselmonster als Implementierungsregeln dokumentieren.
 5. Regeln gegen beobachtete Originalabläufe prüfen und die Unterschiede der deutschen und japanischen Fassungen markieren.
+
+
+## SNES-Adresse zu Datenrun
+
+Das reproduzierbare Werkzeug [`tools/map_data_runs.py`](tools/map_data_runs.py) ordnet 24-Bit-LoROM-Adressen Imageoffsets, Exportgruppen und Runindizes im gepinnten `gamedata`-Layout zu. Der geprüfte Mapheader-Pointer bei `$CF:FCBC` liegt in Run 1235; der Run umfasst exakt 242 × 3 Byte. Weitere Zuordnungen: `$91:B8B5` → Map-Eventparameter (Run 1219), `$8F:8000` → Eventscript-Offsettabelle laut Loader (Exportgruppe `graphics`, Run 1214), `$95:FA5B` → Spellrecord-Pointertabelle (Run 1220). Exportgruppen benennen Speicherbereiche, nicht sicher die fachliche Datenart. Das Tool liest keine Payload; ROM und extrahierte `gamedata` sind für konkrete Recordwerte weiterhin erforderlich. Details und Kommando stehen in [SOURCE-CHECKOUT.md](SOURCE-CHECKOUT.md).
