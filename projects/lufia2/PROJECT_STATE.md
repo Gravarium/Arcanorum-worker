@@ -184,3 +184,8 @@ Confirmed via `ctest --test-dir build/decomp-tests -N` that there are zero regis
 ## Manifest coverage metric
 
 The current local generated manifest reports 2,307 verified and selected function records and zero unmatched bindings at source revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`. This is a static replacement-integration count only; it does not close data-table, map/event, runtime or original-ROM gaps. See `SOURCE_BASIS.md` and `COVERAGE.md` for the precise evidence boundary. No ROM was mounted.
+
+
+## Resource decoder pass
+
+Source tracing now covers the 680-entry SNES resource pointer table and `$80:8E9D` stream decoder format, including its non-consuming literal tokens, high-token flag bits, compact/extended references, overlap copy, and empty-stream edge. The extractor CLI's ROM gate is only size/title/region; exact ROM hash validation belongs to the separate host verifier. No ROM file is mounted now, so no compressed game resources were extracted or cross-checked. See the world-map/resource report.
