@@ -552,3 +552,7 @@ Traced `RunEventTimerBody` and `EventTimerSlotDue` in the pinned source. Each ti
 ## Clean source build and event-timer audit continuation
 
 Continued from the pinned source root `8c0c315d036ce38f48c18c1c766c78c7082e180b`. The event timer source trace is now recorded in the event VM report and coverage index. `cmake --build build/linux --parallel 2` completed successfully for the existing Linux build tree. `ctest --test-dir build/linux -N` reports zero registered tests; no timer-specific regression test was run. The local checkout has no ROM file, so these results verify compilation and source structure only, not runtime timing or original-ROM behavior.
+
+## Event timer step harness
+
+Added `tools/event_timer_step_test.c` to the archive and documented its one-command reproduction in the README. Configured and built the pinned decomp library from a fresh `build/lufia2-event-timer-tests` directory, then compiled the harness with `-std=c11 -Wall -Wextra -Wpedantic -Werror` and ran it: all 12 synthetic checks passed. The cases verify decrement-before-due handoff, `$80` disarm, `$82` countdown, ascending pairwise continuation PCs, and reverse scanning for an armed slot. This does not execute event scripts or validate a ROM/frame cadence. CTest remains unregistered in the existing root build.
