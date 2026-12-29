@@ -821,4 +821,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der Boot-Handoff `$80:8281` wechselt nach Bank `$83` und übergibt an den Begin-Session-Einstieg `$83:ACB7`, der den Scene-Reset aufruft.
 - Im Begin-Pfad führt `DP:$47.bit7=0` direkt in Map-ID/Zielmap 2 und Session-Mapvorbereitung; gesetztes Bit verzweigt in Sessionauswahl.
 - Nach Reset+Displayrestore wählt `$7E:0B51.bit7` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
-- Bericht: `research/initialization-and-resets.md`; aktuelle Pins dort ergänzt, frühere Passagen mit älterem Pin müssen noch gegen den aktuellen Checkout geprüft werden.
+- Bericht: `research/initialization-and-resets.md`; aktuelle Pins dort ergänzt, frühere Passagen wurden anschließend gezielt gegen den aktuellen Checkout geprüft; der historische Commit ist im flachen lokalen Submodul nicht mehr verfügbar, daher ist kein direkter Git-Diff möglich.
+
+
+### Walker-Bereich und Resetbericht aktualisiert am 2026-12-29
+
+- Bestätigt: `projects/lufia2/` ist der getrennte Projektbereich in `Gravarium/Arcanorum-worker` auf `codex/lufia2-project-area-20261120`. `.gitmodules` bindet `projects/lufia2/reference/Lufia2SNESRecomp` an `Cellenseres/Lufia2SNESRecomp`; der Projektbericht dokumentiert Recompiler- und Submodul-Pins. Forschungsberichte, Arbeitsprotokoll, Inventar und reproduzierbare Prüfharness-Quelle liegen daneben im selben Projektordner.
+- `research/initialization-and-resets.md` ergänzt den aktuellen-Pin-Abgleich von Boot-Orchestrierung, Feldszene-Reset und Save-/Load-Aufrufen. Die alte Referenzrevision ist im flachen lokalen Decomp-Submodul nicht vorhanden; daher wird kein historischer Diff behauptet.
+- Buildstatus bleibt: `cmake --build build/linux --parallel 2` erfolgreich; CTest registriert keine Tests; separater Capsule-Harness hat laut vorherigem Protokoll 178 synthetische Checks bestanden. Keine ROM-/gamedata-Payload im aktuellen Workspace.
+- Nächste Arbeit: Reset-/Restorematrix weiter bis Title/Continue, Kampfende und konkrete Map-/Questrecords verbinden; zusätzlich fehlende `gamedata`-abhängige Belege offen halten.
