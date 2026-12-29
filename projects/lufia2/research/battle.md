@@ -754,3 +754,15 @@ Das ist ein konkreter Persistenzpfad für verbleibende Gegnergruppen, aber seine
 Da $85:EEA1 vor BattleExit aufgerufen wird, ist das Encounterrecord-Update Teil der inneren Battle-Session-Abwicklung. Der Feld- oder Weltkarten-Caller führt erst nach Rückkehr aus dem Battle-Entry seine eigene Positions-, Map- und Sessionlogik aus. Somit kann die Begegnungsfortsetzung in Battle-WRAM persistiert werden, während die sichtbare Feldrückkehr separat abläuft. Die Zuordnung zu konkreten Regionen, Maps oder Spielregeln bleibt ohne passende Datensatzpayload offen.
 
 Belege: battle_encounter_state.c (beide Routinen), core/cpu_ops.h (TRB-Implementierung), system/wram.h (Encounterrecord- und Sourceadressen), battle_lifecycle_internal.c ($85:EDBB/$85:EEA1-Aufrufreihenfolge). Statische Quellprüfung auf den dokumentierten Pins; kein ROM- oder Originalspiel-Laufzeittest.
+
+
+## Battle-Record-Cleanup und gespeicherte Submenu-Auswahl
+
+Der Exit bearbeitet zusätzlich zur Encounterpersistenz noch temporäre Partyrecordbytes und kompakte Submenu-Daten.
+
+- Setup ruft $85:EDF1 (Lufia2BattleLoadSavedSubmenuChoices) auf; Exit ruft $85:EE3E (Lufia2BattleStoreSavedSubmenuChoices) vor $85:EDDB auf. Der persistente Puffer hat 28 Bytes, also vier Bytes pro sieben Charakterpositionen. Die zugehörigen temporären Slots liegen als sieben Byte breite Records mit Stride 7 bei $1363.
+- Der Store bildet aus den Differenzen der temporären Bytes bei Offsets 0/1 und 2/3 zwei Nibbles, packt sie in ein Byte und speichert zusätzlich die temporären Bytes bei Offset 0, 2 und 5 in den drei weiteren Bytes des Vierbyte-Records. Damit wird ein 7-Byte-Arbeitsrecord in vier gespeicherte Bytes codiert. Die Quellroutine allein benennt nicht, welche sichtbaren Kommandomenüfelder die einzelnen Offsets darstellen.
+- Der Load kopiert die drei gespeicherten Einzelbytes zurück auf temporäre Offsets 0, 2 und 5, addiert die beiden Nibbles aus dem Packbyte zu den jeweiligen Basisbytes und schreibt den daraus gebildeten Wert an Offset 1 und 3. Es schreibt zusätzlich den aktuellen Direct-Page-Wert in 16 Bit nach temporären Offsets 4 und 6. Die Codecoperationen sind damit nicht bloß ein Byte-für-Byte-Kopie.
+- $85:EDDB läuft beim Battle-Setup und beim Battle-Exit. Für jeden der vier Battle-Partyrecordpointer, falls nicht null, nullt die Routine 16 Bytes ab Recordoffset $15. Die 16-Byte-Range wird exakt belegt; welche Battle-Recordfelder sie enthält, ist durch diese Routine allein nicht zugeordnet.
+
+Ablauf im regulären Battle: gespeicherte Submenu-Bytes laden → Battleaufbau → bei Exit temporäre Auswahl zurückschreiben → 16 temporäre Bytes je vorhandenem Partyrecord löschen → danach Fade, Anzeige-Cleanup und Sessionende. Das belegt Zustandserhaltung plus temporäre Battle-Recordbereinigung; es identifiziert nicht die UI-Semantik. Quellbelege: battle_encounter_state.c, battle_party_clear.c, battle_setup_internal.c, battle_lifecycle_internal.c und system/wram.h. Keine ROM-/Laufzeitprüfung in diesem Schritt.
