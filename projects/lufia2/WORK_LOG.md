@@ -257,3 +257,8 @@ Mapped the four USA listing `JSR $CDFA` sites: two in party-turn staging and two
 ## Enemy battler-script dispatch path
 
 Connected the enemy-side branch in `$81:A79A` to `$81:B1C9`: high-bit actor path loads the action record, resolves the battler, and reads its `$4A` word. Nonzero `$4A` is used as a relative offset from the `$96` record found by character ID at `$50`; zero uses `$85:EF20`. `$81:FAC9` then forms the final banked pointer and calls VM `$85:B452`. Updated battle report/coverage. Script bytes, table values, and action-selection semantics remain unverified.
+
+
+## Battler record pointer resolution
+
+Traced `$81:C5CF` from enemy turn actor markers: low one-hot bits select slot, bit 7 chooses the enemy pointer table; non-enemy bits 0–3 select party pointers and bit 4 selects Capsule from the contiguous `$0A64` WRAM table. Enemy queue creation emits `$80 | (1 << slot)`. This closes the actor-marker-to-live-record link used before per-battler script lookup. Added the chain to the battle report and coverage; raw pointer data/runtime markers remain unverified.
