@@ -1,0 +1,74 @@
+# Capsule progression and party capacity
+
+This report summarizes source-reconstructed capsule-monster progression and the related party storage limits. Evidence comes from `Cellenseres/Lufia2Decomp` revision `91041650eadc44c80801a24eca026ecf43689590`; exact repository pins are recorded in [SOURCE_CHECKOUT.md](../SOURCE_CHECKOUT.md). The data-bearing ROM tables are not present in the code-only program listing, so this report records algorithms and storage shapes without inventing their numerical contents.
+
+## Party-size evidence
+
+- `party_records.c` defines `MENU_PARTY_CAPACITY = 4`. Its add/remove routines operate over four active menu member IDs and update the active member count.
+- The generated WRAM header defines four battle party IDs (`WRAM_BATTLE_PARTY_IDS_COUNT = 4`) and four battle party records.
+- The save packer enumerates seven character records at a fixed source stride; the save-record map documents those persistent character records separately from the active menu party.
+- Capsule save arrays each expose seven entries: saved stats, saved levels, and saved experience. Each capsule's saved experience uses three bytes; each saved stat block is five bytes.
+- These array sizes establish separate active-party and persistent-roster shapes. They do not prove that a capsule occupies or does not occupy a battle slot in every mode; that requires the battle participant setup path.
+
+## Capsule record selection
+
+The record resolver in `capsule_records.c` uses selected capsule ID and form to calculate a form-record index, then reads a 16-bit offset from a table at `$97:DCB8` and adds base `$DCB8` to obtain the active capsule-record address.
+
+For valid IDs and forms, the address arithmetic uses the pattern `capsule_id * 5 + form - 1`. The source also masks the resolver ID to three bits, while the separate form-index helper does not. The allowed ID/form domain must therefore be taken from callers and ROM data rather than assumed from the arithmetic alone.
+
+The saved state uses the ID as an array index:
+- level offset: ID;
+- experience offset: ID × 3;
+- stat offset: ID × 5.
+
+The separate save packer includes the capsule record and a 63-byte capsule tail. The current report establishes array widths and offsets, not every semantic byte in the form records.
+
+## Experience and level growth
+
+The reconstructed capsule experience path has these source-visible properties:
+
+- Experience is accumulated and capped at `9,999,999` (three bytes).
+- At work level 98 or above, the builder writes the cap value to the level-experience accumulator.
+- Below that threshold, it initializes a four-byte experience step to 20, accumulates the step through the requested level, and applies a growth factor from ROM table `$8E:E4CB`.
+- The multiplication path writes the factor and each step byte to the SNES WRMPY registers, then recombines the 16-bit hardware products with explicit carry propagation into the next four-byte step.
+- After the step build, the three-byte level-experience total is adjusted by the source's ten-point offset.
+
+This describes the arithmetic structure and width. Exact growth factors and level thresholds beyond the visible cap require the ROM table and caller data; no full XP curve is claimed here.
+
+## Stat growth and forms
+
+`capsule_stat_growth.c` reconstructs six stat-growth channels. For each channel it:
+1. selects a row from the ROM growth-rate table at `$A6:F420` using the stat row and level counter;
+2. applies right shifts according to the selected form and the loop counter;
+3. accumulates the resulting byte values;
+4. divides the accumulated sum by 16 with four logical right shifts.
+
+The resulting growth amount is added to the form record's base stat bytes and written into capsule work stats. These are byte-sized steps and their carry/order are part of the reconstructed behavior. The table bytes, resulting per-form stat curves, exact named-stat mapping, and overflow effects over all valid input ranges remain unverified.
+
+## Feeding, form change, and abilities
+
+- Item ID `$35` is specially classified by `Lufia2CapsuleClassifyFood`.
+- Per-capsule reversion food IDs, special evolution food IDs, and reversion forms are read from ROM tables beginning at `$8E:E49A`, `$8E:E4A8`, and `$8E:E4B6`.
+- General food values are selected through a form/kind index into the ROM table at `$8E:E48A`; source also supports a special food message/value branch.
+- Form 5 and bit `$08` participate in the special-food transition logic. The exact conditions depend on the missing table entries and selected capsule record.
+- Ability availability is generated from ROM masks at `$8E:D8C3` and the selected form. Ability bytes are read through the capsule record pointer in bank `$97`, then transformed into the usable spell/ability state by the caller.
+- The source also contains dedicated form tile/mask, palette, feeding particle, panel, and animation modules. Their presence proves subsystem implementation exists; it does not prove complete visual/runtime equivalence.
+
+## Verified vs unresolved
+
+### Verified from source
+
+- Four active menu members and four battle party ID slots are explicit in the pinned source metadata.
+- Seven persistent character records and seven capsule saved-state entries are present in the save structures.
+- Capsule save arrays use one level byte, three experience bytes, and five saved stat bytes per ID.
+- Experience, form-specific stat growth, food classification, form transitions and ability selection all depend on explicit ROM tables.
+
+### Still unresolved
+
+- Exact capsule species/form identities and every valid ID/form combination.
+- The complete experience curve, per-form growth rates, food value table, evolution/reversion matrix and ability masks.
+- The exact byte names and bit meanings for each packed form record and all capsule battle effects.
+- Whether the capsule is included in the four battle participant slots for each battle mode.
+- Exact save/load behavior against the original ROM and the visual timing of form transitions.
+
+No capsule graphics, item descriptions, dialogue, or game assets are reproduced. Static source arithmetic does not supply missing table data or prove all runtime paths.
