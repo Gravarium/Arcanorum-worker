@@ -608,3 +608,6 @@ Status-chance provenance boundary: documented the eight alternating chance-word 
 
 
 Battle end-of-queue status lifecycle: mapped the exact post-queue call order (`$81:C600` tick, `$85:9099` timed expiry, `$85:8F67` recovery), the five non-enemy/six enemy scan masks, tick bit `$01`, timed flag `$80` and timer offset +6, and the recovery masks `$20/$10/$08` with limit-7/value-4 rolls. Documented the literal HP tick update and its uninitialized incoming DP `$54` scratch dependency, plus the accumulator-flow caveat in recovery. No ROM/runtime validation or new test was performed for this source-only report.
+
+
+Status tick scratch caller trace: confirmed `BattleRunFrame` calls `$81:890A` at `$81:88C1`, and the executor enters `$81:C600` only at the zero turn-queue record. Neither wrapper initializes DP `$54` before the tick. The tick reads/writes it; the generic scratch alias has other battle-script and UI users, so a single first-tick value is not assigned without closing all predecessor action paths.
