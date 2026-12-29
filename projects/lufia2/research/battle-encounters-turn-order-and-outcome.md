@@ -262,3 +262,8 @@ The field actor-contact path sets `$7F:F8A4` from actor ID minus `$50` and stage
 Battle session completion runs `$85:EDBB` and then `$85:EEA1` before display teardown and register restoration. The field transition at `$83:83EB` then tests `$7F:F8A2`: value 1 checks map ID `$F0/$F1` and calls `$84:8B9C` for those maps, while other maps hand off to `$83:ACEF`; non-1 results proceed through the regular field-return fade. After that fade, sources other than `$FF` call `$83:B8BF`, then the transition calls `$80:E722` before returning. The exact story meaning of the `$F0/$F1` branch and `$83:B8BF` is not assigned by this trace.
 
 The battle exit's fade choice also depends on result/source/resource: on outcome 1, nonnegative source bytes use the regular fade; negative source bytes use the special fade unless resource is 11 or 37. These are control-flow predicates only, not named encounter classes. No runtime execution or ROM comparison was performed.
+
+
+### Field contact rescan clarification
+
+The `$83:B8BF` continuation is indexed as `Lufia2FieldProbeActorContact`; the field-trigger implementation describes it as a scan of actor slots 8–39 for contact/overlap with the leader, with contact-edge checks. Thus, for non-`$FF` source bytes, the battle exit re-enters the field actor-contact scan after the fade and before `$80:E722` resumes the field position/event path. This identifies the routine class from source naming and control flow; it does not prove which specific actor/event activates in a given map. See [field trigger paths](field-event-trigger-and-condition-paths.md).
