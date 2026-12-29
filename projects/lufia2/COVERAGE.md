@@ -156,3 +156,6 @@ Capsule form-state follow-up: source now confirms creation initializes the selec
 
 
 Event VM source follow-up: six numeric opcode labels (`$19/$1E/$2B/$86/$A2/$B8`) now have exact bounded source effects and branch/write contracts in the [event VM report](research/field-event-vm-execution-and-pointer-contract.md). Complete ROM dispatch words, script operands, authored meaning, and per-map reachability remain open.
+
+
+Event VM source follow-up: `$85`, `$B6`, and `$B7` now have explicit operand/write and actor-occupancy traces alongside the six previously mapped numeric labels. Their authored purpose and concrete ROM event-data reachability remain unknown. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
