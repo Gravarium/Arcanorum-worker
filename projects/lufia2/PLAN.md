@@ -242,3 +242,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
 - Offen: alle Statusbits semantisch auf Records/Spielnamen abbilden, genaue HP-Tick-Rundung verifizieren, Timer-Initialisierung und weitere Turnskip-/Statuswirkungspfadketten verfolgen.
+
+
+### Kampfausgang und Feldrückkehr am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_outcome.c`, `battle_entry.c`, `battle_loop.c`, `battle_loop_internal.c`, `battle_exit.c`, `battle_lifecycle_internal.c`, `battle_commands.c`, `field_battle_transition.c`, `FUNCTION_INDEX.md`.
+- Befund: Outcome-Check scannt 4 Party-/6 Gegnerrecords und setzt Finished/Ergebniscode `0` bei keinen aktiven Gegnern oder `1` bei besiegter Party, wenn Gegner leben. BattleEntry löscht den Battleworkbereich und führt Session/Setup/Loop/Postloop/Exit aus. Exit hat regulären und speziellen Fadepfad, räumt Tilemaps/HDMA/NMI ab. Feldübergang behandelt Ergebnis `1` für Maps `$F0/$F1` gesondert und handoff't sonst an `$83:ACEF`; andere Ergebnisse laufen durch den normalen Fade/Callbackpfad. Menü-Leave markiert Battle-Slots `$FF` und setzt ebenfalls Ergebnis `0`.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
+- Offen: Textlabel/Region für Leave, $83:ACEF Game-Over/Recoverykette, spezielle Battle-Source-Fälle, vollständige Feldrückkehr und Unterschiede bei Ancient-Cave-/Storykämpfen.
