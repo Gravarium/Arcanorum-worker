@@ -5,7 +5,7 @@ Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, in
 ## Original game save format path
 
 - The reconstructed game uses an 8 KiB SRAM backing store. The save-file address helper maps one of four game file indices to a 2 KiB slot; the decomp status describes the complete slot size and the routines that read/write it.
-- `$80:9099` loads a game file and preserves the original success/error carry behavior. It dispatches the SRAM reader at `$80:914B`, decrypts a complete 2 KiB slot into WRAM `$7E:3800`, then follows the original menu/party load children.
+- `$80:9099` loads a game file and preserves the original success/error carry behavior. It dispatches the SRAM reader at `$80:914B`, decrypts slot offsets `$0004..$07FF` into matching offsets in WRAM `$7E:3800` and copies slot header byte `$00` to buffer offset `$00` (the read routine does not copy offsets `$0001..$0003`), then follows the original menu/party load children.
 - `$80:90C9` saves through packing children at `$8E:BA0D` and `$85:C954`, then the writer at `$80:9184`.
 - The slot reader/writer use the original random stream and a seed byte in the SRAM record. The checksum helper at `$80:90FC` sums 16-bit words from record offset 4 up to offset `$800), starting with `$6502`; the checksum is written at offset 2. The record's first byte is finalized with the low nibble of the global SRAM flag byte. Preserve widths, carry/decimal mode, call frames, and the original random calls when changing any of this code.
 - Save validation at `$80:9037` checks all four files, clears invalid files, and returns/records the original four-bit validity result. The save-menu clear path at `$80:911C` clears the selected record and writes its `$F0` marker. The decomp metadata labels `$7E:3800` as a phase-reused 2 KiB buffer; it is not dedicated exclusively to save data.
@@ -55,12 +55,12 @@ These are preview-source contracts, not complete semantic labels for the saved h
 
 The save work area is the 2 KiB WRAM range `$7E:3800..$7E:3FFF`, but it is phase-reused:
 
-- `Lufia2ReadGameFile` decrypts the saved record into the buffer across the full `$800`-byte slot, including the final 36 bytes under discussion.
+- `Lufia2ReadGameFile` decrypts slot offsets `$0004..$07FF` into matching buffer offsets and separately copies byte `$00`; it does not copy buffer offsets `$0001..$0003`. The final 36 bytes under discussion lie within `$07D9..$07FC`, so a valid-record load does refresh all 36 from the selected SRAM slot.
 - `ClearSaveWorkBuffer` writes zero across all `$800` bytes when the game clears a save slot.
 - Battle command setup writes only the first `$C0` bytes at `$7E:3800..$7E:38BF` as staging. Battle tile-rectangle code later uses `$7E:3800` as a source buffer; the inspected copy path reads that source and writes to the field-layer tilemap. Menu alternate-graphics selection reads the byte at `$7E:3810`.
 - Normal save packing overwrites the captured field prefix and the mapped serialized payload, then calculates a checksum. It does not clear the full 2 KiB buffer first.
 
-Thus a continuation save after a valid record was loaded can leave prior decrypted bytes in the trailing 36-byte span, because both pack and restore ignore that span. A clear-slot operation zeroes it, while a new-game save's exact value depends on prior initialization/use not resolved here. These are source-path implications, not evidence that the game assigns semantic meaning to those bytes. The buffer alias explains how bytes can persist; it does not identify their intended format role.
+Thus a continuation save after a valid record was loaded can carry forward the trailing 36 bytes from the selected SRAM slot: the decrypt loop refreshes them on load, and the next pack leaves them unchanged. Restore also leaves them semantically unused. A clear-slot operation zeroes it, while a new-game save's exact value depends on prior initialization/use not resolved here. These are source-path implications, not evidence that the game assigns semantic meaning to those bytes. The buffer alias explains how bytes can persist; it does not identify their intended format role.
 
 ## Host SRAM persistence
 
