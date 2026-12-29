@@ -763,3 +763,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der normale Frame-Updatepfad erreicht den Triggerdienst `$83:81C6` über den Callsite `$83:808C`. Quellreihenfolge: Timerupdate, bedingte Actorkontaktprüfung, Pending-Event-Auswahl/Eventstart, danach bedingte Regionsrechtecke.
 - Die Regionsprüfung ruft Stair/Slope-, Area- und abhängig vom Zustand Eventrechteck-Scans auf. Danach kann `$83:FB71` Scene-Werte `$0B/$0C/$0D` an MP-Recovery, HP-Recovery oder Save-Menü weiterleiten. Das sind belegte Codezweige; konkrete Maprecords und tatsächliche Laufzeitbelegung fehlen.
 - Bericht: `research/field-and-collision.md`. Nächste Arbeit: Rechteckrecord-Layout ab `$7E:F000` und Eventstartparameter mit den vorhandenen Map-/Eventtabellen verbinden; keine fachlichen Bezeichnungen ohne konkrete Payload ergänzen.
+
+
+### Feld-Rechtecklisten vermessen am 2026-12-29
+
+- `$7E:F000` enthält die vom Triggercode verwendeten Pointerfelder. `FieldRectSearch` lädt den Listenpointer, iteriert mit Caller-Schrittmaß und stoppt auf Recordbyte `$FF`. Bound-Checks sind `x_min <= x < x_max` sowie `y_min <= y < y_max`.
+- Die Callers verwenden Pointeroffsets/Schrittmaße `02/15`, `0A/5`, `0C/5` und `06/9`. Der Item-Regions-Caller nutzt `F002` mit 15-Byte-Records, Rechteckfeldern bei `+5/+9` und Itembyte `+13`.
+- Bericht: `research/field-and-collision.md`. Tatsächliche Pointerziele und ROM-Recordinhalte bleiben ohne Payload offen; nächste Arbeit verbindet diese Recordfamilien mit dem Map-Header-/Section-Ladepfad.
