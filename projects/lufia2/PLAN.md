@@ -1002,3 +1002,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Auswahl wird aus verfügbaren markierten Slots als Maske veröffentlicht. Gegnerseite ergänzt $80; die spätere Indexauflösung nimmt das niedrigste gesetzte Bit und addiert für Gegner 5.
 - Geprüfte Quellstellen: battle_targets.c, battle_util.c, system/wram.h, am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590. ROM-Tabellenbytes, konkrete Gegnerrecorddaten und Original-UI-Laufzeit bleiben offen.
 - Bericht: research/battle.md.
+### Gegnerreorder mit Zielmasken- und Queue-Remap ergänzt am 2026-12-29
+
+- Geänderte Dateien: research/battle.md, README.md.
+- $85:E174 lässt bereits nach horizontaler X-Position geordnete Enemy-Slots unverändert. Sonst sortiert der Pfad sechs Slots und richtet Spritefelder, 7-Byte-Hilfsrecords, 190-Byte-Battlerrecords, 12-Byte-Aktionen und Pointer neu aus.
+- Eine WRAM-Zuordnung remappt anschließend Enemy-Zielmasken (High-Bit $80) in Actionfeldern und Turnqueue. Queueiteration endet beim Actorbyte 0; $FF wird als Sonderwert nicht remappt.
+- Quellbefund am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590. Externe Caller-/Laufzeitbedingungen, konkrete Encounterpositionen und Actor-/Action-Recordsemantik bleiben offen; keine AI-Tabellenpayload und kein ROM-/In-Game-Test.
+- Bericht: research/battle.md.
