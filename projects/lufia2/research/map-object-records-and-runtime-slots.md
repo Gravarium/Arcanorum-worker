@@ -35,7 +35,11 @@ Damit ist im Source ein Runtimepfad belegt:
 
 `Mapheaderrecords → Attribute-Arrays → Objekt-/Pending-Probe → Record-State/Properties`
 
-Die tatsächliche semantische Bedeutung aller Bits und Headerbytes erfordert Konsumentenabgleich und konkrete ROM-Datensätze. Die neutralen Namen „state“ und „properties“ sind Arbeitsnamen aus den WRAM-Feldern und kein vollständiges Designschema.
+Ein konkreter Verbraucher ist inzwischen bestätigt: `actor/object_vm.c` prüft bei der Reaktion des Object-Actors auf ein Maprecord Bit 4 von `WRAM_FIELD_MAP_RECORD_BYTE8`; ist das Bit aus, springt der Ablauf über die Reaktionslogik hinweg, sonst folgt `ObjectTriggerLeaderReaction`. Das belegt Bit 4 als Gate dieser Reaktion, nicht die Bedeutung der übrigen Bits.
+
+Die Script-Opcode-Bitmap `WRAM_FIELD_OBJECT_STATE_BITS` ist ein separater Zustandspool. Ihre IDs werden in Byteindex `id >> 3` und eine Bitmaske aus `$80:BE45[id & 7]` zerlegt; Test/Set/Clear greifen auf diesen Pool zu. Nicht mit dem Mapheader-Byte-7 State-Array verwechseln.
+
+Die tatsächliche semantische Bedeutung aller übrigen Bits und Headerbytes erfordert weiteren Konsumentenabgleich und konkrete ROM-Datensätze. Die neutralen Namen „state“ und „properties“ sind Arbeitsnamen aus den WRAM-Feldern und kein vollständiges Designschema.
 
 ## Abgegrenzte Fakten
 
