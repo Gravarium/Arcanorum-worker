@@ -114,3 +114,22 @@ Im freien Schrittpfad ruft `CommitPlayerStep` zuerst `$83:FC69`, `$83:C0EF` und 
 **Abgrenzung:** In diesem Pfad löst `$83:FB71` selbst keinen Eventscript- oder NPC-Dialogdispatch aus. Event-/Objektproben verwenden denselben Zellwert-Helper an anderen Callsites, etwa in `field_probe_records.c`; das ist ein separater Verbraucher. Die Zuordnung konkreter Attributwerte zu Gelände, Schritten, Begegnungen oder Triggern benötigt ROM-/gamedata-Werte und weitere Caller-Verfolgung.
 
 **Fundstellen:** `src/actor/actor_movement.c` (`$83:F9D4/$83:FB71`), `src/field/field_player_actions.c` (`$83:BCC8/$83:BD9C/$83:BDA2`), `src/field/field_probe_dispatchers.c` (`$83:D87D`), `src/field/field_probe_records.c`.
+
+
+## Framebasierte Event- und Regionsprüfungen
+
+Der Feldloop ruft im normalen Updatepfad am Site `$83:808C` den Trigger-Update-Einstieg `$83:81C6` auf. Dieser Pfad ist vom Schrittcommit getrennt: er läuft im Frame-Update-Service und verarbeitet Timer, Kontakt-/Pending-Eventzustand sowie danach Regionsrechtecke.
+
+### Reihenfolge im Trigger-Update
+
+1. **Eventtimer:** `$83:81CB` ruft zuerst `$80:CBAE` auf.
+2. **Kontaktprüfung:** Nur wenn `WRAM_WINDOW_MODE.bit1` gesetzt ist, wird der Contact-Pfad vorbereitet. Er liest Leader-Tile-X/Y, scannt Actor-Slots 8 bis 39 auf Überlappung und prüft je nach Seite die Feldattribute mit Edge-Masken. Die Positionsprobe kann damit Kontaktzustand erkennen, startet selbst aber nicht automatisch ein Dialogscript.
+3. **Pending Event:** Bedingungen aus Actor-State, Field-Control, `$7E:09A8`, Field-Flags und dem Byte `$7F:D0A3` entscheiden, ob ein Eventstartpfad läuft. Bei Auswahl werden Leaderposition und Eventlisten-Einstieg vorbereitet; `$80:E722` startet einen Eventlisten-Slot. Danach werden Eventtimer erneut aufgerufen.
+4. **Regionsprobe:** Wenn `FieldFlags.bit4=1`, `ActorState.bit7=0` und `FieldControl.bit3=1`, werden Leaderposition und Data-Bank für Regionsdaten vorbereitet. Danach kommen die Rechteckprüfungen `$83:B66E` (Stair/Slope), `$83:B747` (Area) und, abhängig von ActorState.bit0 und FieldControl.bit2, `$83:B711` (Eventrechtecke). Ihre Records liegen in der quellseitig adressierten Region ab `$7E:F000`.
+5. **Region-Szenenauswahl:** Bei den durch die Rechteckpfade gelieferten Scene-Selektoren wird die Zellattributtabelle über `$83:FB71` geprüft. Bytewert `$0B` leitet zu `$83:816D` (MP-Recovery), `$0C` zu `$83:813B` (HP-Recovery), `$0D` zum Save-Menüpfad `$83:8386`. Das belegt konkrete Verzweigungen im Source. Es belegt nicht, welche Karten diese Werte enthalten oder wie oft die Pfade im Original erreicht werden.
+
+Der regionspezifische Pfad kann zusätzlich `$83:B711` zur Eventrechteck-Auswertung aufrufen, wenn ActorState.bit0 aus ist und FieldControl.bit2 aus ist. Damit ist eine bedingte Eventrechteck-Auswertung belegt. Die konkreten Event-IDs und Rectangle-Recordwerte sind ohne Payload nicht bestimmbar.
+
+**Abgrenzung:** Diese framebasierte Kontakt-/Pending-Event-/Regionslogik erklärt, wo reguläre Eventstarts und Regionseffekte in den Feldloop eingebunden sind. Sie darf nicht mit dem Bewegungsprobe-Helper `$83:FB71` gleichgesetzt werden: derselbe Zellattributleser wird von mehreren voneinander unabhängigen Verbrauchern verwendet.
+
+**Fundstellen:** `src/field/field_session_setup.c` (FrameLoop-Service Site `$83:808C`), `src/field/field_triggers.c` (`$83:81C6/$B66E/$B711/$B747`), `src/actor/actor_movement.c` (`$83:FB71`), `src/field/field_event_script.c` (`$80:E722`), `docs/FUNCTION_INDEX.md`.
