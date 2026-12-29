@@ -40,3 +40,11 @@ Voraussetzung ist ein zuvor erfolgreich gebauter Recompiler, der das statische D
 - `ctest --test-dir build/linux --output-on-failure` erfolgreich beendet, meldete aber weiterhin `No tests were found!!!`; CTest deckt derzeit keine registrierten Fälle ab.
 - Den standalone `capsule_resume_test.c` habe ich separat mit `-std=c11 -Wall -Wextra -Werror` gegen `liblufia2_decomp.a` neu kompiliert und ausgeführt: **178 Checks bestanden**.
 - Grenzen: synthetischer Bus und synthetische Tabellenwerte; keine ROM-Payload, keine originalen 65816-Pfade und kein In-Game-Verhalten getestet.
+
+
+## Sauberer Release-Build am 2026-12-29
+
+- Im gepinnten Checkout `reference/Lufia2SNESRecomp` wurde `cmake --build build/linux --clean-first --parallel 2` begonnen und nach einer Unterbrechung mit `cmake --build build/linux --parallel 3` bis zum Ende fortgesetzt; der Build endete mit Exitcode 0.
+- Das Ergebnis `build/linux/Lufia2Recomp` wurde als x86-64-ELF-Binary bestätigt. Ein anschließender inkrementeller Build endete ebenfalls erfolgreich.
+- `ctest --test-dir build/linux -N` meldete **0 registrierte Tests**. Dieser Release-Build ist daher ein Buildnachweis, kein Runtime- oder ROM-Verhaltenstest.
+- Im Referenzcheckout entstand keine Quelländerung; es wurden nur lokale Build-Artefakte erzeugt. Es wurde für diesen Lauf keine ROM und keine vollständige extrahierte `gamedata` verwendet.
