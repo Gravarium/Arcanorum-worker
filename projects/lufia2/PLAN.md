@@ -251,7 +251,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: Outcome-Check scannt 4 Party-/6 Gegnerrecords und setzt Finished/Ergebniscode `0` bei keinen aktiven Gegnern oder `1` bei besiegter Party, wenn Gegner leben. BattleEntry löscht den Battleworkbereich und führt Session/Setup/Loop/Postloop/Exit aus. Exit hat regulären und speziellen Fadepfad, räumt Tilemaps/HDMA/NMI ab. Feldübergang behandelt Ergebnis `1` für Maps `$F0/$F1` gesondert und handoff't sonst an `$83:ACEF`; andere Ergebnisse laufen durch den normalen Fade/Callbackpfad. Menü-Leave markiert Battle-Slots `$FF` und setzt ebenfalls Ergebnis `0`.
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
-- Offen: Textlabel/Region für Leave, $83:ACEF Game-Over/Recoverykette, spezielle Battle-Source-Fälle, vollständige Feldrückkehr und Unterschiede bei Ancient-Cave-/Storykämpfen.
+- Offen: Textlabel/Region für Leave, genaue Recovery-/Sessionbedeutung hinter Ergebnis 1 und `$83:ACEF`, spezielle Battle-Source-Fälle, vollständige Feldrückkehr und Unterschiede bei Ancient-Cave-/Storykämpfen.
 
 
 ### Korrektur des Ergebnis-1-Handoffs am 2026-12-29
