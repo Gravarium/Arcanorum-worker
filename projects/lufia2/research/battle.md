@@ -67,6 +67,20 @@ Zusätzlich zu `$85:D0CD` wurden `BuildActionAdjustments`, `AccumulateActionAdju
 - `docs/FUNCTION_INDEX.md`: `$85:D0CD` ist als `Lufia2BattleApplyTargetAction`, Status `verified`, eingetragen; der Dispatcher ist in `metadata/functions.toml` verzeichnet.
 - Weitere verwendete Ziele: `$85:C168` Zielbehandlung, `$85:DA11` Ausrüstungsskripte, `$81:FAC9` Skript, `$80:834C` Multiplikation, `$80:8299` Zufallsgrenze, `$85:DB6D` Vektordivision und `$81:F4D5` Abschluss-/Folgeschritt.
 
+## Aktionsvorbereitung und Zielschleife
+
+`Lufia2BattlePrepareAction` (`src/battle/battle_actions.c`, Einstieg `$81:A79A`) ruft zuerst `$85:CCCE` auf, richtet Arbeitszustände ein, verarbeitet für Nicht-Sonderakteure den Akteursrecord und Statusflags und geht anschließend über den Action-Route-Pfad in den Dispatcher. Das trennt die gewählte Aktion und ihre Präsentation von der späteren pro-Ziel-Wirkung.
+
+`Lufia2BattlePrepareTargetedAction` (`src/battle/battle_followup.c`, `$85:CE6F`) liest die anfängliche Zielmaske, zählt die gesetzten Zielbits im sechsfachen Schleifenlauf und legt den Zielzähler ab. Ein Quellaktionsflag kann vor der Zielschleife eine Skalierung der Zielaktionsfelder auslösen. Für jedes gesetzte Zielbit kopiert die Routine die Zielaktion in den Arbeitsdatensatz, schreibt das aktuelle Ziel, ruft die Biasberechnung `$85:D025` und dann die Zielwirkung `$85:D0CD` auf. Danach speichert sie den Ergebnisdatensatz mit `$85:D94F`. Ein gesetztes Carry aus der ersten Zielwirkung führt zu einem zusätzlichen Folgeschritt für den Aktor; dieser Pfad wird separat fortgesetzt.
+
+## Unterschiede in den geprüften Handlern
+
+- **Normaler Angriff (`$81:A8A8`):** Der Parameter wird als Item-ID in den Itemrecord-Lader gegeben. Der geladene Itemeffekt und Sonderpfad für unbewaffnete Akteure beeinflussen den Aktions-/Effektzustand. Für Partyakteure außer dem Kapsel-Slot wird ein Record geladen, dessen Feld `0x006E` als Item-ID maskiert und bei Nichtnull erneut als Item geladen wird. Danach wird der Aktionslauf gestartet. Dieser Code belegt eine Verbindung der Angriffsaktion zur ausgerüsteten Itemwirkung; konkrete Waffenformeln sind hier noch nicht belegt.
+- **Zauber (`$81:A968` / `$81:A977`):** Der Zauberparameter wird als ID geladen. Der Pfad setzt Arbeitsflag `0x01DC`, liest beim gewählten Akteur ein 16-Bit-Feld und zieht den aus dem Zauberrecord geladenen Wert bei ausreichendem Bestand ab. Danach setzt er den Effektindex aus der Zauber-ID plus `0x12`, lädt Record-/Nachrichtendaten und startet die Aktion. Bei blockiertem Akteur oder unzureichendem Wert folgt ein eigener Nachrichten-/Wartepfad ohne den normalen Wirkungsstart. Die konkrete Bedeutung und Maßeinheit des Kostenfelds muss über den Record-/Menüpfad weiter bestätigt werden.
+- **Item (`$81:AA1B` / `$81:AA2E`):** Der Itemparameter wird geladen; der Itemeffekt wird um eins korrigiert und in den Effektzustand geschrieben. Für passende Partyakteure kommt zusätzlich `$81:F15B` zum Einsatz. Danach setzt der Handler Itemname und Aktionsnachricht und startet den Aktionslauf. Die Itemtabellen bestimmen die tatsächliche Wirkung und bleiben ROM-/Datensatzarbeit.
+
+Diese Handlerfakten erklären den Einstieg in gemeinsame Wirkungsroutinen, aber liefern keine universelle Schadensformel. Konkrete Werte, Ziele, Statusdaten, Elementresistenzen und Aktionen kommen aus Aktions-/Item-/Zauberrecords und Skripten; diese Tabellen und deren ROM-Referenz müssen noch systematisch ausgewertet werden.
+
 ## Offen
 
 1. Aktionsskript und Datenpfad bis zu HP-/MP-/Attributdelta, Faktor, Varianz und Trefferchance pro Aktionsklasse zurückverfolgen.
