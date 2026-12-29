@@ -64,3 +64,5 @@ Als nächster präziser Schritt ist die Form der Eventpunkt- und Eventlisten-Dat
 ## Map-specific event-control to scene-text source join
 
 Extended this trigger-path report with the downstream source chain: map ID selects Scene record base/bank from `$87:8010/$87:8012` at 8-byte stride; the event-control opcode passes a byte key into `$83:BeginEventControl`; the scene-record search uses the keyed record block and installs its resulting Y as the text script pointer. This closes the source-level pointer chain, but actual map/event/NPC keys and target bytes remain unverified without ROM data.
+
+Actor-keyed Scene lookup: `ObjectReactToMapRecord` supplies the selected actor ID to `Lufia2SceneScriptSelectRecord`, which uses the shared Scene finder with X=`6`. A `$FFFF` result causes that caller to set actor flag `$04` and timer `$09`. This is a separate observed caller from field event-control, which invokes the finder with X=`4` and a script-provided request byte. The meaning of the two X selectors and visible actor behavior remain unconfirmed without Scene record bytes.
