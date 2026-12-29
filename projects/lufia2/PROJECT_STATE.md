@@ -28,11 +28,11 @@ Die geprüften lokalen Revisionen waren:
 | `lib/lufia2-decomp` | `91041650eadc44c80801a24eca026ecf43689590` |
 | `lib/snesrecomp-platform` | `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6` |
 
-Das Walker-Projekt enthält Berichte und eigene Audit-Notizen, nicht die geklonten Quellbäume oder ROM-Ressourcen. Die Quellprojekte beschreiben selbst, dass die portable C-Rekonstruktion kein wiederherstellbarer Original-C-Quelltext und keine assemblierbare Disassemblierung ist. Sie modelliert Spielabläufe und CPU-/Speicherverträge für Recompiler und Werkzeuge.
+Der Walker-Bereich enthält eigene Audit-Berichte und verweist laut Projektinventar per gepinntem Git-Submodul auf den Recompiler-Clone unter `reference/Lufia2SNESRecomp`; die Decomp- und Platform-Pins sind darin nachvollziehbar. Damit bleibt die Quellherkunft sichtbar, statt den Recompiler- oder Decomp-Code als selbst geschrieben auszugeben. ROM-Ressourcen werden nicht in den Bereich kopiert. Die Quellprojekte beschreiben selbst, dass die portable C-Rekonstruktion kein wiederherstellbarer Original-C-Quelltext und keine assemblierbare Disassemblierung ist. Sie modelliert Spielabläufe und CPU-/Speicherverträge für Recompiler und Werkzeuge.
 
 ## ROM- und Laufzeitstatus
 
-Für den zuletzt geprüften lokalen Workspace lag keine `.sfc`- oder `.smc`-Datei und keine vollständige extrahierte Spielressourcenbasis vor. Frühere Uploads in einem Chat sind nicht automatisch Dateien im Workspace. Daher wird hier keine Prüfsumme als aktuell lokal verifiziert angegeben.
+Das README des Walker-Bereichs führt für die unterstützte USA-Fassung SHA-1 `A89931C1F29B161B8BE717DFAB4A4ADB54B42B84` und SHA-256 `7C34ECB16C10F551120ED7B86CFBC947042F479B52EE74BB3C40E92FDD192B3A` bei 2.621.440 ROM-Datenbytes an. Für den zuletzt geprüften lokalen Workspace lag jedoch keine `.sfc`- oder `.smc`-Datei und keine vollständige extrahierte Spielressourcenbasis vor. Frühere Uploads in einem Chat sind nicht automatisch Dateien im Workspace. Die Kennungen werden deshalb als im README dokumentierte Referenz geführt, nicht als in diesem Workspace erneut berechnete Prüfsumme.
 
 Die bisher dokumentierten Ergebnisse stammen aus gepinntem C-Quellcode und dessen Funktionsindex. In den jüngsten Audit-Arbeitsschritten wurden keine Original-ROM- oder Spiel-Laufzeittests durchgeführt. Der Funktionsstatus `verified` im Referenzprojekt ist nicht gleichbedeutend mit einem in diesem Auftrag erneut ausgeführten Laufzeittest.
 
