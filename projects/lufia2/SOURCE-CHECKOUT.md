@@ -12,6 +12,17 @@ Dieser Bereich hält den Lufia-II-Audit, seine Quellenstände und Arbeitsergebni
 
 Diese Pins sind der tatsächlich geprüfte Quellstand. Ein Checkout von aktuellem `main` kann davon abweichen; für wiederholbare Befunde sind die Commit-IDs maßgeblich.
 
+## Weitere CMake-gepullte Build-Abhängigkeiten
+
+Der Recompiler-Checkout lädt zwei weitere Quellprojekte beim CMake-Konfigurieren in den Build-Cache. Sie sind keine Git-Submodule des Walker-Projektordners; ihre verwendeten Revisionen stehen ebenfalls fest:
+
+| Bestandteil | Herkunft | Geprüfter Commit | Ablage im aktuellen Build |
+|---|---|---|---|
+| SNES-Runtime/Runner | [Cellenseres/snesrecomp](https://github.com/Cellenseres/snesrecomp) | `678b0656de909ffb9b762ff32dabc9e13425c811` | `build/linux/_deps/snesrecomp-678b0656de909ffb9b762ff32dabc9e13425c811` |
+| Launcher-UI | [mstan/recomp-ui](https://github.com/mstan/recomp-ui) | `b36636d4baf3c166c89f1ce91f16f9b248ca287b` | `build/linux/_deps/recomp-ui-b36636d4baf3c166c89f1ce91f16f9b248ca287b` |
+
+Die Pins kommen aus `CMakeLists.txt`; der Lufia-spezifische Launcher-Overlaypatch liegt in `cmake/Lufia2LauncherFeatures.cmake`. Die Build-Cache-Verzeichnisse sind reproduzierbare Configure-Artefakte, keine dauerhafte Projektablage und werden nicht als zusätzlicher Clone im Walker-Bereich ausgegeben.
+
 ## Reproduktion des Checkouts
 
 ```sh
