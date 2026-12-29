@@ -152,3 +152,8 @@ Connected queue construction to its consumer in `$81:890A`: zero ends the queue 
 ## Battle no-turn status mask
 
 Cross-checked the composite no-turn mask against status recovery and action presentation. `$2C` combines bits `$04/$08/$20`; the source separately labels `$04` as downed and processes `$08/$10/$20` in cure rolls. This confirms `$08` and `$20` are status flags handled by recovery, but not their player-facing names. Queue eligibility, dispatcher recheck, and presentation all use the composite mask. Updated the battle report; no tests, build, emulator, or ROM were run for this source-only pass.
+
+
+## Timed status expiry
+
+Traced the status expiration scan and per-target timer path. The source checks a selected record's timed marker, decrements the record timer at offset +6, and on zero clears actor status bit $80 and displays expiration text; no-turn status bits are not cleared by this routine. The invocation phase is not established because the targeted C source search found no named caller. Updated [battle report](research/battle-encounters-turn-order-and-outcome.md). No build, test, emulator, or ROM comparison was performed.
