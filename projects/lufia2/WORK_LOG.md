@@ -649,3 +649,6 @@ Expanded the existing [Ancient Cave report](research/ancient-cave-generator-and-
 ## Event VM `$BF` alias
 
 Joined the event value resolver to object-probe and field-cell paths. The 31 ordinary global value bytes are `$A0..$BE` at `$7F:D114..$D132`; operand `$BF` indexes the adjacent `$7F:D133` byte. Object VM routes `$86/$87` seed it with probe modes 0/1 before event-at-probe startup, while field opcode `$A7` writes a probed cell value there. Map-event reset clears the 32-byte span including this alias. This is a context-sensitive shared byte; authored script uses and caller-specific meaning remain data-dependent. Updated the event VM report and coverage ledger.
+## Event VM follow-up build check
+
+Rebuilt the pinned checkout with `cmake --build build/linux --parallel 2`; it passed. `ctest --test-dir build/linux --output-on-failure -N` reports zero registered tests in this build tree. No source file changed; the new `$BF` alias finding is static source analysis and has not been exercised through a ROM/runtime fixture.
