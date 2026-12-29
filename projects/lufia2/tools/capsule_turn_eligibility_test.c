@@ -72,7 +72,7 @@ int main(void) {
                  sizeof queue_before) == 0,
           "no-turn status leaves queue untouched", &checks);
 
-    printf("capsule turn eligibility checks: %u passed\\n", checks);
+    printf("capsule turn eligibility checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;
 }
