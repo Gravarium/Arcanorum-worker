@@ -341,3 +341,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine ROM-Daten ausgewertet, keine Tests und kein Build; kein neuer Laufzeittest. Die Felder/Opcodes und konkrete Scriptentscheidungen sind deshalb keine bestätigte Gegner-KI.
 - Nächste Schritte: VM-Opcodezweige zurückverfolgen und Script-/Actor-Records aus einer verfügbaren, autorisierten USA-ROM-Datenbasis zuordnen; Repro-/Quellcheckout steht in `SOURCE-CHECKOUT.md`.
+
+
+### Battlerskript-Opcodepfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_script.c`, `battle_action_script.c` und `FUNCTION_INDEX.md`; VM-Einstieg `$85:B452` ist im Referenzindex `verified`.
+- Befund: Opcodebyte wird verdoppelt und über Dispatch-Tabelle `$85:B483` geroutet. Die im C-switch behandelten Gruppen und Operandmechanik (16-Bit-Literal/Variablenreferenz, globaler/lokaler Kontext, Basis-relative Sprünge) sind dokumentiert. Nicht-C-Handler gehen im Recompiler an den nativen Pfad bei `$85:B470`.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine ROM-Scriptbytes ausgewertet und keine Tests/Builds ausgeführt. Die Kategorien sind aus der portablen Quellrekonstruktion; konkrete Gegner-Scripte und menschenlesbare Aktion-/Bedingungsregeln bleiben offen.
+- Nächste Schritte: den Dispatcher für einzelne Aktionsopcodes mit Ergebnis- und Effektpfaden verbinden; verfügbare ROM-/Recorddaten müssen für konkrete Gegner-KI-Zuordnungen erneut in den Workspace eingebracht werden.
