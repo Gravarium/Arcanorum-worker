@@ -33,7 +33,7 @@ Action entries call the menu item-index helper, may request a sound, and return 
 Menu state uses byte arrays for item flags, limit, column, row, column count, and row count, indexed by the cursor item.
 
 - Up decrements the row. At the top, a scroll-enabled item sets the top-edge bit and clamps the row to zero. Without scrolling it wraps to the last row, then checks the item index against the active limit.
-- Down increments the row. With scroll enabled, crossing the row count sets the bottom-edge bit and moves the cursor back one row. Without scrolling it uses the active item limit (or row count if there is no limit) to decide whether to wrap to row zero.
+- Down increments the row. With a nonzero item-flags byte, crossing the row count sets the bottom-edge bit and moves the cursor back one row. Without scrolling it uses the active item limit (or row count if there is no limit) to decide whether to wrap to row zero.
 - Left decrements the column and wraps to the last column. If a list limit is active, it checks the corresponding item index and can clamp to column zero.
 - Right increments the column and compares against either the active item limit or the column count, clearing the column to zero on the wrap path.
 - Successful movement calls the item-index and item-position helpers and returns code 1. Sound helper calls are part of the source paths; sound IDs are not interpreted here.
