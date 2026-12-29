@@ -173,3 +173,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Nachprüfung von `src/decomp_bridge/actor_bridge.c`: `Lufia2DecompBridge_83B581` führt die C-Rekonstruktion nur bei PB=$83, M=8, X=16, D=0 und gültigem Stack aus; sonst läuft der Originalpfad weiter.
 - Präzisierung: Die C-Funktion überträgt D nach A, doch der akzeptierte Recompilerpfad garantiert D=0. Die Nullsetzung ist damit für diesen Bridgepfad belegt. Für beliebige native Originalpfade ist das keine separate Laufzeitmessung.
 - Geänderte Datei: `research/initialization-and-resets.md`. Keine Tests ausgeführt.
+
+
+### Save-SRAM-Stream und Fehlerpfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`; Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `src/system/save.c`, `save_file_check.c`, `save_state_pack.c`, `save_state_restore.c`, `save_record_checksum.c`, `system/wram.h`.
+- Befund: vier Slots zu je 0x800 Bytes, Header/Seed/16-Bit-Prüfsumme in den ersten vier Bytes, RNG-additive Bytekodierung der Nutzdaten und umgekehrte Subtraktion beim Lesen. Bootvalidierung prüft alle vier Slots; Prüfsummenfehler führt zum Löschen/Leermarker `$F0`. Recordchecksum und Slotchecksum sind getrennte Pfade.
+- Doku erweitert: `research/initialization-and-resets.md`. Keine Tests oder ROM-Ausführung in diesem Schritt.
+- Offen: alle Bytes im 2044-Byte-Stream fachlich zuordnen, SRAM-Fehlerfälle im Original beobachten und Slot-/Menüstatus vollständig mit den sichtbaren Fehlermeldungen verknüpfen.
