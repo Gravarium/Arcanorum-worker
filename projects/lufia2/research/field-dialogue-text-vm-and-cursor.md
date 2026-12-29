@@ -12,9 +12,10 @@ Status: bounded source-level mapping. This report does not claim that all dialog
   - `lib/lufia2-decomp/src/field/field_event_script.c`
   - `lib/lufia2-decomp/src/field/field_event_conditions.c`
   - `lib/lufia2-decomp/src/field/field_event_triggers.c`
-  - `lib/lufia2-decomp/src/field/field_event_triggers.c`
   - `lib/lufia2-decomp/src/field/field_record_search.c`
   - `lib/lufia2-decomp/src/field/field_object_motion_resources.c`
+  - `lib/lufia2-decomp/src/field/field_bootstrap.c`
+  - `lib/lufia2-decomp/src/field/scene_bootstrap.c`
   - `lib/lufia2-decomp/src/text/text_engine.c`
   - `lib/lufia2-decomp/src/text/text_internal.h`
   - `lib/lufia2-decomp/src/text/text_script_commands.c`
