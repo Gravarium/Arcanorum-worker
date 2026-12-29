@@ -576,3 +576,17 @@ Die vorigen Hinweise lassen sich für den gepinnten C-Code genauer ausdrücken:
 **Was das genau liefert:** eine deterministische Arithmetik auf der jeweils aktuellen RNG-Bytefolge. Es beweist weder, dass ein bestimmter Gegner zuerst handelt, noch die Häufigkeit konkreter Turnorders ohne Anfangsqueue, RNG-Zustand und Actordaten.
 
 **Fundstellen:** `battle_turn_order.c` (`BattleStageRandomizedTurnPriority`, `$81:C254`), `battle_turn_priority.c` (`$85:DD19`), `battle_script.c` (`$85:DCEA`), `system/random.c` (`$80:8299`), `battle_turn_queue.c` (`$85:9337` insertion). Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
+### Battle-Script-Operanddecoder: Immediate und Variablen
+
+Der VM-Reader verwendet einen separaten 24-Bit-Scriptcursor: Low-Word in Direct Page `$BB`, Bankbyte in `$BD`. Byte-Reads holen genau ein Byte und inkrementieren das 16-Bit-Low-Word; Word-Reads sind little-endian und erhöhen es zweimal. Der Bankbyte wird dabei nicht als dritter Cursorbyte erhöht.
+
+- `BattleScriptValue` liest ein little-endian 16-Bit-Wort. Bit 15 aus = der ganze 16-Bit-Wert wird als Literal zurückgegeben. Bit 15 an = der Wortwert wird als Variablendeskriptor an `BattleScriptRead` übergeben. Danach wird der Scriptcursor um zwei Bytes vorgezogen.
+- Im Variablendeskriptor trennt Bit 7 global von lokal; die unteren sieben Bits liefern den Variablenslot. Bits 8–14 haben in den beobachteten Readerpfaden keine Adresswirkung.
+- **Global:** Der Slot wird verdoppelt und adressiert einen 16-Bit-Wert ab `$7F:F40E + slot*2`.
+- **Lokal:** Der Slot wird auf dieselbe Weise verdoppelt. Der gespeicherte Basepointer ist `$BE` für Battler A oder `$C1` für Battler B; Auswahl aus dem Arbeitszustand `$0A52` (null → A, nichtnull → B). Das resultierende Direct-Page-Offset liegt relativ zu `$0015`. Lesen und Schreiben greifen auf zwei Bytes zu, also 16-Bit-Werte.
+- `BattleScriptBases` aktualisiert die beiden Basepointer vor dem Opcodefetch aus den battler ids in `$7F:F44E` und `$7F:F450`. Damit hängt die Bedeutung eines lokalen Slots vom aktuellen Scriptkontextpaar ab.
+- Einige Opcodes rufen `BattleScriptRead` direkt mit einem Byteoperand auf. Für diese direkte Form dient Bit 7 als global/lokal-Selektor ohne das vorgeschaltete 16-Bit-Literal/Variablen-Markerformat aus `BattleScriptValue`.
+
+**Belegstatus:** Codepfade, Bitprüfungen, Adressrechnung, Zugriffbreite und Cursorverbrauch sind aus dem gepinnten Interpreter nachvollzogen. Konkrete Variablenslotnamen, Nutzungswerte und Gegner-Scriptoperanden bleiben mangels tables.dat-/Scriptpayload unbekannt.
+
+**Fundstellen:** `battle_script.c` (`BattleScriptByte`, `BattleScriptWord`, `BattleScriptValue`, `BattleScriptRead`, `BattleScriptWrite`, `BattleScriptLocal`, `BattleScriptBases`); Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
