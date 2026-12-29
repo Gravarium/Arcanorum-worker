@@ -692,6 +692,10 @@ Added [field-event-vm-shared-budget-and-handoff.md](research/field-event-vm-shar
 
 Configured the pinned `lib/lufia2-decomp` project into a clean temporary build directory and built target `lufia2_decomp` with two jobs. Configure and build both succeeded; the generated build directory was removed afterward. This is a fresh library build only, not a desktop executable build or ROM/runtime test. The result and limits are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
+## 2026-12-29: Object-bit pool boundary harness
+
+Added [object-bit pool boundary](research/object-bit-pool-boundary.md) and a synthetic harness that calls the real pinned Set/Test/Clear helpers. A fresh static-library build succeeded and all four checks passed: ID 71 reaches the final saved byte, round-trips its bit, leaves neighboring sentinels unchanged, and ID 72 reaches the following byte outside the saved span. This is not authored-data or ROM/runtime evidence.
+
 ## Battle opcode table and handler join
 
 Added [battle-opcode-table-listing-and-handler-join.md](research/battle-opcode-table-listing-and-handler-join.md), its reproducible [inventory tool](tools/battle_opcode_table_inventory.py), and four focused [inventory tests](tools/test_battle_opcode_table_inventory.py). It extracts 93 words from the checked-in USA listing at `$85:B483`, maps them to 85 unique named handler addresses and identifies all eight missing-handler routes as BRK targets. The five handler constants without inline opcode IDs are now table-confirmed as `$1E`, `$2C`, `$2D`, `$3D`, and `$47`. Every non-BRK table target has a corresponding C switch case in the current pinned source; helper-level fallbacks and exact-ROM identity remain separate open questions. The table was not compared to the absent mounted ROM, and no game build/runtime run was done. The focused unittest discovery command passed all four tests; the JSON output summary and `git diff --check` also passed.

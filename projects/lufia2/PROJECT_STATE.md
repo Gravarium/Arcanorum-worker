@@ -427,6 +427,10 @@ The Ancient Cave report now records exact source thresholds for six ordinary che
 ## Event value alias joined to object probes
 
 The event VM report now establishes a cross-module alias: value operand `$BF` indexes `$7F:D133`, adjacent to 31 ordinary global value bytes `$A0..$BE`. Object probe routes `$86/$87` write mode 0/1 there before event startup; event opcode `$A7` writes the probed cell value there; map-event reset clears the full 32-byte span. This reconciles the 31-value count with operand range `$A0..$BF` without assigning one global semantic to the alias. Authored `$BF` uses and map/runtime context remain open.
+
+## Object-bit pool boundary check
+
+The new [object-bit boundary report](research/object-bit-pool-boundary.md) and [synthetic harness](tools/object_bit_pool_boundary_test.c) call the pinned exported Test/Set/Clear helpers. Four checks passed: ID `$47` maps to byte 8 / mask `$80`, set-test-clear works there without changing sentinels, and ID `$48` computes an access to byte 9 beyond the nine-byte saved span. This confirms helper indexing only; ID `$48` authored reachability and byte-9 ownership remain unknown without ROM-backed data/runtime evidence.
 Latest pinned-source maintenance check: `cmake --build build/linux --parallel 2` passed; `ctest --test-dir build/linux --output-on-failure -N` found zero registered tests. Git checkout remained clean at root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b` with both expected submodule pins.
 
 Latest fresh build check (2026-12-29): clean CMake configure and `lufia2_decomp` target build both passed from the pinned `lib/lufia2-decomp` subproject. This confirms the static decomp library compiles in this workspace. No desktop executable, ROM, or runtime path was exercised; see [SOURCE_BASIS.md](SOURCE_BASIS.md).

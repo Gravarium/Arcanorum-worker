@@ -77,6 +77,8 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Arek/Daos evidence inventory](research/arek-daos-evidence-inventory.md)
 - [Map ID to field event block](research/map-id-to-field-event-block.md)
 - [Map object records and runtime slots](research/map-object-records-and-runtime-slots.md)
+- [Object-bit pool boundary](research/object-bit-pool-boundary.md)
+- [Object-bit pool boundary test](tools/object_bit_pool_boundary_test.c)
 - [Map-change field event reset scope](research/map-change-field-event-reset-scope.md)
 - [Field dialogue text VM and cursor](research/field-dialogue-text-vm-and-cursor.md)
 - [Field trigger and condition paths](research/field-event-trigger-and-condition-paths.md)
@@ -162,6 +164,19 @@ build/lufia2-event-timer-step-test
 ```
 
 The local run passed all 12 checks. It is separate from CTest, which registers no tests in the existing root build.
+
+## Reproducible object-bit pool boundary checks
+
+`tools/object_bit_pool_boundary_test.c` calls the pinned exported object-bit set/test/clear helpers on a synthetic 24-bit memory bus. It verifies ID 71 maps to bit 7 of the ninth saved byte and that ID 72 addresses the following byte, while sentinels verify the in-range operation does not touch adjacent pool bytes. The ID 72 case documents the helper's unchecked address calculation; it is not evidence that an authored game event uses that ID or that the resulting adjacent byte is valid game state.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-object-bits-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-object-bits-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/object_bit_pool_boundary_test.c build/lufia2-object-bits-tests/liblufia2_decomp.a -o build/lufia2-object-bit-pool-test
+build/lufia2-object-bit-pool-test
+```
 
 ## Reproducible point-offset opcode checks
 

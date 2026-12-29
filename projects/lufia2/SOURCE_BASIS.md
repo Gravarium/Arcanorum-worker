@@ -38,6 +38,8 @@ scripts/program_listing.py explicitly builds a code-only image while graphics, t
 
 On 2026-12-29, a fresh configure of the pinned `lib/lufia2-decomp` subproject completed in `build/lufia2-object-bits-tests`, and `cmake --build ... --parallel 2 --target lufia2_decomp` completed with exit 0. This verifies that the pinned decompilation library builds in this workspace. It does not build the desktop executable or exercise a ROM/runtime path. The temporary build directory was removed after recording the result.
 
+The same clean static-library build was repeated for `tools/object_bit_pool_boundary_test.c`; compilation with `-Wall -Wextra -Wpedantic -Werror` succeeded and the harness passed all four synthetic checks. It exercised the last ID in the nine-byte saved object-bit span and the next ID's calculated address, not authored ROM data or runtime behavior. The reproducible commands are in [README.md](README.md).
+
 The existing build/linux incremental cmake --build command returned exit 0; ctest --test-dir build/linux --output-on-failure reported “No tests were found”. This was not a clean build.
 
 A fresh configure in build/audit-linux completed decomp manifest and native analysis (34 roots, 1,543 exact AOT variants, 9 LLE variants), then stopped during CMake configuration. SDL first required X11/Wayland development libraries; after enabling SDL's documented SDL_UNIX_CONSOLE_BUILD=ON, root configuration required OpenGL development libraries. Those libraries were absent and passwordless sudo was unavailable. No clean executable build was produced.
