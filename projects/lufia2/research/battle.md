@@ -106,6 +106,28 @@ Das ist eine Quellbeschreibung der Felder und Zweige. Die Zuordnung von Actor-Hi
 
 Diese Reihenfolge zeigt, dass EXP nicht unter den lebenden Partymitgliedern aufgeteilt wird: jeder vorhandene und nicht kampfunfähige Partyrecord erhält die ganze im Kampf gespeicherte Summe. Die Kapselmonsterprüfung ist ein separater Empfängerpfad. Gegnerbelohnungsdaten, konkrete Dropitems und die Flagquelle für den 4x-Pfad sind noch nicht vollständig zugeordnet.
 
+## Zugpriorität, Queue und Skriptauswahl
+
+### Queueaufbau und Verbrauch
+
+`WRAM_BATTLE_TURN_QUEUE` beginnt bei `$7E:1B8C`. `wram.h` reserviert 12 Einträge; ein Eintrag umfasst drei Bytes: Actor-ID plus 16-Bit-Priorität. Ein leerer Actorbyte `0` beendet die Liste. Actorbyte `0xFF` kennzeichnet einen ungültig gemachten Zug und wird beim Ausführen übersprungen.
+
+Die Quellaufrufreihenfolge im Kampfrundenpfad ist Partyaktionen (`$85:9275`), Kapselmonster (`$81:C294`) und Gegner (`$81:C254`). Party-Slots werden nur für den Auswahlstatus `BATTLE_STATUS_TURN_SELECTED` veröffentlicht. Ein vorhandener und turnfähiger Kapselrecord kann einen Zug eintragen. Der Gegnerloop scannt die Enemy-Recordpointer und trägt jeden vorhandenen Gegner ein, bei dem `BATTLE_STATUS_NO_TURN_MASK` nicht gesetzt ist.
+
+`BattleInsertTurnBody` (`$85:9337`) sucht die Einfügestelle nach 16-Bit-Priorität. Der Vergleich läuft durch Einträge mit Priorität größer oder gleich der neuen und hält vor einem kleineren Eintrag an. Die Queue ist damit absteigend sortiert; gleich priorisierte spätere Einträge werden hinter schon vorhandenen Gleichständen eingefügt. Die Routine schiebt Einträge nach hinten und schreibt dann Actor und Priorität. Queue-Invaliderung ersetzt passende Actorbytes durch `0xFF`; tatsächliche Entfernung kopiert nachfolgende 3-Byte-Einträge nach vorn.
+
+`Lufia2BattleExecuteTurns` (`$81:890A`) läuft die Einträge von vorn durch. Für jeden nichtleeren, nicht-`0xFF`-Eintrag wird der aktuelle Actor geladen, `Lufia2BattlePrepareAction` gestartet und die Queue verarbeitet. Bei leerem Queueeintrag endet die Schleife und der nächste Ergebnis-/Statuspfad wird angestoßen.
+
+### Prioritätsstreuung
+
+Vor dem Einfügen wird eine Basispriorität plus Prioritätsbonus gebildet. `Lufia2BattleRandomizeTurnPriority` (`$85:DD19`) verwendet Streufaktor `13`: sie multipliziert die 16-Bit-Basispriorität mit 13, leitet aus dem hohen Produktteil einen Randombereich ab, zieht zweimal einen Zufallswert mit dieser Grenze und summiert beide. Danach wird der Randomsummand mit einer Bereichssubtraktion zur Basis verknüpft; Unterlauf/Überlauf wird am 16-Bit-Ergebnis auf `0` oder `0xFFFF` begrenzt. Das genaue Verhalten ergibt sich aus den Carry-Operationen und ist nicht einfach „Basis plus ein einzelner Zufallswurf“.
+
+Für Party, Kapselmonster und jeden lebenden Gegner wird diese Routine vor dem Queueeintrag aufgerufen. Die konkrete Basispriorität und ihr Bonus werden aus Akteurrecords übernommen. Datenwerte und Zufallsverbrauch im Originalspiel sind in diesem Schritt nicht ROM-/Laufzeit-verifiziert.
+
+### Scriptresolver und KI-Grenze
+
+`Lufia2BattleRunBattlerScript` (`$81:B1C9`) liest den aktuellen Battler, ermittelt über `$81:C5CF` den Sprite-/Actorbezug und prüft das zugehörige Scriptfeld. Ist ein Script vorhanden, wird über `$81:FCE2` der Scriptpointer geladen, im Kontext mit Bank `$96` abgelegt und an den gemeinsamen Scriptstart `$81:FAC9` übergeben. Fehlt das Script, wird Pointer `$EF20` in Bank `$85` als Default gewählt. Damit ist der Resolver samt Fallback belegt, aber noch nicht, welche Scriptdaten pro Gegner welche konkrete Aktion wählen, wie Bedingungen/Targets funktionieren oder ob der Scriptcaller in allen Gegnerzügen gleich ist. Diese KI-Regeln bleiben offen.
+
 ## Offen
 
 1. Aktionsskript und Datenpfad bis zu HP-/MP-/Attributdelta, Faktor, Varianz und Trefferchance pro Aktionsklasse zurückverfolgen.
