@@ -331,3 +331,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/region-differences.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Keine ROM-Dateien eingelesen, keine Tests und kein Build. Mappingzählung stammt aus Generator-Konstanten und ist keine vollständige ROM-Differenzkarte.
 - Offen: tatsächliche ROM-Prüfung, Datensatz-/Text-/Event-/Mapabweichungen, Gameplayunterschiede sowie deutsche/spanische/niederländische Datenvergleich.
+
+
+### Gegner-Battlerskript und VM-Kontext am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`; Plattformsubmodul `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
+- Geprüft: `battle_actions.c`, `battle_action_script.c`, Battler-Adressauflösung und Script-VM-/Kontextpfade.
+- Befund: Gegnerresolver wählt geladenes Script in Bank `$96` oder Fallback `$85:$EF20`; Capsule-Configpfad liest Gate/Pointer/Bank aus `$1129/$1124/$1126`. VM führt mit 24-Bit-Pointer, getrennten Actor-Lokalbasen und Stack-Sicherung der Script-/Actor-Kontexte aus.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine ROM-Daten ausgewertet, keine Tests und kein Build; kein neuer Laufzeittest. Die Felder/Opcodes und konkrete Scriptentscheidungen sind deshalb keine bestätigte Gegner-KI.
+- Nächste Schritte: VM-Opcodezweige zurückverfolgen und Script-/Actor-Records aus einer verfügbaren, autorisierten USA-ROM-Datenbasis zuordnen; Repro-/Quellcheckout steht in `SOURCE-CHECKOUT.md`.
