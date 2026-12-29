@@ -806,3 +806,10 @@ Der Source-0-Encounter schreibt beim Kontakt den Contact-Class-Byte nach $7FF8A2
 Der Hide-Zweig hat einen passenden Reveal-Pfad: Lufia2FieldRevealActorState löscht ActorState-Bit $04; wenn ActorFlag $20 gesetzt ist, löscht es dieses Flag und gibt Actor-ID−$50 an FieldGenerateEncounter weiter. Damit ist statisch belegt, dass ein zuvor versteckter encounter-markierter Actor über den Reveal-Code erneut einen Encounter-Slot generieren kann. Wann der Reveal-Pfad für einen konkreten Actor wieder läuft, hängt von Map-/Camera-/Event-Aufrufen ab und ist hier nicht bestimmt. Ebenso bleiben die sichtbaren Bedeutungen der Contact-Class-Werte 1 und 2 ohne ROM-/Actorpayload und Laufzeitbeobachtung offen.
 
 Fundstellen: field/encounter.c (ResumeFieldAfterBattle), field/field_actor_contact.c (Contact-Class und Resource), field/field_actor_visibility.c (Hide/Reveal), field/field_camera_services.c (MarkEncounterActor), field/field_actor_select.c (ID→Slot) und system/music.c. Statische Quellprüfung, kein Originalspiel-Laufzeittest.
+
+
+### Type-2-Markierung blockiert Actor-Kontakt bis zur nächsten Primary-Action
+
+Zusätzlicher Quercheck der Actor-Flag-Leser: Lufia2FieldActorOverlapsPlayer prüft ActorFlags mit Maske $14 und lehnt den Kontakt ab, wenn irgendeines dieser Bits gesetzt ist. Das von MarkEncounterActor gesetzte Bit $10 verhindert damit direkt einen erneuten Touch-Encounter. Lufia2ActorPrimaryActionCore löscht Bit $10 zu Beginn des nächsten Primary-Action-Laufs ($83:D35B). Der Type-2-Pfad erzeugt somit eine statisch belegte Kontaktsperre bis ein Actor-Primary-Action-Lauf das Flag entfernt.
+
+Der Markierungshelfer setzt außerdem WRAM_ACTOR_PRIMARY_TIMER auf 2. Die Suche hat nur das Setzen und einen Sprite-Reload-Preserve-Pfad für dieses Feld eindeutig verknüpft; die Zeit-/Ticksemantik dieses Werts ist noch offen. Aussagen wie „zwei Frames Wartezeit“ wären daher nicht belegt.
