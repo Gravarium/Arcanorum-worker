@@ -127,3 +127,13 @@ Aus den expliziten `X`-Schreibschritten von `Lufia2SavePackState`, `Lufia2SavePa
 Die 62 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 24 direkte Vital-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes und vier gepackte High-/Statusbytes.
 
 Damit reichen die hier identifizierten Cursor-Schreibbereiche von `$3BC8` bis einschließlich `$3FC8`. Die innere Prüfsumme umfasst laut `Lufia2SaveRestoreState` jedoch `0x435` Bytes von `$3BC8` bis `$3FFC`. Somit bleiben `$3FC9–$3FFC` (52 Bytes) in der expliziten Cursorrechnung unzugeordnet. Die Routine zählt sie in der Prüfsumme mit, aber der aktuelle Pfad weist ihnen keine Bedeutung zu. **Nicht belegt** ist, ob andere Writer sie vor dem Packen setzen, ob sie reserviert sind oder ob ihr Inhalt aus vorherigem Bufferzustand stammt. Bis zur Caller-/Writerprüfung darf der Bereich weder als Padding noch als fachlicher Datensatz bezeichnet werden.
+
+
+### Shared Buffer vor dem Speichern: Save-Menü-Prüfung
+
+Der Save-Menü-Caller `$82:EAF4` ruft zu Beginn `$82:F20A` auf. `Lufia2SaveBuildMenuSlots` iteriert danach die vier Slotindizes 0 bis 3. Für einen Slot mit leerem Header kehrt `Lufia2SaveBuildMenuSlot` nach dem Markercheck zurück; bei belegtem Slot ruft es `$80:914B` auf, dessen `Lufia2ReadGameFile` den dekodierten Slotinhalt in den gemeinsamen `WRAM_SAVE_FILE_BUFFER` schreibt. Nach der Nutzereingabe führt der Speichern-Zweig `$82:EB50` → `$82:EB55` → `$80:90C9` aus. Der letzte Schritt packt Feld- und Recorddaten und schreibt den Slot.
+
+**Hypothese, keine bestätigte Regel:** Wenn im Menü mindestens ein gültiger Slot dekodiert wurde, können Bytes, die der spätere Packcursor nicht überschreibt, aus dem zuletzt geladenen Slotinhalt im gemeinsamen Buffer stammen. Das ist eine plausible Quelle für die von `$7E:3FC9–$7E:3FFC` noch nicht zugeordneten 52 Bytes. Die genaue Ursache ist nicht bestätigt, da beliebige Child-/Runtimewriter und ein vollständiger Laufzeittrace dieses Bereichs nicht geprüft wurden.
+
+**Belegt:** Der Read-Pfad schreibt den Slotbuffer; die Preview-Schleife läuft vor dem Save-Handler; der Packcursor endet bei `$7E:3FC8`; der Savepfad leert den ganzen 2-KiB-Buffer zwischen Preview und Packen in den untersuchten Routinen nicht.  
+**Offen:** Ob diese 52 Bytes im Originalsave reproduzierbar aus dem letzten Preview stammen, ob andere Writer eingreifen und ob ihr Wert fachlich ausgewertet wird.
