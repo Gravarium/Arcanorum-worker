@@ -6,7 +6,7 @@ Der Zweck ist eine technische Implementierungsspezifikation, kein Spielerhandbuc
 
 ## Projektstand und Quellen
 
-Der laufende Stand, die tatsächlichen Clone-Quellen und Pins, Workspace-/ROM-Grenzen sowie die Gesamtlücken stehen in [PROJECT_STATE.md](PROJECT_STATE.md). Der Quellherkunftsnachweis bleibt erhalten.
+Die zentrale Übergabe mit Spielsystem-Überblick, bisherigen Befunden, Prüfgrenzen und Clone-Basis steht in [HANDOVER.md](HANDOVER.md). Der laufende Stand und die Gesamtlücken stehen in [PROJECT_STATE.md](PROJECT_STATE.md); der Quellherkunftsnachweis bleibt in [SOURCE-CHECKOUT.md](SOURCE-CHECKOUT.md) erhalten.
 
 ## Arbeitsregeln
 
