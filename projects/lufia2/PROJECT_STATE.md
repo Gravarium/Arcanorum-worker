@@ -48,3 +48,8 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 ## Working rules
 
 For each next subsystem, state the exact source revision/files and evidence; classify conclusions as confirmed, inferred, or unknown; preserve original 65816 width, flags, ordering, and memory effects; add no guessed original values; and record the smallest reproducible build/test result. Do not equate function inventory size, an emulator build, or a successful sample replay with whole-game completeness.
+
+
+## Event VM bounded source audit
+
+The existing event VM report now includes an additional dispatch-budget audit: 155 unique IDs appear in opcode comments in the pinned source enum, `$80:E5A4` is indexed by `opcode*2`, and a weighted 4096 per-tick budget can hand off at `$80:CC3F`. Heavy opcode families add 63 or 255 units. This is source coverage only; full ROM table values, every operand contract, event data joins, and reachability remain open. No build, tests, emulator run, or ROM verification were done in this pass.
