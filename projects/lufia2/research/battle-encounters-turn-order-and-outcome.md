@@ -42,6 +42,13 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 - The scan maintains one byte for party-side elimination and one for enemy-side elimination. If neither side is eliminated, it returns with carry clear. When the enemy-side elimination byte remains set, the routine stores field battle result 0. Otherwise, when the party-side elimination byte remains set, it stores result 1 and clears status for each non-null party record. Those numeric values are recorded as source behavior; their UI/text interpretation is not inferred here.
 - The source tests battle control bit $80 near the terminal branch. The full caller context and all other termination causes still need tracing.
 
+### Status tick pass
+
+- `Lufia2BattleStatusTick` is entered at $81:C600 and visits five ally slots and six enemy slots. Each target is resolved through the target-record helper and checked for status bit $01 before the HP effect is applied.
+- The HP effect reads the target's 16-bit field at record offset $11, programs the SNES divider with that value and divisor $14, then combines divider output with the random-fraction child before subtracting from the same field. This report does not name the status or turn the arithmetic into a guessed percentage formula.
+- If the subtraction reaches zero or underflows, the routine clears the HP field, writes status $04 at record offset $0F, updates another per-record field at offset $BA, and conditionally updates experience/gold reward accumulators based on a caller-state sign check. The exact meanings of the $BA field and that caller-state condition remain unconfirmed.
+- Each applied tick appends a presentation record in WRAM at $7F:0000 with marker $80, type byte $04, and the 16-bit negated tick amount. If any target was affected, the routine follows the battle presentation/input calls before returning.
+
 ## Inference and unknowns
 
 - The encounter group shuffle and turn-priority helpers imply randomized encounter composition/order, but this report does not reconstruct the complete random distribution or RNG state consumption.
