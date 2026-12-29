@@ -658,3 +658,7 @@ Added `tools/event_opcode_inventory.py` and its [results report](research/event-
 ## Battle HP-change arithmetic trace
 
 Traced `$85:D0CD` into the signed HP scaling path and shared 16×8 multiplier. The report records inputs and widths, random variance order, both 24-bit multiply/right-shift stages and high-byte handoffs, the exact variance contribution `floor(b*v/4096)`, 16-bit add wrap, D=0 defense-underflow behavior, and factor-byte reduction. Added it to the README and battle coverage row. This is a source-level operation trace; no original ROM/runtime fixture was present and no combat code was changed.
+
+## 2026-12-29: Battle MP and attribute application
+
+Added [battle-mp-attribute-resource-application.md](research/battle-mp-attribute-resource-application.md), documenting the signed MP-delta path, MP variance and defense arithmetic, seven attribute-field offsets and their integer scaling, and the target resource application order. The report separates directly observed source operations from unresolved field semantics and original values. It used the pinned source checkout only; no ROM or emulator was available for a runtime comparison. The top-level README already links the report.
