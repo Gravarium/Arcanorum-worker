@@ -649,6 +649,10 @@ Added [audio-driver-mode-and-caller-inventory.md](research/audio-driver-mode-and
 
 Extended the same audio inventory by joining observed host request bytes to the pinned SPC command enum, `RunCommand` switch, and `SPC_DRIVER.md` routine table. Documented all 33 command values `$01..$21`, identified four command bytes with no named host wrapper in the searched modules, and called out `$19` as an important naming trap: the host resource-load wrapper sends the SPC's stop-effect-group command before later sample/instrument steps. This join follows pinned source and upstream driver notes; the driver comparison suite was not rerun, and no ROM/runtime check was made.
 
+### Sample upload port sequence
+
+Joined `Lufia2UploadSoundResourceSlot` / `Lufia2SendSoundResourceHeader` and the SPC `$14` step queue through the `$CD/$EF` acknowledgment, eight-byte descending-count header exchange, sample-directory/allocation update, paired ARAM payload transfer, sequence-byte replies, and `$2143=$FF` terminator. The report keeps ROM values and cycle-accurate timing open. This pass is source-only and ran no build or runtime suite.
+
 
 ## Ancient Cave generator thresholds
 

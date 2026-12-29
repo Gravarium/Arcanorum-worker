@@ -94,6 +94,18 @@ The preceding host matrix omits `$06`, `$0B`, `$0E`, and `$1C` because no named 
 - The upstream driver documentation describes side-by-side reference-core tests for handshake, commands, effects, and songs. This archive did not rerun that suite, and the ROM was not mounted here. “Verified” above therefore means verified by the pinned project's driver documentation/source record, not independently verified in this audit turn.
 - Command `$19` is a source-name trap: the host function `Lufia2LoadSoundResource` calls SPC command `$19`, whose driver behavior is **stop one effect group**. The host function name does not override the SPC command's documented semantics; its later `$13/$11` requests perform distinct instrument/sample setup steps.
 
+## `$14` sample upload handshake, joined across both CPUs
+
+The host `Lufia2UploadSoundResourceSlot` path and SPC `RunCommand(COMMAND_UPLOAD_SAMPLE)` line up as one state machine. This is a source-level join of the pinned host C and pinned SPC driver C:
+
+1. **Request and initial acknowledgment.** The host posts `$14` on `$2142/$2143`. The SPC queues `ACK → RECEIVE_SAMPLE_HEADER → ACK → RECEIVE_AT_TRANSFER_CURSOR → ACK`. `Acknowledge` writes `$CD` to `$2142` and `$EF` to `$2143`, then waits for the host to clear both ports. The host's common reply routine waits for both values and clears them.
+2. **Eight-byte sample header.** `Lufia2SendSoundResourceHeader` reads eight bytes from the sound-header source. For each, the host writes the byte to `$2140`, writes a descending count `8..1` to `$2142`, then waits for `$2142 == count | $80`. The SPC accepts only the expected count and replies with that high-bit acknowledgment. Header bytes 0–3 form 16-bit sample length and loop offset (little-endian); bytes 4–7 populate one four-byte instrument record at `$08D2 + instrument_offset`.
+3. **Directory and sample allocation update.** After all eight bytes, the SPC selects a sample-directory entry using `instrument_offset >> 2`, writes its start and loop addresses, advances sample allocation by the 16-bit length, increments the instrument offset by four, and records the sample start as the transfer cursor. The host then posts `$FF` on `$2142` as the sample-header terminator. The queued common acknowledgment separates this header phase from the payload phase.
+4. **Two-byte payload.** The host marks payload start with `$FF` on `$2142`, then sends each pair on `$2140/$2141` with a sequence byte on `$2142`. The SPC writes each pair to ARAM at transfer-cursor plus its 8-bit sequence counter, advances the cursor's high byte when that counter wraps, and replies with sequence `| $80`. The host advances sequence by two and stops after the payload length is exhausted.
+5. **End marker and completion.** The host writes `$FF` to `$2143`. `ReceiveBlock` checks this port for the end marker before accepting more pairs; the following queued acknowledgment uses the `$CD/$EF` request/clear protocol.
+
+This join explains why the `$14` mode is more than a generic “load sample” label: it establishes an instrument/sample record, allocates a directory entry, then consumes a separately sequenced data block. The eight header bytes and their described fields come from the pinned driver reconstruction. Actual USA-ROM header values, sample payloads, and real-hardware timing were not available or measured here. No instruction in this trace claims a cycle-exact handshake.
+
 ## Related transfer facts
 
 - The resource loader uses a table at `$80:9A62`, applies the `$8F` resource-ID limit, and treats `$FF` as a terminator. It issues modes `$19`, `$13`, and `$11` on its path. These are control-flow observations; no resource table contents were decoded in this report.

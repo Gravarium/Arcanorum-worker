@@ -26,10 +26,10 @@ The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from
 
 ## Open work
 
-- Reconfirm source locations for each command, upload, sample-header, and ARAM path at the pinned revisions.
+- Extend the source join from `$14` to other compound transfers, especially `$01`, `$17`, `$1C`, and the startup driver block protocol.
 - Inventory all original sound request IDs and their callers from ROM-backed data.
 - Record driver/track/sample address ranges and transfer sizes with exact evidence.
-- Validate command ordering, timing, port handshakes, sample paging, and reset/reinitialization.
+- Validate the source-mapped command ordering and port handshakes against the pinned reference SPC core, including startup, sample paging, and reset/reinitialization.
 - Compare PCM only from an exact ROM and documented deterministic input/replay.
 
 Do not infer missing sound data from labels or claim audio parity from a successful emulator build.
