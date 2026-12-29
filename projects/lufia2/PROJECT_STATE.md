@@ -368,3 +368,6 @@ Status chance provenance is partially mapped: eight chance words live in the cop
 
 
 The new [battle status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md) maps the after-queue order of HP ticks, timed-status expiry, and recovery scans. It records source-level masks and timer fields, while keeping status names, chance tables, and the incoming DP `$54` tick-scratch state unresolved. No live ROM path was tested.
+
+
+The status-tick report now traces the immediate caller chain (`BattleRunFrame` → `$81:890A` → `$81:C600`) and confirms neither wrapper seeds DP `$54` before the tick. Its first-tick value depends on predecessor state not yet closed across all action paths; the report leaves it unknown.
