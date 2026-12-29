@@ -34,7 +34,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | Offen |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Offen |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
-| Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | Offen |
+| Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | Vier SRAM-Slots, RNG-Byte-Stream und Prüffehler-/Leermarkerpfad quellseitig nachverfolgt; sichtbare Slotabläufe und Originalfehlerfälle offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
 | Regionsvergleich | Abweichungen und Gemeinsamkeiten USA/Japan/Deutschland | USA- und Japan-ROM identifiziert; japanische Adresskarte und Code-/Datenvergleich offen |
 
 Ein Bereich gilt erst als implementierungsbereit, wenn die Regeln mit Quellen belegt, die Zustandsänderungen beschrieben und die noch offenen Ausnahmen ausdrücklich markiert sind. Ein bloßer Dateiname oder eine als geprüft markierte Quellfunktion reicht dafür nicht.
