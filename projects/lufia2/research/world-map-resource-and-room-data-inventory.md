@@ -1,0 +1,67 @@
+# World-map resources, field transitions, and room asset inventory
+
+This report separates original SNES resource/transition logic visible in the pinned decompilation from host-side widescreen room metadata. These layers do not provide a complete original map catalog.
+
+## Original world-map resource path
+
+### Resource binding and upload
+
+- The world-map resource ID selects an 18-byte row by multiplying the ID by 18 with the SNES multiplier. `world_resource_pointers.c` reads source pointer/bank and tile/block word pointers from the corresponding resource tables beginning at `$86:CE3B` and adjacent tables.
+- `world_map_load.c` uses that selected row to load tile resources to bank `$7F` offset `$0000` and block resources to `$7F:$4000`, then calls the map-plane setup path. World-map resource ID 0 also loads an extra resource `$0193` at `$7F:$E000`.
+- `world_stream.c` converts camera/world coordinates into cell and block pointers, resolves one of four subcells within a block, and writes staged rows or columns. Each stream operation processes 64 cells; the NMI upload code later transfers staged data to VRAM. This documents the format/stream path, not the contents of the actual ROM world map.
+
+### Region position and entry resolution
+
+- `world_map_region.c` scans 3-byte region-position records by region ID and publishes the selected two-byte position to the player-position work fields.
+- A separate entry-position routine resolves a resource pointer and scans 9-byte entry records by ID. It uses record coordinates to set target pixel coordinates, sets the target region and pose/state fields, and checks event flag `$95` before applying a minimum region value `$D6` in that branch.
+- The concrete map/region/entry table bytes are not present in the inspected source listing; record shape and call flow do not reveal the names or all destinations of locations.
+
+### Field map resource transition
+
+- `field_map_install.c` computes a primary resource ID from the 8-bit map ID as `map_id * 2 + $3F`, loads the first section to `$7F:0000`, and reads map-specific section flags. Where the source flag mask indicates another section, it loads a second resource at base offset `+$162` to the recorded second-section destination.
+- `field_area_transition.c` takes destination coordinates and parameters from an indexed transition record: offsets `+5`, `+6`, and `+7` feed parameters/X/Y, while `+8` optionally overrides the destination map. The routine sets transition/reload flags and chooses additional handling from the low parameter nibble. This maps the record consumer and transition dispatch, not every record value or every downstream transition branch.
+
+## Host-side `lufia2.l2rooms` metadata
+
+The checkout contains `assets/widescreen/lufia2.l2rooms`, an L2RD version 6 file consumed by `src/lufia2_room_data.c` and `src/lufia2_map_widescreen.c`. It controls host-side room void/background fill and sparse block painting used by the widescreen renderer; it is not the full SNES map/tileset/event archive.
+
+A reproducible inventory with `tools/l2rooms_inventory.py` found:
+
+- 98 map metadata records, all kind 0, with IDs 1–74 plus 24 non-consecutive IDs from 85 through 236.
+- Runtime map dimensions in the asset range from 20 to 96 cells wide and 28 to 66 high.
+- All 98 entries use an 8-cell paint band. 17 maps have sparse paint records (2,706 records total); 81 map payloads use codec 0 and 17 use codec 2.
+- Asset SHA-256: `e670e56c7403da2d89221a925150cd097090ce9dbd204b3dc0d724ba4652cac3`.
+- The file's internal CRC32 validates. Its header embeds intended ROM SHA-256 `7c34ecb16c10f551120ed7b86cfbc947042f479b52ee74bb3c40e92fdd192b3a`. This is metadata inside the asset, not a hash computed from a ROM present in this workspace; the ROM itself was not checked.
+- The parser uses a 64-byte header and 48-byte directory entries. Each selected payload is MAP6, with layer fill modes, extension/repeat settings, and sparse paint data. The renderer accepts only defined block/sentinel values and checks patch blocks against the loaded runtime map's block count.
+
+The second asset `assets/widescreen/lufia2.l2mp` is a sparse margin-art pack. Its loader selects an intro asset or battle-scene asset ID and composites that art around captured frames; it is not map geometry or map content.
+
+## Reproduction
+
+From the checkout:
+
+```sh
+python3 projects/lufia2/tools/l2rooms_inventory.py assets/widescreen/lufia2.l2rooms
+```
+
+The tool checks the L2RD v6 header, directory and payload ranges, MAP6 payload headers, CRC32, record uniqueness, and paint-size bounds, then prints a JSON inventory. It explicitly emits `rom_file_was_checked: false`.
+
+## Limits and next evidence
+
+- Source tables describe how resource pointers and transitions are resolved, but their raw SNES data values and names are absent from this workspace.
+- The 98 L2RD entries establish that widescreen metadata exists for those IDs; they do not prove that these are all maps, all rooms, or complete tiles/object/event records in the game.
+- Full city/dungeon maps, room/door graph, exact map ID naming, and all entry/exit event targets still need raw data extraction and runtime/table cross-checks.
+
+## Sources
+
+- `lib/lufia2-decomp/src/world/world_resource_pointers.c`
+- `lib/lufia2-decomp/src/world/world_map_load.c`
+- `lib/lufia2-decomp/src/world/world_stream.c`
+- `lib/lufia2-decomp/src/world/world_map_region.c`
+- `lib/lufia2-decomp/src/field/field_area_transition.c`
+- `lib/lufia2-decomp/src/field/field_map_install.c`
+- `src/lufia2_room_data.c`
+- `src/lufia2_map_widescreen.c`
+- `src/lufia2_margin_assets.c`
+- [L2RD inventory tool](../tools/l2rooms_inventory.py)
+- [Pinned source basis](../SOURCE_BASIS.md)
