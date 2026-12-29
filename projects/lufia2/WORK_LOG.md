@@ -640,3 +640,8 @@ Searched the pinned checkout's searchable USA/Japan program listings, text-suppo
 ## Archive placement
 
 Confirmed the user-requested location is the separate repository folder `Gravarium/Arcanorum-worker/projects/lufia2/`, outside the CMS. The exact upstream clone basis and pinned submodule revisions are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md), and the upstream root is represented by the pinned Git submodule pointer under `upstream/Lufia2SNESRecomp`; this archive stores reports and provenance rather than copying the upstream source files into the report tree.
+
+
+## Ancient Cave generator thresholds
+
+Expanded the existing [Ancient Cave report](research/ancient-cave-generator-and-state.md) with the source's ordinary-chest roll intervals, table-entry counts, story/scroll/treasure gates, floor price limit, room rectangle bounds, and floor-99 early exit. A small arithmetic check confirmed the six inclusive 8-bit roll buckets partition all 256 byte values with counts 82/45/30/5/58/36. Source inspection also caught a control-flow detail: the accepted-room counter returns at 8 before the fill call, so no more than seven rectangles reach the room-fill helper. These are pinned-source facts; no exact ROM seed replay, live distribution measurement, or player-visible verification was available.
