@@ -10,7 +10,7 @@ Geprüfter Workspace-Stand: Lufia2SNESRecomp 8c0c315d036ce38f48c18c1c766c78c7082
 
 - SRAM beginnt im hier abgebildeten Pfad bei $70:0000; die Validierungsroutine verarbeitet vier Slots.
 - Jeder Slot ist 0x800 Bytes groß. Die Dateibasis entsteht aus dem Slotindex mal 0x800. Der 65816-Pfad wechselt den Index in das obere Akkumulatorbyte und verschiebt ihn um 11 Bits.
-- Slotoffset 0 ist ein Headerbyte. Die oberen vier Bits werden im Validierungspfad mit $F0 geprüft; beim Löschen wird $F0 als Leer-/Invalidmarker geschrieben. Beim regulären Save wird das niedrige Nibble mit dem ausgewählten Slotindex beschrieben.
+- Slotoffset 0 ist ein Headerbyte. Die oberen vier Bits werden im Validierungspfad mit $F0 geprüft; beim Löschen wird $F0 als Leer-/Invalidmarker geschrieben. Im Menü-Savepfad werden Bits 0–1 mit dem ausgewählten Slotindex beschrieben; die Bedeutung der übrigen Bits 2–3 ist hier nicht zugeordnet.
 - Offset 1 enthält den RNG-Seed für die Streamcodierung. Offsets 2–3 enthalten die 16-Bit-Slotchecksumme. Der Nutzstream läuft von Offset 4 bis einschließlich 0x7FF, somit 2044 Bytes.
 - Die Slotchecksumme startet bei $6502 und addiert Little-Endian-16-Bit-Wörter des gespeicherten Streams ab Offset 4 bis zum Slotende modulo 16 Bit. Header, Seed und gespeicherte Checksumme selbst gehen nicht in diese Schleife ein.
 
@@ -36,7 +36,7 @@ Der Savepacker schreibt seinen Record in den SRAM-Arbeitsbuffer:
 - Start: $7E:3BC8 (relativ zum Bufferanfang $7E:3800: Offset $3C8).
 - Nutzlänge: $0435 Bytes.
 - Recordchecksumme: 16 Bit bei $7E:3FFD, nach der Record-Nutzlänge.
-- Der Packpfad serialisiert fünf Kopfbytes, einen Feldzustandsbereich von 0xEA Bytes, 256 gepackte Itemcount-Bytes, sieben Partyrecords sowie Kapselmonsterdaten und Battle-Untermenüwahl. Das ist der aktuell im Ablauf sichtbare Aufbau; Fachbedeutungen einzelner Felder und die vollständige Partitionierung aller 0x435 Bytes sind noch nicht erschlossen.
+- Der Packpfad serialisiert zunächst fünf Bytes aus dem Partyrecordkopf und fünf Bytes aus dem Feldheader, danach einen Feldzustandsbereich von 0xEA Bytes, 256 gepackte Itemcount-Bytes, sieben Partyrecords sowie Kapselmonsterdaten und Battle-Untermenüwahl. Das ist der aktuell im Ablauf sichtbare Aufbau; Fachbedeutungen einzelner Felder und die vollständige Partitionierung aller 0x435 Bytes sind noch nicht erschlossen.
 - Restore liest dieselben Bereiche zurück, stellt Party- und Feldstatus wieder her und durchläuft danach Partywert-/Recordprüfpfade. Der Bereich der gespeicherten Weltkarte/Position und alle nachgelagerten Recovery-Effekte müssen noch mit dem Session-/Mapsetup verbunden werden.
 
 ## Menüpfad
