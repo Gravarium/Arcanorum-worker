@@ -531,7 +531,14 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Rewardwert bis ins Inventar am 2026-12-29
 
 - Verfolgt: Conditionreward → DescribeObjectReward → InventoryReceive → InventoryAdd.
-- Für den aus Byte 2/Bit 6 aufgebauten Wert gilt: nichtnegatives Highbyte führt in den Itempfad; Byte 2 wird als Itemrecord-ID gesetzt und Highbyte&1 geht in das zweite Itemrecordbyte. InventoryReceive schiebt dieses Byte nach rechts in den ganzzahligen Anteil; InventoryAdd verarbeitet das ursprüngliche niederwertige Bit beim Packed-Count-Merge weiter.
-- Deshalb ist der Recordwert quellseitig bis zur Item-/Inventarübergabe verknüpft, aber die konkrete sichtbare Countdarstellung für diesen Conditionpfad sollte weiter am vollständigen Packed-Count-Regelwerk abgeglichen werden. Er wurde nicht vorschnell als Itemmenge interpretiert.
+- Für den aus Byte 2/Bit 6 aufgebauten Wert gilt: nichtnegatives Highbyte führt in den Itempfad; Byte 2 wird als Lowbyte der Itemrecord-ID gesetzt und Highbyte&1 als Bit 8. Das Inventar matcht Items mit Maske $01FF; damit sind Byte 2 + Bit 6 die 9-Bit-Item-ID, kein Countmarker.
+- InventoryReceive/InventoryAdd verarbeiten danach das separate Itemrecord-Countfeld. Der in vorheriger Notiz genannte Countmarker war eine Fehlinterpretation und ist durch den 9-Bit-ID-Beleg ersetzt.
 - Bericht research/map-and-event-index.md aktualisiert. Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
 - Nächste Arbeit: den low-bit Countmarker im vollständigen Packed-Count-Format mit den Add-/Receive-Helfern und Reward-UI abgleichen; außerdem prüfen, ob der Bitwert bei condition reward immer 0/1 bleibt (Quellpfad ja, Datenwerte ohne Payload offen).
+
+
+### Korrektur: Conditionwert ist 9-Bit-Item-ID
+
+- Gegen den Itemrecord-/Inventarcode geprüft: Inventarsuche maskiert Itemrecords mit $01FF; ApplyConditionReward setzt Byte 2 sowie Bit 6 in genau diese neun ID-Bits.
+- Frühere Arbeitsnotiz, die Bit 6 als Countmarker bezeichnete, ist korrigiert. Der Ertragpfad erhält damit einen Itemrecord-Schlüssel; Menge/Inventar-Count folgt den separaten Itemrecordfeldern.
+- Bericht research/map-and-event-index.md enthält die Korrektur samt Quellstellen. Keine ROM-/gamedata-Payload oder Laufzeitprüfung.
