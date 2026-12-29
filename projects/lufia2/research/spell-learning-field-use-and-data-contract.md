@@ -18,6 +18,12 @@ This report maps the source-backed spell paths that are currently visible in the
 - Menu preparation scans all 36 slots. For each non-`$FF` spell it reads record byte `$08`, tests bit `$40`, and places the ID into one of two temporary groups. This confirms a two-group partition by that bit, not the human-facing names of those groups.
 - Spell-list selection and spell-record selection are separate work bytes (`$0A03` and `$0A0B`). The source keeps both during use; treating them as interchangeable would lose a real distinction.
 
+### Distinct event-grant and shop-storage paths
+
+- The text-party command handler at `$80:A489` reads two bytes from its event-text stream: it saves the first operand, stores the second in `WRAM_MENU_SPELL_RECORD_ID`, then calls the party service at `$82:FD3D`. The latter loads the selected spell record, checks the chosen member's applicability mask against record byte `+11`, and scans the 36-byte list at member-record `+$96`. It inserts at the first `$FF`; an ineligible spell, duplicate, or full list reaches the carry-set failure return. The event command advances after the service returns; how individual maps use this command depends on ROM event data.
+- The shop has a separate storage helper at `$82:E1DE`. It advances the staged member-record pointer by `+$96`, scans at most 36 bytes, and on the first `$FF` writes `WRAM_MENU_SELECTED_SPELL` then invokes child `$86:8CF5` with A=3. This helper itself does not scan for duplicates or repeat the member-applicability test. The surrounding shop flow branches through other handlers before calling it, but their complete business meanings and exact gating conditions are not established by this bounded trace.
+- These two write paths share the member-record list layout but have different local checks. Do not use the shop helper alone as evidence that shop purchases can duplicate spells or bypass eligibility; those questions require tracing every caller and its data.
+
 ### Field-menu use
 
 - Before use, the menu loads the spell record and reads cost from `WRAM_RECORD_BUFFER + $0D`. The member's available MP is read from the selected member record at offset `+$13`; insufficient MP rejects the attempt.
