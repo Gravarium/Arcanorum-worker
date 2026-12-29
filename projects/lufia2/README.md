@@ -33,6 +33,8 @@ Die ROM-Dateien bleiben außerhalb des öffentlichen Repositorys. Für den Arbei
 
 ## Rekonstruktionsbasis
 
+Der bestätigte Dateibestand, die Workspace-Quellrevisionen und die Übertragungsgrenzen sind im [Projektinventar](research/project-inventory.md) erfasst.
+
 - **Lufia2Decomp:** portable semantische Rekonstruktion der US-SNES-Spiel-Logik in C. Am geprüften Commit `cc7e14744606e2e3b642101e8d440d8cc0e1f98f` weist `metadata/functions.toml` 2.305 Funktionen als `verified` aus. Diese Metadaten wurden gezählt, die private differenzielle ROM-Prüfung wurde in diesem Auftrag nicht wiederholt. Das Projekt rekonstruiert beobachtbares Verhalten und ist keine bytegenaue Original-Disassemblierung.
 - **Lufia2SNESRecomp:** nativer PC-Recompiler für die US-Fassung. Er führt das ursprüngliche 2D-Spiel aus; er ist keine 3D-Umsetzung.
 - Die Quellbereiche umfassen unter anderem Actor/Objekt-VM, Kampf, Höhle, Feld und Ereignisskripte, Gegenstände, Menüs, Gruppe, System, Text, Titel und Weltkarte.
