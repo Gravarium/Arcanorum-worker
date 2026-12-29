@@ -76,6 +76,10 @@ Der Höhlengenerator verwendet getrennte 16×16-Raster. Sein belegter Phasenabla
 
 Die Belege, Quellfunktionen und Prüfergebnisse stehen in [Quellenkarte](research/source-map.md), [Zufallssystem](research/rng.md), [Ahnenhöhle](research/ancient-cave.md), [Ereignis-VM/Rätselgrundlagen](research/events-and-puzzles.md), [Kapselmonster](research/capsule-monsters.md), [Arek-/Schrein-/Storyflagbefund](research/arek-and-arek-daos-shrine.md), [Capsule-Prüfharness](tests/README.md) und [Initialisierung/Reset/Wiederherstellung](research/initialization-and-resets.md). Die bereitgestellte USA-ROM wurde auf Kartenkopf- und Eventzeigerlisten untersucht; das ergab 242 Karten-IDs, 146 Eventblöcke und 825 Listenverweise. Ein frischer Originalspielstart und die Eingabe in der ersten Dialogszene wurden mit RetroArch/BSNES beobachtet; Emulator, ROM und Spielstände blieben außerhalb des Repositories. Die kompilierten RNG-Helfer bestanden 622.592 Formelvergleiche und die Seedroutine 256 Seedfälle. Der Originaldurchlauf ist noch am Anfang; weitere Quests, Rätsel, Resetpfade und Gameplay-Systeme werden weiter geprüft.
 
+### Karten-Event-Reset (Quellstand 2026-12-29)
+
+Der Karteninstaller ruft bei gelöschtem Map-Flagbit 0 nach dem Laden der Ressourcen einen selektiven Eventreset auf: 48 WRAM-Bytes, vier Punktarrays zu je 64 Bytes und ein überlappender 32-Byte-Variablenbereich. Das ist kein globaler Save-/Questreset; Details und Scope-Grenzen stehen im [Resetbericht](research/initialization-and-resets.md#karteninstallierung-selektiver-reset-des-eventzustands).
+
 ## Format für jede fertige Mechanik
 
 1. Zweck und Auslöser
