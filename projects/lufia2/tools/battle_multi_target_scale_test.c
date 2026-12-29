@@ -98,6 +98,7 @@ int main(void) {
     Write16(&bus, SOURCE + 26u, 101u);
     Write16(&bus, SOURCE + 32u, (uint16_t)-5);
     Write16(&bus, SOURCE + 92u, 9u);
+    Write16(&bus, SOURCE + 120u, 99u); /* synthetic status-chance word */
     bus.bytes[SCALE_TABLE + 2u] = 0x80u; /* synthetic 128/256 factor */
     const Lufia2ExecutionResult result = Lufia2BattlePrepareTargetedAction(
         &memory, &cpu, Child, &context);
@@ -107,15 +108,18 @@ int main(void) {
     if (Read16(&bus, SOURCE + 26u) != 50u) Fail("positive divided field", Read16(&bus, SOURCE + 26u), 50u);
     if (Read16(&bus, SOURCE + 32u) != (uint16_t)-2) Fail("negative fractional truncation", Read16(&bus, SOURCE + 32u), (uint16_t)-2);
     if (Read16(&bus, SOURCE + 92u) != 4u) Fail("second field range divided", Read16(&bus, SOURCE + 92u), 4u);
+    if (Read16(&bus, SOURCE + 120u) != 49u) Fail("status-chance field divided", Read16(&bus, SOURCE + 120u), 49u);
     if (bus.bytes[TARGET_COUNT] != 2u || bus.bytes[ACTION_TARGET_COUNT] != 2u) Fail("target count", bus.bytes[TARGET_COUNT], 2u);
     if (context.multiply_calls != 2u) Fail("multiply child calls", (uint16_t)context.multiply_calls, 2u);
     if (context.target_calls != 6u) Fail("target child calls", (uint16_t)context.target_calls, 6u);
     if (bus.divide_calls != 32u) Fail("hardware divide calls", (uint16_t)bus.divide_calls, 32u);
     if (Read16(&bus, WORKING + 20u) != (uint16_t)-50 || Read16(&bus, WORKING + 26u) != 50u ||
-        Read16(&bus, WORKING + 32u) != (uint16_t)-2 || Read16(&bus, WORKING + 92u) != 4u)
+        Read16(&bus, WORKING + 32u) != (uint16_t)-2 || Read16(&bus, WORKING + 92u) != 4u ||
+        Read16(&bus, WORKING + 120u) != 49u)
         Fail("working-action copy", Read16(&bus, WORKING + 20u), (uint16_t)-50);
-    printf("battle multi-target scaling checks: 10 passed\n");
+    printf("battle multi-target scaling checks: 11 passed\n");
     free(bus.bytes);
     return 0;
 }
+
 
