@@ -953,3 +953,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Callerfolge nachvollzogen: Spellrecord/Kosten laden und gegen 16-Bit-MP prüfen → Zielprüfung → nach Zielbestätigung MP abziehen → Spellscript ausführen. Der Special-Spell-Leave-Menu-Pfad ruft denselben MP-Verbraucher auf.
 - `$81:F3BC` löst den gewählten Partyrecord auf und subtrahiert das Kostenbyte als 16-Bit-Wert vom MP-Wort bei Recordoffset `$13`; die Routine selbst prüft Unterlauf nicht erneut. Die normalen Caller liegen hinter dem MP-Check.
 - Offen bleiben USA-Recordpayload, konkrete Spell-IDs/Wirkungen und ungewöhnliche Abbruchzustände nach dem Abzug. Quellpfad dokumentiert; kein ROM-/In-Game-Test.
+
+### Menüspell-Recordauflösung und MP-Grenze ergänzt
+
+- Quellbefund präzisiert: `$81:FAF5` (`Lufia2MenuResolveActionActor`) mappt die Spell-List-ID auf einen Actor-/Recordslot; `$81:F3BC` führt danach die 16-Bit-MP-Subtraktion am Recordoffset `$13` aus.
+- Reproduzierbare Arithmetikprüfung über 65.536 MP-Werte × 256 Spellkostenbytes: 16.777.216 Kombinationen bestätigten die gleiche unsigned Grenze `cost <= MP` für Vorprüfung und Subtraktions-Carry.
+- Menü- und Special-Spell-Aufruferkette im Bericht ergänzt; konkrete Records/Wirkungen bleiben mangels ROM-Payload offen. Keine Spiel-Laufzeitbeobachtung.
