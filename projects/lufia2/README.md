@@ -78,7 +78,7 @@ Die Belege, Quellfunktionen und Prüfergebnisse stehen in [Quellenkarte](researc
 
 ### Karten-Event-Reset (Quellstand 2026-12-29)
 
-Der Karteninstaller ruft bei gelöschtem Map-Flagbit 0 nach dem Laden der Ressourcen einen selektiven Eventreset auf: 48 WRAM-Bytes, vier Punktarrays zu je 64 Bytes und ein überlappender 32-Byte-Variablenbereich. Das ist kein globaler Save-/Questreset; Details und Scope-Grenzen stehen im [Resetbericht](research/initialization-and-resets.md#karteninstallierung-selektiver-reset-des-eventzustands).
+Der Karteninstaller ruft bei gelöschtem Map-Flagbit 0 nach dem Laden der Ressourcen einen selektiven Eventreset auf: 48 WRAM-Bytes, vier Punktarrays zu je 64 Bytes und ein überlappender 32-Byte-Variablenbereich. Das ist kein globaler Save-/Questreset; Details und Scope-Grenzen stehen im [Resetbericht](research/initialization-and-resets.md#karteninstallierung-selektiver-reset-des-eventzustands). Daneben sind Saved-Scene-Reset und Session-Map-Setup getrennte Pfade; der Bericht vergleicht ihre Schreibwirkungen ohne ihnen eine pauschale Persistenz- oder Reset-Zauberwirkung zuzuschreiben.
 
 ## Format für jede fertige Mechanik
 
