@@ -313,3 +313,8 @@ Traced `$86:9C71` from its tile-center caller in `RunWorldMapFrames`, through `$
 ## World encounter to battle-loader join
 
 Followed world encounter staging through Lufia2BattleLoadEncounter at $81:81E6: $7F:F8A0 is copied into battle background ID, world source $7F:F8A3=1 routes $7F:F8A4 into group generation at $81:839F, and generated slot 0 is loaded. Confirmed this differs from the battle loader's source-$FF special-record path. The six generated group bytes are stored in $7F:F756..$7F:F75B and loaded into enemy group slots $1345..$134A. Updated the [world encounter report](research/world-map-encounter-selection.md), project state, and coverage ledger. This is static source tracing only; no ROM/runtime verification or build was performed.
+
+
+## Generated battle encounter construction
+
+Traced `$81:839F` and its helpers in `battle_encounter_generation.c`: four group-table words are loaded per selector, candidate group bytes are shuffled and `$FF` entries skipped; selected group/count pairs expand to enemy keys, fill a six-slot output with `$FF` padding, and are shuffled. Further groups are selected under accumulated width limit `$19` using dimensions returned by `$81:FBC6/$81:FB8E`; flag selection calls `$81:FB79` and RNG. Added the bounded control-flow summary and explicit data/runtime limits to the [world encounter report](research/world-map-encounter-selection.md), project state and coverage ledger. No ROM/build/runtime test was used.
