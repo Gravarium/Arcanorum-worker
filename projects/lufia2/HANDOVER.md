@@ -60,3 +60,8 @@ Der vollständige Status ist in [PROJECT_STATE.md](PROJECT_STATE.md) zusammengef
 ## Neuester Buildstatus (2026-12-29)
 
 Der gepinnte Release-Checkout ließ sich sauber bauen; `build/linux/Lufia2Recomp` ist ein gültiges x86-64-ELF-Binary. CTest listet 0 registrierte Tests, und dieser Build nutzte keine ROM-Payload. Die genauen Schritte und Grenzen stehen in [tests/README.md](tests/README.md). Der Gesamtauftrag bleibt offen; die dokumentierten Systemlücken sind in [PLAN.md](PLAN.md) und den einzelnen [Forschungsberichten](research/) nach Bereichen verzeichnet.
+
+
+## Zusätzlicher Befund: Textskriptbedingungen
+
+Der $14-Textopcode besitzt eine eigene Bedingungs-VM mit Flag-/Variablenprüfungen, Kurzschluss-/Goto-Kontrolle und Spezialprädikaten für Items, Records, Zielparameter und Actorflags. Die Selector- und Operandenpfade sind in research/events-and-puzzles.md festgehalten; konkrete Dialog-/Questzuordnungen bleiben datenabhängig.
