@@ -65,7 +65,7 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 ## Nächste Arbeit
 
 1. Die vollständige Unterfeldkarte des 0x435-Byte-Saverecords und die Semantik der Restore-Handoffs verfolgen.
-2. Den PC-Recompiler auf Host-Konfigurations-/INI-Pfade prüfen, getrennt vom originalen SRAM-Save.
+2. Externe Launcherbibliotheken auf einen separaten Factory-Reset-/Settings-Reset-UI-Pfad prüfen; Host-`Ctrl+R` und SNES-SRAM sind bereits abgegrenzt.
 3. Danach am nächsten nicht abgedeckten Spielsystem arbeiten und den Quell-Pin nennen.
 4. Pro Bericht angeben, welche Referenz vorlag und ob Laufzeit geprüft wurde; abschließend eine Abdeckungsmatrix erstellen.
 
