@@ -37,10 +37,15 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/audio-system.md` | Bootsoundtransfer, APU-Porthandshake, Soundcommandpfade, Resourcequeue, WRAM-Zustand und Reset; Payload/Trackzuordnung offen |
 | `research/board-game.md` | Brettspielmodul: 25-Zellenraster, 12 Linien, Drawcount-/Gruppenpfad, Stakewahl, Near-Lines und Auszahlung; Payload-/Paytablegrenzen offen |
 | `research/poker.md` | Poker-Tischspiel: Eintritt, vier Sitzindexe, Stakes/Pot, Tie-Carryover, Handwertungshelpers und offene Daten-/UI-Fragen |
+| `research/card-table.md` | Card-Table-/Spaltenpfad: reguläre und alternative Session, Einsatz-/Linienwahl, Zufallsmodi, Treffer- und Auszahlungspfade; sichtbarer Name, Odds-/Symbolpayload und Persistenz offen |
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords, Kauf/Verkauf, Spellpointer/MP-Pfade sowie Spell-Shop-Lernprüfung mit 36 Spellslots, Eligibility-/Known-Checks, Zahlung und Store im ersten freien Slot |
 | `research/capsule-monsters.md` | Kapselmonster, Fütterung, Formfortschritt und Status der synthetischen Quellchecks |
 | `research/arek-and-arek-daos-shrine.md` | vorsichtige Arek-/Schrein-/Storyflag-Spur mit offenen ROM-Belegen |
 | `tests/README.md`, `tests/capsule_resume_test.c` | ausführbarer Capsule-Harness-Quelltext, dokumentierte 178 Checks und deren Grenzen |
+
+## Zentrale Projektstandseite
+
+`PROJECT_STATE.md` bündelt Ziel, drei Quellpins, ROM-/Workspace-Grenzen, vorhandene Systemberichte und offene Gesamtabdeckung. Der README-Index verlinkt darauf.
 
 ## Geplante Berichte
 
