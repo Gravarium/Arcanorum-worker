@@ -201,6 +201,20 @@ int main(void) {
     if (ordinary_food.flow != LUFIA2_EXECUTION_RETURNED) return fail("ordinary food flow", classify_id, ordinary_food.flow, LUFIA2_EXECUTION_RETURNED);
     if (cpu.carry != 1u) return fail("ordinary food carry", classify_id, cpu.carry, 1u);
     checks += 6u;
+    bus.bytes[0x11a4u] = 0xa5u;
+    for (unsigned form_id = 0u; form_id < 7u; ++form_id) {
+        const uint8_t synthetic_state = (uint8_t)(form_id % 5u);
+        const uint8_t synthetic_type = (uint8_t)(0x60u + synthetic_state);
+        bus.bytes[0x11a3u] = (uint8_t)form_id;
+        bus.bytes[0x11bbu + form_id] = synthetic_state;
+        bus.bytes[0x8ee485u + synthetic_state] = synthetic_type;
+        Lufia2ExecutionResult refreshed = Lufia2CapsuleRefreshSelectedForm(&memory, &cpu);
+        if (refreshed.flow != LUFIA2_EXECUTION_RETURNED) return fail("form refresh flow", form_id, refreshed.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[0x11a6u + form_id] != synthetic_type) return fail("mapped capsule form", form_id, bus.bytes[0x11a6u + form_id], synthetic_type);
+        checks += 2u;
+    }
+    if (bus.bytes[0x11a4u] != 0xa5u) return fail("selected form isolation", 0u, bus.bytes[0x11a4u], 0xa5u);
+    ++checks;
     printf("capsule resume harness: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;
