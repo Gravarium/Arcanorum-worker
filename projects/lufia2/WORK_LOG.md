@@ -687,3 +687,7 @@ Added [event-opcode-handler-family-routing.md](research/event-opcode-handler-fam
 ## 2026-12-29: Event VM shared budget
 
 Added [field-event-vm-shared-budget-and-handoff.md](research/field-event-vm-shared-budget-and-handoff.md). It maps the 4096 weighted limit, its shared `EventRun` lifetime across due slots/fork recursion, the opcode-read-before-check ordering, exact `$80:CC3F` handoff, fixed 63/255 charges, and distinction from `WAIT`. No ROM/runtime timing claim is made.
+
+## Battle opcode table and handler join
+
+Added [battle-opcode-table-listing-and-handler-join.md](research/battle-opcode-table-listing-and-handler-join.md), its reproducible [inventory tool](tools/battle_opcode_table_inventory.py), and four focused [inventory tests](tools/test_battle_opcode_table_inventory.py). It extracts 93 words from the checked-in USA listing at `$85:B483`, maps them to 85 unique named handler addresses and identifies all eight missing-handler routes as BRK targets. The five handler constants without inline opcode IDs are now table-confirmed as `$1E`, `$2C`, `$2D`, `$3D`, and `$47`. Every non-BRK table target has a corresponding C switch case in the current pinned source; helper-level fallbacks and exact-ROM identity remain separate open questions. The table was not compared to the absent mounted ROM, and no game build/runtime run was done. The focused unittest discovery command passed all four tests; the JSON output summary and `git diff --check` also passed.
