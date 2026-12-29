@@ -28,6 +28,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/events-and-puzzles.md` | Event-VM-/Rätselgrundlagen und dokumentiertes Secret-Skills-Cave-Beispiel |
 | `research/quests-and-story.md` | getrennte Event-/Textflags, Condition-Branches und Questzuordnungsstatus |
 | `research/menus-and-save.md` | Slotlayout, Streamcodierung, Checksummen, Recordpackung und Save-/Erase-Menüpfade |
+| `research/region-differences.md` | belegte Programm-/Adressmappings, Importlogik und offene Regionsvergleiche |
 | `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade |
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
 | `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde |
@@ -37,13 +38,9 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/arek-and-arek-daos-shrine.md` | vorsichtige Arek-/Schrein-/Storyflag-Spur mit offenen ROM-Belegen |
 | `tests/README.md` | dokumentierter reproduzierbarer Capsule-Harness und dessen Grenzen |
 
-## Im Plan vorgesehene, aktuell nicht vorhandene Dateien
+## Geplante Berichte
 
-Folgender Name steht in der vorgesehenen Forschungsstruktur, ist im Branch bei diesem Abgleich aber nicht abrufbar:
-
-- research/region-differences.md
-
-Quest-/Storypfade und Menüs/Speichern haben inzwischen eigene Berichte. Das Regionenvergleichsblatt wird erst mit konkreten Regionsbelegen angelegt, nicht als leere Platzhalter.
+Die vorgesehenen Forschungsberichte sind angelegt. Das bedeutet nicht, dass die dort beschriebenen Spielsysteme vollständig untersucht oder implementierungsfertig sind; offene Regeln und fehlende ROM-/Laufzeitbelege stehen in den jeweiligen Berichten.
 
 ## Grenzen dieses Inventars
 
