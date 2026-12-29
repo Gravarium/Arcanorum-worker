@@ -293,3 +293,20 @@ Mit B als erstem 16-Bit-Ergebnis gilt:
 - Schaden: B + floor(B × variance / 256) wird als 16-Bit-Addition gebildet; davon wird floor(TARGET_DEFENSE / 2) unsigned abgezogen. Bei Borrow setzt TDC den Zwischenwert auf 0. Sonst bleibt der 16-Bit-Rest. Danach wird logisch ein Bit nach rechts geschoben: M = floor(rest / 2). Ein 16×8-Produkt mit DAMAGE_FACTOR folgt. Der Code bildet H = floor(M × DAMAGE_FACTOR / 256) und speichert HIT_POINT_CHANGE = -(M - H) als 16-Bit-Zweierkomplement.
 
 Die Summen B + Variance-Anteil selbst werden nicht auf Addition-Carry geprüft; ein 16-Bit-Wrap ist im Quellablauf möglich. Ebenso sind Varianzbereiche, DAMAGE_FACTOR-Werte und die Häufigkeit des nativen Overflow-Handoffs ohne Aktions-/ROM-Payload nicht bestimmt. Die Darstellung oben beschreibt Operationsfolge und Trunkierung, keine ausgedachte Spielerformel. Quelle: battle_target_action.c, system/multiply_16_by_8.c und system/random.c.
+
+
+## Native Listing: Overflow-Zweig der HP-Skalierung
+
+Der zugehörige USA-Listing-Ausschnitt wurde gegen den lokal gepinnten Recompiler-Quellstand assembliert und byteweise an $85:D243 und $85:D2AB geprüft. An beiden Stellen stehen die Bytes 00 A6; als 65816-Instruktion ist das BRK #$A6. Die umgebende Folge ist:
+
+- $85:D23F: BIT #$FF; $85:D241: BEQ $D244.
+- $85:D243: BRK #$A6; ab $85:D244 beginnt mit Byte A6 51 die Instruktion LDX $51.
+- Der analoge Heilungszweig liegt bei $85:D2A7 (BIT #$FF), $85:D2A9 (BEQ $D2AC) und $85:D2AB (BRK #$A6); ab $85:D2AC folgt ebenfalls LDX $51.
+
+Damit überspringt der normale BEQ-Pfad das BRK-Opcodebyte und setzt bei $A6 fort. Nur der nicht genommene Zweig führt die BRK-Instruktion aus. Im Recompiler-Bridgecode (src/decomp_bridge/native_continuation.c, RunRomBreak) liest BRK im Native-Mode den Vektor bei $FFE6; die USA-Listingbytes dort ergeben Ziel $FFAA. Der Boundary-Code behandelt $80:FFAA als speziellen Reset-Sprung und setzt den PC auf $80:8000 (RunResetJump). Das dokumentiert den technischen Kontrollfluss dieser beiden Bytes im betrachteten Build.
+
+**Belegt:** Listingbytes, Branchziele, Vektorwert und Verhalten der genannten Recompiler-Bridgefunktionen.
+
+**Nicht belegt:** Ob valide Originalspiel-Eingaben oder Aktionsdaten den Zweig überhaupt erreichen; ob ein Reset hier als beabsichtigte Overflow-Behandlung des Originalspiels gelten soll; und welche zulässigen Tabellenwerte den Test beeinflussen. Daher wird der BRK-Zweig nicht als saturierende Schadensformel beschrieben. Die bisherige Skalierungsbeschreibung gilt für den normalen Pfad nach dem BEQ; Overflow-Erreichbarkeit bleibt offen.
+
+Fundstellen: recomp/program/usa.asm bei den beiden Adressen; src/decomp_bridge/native_continuation.c (RunRomBreak, RunRomBoundary, RunResetJump); src/battle/battle_target_action.c (ScaleHitPointChange).
