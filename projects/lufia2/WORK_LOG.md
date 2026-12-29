@@ -2,6 +2,10 @@
 
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
+## Archive location check
+
+Verified the Walker project root is `/workspace/Arcanorum-worker`, the Lufia archive is `projects/lufia2/`, and its initialized upstream submodule is pinned to `8c0c315d036ce38f48c18c1c766c78c7082e180b`. The extra `/workspace/Lufia2SNESRecomp` checkout has the same root commit and a clean tracked worktree; documented it as a local build/work cache, not the archive of record. New Lufia notes, tools, patches, and progress records belong under `projects/lufia2/`.
+
 ## Latest source audit
 
 Traced field actor descriptor lifecycle end-to-end across the reset loader, text commands, scene actor rebuild, and field-save capture. The 64 four-byte bank-$87 entries are staged in `$081E/$085E/$089E/$08DE`; `RevealActor` and `SetObjectLocation` mutate selected WRAM entries, and actor scene rebuild consults map/record IDs for `$10..$4F`. Correction after checking `WRAM_EVENT_FLAGS=$077E`: the field-save capture's `$022C`-byte block runs through `$09A9` and includes all four descriptor arrays; the load helper restores the same span. A separate actor runtime block at `$05D2..$0735` is also copied. The command executor targets are `$A63A` and `$B2B1`, but the corresponding byte IDs in `$80:CA14` were not established. Those command bodies do not themselves write `WRAM_EVENT_FLAGS`; set/clear flag handlers are separate, though their broad capture span also includes the descriptor arrays. Both startup title-load and in-field save-menu load continuations restore these descriptors and proceed through map/actor setup without rerunning `$83:ADCA`; exact authored commands and runtime behavior remain unverified.
