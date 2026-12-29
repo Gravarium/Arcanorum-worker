@@ -51,6 +51,15 @@ Der sichtbare C-Kontrollfluss erlaubt noch keine allgemeingültige Kurzformel, w
 
 Welche konkrete Aktion welche Status-/Attributfelder füllt, welche Resistenzen und Skripte die einzelnen Gegner besitzen und wie jede Nachricht den resultierenden Aktionsstatus abbildet, bleibt eine separate Daten-/Skriptanalyse.
 
+## Aktionsanpassungen und Schadensfaktor
+
+Zusätzlich zu `$85:D0CD` wurden `BuildActionAdjustments`, `AccumulateActionAdjustment` und `CalculateActionBias` geprüft. Der Aktionsarbeitsbereich ist kein einzelner einfacher Schadensdatensatz: dieselben Offsets werden über mehrere Phasen und Follow-ups verwendet.
+
+- `BuildActionAdjustments` kopiert das gespeicherte Zielwort in den Zielmasken-Slot, leert im Arbeitsbereich die Felder von Offset 12 bis 120 in 2-Byte-Schritten, summiert anschließend elf Ergebnisrecords mit 30-Byte-Stride ein und negiert den belegten Anpassungsbereich wieder.
+- `AccumulateActionAdjustment` verarbeitet einen Ergebnisrecord nur, wenn dessen Byte 0 gleich `0x80` ist. Dann addiert es elf 16-Bit-Werte aus dem Record (Offsets 4, 6, …, 24) zu den Aktionsarbeitsfeldern ab Offset 20 mit 6-Byte-Stride.
+- `CalculateActionBias` setzt den Bias zunächst auf null. Bei aktivem Skriptkontext und ohne Flag `0x40` ermittelt es Akteur- und Ziel-Biasflags, addiert sie, verschiebt die Summe sechsmal links und speichert sie als Arbeits-Bias. Danach wird Zielbehandlung aufgerufen; abhängig von einem Zielbit und Flag `0x80` wird `0x60` addiert oder der Bias direkt verwendet. Das Ergebnis wird auf acht Bits begrenzt und an Arbeits-Offset +4 geschrieben, den `DAMAGE_FACTOR`-Slot der Zielauflösung.
+- Diese Routinen belegen eine vorgelagerte Anpassung und Biasberechnung, aber noch keine fachlich bestätigte Gleichung für alle Aktionen. Ergebnisrecord-Semantik und alle konkreten Basiswerte bleiben offen.
+
 ## Fundstellen
 
 - `src/battle/battle_action_dispatch.c`: `Lufia2BattleDispatchAction`, Einstieg `$81:A832`.
