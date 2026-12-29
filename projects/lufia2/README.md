@@ -56,7 +56,7 @@ Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekt
 | Ahnenhöhle / Ancient Cave | Eintritt, Gruppenreset, Stockwerksaufbau, Räume, Objekte, Truhen, Beute, Tod und Verlassen | Etagenzähler, Phasenfolge, Itemfilter und USA-Beutetabellen geprüft; Graph, Objekttabellen, voller RNG-Trace und Exit-Persistenz offen ([Forschung](research/ancient-cave.md)) |
 | Zufallssystem | Seed, Zufallszustand, Tabelle, Zufallsbereich und Aufrufreihenfolge | Vier RNG-Helfer bestanden 622.592 Fälle, die Seedroutine weitere 256; Seedquelle und spielweiter Verbrauch offen ([Forschung](research/rng.md)) |
 | Speichern und Menüs | Speicherformat, Auswahl, Inventar, Statusanzeigen und Bedienabläufe | vier 0x800-Byte-Slots, Header/Seed/Checksumme, 2044-Byte-RNG-Stream, Recordpackung, Slotvorschau und Gesamtlöschzweig quellseitig verfolgt; sichtbare Feldbedeutungen und Restore-Laufzeit offen ([Forschung](research/menus-and-save.md)) |
-| Regionsvergleich | gemeinsame Regeln sowie Abweichungen USA/Japan/Deutschland | USA- und Japan-ROM erkannt; Code- und Datenvergleich offen |
+| Regionsvergleich | gemeinsame Regeln sowie Abweichungen USA/Japan/Deutschland | Japan eigener Programmpfad mit 112 Hook-/Call-Adressmappings und fünf RAMverschiebungsbereichen; Europa nutzt US-Programm laut Recompilerkonfiguration. ROM-Daten-/Tabellenvergleich bleibt offen ([Forschung](research/region-differences.md)) |
 
 Der Arbeitsauftrag gilt für das **gesamte Spielsystem**. Dazu gehören auch Questketten und konkrete Rätsel pro Ort sowie sämtliche Wege, auf denen Spielzustände initialisiert, zurückgesetzt, gespeichert, geladen, geheilt oder nach einem Szenenwechsel wiederhergestellt werden. Ein allgemeiner VM-Befund gilt nicht als fertige Quest- oder Rätselanalyse.
 
