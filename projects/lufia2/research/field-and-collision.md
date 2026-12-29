@@ -33,6 +33,21 @@ Die Maske ist jeweils mit dem Attributbyte verundet; CPU-Zero/Carry wird an Aufr
 - Bei freier Kollisionsprobe führt `CommitPlayerStep` zuerst den Schritt-/Actor-Updatepfad aus (`$83:FC69`, `$83:C0EF`, `$83:FB71`), prüft den zurückgegebenen Zell-/Schrittcode und startet den entsprechenden Actor-Action-Kern. Danach löscht bzw. aktualisiert es Eingabe-/Facingzustand und gegebenenfalls den begleitenden Actor.
 - Ein anderer freier Probeausgang führt über `TryMovementRegion` in Regions-/Sonderaktionen. Das behandelt unter anderem den Fall des Push-Buttons für ein Objekt und weitere Zonenchecks, die an `$8E:B63B` und `$8E:BBAF` delegiert werden. Die komplette konkrete Semantik dieser Zonen-/Callbackroutinen ist hier noch offen.
 
+
+### Kartenattribut-Aufbau aus Sectionzellen
+
+Der Loader erzeugt drei unterscheidbare Darstellungen; sie dürfen nicht als dieselbe Attributtabelle behandelt werden:
+
+1. **Rohe Sectionzellen:** Sectionpointer zeigen auf Records mit zwei Bytes pro Zelle. `FieldBuildAttributes` wählt den über A übergebenen Slot und verwendet Width, Height und Cellbase dieses Slots. Die Metatile-ID wird aus Zellenbyte 0 plus den unteren zwei Bits von Byte 1 gebildet: `id = byte0 | ((byte1 & 0x03) << 8)`. Der Metatile-Attributpointer liefert einen Klassifikationswert.
+2. **Gepackter Zwei-Bit-Strom:** `FieldBuildPackedAttributes` nimmt aus Byte 1 jeder Zelle Bits `$30`, packt vier Zwei-Bit-Werte in ein Byte und schreibt den Strom ab `$7F:C000`. `FieldUnpackAttributes` ist ein eigener Gegenpfad: er liest diese gepackten Werte, ersetzt pro Zelle nur Bits `$30` am Zellbyte (Maske `$CF` erhält übrige Bits) und schreibt an den Cellbasepointer des gewählten Layoutslots. Die Existenz beider Routinen ist bestätigt; ihr kompletter übergeordneter Zeit-/Aufrufpfad muss weiterhin pro Caller verfolgt werden.
+3. **Finale Mapprobe-Attribute:** Der Grundaufbau in `$7E:4000` nimmt pro roher Zelle die Klassifikation des Metatile-Attributbytes. Wenn dessen High-Nibble ungleich null ist, setzt der Pfad Klassenbit `$08`; andernfalls ist Wert `$08` speziell zu `$02`, Wert `$09` zu `$80`, sonst zu null abgebildet. Zusätzlich gehen `(byte1 & $0C) << 2` in das Zellattribut ein. Die Grundformel ist somit `class_bits | ((byte1 & 0x0C) << 2)`.
+
+Nach dieser Grundschleife werden weitere Bits in `$7E:4000` gesetzt: sichtbare Actorzellen erhalten Bit `$01`; ein aus den Maprecorddaten abgearbeiteter Recordpfad setzt ebenfalls `$01`; eine terminierte Cellliste setzt `$04`; Pending-Objectrecords setzen abhängig von ihren Record-/Größenbedingungen `$08` und teils `$40`. Die semantische Zuordnung der Klassenbits und Probe-Masken bleibt offen, weil Tabellen- und Mapdatenpayload fehlt.
+
+**Belegt:** Speicherbereiche, Slot-/Argumentauswahl, Bitmasken, Pack-/Unpack-Verhalten und direkte Overlayfolge im portablen Quellcode. **Nicht belegt:** tatsächliche Metatile-Klassenwerte, Gelände-/Kollisionsnamen und konkrete Zell-/Objektdaten je Map.
+
+Fundstellen: `src/field/field_section_entries.c` (`BuildPackedAttributes`), `src/field/field_attributes.c` (`BuildAttributes`, `MarkVisibleActorCells`, `MarkListedCells`), `src/field/field_publish.c` (Unpack-Caller), `src/system/wram.h`.
+
 ## Sichere Aussagen, Schlussfolgerungen und offene Punkte
 
 **Bestätigt aus Quellcode:** Eingabesperre über Kontrollflags, getrennte Action-/Bewegungspfade, H/L-/Action-abhängige Push-Verzweigung, die genannten Masken und Spanbedingungen, Rückgabe über CPU-Flags sowie Delegation an Actor-/Regionshelfer.
