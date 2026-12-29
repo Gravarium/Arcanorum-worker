@@ -254,3 +254,35 @@ Fundstellen: `src/field/event_script_internal.h` (Opcode-/Handleradressen), `src
 Grenze: Wenn alle Einträge Carry-clear liefern, schreibt dieser Loop nicht selbst `$00` nach `$7F:D19A`. Der endgültige No-hit-Resultbyte hängt daher vom vom aufrufenden Conditionpfad gesetzten Ausgangszustand ab. Nicht pauschal behaupten, dass jede Listenauswertung im No-hit-Fall denselben gespeicherten Falsewert hinterlässt.
 
 Fundstelle: `src/field/field_event_conditions.c`, `TestConditionList` und die Handleraufrufe für `$80:E15A`, `$80:E458`, `$80:CD88`.
+
+
+## Textskript-Bedingungs-VM (Opcode $14)
+
+Der Textopcode $14 ruft $80:A074 auf. Die Auswertung startet mit Ergebnisbyte $1267 = 0, liest Bedingungsbytes ab dem Textskriptzeiger und endet bei Byte $FF. $80:A3C6 ist der Rücksprung zum bedingten Goto; $80:9D00 setzt die Textausführung nach dem Ausdruck fort. Der Dispatcher in src/text/text_engine.c führt den Goto nur im ersten Fall aus. Damit ist dieser Ausdrucksparser vom Karten-Event-Condition-List-Parser getrennt.
+
+### Dekodierung belegter Bedingungsbytes
+
+- Ohne Spezialpräfix bestimmt byte & $30 die Form. Bei $00 werden Eventflags geprüft: Bit 0 invertiert den Flagtest, Bit 7 verknüpft den vorherigen Ergebnisbyte per AND, Bit 6 per OR; ohne diese Verknüpfungsbits ersetzt der neue Test das Ergebnis.
+- Bei $10 wird ein Byteindex gelesen und als Index in WRAM $079E + index verwendet. Darauf folgt ein Byteoperand; beide werden durch den allgemeinen Vergleichspfad ausgewertet.
+- Bei $20 und $30 prüft der Parser das bisherige Ergebnis. Wenn es $20 bei ungleich null oder $30 bei null ist, endet die Auswertung unmittelbar mit dem Goto-Rücksprung. Andernfalls überspringt der Parser zwei Skriptbytes und setzt fort. Die genaue ursprüngliche Bezeichnung dieser beiden Tokens ist aus dem Kontrollfluss allein nicht belegt.
+- Mit Präfix byte & $C0 == $C0 wird der Spezialpfad verwendet. byte & $F8 wählt den Subtyp; mehrere Subtypen lesen unterschiedliche Operandbreiten bzw. Recordfelder.
+
+### Vergleichs- und Spezialpfade
+
+Vergleichsselector sind die unteren drei Bits des Bedingungsbytes. Der Quellpfad belegt: 0 equality, 1 inequality, 2 unsigned A >= C, 3 unsigned C >= A, 4 (A - 1) >= C mit 16-Bit-Überlauf, und 5–7 A < C. Die Operanden liegen in temporären DP-Scratchpaaren $54–$55 und $56–$57; die Vergleichsroutine schaltet A auf 16 Bit. Byteoperanden werden mit oberem Byte null abgelegt, Wortoperanden bleiben 16 Bit.
+
+Der Spezialdispatch verarbeitet nachweisbar diese Varianten:
+
+| Subtyp | Quellseitig belegter Ablauf | Grenze |
+|---|---|---|
+| $C0 | Liest Wort-Item-ID, ruft den Besitzmengenzähler auf und vergleicht den resultierenden Bytewert. | Welche konkreten Dialoge den Test verwenden, hängt von den Textdaten ab. |
+| $C8 / $D0 | Bildet einen Recordpointer über Basis $0BAD plus Index mal $BE, liest ein Wortfeld an Recordoffset $11 bzw. $13, danach Wortvergleich. | Feldbedeutung und verwendete Records ohne Tabellenpayload nicht zugeordnet. |
+| $D8 | Liest ein Byte, setzt den ersten Vergleichswert auf $FF und geht in den gemeinsamen Wortvergleich. | Semantischer Zweck des Tokens offen. |
+| $E0 | Liest einen Record/Bytewert und sucht diesen in 36 Bytes ab $0096; bei Treffer wird $1267 = $FF gesetzt. | Bedeutung der 36-Byte-Liste und konkrete Recordzuordnung offen. |
+| $E8 | Liest Recordfeld $0E als Byte und vergleicht es mit einem folgenden Byteoperand. | Feldbedeutung ohne Datensatzmapping offen. |
+| $F0 | Liest einen Byteoperand. Erster Vergleichswert ist $FF, wenn Zielmap-ID < 2; andernfalls sind es die Zielparameter rechtsverschoben um vier Bit. | Zielmap-/Parameterfälle sind Codepfadfakten; konkrete Übergangsdaten offen. |
+| $F8 | Sucht einen Actor anhand Skriptoperand und testet Flagbit $20 in dessen Actorflagslot. Bei gesetztem Bit wird $1267 = $FF; der Nichttrefferpfad lässt das vorherige Ergebnis stehen. | Actor-ID- und Szenenzuordnung erfordern Skript-/Kartendaten. |
+
+**Belegstatus:** Kontrollfluss, Masken, Operandbreiten und genannte Adressen sind aus der portierten Quellrekonstruktion nachvollzogen. Dies ist kein ROM-Byte-Dump und kein Laufzeitbeleg. Keine Bedeutung eines nicht benannten Tokens, Recordfeldes oder Dialogs wird aus dem Selector allein abgeleitet.
+
+**Fundstellen:** src/text/text_conditions.c (Lufia2TextEvaluateCondition, TextConditionFlag, TextConditionCompare, TextConditionSpecial); src/text/text_engine.c (TEXT_OP_CONDITION Dispatcher und Lufia2TextTestFlag); src/system/dp_scratch.h; src/system/wram.h. Gepinnter Stand: Recompiler 8c0c315d036ce38f48c18c1c766c78c7082e180b, Decomp 91041650eadc44c80801a24eca026ecf43689590.
