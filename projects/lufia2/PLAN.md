@@ -222,3 +222,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
 - Offen: Ursprung des 4x-Kampfstatusbits, genaue Bedeutungen der Reward-Recordfelder, Gegner-/Dropdaten, Turnqueue/Initiative, Gegner-KI und der vollständige Rückkehrpfad.
+
+
+### Kampfinitiative, Queue und Battler-Scriptresolver am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_turn_order.c`, `battle_turn_queue.c`, `battle_turn_priority.c`, `battle_actions.c`, `battle_loop_internal.c`, `battle_action_script.c`, `system/wram.h`, `FUNCTION_INDEX.md`.
+- Befund: 12 Queueplätze mit 3-Byte-Einträgen, Party/Kapsel/Gegner-Aufrufreihenfolge, lebende Gegner-/turnfähige Capsulefilter, selektierte Partyaktionen, absteigende Prioritätssortierung, Zweiwürfe-Streuung mit Faktor 13 und 16-Bit-Clamps sowie Queue-Verbrauch und `0xFF`-Invalidierung nachvollzogen. Der Battler-Scriptresolver lädt ein konfiguriertes Script aus Bank `$96` oder nutzt Default `$85:EF20`.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
+- Offen: tatsächliche Gegner-Script-/KI-Daten, Prioritätswerte und Scriptbedingungen aus den ROM-Records zuordnen; vollständigen Battle-Lifecycle samt Status-Ticks, Escape/Defeat/Victory und Feldrückkehr zusammenführen.
