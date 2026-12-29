@@ -333,3 +333,8 @@ Traced source-zero field-record selection in `$81:81E6`: resource × 10 selects 
 ## Battle outcome and return-to-field path
 
 Traced `$85:9418` pointer/status scan and result-byte writes, then `$83:83EB` field-return handling. No living enemies writes 0; no living party while enemies remain writes 1; when both sides remain, the function leaves the result byte unchanged. Result 1 routes map IDs `$F0/$F1` through `$84:8B9C` and other maps to `$83:ACEF`; non-1 proceeds through fade, source-gated `$83:B8BF`, and `$80:E722`. Documented the special fade predicates for result/source/resource without assigning encounter names. Added the path to the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage. Static source only, no ROM/runtime check.
+
+
+## Battle-exit field contact rescan
+
+Cross-referenced `$83:B8BF` from the post-battle transition against the field-trigger implementation. It is the field actor-contact scan over slots 8–39, using overlap and contact-edge tests; the call occurs before `$80:E722` field continuation and is skipped for source `$FF`. Updated the battle report, project state and coverage ledger with the map-data boundary. No runtime test was used.
