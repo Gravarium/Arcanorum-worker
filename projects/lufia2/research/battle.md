@@ -250,3 +250,18 @@ Im Battle-Command-Menü werden Auswahlwerte nach den Party-/Swapfällen in den L
 3. Resistenzen, Statuswahrscheinlichkeiten, Immunitäts- und Niederlagenfolgen pro Gegner-/Aktionsgruppe erfassen.
 4. Turnqueue, Gegner-KI, Aktionsvorbereitung, Follow-ups, Belohnung und Rückkehr in Feld/Ancient Cave in eine durchgängige Kampfablaufkarte einordnen.
 5. Tabellen-/ROM-Daten und Laufzeitpfade gegen die konkrete US-ROM prüfen, sobald deren Bytes im Analyseworkspace verfügbar sind.
+
+
+## Outcome-Erkennung und Feldrückkehr (Pin 2026-12-29)
+
+Lufia2BattleCheckOutcome ($85:9401, battle_outcome.c) nimmt einen Statussnapshot und prüft je Slot vier Partyrecord-Pointer sowie sechs Enemyrecord-Pointer. Für jeden nichtnullen Record gilt Statusbit $04 als der hier geprüfte Ausfalltest: wird bei keinem Record der jeweiligen Gruppe ein gelöschtes Bit gefunden, gilt die Gruppe im lokalen Zweig als ausgeschaltet.
+
+- Solange auf beiden Seiten mindestens ein nichtnuller Record ohne Statusbit $04 gefunden wird, kehrt die Routine ohne Battle-Ende zurück.
+- Wenn auf der Enemy-Seite keiner gefunden wird, schreibt der Outcome-Handler WRAM $7E:F8A2 = 0.
+- Wenn noch Enemy vorhanden sind, aber auf der Partyseite keiner, schreibt er 1 und löscht anschließend Statusbytes der vier Partyrecord-Slots.
+- Der Feldtransition-Code $83:83EB verzweigt bei Ergebnis 1: auf Map-ID $F0 oder $F1 ruft er $84:8B9C (Lufia2AncientCaveDefeat) auf. Auf anderen Map-IDs setzt er Stack $1FFF und übergibt an $83:ACEF (Sessionauswahl).
+- Bei Ergebnis ungleich 1 läuft der allgemeine Rückkehrpfad mit Feldblend-/Transitionzustand weiter; sofern WRAM_FIELD_BATTLE_SOURCE != $FF, wird der Feld-Transition-Helper aufgerufen, danach der Feld-Eventstart $80:E722.
+
+Das belegt den Codepfad und den Ergebniswert, nicht den sichtbaren Game-Over-/Weiter-Spiel-Dialog oder eine Wiederbelebungsregel. Der Session-Setup-Zweig $83:ACEF selbst darf deshalb ohne UI-/Recordbelege nicht als Game Over bezeichnet werden. Ebenfalls nicht belegt sind alle möglichen Sonderpfade, die Ergebnisbytes außerhalb dieses Outcome-Handlers schreiben.
+
+Quellen: src/battle/battle_outcome.c, src/field/field_battle_transition.c, src/field/field_session_setup.c, src/system/wram.h. Quellcode-only; keine ROM-Payload oder Original-Laufzeitbeobachtung.
