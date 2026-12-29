@@ -407,3 +407,8 @@ Followed the initial-level and form-type table bases to their setup/refresh cons
 ## Capsule resume harness preserved and rerun
 
 A pre-existing local synthetic harness in the ignored build directory was copied byte-for-byte into `tools/capsule_resume_test.c` so it is now durable in the archive. `ctest --test-dir build/decomp-tests -N` confirms zero registered tests. Separately configured and freshly built `lufia2_decomp` with tools/CTest disabled, compiled the archived harness source with `-std=c11 -Wall -Wextra -Wpedantic -Werror`, and ran it: **178 checks passed**. Coverage includes seven-ID offset formulas, saved level/24-bit experience/stat load and store, seven-ID/four-form record pointers, level-experience cap, and ability unlock/reject/already-learned states. It uses synthetic memory, not ROM data; no feeding or ROM runtime behavior is tested. Added exact reproducible commands to README and updated coverage/project state.
+
+
+## Port build cross-check
+
+Reran `cmake --build build/linux --parallel 2` after the standalone decomp build; the full Linux target completed with exit 0. No gameplay or ROM runtime was started.
