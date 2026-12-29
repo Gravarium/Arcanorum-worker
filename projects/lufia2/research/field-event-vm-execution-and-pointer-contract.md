@@ -23,7 +23,7 @@ Die Feld-VM ist kein einzelner einfacher „Textskript“-Interpreter: Ihre Hand
 | Script-Pointer | Byte-Lesen inkrementiert Y; beim Überlauf in den Bereich außerhalb des Bankfensters wird die Eventbank erhöht und Y auf $8000 gesetzt. Rückwärtslesen vermindert analog die Bank, wenn Y unter $8000 fällt. |
 | Word-Operanden | Zwei Bytes werden low byte first gelesen; danach wird M auf 16-bit gesetzt. |
 | Relative GOTO | `Lufia2EventGoto` liest ein Wort, addiert es zur Event-Skriptbasis und setzt die Eventposition. Ein nicht genommenes GOTO-Ziel wird mit zwei Byte-Leseoperationen übersprungen. |
-| Variablen | Der Reader erkennt Slotvariablen: $C0-$DF beziehen sich auf Variablen 0-$1F des aktuellen Slots. Die Value-Operandroutine behandelt außerdem $A0-$BF als Variablenreferenz; genaue Operandklassen müssen je Handler betrachtet werden. |
+| Variablen | Variablenoperanden `$FB-$FF` dereferenzieren slotrelative Bytes; ein gelesener Wert `$C0-$DF` wird in den Variablenoperanden-Callers auf Index `$00-$1F` reduziert. Das ist keine direkte `$C0-$DF`-Slotreferenz. Value-Operanden `$A0-$BF` verwenden eine separate WRAM-Tabelle; `$FB` bleibt dort ein Literal. Adressformel und Call-Frames stehen im Folgeabschnitt. |
 
 ## Opcode- und Handlerumfang
 
