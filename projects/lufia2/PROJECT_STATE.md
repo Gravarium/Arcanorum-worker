@@ -350,3 +350,6 @@ The actor-bias resolver now has four synthetic checks for its non-enemy lookup, 
 
 
 The target-action report now details the HP/MP application clamp order at 16-bit width: original nonzero changes are recorded before bounds, HP clamps at max/zero, and MP adjusts its working delta at max/zero. This is a source trace only; no full parent-path fixture or original-ROM runtime check was added. A separate exact-pointer ledger for the cloned technical basis and archive boundary is in [HANDOVER.md](HANDOVER.md) and [SOURCE_BASIS.md](SOURCE_BASIS.md).
+
+
+The target-action report now maps the eight-step add/remove status chance mask path and its merge algebra. A four-case synthetic first-step fixture passes against the pinned local decomp library; full-loop, random-child, authored-table, and original-ROM evidence remain open. The test and reproduction command are in the archive README.
