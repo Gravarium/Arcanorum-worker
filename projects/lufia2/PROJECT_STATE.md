@@ -66,7 +66,7 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 
 1. Die vollständige Unterfeldkarte des 0x435-Byte-Saverecords und die Semantik der Restore-Handoffs verfolgen.
 2. Externe Launcherbibliotheken auf einen separaten Factory-Reset-/Settings-Reset-UI-Pfad prüfen; Host-`Ctrl+R` und SNES-SRAM sind bereits abgegrenzt.
-3. Kampf-Audit bis zur Turnqueue-/Actionrecord-Auswahl erweitert: `$81:C254` erzeugt Enemyturns, `$81:890A` konsumiert sie, `$81:A79A` routet über `$85:CDD0`/`$85:CDFA` (first-set-bit + Seitenoffset, Pointertable `$85:9EEC`, 12-Byte-Copy) zu `$81:B1C9`; Recordfelder `$4A/$50` führen über `$81:FCE2` und `$81:FAC9` zur `$85:B452`-VM und anschließend `$81:A832`/`$81:A867`. Als Nächstes konkrete Daten-/Callergrenzen der Enemy-Scriptrecords prüfen; ohne ROM-/gamedata-Bytes bleibt spezifische Gegner-KI offen.
+3. Kampf-Audit bis zur Turnqueue-/Actionrecord-Auswahl erweitert: `$81:C254` erzeugt Enemyturns, `$81:890A` konsumiert sie, `$81:A79A` routet über `$85:CDD0`/`$85:CDFA` (first-set-bit + Seitenoffset, Pointertable `$85:9EEC`, 12-Byte-Copy) zu `$81:B1C9`; Recordfelder `$4A/$50` führen über `$81:FCE2` und `$81:FAC9` zur `$85:B452`-VM; Operanddecoder für 16-Bit-Literal/Variablendeskriptor, Bit-7 global/lokal, globales WRAM und zwei Battler-Lokalbasen ergänzt; danach `$81:A832`/`$81:A867`. Als Nächstes konkrete Daten-/Callergrenzen der Enemy-Scriptrecords prüfen; ohne ROM-/gamedata-Bytes bleibt spezifische Gegner-KI offen.
 4. Pro Bericht angeben, welche Referenz vorlag und ob Laufzeit geprüft wurde; abschließend eine Abdeckungsmatrix erstellen.
 
 Der Auftrag ist aktiv. Die vorliegende Dokumentation ist Zwischenstand, keine Abschlussbehauptung.
