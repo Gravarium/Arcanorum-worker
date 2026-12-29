@@ -526,3 +526,17 @@ Der statische Pfad zeigt, wie ein für einen Battler gewähltes Script eine Kamp
 **Feldtrennung am Battlerrecord (präzisiert):** Offset $4A ist nicht der Spriteindex und Offset $50 nicht unmittelbar der Scriptpointer. Der Ablauf lautet: battler index → $81:C5CF resolved WRAM variable base → Feld $4A als relativer Scriptoffset → Feld $50 als Actor-/Charakter-ID → $81:FCE2 löst die $96-Recordbasis → $81:FAC9 bildet Basis + Scriptoffset und startet die VM. Nulloffset wechselt auf $85:EF20. Welche Actor-ID/Scriptoffsetkombination jeder Gegnerdatensatz enthält, bleibt ROM-/gamedata-abhängig.
 
 **Fundstellen:** battle_action_script.c ($81:B1C9), battle_character.c ($81:FCE2), battle_relative_script.c ($81:FAC9), battle_script.c ($85:B452).
+
+### Zugqueue bis zum Enemy-Battler-Script
+
+Der Aufruferpfad verbindet Gegnerturns mit dem zuvor dokumentierten Battler-Scriptresolver:
+
+1. `$81:C254` (`Lufia2BattleQueueEnemyTurns`) scannt die sechs Enemy-Recordpointerplätze. Ein vorhandener Enemyrecord ohne No-Turn-Status bekommt einen Turnqueue-Eintrag.
+2. Der Actorbyte wird als `$80 | (1 << slot)` gebildet: Bit 7 markiert die Gegnerseite, die übrigen Bits wählen den Slot. Die Turnpriorität wird aus Base-Priority und Bonus zusammengesetzt, danach über den Kampf-RNG variiert. Der Eintrag ist drei Bytes breit: Actorbyte plus 16-Bit-Priorität; Insert sortiert nach diesem Prioritywert in die Queue.
+3. `$81:890A` (`Lufia2BattleExecuteTurns`) liest diese Einträge bis zum Nullterminator. Ein `$FF`-Actorbyte wird übersprungen; sonst wird der Turnrecord geladen und `$81:A79A` (`Lufia2BattlePrepareAction`) aufgerufen.
+4. `$81:A79A` setzt den aktuellen Actor in `$7F:F44E`. Bei gesetztem Vorzeichenbit führt der Enemy-Arm über `$85:CDD0` (`Lufia2BattleLoadActionRecord`) und danach `$81:B1C9` in den Battler-Scriptresolver. Der Nicht-Enemy-Fall für Partyturns und der Sonderpfad für Actorbyte `$10` gehen getrennt weiter.
+5. `$81:B1C9` löst daraus Recordfeld `$4A` und Actor-ID `$50` auf, wie oben beschrieben. Damit ist der Ablauf **Enemy-Slot → Turnqueue → Actorbyte → Battle action record → Battler Script** quellseitig verbunden.
+
+**Abgrenzung:** Queue-Reihenfolge und Dispatch erklären, wann der Enemy-Scriptpfad aufgerufen wird, aber nicht die Enemy-AI-Wahl. Gewichtungen, konkrete Actionrecords, Scriptoffsets und Aktionssequenzen liegen als ROM-/gamedata-Payload außerhalb dieses Checkout-Belegs. Die Schwellenbedeutung und Bindung der 16-Bit-Priority für Gleichstände ist aus den hier verfolgten Helfern allein nicht weiter interpretiert.
+
+**Fundstellen am Decomp-Pin:** `battle_turn_order.c` (`$81:C254`, Queue-Insertion), `battle_turn_queue.c` (3-Byte-Einfügen), `battle_actions.c` (`$81:890A`, `$81:A79A`, Enemy-/Party-/Capsule-Actionroute), `battle_action_work.c` (`$85:CDD0`, `$85:CDFA`), `battle_action_script.c` (`$81:B1C9`).
