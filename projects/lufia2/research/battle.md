@@ -355,3 +355,53 @@ Der C-Caller `$81:B057` (`Lufia2BattleRunActorAction`) zeigt eine konkrete Reihe
 Zusammen mit den Listing-Setupstellen ist `$F4D6` die plausible Low-Word-Quelle für `$B5` in diesem Pfad. Der vollständige 24-Bit-Pointerzustand bei jedem Eintritt in `$85:CE6F` ist aus den bisher verfolgten Setups nicht vollständig belegt; insbesondere wird hier kein Bankbyte ergänzt. Die Quelle und konkrete Werte von DAMAGE_SCALE im gespeicherten Action-Work-Feld bleiben offen.
 
 Fundstellen: `battle_action_presentation.c`, `Lufia2BattleRunActorAction` (`$81:B057`); `battle_action_work.c`, Save/Restore (`$85:CD8C`/`$85:CD9B`); `battle_action_prepare.c`, `Lufia2BattlePrepareAlternateAction` (`$85:CE21`); `battle_followup.c`, `Lufia2BattlePrepareTargetedAction` (`$85:CE6F`).
+
+## Encounter-Loader: Felddatensatz, Sonderrecord und Gegnerformation
+
+Am gepinnten Decomp-Quellstand wurden `battle_encounter_loader.c`, `battle_setup_internal.c` und die Feld-/Weltkarten-Übergabefelder verbunden. Dies ist eine Quellpfadrekonstruktion; konkrete ROM-Records fehlen.
+
+### Eingangsauswahl
+
+`Lufia2BattleLoadEncounter` (`$81:81E6`) liest Kampfstil aus `$7F:F8A0`, Quelle aus `$7F:F8A3` und Ressource aus `$7F:F8A4`.
+
+- Quelle 0 lädt den normalen Datensatz direkt.
+- Quelle 1–254 ruft zunächst `$81:839F` auf und lädt danach den normalen Datensatz.
+- Quelle `$FF` nimmt den Sonderrecordpfad. Die Ressource wird als 16-Bit-Pointertabellenindex (×2) an `$97:C53D` verwendet.
+
+Die Werte beschreiben nur den Dispatch im Loader; ihre fachliche Herkunft/Bedeutung für jeden einzelnen Caller ist nicht aus diesem Zweig allein abgeleitet. Der Weltkartenpfad schreibt Gruppe in `$7F:F8A4` und Quelle 1 in `$7F:F8A3`; der allgemeine Feldhandoff kann Quelle `$FF` setzen.
+
+### Normaler Encounterrecord
+
+Der normale Recordindex wird mit Hardware-Multiplikation mal 10 skaliert und an `WRAM_FIELD_ENCOUNTER_RECORDS = $7F:F756` angelegt. Dieser Loader liest davon sechs Gegnergruppenbytes (Offsets 0–5) und ein Encounterflagsbyte (Offset 6). Drei weitere Bytes innerhalb des 10-Byte-Schritts werden in diesem Ladepfad nicht benutzt.
+
+- Ein Gruppenbyte ungleich `$FF` erhöht den Gegnerzähler. Der Code lädt für jeden der sechs Einträge Spritebreite und -höhe aus den gruppenabhängigen Ressourcen.
+- Die sechs niedrigen Encounterflagsbits werden über Carry auf die sechs Enemy-Flagbytes verteilt; die obersten zwei Bits werden in diesem Pfad nicht verwendet.
+- Gegnerzähler wird in Initial- und Restzahl geschrieben. Der Formationsteil summiert Breiten der aktiven Slots und berechnet daraus zentrierte X-Positionen; Pixel-X wird aus Slotposition ×8 gebildet. Y wird aus `12 - Höhe` plus Slotflag berechnet und ebenfalls ×8 skaliert.
+- Das sind Sprite-/Formationseingaben. Sie belegen weder konkrete sichtbare Formationen noch die semantische Wirkung der sechs Flagbits ohne Record- und Grafikpayload.
+
+WRAM reserviert sechs Einträge pro Gruppe, Breite, Höhe, X, Y und Spritegruppen-Key. Das deckt sich mit dem Loaderloop `Y=0..5`.
+
+### Sonderrecordlayout aus den Lesezugriffen
+
+Der Sonderpfad folgt einem Pointer aus `$97:C53D + 2×Ressource` und liest mindestens 25 Bytes:
+
+| Relative Bytes | Nutzung im Loader |
+|---|---|
+| 0–5 | sechs Gegnergruppen; `$FF` markiert leeren Slot |
+| 6–11 | sechs X-Werte |
+| 12–17 | sechs Y-Werte |
+| 18–19 | 16-Bit-EXP-Belohnung |
+| 20–21 | 16-Bit-Goldbelohnung |
+| 22 | Special-Party-Feld |
+| 23 | Special-Encounter-Flags |
+| 24 | Battle-Control-Flags |
+
+Für belegte Gruppenplätze werden Breite/Höhe nachgeschlagen. Die sechs Koordinaten und Flags werden unabhängig vom normalen Zentrierungsalgorithmus übernommen. Die drei abschließenden Steuerbytes gehen an getrennte WRAM-Ziele. Die genaue Fachsemantik dieser Felder, Tabelleninhalte und eine mögliche Recordverlängerung sind ohne USA-Payload offen.
+
+### Reichweite und offene Punkte
+
+**Belegt:** Dispatcherquelle, Resource-Pointerindexierung, normale 10-Byte-Schrittweite, sechs Gruppenplätze plus gelesene Flags, Sonderrecord-Lesereihenfolge, Rewardbreiten und sechs Formation-Slots.
+
+**Offen:** Bytewerte je Encounter, Bedeutung der drei ungelesenen normalen Recordbytes, Semantik der sechs Enemy-Flags und Sondersteuerbytes, Inhalt des vorgeschalteten Call `$81:839F`, Gegnerrecord-/KI-Zuordnung, konkrete Grafikmaße und Regionsabweichungen. Der Codepfad wurde nicht in der Original-ROM ausgeführt.
+
+**Fundstellen:** `src/battle/battle_encounter_loader.c` (`Lufia2BattleLoadEncounter`, `LoadFieldEncounter`, `LoadSpecialEncounter`), `src/battle/battle_setup_internal.c`, `src/field/encounter.c`, `src/world/world_scene.c`, `src/system/wram.h`, `docs/FUNCTION_INDEX.md` (`$81:81E6`).
