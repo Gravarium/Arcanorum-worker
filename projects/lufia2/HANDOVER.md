@@ -147,3 +147,8 @@ Battle-Setup und Exit erhalten die sieben temporären Submenu-Slots über einen 
 ## Neuester Befund: Encounterrecord-Rundreise
 
 Encounter-Generator, Battle-Loader und Post-Loop-Writer teilen dieselbe 10-Byte-Recordtabelle. Die Loader-Sourcematrix und die Weltkarten-Ausnahme sind dokumentiert; ein vollständiger späterer Roundtrip für generierte Nicht-Weltkarten-Encounter ist noch nicht belegt. Details: [research/battle.md](research/battle.md), [research/world-map-and-encounters.md](research/world-map-and-encounters.md).
+
+
+## Neuester Encounter-Befund: Source-0-Feld-Actor
+
+Actor-ID−$50 verbindet Feld-Reveal, Encounter-Slot, Feldkontakt-Resource, Source-0-Load und Restgruppen-Writeback auf denselben 10-Byte-Slot. Caller-/ROM-Laufzeitbedingungen bleiben offen. Details: [research/battle.md](research/battle.md).
