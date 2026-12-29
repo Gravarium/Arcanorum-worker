@@ -4,7 +4,7 @@
 
 ## Ausgeführter Lauf
 
-Der Harness wurde mit GCC und `-std=c11 -Wall -Wextra -Werror` gegen `liblufia2_decomp.a` des wiederhergestellten Recompiler-Checkouts kompiliert. Ergebnis: **175 Checks bestanden**.
+Der Harness wurde mit GCC und `-std=c11 -Wall -Wextra -Werror` gegen `liblufia2_decomp.a` des wiederhergestellten Recompiler-Checkouts kompiliert. Ergebnis: **178 Checks bestanden**.
 
 Abgedeckt sind:
 
@@ -12,7 +12,7 @@ Abgedeckt sind:
 - Laden und Speichern von Level, 24-Bit-EXP und fünf Stats sowie Leeren der übrigen Arbeits-Statbytes;
 - EXP-Cap auf `9.999.999` bei Level 98 und 255;
 - Formindex und synthetische Recordpointer für IDs 0–6 und Formen 1–4;
-- Ability-Maskenverschiebung für Formen 1–4.
+- Ability-Maskenverschiebung für Formen 1–4 und Unlock-Fälle mit verfügbarer Fähigkeit, fehlendem Recordeintrag sowie bereits gesetztem Bit.
 
 Die Assertions verwenden absichtlich synthetische Tabellenwerte. Sie prüfen Quellfunktionsverhalten und Adressarithmetik, nicht die tatsächlichen ROM-Tabellen, Original-Maschinencodepfade oder Spielverhalten.
 
