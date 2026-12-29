@@ -184,3 +184,6 @@ Capsule battle turn gate: the source-extracted queue entry has two passing synth
 
 
 Capsule action parameter: source confirms the 16-bit action-work parameter at `$7F:F456`, doubled lookup through `$97:F63B`, low-byte message lookup and high-byte action-effect routing. No Capsule-specific producer or table values were established; generic party-command stores at staged-action record offset +6 are separate. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
+
+
+Capsule effect consumers: shared action presentation source has a `$FF` effect-ID branch that waits through the effect phase and a separate `$72` result branch. Which Capsule action records map to these values is unresolved; visual and ROM confirmation are absent. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
