@@ -1311,3 +1311,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Encounter-Loader ($81:81E6) unterscheidet Source 0, $FF und andere Nichtnullwerte; $FF verzweigt nach 8-Bit-Inkrement auf den Special-Encounter-Loader. Konkrete Resourcepayloads bleiben offen.
 - Weltkarten-Encounter nutzt denselben Battle-Kern, ruft ihn aber aus $86:9D88 direkt auf und stellt bei anderem Ergebnis die vorherige Pose/Position wieder her. Shared-WRAM-Bytes sind kontextabhängig; Details und Caveats in research/battle.md.
 - Statische Quellprüfung auf den gepinnten Commits; kein ROM-/Originalspiel-Laufzeittest.
+
+
+### Battle-Resultat-Byte bis zur Exitsteuerung verfolgt (2026-12-29)
+
+- Writer bei $85:93B7, $81:B08A, $81:AB94 und den Setup-/Leavepfaden verfolgt. Die belegten Werte 0/1/2 sind in unterschiedlichen Kontrollpfaden keine einfache boolesche Bedeutung.
+- Leser in BattleFinishMainLoop, BattleFadeOut, Feldübergang und Weltkartenrückkehr dokumentiert. Resultat 0 führt in den BattleResults-Pfad; Nichtnull überspringt dieses Fenster; Wert 1 aktiviert zusätzliche Sonderpfade.
+- Potenzielle Gleichzeitigkeit beider Gruppenmarker, Carry-/Battle-Control-Zusammenhang und sichtbare Semantik von Wert 2 bleiben offen. Details in research/battle.md; statische Quellprüfung, kein ROM-/Laufzeittest.
