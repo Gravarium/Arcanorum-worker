@@ -1325,3 +1325,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Entry $81:8821 → Setup $81:8000 → Mainloop $81:886F → Ergebniszweig → Post-Loop $85:EDBB/$85:EEA1 → BattleExit $81:876B → Session-Cleanup und Registerrestauration.
 - Bei Resultatbyte 0 folgen $81:D9E1/Rewards; bei Nichtnull überspringt dieser eine Reward-/Resultfensterpfad, aber der gemeinsame Exit folgt weiter. Feld-/Weltkartenrückkehr bleiben getrennte Callers.
 - Details in research/battle.md. Bedeutungen der Nichtnullwerte und Erreichbarkeit von Sonderpfaden offen; keine ROM-/Laufzeitprüfung.
+
+
+### Post-Loop-Statewriter bis zur Wirkung nachverfolgt (2026-12-29)
+
+- $85:EDBB führt 16-Bit-TRB mit Maske $FFFA auf sieben Statuswörtern ($0BBC + $BE×n) aus; erhalten bleiben $0001/$0004. $10EE wird null. Feldbedeutung dieser Statusbits bleibt offen.
+- $85:EEA1 überspringt Source 1/$FF; sonst schreibt es sechs Gruppenbytes plus Flagbyte in den 10-Byte-Encounterrecord bei $7FF756 + Resource×10. Der Offset entsteht über $4202/$4203/$4216.
+- Genaues Recordformat und Source-/Regionzuordnung sind weiter offen. Details in research/battle.md; statisch, ohne ROM-/Originalspiel-Laufzeittest.
