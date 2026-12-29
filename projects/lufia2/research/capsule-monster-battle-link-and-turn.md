@@ -20,12 +20,12 @@ No ROM table values or runtime battle were inspected in this pass.
 
 ## Confirmed path
 
-### Capsule presence marker and record block
+### Capsule state byte and record pointers
 
-- Cold/default record initialization points the capsule-character record field `$0A88` to stats/work block `$10DF` and sets `$0A7F=$FF`.
-- Field session setup can set `$0A7F=7` when its source condition is true. Capsule stat/form routines gate their work on `$0A7F == 7`; other values return without building the active capsule stats.
-- Battle finalization first sets the battle capsule record pointer `$0A6C=$10DF`. It then tests `$0A7F+1`; when `$0A7F=$FF`, it resets the battle pointer to zero. This pointer is separate from the four party record pointers.
-- `$0A88` and `$0A6C` are separate pointer fields with different consumers. Source names the former capsule-character record field and the latter battle capsule record pointer; do not merge their state semantics even when both hold `$10DF`.
+- Cold/default record initialization points the capsule-character record field `$0A88` to work block `$10DF` and sets `$0A7F=$FF`.
+- The field session path sets `$0A7F=7` under a tested session condition. Capsule stats/forms and the capsule menu selection path test for value 7. The menu main dispatch also reads `$0A7F` as a scene-mode field; the source memory map still calls it unknown. Treat it as caller-context state, not a globally named capsule-presence flag.
+- Battle finalization first sets the battle capsule record pointer `$0A6C=$10DF`. It then tests `$0A7F+1`; when `$0A7F=$FF`, it resets that battle pointer to zero. This pointer is separate from the four party record pointers.
+- `$0A88` and `$0A6C` are separate pointer fields with different consumers. The source memory map names the former capsule-character record pointer and the latter battle capsule record pointer. Default setup assigns `$0A88=$10DF`; the two fields must not be merged even when they can hold the same work-block address.
 
 ### Turn scheduling
 
@@ -39,9 +39,9 @@ These are source-level routing and gating facts. They do not prove which specifi
 
 ## Classification
 
-- **Confirmed:** default `$0A7F=$FF`; capsule code gates stats/forms on value 7; battle pointer `$0A6C` is set to `$10DF` and cleared for the `$FF` marker; turn insertion requires a nonzero capsule pointer and a status gate; action prep and reward code read the separate `$0A88` pointer; experience is skipped for the absent/high-bit marker or a downed capsule.
-- **Inference:** value 7 is the active capsule-party selector used by these routines. The label is supported by shared field/session/menu code but the original table semantics and story-specific change points are not enumerated here.
-- **Unknown:** exact conditions for every write to `$0A7F`; which capsule record is populated in each battle and how `$0A88` is synchronized with `$0A6C`; capsule-specific command/action mapping; target behavior, form effects and exact numeric reward splits; ROM/runtime confirmation.
+- **Confirmed:** `$0A7F` is initialized to `$FF`, set to 7 by a field session path under a condition, read as a menu scene-mode field, and checked as 7 by capsule stats/forms/menu routines; battle pointer `$0A6C` is set to `$10DF` and cleared for the `$FF` state; turn insertion requires a nonzero capsule pointer and a status gate; action prep and reward code read the separate `$0A88` pointer; experience is skipped for the high-bit state or a downed capsule.
+- **Inference:** value 7 selects/activates a capsule context for the routines that test it. Do not extend this interpretation to all `$0A7F` callers without tracing the menu mode contract.
+- **Unknown:** semantics of other `$0A7F` values and every write site; which capsule record is populated in each battle and whether/how `$0A88` changes after default setup; capsule-specific command/action mapping; target behavior, form effects and exact numeric reward splits; ROM/runtime confirmation.
 
 ## Next bounded closure
 
