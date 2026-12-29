@@ -770,3 +770,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$7E:F000` enthält die vom Triggercode verwendeten Pointerfelder. `FieldRectSearch` lädt den Listenpointer, iteriert mit Caller-Schrittmaß und stoppt auf Recordbyte `$FF`. Bound-Checks sind `x_min <= x < x_max` sowie `y_min <= y < y_max`.
 - Die Callers verwenden Pointeroffsets/Schrittmaße `02/15`, `0A/5`, `0C/5` und `06/9`. Der Item-Regions-Caller nutzt `F002` mit 15-Byte-Records, Rechteckfeldern bei `+5/+9` und Itembyte `+13`.
 - Bericht: `research/field-and-collision.md`. Tatsächliche Pointerziele und ROM-Recordinhalte bleiben ohne Payload offen; nächste Arbeit verbindet diese Recordfamilien mit dem Map-Header-/Section-Ladepfad.
+
+
+### Map-Header-Verbindung für Regionsrecords ergänzt am 2026-12-29
+
+- `FieldLoadMapHeader` wählt den Normalheader über `$CF:FCBC`/MapID oder den Caveheaderpointer aus WRAM und übergibt den Pointer an `$83:057D` mit Ziel `$7E:F000`.
+- Danach liest derselbe F000-Bereich sowohl Maprecord-Records (Startoffset bei `F016/F017`, Schritt 10, Bytefelder `+7/+8`) als auch Rechtecklisten-Pointer. Das belegt einen gemeinsamen Loader-/WRAM-Pfad, nicht gleiche Recordlayouts oder konkrete Werte.
+- Bericht: `research/field-and-collision.md`. Offen bleiben `$83:057D`-Details und die ROM-Payloadwerte; nächste Arbeit trennt die F000-Recordfamilien nach Verbraucher und prüft Headerparameter/Pointerformate.
