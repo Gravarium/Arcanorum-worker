@@ -561,3 +561,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Belegstatus: genaue Schreibmengen der beiden Routinen sind bestätigt; daraus allein folgt keine allgemeine Persistenz zwischen Mapwechseln oder Save-Restore.
 - Bericht research/map-and-event-index.md erweitert. Kein Build/Test/ROMlauf.
 - Nächste Arbeit: Callers von FieldResetScene, FieldResetSavedScene und FieldInstallMap gegeneinanderstellen, um zu klären, welche Transitionpfade den 64-Byte-Bereich tatsächlich neu initialisieren.
+
+
+### Session-/Reload-Caller für Conditionbits am 2026-12-29
+
+- Session-/Reload-Caller direkt verglichen. SessionSelection ruft $83:ADCA ResetScene; Destinationauswahl kann $83:ADDF ResetSavedScene direkt aufrufen. Beide enthalten den Clear von $7E:093B via SceneClearActorState.
+- FieldReloadMap führt BeginFieldReload, FieldRestore, FieldLoadMapHeader und weitere Reloadhelpers aus, ruft auf dieser direkten Liste aber nicht den ResetScene-Wrapper. BeginFieldReload selbst greift nicht auf $7E:093B zu.
+- Das belegt unterschiedliche direkte Callsequenzen, aber Childhelpers könnten weitere Writes enthalten. Kein universeller Claim über Persistenz/Save-Restore abgeleitet.
+- Bericht research/map-and-event-index.md erweitert; geprüft in field_session_setup.c, field_reload.c, field_scene_reset.c. Keine ROM-/gamedata-Payload; kein Build/Test.
+- Nächste Arbeit: FieldRestore- und Savebuffer-Capture/Restore-Schreibmengen speziell gegen $7E:093B abgleichen; danach den Zustandslebenszyklus als sichere Matrix schließen.
