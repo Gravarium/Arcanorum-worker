@@ -10,7 +10,7 @@ This report follows `Cellenseres/Lufia2Decomp` at `91041650eadc44c80801a24eca026
 - Equipped slot values are read with mask `$01FF` when used as item IDs.
 - The inventory is addressed as 96 packed two-byte entries (192 bytes). Item identity occupies the low nine bits (`$01FF`); equipment-transfer paths use bit `$0200` as an inventory-side marker.
 - Packed item quantities are stored separately as two 4-bit counts per byte. The count helper clamps a requested adjustment to 15 and chooses the low or high nibble from the item-entry index. The semantic name for the underlying WRAM symbol remains unresolved in the source.
-- Equipment compatibility reads a byte at `WRAM_RECORD_BUFFER + $14`. `Lufia2ItemFindEquipmentKind` shifts that byte right until it finds a set bit and returns the zero-based position of the first set bit. The code therefore selects the least-significant set bit if there are multiple bits. It has no zero-mask exit in this function; the source path assumes a usable nonzero mask or hands control off through surrounding code.
+- Equipment compatibility reads a byte at `WRAM_RECORD_BUFFER + $14`. `Lufia2ItemFindEquipmentKind` shifts that byte right until it finds a set bit and returns the zero-based position of the first set bit. The code therefore selects the least-significant set bit if there are multiple bits. The available function body has no zero-mask guard; behavior for a zero mask is unresolved.
 
 These offsets and bit operations are source facts. The item-ID names, concrete compatibility masks, slot labels, and valid range of mask bits are not established without the table payloads.
 
