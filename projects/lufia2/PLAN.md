@@ -1073,3 +1073,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Der Encountergenerator zählt aktive Party-IDs in vier Quellpositionen, indiziert damit die Tabelle bei `$85:9EA1` und verwendet RNG-Helper für die Encounteranzahl. Sechs Slots bezeichnen den Enemy-Ausgabepuffer, nicht sechs Partyrecords.
 - README-Formulierung präzisiert; Tabellenpayload und reale Encounterwerte bleiben offen. Quelle `battle_encounter_generation.c`, Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
+
+
+### Poker-Tischspiel im Quellcode abgegrenzt am 2026-12-29
+
+- Neuer Bericht `research/poker.md`; Einstieg/Eintritt, vier Sitzindexe, Stake-/Pot-/Tie-/Replaypfad und Handwertungshelpers dokumentiert.
+- Belegt: Eintrittsabzug 10 aus Exchange-Guthaben; dreibyteiger Balancepfad; Carryover-Grenze 60.000; Handwertung untersucht Rangmatches, Rangfolgen und Suitmasken. Gegnerrohwerte und UI-Kategorien werden nicht geraten.
+- Offen: Deck-/Kartentabellen, Spieltexte, AI-/RNG-Aufrufreihenfolge und vollständige Auszahlungsgrenzen. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.
