@@ -137,3 +137,7 @@ Extended the [map-change reset report](research/map-change-field-event-reset-sco
 ## Scene-bootstrap record and text resets
 
 Cross-referenced `scene_bootstrap.c` with the map-session reset trace. Initial/transition/resume wrappers pass record codes `0/1/2` into a shared X=`2` Scene search. A found pointer is installed at `$7E:09B7`; the path resets selected text fields, calls the text engine, and clears text state/control afterward. Map text uses a separate mapID-indexed pointer/bank pair at scene table offsets `+3/+5` and temporarily overrides/restores `WRAM_SCENE_RECORD_BASE`. Added to both dialogue and reset reports; other Scene WRAM lifetimes remain open.
+
+## Battle turn queue ordering
+
+Traced turn-entry insertion and priority staging. Queue entries are actor + 16-bit priority (3 bytes), sorted descending; insertion advances past equal values, so ties are stable. Enemies and capsule use base+bonus plus a spread factor `$0D`, two random fraction draws and explicit 16-bit correction; selected party turns use base+bonus without the jitter call. The underflow branch loads D into A, so zero-clamp interpretation still depends on caller D. Full queue-capacity edge behavior remains open. See [battle turn report](research/battle-encounters-turn-order-and-outcome.md). No runtime battle/ROM fixture was run.
