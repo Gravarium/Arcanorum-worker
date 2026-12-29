@@ -26,7 +26,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Quellen- und Versionskarte | Quellstand, ROM-Kennungen, Modulzuordnung und Grenzen der Belege | USA-ROM erkannt und Ressourcencheck bestanden; Japan-ROM erkannt, Regionsanalyse offen; übrige Systeme offen |
 | Zufallssystem | Zustand/Seed, Zufallsbereich, Tabellen, Aufrufreihenfolge und Verbrauch | Kernfunktionen in einem temporären C-Harness geprüft; Seedquelle und vollständiger spielweiter Verbrauch offen ([research/rng.md](research/rng.md)) |
 | Ahnenhöhle / Ancient Cave | Eintritt, Reset, Stockwerksgenerator, Räume, Verbindungen, Treppen, Objekte, Truhen, Beute, Tod und Verlassen | Phasenfolge, Zähler, Itemfilter, USA-Beutetabellen und Loot-Schwellen geprüft; Graph, Objekttabellen, vollständiger RNG-Trace und Persistenz offen ([research/ancient-cave.md](research/ancient-cave.md)) |
-| Quests und Story-Fortschritt | Haupt- und Nebenquests, Questflags, Voraussetzungen, Reihenfolge, Wiederholungen, Belohnungen und Folgen | Flag-/Dialogebenen identifiziert; konkrete Questketten und Ortszuordnungen offen |
+| Quests und Story-Fortschritt | Haupt- und Nebenquests, Questflags, Voraussetzungen, Reihenfolge, Wiederholungen, Belohnungen und Folgen | allgemeine Event-/Textflagpfade und Condition-Branches dokumentiert; konkrete IDs, Ortszuordnungen und vollständige Ketten offen ([research/quests-and-story.md](research/quests-and-story.md)) |
 | Ereignisse und Rätsel | Auslöser, Bedingungen, Schalter/Flags, Objekte, Rätselzustand, Lösung, Fehlschläge und Folgen je Ort | VM/Caller-Kontexte und USA-ROM-Index geprüft; in der Secret Skills Cave Arrow-Schalter, Säule/Bodenplatte/Tür und RESET im Original beobachtet; übrige Quest-/Rätselzuordnung offen ([research/events-and-puzzles.md](research/events-and-puzzles.md)) |
 | Initialisierung, Reset und Wiederherstellung | Spielstart, neues Spiel, Laden, Kartenwechsel, Ereigniszustand, Rast/Heilung, Niederlage, Ahnenhöhle und Wiederaufnahme | Boot-, Feldszene-, Save-/Load-, Recovery-, Karten-Event- und Höhlenroutinen erfasst; komplette Aufrufer-/Lebenszyklusmatrix offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
 | Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Spieler-Schritt/Probe, Spanbedingungen, Masken und Block-/Commit-Zweige quellseitig verfolgt; echte Attributdaten, Maskensemantik, Triggerfolge und Laufzeitpfade offen ([research/field-and-collision.md](research/field-and-collision.md)) |
@@ -301,3 +301,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/field-and-collision.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Kein Karten-Attributdump ausgewertet.
 - Nächste Schritte: Attributindex/Maplayout mit Kartenlader verbinden; Richtungsdispatchertabelle und echte USA-Attributdaten abgleichen; erfolgreichen Schritt bis Event-/Encounterprüfung verfolgen.
+
+
+### Quest-/Storyflagpfade am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `event_script_internal.h`, `field_event_script.c`, `field_event_conditions.c`, `field_event_triggers.c`, `system_flag_read.c`, `text_engine.c`, Textbedingungen/Partykommandos und Funktionsindex.
+- Befund: allgemeine Text-/Eventflags bei `$7E:077E` (Text-VM `$15/$1A/$1B`) sind von Feldskriptflags ab `$7F:D100` getrennt. Feld-VM-Goto nutzt 16-Bit-relativen Operand plus 24-Bit-Skriptbasis. Positions-, Zellen-, Objekt-, Listen- und Flagbedingungen speichern Resultat im Eventslot; Dialogtexte können zusätzlich Item-/Gold-/Objekt-/Partyzustand prüfen und verändern.
+- Geänderte Walker-Dateien: `research/quests-and-story.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Keine konkrete Questflagnummer oder Storykette aus ROM-Daten zugeordnet.
+- Nächste Schritte: Karten- und Szenenrecords mit Ortsnamen verbinden, Event-/Textoperanden aus USA-ROM auslesen und pro Quest den gesamten Trigger → Bedingung → Dialog → Zustandsänderung → Folgepfad nachweisen.
