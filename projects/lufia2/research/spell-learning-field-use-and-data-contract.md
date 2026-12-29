@@ -6,7 +6,7 @@ This report maps the source-backed spell paths that are currently visible in the
 
 ### Record lookup
 
-- The spell ID is held in direct-page work byte `$0A0B`. `SpellRecordAddress` reads its low byte, multiplies it by two, looks up a 16-bit relative offset through the table at `$95:FA5B), then adds `$FA5B` to form the address in bank `$95`.
+- The spell ID is held in WRAM work byte `$0A0B`. `SpellRecordAddress` reads its low byte, multiplies it by two, looks up a 16-bit relative offset through the table at `$95:FA5B), then adds `$FA5B` to form the address in bank `$95`.
 - `Lufia2LoadSpellRecord` follows that pointer and copies 20 bytes into the menu name buffer beginning at `$0B77`: eight bytes, a TDC-derived terminator byte, then eleven more bytes. This is the source routine's copy shape; text encoding and exact record semantics are not inferred here.
 - Separate helpers read bytes at record offsets `$08`, `$0A`, and `$0C`. The loader/consumer paths also read record-buffer fields at offsets `+9`, `+0C`, `+0D`, and `+12`; their meanings depend on the caller. The decompilation does not justify assigning one global semantic name to every such byte.
 
