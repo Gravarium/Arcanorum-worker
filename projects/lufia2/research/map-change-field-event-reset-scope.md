@@ -54,21 +54,28 @@ Das heißt: Mapwechsel-Reset, Session-Setup, Textbefehl und Save-State-Transfer 
 
 ## Gesicherte Aussage über Resetverhalten
 
-Beim beschriebenen Map-Installationspfad werden Eventpunktkoordinaten und der betreffende Map-Event-WRAM-Bereich neu beschrieben, danach Pending-Objekte neu initialisiert. Das ist klar von Konfigurationsdateien/INI getrennt. Ob Eventslot-Timer oder andere Flags beim Mapwechsel fortbestehen oder in nachfolgenden Routinen neu initialisiert werden, muss separat über alle Writer und Caller geschlossen werden.
+- Beim Mapinstallationspfad ruft der Loader `$83:B581` auf, löscht den beschriebenen Map-Event-WRAM-Bereich und initialisiert anschließend Pending-Objekte.
+- `$80:E844` löscht 32 Call-Records und setzt die mapabhängige Eventbasis; das ist ein separater Schritt.
+- Der Map-Reset schreibt die ersten vier Script-Flagbytes D100-D103 nicht an. Textopcode $AA kann diese vier Bytes separat beschreiben; Field-Save-Capture/Restore überträgt genau diese vier Bytes zum/vom Field-Save-Puffer.
+- Der Session-Setup-Pfad schreibt TDC in alle acht Timerbytes. Das belegt Timer-Reset in diesem Pfad, nicht pauschal bei jedem normalen Kartenwechsel.
+- Der mapbezogene Reset-Body allein macht keine Aussage über spätere Änderungen: Eventstart, Timerupdate und Scriptopcodes können nach dem Reset einzelne Slots/Flags verändern.
 
 ## Offene Fragen
 
 1. Bedeutung der 48 Bytes bei `$7F:D104` und Grund für die überlappende zweite Variablenlöschung.
-2. Aufruferkontexte und Eingangswert A bei jeder Mapinstallationsvariante.
-3. Vollständige Lifecycle-Audit der Timer-/Slotpointer-/Scriptflagbytes über Wechsel, Fade, Reload und Save/Load.
-4. Unterschied zwischen normaler Map und Cave-/Ancient-Cave-Installationspfad.
-5. Tests mit ROM-/WRAM-Referenzzuständen vor und nach Mapwechsel.
+2. D-Registerwerte am konkreten Eintritt in Mapreset, Session-Setup und Textopcode-$AA.
+3. Welche höheren Scriptflag-IDs die ROM-Skripte verwenden und ob die Adressüberlappung mit Value-Variablen beabsichtigt ist.
+4. Vollständiger Lifecycle der Eventslot-Pointer und Timer über normale Mapwechsel, Fade, Reload und Save/Load.
+5. Unterschied zwischen normaler Map und Cave-/Ancient-Cave-Installationspfad.
+6. Tests mit ROM-/WRAM-Referenzzuständen vor und nach Mapwechsel.
 
 ## Quellen
 
 - `lib/lufia2-decomp/src/field/field_map_install.c`
 - `lib/lufia2-decomp/src/field/field_event_reset.c`
 - `lib/lufia2-decomp/src/text/text_engine.c` (Textopcode `$AA`, schreibt `$7F:D100-$7F:D103`)
+- `lib/lufia2-decomp/src/field/field_session_setup.c` (Session-Timer-/Flagwrites)
+- `lib/lufia2-decomp/src/system/field_save_state.c` (vier Script-Flagbytes im Save-State-Transfer)
 - `lib/lufia2-decomp/src/field/field_pending_initialization.c`
 - `lib/lufia2-decomp/src/field/field_map_load.c`
 - `lib/lufia2-decomp/src/system/wram.h`
