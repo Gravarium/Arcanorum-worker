@@ -214,3 +214,6 @@ Battle status thresholds: the `$80:8299` limit-100 scaler returns `0..99`; the s
 
 
 Regression record: the local synthetic battle/Capsule fixture sweep passed 255 checks across seven harnesses, including four status-roll boundary cases. Fixtures validate selected source-level behavior only; original-ROM, authored table, and full runtime confirmation remain open.
+
+
+The synthetic multi-target fixture now also checks one action-record status-chance word at offset +120: 99 divides to 49 for two selected targets and the result is copied to the working action. This validates the source scaling loop only, not a real chance value or rolled outcome. The multi-target harness now passes 11 checks.
