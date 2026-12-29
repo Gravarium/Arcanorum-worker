@@ -173,3 +173,41 @@ Die konkrete US-ROM wurde zuvor identifiziert und der Ressourcen-Decoder bestand
 | `$80:E3D9–$80:E400`, `$80:E132`, `$80:CD81` u. a. | Bedingungen, `src/field/field_event_conditions.c` | Bedingungsfamilien aus Handlern und gemeinsamen Ergebnisroutinen abgeleitet. |
 | `$80:BE1E`, `$80:A074`, `$80:A29C`, `$80:AC28`, `$80:AE03`, `$80:AE24` | Text-/Partybedingungen, `src/text/text_engine.c`, `text_conditions.c`, `text_party_commands.c` | Allgemeine Eventflags, item-/gold-/objektbasierte Checks und Party-/Questaktionen. |
 | `$83:B53B` → `$83:B581` | `Lufia2FieldInstallMap` → `Lufia2FieldResetMapEventState`, `src/field/field_map_install.c` / `field_event_reset.c` | Metadaten `verified`; Karteninstallierer ruft den selektiven Event-Reset im Zweig mit gelöschtem Map-Flagbit 0 auf. |
+
+
+## Feld-Event-VM: Bytecode, Slots und Operandpfad
+
+Dieser Abschnitt dokumentiert die portable Quellrekonstruktion im Checkout `Lufia2SNESRecomp` **8c0c315d036ce38f48c18c1c766c78c7082e180b** mit `Lufia2Decomp` **91041650eadc44c80801a24eca026ecf43689590**. Er ergänzt die älteren, an einem anderen Quellstand erstellten Abschnitte; er datiert oder ersetzt deren Befunde nicht. Die Funktionszuordnungen sind Quellbefunde. Ohne zugeordnete Original-Scriptbytes sind sie noch kein Beleg dafür, welche konkrete Quest sie verwendet.
+
+### Dispatch und Ausführungsrahmen
+
+- Der Interpreter liest ein Bytecode-Opcode und verdoppelt es als Offset in die Handler-Tabelle ab **$80:E5A4**. Die portable Rekonstruktion führt 4096 Opcode-Schritte als Budget; einzelne Handler erhöhen die aufgelaufenen Kosten zusätzlich (unter anderem um 63 oder 255). Beim Erreichen des Limits wird an **$80:CC3F** übergeben. Das ist eine Schutz-/Fortsetzungsgrenze im rekonstruierten Dispatch, keine ausgelesene Quest-Schrittlänge.
+- Handler liefern die Kontrollresultate NEXT, YIELD, HANDOFF oder END. NEXT setzt im aktuellen Script fort, YIELD parkt den Slot für spätere Verarbeitung, HANDOFF verlässt diesen portablen Handlerpfad in Richtung nativer Routine, END beendet den Slot. Nicht jeder Tabellenplatz ist als eigenständiger portabler Handler rekonstruiert.
+- Der Byte-Leser bei **$80:E8B9** liest ein Scriptbyte. Läuft der 16-Bit-Index Y über, wird die Scriptbank weitergeschaltet und Y auf **$8000** gesetzt. Der Wortleser bei **$80:E8AD** kombiniert Low- und High-Byte little-endian. Diese Regeln sind für Scriptoperanden relevant; sie beschreiben nicht automatisch jedes Datenformat im Spiel.
+- Der GOTO-Pfad bei **$80:D2A2** bildet Zieladresse aus der Scriptbasis bei **$0A42** plus gelesenem 16-Bit-Wort. Ein nicht genommenes GOTO überspringt den zweibyteigen Zieloperand. Daraus folgt eine Basis-relative Adresse im untersuchten Pfad, nicht eine allgemeine 24-Bit-Sprungweite.
+
+### Slotzustand, Warten und Aufrufrahmen
+
+- Der interne Rahmen sieht **acht Eventslots** vor. Pro Slot sind ein Timerbyte, ein 3-Byte-Scriptzeiger (16-Bit-Offset plus Bank) und Slotbits vorhanden. Die im Header benannten WRAM-Adressen sind Timer **$7FD18C**, Zeiger **$7FD134**, Slotbits **$7FD14C**.
+- Beim WAIT-Opcode **$11** wird ein Frameoperand gelesen, das Timerbyte mit gesetztem Bit 7 und den unteren sieben Bit als Zähler abgelegt sowie die aktuelle Fortsetzungsposition gesichert. Der Timerpfad prüft/aktualisiert diese Slotzustände. Die konkreten Zeitwerte hängen vom Scriptbyte ab; eine Zuordnung zu Questdialogen oder sichtbaren Echtzeitframes ist hier nicht vorgenommen.
+- CALL **$A9** und RETURN **$AA** sichern beziehungsweise restaurieren Scriptbank/-zeiger, Slotvariablen und Bedingungszustand. Die Quellstruktur beschreibt 13 Callframes mit je 10 Bytes. Das ist die Kapazität des rekonstruierten Speichermodells, kein Beleg, dass reale Spielskripte 13 Ebenen ausnutzen.
+- Die Slotvariablen liegen in einem stride-basierten Bereich; der interne Header legt vier Slotvariablen pro Slot aus. Separate globale Scriptvariablen und allgemeine Eventflags haben eigene WRAM-Bereiche.
+
+### Steuer- und Variablenfamilien
+
+- **$00** sowie die im Handlerindex als End-/Aliasfälle markierten **$07, $2C–$2E, $56, $62, $93, $9B, $AC, $AD** beenden den aktuellen portablen Slotpfad. Diese Aufzählung sagt nicht aus, dass alle Aliase in Originaldaten gleich häufig vorkommen.
+- **$01/$0C** prüfen ein Eventflag und verzweigen; **$08/$09** setzen/löschen Flagzustände. **$0D/$71** vergleichen den allgemeinen Wert an **$0692**. Die Handler unterscheiden sich in Operand- und Branchpfad; eine Questbedeutung eines einzelnen Flagbits folgt daraus nicht.
+- **$2F–$34** umfassen Schreiben, Addieren, Subtrahieren, Inkrementieren und Dekrementieren von Scriptvariablen. **$35–$40** decken Vergleichs-/Branchvarianten ab, einschließlich Vergleich gegen Wertoperand und Bedingungen wie gleich, größer/kleiner oder mindestens/höchstens. Vorzeichen- und Breitenfragen sind je Handler zu prüfen; der Gruppenname allein belegt keine signed-Semantik.
+- Der Value-Resolver unterscheidet in seinem jeweiligen Operandpfad Byte-Literale, globale Variablenreferenzen und spezielle Slot-/Indirektfälle. Der sichtbare Bereich **$A0–$BF** adressiert globale Variablen; Werte **unter $A0** sind in diesem Pfad unmittelbar. Die Resolver-Funktion für Variablenreferenzen kennt außerdem lokale Referenzen **$C0–$DF**. Diese Aussagen betreffen unterschiedliche Resolverpfade; **$FB–$FF** sind hier nicht als benannte Originalvariablen interpretiert.
+
+### Handlerinventar und Grenzen der Rekonstruktion
+
+Die Handlerenum gruppiert neben Kontrollfluss, Flag-/Variablenoperationen auch Objektbit- und Objekt-/Zell-/Punktbedingungen, Actor-Aktionen und Platzierung, Bewegung/Warten, Verbergen/Anzeigen/Schieben, Kamera-/Layer-/PPU-/Redraw-/Scroll-/Shake-Operationen sowie Audio. Damit ist eine breite Opcodefamilie im Quellcode erschlossen. Ein Opcodegruppenname belegt weder seinen Operandplan vollständig noch eine konkrete räumliche oder narrative Wirkung. Handler, die an Actor-Opcode-Module oder native Pfade übergeben, müssen mit deren Implementierung und konkreten Scriptrecords verbunden werden.
+
+**Bestätigt durch Quellcode:** Slotanzahl und WRAM-Struktur, Dispatchadresse, Byte-/Wortleser, Bankwechsel am Wrap, Basis+Wort-GOTO, WAIT-Speicherung, CALL/RETURN-Rahmen sowie die genannten Handlerfamilien und Kontrollresultate.
+
+**Noch offen:** konkrete ROM-Scriptbytes je Karte/Quest, Flag-IDs und ihre Storybedeutungen, exakte Operand-/Vorzeichenregeln jedes einzelnen Handlers, vollständige Zieladressen aller HANDOFFs, Actor-/native Unterpfade, Laufzeitreihenfolge bei konkurrierenden Slots und Verknüpfung mit beobachteten Rätseln. Der hier verfügbare Nachweis ordnet daher keine konkreten Eventflags Arek, Kapselmonstern oder einzelnen Questketten zu.
+
+### Geprüfte Quellstellen
+
+`lib/lufia2-decomp/src/field/event_script_internal.h`, `field_event_script.c`, `field_event_value.c`. Bezugspunkte: Dispatchtabelle **$80:E5A4**, Byte/Wortleser **$80:E8B9/$80:E8AD**, GOTO **$80:D2A2**, Opcode-Limit-Handoff **$80:CC3F**. Für ROM-Daten-Zuordnung bleiben die Karten-/Listenquellen aus der obigen Quellenkarte maßgeblich; in diesem Arbeitsschritt wurden keine neuen ROMbytes dekodiert und kein Emulatorlauf ausgeführt.
