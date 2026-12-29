@@ -212,3 +212,8 @@ Mapped Lufia's feature-key writes through pinned `recomp-ui` and generic config 
 ## SRAM migration and normal-shutdown write
 
 Traced the generic SRAM migration guard and precedence: only root `saves` migrates `saves/lufia2.srm` to `saves/save.srm`, and any readable destination blocks migration. Japanese save roots are excluded. Mapped the unchecked 4096-byte copy loop and distinguished shutdown's direct `RtlWriteSram` from the checked temp/backup `RtlTryWriteSram` path. Updated the save report and coverage ledger. No fixture or fault injection run.
+
+
+## Test registration audit
+
+Ran `ctest --test-dir build/decomp-tests -N`: zero tests are registered. Source inspection explains the gap: the decomp library only includes CTest/resource-cli when it is configured top-level, while this host build embeds it; root CMake forces `SNESRECOMP_PLATFORM_BUILD_TESTS=OFF`; optional root battle test source is absent. `BUILD_TESTING=ON` alone therefore does not produce runnable tests in this checkout. Updated the coverage ledger. No tests were run in this pass because none are registered.
