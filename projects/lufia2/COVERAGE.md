@@ -24,7 +24,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 | Audio / SPC | Partial | SPC protocol/data transfer report covers host/APU boundary; no ROM-backed sample/track inventory or PCM equivalence claim here. |
 | RNG / arithmetic | Unknown | No global callsite and bit-width audit consolidated yet. |
 | Ancient Cave | Partial | Generator grid/header structure, RNG helpers, item filtering, entry/exit carry, and defeat reset are mapped in the [Ancient Cave report](research/ancient-cave-generator-and-state.md). ROM table values, deterministic seed fixtures, complete encounter/loot distribution, and original-runtime parity remain open. |
-| Tests / build | Partial | Historical build success is recorded with limits; current CTest coverage is not yet a sufficient subsystem regression suite. |
+| Tests / build | Partial | The existing Linux build reran successfully (`cmake --build build/linux --parallel 2`, exit 0); CTest exits 0 but reports no tests found. Fresh configuration still has the recorded missing-OpenGL-dev-libraries limitation; no ROM runtime was run. |
 
 ## Evidence categories
 
