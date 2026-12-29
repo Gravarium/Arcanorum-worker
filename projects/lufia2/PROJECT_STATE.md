@@ -194,3 +194,8 @@ Source tracing now covers the 680-entry SNES resource pointer table and `$80:8E9
 ## Resource decoder smoke evidence
 
 A synthetic C smoke check passed against the resource decoder for literal output, overlapping back-references, bad-reference detection, and the zero-length stream edge. The test source is archived under `tools/resource_codec_smoke.c`; it is not part of CTest and does not validate any actual ROM stream. The ROM remains absent from the current workspace.
+
+
+## Enemy formation reorder follow-up
+
+Source tracing now covers the `$85:E174` enemy reorder and its target-mask/turn-queue remapping. Display, auxiliary, battler and action records follow the six-slot permutation; bytes marked with bit 7 are preserved by the target remapper, live queue actors are remapped, and `$FF` tombstones are skipped. This is a data-identity path, not enemy AI behavior. Runtime and ROM data validation remain open.
