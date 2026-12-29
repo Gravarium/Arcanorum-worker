@@ -1,0 +1,61 @@
+# Mapwechsel: Resetumfang der Feld-Eventzustände
+
+**Arbeitsstand:** statischer Sourcebefund zum Map-Installationspfad  
+**Abgrenzung:** Dies beschreibt WRAM-Initialisierung beim Kartenladen. Es ist nicht der Host-INI-Reset, kein Savegame-Reset und keine Aussage über SRAM-Persistenz.
+
+## Aufrufreihenfolge beim Map-Installieren
+
+Im regulären Map-Installationszweig von `Lufia2FieldInstallMap` ist folgende Reihenfolge sichtbar:
+
+1. Mapressourcen laden (`$80:EAE7`).
+2. Mapattribute-/Gridbereich installieren.
+3. `$83:B581`: `Lufia2FieldResetMapEventState`.
+4. `$80:EA5B`: `Lufia2FieldInitializePendingObjects`.
+5. zwei weitere Karten-/Actor-Initialisierungspfade (`$83:86EA`, `$83:8728`).
+
+Der Branch läuft, wenn das Map-Loaded-Bit vor dem Installationspfad gesetzt war. Der Reset ist daher an Mapinstallation gekoppelt; das allein bestimmt noch nicht, ob jeder Spielzustandswechsel denselben Branch nimmt.
+
+## Was der Reset konkret überschreibt
+
+`Lufia2FieldResetMapEventState` erhält in A ein Byte und X16. Es schreibt den Wert in folgende WRAM-Bereiche:
+
+- `$7F:D104-$7F:D133`: 48 Bytes ab dem neutral benannten Feld `WRAM_UNK_7FD104`.
+- `$7F:D1A3-$7F:D2A2`: vier parallele 64-Byte-Arrays für Eventpunkt-X, Eventpunkt-Y, Copy-X und Copy-Y.
+- `$7F:D114-$7F:D133`: anschließend nochmals 32 Event-Value-Variable-Bytes.
+
+Der Value-Variablenbereich liegt innerhalb des zuvor gelöschten 48-Byte-Bereichs. Diese überlappende Nullung ist im Source sichtbar; die Feldnamen allein sagen nicht, dass die beiden Bereiche unabhängige Strukturen sind.
+
+Da `TransferDirectToA` den Direct-Page-Wert in A lädt und die WRAM-Nullschleifen daraus schreiben, wird in diesem Entry der Direct-Page-Wert in die Bereiche geschrieben. Die häufige Nullinitialisierung ist vom aufrufenden CPU-Kontext abhängig; ohne Call-State-Dump ist nicht pauschal behauptet, dass A bei jedem möglichen Eintritt null ist.
+
+## Andere Eventdaten und ihre Behandlung
+
+`Lufia2FieldInitializeMapEvents` bei `$80:E844` löscht separat 32 Event-Call-Records mit 4-Byte-Schrittweite und baut anschließend anhand der Map-ID den Scriptbasiszeiger auf.
+
+Die Resetfunktion `$83:B581` selbst schreibt nicht in die im Source benannten Bereiche:
+
+- Script-Flagbytes ab `$7F:D100`,
+- Eventslot-Pointer ab `$7F:D134`,
+- Eventtimer ab `$7F:D18C`,
+- Event-Skriptbasis ab `$7F:D194`.
+
+Das heißt nur, dass diese Adressen von genau diesem Reset-Body nicht direkt beschrieben werden. Map-Header-/Scriptinitialisierung im restlichen Ladepfad kann sie unabhängig davon lesen oder ändern; daraus folgt keine Persistenzgarantie.
+
+## Gesicherte Aussage über Resetverhalten
+
+Beim beschriebenen Map-Installationspfad werden Eventpunktkoordinaten und der betreffende Map-Event-WRAM-Bereich neu beschrieben, danach Pending-Objekte neu initialisiert. Das ist klar von Konfigurationsdateien/INI getrennt. Ob Eventslot-Timer oder andere Flags beim Mapwechsel fortbestehen oder in nachfolgenden Routinen neu initialisiert werden, muss separat über alle Writer und Caller geschlossen werden.
+
+## Offene Fragen
+
+1. Bedeutung der 48 Bytes bei `$7F:D104` und Grund für die überlappende zweite Variablenlöschung.
+2. Aufruferkontexte und Eingangswert A bei jeder Mapinstallationsvariante.
+3. Vollständige Lifecycle-Audit der Timer-/Slotpointer-/Scriptflagbytes über Wechsel, Fade, Reload und Save/Load.
+4. Unterschied zwischen normaler Map und Cave-/Ancient-Cave-Installationspfad.
+5. Tests mit ROM-/WRAM-Referenzzuständen vor und nach Mapwechsel.
+
+## Quellen
+
+- `lib/lufia2-decomp/src/field/field_map_install.c`
+- `lib/lufia2-decomp/src/field/field_event_reset.c`
+- `lib/lufia2-decomp/src/field/field_pending_initialization.c`
+- `lib/lufia2-decomp/src/field/field_map_load.c`
+- `lib/lufia2-decomp/src/system/wram.h`
