@@ -202,3 +202,8 @@ Traced Lufia's local config.ini/platform.ini readers: defaults are generated onl
 ## Generic host INI parser boundary
 
 Read `ParseConfigFile`, `ParseOneConfigFile`, `GetIniSection`, and `ParseBool` in the pinned `snesrecomp` dependency. Confirmed seeded defaults; recognized `[Video]`/`[Emulation]` host sections; `[Lufia2Features]` rejected by the generic parser but subsequently read by Lufia's local parser; sequential assignments and relative `!include` handling; depth cap 10; and exact generic boolean spellings. Updated the host settings report and coverage ledger. Source audit only; no build, test, ROM, or runtime check.
+
+
+## INI persistence write path
+
+Mapped Lufia's feature-key writes through pinned `recomp-ui` and generic config writes through pinned `snesrecomp`. Both rewrite files directly with `wb`; the Lufia helper returns no status and the runner checks only open failure, not write/close results. First-match duplicate behavior and pass-through of Lufia feature settings are documented. No tests or fault injection run.
