@@ -18,6 +18,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md)
 - [Poker hand evaluation](research/poker-hand-evaluation-source-map.md)
 - [Card-table rounds and payouts](research/card-table-round-and-payout-source-map.md)
+- [Board-game session and payouts](research/board-game-session-and-payout-source-map.md)
 - [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md)
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md)
 - [Capsule monster battle link and turn](research/capsule-monster-battle-link-and-turn.md)
