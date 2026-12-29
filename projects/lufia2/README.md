@@ -10,6 +10,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/contact-class.md](research/contact-class.md) — field-contact calculation and battle selector trace.
 - [research/field-contact-event-flow.md](research/field-contact-event-flow.md) — field tick order, actor touch scan, battle transition, pending-event path and event-list start.
 - [research/field-player-movement-collision.md](research/field-player-movement-collision.md) — player update order, map-cell probes, directional collision masks and actor occupancy.
+- [research/field-map-transition-load.md](research/field-map-transition-load.md) — destination setup, map resource sections, header records and per-map event pointer initialization.
 - [research/reset-save-config.md](research/reset-save-config.md) — SNES reset, SRAM save records, and desktop INI behavior.
 - [research/save-record-map.md](research/save-record-map.md) — outer SRAM slots and the packed inner save record.
 - [research/field-event-vm.md](research/field-event-vm.md) — field-event VM state, dispatcher and representative opcode families.
