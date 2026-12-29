@@ -362,4 +362,4 @@ Checked the `$80:E844` consumer in `recomp/program/usa.asm`: it loads `$8F:8000,
 
 ## L2RD inventory parser tests
 
-Added `tools/test_l2rooms_inventory.py` with synthetic fixtures for valid raw structure, duplicate map IDs, CRC mismatch, and compressed decoded-size range rejection. Fetched the archived parser and ran the same test file in `/tmp` using `python3 -m unittest discover -s /tmp/l2rd-inventory-tests -p 'test_*.py' -v`: all 4 passed. The test only checks parser structure; no original ROM or real map payload is used. Added the reproducible archive command to README, state, and coverage.
+Added `tools/test_l2rooms_inventory.py` with synthetic fixtures for valid raw and codec-2 structures, duplicate map IDs, CRC mismatch, and compressed decoded-size range rejection. Fetched the archived parser and current test file and ran them in `/tmp` using `python3 -m unittest discover -s /tmp/l2rd-inventory-tests -p 'test_*.py' -v`: all 5 passed. The test only checks parser structure; no original ROM or real map payload is used. Added the reproducible archive command to README, state, and coverage.
