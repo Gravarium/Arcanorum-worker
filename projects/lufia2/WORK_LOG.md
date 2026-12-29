@@ -432,3 +432,8 @@ Added a source/listing trace for the four-entry menu party list: add/remove scan
 ## Ancient Cave spell-chest fallback
 
 Followed the `$83:9192` spell-chest path through `$83:C652`: a 0..34 candidate is checked against 36 bytes at offset `$96` in up to four menu-party records; a match falls back to one of nine entries in the common-item table, and a miss writes the candidate with the `$80` chest marker. The helper resolves record pointers via `$85:9EBA` and skips `$FF` party IDs. Player-facing spell names, candidate-table meaning, concrete fallback items, and ROM/runtime confirmation remain open. See [the Ancient Cave report](research/ancient-cave-generator-and-state.md).
+
+
+## Party spell insertion path distinction
+
+The spell report now separates the text-event grant handler (`$80:A489` → `$82:FD3D`) from the shop storage helper (`$82:E1DE`). The event grant checks member applicability and existing entries before inserting into the first `$FF` of the 36-byte list; the shop helper's own body scans for the first `$FF` and stores the selected spell, while upstream duplicate/eligibility gating remains a caller-data question. Both use the member-record list at `+$96`. No ROM-backed event/shop records were available. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
