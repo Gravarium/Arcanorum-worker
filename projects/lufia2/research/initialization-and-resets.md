@@ -241,3 +241,13 @@ Gezielt am verfügbaren Submodul `91041650eadc44c80801a24eca026ecf43689590` gege
 - Die benannten Reset-, Save-/Load-, Recovery- und Ancient-Cave-Funktionen existieren im aktuellen Submodul weiterhin. Diese Existenzprüfung bestätigt nicht jede frühere Detailaussage bytegenau; dafür bleiben die direkt beschriebenen aktuellen Quellpfade maßgeblich.
 
 **Beleggrenze:** Das ist eine gezielte Gegenprüfung am aktuellen Pin, kein Vergleich mit der nicht mehr lokal verfügbaren alten Quellrevision und keine erneute ROM-Differential- oder Laufzeitprüfung. Der lokale Checkout enthält keine USA-ROM/gamedata-Payload.
+
+## Niederlage außerhalb der Ahnenhöhle: Kampfresultat bis Session-Setup
+
+Am aktuellen Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590 wurden src/battle/battle_outcome.c, src/field/field_battle_transition.c und src/field/field_session_setup.c bis zum Sessioneinstieg verbunden:
+
+1. $85:9401 (Lufia2BattleCheckOutcome) prüft vier Party- und sechs Enemyrecord-Slots. Bei nichtnullen Records entscheidet in diesem Zweig das Statusbit $04. Die Routine schreibt Ergebnis 0, wenn kein Enemyrecord mehr als aktiv erkannt wird, oder Ergebnis 1, wenn Enemy noch vorhanden sind und kein Partyrecord ohne das Bit gefunden wurde. Beim Party-Niederlagezweig werden danach Statusbytes der vier Partyrecordslots gelöscht.
+2. $83:83EB prüft das Ergebnisbyte. Ergebnis 1 auf Map $F0 oder $F1 führt zu $84:8B9C (Lufia2AncientCaveDefeat). Ergebnis 1 auf anderen Maps setzt Stack $1FFF und übergibt an $83:ACEF (Lufia2FieldSelectSessionSetup).
+3. Ergebnis ungleich 1 folgt dem normalen visuellen Feldrückkehrpfad; bei Battle-Source ungleich $FF ruft er zusätzlich den Feld-Transition-Helper auf, danach den Punkt-Eventstart $80:E722.
+
+Grenze: Der statische Pfad benennt weder den UI-Text noch eine vollständige Game-Over-, Continue-, Wiederbelebungs- oder HP-/MP-Wiederherstellungsregel. $83:ACEF ist nur als Session-Setup-Einstieg bestätigt. Keine Original-ROM-Laufzeitbeobachtung dieses Niederlagepfads.
