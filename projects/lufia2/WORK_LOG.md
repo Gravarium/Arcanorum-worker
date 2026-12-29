@@ -182,3 +182,8 @@ Mapped the cure sequence ($20,$10,$08), RNG scale bound 7, success comparison 4,
 ## Status marker lifecycle
 
 Connected marker synchronization to the status-message path, the shared frame-input upkeep, and battle-results cleanup. The status-message routine requests 45 frame-input iterations; each upkeep call runs the five-record icon animator before waiting on DP $40. At battle-results entry, the clear routine resets each marker record's first byte and five sprite-state words, but does not zero all four marker-record bytes or battler statuses. Added the path and boundaries to the [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+## Battle party reorder and marker association
+
+Mapped the battle formation swap: it exchanges party IDs, two-byte battler pointers, and both halves of each complete four-byte status marker record before swapping formation blocks and redrawing. Capsule slot 4 is outside the party swap selection. The source supports marker ownership following the party actor through reorder; no runtime/UI case was run.
