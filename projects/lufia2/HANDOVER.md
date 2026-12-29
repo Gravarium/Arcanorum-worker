@@ -93,3 +93,7 @@ Der Party-Target-Cursor zählt fünf Slots; vier werden aus normalen Party-Recor
 ## Zusätzlicher Befund: Battle-Target-Auswahl
 
 Die Target-VM unterscheidet Startseite über Request-Bit 7 und Bestätigung über die unteren zwei Modusbits. Der spezielle Mehrfachmodus läuft über genau vier reguläre Party-Selected-Bytes; publizierte Masken filtern unavailable Records heraus. Das fünfte Partyarray-Element bleibt $FF-gesperrt und ist nicht als Capsule-Ziel identifiziert. [battle.md](research/battle.md) enthält Kontrollfluss, Maskenpfad und Quellfundstellen; der Befund ist statisch, ohne ROM-/Laufzeitprüfung.
+
+## Zusätzlicher Befund: Zielmasken-Fallback
+
+Der Resolver behält angeforderte aktive Ziele bei; wenn keine aktive Schnittmenge besteht, wählt er über RandomScale(6) aus einer ROM-Bit-Tabelle wiederholt ein aktives Ziel derselben Seite. PartyActiveMask umfasst vier reguläre Slots, EnemyActiveMask sechs. Tabellendaten sind in dieser Quellprüfung nicht gelesen; keine Laufzeitprüfung. Siehe [battle.md](research/battle.md).
