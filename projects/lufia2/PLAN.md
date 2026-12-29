@@ -1180,3 +1180,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `BattleScriptValue`: 16-Bit-Literal bei Bit15=0; bei Bit15=1 Variablendeskriptor. Descriptor-Bit7 trennt global/lokal; low7 wählt Slot; Werte sind 16-bit. Globaler Bereich `$7F:F40E + slot*2`; lokal über A-/B-Basis in `$BE/$C1` und DP offset `$0015`.
 - Direct-read-Opcodeoperanden können den Bit7-Selektor ohne `BattleScriptValue`-Marker nutzen. Konkrete Slottitel und Tabellen-/Scriptpayload fehlen.
 - Ergänzt in `research/battle.md`, `README.md`, `HANDOVER.md`. Statische Quellverfolgung; keine ROM-/Runtimeprüfung.
+
+### Feld-Condition-VM und Flag-Branches kartiert (2026-12-29)
+
+- Condition-Opcodefamilien `$04/$05/$70`, `$12/$13/$6D`, `$14-$18`, `$20`, `$6E/$6F`, `$72-$77`, `$87-$89` und `$94-$96` den Handlerpfaden zugeordnet.
+- Operandformen für Leader-, Zellen- und Objektprüfungen, Condition-Listen bis `$FF`, Resultbytes, Scriptflagvergleich und Branch-Tails dokumentiert; `$14` explizit als Sonderpfad statt vereinfachter generischer OR-Regel festgehalten.
+- Ergänzt: `research/events-and-puzzles.md`. Ausschließlich quellseitige Verfolgung; Karten-/Questoperanden und Original-Laufzeitpfade bleiben ohne Datenpayload offen.
