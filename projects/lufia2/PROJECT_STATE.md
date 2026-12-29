@@ -347,3 +347,6 @@ The target-action report now traces the `$85:D025` action-bias producer: script-
 
 
 The actor-bias resolver now has four synthetic checks for its non-enemy lookup, active-enemy scan/group-flag complement, and no-enemy fallback. Its source-defined table-derived group index has no local bounds check; original data and valid index domain remain unknown.
+
+
+The target-action report now details the HP/MP application clamp order at 16-bit width: original nonzero changes are recorded before bounds, HP clamps at max/zero, and MP adjusts its working delta at max/zero. This is a source trace only; no full parent-path fixture or original-ROM runtime check was added. A separate exact-pointer ledger for the cloned technical basis and archive boundary is in [HANDOVER.md](HANDOVER.md) and [SOURCE_BASIS.md](SOURCE_BASIS.md).
