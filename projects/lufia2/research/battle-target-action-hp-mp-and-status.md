@@ -85,3 +85,10 @@ The producer `Lufia2BattleCalculateActionBias` at `$85:D025` first clears the bi
 The producer then resolves the target marker through `$85:C168` and reads bit 0 of target record offset `+16`. If that bit is set and action flag `$80` is clear, it adds `$60` to the bias at 8-bit width; otherwise it keeps the bias. The result is stored as a word at action-work offset `+4`, which the target-action routine names `DAMAGE_FACTOR`.
 
 Added `tools/battle_action_bias_test.c`: five synthetic cases pass for script-context off/on, action flags `$40/$80`, the target-record bit, the derived byte and final work-field store. The harness stubs the actor resolver with supplied 0/1 values; it does not test actor-index or enemy-group lookup data, the full target application, or original runtime values. Strict C11 compile/run passed.
+
+
+### Actor-bias resolver details and synthetic checks
+
+The `$85:D080` resolver has two source branches. For a marker with bit 7 clear, it reads the low byte of `$97:FE26 + marker`, shifts right once and masks with 1. For a bit-7 marker, it scans enemy pointer slots 5 down to 0; a candidate must have a nonzero record pointer, status bit `$04` clear, and a nonzero group-flag byte for the scanned slot. On finding one, it masks the marker with `$7F`, reads the corresponding `$97:FE26` entry, uses that result as an index into the six-byte enemy-group-flag array, and returns that byte XOR 1. If no candidate qualifies, it returns the direct-page register value; the wrapper guard requires DP=0.
+
+Added `tools/battle_actor_bias_flag_test.c`: four synthetic cases pass for the non-enemy indexed bit, two mapped enemy-group flag outcomes, and the no-active-enemy fallback. The fixtures validate branch/arithmetic behavior only; original `$97:FE26` entries, group flags, and semantic meaning remain unknown. Strict C11 compile/run passed.
