@@ -746,3 +746,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Masken/Transformationsfakten sind quellverifiziert; semantische Gelände-/Kollisionslabels und reale Datenwerte bleiben ohne ROM-/gamedata-Payload offen.
 - Walker-Datei: `research/field-and-collision.md`. Keine Tests oder Laufzeitbeobachtung.
 - Nächste Arbeit: konkrete übergeordnete Reihenfolge der Pack-/Unpack-/Probeaufbaupfade verfolgen und verbleibende Index-/Zellenrandbedingungen prüfen.
+
+
+### Attribut-Aufrufreihenfolge ergänzt am 2026-12-29
+
+- Der Karteninstallationspfad baut gepackte Cellattribute ab `$7F:C000`; im untersuchten Resume-Pfad folgt danach `FieldTraceCellEdges` (`$80:F821`), das zunächst `FieldUnpackAttributes` (`$80:ED0E`) ausführt.
+- Ein späterer `FieldReloadMap`-Pfad ruft `FieldBuildAttributes` (`$80:ED9C`) auf und erzeugt das finale Grid ab `$7E:4000`. Das ist für diesen Resume-Pfad belegt, nicht als universeller Ablauf für alle Mapwechsel.
+- Weitere Tracer-Callsites (`$83:B41C/$83:8592/$8E:B299`) und `FieldClearCellFlagsAndPublish` (`$80:FBCE`) sind getrennte Aufrufer. Letzterer entpackt, löscht Flags und publiziert, baut aber nicht unmittelbar das finale Attributgrid.
+- Bericht: `research/field-and-collision.md`. Keine ROM-/gamedata-Payload oder Original-Laufzeitbeobachtung verfügbar; echte Layerwerte und tatsächliche Aufrufhäufigkeit bleiben offen.
+- Nächste Arbeit: die drei zusätzlichen Tracer-Callsites jeweils bis zu ihrem übergeordneten Setup-/Redraw-Grund verfolgen; anschließend Bewegungsprobe → Zellcode → Region/Event-Callbacks verbinden.
