@@ -17,6 +17,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md)
 - [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md)
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md)
+- [Capsule monster battle link and turn](research/capsule-monster-battle-link-and-turn.md)
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md)
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
