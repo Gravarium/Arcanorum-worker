@@ -98,3 +98,7 @@ Host INI behavior: Lufia's local readers treat section/key case-insensitively, s
 
 
 INI write-side coverage: traced Lufia's per-key helper and the generic runner's `WriteConfigFile`. Both preserve unrelated content and directly reopen with `wb`; the Lufia helper returns no status, while the generic writer only reports open failure. Duplicate-key and atomicity/fault behavior are bounded as documented in the [host settings report](research/host-settings-console-reset-persistence.md); no injected failure or runtime fixture was used.
+
+
+
+World encounter battle-loader join: the staged style byte is consumed as battle background ID; world source 1 selects generated group loading, then generated slot 0 is loaded. The world special branch's group selection is distinct from the battle loader's source-$FF special-record path. Six generated group bytes feed enemy slots $1345..$134A through the record region at $7F:F756. Concrete encounter table data and background meaning remain unverified. See [world encounter report](research/world-map-encounter-selection.md).
