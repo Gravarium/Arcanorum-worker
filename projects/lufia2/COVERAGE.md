@@ -181,3 +181,6 @@ Event VM point-box setters: `$55/$69` now have a source trace for direct versus 
 
 
 Capsule battle turn gate: the source-extracted queue entry has two passing synthetic checks for zero record pointer and status-byte intersection with mask `$2C`; both preserve the queue region and exit before random priority. Eligible capsule scheduling, original parameter/table reachability, and ROM/runtime confirmation remain open. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
+
+
+Capsule action parameter: source confirms the 16-bit action-work parameter at `$7F:F456`, doubled lookup through `$97:F63B`, low-byte message lookup and high-byte action-effect routing. No Capsule-specific producer or table values were established; generic party-command stores are separate. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
