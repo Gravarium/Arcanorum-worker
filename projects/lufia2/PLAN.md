@@ -1252,3 +1252,6 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Weltkarte übergibt Stil, Quelle 1 und Gruppen-ID; Battle-Loader schaltet auf $81:839F und erzeugt Record 0 an $7F:F756.
 - Generator liest 8 Kandidatenbytes pro Gruppenindex, mischt die Candidate-Paare, begrenzt Gruppenauswahl nach Gesamtbreite <25, expandiert auf sechs Enemy-Slots und erzeugt ein Slotflagbyte. Die Count-Tabelle $85:9EA1 und Kandidatendaten bleiben payloadabhängig.
 - Details ergänzt in research/battle.md und research/world-map-and-encounters.md. Keine ROM-/Laufzeitprüfung in diesem Schritt.
+
+
+Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber die Gruppe-zu-Enemy-Expansion besitzt keinen sichtbaren Abbruch bei sechs. Dass die konkrete USA-Payload innerhalb dieser Arbeits-/Recordbreite bleibt, ist weiterhin offen.
