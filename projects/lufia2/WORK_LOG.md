@@ -602,3 +602,6 @@ Multi-target status-chance follow-up: extended the existing synthetic two-target
 
 
 Action-record slot resolver follow-up: mapped `$85:CDFA` from one-hot low-bit marker and optional bit-7 base 6 through doubled slot index to the 16-bit `$85:9EEC` lookup. `Lufia2BattlePublishPartyAction` writes staged actor, target mask, type, and parameter at `$7F:0000+X` offsets 0, 2, 6, and 8. The 12-byte command record to 136-byte DP `$B5` source action join remains open. Added a 12-case synthetic pointer-table harness; strict C11 compile/run passed. Across eight battle/Capsule harnesses, **268 synthetic checks** now pass; no original ROM/runtime behavior is established.
+
+
+Status-chance provenance boundary: documented the eight alternating chance-word offsets as fields in the copied 136-byte action record, the signed-HP cross-side override of work offsets +110 and +114 (20 vs 100), and multi-target division of the full +92..+134 range. The compact request record does not hold these values; the per-action source pointer setup and other authored producers remain unresolved.
