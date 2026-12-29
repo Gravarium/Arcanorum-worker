@@ -277,8 +277,8 @@ Der Spezialdispatch verarbeitet nachweisbar diese Varianten:
 |---|---|---|
 | $C0 | Liest Wort-Item-ID, ruft den Besitzmengenzähler auf und vergleicht den resultierenden Bytewert. | Welche konkreten Dialoge den Test verwenden, hängt von den Textdaten ab. |
 | $C8 / $D0 | Bildet einen Recordpointer über Basis $0BAD plus Index mal $BE, liest ein Wortfeld an Recordoffset $11 bzw. $13, danach Wortvergleich. | Feldbedeutung und verwendete Records ohne Tabellenpayload nicht zugeordnet. |
-| $D8 | Liest ein Byte, setzt den ersten Vergleichswert auf $FF und geht in den gemeinsamen Wortvergleich. | Semantischer Zweck des Tokens offen. |
-| $E0 | Liest einen Record/Bytewert und sucht diesen in 36 Bytes ab $0096; bei Treffer wird $1267 = $FF gesetzt. | Bedeutung der 36-Byte-Liste und konkrete Recordzuordnung offen. |
+| $D8 | Liest ein Byte, setzt DP-Scratchbyte $54 auf $FF, setzt $57 auf $FF und geht in den gemeinsamen Wortvergleich. $55 bleibt ausdrücklich unverändert. | Hohe Bytehälfte des ersten Vergleichswerts ist damit vom vorherigen DP-Zustand abhängig; Zweck offen. |
+| $E0 | Liest einen Record/Bytewert und führt bis zu 36 Vergleiche mit Reads über AbsoluteIndexed-Basis $0096 und hochgezähltem X aus; bei Treffer wird $1267 = $FF gesetzt. | Die tatsächlich adressierte Lookup-Tabelle, ihre Bedeutung und Recordzuordnung sind ohne weitere Datenauswertung offen. |
 | $E8 | Liest Recordfeld $0E als Byte und vergleicht es mit einem folgenden Byteoperand. | Feldbedeutung ohne Datensatzmapping offen. |
 | $F0 | Liest einen Byteoperand. Erster Vergleichswert ist $FF, wenn Zielmap-ID < 2; andernfalls sind es die Zielparameter rechtsverschoben um vier Bit. | Zielmap-/Parameterfälle sind Codepfadfakten; konkrete Übergangsdaten offen. |
 | $F8 | Sucht einen Actor anhand Skriptoperand und testet Flagbit $20 in dessen Actorflagslot. Bei gesetztem Bit wird $1267 = $FF; der Nichttrefferpfad lässt das vorherige Ergebnis stehen. | Actor-ID- und Szenenzuordnung erfordern Skript-/Kartendaten. |
