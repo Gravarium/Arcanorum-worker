@@ -551,3 +551,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Bedingte Objektregion opcode $D5 liest eine Objekt-ID aus dem Script, sucht denselben Mapconditionrecord und benutzt sein Conditionbit zur Auswahl zwischen Eventrecord-Koordinaten bei +2/+6. Fehlende ID führt zum Missing-Object-Pfad. Eventopcodes $05/$04/$70 prüfen dagegen platzierte Objekttypen n+$10 über Position/Box/Boxliste; sie sind ein separater Decoderpfad.
 - Dokumentiert in research/map-and-event-index.md. Keine ROM-/gamedata-Payload; konkrete Records, Scripts, Map-ID-Zuordnung und tatsächliche Laufzeitreihenfolge offen. Keine Tests, kein Build.
 - Nächste Arbeit: den direkten Eventobjekt-Handler mit Field-Object-Recordlayout und Mapinstallation verbinden und prüfen, wann der Reset/Restore der Conditionbits relativ zu Kandidaten-/Rewardpfaden läuft.
+
+
+### Conditionbit-Resetreihenfolge am 2026-12-29
+
+- FieldInstallMap ruft im geladenen Mapzweig nach Mapressourcen-/Attributarbeit den selektiven FieldResetMapEventState auf, danach $80:EA5B, FieldApplyObjectConditions ($83:86EA) und SavedObjectControls ($83:8728).
+- FieldResetMapEventState löscht den Event-WRAMblock, Pointarrays und Scriptvariablen, greift aber nicht auf CHOICE_FLAGS bei $7E:093B zu.
+- FieldResetSavedScene ruft SceneClearActorState auf; diese Routine leert $7E:093B-$7E:097A (64 Bytes). Das ist ein separater Clearpfad.
+- Belegstatus: genaue Schreibmengen der beiden Routinen sind bestätigt; daraus allein folgt keine allgemeine Persistenz zwischen Mapwechseln oder Save-Restore.
+- Bericht research/map-and-event-index.md erweitert. Kein Build/Test/ROMlauf.
+- Nächste Arbeit: Callers von FieldResetScene, FieldResetSavedScene und FieldInstallMap gegeneinanderstellen, um zu klären, welche Transitionpfade den 64-Byte-Bereich tatsächlich neu initialisieren.
