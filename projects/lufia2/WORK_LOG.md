@@ -62,3 +62,8 @@ Traced the `$85:C954` state-packer and `$85:C669` restore path plus party/capsul
 Counted sequential output writes in the pinned party and capsule serializers. The party routine emits 61 bytes per input record and capsule packing emits 23; combined with the previously mapped prefix and 91 raw-tail bytes, these account for 1,041 bytes of the declared 1,077-byte payload, leaving 36 bytes with no writer identified in the traced helpers. Checked the stat-bit and party-stat child routines for X cursor changes; they do not account for the difference. Updated the save report, coverage, and project state. The remaining span is marked unknown, not padding; no fixture or runtime test was available/performed.
 
 Checked the enclosing `$80:90C9` sequence as well: field-save capture `$8E:BA0D`, state packing `$85:C954`, then SRAM encryption/write `$80:9184`. Field capture reaches `$7E:3BBA`, below payload start `$7E:3BC8`; it does not explain the trailing 36-byte span. Added this scope check to the save report.
+
+
+## Arek/Daos shrine evidence scope
+
+Rechecked the existing project references and separated five Daos Shrine map resources (`0x126–0x12A`) from the shrine graphics repair resources (`0x10E`, `0x130`, `0x147`, `0x15C`). Confirmed the documented BPS leaves scripts, actor records, palette and code untouched. Also distinguished `$80:92A4` `Lufia2IntroNmi` (logo/title sequence) from the narrative opening. Updated the Arek/Daos report and project state. The original US ROM is not mounted here, so no complete encoded text/event sweep was performed; no claim that Arek's absence from other original-ROM paths is proved.
