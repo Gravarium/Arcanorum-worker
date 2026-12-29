@@ -29,3 +29,12 @@ The coordinate math, mask checks, actor-state threshold, sprite exemptions, and 
 - No live collision case was rerun against the exact ROM in this workspace.
 
 Next, trace representative normal steps, diagonal/height transitions, solid/non-solid actors, object push, and world-map/vehicle moves with original caller state and full WRAM comparison.
+
+
+## Vehicle transition probe and callers
+
+The pinned `$8E:BBAF` vehicle-transition routine performs a two-cell terrain-attribute check. It starts the probe at the actor tile and calls `$83:FB71`, which resolves the selected field layer's cell, masks the metatile number with `$03FF`, indexes `WRAM_FIELD_METATILE_ATTRIBUTE_BASE`, and returns that metatile's attribute byte. The routine requires the returned byte to equal `$06`. It then loads requested direction from direct-page `$23`, calls `$83:FB12` to move one probe coordinate by one tile (direction table cases: down `Y+1`, left `X-1`, up `Y-1`, right `X+1`), reads the destination cell through `$83:FB71`, and again requires attribute `$06`. The semantic name for attribute value `$06` is not established by this source trace; it should not be guessed as a particular vehicle terrain.
+
+Two source callers place this check in the player movement flow. `$83:BD67` calls it after the movement-region/item-region attempt at `$83:BD5E`; carry set finishes the movement action, while carry clear continues into the existing turn/block handling. `$83:C1FE` calls it from the standard player update only after the direction-blocked probe reports a blocked step; carry set consumes the step, and rejection continues with leader-position/facing checks. Thus it is a conditional fallback on blocked/region movement, not an unconditional vehicle tick.
+
+After the two-cell check, `$8E:BBAF` branches on WRAM `$7F:D0FE` (the pinned source aliases this byte as hidden-party/sprite state elsewhere). A nonzero value enters an actor restoration path and queues field actor update script `$48`. Otherwise the routine compares saved map and tile coordinates at `$7E:089D/$7E:08DD/$7E:085D` to the current map and actor tile; mismatch rejects, and a match queues update script `$49`. These source-visible conditions and script codes are recorded without assigning gameplay names to the unknown saved fields or claiming what `$48/$49` mean. No ROM/runtime case was available to validate the attribute or path semantics.
