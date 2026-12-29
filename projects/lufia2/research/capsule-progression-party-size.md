@@ -1,14 +1,19 @@
 # Capsule progression and party capacity
 
-This report summarizes source-reconstructed capsule-monster progression and the related party storage limits. Evidence comes from `Cellenseres/Lufia2Decomp` revision `91041650eadc44c80801a24eca026ecf43689590`; exact repository pins are recorded in [SOURCE_CHECKOUT.md](../SOURCE_CHECKOUT.md). The data-bearing ROM tables are not present in the code-only program listing, so this report records algorithms and storage shapes without inventing their numerical contents.
+This report summarizes source-reconstructed capsule-monster progression and party storage limits. Evidence comes from `Cellenseres/Lufia2Decomp` revision `91041650eadc44c80801a24eca026ecf43689590`; exact repository pins are recorded in [SOURCE_CHECKOUT.md](../SOURCE_CHECKOUT.md). The data-bearing ROM tables are not present in the code-only program listing, so this report records algorithms and storage shapes without inventing their numerical contents.
 
 ## Party-size evidence
 
+The source distinguishes field scene membership, menu members, battle party slots, and the capsule battler:
+
+- `WRAM_SCENE_PARTY_IDS_COUNT = 5` reserves five field scene party ID bytes at `$7E:0926–$7E:092A`. Scene reset fills all five with `$FF`, then sets the first ID to zero. The field text party add/remove handler uses capacity 5 and writes `$FF` to slot 4 after a removal. This is a five-byte scene list; the exact practical cap on visible followers versus the player needs its actor iteration path.
 - `party_records.c` defines `MENU_PARTY_CAPACITY = 4`. Its add/remove routines operate over four active menu member IDs and update the active member count.
 - The generated WRAM header defines four battle party IDs (`WRAM_BATTLE_PARTY_IDS_COUNT = 4`) and four battle party records.
-- The save packer enumerates seven character records at a fixed source stride; the save-record map documents those persistent character records separately from the active menu party.
-- Capsule save arrays each expose seven entries: saved stats, saved levels, and saved experience. Each capsule's saved experience uses three bytes; each saved stat block is five bytes.
-- These array sizes establish separate active-party and persistent-roster shapes. They do not prove that a capsule occupies or does not occupy a battle slot in every mode; that requires the battle participant setup path.
+- Battle targeting declares five party-side target records. The record builder fills the four party records and separately marks the capsule target record unavailable in this selection structure. This is distinct from the battle capsule record.
+- Battle setup initializes `WRAM_BATTLE_CAPSULE_RECORD` to an invalid pointer, with a conditional path that assigns the capsule record. The capsule-turn routine checks that pointer and the capsule status before queuing a turn as `BATTLE_ACTOR_CAPSULE`. Therefore the source represents the capsule as a separate, conditionally active battle actor, not as one of the four party ID entries. Which battle modes activate it and the exact condition represented by the surrounding `$0A7F` state remain unresolved.
+- The save packer enumerates seven character records at a fixed source stride. Capsule save arrays separately expose seven entries for saved stats, levels, and experience. Each capsule's saved experience uses three bytes; each saved stat block is five bytes.
+
+These dimensions are independently sourced and should not be collapsed into a single “party size” figure: five scene ID cells, four menu/battle party members, a separately stored capsule battle actor, and seven persistent character/capsule save entries.
 
 ## Capsule record selection
 
@@ -58,7 +63,8 @@ The resulting growth amount is added to the form record's base stat bytes and wr
 
 ### Verified from source
 
-- Four active menu members and four battle party ID slots are explicit in the pinned source metadata.
+- Five field scene party ID cells, four active menu member slots, four battle party ID slots, and four battle party records are explicit in the pinned source.
+- The capsule has a separate battle-record pointer and a separate conditional turn-queue path; it is not represented by the four battle party ID entries.
 - Seven persistent character records and seven capsule saved-state entries are present in the save structures.
 - Capsule save arrays use one level byte, three experience bytes, and five saved stat bytes per ID.
 - Experience, form-specific stat growth, food classification, form transitions and ability selection all depend on explicit ROM tables.
@@ -68,7 +74,8 @@ The resulting growth amount is added to the form record's base stat bytes and wr
 - Exact capsule species/form identities and every valid ID/form combination.
 - The complete experience curve, per-form growth rates, food value table, evolution/reversion matrix and ability masks.
 - The exact byte names and bit meanings for each packed form record and all capsule battle effects.
-- Whether the capsule is included in the four battle participant slots for each battle mode.
+- Which battle modes assign a valid capsule battle pointer; the semantics and conditions behind the setup's `$0A7F` branch.
+- The exact practical relation between five field scene ID cells and visible follower count.
 - Exact save/load behavior against the original ROM and the visual timing of form transitions.
 
 No capsule graphics, item descriptions, dialogue, or game assets are reproduced. Static source arithmetic does not supply missing table data or prove all runtime paths.
