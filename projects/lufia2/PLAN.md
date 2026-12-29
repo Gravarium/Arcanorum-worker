@@ -409,3 +409,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Walker-Dateien: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
 - Keine ROM-/Laufzeitprüfung und keine Tests/Builds in diesem Arbeitsschritt. Kein Beleg, dass dieser Pfad den Reset-Zauber oder einen globalen Questreset implementiert.
 - Nächste Schritte: Callerketten von Mapinstall, Szenenwechsel, Spielstart, Save-Restore und Reset-Zauber getrennt vergleichen; die jeweiligen WRAM-/Flag-Schreibmengen nebeneinander dokumentieren.
+
+
+### Vergleich der Feld-Resetpfade am 2026-12-29
+
+- Geprüft: `field_scene_reset.c` und der Map-Display-Setupabschnitt in `field_session_setup.c`, zusätzlich zu Installer/Eventreset und WRAM-Header.
+- Befund: Map-Event-Reset (`$83:B581`), Saved-Scene-Reset (`$83:ADDF`, eingebettet durch `$83:ADCA`) und Session-Map-Setup (`$83:B1A4`-Pfad) löschen unterschiedliche Bereiche. Das Saved-Scene-Reset lädt Actorrecords aus Bank `$87`, leert u. a. Event-/Actor-/Scenezustände und setzt Field-/Mapflags zurück; das Session-Setup setzt zusätzlich acht Eventtimerbytes zurück. Der Bericht hält unbekannte Felder unbekannt.
+- Eine bei der Gegenprüfung bemerkte Flagadresse wurde mit `wram.h` verifiziert und auf `$7E:077E` korrigiert.
+- Walker-Dateien: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
+- Keine ROMdaten, Tests oder Emulatorlauf in diesem Schritt.
+- Nächste Arbeit: Callers der Reset-Zauber- und Load/Restore-Pfade verbinden; erst dann feststellen, ob sie diese Routinen teilen oder getrennte Persistenzpfade verwenden.
