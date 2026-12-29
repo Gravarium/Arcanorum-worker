@@ -229,3 +229,8 @@ The `$50` script-related record field is now tied to its source: active enemy sl
 ## Script offset producer narrowed
 
 The `$4A` word read by battler-script dispatch is written by the `$81:FC0B` record builder when its bank-$96 source contains selector 7 in a zero-terminated selector/word list. The copied 16-bit payload becomes destination offset `$4A`. This traces the producer mechanism; actual payload values, presence in each enemy record, and referenced script contents remain data/runtime gaps.
+
+
+## Archive and source checkout verified
+
+The archive was freshly cloned at commit `9115bd990abed37c8363acce84a2f70f1d00d473`. Recursive submodule materialization succeeded: `projects/lufia2/upstream/Lufia2SNESRecomp` is pinned to the analyzed `8c0c315d036ce38f48c18c1c766c78c7082e180b`, and both dependencies match their listed revisions. This confirms the cloned source used by the audit is reachable from this separate Lufia project area and reproducible with its attribution intact. It is a pinned upstream gitlink, not a second copy of the source tree. No ROM was mounted or executed during this check. Details: [SOURCE_BASIS.md](SOURCE_BASIS.md).
