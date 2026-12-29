@@ -11,6 +11,7 @@ This folder keeps the investigation notes, reproducible source pins, and progres
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md): current graphics-path investigation.
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md): event VM dispatch and object lifecycle notes.
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md): host/APU boundary and audio data transfer notes.
+- [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md): separates INI settings, console reset, SRAM preservation, and derived host state.
 
 ## Provenance
 
