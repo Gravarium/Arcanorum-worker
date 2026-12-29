@@ -37,7 +37,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords sowie Spellpointer und MP-Kostenpfade |
 | `research/capsule-monsters.md` | Kapselmonster, Fütterung, Formfortschritt und Status der synthetischen Quellchecks |
 | `research/arek-and-arek-daos-shrine.md` | vorsichtige Arek-/Schrein-/Storyflag-Spur mit offenen ROM-Belegen |
-| `tests/README.md` | dokumentierter reproduzierbarer Capsule-Harness und dessen Grenzen |
+| `tests/README.md`, `tests/capsule_resume_test.c` | ausführbarer Capsule-Harness-Quelltext, dokumentierte 178 Checks und deren Grenzen |
 
 ## Geplante Berichte
 
