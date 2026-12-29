@@ -187,3 +187,8 @@ Connected marker synchronization to the status-message path, the shared frame-in
 ## Battle party reorder and marker association
 
 Mapped the battle formation swap: it exchanges party IDs, two-byte battler pointers, and both halves of each complete four-byte status marker record before swapping formation blocks and redrawing. Capsule slot 4 is outside the party swap selection. The source supports marker ownership following the party actor through reorder; no runtime/UI case was run.
+
+
+## Party command gate versus queued turn gate
+
+Compared the party command-selection/priority filter ($3C) with selected-turn staging ($10) and queue/action no-turn checks ($2C). The selected-turn bit is included in the no-new-command mask but excluded from the execution-blocking mask, allowing an already-staged party turn to execute without prompting that member twice. Added the exact distinction to the battle report. No ROM or runtime case was used.
