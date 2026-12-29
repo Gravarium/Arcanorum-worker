@@ -699,3 +699,19 @@ Der direkte Weltkarten-Caller belegt, dass nicht jeder Kampf über $83:83EB lauf
 ### Belegstatus und offene Pfade
 
 Diese Zuordnung wurde statisch aus den gepinnten C-Rekonstruktionen verfolgt: field/encounter.c, field/field_battle_transition.c, field/field_actor_contact.c, battle/battle_encounter_loader.c, actor/player_controller.c und world/world_scene.c. Sie nutzt die Pins in SOURCE-CHECKOUT.md; keine ROM-Binärdatei wurde für diesen Schritt ausgeführt und es gab keinen Originalspiel-Laufzeittest. Noch offen sind die vollständige Semantik der Battle-Resultwerte, alle Schreiber für $7FF8A1–$7FF8A5, die Ressourcentabellen und die indirekten Event-Caller.
+
+
+## Battle-Resultatbyte: Schreiber, Leser und Exitfolgen
+
+Das Byte WRAM_FIELD_BATTLE_RESULT liegt bei $7FF8A2 und wird im Kampf nicht nur für eine Feldrückkehrbezeichnung verwendet. Die Callers setzen und lesen es als Kontrollzustand für den Hauptloop und den Exit. Die Quellpfade tragen sicher folgende Werte ein:
+
+- Lufia2BattleCheckOutcome bei $85:93B7 startet zwei Gruppenmarker im Direct Page mit $FF. Es scannt vier Partyrecordpointer und sechs Enemyrecordpointer; ein vorhandener Record ohne Down-Bit $04 setzt den Marker seiner Gruppe auf null. Sind beide Marker null, bleiben auf beiden Seiten noch lebende Records und die Routine kehrt ohne beendeten Kampf zurück. Wenn ein Marker gesetzt bleibt, hat die entsprechende Seite keinen solchen lebenden Record. Der Zweig prüft zuerst den Enemy-Marker: ist er gesetzt, schreibt er Resultat 0. Andernfalls schreibt ein gesetzter Party-Marker Resultat 1 und löscht danach Party-Status. Bei gleichzeitig gesetzten Markern fällt der Code wegen dieser Reihenfolge in den Resultat-0-Zweig. Ob dieser Gleichzeitigkeitspfad im Spiel erreichbar ist, bleibt ungeprüft.
+- Lufia2BattleRunActionPresentation ($81:B08A) und Lufia2BattleCollectiveAction ($81:AB94) schreiben jeweils den Wert 2 vor einer Resultnachricht und einer Warte-/Präsentationsfolge. Das ist ein weiterer Grund, das Byte nicht als boolesches Feld zu lesen.
+- Ein Setupzweig in battle_frame_setup.c und BattleLeave in battle_commands.c schreiben 0. Die ersten beiden Bytes setzen/initialisieren die Schleifensteuerung; BattleLeave setzt nach dem Leeren von Actor-Slots das Resultat zurück.
+- Lufia2BattleFinishMainLoop prüft nur, ob das Byte null ist. Bei null ruft es Ergebnisaufbereitung und anschließend $81:D9E1 (BattleResults) auf. Bei einem Nichtnullwert überspringt es diesen Ergebnisfensterpfad.
+- Battle-Fade-Auswahl behandelt Resultat 1 besonders: bei Source mit gesetztem Vorzeichen folgt der Spezialfade, außer Resourcewert ist 11 oder 37. Andere Werte führen zum regulären Fade.
+- Der Feldübergang prüft ebenfalls explizit nur auf Resultat 1, und nur dort werden Map-ID $F0/$F1 und der Session-Neustartpfad ausgewertet. Das Weltkarten-Encounter kehrt bei Resultat ungleich 1 zur gespeicherten Pose/Position zurück, während Resultat 1 in den Sessionpfad $83:ACEF übergeht.
+
+Daraus sind Kontrollflussbeobachtungen, keine vollständigen Spielsemantiken. Besonders Wert 2 ist als Resultnachrichten-/Loop-Exit-Zustand belegt, aber seine sichtbare Spielerbedeutung und alle erreichbaren Erzeuger müssen aus Daten und weiteren Callers bestimmt werden. Auch der genaue Zusammenhang zwischen Carry-Rückgaben von $85:93B7, Battle-Control-Flags und Resultatbyte braucht noch eine vollständige Caller-/Laufzeitprüfung.
+
+Fundstellen: battle/battle_outcome.c, battle/battle_action_presentation.c, battle/battle_collective_actions.c, battle/battle_loop_internal.c, battle/battle_lifecycle_internal.c, battle/battle_commands.c, field/field_battle_transition.c und world/world_scene.c. Keine ROM-Payload oder Originalspiel-Laufzeit wurde in diesem Schritt verwendet.
