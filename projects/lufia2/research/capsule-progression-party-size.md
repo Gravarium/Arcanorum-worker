@@ -79,3 +79,16 @@ The resulting growth amount is added to the form record's base stat bytes and wr
 - Exact save/load behavior against the original ROM and the visual timing of form transitions.
 
 No capsule graphics, item descriptions, dialogue, or game assets are reproduced. Static source arithmetic does not supply missing table data or prove all runtime paths.
+
+## Source references
+
+All paths below are relative to the pinned `lib/lufia2-decomp` submodule:
+
+- `src/system/wram.h` — scene, menu, battle party, capsule record, and target array sizes/addresses.
+- `src/field/field_scene_reset.c` — initialization of the five scene party ID cells.
+- `src/text/text_party_commands.c` — field party add/remove scans over the five-cell list.
+- `src/party/party_records.c` — four-member menu party add/remove behavior.
+- `src/battle/battle_targets.c` — four party record filling and separate capsule target-unavailable marker.
+- `src/battle/battle_setup_internal.c` — conditional setup of the separate capsule record pointer.
+- `src/battle/battle_turn_order.c` — separate capsule turn eligibility and queue insertion.
+- `src/party/capsule_records.c`, `capsule_experience.c`, `capsule_stat_growth.c`, `capsule_feeding.c`, and `capsule_abilities.c` — capsule record and progression paths summarized above.
