@@ -237,3 +237,8 @@ Ran a temporary C harness against `liblufia2_resource_format.a`; literal output,
 ## Enemy formation reorder and target identity
 
 Traced `$85:E174`: six-slot column-order detection, sort permutation, record copies (display, auxiliary, battler, action), pointer rebuilding, per-old-slot target-bit mapping, fixed action/scratch target fields, and live turn-queue actor remapping while skipping `$FF` tombstones and stopping at zero. The report calls out unstable equal-column swaps and keeps enemy AI choice semantics unknown. Updated battle report and coverage; no ROM/runtime check.
+
+
+## Enemy action record producer boundary
+
+Traced the shared action loader: it calls child `$85:CCCE`, then copies a 12-byte record from `$7F:0000+X` to the pointer at DP `$B8`. The enemy reorder keeps six 12-byte action records aligned and remaps targets, but does not expose the action-record producer or AI choice rules. Recorded unknowns without extrapolating from record layout; updated battle report/coverage. No ROM or runtime case was used.
