@@ -52,3 +52,19 @@ The secondary script pointer loader multiplies the spawn ID by two, reads a word
 Two callers demonstrate separate ways the spawn routine is reached. The text field command path calls Lufia2ActorSpawn directly. The area spawn path chooses coordinates through the shared random-coordinate routine, calls Lufia2ActorSpawn with the requested spawn ID, then writes the chosen fine X/Y positions to the selected slot. These are concrete spawn entrypoints, but not a complete list of all callers or all ID producers.
 
 Evidence: pinned source files field/field_map_install.c, field/field_pending_initialization.c, field/field_probe_records.c, field/field_area_spawn.c, text/text_field_commands.c, actor/actor_slots.c and actor/actor_internal.h at the revisions in SOURCE_CHECKOUT.md.
+
+## Spawn entrypoints and child-spawn opcode families
+
+Call-site search in the pinned decomp source found these families entering the same 32-slot spawn allocator:
+
+| Source path | Evidence in the source | Established behavior |
+|---|---|---|
+| Field event VM, field_event_actors.c | Event handlers $24/$25 enter EventOpSpawn; it reads or resolves coordinates, reads a further byte/value, calls $83:DF87, then calls PlaceSpawnedActor. | Event script can request an actor spawn and place the resulting actor at the computed tile/fine position. Exact event-data role per map remains unknown. |
+| Area spawner, field_area_spawn.c | RandomCoordinateCall runs for each axis; requested spawn ID is passed to $83:DF87; resulting fine X/Y are written to the selected slot. | Area-based actor placement uses the shared RNG path and explicit bounds. |
+| Actor secondary VM, actor_secondary.c | Handler groups include $Cx, $FD, $D4 and $EB spawn handlers. $FD/$D4 use the parent actor's fine position and facing for a child; $Cx calls the allocator using an operand byte as its spawn ID. | Actor script bytecode can create child actors. The handlers then restore the parent slot; some paths copy claimed-object references or request animation state. |
+| Object VM, object_vm.c | Opcode $6x calls ObjectSpawnChild with a spawn ID and signed X/Y offsets. $85 spawns then takes animation; $8A sets signed display offsets; $EE spawns and registers a child through $7F:D0A6. | Object bytecode can create children with offset, animation or registration follow-up. |
+| Text field commands, text_field_commands.c | SpawnObject and SpawnRadialObject call $83:DF87. | Text command paths can also request actor slots; one shown callback is used by radial spawning. |
+
+The shared allocator answers the slot-exhaustion question at the code level: it scans exactly 32 object actor slots and only initializes the first state byte without bit $80. The source does not establish a fallback queue or expansion beyond those 32 slots. This is separate from the 40-slot actor traversal and four active battle/menu party slots described in other reports.
+
+Call-site search is limited to this pinned C source checkout; it does not prove that every native/LLE call site is represented in C or that all script payloads are available. Opcode-to-map and spawn-ID-to-character mappings still require the missing data-bearing payloads.
