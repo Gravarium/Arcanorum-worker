@@ -70,3 +70,8 @@ Der $14-Textopcode besitzt eine eigene Bedingungs-VM mit Flag-/Variablenprüfung
 ## Zusätzlicher Befund: Feld-Party-Skriptbefehle
 
 Die Textbefehle für Add/Remove wurden bis zum Feld-Actor-Rebuilder verfolgt. Fünf Scene-Party-ID-Slots sind vom Vierer-Menü-/Battlearray getrennt; der Kapselrecord ist im Kampf nochmals separat. Ein Codepfad bei fünf belegten Scene-Slots würde den ersten Slot überschreiben, seine Erreichbarkeit bleibt datenabhängig. Details und Fundstellen: [party-and-progression.md](research/party-and-progression.md).
+
+
+## Zusätzlicher Befund: RNG-Seed-Lebenszyklus
+
+Der Bootseed $96 und der Save-Codecseed sind getrennt: Boot seeding in einem Sound-Signaturzweig; Save nutzt RandomScale($70) als Slotseed und verbraucht 2044 Werte zum Codieren bzw. Decodieren. In den geprüften Save-Pack-/Restore-Routinen gibt es keinen expliziten Transfer der RNG-Tabelle/des Cursors. Siehe RNG (research/rng.md), Save (research/menus-and-save.md) und Reset (research/initialization-and-resets.md); Warmstart-RAM-Verhalten bleibt offen.
