@@ -31,8 +31,23 @@ The existing [byte-label inventory](event-opcode-byte-label-inventory.md) finds 
 - No emulator or game runtime was used.
 
 
-## Raw listing comparison and width caveat
+## Raw listing and 65816 width resolution
 
-A targeted search of `recomp/program/usa.asm` finds the call site sequence represented as `JSR $E8B9; ASL A; XBA; LDA #$2A00; XBA; TAX; JMP ($E5A4,X)` near the `$CC35` dispatcher body. The text listing does not annotate the accumulator-width (M) state alongside this sequence. The C source explicitly requires 8-bit A and 16-bit X at the public entry and models the table offset as the full unsigned product `A*2` (so `$A7` becomes `$014E`). The raw instruction text by itself is insufficient to confirm that high-bit cases produce that same 9-bit index: the exact instruction encodings and live M/B state at this point must be checked against the exact ROM or a width-annotated trace. The lookup contract described above is therefore confirmed for the pinned C model; original instruction-level equivalence for all byte values remains an open audit item.
+A targeted search of `recomp/program/usa.asm` finds the dispatcher sequence represented textually as `JSR $E8B9; ASL A; XBA; LDA #$2A00; XBA; TAX; JMP ($E5A4,X)`. The immediate text does not annotate M width, so it must be decoded with the known entry state rather than read as a literal instruction sequence.
 
-The listing search found the indirect jump instruction but no emitted data rows identified as the 256 words at `$80:E5A4`. It is a code listing, not a byte-complete table dump. This corroborates the exact-table gap without proving the table is absent from the ROM.
+Reassembled the code-only USA listing with `scripts/program_listing.py` and ran `scripts/cfg65816.py`'s `Analyzer` from `$80:CC35`, entry `M1/X0` (the function metadata contract). The path reached the indirect jump in 15 explored states. The width-aware decode around dispatch was:
+
+```text
+80CC35 JSR $E8B9  M1/X0
+80CC38 ASL A      M1/X0
+80CC39 XBA        M1/X0
+80CC3A LDA #$00   M1/X0
+80CC3C ROL A      M1/X0
+80CC3D XBA        M1/X0
+80CC3E TAX        M1/X0
+80CC3F JMP ($E5A4,x) M1/X0
+```
+
+This resolves the apparent discrepancy. In M1, the `LDA #$2A00` text contributes a one-byte immediate `$00`; the following byte `$2A` is the separate `ROL A` opcode. `ASL A` puts opcode bit 7 into carry and shifts the low seven bits left. The following XBA/LDA/ROL/XBA sequence places that carry bit in the high byte of A and the shifted low byte in A's low byte. With X16, TAX therefore obtains the full unsigned `opcode*2` value from 0 through $01FE. The source C expression is consistent with the listing-level instruction path, including opcodes at or above $80.
+
+This validates the reconstruction against the pinned textual listing and its declared M/X contract, not against a freshly supplied ROM image. Exact US-ROM bytes and the 256 table words at `$80:E5A4` remain unverified. The code-only listing has no identified data rows for those table entries; this is not evidence that the entries are absent from the ROM.
