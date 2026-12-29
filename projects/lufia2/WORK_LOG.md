@@ -16,6 +16,7 @@ This is a record of work represented in this archive. “Mapped” means source 
 | Graphics | Mapped PPU line history, frame capture, eligibility, ownership, and fallback boundaries. | Original asset completeness and full visual parity remain unverified. |
 | Audio | Mapped host/APU boundary and SPC command/data transfer paths. | No complete ROM-backed track/sample inventory or PCM parity evidence. |
 | Actors, objects, scripts | Preserved the bounded VM dispatch and object lifecycle investigation. | Full opcode, dialogue content, caller, and event coverage is incomplete. |
+| Battle flow | Mapped encounter record generation/loading, turn queueing, three-byte queue execution, and source-level outcome checks. | Full action handlers, status turns, target rules, RNG consumption, tables, and ROM runtime behavior remain open. |
 
 ## Validation actually recorded
 
