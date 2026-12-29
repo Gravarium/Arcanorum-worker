@@ -55,6 +55,15 @@ Die Maske `$10` führt über Apply-Object-Record, Probe-/Bewegungsaufrufe und Ev
 
 Der Key-to-event-data-Join ist weiter aufgelöst: `Lufia2EventMapObject` ruft `Lufia2FieldListSearch` mit Offsetslot `$16` und Stride 10 auf derselben `$7E:F000`-Recordbasis auf. Nach Treffer kopiert es Byte `+1` in `WRAM_FIELD_OBJECT_FLAGS`, Bytes `+2..+3` in das 16-Bit-Feld `WRAM_FIELD_OBJECT_SOURCE_X` und Bytes `+4..+5` in das 16-Bit-Feld `WRAM_FIELD_OBJECT_WIDTH`. Damit ist der in `ObjectChooseInteractionRecord` geprüfte `header byte +5` das obere Byte des geladenen 16-Bit-Width-Felds; `>=2` entspricht dem rohen unsigned Schwellwert `WRAM_FIELD_OBJECT_WIDTH >= $0200`. Das benennt die Code-Verbindung, aber nicht die Einheiten oder die spielseitige Bedeutung von Source-X/Width.
 
+### Nachgelagerte Nutzung der Eventfelder
+
+- `EventPlaceCopyTiles` verwendet `WRAM_FIELD_OBJECT_SOURCE_X/Y` als Quellkoordinaten für einen Tilekopierpfad.
+- `Lufia2FieldMarkRegionObjects` läuft im 8-Bit-A-Modus und berechnet mit `pending_object_X + low8(WRAM_FIELD_OBJECT_WIDTH)` die rechte Grenze sowie `pending_object_Y + object_height + 1` die untere Grenze; beide Additionen speichern die 8-Bit-Ergebnisse. Es scannt die 48 Pending-Slots rückwärts; nur Slots mit gesetztem Vorzeichenbit im Flagbyte und X/Y innerhalb der danach verwendeten unsigned Grenzen (`left <= X < right`, `top <= Y < bottom`) erhalten zusätzlich Pending-Flagbit `$01`. Der Vergleichspfad hat keinen separaten Wraparound-Intervallzweig; bei überlaufenden Grenzen ist das Resultat die normale Bytevergleichsfolge, nicht eine bestätigte toroidale Regionsemantik.
+- `Lufia2FieldUpdateEventObjectRegion` prüft Event-Record-Flags `$02` für Mark/Remove/Restore der Regionobjekte und Maske `$22` für den Attribute-Refresh-Pfad. `Lufia2FieldCopyEventObjectRegion` nutzt ebenfalls Maske `$22` für den Refreshpfad.
+- Save/Restore-Routinen kopieren Position, Source-X, Width und Flags in einen temporären Saved-Object-Region-Block und zurück; diese WRAM-Felder sind daher veränderbarer Arbeitszustand und nachgelagerte Event-Operationen können die frisch aus dem Maprecord geladenen Werte überschreiben.
+
+Die Bitmasken sind anhand ihrer jeweiligen Aufrufstellen dokumentiert. Die geometrische Rolle von Width und die Kopiernutzung von Source-X sind im Source direkt sichtbar; konkrete Einheiten, Flagsprache und Mapbelegung bleiben offen.
+
 ## Weitere direkte Verbraucher von Byte 7/8
 
 Der Consumer-Abgleich im Source zeigt folgende konkrete Tests. Die Bitnamen bleiben absichtlich neutral:
