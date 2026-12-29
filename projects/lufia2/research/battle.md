@@ -365,10 +365,10 @@ Am gepinnten Decomp-Quellstand wurden `battle_encounter_loader.c`, `battle_setup
 `Lufia2BattleLoadEncounter` (`$81:81E6`) liest Kampfstil aus `$7F:F8A0`, Quelle aus `$7F:F8A3` und Ressource aus `$7F:F8A4`.
 
 - Quelle 0 übergibt das Ressourcenbyte `$7F:F8A4` direkt als normalen Recordindex.
-- Quelle 1–254 übergibt zunächst die Ressource und `X=0` an `$81:839F`; danach lädt der Caller den normalen Record mit Index 0. Welche Werte der vorbereitende Helper dabei in den Recordpuffer schreibt, muss separat verfolgt werden.
+- Quelle 1–254 übergibt zunächst die Ressource und `X=0` an `$81:839F` (`Lufia2BattleGenerateEncounterRecord`); danach lädt der Caller den normalen Record mit Index 0. Der Generator schreibt den sechs Einträge langen Gruppenvektor in den dynamischen Puffer ab `$7F:F756`, der anschließend als Record 0 eingelesen wird.
 - Quelle `$FF` nimmt den Sonderrecordpfad. Die Ressource wird als 16-Bit-Pointertabellenindex (×2) an `$97:C53D` verwendet.
 
-Die Werte beschreiben nur den Dispatch im Loader; ihre fachliche Herkunft/Bedeutung für jeden einzelnen Caller ist nicht aus diesem Zweig allein abgeleitet. Der Weltkartenpfad schreibt Gruppe in `$7F:F8A4` und Quelle 1 in `$7F:F8A3`; der allgemeine Feldhandoff kann Quelle `$FF` setzen.
+Der Generator indiziert vier 16-Bit-Tabellenzeiger ab `$97:BE93 + 8×Ressource`, erzeugt eine Gegnerliste anhand der aktiven Partyzahl und mischt die ausgewählten Einträge. Er hält die addierten Spritebreiten unter dem Quelllimit 25, füllt unbenutzte der sechs Plätze mit `$FF` und erzeugt Slotflags über einen weiteren Random-/Enemy-Helper. Die konkreten Kandidaten, Gewichte und Partyzahlgrenzen bleiben vom nicht vorhandenen ROM-Payload abhängig. Die Werte beschreiben nur den Dispatch im Loader; ihre fachliche Herkunft/Bedeutung für jeden einzelnen Caller ist nicht aus diesem Zweig allein abgeleitet. Der Weltkartenpfad schreibt Gruppe in `$7F:F8A4` und Quelle 1 in `$7F:F8A3`; der allgemeine Feldhandoff kann Quelle `$FF` setzen.
 
 ### Normaler Encounterrecord
 
