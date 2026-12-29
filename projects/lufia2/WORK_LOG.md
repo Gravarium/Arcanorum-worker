@@ -88,3 +88,8 @@ Correction from byte-level review of `$80:914B`: the game read/decrypt routine w
 ## Cold-start save-buffer initialization
 
 Inspected the pinned `snesrecomp` startup: `SnesInit` calls `snes_reset(g_snes, true)`, which zeroes all `0x20000` WRAM bytes. Lufia's boot clear only covers mirror offsets `$0000..$1DFF`; the buffer at `$7E:3800` is outside it. Thus the pinned PC runtime's fresh hard-start buffer begins zero, while continuation loads refresh bytes `$0004..$07FF` from SRAM. Exhaustive unbound game writes between cold start and a new-game save remain unverified. Updated save report, coverage and project state.
+
+
+## Event-VM dispatch budget and source coverage
+
+Audited the pinned field VM dispatch source read-only. The handler enum has 155 unique opcode IDs in comments (`$00..$BD`); this measures documented enum mappings only, not the original 256-word ROM table. Traced the `$80:E5A4 + opcode*2` lookup, weighted per-tick budget of 4096, limit handoff `$80:CC3F`, and extra 255/63 costs assigned to heavy graphics/object/party/scroll/spawn families. Added these findings and evidence boundaries to the [event VM report](research/field-event-vm-execution-and-pointer-contract.md). No build, test, emulator run, or ROM-byte check was performed.
