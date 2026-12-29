@@ -317,3 +317,7 @@ For result 1, high-bit source, and resource other than 11/37, the battle exit us
 ## Ancient Cave battle defeat linkage
 
 Result 1 on map `$F0/$F1` invokes `$84:8B9C` (`Lufia2AncientCaveDefeat`). Session destination `$F0` invokes the Ancient Cave floor generator `$83:9E31`; when floor is `$63` (99), that generator writes map ID `$F1`. The defeat path marks inventory mode `$FF`, calls the Cave party reset, increments a 16-bit defeat counter with wrap clamp, and stages field/reload flags. This confirms the map-ID relationship; player-facing presentation/runtime remains open. See [battle](research/battle-encounters-turn-order-and-outcome.md) and [Ancient Cave](research/ancient-cave-generator-and-state.md) reports.
+
+### Ancient Cave defeat reset details
+
+Defeat mode `$FF` makes `Lufia2AncientCaveResetParty` skip the Cave initial-item grant, then call default party-record reset and conditional Capsule reset (`$0A7F == 7`). If the Cave exit later runs, nonzero inventory mode selects the saved pre-Cave item list after backed-up state restoration; mode 0 instead selects Cave carry-items. The route to normal Cave exit after every defeat is not established without runtime/map data. See [Ancient Cave report](research/ancient-cave-generator-and-state.md).
