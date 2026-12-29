@@ -246,3 +246,11 @@ Im Feldscript-Dispatch sind folgende Condition-Familien direkt an Handleradresse
 Hier sind zwei Datenebenen getrennt: Die Suche nach dem Condition-List-Zeiger verwendet den Schlüssel `Y >> 1` und durchläuft ab dem aus der Skriptbasis geholten Tabellenzeiger Dreibyte-Records (Schlüsselbyte plus 16-Bit-relativer Zeiger) bis zum `$FF`-Sentinel. Der gefundene Zeiger führt zur eigentlichen Condition-Liste; deren Einträge sind Opcodebytes und die Liste endet ebenfalls mit `$FF`. Beim Testen wird jedes Opcodebyte über die Tabelle ab `$80:E59E` in einen Handler aufgelöst. Die im C-Pfad benannten Ziele `$80:E15A`, `$80:E458` und `$80:CD88` decken Leader-in-Box, Zellen-in-Box und Objekte-in-Box ab; ein nicht unterstützter Tabellenwert wird als Handoff zurückgegeben. Die 65.536er Schleifengrenze ist eine Sicherheits-/Handoff-Grenze des rekonstruierten Ausführers, keine belegte normale Spieldatenlänge.
 
 Fundstellen: `src/field/event_script_internal.h` (Opcode-/Handleradressen), `src/field/field_event_conditions.c` (`EventConditionOpcode`, `EventOpLeader`, `EventOpCells`, `EventOpObjects`, `EventOpGotoOnFlagOrCell`, `EventOpD0F4`, `EventOpSameTiles`, `EventOpBlockMatches`, `TestConditionList`, `FindEventConditionList`).
+
+### Condition-Listen: Early-out bei Treffer
+
+`TestConditionList` arbeitet die Opcodebytes der aufgelösten Condition-Liste nacheinander ab. Der Opcode wird über `$80:E59E` aufgelöst; für die dort explizit behandelten Ziele testet es Leader-in-Box, Zellen-in-Box oder Objekte-in-Box. Nach einem erfolgreich ausgeführten Test prüft es Carry: Ist Carry gesetzt, schreibt es `$FF` nach `$7F:D19A` und beendet die Liste sofort. Bei Carry-clear setzt es mit dem nächsten Listeneintrag fort; `$FF` beendet die Schleife ebenfalls. Damit ist der **Trefferpfad disjunktiv und kurzschließend** (ein passender Eintrag genügt; spätere Einträge werden dann nicht ausgewertet).
+
+Grenze: Wenn alle Einträge Carry-clear liefern, schreibt dieser Loop nicht selbst `$00` nach `$7F:D19A`. Der endgültige No-hit-Resultbyte hängt daher vom vom aufrufenden Conditionpfad gesetzten Ausgangszustand ab. Nicht pauschal behaupten, dass jede Listenauswertung im No-hit-Fall denselben gespeicherten Falsewert hinterlässt.
+
+Fundstelle: `src/field/field_event_conditions.c`, `TestConditionList` und die Handleraufrufe für `$80:E15A`, `$80:E458`, `$80:CD88`.
