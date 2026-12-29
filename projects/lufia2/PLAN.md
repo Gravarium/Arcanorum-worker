@@ -830,3 +830,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `research/initialization-and-resets.md` ergänzt den aktuellen-Pin-Abgleich von Boot-Orchestrierung, Feldszene-Reset und Save-/Load-Aufrufen. Die alte Referenzrevision ist im flachen lokalen Decomp-Submodul nicht vorhanden; daher wird kein historischer Diff behauptet.
 - Buildstatus bleibt: `cmake --build build/linux --parallel 2` erfolgreich; CTest registriert keine Tests; separater Capsule-Harness hat laut vorherigem Protokoll 178 synthetische Checks bestanden. Keine ROM-/gamedata-Payload im aktuellen Workspace.
 - Nächste Arbeit: Reset-/Restorematrix weiter bis Title/Continue, Kampfende und konkrete Map-/Questrecords verbinden; zusätzlich fehlende `gamedata`-abhängige Belege offen halten.
+
+
+### Battle-Niederlage bis Feld-Session verbunden am 2026-12-29
+
+- Geprüft: src/battle/battle_outcome.c, src/field/field_battle_transition.c, src/field/field_session_setup.c und src/system/wram.h am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590.
+- Ergebnisroutine: Gruppenstatus über nichtnullen Recordpointer und Statusbit $04; Enemyende schreibt Ergebnis 0, Partyende bei weiter vorhandenem Gegner Ergebnis 1 und leert anschließend Party-Statusbytes.
+- Feldrückkehr: Resultat 1 auf Map $F0/$F1 ruft Ancient-Cave-Defeat $84:8B9C; auf anderen Maps geht es nach $83:ACEF (Sessionauswahl). Der normale Ausgang geht über Feldtransition und Eventstart $80:E722.
+- Dateien: research/battle.md und research/initialization-and-resets.md. UI-/Game-Over-/Continue-Bedeutung, Heilung und ROM-Laufzeit bleiben offen; dies ist ein Quellpfadbefund.
