@@ -27,7 +27,7 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 - `BattlePrepareOpening` reads the class only if source `$7FF8A3` is zero. Values `$7F`, `$80`, `$3F`, and `$BF` have distinct battle formation/control effects; `$3F` and `$BF` also take a 1-in-2 random branch. The facing-table bytes that produce these classes remain unavailable.
 - The generated USA listing contains references to `$83B9FE,X` and `$83B9F6,X`, but in the inspected region it does not contain table payload bytes. This listing alone therefore does not identify the concrete table values.
 - `Lufia2ResetSystem` disables the video/transfer interrupts and resets CPU state, but contains no SRAM clear. The boot sequence validates four save records, indexes them from 3 down to 0, checks header high bits and checksums, and calls the clear-file path for invalid records.
-- Static save logic uses a 2048-byte working record and derives slot offsets in 0x800-byte increments. This establishes the record size/offset arithmetic, not full field-by-field compatibility.
+- Outer SRAM slots are 0x800 bytes at offsets `file_index << 11`. The inner state packer builds a 0x435-byte record at `$7E:3BC8` with its checksum at `$7E:3FFD`. The report maps explicit field-state, packed-item-count, seven-character, capsule, and submenu spans while leaving unknown field names open.
 - The desktop port's `EnsureDefaultConfig("config.ini")` creates defaults only when the file is absent. This file is host configuration, separate from original game SRAM; details are in [research/reset-save-config.md](research/reset-save-config.md).
 - The source checkout describes `program_listing.py` as producing an image with only program code filled and graphics, text, maps, and sound zeroed; it says that image cannot run the game.
 - [COVERAGE.md](COVERAGE.md) maps current source areas to open evidence work. It also flags a native-runtime report whose own revision prefixes are older than the current checkout pins.
@@ -37,7 +37,7 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 - Exact values stored in the contact-facing tables and which orientations yield the known selector values.
 - All reachable field event/dialogue scripts and their complete state transitions.
 - Full combat formulas and every enemy AI path.
-- Complete capsule-monster progression, party-size rules, all save-field serialization, SRAM hardware edges, Ancient Cave generation, and all region-specific differences.
+- Complete capsule-monster progression, party-size rules, semantic names for every saved byte, SRAM hardware edges, Ancient Cave generation, and all region-specific differences.
 - Full audio behavior and exact hardware timing.
 - Runtime coverage against the exact USA ROM and equivalence of the PC port to the original.
 
@@ -55,6 +55,6 @@ The successful host build is not evidence of in-game equivalence. The CTest dire
 
 1. Recover the actual facing table bytes from an authorized ROM or complete data-bearing disassembly and compute all 16 player/actor orientation pairs.
 2. Trace the nonzero-source encounter path and verify how encounter type and actor resource are assigned.
-3. Continue the save-format audit through party/capsule/item serialization and restore paths.
+3. Reconcile all inner and outer save-format fields with the exact source addresses and complete restore order; verify with ROM-backed fixtures when available.
 4. Add focused, source-linked reports for dialogue/event VM, battle, capsule monsters and Ancient Cave.
 5. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
