@@ -100,3 +100,13 @@ Dies sind Quellcodeabläufe aus dem festgehaltenen Checkout, keine unabhängig i
 **Folgerung für Reset:** Der Code liefert eine eindeutige Stelle für den nächsten Abgleich: zuerst die echte Spell-ID und deren Recordpointer aus der USA-ROM-Tabelle bestätigen, danach Recordoffset `$12` bis zum Effekt-/Feldscript verfolgen. Ohne ROM-Recordbytes darf die im Tutorial beobachtete Rücksetzung nicht mit Map-Eventreset, Saved-Scene-Reset oder einem konkreten nativen Ziel gleichgesetzt werden.
 
 Fundstellen: `src/item/item_records.c` (`SpellRecordAddress`, `$81:F414`, `$81:F3E4/F3F4/F404`), `src/item/menu_application.c` (`$81:F2E7`) und `src/system/wram.h`.
+
+### Menüspell: Special-Effekt-Dispatcher bis zur Feldmenü-Rückkehr
+
+- `Lufia2MenuUseSelectedSpell` liest den Spellrecord und prüft u. a. MP-Kosten, Spellflags und das Effektdatenbyte. Wenn das Record-Effektbyte **0** ist, ruft der Pfad `Lufia2MenuHandleSpecialSpellEffect` bei **$82:AF00**; sonst geht er in den normalen Zielauswahl-/Effektpfad.
+- Der Special-Spell-Handler prüft sein Laufzeitfeld `WRAM_MENU_EFFECT_KIND`. Bei Wert **2** setzt er in einem Branch, den die portable Funktion lokal als `escape` bezeichnet, `$7E:09C9` auf **2**, richtet Cursorzustand ein und verlässt das Feldmenü. Bei Wert **$24** nimmt er den anderen Sonderzweig, setzt `$7E:09C9` auf **3** und bereitet ebenfalls den Menüaustritt vor. Andere nicht-1-Werte werden als nicht unterstützte Special-Effekte abgelehnt; Wert 1 nutzt einen separaten Effekt-/Fenstermoduspfad.
+- Der nachfolgende Feldmenüpfad liest `$7E:09C9` nach der Menüverarbeitung und unterscheidet Rückgabewerte 1, 2 und 3. Im sichtbaren Zweig für 2 kehrt er ohne die Zielkarten-/Koordinateninstallation des 1-Zweigs zurück. Das belegt einen separaten Special-Spell-Menürückgabepfad, aber noch nicht die konkrete Teleport-/Reset-Nebenwirkung.
+
+**Belegstatus:** Special-Handlerzweige und Menü-/Feldmenü-Kontrollfluss sind Quellbefunde. `escape` ist der lokale Quellname für den Wert-2-Zweig und keine Bezeichnung eines konkreten Spellrecords. Es ist eine plausible Spur zum beobachteten Reset, aber ohne Spell-ID und USA-Recordbytes keine bestätigte Identifikation.
+
+Fundstellen: `src/menu/menu_list_actions.c` (`Lufia2MenuUseSelectedSpell`, `$82:B45B`), `src/menu/menu_special_effects.c` (`$82:AF00`), `src/field/field_menu.c` (`$8E:B000`), `src/menu/menu_selection_save.c` (`$8E:E710`).
