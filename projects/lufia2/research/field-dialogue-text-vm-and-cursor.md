@@ -151,3 +151,15 @@ Der gemeinsame `Lufia2SceneScriptFindRecord`-Helper erhält nicht nur einen Requ
 - `Lufia2SceneScriptSelectRecord` setzt `X=6` und ruft denselben Finder mit dem Schlüssel in A auf. Ein Caller ist `ObjectReactToMapRecord` im Objekt-VM: Er übergibt die Actor-ID als Schlüssel. Findet die Suche keinen Pointer (`$FFFF`), setzt der Caller das Actor-Flagbit `$04` und einen Timerwert `$09`. Das belegt einen weiteren actorbezogenen Scene-Suchpfad, aber nicht die sichtbare Wirkung dieses Flags oder jeden konkreten Actor-Dialog.
 
 Die Konstanten X=`4` und X=`6` sind hier beobachtete Finder-Eingänge; ihre exakten Feldnamen/Recordgruppen sind nicht aus den vorhandenen Quellkommentaren bestätigt. Ein plausibler Datenaufbau mit getrennten Schlüsselgruppen ist eine **Hypothese**, bis die tatsächlichen Scene-Bytes untersucht sind. Die Map-ID-abhängige Scene-Basis/Bank bleibt der gemeinsame äußere Rahmen.
+
+
+## Scene-Record-Suchrecord und Bankgrenze
+
+Die Quellroutine `Lufia2SceneScriptFindRecord` liefert noch genauere Suchregeln:
+
+- Der Caller übergibt einen Schlüsselbyte in A und einen Gruppenoffset in X. Die Routine beginnt bei `SCENE_RECORD_BASE + X`, liest dort ein Wort, addiert die Basis und springt zu der daraus berechneten Suchposition.
+- Danach liest der Suchloop je einen Byte-Schlüssel. `$FF` ist der Terminator und liefert `Y=$FFFF` als No-Match-Ergebnis. Bei Gleichheit liest `SceneRecordReadOffset` das folgende Wort als Zieloffset; bei Ungleichheit konsumiert `ReadWord` ebenfalls genau dieses 16-Bit-Feld und fährt mit dem nächsten Eintrag fort. Das belegt im Suchbereich Records aus Byte-Key plus Wortoffset, mit einzelnem `$FF`-Endbyte.
+- `Lufia2SceneScriptReadWord` ruft den Operand-Byte-Reader zweimal auf und fügt die Bytes little-endian zusammen. `Lufia2SceneScriptReadOperand` inkrementiert Y; wenn der Inkrement von `$FFFF` nach `$0000` das High-Bit löscht, inkrementiert er die Scenebank und setzt Y auf `$8000`. Der Scene-Reader modelliert damit die LoROM-Scriptfenstergrenze explizit.
+- Im `FindRecord`-Suchloop steht kein eigener Zähler-/Budgetabbruch; der gezeigte Pfad endet am `$FF`-Sentinel oder bei einem Handler-Handoff/unerwarteten CPU-Kontext. Daraus folgt keine Aussage über reale ROM-Datenintegrität oder das Verhalten außerhalb der modellierten Funktionsgrenzen.
+
+Die Recordform und das Ende sind Quellcodefakten. Die Datenbytes an den mapabhängigen Scene-Basen, die konkrete Anzahl an Schlüsseln, alle existierenden Keys und der genaue inhaltliche Sinn von Gruppenoffsets `X=4`/`X=6` bleiben offen.
