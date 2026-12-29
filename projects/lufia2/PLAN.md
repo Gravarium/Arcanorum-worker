@@ -818,6 +818,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Session-Setup-Reset-Caller verfolgt am 2026-12-29
 
 - `$83:ADCA` wird direkt aus `Lufia2FieldBeginSessionSetup` (`$83:ACC3`) und `RunSessionSelection` (`$83:ACF5`) aufgerufen. Der zweite Pfad ruft danach `$83:B062` für Field-Display-Restore auf.
+- Der Boot-Handoff `$80:8281` wechselt nach Bank `$83` und übergibt an den Begin-Session-Einstieg `$83:ACB7`, der den Scene-Reset aufruft.
 - Im Begin-Pfad führt `DP:$47.bit7=0` direkt in Map-ID/Zielmap 2 und Session-Mapvorbereitung; gesetztes Bit verzweigt in Sessionauswahl.
 - Nach Reset+Displayrestore wählt `$7E:0B51.bit7` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
 - Bericht: `research/initialization-and-resets.md`; aktuelle Pins dort ergänzt, frühere Passagen mit älterem Pin müssen noch gegen den aktuellen Checkout geprüft werden.
