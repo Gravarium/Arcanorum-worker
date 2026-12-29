@@ -209,3 +209,8 @@ The shared loader boundary is clarified: `$85:CCCE` clears the action work area;
 ## Action pointer selector follow-up
 
 Mapped all four direct `$85:CDFA` calls in the USA listing and linked party-derived selectors and generic B5/B8 record-copy paths to the C model. The selector arithmetic is known (first set bit, bit-7 base offset 6, 16-bit pointer fetch at `$85:9EEC+2*index`); table bytes remain unavailable. Enemy AI selection is still not established.
+
+
+## Enemy battler-script route
+
+Enemy-side action dispatch is now connected to script execution: actor high-bit route loads its action record and calls `$81:B1C9`; battler record offset `$4A` selects a relative script offset, with character ID at `$50` resolving the bank-$96 base. Zero offset falls back to `$85:EF20`; `$81:FAC9` builds the banked pointer and invokes `$85:B452`. This maps script delivery, not the enemy's action-choice rules or script/table contents.
