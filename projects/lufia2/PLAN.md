@@ -588,3 +588,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der innere Recordpfad prüft zuerst seine 0x435-Byte-Prüfsumme und übernimmt danach Party-/Field-Recorddaten. Damit sind direkte Callerreihenfolge und Snapshotbereiche belegt; Endzustände nach allen Kindroutinen und die sichtbaren Folgen einer fehlerhaften inneren Prüfsumme sind hier nicht abgeleitet.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf in diesem Arbeitsschritt.
 - Nächste Arbeit: Übergänge nach dem Field-/Recordrestore und die Map-Reload-Kinder weiter auf Conditionbit-Schreibzugriffe prüfen; danach diese Lebenszyklusmatrix mit weiteren Systemzuständen abgleichen.
+
+
+### Reloadkind für Präsentationszustand abgegrenzt am 2026-12-29
+
+- Geprüft: Adressmapping in `docs/FUNCTION_INDEX.md`, `field/field_reload.c` und `field/field_presentation_reset.c`.
+- Reloadkind `$8E:BA81` ist `Lufia2FieldResetPresentationState`. Seine expliziten Stores betreffen Kamera-/Animationsslots, Textzustand, Layeroffset, Requests und Animationsmasken; kein Store liegt im CHOICE_FLAGS-Bereich `$7E:093B-$7E:097A`.
+- Der Befund gilt nur für diesen Helper. Andere Reloadkinder und das abschließende Kind bei `$83:B154` werden dadurch nicht pauschal als frei von indirekten Zustandsänderungen bewertet.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
+- Nächste Arbeit: übrige Reloadkinder anhand ihrer Funktionszuordnung abgleichen und anschließend die gesamte Conditionbit-Lebenszyklusmatrix aktualisieren.
