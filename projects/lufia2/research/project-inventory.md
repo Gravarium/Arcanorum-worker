@@ -20,7 +20,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 
 | Datei | Inhalt / Stand |
 |---|---|
-| `README.md` | Ziel, Belegstatus, ROM-Kennungen, Systemübersicht und bekannte Analysefortschritte |
+| `HANDOVER.md` | zentrale Übergabe: Clone-Basis, gesamter bisheriger Systemumfang, Belege, Prüfgrenzen und Fortsetzungslinks |\n| `README.md` | Ziel, Belegstatus, ROM-Kennungen, Systemübersicht und bekannte Analysefortschritte |
 | `SOURCE-CHECKOUT.md` | geprüfte Projekt-/Submodul-Commits, Clone-Anleitung, Transfergrenze und ROM-/Laufzeit-Beleggrenzen |
 | `PLAN.md` | fortlaufender Arbeitsauftrag, Vollständigkeitsliste und datiertes Arbeitsprotokoll |
 | `research/source-map.md` | Quellen- und Modulkarten |
