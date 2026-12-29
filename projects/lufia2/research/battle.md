@@ -634,3 +634,13 @@ Die unteren zwei Modusbits steuern die Bestätigung: Wert 2 wählt nur den Curso
 Belegt ist damit die Auswahl-VM samt Seiten-/Moduslogik und Slotmaskenbildung. Daraus allein folgen weder die semantischen Namen aller Moduswerte noch die Bedeutung des deaktivierten fünften Slots. Es wurden keine ROM-Payloads oder Laufzeitbeobachtungen hinzugezogen.
 
 Fundstellen: `src/battle/battle_targets.c` (`TargetSelectInputAction`, `TargetAcceptLone`, `TargetAcceptParty`, `TargetAcceptMarked`, `TargetPublishSelectionMask`, `TargetSwitchToEnemies`, `TargetSwitchToParty`); `src/system/wram.h` (Party count 5, enemy target base).
+
+## Targetmasken-Resolver nach der UI-Auswahl
+
+`Lufia2BattleResolveTargetMask` bildet zuerst eine Active-Maske aus Battlerrecords, die einen Recordpointer besitzen und deren Statusbit 2 nicht gesetzt ist. PartyActiveMask verarbeitet vier reguläre Partyrecords; EnemyActiveMask verarbeitet sechs Enemyrecords und kennzeichnet die Gegnerseite im Bit 7. Liegt in der angeforderten Maske mindestens ein aktives Zielbit vor, wird die Request-Maske mit ActiveMask geschnitten und direkt zurückgegeben.
+
+Wenn kein angefordertes Low-7-Bit aktiv ist, übernimmt der Resolver die Side-Kennung aus Request-Bit 7, erzeugt erneut die Active-Maske für genau diese Seite und wählt daraus zufällig ein aktives Ziel: `RandomScale(6)` liefert den Index für die ROM-Bit-Tabelle ab $96:FFEC; solange das gezogene Bit nicht in ActiveMask vorkommt, wird erneut gezogen. Der Rückgabewert verbindet das gewählte Slotbit mit der Side-Kennung. Ist für die Seite kein aktives Low-7-Bit vorhanden oder wird die 65.536er Schleifengrenze erreicht, wird an den nativen Restpfad übergeben.
+
+Das erklärt den Fallback bei ungültiger/leer gewordener Zielmaske, nicht die Herkunft aller ursprünglichen Requestmasken oder die konkreten Tabellenbytes. Der Resolver ist aus dem gepinnten C-Code verfolgt; die ROM-Tabelle wurde in diesem Schritt nicht gelesen und kein Laufzeittest ausgeführt.
+
+Fundstellen: `src/battle/battle_target_resolution.c` (`Lufia2BattleResolveTargetMask`, ROM_TARGET_BITS); `src/battle/battle_util.c` (`Lufia2BattleActiveMask`, `TargetIndex`); `src/battle/battle_script.c` (`BattleActiveMaskBody`); `src/system/wram.h` (Party-/Enemyrecord arrays).
