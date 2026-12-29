@@ -1163,3 +1163,8 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$85:CDFA` zählt das erste gesetzte Actorbit; Bit 7 setzt zusätzlich den Seitenoffset 6. Der daraus berechnete Index wählt einen 16-Bit-Pointer in `$85:9EEC`.
 - Der Algorithmus ist aus dem gepinnten C-Code nachvollzogen. Pointertabellenwerte und Bedeutungen der kopierten Records bleiben ohne Payload offen; daraus wird keine vollständige Gegner-AI abgeleitet.
 - Dokumentiert in `research/battle.md`, `README.md` und `HANDOVER.md`. Keine ROM-/Laufzeitprüfung in diesem Schritt.
+### Payload-Lücke der Actionrecord-Pointertabelle lokalisiert (2026-12-29)
+
+- LoROM `$85:9EEC` mappt zu Imageoffset `0x029EEC` und liegt in `kGameDataRuns`-Run 986, Typ 6 (`tables.dat`), relativem Offset `0xE9`.
+- Der öffentliche Clone enthält die Runmetadaten, aber keine Pointerpayload. Damit ist der fehlende Teil konkret als ausgelagertes Datenfile benannt, nicht als unanalysierte Dispatcherlogik.
+- Geändert: `research/battle.md`, `SOURCE-CHECKOUT.md`, `HANDOVER.md`, `PLAN.md`. Kein ROM-/gamedata- oder Laufzeittest.
