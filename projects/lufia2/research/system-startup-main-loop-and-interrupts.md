@@ -51,7 +51,7 @@ Before testing DP `$47`, `$83:ADCA` calls `$81:EC35`, which calls `$81:EC56` to 
 
 ## Destination installation and field-loop handoff
 
-`PrepareSessionMap` runs `PrepareMapDisplay` first. With reload flag bit 4 clear, it compares the map ID against `$02`: values below 2 enter `EnterWorldMap`; values 2 or above enter `LoadSessionMap`. After a normal load result, it installs the resolved session position. If the position helper returns Z set, it installs matching-map session actors, then calls `StartSessionMap`.
+`PrepareSessionMap` runs `PrepareMapDisplay` first. With reload flag bit 4 clear, it compares the map ID against `$02`: values below 2 enter `EnterWorldMap`; values 2 or above enter `LoadSessionMap`. After a normal load result, it installs the resolved session position. If the position helper returns Z set, it installs matching-map session actors, then calls `StartSessionMap`. `InstallSessionActors` examines descriptor indices 0–62 and writes matching-map entries through a separate 40-slot actor table; see the capacity report for the missing per-map bound proof.
 
 `InstallSessionPosition` clears both field-layer scroll-speed bytes and routes the position through `$80:C05C` on three reload-flag paths. `$80:C05C` is `Lufia2SceneReadActorCell`: it uses the supplied selector to read a scene record through `$80:BFAA` and copies record bytes at offsets `+1/+2` into the pending position. A fourth flag path copies the destination X/Y bytes directly. The selected position is then written to `$7E:05BD/$05BE` and direct-page `$9F/$A1`; the destination X value is therefore not itself necessarily a final tile coordinate.
 

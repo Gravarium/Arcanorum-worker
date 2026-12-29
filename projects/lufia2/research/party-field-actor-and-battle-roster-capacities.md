@@ -45,7 +45,7 @@ This report is source evidence only. It does not derive original character names
 ## Classification
 
 - **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; the scene party array has four member positions plus an `$FF` terminator; the follow trail has five bytes; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.
-- **Inference:** scene reset's actor ID 0 is likely the field leader, but the inspected code does not name that role explicitly. The exact mapping from each party ID to its actor slot and follower trail element remains incomplete.
+- **Inference:** scene reset's actor ID 0 is likely the field leader, but the inspected code does not name that role explicitly. The exact mapping from each party ID to its actor slot and follower trail element remains incomplete; the session descriptor scan also has a 63-to-40 source/destination capacity boundary documented below.
 - **Unknown:** original names/IDs for the seven records; exact story/script rules that populate the four scene member IDs; whether every scene uses all four; edge cases when battle party count is below four; runtime parity against the ROM.
 
 ## Next bounded closure
@@ -66,3 +66,12 @@ The status-marker updater and animation both traverse five records in parallel w
 ## In-battle reorder and status marker ownership
 
 The party formation swap moves party IDs, their battler pointers, and both full four-byte status-marker records in the same operation before formation redraw. Thus the marker record follows a swapped party member; the separate Capsule pointer and marker at slot 4 are not among the party picks. This is distinct from the four party status-window loop and is source-only; see the [battle report](battle-encounters-turn-order-and-outcome.md).
+
+
+## Scene descriptor scan versus active actor capacity
+
+`Lufia2FieldResetScene` first loads 64 four-byte saved-actor descriptors from bank `$87` into parallel session arrays at `$7E:081E`, `$085E`, `$089E`, and `$08DE`. `InstallSessionActors` starts X at `$003E` and decrements through 0, scanning 63 descriptor indices (0–62); it does not inspect descriptor index 63, whose role is unknown. The loop skips descriptor ID `$FF`, resolves each other descriptor, and only emits an active actor when its stored map ID equals the selected map. The direct descriptor-to-active-slot counter in DP `$A7` increments for each emitted actor.
+
+The active actor ID/state arrays are separately declared with 40 entries (`WRAM_ACTOR_ID_COUNT` and `WRAM_ACTOR_STATE_COUNT`), matching other 0–39 actor scans. The inspected `InstallSessionActors` loop contains no explicit `$A7 < 40` guard before passing the destination slot to actor-restore/setup children. Therefore 63 is the source descriptor scan domain, not the number of active field actors or NPCs. Actual safety depends on map data having at most 40 matching non-`$FF` descriptors; the available source does not prove that payload constraint, and the Map 3 table bytes are absent. This is a data-dependent capacity gap, not evidence that any real scene exceeds 40.
+
+**Classification:** confirmed: 63 descriptor positions are considered, active arrays have 40 slots, and this producer has no visible destination bound. Unknown: reserved meaning of descriptor index 63, maximum per-map matching count, and whether authored maps stay below the active limit.
