@@ -868,3 +868,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - 16-Bit-Semantik: positive Änderung führt erst 16-Bit-ADC, danach unsigned CMP gegen MaxHP; das Compare-Carry löst die Kappung aus, ein mögliches ADC-Wrap-Carry wird nicht separat geprüft. Negative Änderung wird per ADC-Carry-Unterlauf an null begrenzt; HP=0 setzt Statusmaske $04 und meldet Defeat. Ob legitime Tabellenwerte den positiven Wrap-Randfall ausschließen, ist ohne Payload offen.
 - Das incoming Delta wird vor dem Clamp in WRAM_BATTLE_APPLIED_HP_CHANGE ($7E:0A2E) kopiert und dort im Helper nicht überschrieben; UI-Verwendung dieses Slots bleibt separat zu prüfen.
 - Bericht: research/battle.md. Tabellenwerte, Vorberechnung der Deltaquellen und Original-Laufzeitpfade bleiben offen.
+
+
+### HP-Skalierung und Varianzpfad erweitert am 2026-12-29
+
+- Geprüft: ScaleHitPointChange, ShiftDamageProduct und das gemeinsame 16×8-Multiply $80:834C. 24-Bit-Produkt, vier logische Rechtsshifts, High-Byte-Overflow-Handoff an $85:D243/$85:D2AB, anschließende Varianz- und Verteidigungsreihenfolge dokumentiert.
+- Der Safe-Path verwendet 16-Bit-Summen ohne Carry-Sättigung beim Addieren des Varianzanteils; kein Spieler-Kurzformel-Claim, weil Aktionsbereiche und Tabellenpayload fehlen.
+- Bericht: research/battle.md. Native Overflow-Fortsetzung und konkrete Data-/RNG-Eingaben bleiben offen.
