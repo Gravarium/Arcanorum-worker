@@ -563,3 +563,16 @@ Die Pointertabelle selbst ist nicht im gepflegten USA-Programmlisting enthalten.
 **Folge:** Die Auswahlroutine und der Ablageort ihrer Mappingtabelle sind bestätigt. Konkrete 12 Pointerwerte und die pro Slot ausgewählten 12-Byte-Records können hier nicht ausgelesen werden. Das ist eine Datenpayload-Lücke, keine offene C-Dispatchroutine.
 
 **Fundstellen:** gepinnter Recompiler `src/lufia2_game_data_layout.h` (`kGameDataRuns`); [Datenrun- und Adressmapping](../SOURCE-CHECKOUT.md); Decomp `src/battle/battle_action_work.c` (`$85:CDFA`).
+### Turnpriorität: Spread, Randomisierung und Queueordnung
+
+Die vorigen Hinweise lassen sich für den gepinnten C-Code genauer ausdrücken:
+
+- Ausgangswert `P` ist die 16-Bit-Summe aus Battler-Base-Priority und Priority-Bonus. Der Turnorder-Caller setzt Spread `S = 13`.
+- `$85:DD19` berechnet den 24-Bit-Wert `P × 13`. Aus dessen höchstem Byte `H` erzeugt der Code den Bytebereich `R`: `R = 1`, wenn `H = 0`, sonst `R = H + 2` (weil auf `H + 1` ein Carry-abhängiges Eins addiert wird). Bei 16-Bit-P liegt H im Bereich 0–12, R also 1–14.
+- `$85:DCEA` bildet eine 16-Bit-Zufallsfraktion aus drei skalierten RNG-Bytes (7 + 7 + 2 Bits) und liefert für den Bereich R den Wert `floor(R × fraction / 65536)`. `$85:DD19` ruft diesen Helper zweimal auf und summiert die Werte `U + V`; damit werden pro Enemyturn sechs Randomtable-Bytes verbraucht.
+- Finalpriorität ist `P - R + U + V`, mit saturierender Begrenzung auf 0 bis `0xFFFF`. Bei Unterlauf wird 0 gesetzt, sofern der anschließende Summand den Unterlauf nicht aufhebt; bei Überlauf wird `0xFFFF` gesetzt.
+- `$85:937D` vergleicht beim Einfügen die vorhandene 16-Bit-Priorität gegen die neue. Ist vorhandene Priorität `>=` neue Priorität, läuft der Scan weiter. Daraus folgt: Queue liest absteigend (größere Werte zuerst); bei Gleichstand kommt der neue Eintrag hinter bereits vorhandene gleiche Werte.
+
+**Was das genau liefert:** eine deterministische Arithmetik auf der jeweils aktuellen RNG-Bytefolge. Es beweist weder, dass ein bestimmter Gegner zuerst handelt, noch die Häufigkeit konkreter Turnorders ohne Anfangsqueue, RNG-Zustand und Actordaten.
+
+**Fundstellen:** `battle_turn_order.c` (`BattleStageRandomizedTurnPriority`, `$81:C254`), `battle_turn_priority.c` (`$85:DD19`), `battle_script.c` (`$85:DCEA`), `system/random.c` (`$80:8299`), `battle_turn_queue.c` (`$85:9337` insertion). Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
