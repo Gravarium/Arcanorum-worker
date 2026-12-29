@@ -18,7 +18,7 @@ The battle reward path calls `$81:F7CA`; the C reconstruction applies stat growt
 
 ## Stat gain per level
 
-`Lufia2PartyStatGrowth` at `$81:F7ED` obtains the member level and uses the shared random helper `$80:8299` with limit 5 to fill stat-gain work bytes. The seventh gain work byte at index 5 is explicitly zeroed. Seven stat words and seven per-stat bound/work words are processed. Gains are limited so the resulting stat value does not exceed the corresponding bound plus gain; the routine then applies the adjusted target to the character record. If the record is already too far above the allowed target, the source enters a boundary at `$81:F87E`, so that condition is not silently treated as a normal clamp.
+`Lufia2PartyStatGrowth` at `$81:F7ED` obtains the member level and uses the shared random helper `$80:8299` with limit 5 to fill stat-gain work bytes. The seventh gain work byte at index 5 is explicitly zeroed. Seven stat words and seven per-stat bound/work words are processed. The code compares each current stat with the bound plus the random gain, adjusts the gain when needed, then applies the resulting bound-plus-gain target to the character record. If the required correction reaches 5 or more, the source enters a boundary at `$81:F87E`, so that condition is not silently treated as a normal clamp.
 
 The exact seven stat meanings, random sequence values, bound values, table rows, and behavior at every boundary still require complete source/data and runtime fixtures.
 
