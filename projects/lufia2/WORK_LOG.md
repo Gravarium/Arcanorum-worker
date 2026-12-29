@@ -157,3 +157,8 @@ Cross-checked the composite no-turn mask against status recovery and action pres
 ## Timed status expiry
 
 Traced the status expiration scan and per-target timer path. The source checks a selected record's timed marker, decrements the record timer at offset +6, and on zero clears actor status bit $80 and displays expiration text; no-turn status bits are not cleared by this routine. The executor calls expiry `$85:9099` then recovery `$85:8F67` after the queue's zero terminator; an early carry exit skips this sequence. Updated [battle report](research/battle-encounters-turn-order-and-outcome.md). No build, test, emulator, or ROM comparison was performed.
+
+
+## Status scan to roster pointer join
+
+Mapped the two status-scan target mask groups through $81:B2B5: bits 0–4 resolve to party indices 0–3 plus Capsule at index 4; enemy-side bit 7 adds five, yielding enemy indices 5–10. The shared pointer sequence begins at $0A64; Capsule is at $0A6C, immediately after four party pointers, and six enemy pointers occupy $0A6E–$0A78. Added the mapping to the battle report and roster report. No runtime or ROM fixture was used.
