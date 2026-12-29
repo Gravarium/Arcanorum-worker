@@ -67,3 +67,10 @@ Ein Python-Grenzcheck enumerierte für die Bereiche `A=220..255` alle 256 RNG-By
 **Offen:** USA-ROM-Payload dieser Tabellen; tatsächliche Gewichte und Gruppen je Region; Writer und Story-Bedingungen für Special-Encounter-Flags/Locks; genaue Weltkarten-Bewegungsfälle, die den Zähler erhöhen; Semantik der Encounterarten 0/3/4; konkrete Kampf-/Beutefolgen je Gruppe; Japan-/Deutschland-Abweichungen.
 
 **Quellfundstellen:** `src/world/world_scene.c` (`RunWorldMapFrames`, `CheckWorldEncounterChance`, `ChooseSpecialEncounter`, `ChooseRegionEncounter`, `RunWorldEncounter`), `src/world/world_map.c` (saturierender Kamera-Zellenzähler), `src/world/world_random_word.c`, `src/system/random.c`, `src/field/encounter.c`, `docs/FUNCTION_INDEX.md` (`$86:9C71`, `$86:9E3B`, `$86:9E4F`).
+
+
+## Weltkarten-Gruppen-ID im Battle-Loader
+
+Der Weltkartenpfad übergibt keine fertige sechsstellige Monsterliste: Er schreibt Stil nach $7F:F8A0, Gruppen-/Ressourcen-ID nach $7F:F8A4 und setzt vor dem Battle-Aufruf die Quelle $7F:F8A3 auf 1. Lufia2BattleLoadEncounter ($81:81E6) leitet Quellenwerte 1–254 an den Generator $81:839F weiter; dieser erstellt Encounterrecord 0 in $7F:F756. Dort liegen anschließend sechs Gruppenbytes, ein Flagbyte und drei weitere Recordbytes. Die Generatorroutine liest ihre Kandidaten ab $97:BE93 + 8×Gruppen-ID und passt Gruppenzahl, Spritebreiten und Slotflags über separate RNG- und Helperpfade an. Die exakten Kandidaten-/Monsterdaten und die Semantik nicht benannter Recordbytes bleiben ROM-/Payload-abhängig.
+
+Detaillierte Quellkette und Schleifenlogik: [Battle-Encounter-Generator](battle.md). Das ergänzt die vorherigen Auswahlformeln; es füllt die fehlenden Tabelleninhalte nicht auf.
