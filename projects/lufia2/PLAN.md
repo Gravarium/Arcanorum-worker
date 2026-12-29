@@ -804,4 +804,4 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Wait-Opcode `$11` speichert Timerwert mit Armed-Bit sowie Fortsetzungs-Y und Scriptbank je Slot. `$80:CBAE` stellt den 24-Bit-Scriptzeiger wieder her und führt den Event-VM-Dispatcher fort.
 - End disarmt den Slot; Yield pausiert ihn. Der Quellstand begrenzt einen VM-Lauf auf 4096 Opcodes und Fork-/Call-Nesting auf 8.
-- Bericht: `research/map-and-event-index.md`. Wait-Randwerte, Latenz und Original-Laufzeitverhalten sind nicht geprüft.
+- Bericht: `research/map-and-event-index.md`. Sourcearithmetik ergänzt: Operand 0 speichert `$80`, wird beim nächsten Timeraufruf zu `$7F` und disarmt ohne Resume; Operand 1–127 resumed nach dieser Anzahl an Timeraufrufen. `$80`–`$FF` wiederholt über die unteren 7 Bits. Das ist statisch aus dem Quellcode hergeleitet, nicht im Original-Laufzeittest bestätigt.
