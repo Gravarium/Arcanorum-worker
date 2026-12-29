@@ -593,3 +593,6 @@ Battle status-roll step follow-up: traced the add/remove status mask initializat
 
 
 Status/RNG threshold link: connected the `$80:8299` limit-100 call to `Lufia2RandomScale`, which returns a value in `0..99`. The action applies an added or removed status when that sample is below its corresponding chance byte (for chance values in `0..100`); exact chance-table data and distribution are still unverified. Replaced the synthetic remove-path edge cases with in-range values and reran all four strict C11 step checks successfully.
+
+
+Synthetic battle/capsule regression sweep: reran the action-bias (5), actor-bias (4), multi-target scaling (10), empty-target mask (1), capsule action-pointer (6), capsule turn-eligibility (225), and status-roll step (4) harnesses. All **255 synthetic checks** passed. They use fixture buses/tables and do not establish original-ROM or gameplay behavior.
