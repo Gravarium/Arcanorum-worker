@@ -36,7 +36,7 @@ Das Hauptrepo ist ein Submodul im Walker-Repo; die .gitmodules-Datei bestätigt 
 | Items, Ausrüstung, Zauber und Shops | Recordlayouts, Inventar-/Ausrüstungs- und Kauf-/Verkaufpfade, Spellpointer, Kosten/MP und Spell-Shop-Lernprüfung verfolgt; konkrete Daten/Wirkungen offen. [Bericht](research/items-magic-equipment.md) |
 | Kapselmonster | Feeding-/Formfortschrittslogik und Recordpfade; 178 synthetische Harnesschecks bestanden; Tabellenwerte und ROM-Laufzeit offen. [Bericht](research/capsule-monsters.md) |
 | Ancient Cave | Generatorphasen, Zufall, Itemfilter und ausgewählte USA-Lootdaten geprüft; vollständige Raumgraph-/Objekt-/RNG- und Persistenzpfade offen. [Bericht](research/ancient-cave.md) |
-| Speichern und Menüs | vier SRAM-Slots, Checksumme, gepackter Record, Preview-/Save-Aufrufer und Restore-Teilpfade; 52 Bytes im Save-Record sind quellseitig unzugeordnet. [Bericht](research/menus-and-save.md) |
+| Speichern und Menüs | vier SRAM-Slots, Checksumme, gepackter Record, Preview-/Save-Aufrufer und Restore-Teilpfade; 36 Bytes am Save-Recordende sind im expliziten Packcursor nicht beschrieben und bleiben offen. [Bericht](research/menus-and-save.md) |
 | RNG | Seed-/Refill-/Skalierungsroutinen und Höhlenhelfer; Harness deckt ausgewählte mathematische Fälle, nicht den spielweiten Aufrufstrom. [Bericht](research/rng.md) |
 | Audio | Boottransfer, APU-Portprotokoll, Queues und Reset; Track-/Ressourcenzuordnung und Hörprüfung offen. [Bericht](research/audio-system.md) |
 | PC-Port-Konfiguration | vorhandene config.ini bleibt beim Start; Ctrl+R lädt den Power-On-Snapshot und erhält SRAM, setzt INIs nicht zurück. [Bericht](research/pc-config-and-reset.md) |
