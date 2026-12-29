@@ -2,6 +2,8 @@
 
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
+
+The field-event reset report now closes the D100-D103 persistence chain: field capture to the 2-KiB save buffer, save record packing/checksum, bytewise SRAM file write, then the matching load/restore path. This is source-level call-chain evidence, not runtime verification against an original ROM/save.
 ## Recorded investigations
 
 | Area | Work recorded | Remaining boundary |
