@@ -34,7 +34,8 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
 | `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; Gegner-Scriptresolver und VM-Kontext |
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
-| `research/audio-system.md` | Bootsoundtransfer, APU-Porthandshake, Soundcommandpfade, Resourcequeue, WRAM-Zustand und Reset; Payload/Trackzuordnung offen |\n| `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords, Kauf/Verkauf, Spellpointer/MP-Pfade sowie Spell-Shop-Lernprüfung mit 36 Spellslots, Eligibility-/Known-Checks, Zahlung und Store im ersten freien Slot |
+| `research/audio-system.md` | Bootsoundtransfer, APU-Porthandshake, Soundcommandpfade, Resourcequeue, WRAM-Zustand und Reset; Payload/Trackzuordnung offen |
+| `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords, Kauf/Verkauf, Spellpointer/MP-Pfade sowie Spell-Shop-Lernprüfung mit 36 Spellslots, Eligibility-/Known-Checks, Zahlung und Store im ersten freien Slot |
 | `research/capsule-monsters.md` | Kapselmonster, Fütterung, Formfortschritt und Status der synthetischen Quellchecks |
 | `research/arek-and-arek-daos-shrine.md` | vorsichtige Arek-/Schrein-/Storyflag-Spur mit offenen ROM-Belegen |
 | `tests/README.md`, `tests/capsule_resume_test.c` | ausführbarer Capsule-Harness-Quelltext, dokumentierte 178 Checks und deren Grenzen |
