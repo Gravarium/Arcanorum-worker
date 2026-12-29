@@ -30,3 +30,31 @@ Taucht Arek nach dem Intro als Figur, Dialog, Gegner oder auslösbarer Inhalt er
 ## Grenzen des aktuellen Schritts
 
 Die US-ROM-Datei war im aktuellen Workspace nicht vorhanden. In diesem Schritt wurden keine ROM-Bytes gelesen, keine Eventskripte ausgeführt und kein Originalspielzustand beobachtet. Deshalb bleibt die inhaltliche Arek-Frage offen.
+
+
+## Neuer externer Event-/Storyflag-Hinweis (noch nicht lokal gegengeprüft)
+
+Am 2026-12-29 wurde zusätzlich der öffentlich zugängliche Analyseindex von **Lufia Forge** geprüft:
+
+- Repository: `TequilaJosh/Lufia-Forge`
+- geprüfter Stand: `d3bbf3194b3e642b5c487ac645711fa9eed39d10`
+- Fundstelle: `LufiaForge/LufiaForge/Data/Lufia2_StoryFlags.json`
+- Das README beschreibt Lufia Forge als ROM-Hack-Werkzeug für die US-Fassung und sagt, dass es keine Spieldaten mitliefert. Die JSON-Datei ist daher eine vom Werkzeug gepflegte Auswertung, keine unabhängige ROM-Datei oder offizielle Dokumentation.
+
+Der Index führt zwei Arek-bezogene Storyflags:
+
+| Flag | Eintrag im Index | Karten-/Eventreferenz |
+|---|---|---|
+| `0x7B` | „Opening: Arek sent Erim (prologue)“ | Arek-Daos-Schrein, Map `0x02`, Szene 01; die Notiz sagt, Szene 02 lösche den Flag und der Start-up-Event prüfe ihn |
+| `0x59` | „Met Arek at the Tower of Truth“ | Tower of Truth 6F, Map `0xBD`, Talk-Event `0x12`; der Index ordnet dem Talk Iris' Anrede „Sir Arek“ zu und nennt spätere Prüfungen in Durale, Chaed und Dragon Mountain |
+
+**Vorläufige Schlussfolgerung:** Der externe Eventindex widerspricht der Annahme „Arek kommt nur im Intro vor“: Er weist später im Spiel ein Arek-bezogenes Storyereignis am Tower of Truth aus. Das ist ein belastbarer Hinweis auf ein späteres Treffen beziehungsweise eine relevante Storyszene. Der Eintrag allein beweist jedoch nicht, ob Arek in diesem Talk selbst sichtbar ist, ob er dort spricht oder ob Iris ihn nur anspricht. Er belegt auch keinen geheimen oder ungenutzten Trigger; der Index beschreibt ein benanntes Talk-Event und einen Storyflag.
+
+**Belegstufe:** externe statische Sekundärquelle geprüft; ROM- und Eventdaten des eigenen US-Referenzcheckouts noch nicht verifiziert. Lufia Forge nennt im untersuchten JSON keinen ROM-Hash. Die Map-ID- und Eventzuordnung muss daher gegen die exakte USA-ROM und deren Map-/Eventpointer bestätigt werden.
+
+### Nächste Prüfung für Arek
+
+1. Wenn die exakte USA-ROM erneut im Workspace verfügbar ist, Flag `0x59`, Map `0xBD`, Talk `0x12` und die zugehörigen Event-/Textzeiger direkt nachverfolgen.
+2. Prüfen, ob Talk `0x12` ein Dialog mit Arek, ein dialogischer Verweis auf ihn oder Teil einer Szene ist; Sprite-/Actor-Erzeugung und Sprecher-IDs getrennt erfassen.
+3. Das Introereignis `0x7B` auf Map `0x02` gegen die Start-up- und Szenenlisten prüfen; danach mit der späteren Flagkette vergleichen.
+4. Den Tower-of-Truth-Abschnitt im Original beobachten und Sichtbarkeit, Sprecher, Flagwechsel und spätere Folgen dokumentieren.
