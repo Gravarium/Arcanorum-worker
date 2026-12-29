@@ -144,3 +144,8 @@ Status cure order and roll inputs are source-mapped, including the unusual live-
 ## Status marker lifecycle continuation
 
 Marker synchronization occurs in the status-message path; shared frame-input upkeep advances the five status icons before waiting for the frame counter. The 45-frame status-message loop uses this upkeep. Battle results clears marker sentinels and five sprite-state words, not all marker bytes or the underlying status fields. This is now recorded in the battle report; other reset/lifecycle contexts remain open.
+
+
+## Battle status marker reorder
+
+Party formation swaps move IDs, battler pointers and complete four-byte marker records together, while Capsule slot 4 remains outside party reorder. This closes the source-level question of whether an ordinary party swap leaves an actor's status marker behind. Visual/runtime confirmation remains open.
