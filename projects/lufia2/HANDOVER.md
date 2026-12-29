@@ -85,3 +85,7 @@ Die Weltkarte übergibt Stil, Quelle und Gruppen-ID an den Battle-Loader. Der Ge
 ## Zusätzlicher Befund: Kapselturn
 
 Der Capsule-Recordpointer und Statusmaskentest entscheiden, ob Actorbyte $10 in die gemeinsame drei Byte breite Turnqueue kommt. Er nutzt sechs skalierte RNG-Ziehungen für seinen Prioritätswurf und routet danach über Actionrecordload zum konfigurierten Battle-Script. Das belegt den Ablauf, aber keine konkrete Kapselaktion oder AI-Auswahl. Details: [capsule-monsters.md](research/capsule-monsters.md) und [battle.md](research/battle.md).
+
+## Zusätzlicher Befund: fünfter Party-Zielslot
+
+Der Party-Target-Cursor zählt fünf Slots; vier werden aus normalen Party-Recordpointern befüllt. Slot 4 wird bei $1BC2 als unavailable markiert und im geprüften Ziel-/Battle-Code nicht wieder freigeschaltet. Das reicht nicht aus, um ihn als Capsule-Ziel zu identifizieren. Die Suche ist statisch und auf dekompilierte Ziel-/Battle-C-Dateien begrenzt; Laufzeitpfade und ROM-Payload bleiben offen. Details: [battle.md](research/battle.md) und [capsule-monsters.md](research/capsule-monsters.md).
