@@ -8,7 +8,10 @@ Relevant source files:
 
 - `lib/lufia2-decomp/src/field/field_scene_reset.c`
 - `lib/lufia2-decomp/src/field/field_session_setup.c`
+- `lib/lufia2-decomp/src/menu/save_menu_dispatch.c`
+- `lib/lufia2-decomp/src/system/save.c`
 - `lib/lufia2-decomp/src/text/text_party_commands.c`
+- `lib/lufia2-decomp/src/text/text_engine.c`
 - `lib/lufia2-decomp/src/actor/actor_scene_rebuild.c`
 - `lib/lufia2-decomp/src/system/field_save_state.c`
 - `lib/lufia2-decomp/src/system/wram.h`
@@ -38,18 +41,22 @@ These are WRAM mutations and consumers. Their existence does not establish that 
 
 `Lufia2TextExecutePartyCommand` dispatches the handler target `$A63A` to `RevealActor` and `$B2B1` to `SetObjectLocation`. `TextScriptOpcode` first indexes the native text handler table at `$80:CA14` with `opcode*2`, then tries the command-family executors, including the party-command executor. Therefore `$A63A` and `$B2B1` are handler target addresses in this C model, not the script opcode bytes themselves. This trace did not establish the table entries that select those targets, so it assigns no byte IDs and makes no claim that either command is reachable in a particular authored text script.
 
-Neither command body directly updates `WRAM_EVENT_FLAGS`. The text VM has separate set/clear-flag handlers (`$1A`/`$1B`, targets `$A392`/`$A3AC` in `text_engine.c`), and the field-save capture copies a `$022C`-byte block beginning at `WRAM_EVENT_FLAGS`. This shows that event-flag state and actor descriptor mutation have separate code/storage paths; it does not establish that a real script pairs a particular flag with either actor command.
+Neither command body directly updates `WRAM_EVENT_FLAGS`. The text VM has separate set/clear-flag handlers (`$1A`/`$1B`, targets `$A392`/`$A3AC` in `text_engine.c`). The save routine copies a `$022C`-byte block beginning at `WRAM_EVENT_FLAGS`; that broad span includes both event-flag state and the actor descriptor arrays. This does not establish that a real script pairs a particular flag with either actor command.
 
-## Save capture boundary
+## Save capture and restore boundary
 
-`Lufia2CaptureFieldSaveState` transfers five named blocks. The actor-related block copies `$7E:05D2..$7E:0735` (size `$0164`) to the save buffer at `SAVE_FIELD_BUFFER+$023E`. Other blocks copy event flags, object-state bits, scene bytes, and four script-flag bytes. The descriptor arrays at `$7E:081E..$7E:091D` lie outside each listed live block; this capture routine does not directly serialize them.
+`Lufia2CaptureFieldSaveState` transfers five spans. One span starts at `WRAM_EVENT_FLAGS=$077E` and has size `$022C`, so it covers `$7E:077E..$7E:09A9`. All four 64-byte descriptor arrays (`$081E..$085D`, `$085E..$089D`, `$089E..$08DD`, and `$08DE..$091D`) lie inside that copied range. Thus descriptor mutations by `RevealActor` and `SetObjectLocation` are included in this save-buffer copy. The separate actor runtime block copies `$7E:05D2..$7E:0735` (size `$0164`) to `SAVE_FIELD_BUFFER+$023E`; the two spans are distinct and nonoverlapping.
 
-That proves a boundary in this specific field-state capture routine, not that no other game-save path can encode related state. A later scene reset reloads descriptor entries from bank `$87`; whether a story flag, script, or another save field reconstructs a relocation after restore depends on authored data and call ordering not available in the source snapshot.
+`Lufia2RestoreSavedFieldState` transfers the same `$077E..$09A9` span back to live WRAM. `Lufia2LoadGameFile` calls this restore at `$8E:B993` after reading/decoding the selected save and before `$85:C60E` restores packed party/capsule records. Therefore the descriptor arrays are restored from the save buffer at that point in the load path.
+
+The title/startup load caller order is also visible. `RunSessionSelection` calls `$83:ADCA` (`Lufia2FieldResetScene`) before it opens title/save selection. After the load-menu child returns, `Lufia2SaveRunSelection` sets bit `$80` in `$7E:0B51`; the caller checks that bit and enters `Lufia2FieldResumeSessionSetup`. That routine initializes map events, selects the per-map scene base, loads the map header, and performs actor/map setup, but does not call `$83:ADCA` again. On this traced title-load path, the `$8E:B993` restore occurs after the descriptor reload and the resumed setup does not reload descriptors from bank `$87` before returning to `$83:8000`. Thus the restored descriptor bytes are available to that resumed session setup.
+
+The in-field save-menu load path has a different outer caller. Its wrapper clears field reload flags and calls `$83:85DC` and `$83:AFCD` after the title-state dispatch; those nested effects have not been traced here for a possible later scene reset. This report confirms inclusion/restoration and closes the startup title-load ordering, but not every in-field load continuation or whether a particular story script replays a relocation.
 
 ## Confirmed and unresolved
 
-**Confirmed from source:** bank-$87 descriptors are staged into WRAM; RevealActor and SetObjectLocation mutate the WRAM descriptor arrays; scene actor rebuild consumes the map and record arrays; field-save capture copies a distinct `$05D2..$0735` actor block and does not include `$081E..$091D`.
+**Confirmed from source:** bank-$87 descriptors are staged into WRAM; RevealActor and SetObjectLocation mutate the WRAM descriptor arrays; scene actor rebuild consumes the map and record arrays; capture and restore both transfer the broad `$077E..$09A9` span that contains all descriptor arrays; the separate `$05D2..$0735` actor runtime span is also captured/restored.
 
-**Unresolved:** the actual 64-entry source data per map; exact command operands in authored scripts; whether map/session reset reloads occur before or after relevant story commands; which saved event flags replay or reconstruct descriptor mutations; and runtime behavior after saving/reloading a scene affected by either command.
+**Unresolved:** the actual 64-entry source data per map; exact command operands in authored scripts; nested post-load effects after the in-field save menu; whether authored scripts repeat or condition these mutations; and runtime behavior after saving/reloading a scene affected by either command.
 
 No ROM runtime or save-file fixture was used for this trace.
