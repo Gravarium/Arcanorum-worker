@@ -189,7 +189,7 @@ The post-menu callers separate the title path from the in-field save path:
 - `Lufia2MenuOpenAlternateSaveSelection` (`$82:E861`) does related setup, sets `$7E:155A` to 1, and calls the same mode dispatcher. Its normal return also goes through `SelectionCallerFinish`, then returns at `$82:E87A`.
 - The field save-menu caller `Lufia2FieldRunSaveMenu` sets title-state byte `$30` to `$05`; after the state dispatch returns, it clears field reload flags and restores field context. That is a field-menu boundary, separate from title state `$00`.
 
-None of these outer wrapper bodies directly calls `$81:EC56` (default-record initialization), a save writer, or `Lufia2FieldBeginSessionSetup`. The shared `$82:E8B2` does call children `$82:F660`, `$82:E8CB`, `$82:838F`, `$82:93C2`, and `$86:8DBB`; the full effects of all those child paths are not established here. So the traced name-editor return reaches a title/field menu caller, but this pass still does not establish a new-game initialization, persistence write, or the first gameplay-scene handoff.
+None of these outer wrapper bodies directly calls `$81:EC56` (default-record initialization), a save writer, or `Lufia2FieldBeginSessionSetup`. The shared `$82:E8B2` snapshots buffers, dispatches its mode handler, then clears menu layers and display requests with frame waits; those post-handler effects are now mapped at source level. So the traced name-editor return reaches a title/field menu caller, but this pass still does not establish a new-game initialization, persistence write, or the first gameplay-scene handoff.
 
 
 ### `$82:F660` field and inventory snapshot
@@ -204,3 +204,12 @@ The sizes come from `WRAM_UNK_7E93C0_COUNT` and `WRAM_UNK_7EA498_COUNT` in `src/
 This closes the earlier uncertainty specifically for the `$82:F660` edge: mode `$05` written by the field caller survives this helper and reaches the `$82:E8CB` mode table, whose checked-in listing entry dispatches to `$82:EAF4`. It does not resolve effects of later child calls in `$82:E8B2`, nor prove a new-game initialization or the first gameplay-scene handoff.
 
 **Reproduction:** inspect `src/menu/menu_context_services.c` (`Lufia2MenuSaveFieldBuffers`), `src/menu/menu_record_services.c` (`Lufia2MenuRestoreSavedFieldBuffers`), and the listed WRAM constants in `src/system/wram.h`. These are pinned source findings; no separate-ROM runtime comparison was performed in this pass.
+
+
+### Selection cleanup after the mode handler returns
+
+`Lufia2MenuRunSaveSelection` (`$82:E8B2`) performs these calls in order: `$82:F660` snapshots, `$82:E8CB` dispatches the selected mode handler, `$82:838F` clears menu layers, `$82:93C2` waits for another NMI frame-counter change, and `$86:8DBB` clears display-request state. The latter calls occur only after `$82:E8CB` returns; they are menu teardown, not the initial new-game handoff.
+
+`$82:838F` (`Lufia2MenuClearLayers`) writes zero words across `$7E:2000..$7E:27FE` and `$7E:3000..$7E:37FE`, sets the redraw flags to `$88`, and invokes `$82:93C2` through its redraw-wait boundary. `$82:93C2` saves the incoming accumulator and processor status, switches A to 8-bit, and polls direct-page NMI frame counter `$00` until it changes; its source model caps polling at 65,536 iterations and then hands off at `$82:93C8` if no change is observed. On success it restores status and A and returns at `$82:93CE`. `$86:8DBB` then clears HDMA enable `$420C`, direct-page menu input/frame/layer/palette/tilemap request bytes, and the four bytes at `$7E:1565..$7E:1568`.
+
+This closes the effects of three post-dispatch children at source level. If any of these waits or children exits through a non-return boundary, later cleanup is not reached on that execution. The original ROM's frame timing and these boundary paths have not been compared against a separate ROM/runtime capture.

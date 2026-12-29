@@ -800,3 +800,5 @@ Followed the `$FB..$FF` variable branch: it loads a byte, maps `$C0..$DF` to `$0
 
 
 Mapped the shared `$82:F660` helper used by title and field save-selection dispatch. It snapshots 4,312 bytes from `$7E:0100` to `$7E:93C0` and 347 bytes from `$7F:F080` to `$7E:A498`; `$82:F682` restores both spans. The destinations are disjoint from dispatch mode `$7E:1558` and the adjacent save-menu preview at `$7E:A5F3`, so this helper cannot change the mode that the caller reloads. Updated the save/load menu flow, project state, and coverage notes. This closes only the F660 uncertainty; later menu children and first gameplay-scene handoff remain open. No ROM runtime comparison in this pass.
+
+Mapped the remaining post-handler children in `$82:E8B2`: `$82:838F` clears two 0x800-byte tile layers and requests redraw; `$82:93C2` saves/restores A and status around the NMI frame-counter poll; `$86:8DBB` clears HDMA and menu request bytes. Documented that these execute after the selected mode handler returns, so this is teardown rather than evidence for the initial new-game scene handoff.
