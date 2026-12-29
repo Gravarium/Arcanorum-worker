@@ -53,6 +53,8 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 - **Shared RNG:** [research/shared-rng-seed-refill.md](research/shared-rng-seed-refill.md) traces the 55-byte table, 21-step seed fill, three lagged-XOR seed refills, first-draw wrap refill, scaled-byte multiply and a boot path that seeds with `$96` only on the matching sound-signature branch. Alternate branch initialization and game-wide call order remain open.
 - **Arek references:** [research/arek-intro-and-later-references.md](research/arek-intro-and-later-references.md) records that the checked source/docs name an Arek Daos Shrine, but no later named Arek character/dialogue/trigger or unused resource was found in indexed text sources. The intro has a native scene path at `$80:92A4`; the repository excludes ROM-derived text/script payload, so absence of packed or numeric-ID references is not established.
 
+- **Actor and object scripts:** [research/actor-and-object-script-lifecycles.md](research/actor-and-object-script-lifecycles.md) separates the 40-slot actor traversal, primary actor VM, secondary actor VM and 32-slot object VM. It records source-backed dispatch, yield/stop and active-slot state transitions. Script payloads, complete opcode meanings, per-map bindings and many cursor/yield paths remain unknown.
+
 ## Not verified yet
 
 - Exact values stored in the contact-facing tables and which orientations yield the known selector values.
