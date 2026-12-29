@@ -16,6 +16,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/capsule-progression-party-size.md](research/capsule-progression-party-size.md) — capsule progression arithmetic, ROM-table dependencies, and the distinction between four active party slots and seven persistent records.
 - [research/ancient-cave-lifecycle-generation.md](research/ancient-cave-lifecycle-generation.md) — source-traced Ancient Cave floor generation, random calls, entry/reset/exit and known data gaps.
 - [research/arek-intro-and-later-references.md](research/arek-intro-and-later-references.md) — source search for Arek references after the intro and limits caused by missing ROM-derived script data.
+- [research/battle-target-action-arithmetic.md](research/battle-target-action-arithmetic.md) — target-action order, action-record fields, scaled RNG and 65816-width HP/MP arithmetic.
 
 ## Working basis
 
