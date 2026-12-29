@@ -86,3 +86,9 @@ Das Party-Zielarray hat fünf 4-Byte-Slots, der Cursor zählt bis fünf, aber nu
 Daraus folgt keine bestätigte Kapsel-Zielauswahl. Der fünfte Slot hat weder einen belegten Kapselpointer noch belegte Koordinaten oder eine Freigaberoute. Das bleibt ein deaktivierter/ungeklärter Target-Slot. Die Suche deckt die lokalen dekompilierten Ziel-/Battle-C-Dateien ab; nicht rekonstruierte ROM-Pfade und Laufzeitverhalten sind nicht ausgeschlossen. Kein ROM-/Laufzeittest.
 
 Fundstellen: `src/battle/battle_targets.c` (`TARGET_CAPSULE_UNAVAILABLE`, `TargetFinishPartyRecords`, `TargetCursorAvailable`); `src/battle/battle_target_helpers.c`; `src/system/wram.h` ($1BB0, fünf Slots).
+
+## Battle-Target-Auswahl grenzt den reservierten Slot ein
+
+Die Zielauswahl startet je nach Request-Bit 7 auf Party- oder Gegnerseite. Die normale Cursorlogik kennt fünf Party-Records; der Modus-3-Bestätigungspfad iteriert für die Mehrfachauswahl jedoch nur über die vier regulären Party-Selected-Bytes. Bei Maskenbildung wird ein Slot nur berücksichtigt, wenn sein Unavailable-Byte null ist. Der fünfte Slot bleibt mit $FF gesperrt und kann dadurch nicht in die publizierte Party-Zielmaske gelangen.
+
+Das verstärkt den Befund, dass derzeit kein aktiver Capsule-Target-Pfad belegt ist. Es benennt weiterhin nicht den Zweck des reservierten Slots. Fundstellen und Modusdetails: [battle.md](battle.md#target-auswahl-modus-seitenwechsel-und-publizierte-maske), `src/battle/battle_targets.c`. Keine ROM-/Laufzeitprüfung.
