@@ -305,3 +305,7 @@ The event VM report now indexes fixed-X callsites to `$80:E722`: map header `Y=$
 ### Map event base listing cross-check
 
 `recomp/program/usa.asm` independently shows the `$80:E844` `$8F:8000,X` compare/rebase path and bank read at `$8F:8002,X`. The listing has no `org $8F` segment, so it confirms consumer instructions but not per-map event table values. Concrete event bases remain a ROM/data gap. See [map event report](research/map-id-to-field-event-block.md).
+
+## L2RD inventory parser tests
+
+Added `tools/test_l2rooms_inventory.py` with four synthetic cases: a valid raw empty map, duplicate IDs, payload CRC mismatch, and compressed decoded-size rejection. The exact parser copied from the archive and these tests ran via unittest in `/tmp`; all 4 passed. This validates structural checks only and does not verify original ROM identity or map payload correctness. Reproduction command: `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`.
