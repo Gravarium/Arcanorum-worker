@@ -169,9 +169,13 @@ Der Exitpfad `$81:876B` führt Exit-Vorbereitung (`$85:EE3E`, danach `$85:EDDB`)
 
 ### Feldübergang
 
-`Lufia2FieldBattleTransition` (`src/field/field_battle_transition.c`, Bank `$83`) wartet auf das Ende ausstehender Feldspaltenuploads und stellt zuerst Hilfs-/Szenenzustände wieder her. Bei Ergebniscode `1` prüft es die Feldkarten-ID: auf `0xF0` oder `0xF1` wird ein besonderer Call ausgeführt und der Pfad kehrt zurück; auf anderen Karten setzt es den Stack auf `$1FFF` und handoff't an `$83:ACEF` (Game-Over-/Recovery-Kette noch gesondert zuzuordnen).
+`Lufia2FieldBattleTransition` (`src/field/field_battle_transition.c`, Bank `$83`) wartet auf das Ende ausstehender Feldspaltenuploads und stellt zuerst Hilfs-/Szenenzustände wieder her. Bei Ergebniscode `1` prüft es die Feldkarten-ID: auf `0xF0` oder `0xF1` wird ein besonderer Call ausgeführt und der Pfad kehrt zurück; auf anderen Karten setzt es den Stack auf `$1FFF` und handoff't an `$83:ACEF` (Session-Selection-/Map-Setup-Pfad über $83:ACEF; seine Beziehung zur Niederlage ist nicht als Game-Over-Semantik bewiesen).
 
 Bei anderen Ergebniswerten setzt der Feldübergang Mosaic-/Fade-Steuerung zurück und kehrt über einen Battle-Source-Callback zurück, wenn ein Sourcebyte gesetzt ist; anschließend läuft die Feldzustands-/Szenenroutine. Daraus folgt kein allgemeiner Save-/Load- oder Resetpfad.
+
+### Korrektur des Ergebnis-1-Handoffs
+
+Der Zielcode `$83:ACEF` ist in `docs/FUNCTION_INDEX.md` als `Lufia2FieldSelectSessionSetup` verzeichnet und delegiert an `RunSessionSelection` in `field_session_setup.c`. Dort entscheidet `WRAM $7E:0B51 & 0x80` zwischen Session-Resume und Zielauswahl. Der Zielauswahlpfad setzt entweder Map-ID `0x68` oder `0x03` (abhängig von Bit `0x04` desselben Zustandsbytes), Destination-Parameter `2`, X-Position `3` und startet Map-Setup. Das belegt einen Session-/Destination-Setup-Einstieg; es belegt nicht, dass `$83:ACEF` selbst „Game Over“ bedeutet. Die Verknüpfung dieses Pfads mit Ergebniscode `1` ist eine beobachtete Call-Kante aus dem Feld-Battle-Transition-Code, während die UI- und Recovery-Bedeutung dieses Zustandsbytes offen bleibt.
 
 ### Leave-Menüpfad
 
