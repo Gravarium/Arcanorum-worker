@@ -14,13 +14,14 @@ Der aktuelle Arbeitscheckout liegt unter `/workspace/Lufia2SNESRecomp`:
 
 Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Abläufe verwendet. Der Workspace selbst enthält keinen lokalen Checkout von `Arcanorum-worker`; dessen Projektdateien werden über den verbundenen GitHub-Zugang im oben genannten Branch verwaltet.
 
-**Transfergrenze:** Die Quellrepos und Submodule wurden nicht unter `projects/lufia2/` kopiert. In diesem Ordner liegen die eigenen Auditnotizen, Befundtabellen und Projektplanung. Original-ROM-Dateien und extrahierte Originalressourcen liegen ebenfalls nicht im Walker-Ordner. Die exakten ROM-Kennungen stehen in `README.md`; der ROM-Bytebestand war bei den zuletzt dokumentierten Schritten nicht im Workspace verfügbar.
+**Transfergrenze:** Die Referenzrepos und Submodule sind über exakte Commit-Pins und Clone-Schritte in `SOURCE-CHECKOUT.md` festgehalten. Sie sind nicht als zweite Vollkopie unter `projects/lufia2/` abgelegt; dort liegen die Auditnotizen, Befundtabellen und Projektplanung. Original-ROM-Dateien und extrahierte Originalressourcen liegen ebenfalls nicht im Walker-Ordner. Die exakten ROM-Kennungen stehen in `README.md`; der ROM-Bytebestand war bei den zuletzt dokumentierten Schritten nicht im Workspace verfügbar.
 
 ## Im Zielbranch vorhandene Projektdateien
 
 | Datei | Inhalt / Stand |
 |---|---|
 | `README.md` | Ziel, Belegstatus, ROM-Kennungen, Systemübersicht und bekannte Analysefortschritte |
+| `SOURCE-CHECKOUT.md` | geprüfte Projekt-/Submodul-Commits, Clone-Anleitung, Transfergrenze und ROM-/Laufzeit-Beleggrenzen |
 | `PLAN.md` | fortlaufender Arbeitsauftrag, Vollständigkeitsliste und datiertes Arbeitsprotokoll |
 | `research/source-map.md` | Quellen- und Modulkarten |
 | `research/rng.md` | RNG- und Seedbefunde, synthetische Prüfresultate und offene Eingabequelle |
@@ -31,7 +32,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/region-differences.md` | belegte Programm-/Adressmappings, Importlogik und offene Regionsvergleiche |
 | `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade |
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
-| `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; Gegner-Scriptresolver und VM-Kontext
+| `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; Gegner-Scriptresolver und VM-Kontext |
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords sowie Spellpointer und MP-Kostenpfade |
 | `research/capsule-monsters.md` | Kapselmonster, Fütterung, Formfortschritt und Status der synthetischen Quellchecks |
