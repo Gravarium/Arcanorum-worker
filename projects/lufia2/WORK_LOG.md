@@ -373,3 +373,8 @@ Mapped the branch predicate (result 1, source bit 7 set, resource not 11/37) and
 ## Ancient Cave battle defeat map linkage
 
 Cross-checked the battle transition's `$F0/$F1` exception against Cave/session source. `$84:8B9C` is `Lufia2AncientCaveDefeat`; map destination `$F0` invokes floor generator `$83:9E31`, and floor `$63` (99) assigns map ID `$F1`. The defeat handler marks inventory mode `$FF`, runs Cave party reset, increments/clamps a 16-bit defeat count, and stages field/reload flags. Updated the battle and Ancient Cave reports plus project state and coverage. This is static source evidence, with original display/runtime behavior still open.
+
+
+## Ancient Cave defeat reset and item branch
+
+Followed `$84:8B9C` through `Lufia2AncientCaveResetParty`: mode `$FF` skips the saved initial-item grant, then `$81:ED35` resets default records and `$82:C2FD` conditionally resets Capsule state when `$0A7F == 7`. Followed the separate Cave exit branch: nonzero inventory mode returns the saved pre-Cave item list after backup restoration, while mode 0 collects/returns Cave carry-items. Added the exact conditional paths and no-runtime boundary to the [Ancient Cave report](research/ancient-cave-generator-and-state.md), project state and coverage.
