@@ -652,3 +652,6 @@ Joined the event value resolver to object-probe and field-cell paths. The 31 ord
 ## Event VM follow-up build check
 
 Rebuilt the pinned checkout with `cmake --build build/linux --parallel 2`; it passed. `ctest --test-dir build/linux --output-on-failure -N` reports zero registered tests in this build tree. No source file changed; the new `$BF` alias finding is static source analysis and has not been exercised through a ROM/runtime fixture.
+## Event opcode inventory tool
+
+Added `tools/event_opcode_inventory.py` and its [results report](research/event-opcode-byte-label-inventory.md). Against the pinned header, it reports 162 handler constants, 145 constants with opcode-ID comments, 17 without, and 174 distinct byte IDs explicitly named/ranged. `$00/$07/$2C-$2E/$56/$62/$93/$9B/$AC/$AD` share the end handler; `$41-$54` share point arithmetic. No differently named constants share a documented byte ID. A separate source search found every handler constant referenced in field C source. This inventory does not parse the ROM dispatch table or establish runtime reachability; the missing ROM/table data leaves that closure open.
