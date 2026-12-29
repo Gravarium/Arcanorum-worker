@@ -120,24 +120,24 @@ Aus den expliziten `X`-Schreibschritten von `Lufia2SavePackState`, `Lufia2SavePa
 | fünf Bytes aus `$0A7B–$0A7F` | 5 | `$7E:3BCD–3BD1` |
 | Statebuffer-Copy, Y=`$E9..$00` | 234 (`0xEA`) | `$7E:3BD2–3CBB` |
 | gepackte Itemcounts, Y=`$FF..$00` | 256 (`0x100`) | `$7E:3CBC–3DBB` |
-| sieben gepackte Partyrecords | 7 × 62 | `$7E:3DBC–3F6D` |
-| Capsule-Tailcopy | 63 (`$3F`) | `$7E:3F6E–3FAC` |
-| Battle-Submenu-Tailcopy | 28 (`$1C`) | `$7E:3FAD–3FC8` |
+| sieben gepackte Partyrecords | 7 × 61 | `$7E:3DBC–3F66` |
+| gepackter Capsule-Record | 23 | `$7E:3F67–3F7D` |\n| Capsule-Tailcopy | 63 (`$3F`) | `$7E:3F7E–3FBC` |
+| Battle-Submenu-Tailcopy | 28 (`$1C`) | `$7E:3FBD–3FD8` |
 
-Die 62 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 24 direkte Vital-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes und vier gepackte High-/Statusbytes.
+Die 61 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 23 direkte HP-/MP-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes, ein gepacktes Equipment-Highbitbyte sowie drei gepackte High-/Statusbytes. Das Levelbyte ist separat von den 23 direkten Bytes gezählt.
 
-Damit reichen die hier identifizierten Cursor-Schreibbereiche von `$3BC8` bis einschließlich `$3FC8`. Die innere Prüfsumme umfasst laut `Lufia2SaveRestoreState` jedoch `0x435` Bytes von `$3BC8` bis `$3FFC`. Somit bleiben `$3FC9–$3FFC` (52 Bytes) in der expliziten Cursorrechnung unzugeordnet. Die Routine zählt sie in der Prüfsumme mit, aber der aktuelle Pfad weist ihnen keine Bedeutung zu. **Nicht belegt** ist, ob andere Writer sie vor dem Packen setzen, ob sie reserviert sind oder ob ihr Inhalt aus vorherigem Bufferzustand stammt. Bis zur Caller-/Writerprüfung darf der Bereich weder als Padding noch als fachlicher Datensatz bezeichnet werden.
+Der Packcursor endet exklusiv bei `$3FD9` (letzter belegter Byteoffset `$3FD8`). Die innere Prüfsumme umfasst laut `Lufia2SaveRestoreState` aber `0x435` Bytes von `$3BC8` bis `$3FFC`. Damit bleiben `$3FD9–$3FFC` (36 Bytes) im expliziten Recordpackpfad ohne zugeordneten Writer. Die Routine zählt diese Bytes in der Prüfsumme mit. **Nicht belegt** ist, ob andere Writer sie vor dem Packen setzen, ob sie reserviert sind oder ob ihr Inhalt aus vorherigem Bufferzustand stammt.
 
 
 ### Shared Buffer vor dem Speichern: Save-Menü-Prüfung
 
 Der Save-Menü-Caller `$82:EAF4` ruft zu Beginn `$82:F20A` auf. `Lufia2SaveBuildMenuSlots` iteriert danach die vier Slotindizes 0 bis 3. Für einen Slot mit leerem Header kehrt `Lufia2SaveBuildMenuSlot` nach dem Markercheck zurück; bei belegtem Slot ruft es `$80:914B` auf, dessen `Lufia2ReadGameFile` den dekodierten Slotinhalt in den gemeinsamen `WRAM_SAVE_FILE_BUFFER` schreibt. Nach der Nutzereingabe führt der Speichern-Zweig `$82:EB50` → `$82:EB55` → `$80:90C9` aus. Der letzte Schritt packt Feld- und Recorddaten und schreibt den Slot.
 
-**Quellseitig belegter Vererbungsweg:** `Lufia2ReadGameFile` schreibt die decodierten Nutzbytes in Bufferoffsets 4 bis einschließlich `0x7FF`. Die offene Recordspanne `$7E:3FC9–$7E:3FFC` entspricht Bufferoffsets `0x7C9–0x7FC` und liegt damit vollständig in diesem Schreibbereich. Der Preview-Loop liest Slots 0 bis 3 der Reihe nach; für jeden belegten Slot wird `$80:914B` aufgerufen. Danach ist die Lücke im Buffer mit Daten aus dem zuletzt dekodierten belegten Slot gefüllt.
+**Quellseitig belegter Vererbungsweg:** `Lufia2ReadGameFile` schreibt die decodierten Nutzbytes in Bufferoffsets 4 bis einschließlich `0x7FF`. Die offene Recordspanne `$7E:3FD9–$7E:3FFC` entspricht Bufferoffsets `0x7D9–0x7FC` und liegt damit vollständig in diesem Schreibbereich. Der Preview-Loop liest Slots 0 bis 3 der Reihe nach; für jeden belegten Slot wird `$80:914B` aufgerufen. Danach ist die Lücke im Buffer mit Daten aus dem zuletzt dekodierten belegten Slot gefüllt.
 
-Der Speichervorgang ruft nach dem Previewaufbau den Packpfad auf. Dieser endet bei `$7E:3FC8`; `Lufia2WriteGameFile` verschlüsselt anschließend den vollständigen Nutzbereich bis Offset `0x7FF`. Damit wird der aktuelle Inhalt der Lücke in den Zielslot geschrieben, falls kein Zwischenwriter ihn verändert.
+Der Speichervorgang ruft nach dem Previewaufbau den Packpfad auf. Dieser endet bei `$7E:3FD8`; `Lufia2WriteGameFile` verschlüsselt anschließend den vollständigen Nutzbereich bis Offset `0x7FF`. Damit werden die aktuellen Bytes der 36-Byte-Lücke in den Zielslot geschrieben, falls kein Zwischenwriter sie verändert.
 
-**Hypothese:** Im normalen Save-Menüpfad stammen die 52 Bytes wahrscheinlich aus dem zuletzt dekodierten belegten Preview-Slot. Wenn kein belegter Slot existiert, ist die Quelle aus diesem Pfad allein nicht bestimmt.  
+**Hypothese:** Im normalen Save-Menüpfad stammen die 36 nicht explizit vom Packcursor beschriebenen Bytes wahrscheinlich aus dem zuletzt dekodierten belegten Preview-Slot. Wenn kein belegter Slot existiert, ist die Quelle aus diesem Pfad allein nicht bestimmt.  
 **Offen:** Ob andere Child-/Runtimewriter zwischen Preview und Speichern eingreifen und ob diese Bytes bei Laden fachlich ausgewertet werden. Für beides gibt es hier keinen vollständigen Laufzeittrace.
 
 
@@ -149,10 +149,10 @@ Eine Quellreferenzsuche über alle direkten `WRAM_SAVE_FILE_BUFFER`-Verwendungen
 - `field_save_state.c`: snapshot-Schreibbereiche liegen bis zu den einzeln kopierten Bytes bei Bufferoffset `0x3BA`, also vor der offenen Tailspanne.
 - `battle_commands.c`: setzt beim Battle-Command-Setup nur die ersten `0xC0` Bufferbytes auf `$FF`.
 - `save_menu_build.c`, Tileeffect-Routinen und `menu_record_services.c`: die erfassten Zugriffe sind Lesen/Preview bzw. Tile-Quellzugriff.
-- Der direkte Save-Record-Schreiber `save_state_pack.c` endet beim dokumentierten Cursor `$7E:3FC8`.
+- Der direkte Save-Record-Schreiber `save_state_pack.c` endet beim dokumentierten Cursor `$7E:3FD8`.
 - Das USA-Programmlisting enthält in der Weltkartenroutine auch `STA $3FCE,Y`. Der Decomp-Einstieg verlangt DB=`$86`; dies ist `$86:3FCE,Y`, kein Zugriff auf den Savebuffer in Bank `$7E`.
 
-In den direkten symbolischen Bufferreferenzen wurde kein weiterer ausdrücklicher Writer für `$7E:3FC9–$7E:3FFC` gefunden. Das ist eine statische Quelltextsuche, kein vollständiger Alias-/Pointer-/Laufzeitbeweis: Child-Routinen mit indirekten WRAM-Pointern müssen separat ausgeschlossen werden. Das stützt die „letztes Preview“-Hypothese, beweist sie aber nicht.
+In den direkten symbolischen Bufferreferenzen wurde kein weiterer ausdrücklicher Writer für `$7E:3FD9–$7E:3FFC` gefunden. Das ist eine statische Quelltextsuche, kein vollständiger Alias-/Pointer-/Laufzeitbeweis: Child-Routinen mit indirekten WRAM-Pointern müssen separat ausgeschlossen werden. Das stützt die „letztes Preview“-Hypothese, beweist sie aber nicht.
 
 
 ## Seedquelle und Generatorzustand nach Save/Load
