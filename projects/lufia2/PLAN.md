@@ -1237,3 +1237,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Add/Remove bei $80:A5C8/$80:A5FF bearbeiten die fünf Scene-Party-ID-Slots in $7E:0926–$7E:092A; erfolgreiche Änderungen rufen $84:8204 zum Actor-Rebuild auf.
 - Duplikatpfad, Remove-Komprimierung/Sentinel und statischer Full-list-Overwritepfad sind beschrieben. Feldliste, Menü-Vierergruppe und Battle-Vierer plus separater Capsule-Record bleiben unterschiedliche Kapazitäten.
 - Ergänzt: research/party-and-progression.md. Codepfade nachverfolgt; keine ROM-Skriptzuordnung oder Laufzeitbeobachtung.
+
+
+### Seed-Aufrufer bis Boot und Save-Codec verfolgt (2026-12-29)
+
+- Boot $80:8035 setzt $7E:0558=$96 und seeding $80:82E7 nur im passenden Sound-Signaturzweig; der alternative Zweig reseedet hier nicht.
+- Save schreibt als Slotseed RandomScale($70) (0–111); Load verwendet Slotoffset 1. Beide Codecpfade initialisieren den RNG neu und verbrauchen 2044 skalierte Werte für Slotoffsets 4–$7FF.
+- In den geprüften Pack-/Restore-Feldern ist kein expliziter RNG-Tabellen-/Cursortransfer vorhanden. Warmstartpfad und RNG-RAM-Erhalt bleiben Laufzeitfragen.
+- Ergänzt: research/rng.md, research/menus-and-save.md, research/initialization-and-resets.md. Keine neue ROM-/Laufzeitprüfung.
