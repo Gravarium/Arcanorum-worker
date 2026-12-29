@@ -85,7 +85,7 @@ Names below are source labels from the pinned handler inventory. A label that re
 | $4x, $5x, $6x, $7x, $80 | Wait; source label only; spawn child; loop start; loop end |
 | $82, $83, $E2, $EB, $F6, $F7 | Copy/reverse/calculate offsets; packed-nibble and byte offset forms |
 | $22, $23, $84, $8D, $EA, $F8, $F9 | Slot/field control or state-bit writes |
-| $26, $85, $8A, $A x, $EE, $F1 | Animation setup/take and child-spawn variants |
+| $26, $85, $8A, $Ax, $EE, $F1 | Animation setup/take and child-spawn variants |
 | $F2 | Random display-offset jitter |
 | Event/object labels | Start leader/position/mode event; clear followers; apply, wake or react to map/object records; interact with a record; react to movement; probe and jump; queue sound; copy frame graphics; refresh map height; update height/draw state; clear occupancy; interpolate or approach position; set custom graphics |
 | Raw opcode labels | $19, $20, $28, $29, $2B, $8E, $89, $Cx, $Dx, $E3, $EC, $ED, $FB, $FC |
