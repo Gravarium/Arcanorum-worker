@@ -16,6 +16,7 @@ This folder keeps the investigation notes, reproducible source pins, and progres
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md): maps the saved records, table-driven progression, food/form paths, and codec.
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md): maps grid construction, random helpers, floor item pools, entry/exit, and defeat reset.
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md): maps host initialization order and guest frame boundary ownership.
+- [Field movement and collision](research/field-movement-and-collision.md): maps fine/tile coordinates, occupancy, directional masks, and height probes.
 
 ## Provenance
 
