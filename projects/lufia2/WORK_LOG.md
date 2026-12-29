@@ -611,3 +611,8 @@ Battle end-of-queue status lifecycle: mapped the exact post-queue call order (`$
 
 
 Status tick scratch caller trace: confirmed `BattleRunFrame` calls `$81:890A` at `$81:88C1`, and the executor enters `$81:C600` only at the zero turn-queue record. Neither wrapper initializes DP `$54` before the tick. The tick reads/writes it; the generic scratch alias has other battle-script and UI users, so a single first-tick value is not assigned without closing all predecessor action paths.
+
+
+## Status-tick scratch-width correction
+
+Corrected the status-tick report after checking 65816 width flow: REP #$20 leaves the accumulator 16-bit through the RNG helper because that helper saves/restores processor status. The tick’s ASL A, ADC from direct page $54, LSR A, conditional INC A, and store operate on the 16-bit word at direct page $54/$55, not a byte. The incoming word is still caller-state dependent; carry/wrap behavior is not summarized as a simple damage formula. Updated [battle status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md). Documentation correction only; no build or test was run.
