@@ -209,3 +209,14 @@ The area resolver has several source-defined branches:
 - The remaining selector values below `$60` use the position resolver. `$FB` was handled above; these selectors are transformed by subtracting `$20` and searched through a separate map-list path starting from the offset at `$7E:F022` with stride 3. A found actor record supplies X/Y from offsets +1/+2. The position resolver writes only scratch bytes `$9F/$A0`; `$A1/$A2` remain whatever was already in scratch.
 
 A synthetic interpreter test covers direct/value-resolved target selection with a point box, the slot box including 8-bit plus-one wrap, a found five-byte map-list record, a missing record retaining preloaded scratch, and an actor-position lookup using the three-byte list path while preserving scratch tail. All six cases pass. This does not establish authored operand use, real map records, or every actor-position key. See [the README instructions](../README.md) and [the harness](../tools/event_set_point_test.c).
+
+## Event value `$BF` alias and object-probe coupling
+
+The value resolver's byte ranges join to an explicit WRAM alias:
+
+- For operands `$A0..$BE`, the resolver indexes `$7F:D114..$7F:D132` as 31 ordinary global value bytes.
+- Operand `$BF` computes index 31 from base `$7F:D114`, so it reads `$7F:D133`. The canonical WRAM header names the preceding range as 31 values and keeps `$7F:D133` separately named as unknown; the memory-map note records the alias.
+- Map-event reset clears 32 bytes starting at `$7F:D114`, which includes the `$BF` byte.
+- Object VM event-probe routes `$86/$87` write mode 0/1 to `$7F:D133` before starting the event-at-probe path. Separately, field event opcode `$A7` writes the probed cell value to the same byte.
+
+This establishes that `$BF` is a shared, context-sensitive one-byte value slot, not a thirty-second ordinary persistent global. The source shows both writers and the reader, but the authored scripts that consume `$BF` and the meaning assigned by each caller remain data-dependent. Do not assign a single player-facing meaning to the alias.
