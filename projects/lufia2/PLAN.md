@@ -1346,3 +1346,11 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - 10-Byte-Slots ab $7FF756 byteweise zwischen FieldGenerateEncounter, BattleGenerateEncounterRecord, BattleLoadEncounter und StoreRemainingEncounter gekoppelt.
 - Loader-Matrix: Source 0 lädt Resource-Slot; Source 1–254 generiert temporär Record 0 und lädt ihn; Source $FF nutzt Special-Encounter-Payload. Post-Loop schreibt nur für Source !=1/$FF zurück.
 - Worldmap setzt Source 1 und überspringt damit diesen Restgruppen-Writer. Für andere generierte Sources ist kein direkter Roundtrip des gespeicherten Resource-Slots belegt. Details in research/battle.md und research/world-map-and-encounters.md.
+
+
+### Feld-Actor-Source-0-Encounterroundtrip geschlossen (2026-12-29)
+
+- Reveal-Actor nimmt Actor-ID−$50 als Encounter-Slot 0–31; der Generator schreibt in diesen 10-Byte-Slot.
+- Feldkontakt speichert Direct Page als Source und Actor-ID−$50 als Resource. FieldTriggerChild hält den belegten Caller auf Direct Page 0.
+- Loader Source 0 liest den Resource-Slot; $85:EEA1 schreibt Restgruppen zurück auf denselben Slot. Das schließt die statische Datenkette für diesen Feld-Actor-Pfad; ob und wann der Actor im Laufzeitspiel denselben Slot erneut nutzt bleibt offen.
+- Weltkarten-Source 1 und Scriptbattle-Source $FF bleiben getrennte Pfade. Details in research/battle.md und research/world-map-and-encounters.md.
