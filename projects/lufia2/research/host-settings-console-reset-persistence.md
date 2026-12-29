@@ -1,13 +1,24 @@
 # Host settings, console reset, and persistence boundaries
 
-Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, especially `docs/SETTINGS.md`, `src/main.c`, `src/lufia2_runtime.c`, and `src/lufia2_game_info.c`.
+Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, especially `src/main.c`, `cmake/Lufia2LauncherFeatures.cmake`, and the pinned `recomp-ui` revision `b36636d4baf3c166c89f1ce91f16f9b248ca287b` selected by `CMakeLists.txt`.
 
 ## Confirmed host configuration flow
 
 - At startup, `ResolveRomWithLauncher` anchors the working directory to the executable directory, calls `RtlMigrateLegacySram("lufia2")`, creates `config.ini` only if absent, sets the widescreen default, parses the file, then loads video and game feature settings. It also creates `platform.ini` only if absent and reads `[Video] VSync`.
 - The source reads game/host settings including language, sound-menu fix, Frue version/enabled, achievement key/sound, Foomy feature, widescreen room visibility, and VSync. The documented `config.ini` keys also include output method, Mode 7 display/filter, refresh rate, and shader path.
 - `PersistInt` and `PersistText` write individual key/value settings through `launcher_ini_kv_write`. Window resizing writes `config.ini`; fullscreen and selected graphics/feature toggles persist there too.
-- The settings documentation describes launcher configuration plus `config.ini` and build options. It does not document a reset-to-defaults UI action.
+- `EnsureDefaultConfig` creates `config.ini` only when it is absent. `EnsureDefaultPlatformConfig` similarly creates `platform.ini` only when absent, with `[Video] VSync = 1`. The inspected host path has no command that deletes or rewrites either entire file to factory defaults on request.
+- The default `[KeyMap] Reset = Ctrl+r` binding is a console reset command, not a settings reset.
+
+## Launcher Restore Defaults availability
+
+The pinned launcher UI does include a **Restore Defaults** button and confirmation modal. The button is shown only when `launcher_model_can_restore_defaults` is true; the model sets that flag only if `RecompLauncherCGameInfo.default_settings` is non-null.
+
+For Lufia II, `src/main.c` zero-initializes the game-info struct and assigns game metadata, config/keybind paths, and launcher capabilities, but does not assign `default_settings`. The SNES profile applied there sets platform/capability identity and also does not assign defaults. Therefore the generic Restore Defaults button is hidden for this Lufia II launcher configuration.
+
+The build overlay `cmake/Lufia2LauncherFeatures.cmake` adds Lufia-specific reset calls after the generic `launcher_model_restore_defaults`: sound-menu fix on, default language selection, available Frue version selection, Frue/Foomy off, achievement sound on, and achievement key cleared. Those calls are present in the generated UI source, but the missing `default_settings` pointer means the UI route that would reach them is not enabled for this game-info instance.
+
+If a launcher host did pass default settings, the generic model replaces its in-memory settings struct, and the launcher saves changed offered settings on exit. The Lufia host then persists the feature values to the `[Lufia2Features]` keys when the launcher returns (except when GUI initialization is unavailable). That is distinct from deleting and recreating the whole INI.
 
 ## Console reset is separate from INI reset
 
@@ -19,14 +30,14 @@ When the core state generation changes, `ObserveStateGeneration` invalidates der
 
 ## Facts, inference, and unknowns
 
-**Confirmed from inspected source:** the above call order, the default-file creation behavior, the settings reads/persist writes, and the SRAM-preserving console reset path.
+**Confirmed from inspected source:** the startup and per-key persistence paths, default-file creation only on absence, generic launcher Restore Defaults visibility gating, Lufia's missing `default_settings` assignment, the Lufia-specific reset hook, and the SRAM-preserving console reset path.
 
-**Inference:** missing config files receive defaults, while an existing file is parsed and retained. The inspected call sites do not show a whole-file reset operation.
+**Inference:** deleting `config.ini` or `platform.ini` outside the running program would cause defaults to be created on the next startup. The running Lufia host has no in-app whole-file INI reset path in the inspected source.
 
-**Unknown / not established:** all fallback values and malformed-file behavior inside the underlying INI parser; the complete SRAM migration/backup policy; game save slot serialization and compatibility; whether another launcher screen exposes a separate reset-settings action; and exact initial ROM SRAM contents for the supplied user's ROM.
+**Unknown / not established:** all fallback values and malformed-file behavior inside the underlying INI parser; complete SRAM migration/backup policy; game save slot serialization and compatibility; and exact initial ROM SRAM contents for the supplied user's ROM.
 
-Do not equate the host's F-key/console reset with clearing game saves or restoring launcher settings. A true INI reset would require an explicit settings reset implementation or manual file removal, neither of which should be invented as original game behavior.
+Do not equate the host's Ctrl+R console reset with clearing game saves or restoring launcher settings. The source documents the config-file recreation-on-absence path; no active INI reset command is defined for this Lufia host.
 
 ## Next verification
 
-Inspect `host_boot_desktop.c` and launcher settings UI for a settings-reset control; map the exact SRAM migration/save/load paths; then test those paths using an authorized ROM/save fixture and record hashes before/after each operation.
+Next, map the exact SRAM migration/save/load paths and parser fallback behavior. Runtime checks still require an authorized ROM/save fixture.
