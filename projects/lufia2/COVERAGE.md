@@ -36,3 +36,5 @@ Next work should close a bounded unknown using source mapping plus a test or pre
 
 
 Event VM dispatch audit: 155 unique opcode IDs are documented in the pinned source enum, but that is not a full ROM table extraction. The report now records `$80:E5A4` lookup, weighted 4096 budget/handoff, and unknown operand/data joins. No build/test/runtime/ROM verification was performed this pass.
+
+Text VM source audit: The dialogue report now records byte classes (`< $10` command, `$10..$7F` glyph, `>= $80` subscript path), command-table addressing, pointer/bank return handling, glyph upload and delay order, and choice/variable-branch state. This does not provide an original ROM text/catalogue extraction or concrete NPC route. No runtime or build validation was done.
