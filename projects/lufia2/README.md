@@ -45,7 +45,7 @@ Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekt
 
 | System | Zu erfassende Regeln | Status |
 |---|---|---|
-| Feldsteuerung und Kollision | Bewegung, Tile-Prüfung, Laufzustände, Übergänge | Offen |
+| Feldsteuerung und Kollision | Bewegung, Tile-Prüfung, Laufzustände, Übergänge | Spieler-Schritt/Probe, Spanbedingungen, Richtungsbitmasken und Block-/Commit-Verzweigung quellseitig nachverfolgt; Maskensemantik, konkrete Mapdaten, Tabellenziele und Laufzeitpfade offen ([Forschung](research/field-and-collision.md)) |
 | Quests und Story-Fortschritt | Voraussetzungen, Flagketten, Reihenfolge, optionale Inhalte, Wiederholungen, Belohnungen und Folgen | Flag-/Dialogebenen identifiziert; konkrete Questketten und Ortszuordnungen offen |
 | Ereignisse und Rätsel | Auslöser, Bedingungen, Schalter, Objekte, Reihenfolge, Lösung, Fehlschläge und Folgen | Secret Skills Cave im USA-Original: Arrow-Schalter, Säule/Bodenplatte/Tür und RESET-Wirkung beobachtet; übrige Quest- und Rätselketten offen ([Forschung](research/events-and-puzzles.md)) |
 | Initialisierung und Reset | Neues Spiel, Laden, Kartenwechsel, Event-/Objektzustand, Rast/Heilung, Niederlage und Wiederaufnahme | Boot-, Feldszene-, Save-/Load-, Recovery-, Karten-Event- und Höhlenroutinen erfasst; kompletter Aufruferpfad offen ([Forschung](research/initialization-and-resets.md)) |
