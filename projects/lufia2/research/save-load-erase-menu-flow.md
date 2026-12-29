@@ -96,3 +96,10 @@ These source links explain more of the call sequence, but the remaining helper t
 ## Reproduction
 
 Read the source files listed above at the exact submodule revision documented in [SOURCE_BASIS.md](../SOURCE_BASIS.md). No ROM bytes are copied into this archive.
+
+
+## Restore post-load rebuild sequence
+
+The `$85:C60E` verified restore body now resolves the five post-unpack child targets through the pinned function index: `$85:CBDC` restores party base-stat fields; `$81:F789` is the far party-pointer entry; `$82:994E` (`Lufia2PartyRebuildAllEquipmentStats`) walks the seven party records, invoking `$82:F846` then `$81:F4D5` (`Lufia2PartyDerivedStats`) per record; `$82:C515` (`Lufia2CapsuleSetForms`) updates forms for present capsule monsters; and `$82:C261` (`Lufia2CapsuleLoadStats`) builds capsule stats when the capsule context gate is 7. After these calls, `$85:C60E` loops over the seven active-party pointer entries and calls `$81:F4E9` (`Lufia2PartyStatTotalsFar`) for non-null entries, then checks the seven restored party records through `$85:C932`.
+
+The call ordering and destination names are supported by the pinned `src/system/save_state_restore.c`, `src/party/party_records.c`, `src/party/party_equipment.c`, `src/party/stats.c`, and `src/party/capsule.c`, plus `docs/FUNCTION_INDEX.md`. This is a source-level restore trace: concrete save records, table payloads, and ROM/runtime confirmation remain unavailable in this workspace. The function index names do not by themselves establish every helper's complete gameplay semantics.
