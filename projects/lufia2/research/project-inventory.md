@@ -30,7 +30,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/quests-and-story.md` | getrennte Event-/Textflags, Condition-Branches und Questzuordnungsstatus |
 | `research/menus-and-save.md` | Slotlayout, Streamcodierung, Checksummen, Recordpackung und Save-/Erase-Menüpfade |
 | `research/region-differences.md` | belegte Programm-/Adressmappings, Importlogik und offene Regionsvergleiche |
-| `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade |
+| `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade; Actor-/Partygrenzen (40 Szenenslots, 6 Feldpartypositionen, 32er Objekt-Spawnscan) getrennt belegt, NPC-Maximum offen |
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
 | `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; Gegner-Scriptresolver und VM-Kontext |
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
