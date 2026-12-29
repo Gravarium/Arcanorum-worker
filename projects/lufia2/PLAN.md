@@ -570,3 +570,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Das belegt unterschiedliche direkte Callsequenzen, aber Childhelpers könnten weitere Writes enthalten. Kein universeller Claim über Persistenz/Save-Restore abgeleitet.
 - Bericht research/map-and-event-index.md erweitert; geprüft in field_session_setup.c, field_reload.c, field_scene_reset.c. Keine ROM-/gamedata-Payload; kein Build/Test.
 - Nächste Arbeit: FieldRestore- und Savebuffer-Capture/Restore-Schreibmengen speziell gegen $7E:093B abgleichen; danach den Zustandslebenszyklus als sichere Matrix schließen.
+
+
+### CHOICE_FLAGS im Savebuffer am 2026-12-29
+
+- Geprüft: `system/field_save_state.c`, `system/save.c` und `WRAM_SAVE_FILE_BUFFER` in `system/wram.h`.
+- Capture und Restore kopieren denselben 0x22C-Byte-Block von `$7E:077E-$7E:09A9` zum Savebufferbereich `$7E:3812-$7E:3A3D` und zurück. CHOICE_FLAGS bei `$7E:093B-$7E:097A` liegt darin bei Offset `$01BD-$01FA`, also im Savebuffer `$7E:39CF-$7E:3A0E`.
+- Der Savecaller ruft Field-Capture vor dem Schreiben auf; der Loadcaller liest den Slot und ruft Field-Restore auf. Damit ist die Mitnahme der 64 Conditionbytes durch diesen Save-/Loadpfad quellseitig bestätigt. Andere Session-/Scene-Resets können sie separat löschen; deren zeitliche Interaktion mit dem konkreten Speichern ist nicht verallgemeinert.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, Tests, Build oder Laufzeitbeobachtung in diesem Schritt.
+- Nächste Arbeit: verbleibende Conditionbit-Produzenten und die Reihenfolge der konkreten Session-/Load-/Map-Transitions weiter verfolgen.
