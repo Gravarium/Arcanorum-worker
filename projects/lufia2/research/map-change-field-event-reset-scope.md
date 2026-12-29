@@ -37,7 +37,7 @@ Da die Scriptflagbasis nicht durch die Indexroutine begrenzt wird, würden höhe
 
 Die Resetfunktion `$83:B581` selbst schreibt nicht in die im Source benannten Bereiche:
 
-- Script-Flagbytes ab `$7F:D100`,
+- die ersten vier Script-Flagbytes `$7F:D100-$7F:D103`,
 - Eventslot-Pointer ab `$7F:D134`,
 - Eventtimer ab `$7F:D18C`,
 - Event-Skriptbasis ab `$7F:D194`.
@@ -60,6 +60,7 @@ Beim beschriebenen Map-Installationspfad werden Eventpunktkoordinaten und der be
 
 - `lib/lufia2-decomp/src/field/field_map_install.c`
 - `lib/lufia2-decomp/src/field/field_event_reset.c`
+- `lib/lufia2-decomp/src/text/text_engine.c` (Textopcode `$AA`, schreibt `$7F:D100-$7F:D103`)
 - `lib/lufia2-decomp/src/field/field_pending_initialization.c`
 - `lib/lufia2-decomp/src/field/field_map_load.c`
 - `lib/lufia2-decomp/src/system/wram.h`
