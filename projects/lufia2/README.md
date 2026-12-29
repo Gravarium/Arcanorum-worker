@@ -8,6 +8,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [COVERAGE.md](COVERAGE.md) — subsystem inventory, evidence available, and remaining gaps.
 - [SOURCE_CHECKOUT.md](SOURCE_CHECKOUT.md) — exact upstream repositories and pinned revisions used by the local working copy.
 - [research/contact-class.md](research/contact-class.md) — field-contact calculation and battle selector trace.
+- [research/field-contact-event-flow.md](research/field-contact-event-flow.md) — field tick order, actor touch scan, battle transition, pending-event path and event-list start.
 - [research/reset-save-config.md](research/reset-save-config.md) — SNES reset, SRAM save records, and desktop INI behavior.
 - [research/save-record-map.md](research/save-record-map.md) — outer SRAM slots and the packed inner save record.
 - [research/field-event-vm.md](research/field-event-vm.md) — field-event VM state, dispatcher and representative opcode families.
