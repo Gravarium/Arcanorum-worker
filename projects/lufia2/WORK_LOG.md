@@ -167,3 +167,8 @@ Mapped the two status-scan target mask groups through $81:B2B5: bits 0–4 resol
 ## Status icon and roster alignment
 
 Mapped the status UI's five four-byte marker records and five 13-byte sprite-state entries to the first five battle pointers: four party members and Capsule. The updater copies each battler's status and initializes/clears the marker sentinel; animation hides absent/downed/no-display-mask entries and cycles icons through ROM mask/tile tables. Exact table data and rendering parity remain open. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+## Status-icon table boundary
+
+Checked the referenced USA listing locations: the status mask/tile tables in bank $85 fall in an omitted listing gap, and the period table references in bank $97 have no corresponding org/data segment. The code-only listing generator leaves non-code regions zero. This confirms table values cannot be recovered from that listing image. Updated the battle report and source-basis note; no ROM/runtime test was done.
