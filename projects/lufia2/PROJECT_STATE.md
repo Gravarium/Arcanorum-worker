@@ -12,20 +12,20 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 
 - The root and two submodule revisions are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md).
 - Existing project documentation includes a native runtime audit, verification notes, rendering runtime notes, settings, capture notes, a function index, memory map, architecture overview, SPC driver documentation, and decompilation status.
-- The latest source area investigated in this continuation is the graphics path: line-specific PPU register history is converted to an immutable portable frame capture; a generated PPU hook can record lines and intercept PPU memory writes; eligible captures may go to presenter jobs, while rejected/incomplete paths retain the serial renderer. See [graphics report](research/graphics-ppu-capture-and-offload.md).
+- The source paths mapped in this continuation include graphics PPU capture/offload, host settings and resets, original save/SRAM records, capsule progression, Ancient Cave generation, and startup/frame/interrupt ownership. Each is in a separate research report linked from the [archive index](README.md).
 - Earlier notes carried in the conversation describe actor/object script lifecycle dispatch, pending object records, map object condition checks, and sound command/SPC transfer boundaries. Those notes are preserved as scoped research reports. They do not prove every opcode, caller, or runtime path.
 - Host settings and reset behavior are now mapped at source level: config initialization/persistence is separate from console reset; the reset path preserves SRAM.
 - Original game save handling is mapped through the four 2 KiB SRAM records, read/decrypt, write/encrypt, checksum, validation, and clear paths. Host battery SRAM and emulator savestate slots are documented as distinct layers; real-record compatibility remains untested.
 - Capsule monster saved fields, table-driven progression, food/form transitions, ability masks, and save bit packing are mapped at source level. Complete original table extraction and battle path coverage remain open.
 - Ancient Cave floor generation, grid/header layout, random helper arithmetic, item filtering, entry/exit blue-item carry, and defeat reset are mapped from source. Exact table data and deterministic original-runtime reproduction remain open.
 - Desktop initialization order, first reset-vector run, NMI/resume boundary, and host frame loop are now mapped at source level. Exact boot/runtime behavior across all build variants remains open.
-- Historical build notes report a Linux build and standalone decomp build succeeded. The same notes report no root CTest cases and a missing decomp CLI test script. See the qualifications in [SOURCE_BASIS.md](SOURCE_BASIS.md).
+- Current validation: incremental `build/linux` build command returned exit 0; CTest found no tests. A fresh configure completed decomp manifest/CFG analysis but stopped at missing OpenGL development libraries after using SDL's headless configuration flag. See [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
 ## Current blockers to stronger completeness claims
 
 1. The exact US ROM is absent from the present workspace, so ROM hash, raw asset extraction, and ROM-to-source comparisons cannot be independently repeated here.
 2. Runtime behavior is only covered where tests/replays and fixtures exist. Prior notes are not a substitute for re-running those artifacts.
-3. Full map/event, dialogue, battle, item, capsule monster, save, RNG, sound, and graphics coverage is not demonstrated by the available progress notes. Use [COVERAGE.md](COVERAGE.md) as the current conservative ledger.
+3. Full map/event, dialogue, battle, item, save, RNG, sound, and graphics coverage is not yet demonstrated. Capsule and Ancient Cave are now partially mapped but lack complete data catalogs and independent ROM runtime validation. Use [COVERAGE.md](COVERAGE.md) as the conservative ledger.
 4. Some paths depend on live PPU/APU state, caller context, or unavailable asset payloads. Keep these classified as unknown until evidence closes the gap.
 
 ## Working rules
