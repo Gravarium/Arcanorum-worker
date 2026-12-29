@@ -43,7 +43,7 @@ This report is source evidence only. It does not derive original character names
 
 ## Classification
 
-- **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; scene party IDs and follow links each have five entries; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.
+- **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; the scene party array has four member positions plus an `$FF` terminator; the follow trail has five bytes; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.
 - **Inference:** scene reset's actor ID 0 is likely the field leader, but the inspected code does not name that role explicitly. The exact mapping from each party ID to its actor slot and follower trail element remains incomplete.
 - **Unknown:** original names/IDs for the seven records; exact story/script rules that populate the four scene member IDs; whether every scene uses all four; edge cases when battle party count is below four; runtime parity against the ROM.
 
