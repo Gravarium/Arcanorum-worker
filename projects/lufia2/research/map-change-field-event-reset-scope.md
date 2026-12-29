@@ -47,7 +47,7 @@ Andere Pfade behandeln Teile davon gezielt:
 - `field_session_setup.c` in `PrepareMapDisplay` schreibt den TDC-Wert in alle acht Timerbytes `$7F:D18C-$7F:D193`.
 - Im selben Session-Setup schreibt `EnterWorldMap` den TDC-Wert als zwei 16-bit Stores nach `$7F:D100` und `$7F:D102` (vier Bytes insgesamt).
 - `text_engine.c`-Opcode `$AA` schreibt ebenfalls die ersten vier Bytes ab `$7F:D100`.
-- `field_save_state.c` kopiert genau vier Bytes ab `$7F:D100` zwischen Live-WRAM und dem Field-Save-Puffer. Das belegt, dass diese vier Bytes in diesem Save-State-Transfer mitgeführt werden; es beweist nicht allein den kompletten SRAM-/Spielstand-Speicherzyklus.
+- `field_save_state.c` kopiert genau vier Bytes ab `$7F:D100` in den Field-Block des 2-KiB-Save-Arbeitspuffers. Der komplette Spielstandszyklus ist inzwischen zusätzlich bis zum SRAM-Schreiber verfolgt; die genaue Position dieser vier Bytes im 2-KiB-Datensatz ist separat von der gepackten Record-Nutzlast zu betrachten.
 - Kein in dieser Recherche gefundener Writer setzt pauschal alle Eventslot-Pointer oder die ganze Scriptbasis zurück. WAIT/END/Eventstart ändern einzelne Timer-/Pointer-Slots im normalen VM-Fluss.
 
 Das heißt: Mapwechsel-Reset, Session-Setup, Textbefehl und Save-State-Transfer sind getrennte Lifecycle-Pfade. Die höhere Flag-ID-Semantik bleibt wegen der adressmäßigen Überschneidung mit weiteren WRAM-Feldern ungeklärt; aus den ersten vier gesicherten Bytes darf nicht auf ein vollständiges Flagschema geschlossen werden.
@@ -91,3 +91,23 @@ Das stärkt die Zuordnung zwischen rekonstruierter Routine und Listing-Instrukti
 - `lib/lufia2-decomp/src/field/field_pending_initialization.c`
 - `lib/lufia2-decomp/src/field/field_map_load.c`
 - `lib/lufia2-decomp/src/system/wram.h`
+
+
+## Ergänzung: Scriptflags bis zum SRAM-Schreiber
+
+Der zuvor offene Übergang vom Field-Save-Transfer zur persistierten Datei ist durch die Aufrufkette in `system/save.c`, `system/save_state_pack.c`, `system/save_state_restore.c` und `system/field_save_state.c` jetzt auf Source-Ebene nachvollzogen:
+
+1. `Lufia2SaveGameFile` bei `$80:90C9` ruft zuerst `$8E:BA0D` (Capture des Field-Save-Zustands), dann `$85:C954` (Packen des Spielstands) und danach `$80:9184` (Schreiben der gewählten Save-Datei) auf.
+2. Capture kopiert `$7F:D100-$7F:D103` in den Field-Save-Arbeitspuffer bei `$7E:3800 + $3B3`; derselbe Transfer nimmt weitere Field- und Actorzustände mit. Die vier Bytes sind damit Bestandteil des 2-KiB-Arbeitspuffers, der für den Datei-Schreibpfad verwendet wird.
+3. Das Record-Packing schreibt seine separate Record-Nutzlast ab `$7E:3BC8`, kopiert den dort definierten Field-State-Teil und berechnet einen Record-Checksum über `$0435` Bytes. Das ist nicht dasselbe wie die Lage der vier Scriptflagbytes im vorangestellten Bereich des 2-KiB-Puffers.
+4. `Lufia2WriteGameFile` löst den Datei-SRAM-Zeiger in Bank `$70` auf, streamt den 2-KiB-Puffer byteweise durch den Verschlüsselungspfad und schreibt anschließend den Datei-Checksum und den Header-Nibble. Der separate Save-File-Checksum und Record-Checksum dürfen nicht verwechselt werden.
+5. Beim Laden führt `Lufia2LoadGameFile` den Gegenpfad aus: Datei lesen/entschlüsseln, Field-Save-Zustand restaurieren (`$8E:B993`) und danach den gepackten Zustand entpacken. `RestoreSavedFieldState` kopiert die vier Bytes zurück nach `$7F:D100-$7F:D103`.
+
+**Status der Aussage:** Die Kette von den vier Live-Flagbytes über den Save-Arbeitspuffer zum originalen SRAM-Dateischreiber und zurück ist durch die rekonstruierten Source-Routinen und Call-Sites belegt. Sie wurde nicht mit einer vorhandenen Original-ROM oder einem echten Save-Datensatz zur Laufzeit gegengeprüft. Der Host-Batterie-SRAM-/Savestate-Layer bleibt eine eigene Portschicht und ist nicht Teil dieser Aussage.
+
+**Quellen für die Ergänzung:**
+
+- `lib/lufia2-decomp/src/system/save.c` (`Lufia2SaveGameFile`, `Lufia2LoadGameFile`, `Lufia2WriteGameFile`, `Lufia2ReadGameFile`)
+- `lib/lufia2-decomp/src/system/save_state_pack.c` (`Lufia2SavePackState`, Checksum-Umfang)
+- `lib/lufia2-decomp/src/system/save_state_restore.c` (Record-Restore und Field-State-Restore)
+- `lib/lufia2-decomp/src/system/field_save_state.c` (Offset `$3B3` und D100-D103)
