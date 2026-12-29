@@ -38,17 +38,25 @@ Am 2026-12-29 wurde zusätzlich der öffentlich zugängliche Analyseindex von **
 
 - Repository: `TequilaJosh/Lufia-Forge`
 - geprüfter Stand: `d3bbf3194b3e642b5c487ac645711fa9eed39d10`
-- Fundstelle: `LufiaForge/LufiaForge/Data/Lufia2_StoryFlags.json`
+- Fundstellen: `LufiaForge/LufiaForge/Data/Lufia2_StoryFlags.json`, `Lufia2_Speakers.json`, `Core/Lufia2/L2Persistent.cs`, `docs/lufia2/cutscenes.md` und `maps.md`
 - Das README beschreibt Lufia Forge als ROM-Hack-Werkzeug für die US-Fassung und sagt, dass es keine Spieldaten mitliefert. Die JSON-Datei ist daher eine vom Werkzeug gepflegte Auswertung, keine unabhängige ROM-Datei oder offizielle Dokumentation.
 
-Der Index führt zwei Arek-bezogene Storyflags:
+Der Index führt genau zwei Flaglabels/-notizen mit dem String „Arek“:
 
 | Flag | Eintrag im Index | Karten-/Eventreferenz |
 |---|---|---|
 | `0x7B` | „Opening: Arek sent Erim (prologue)“ | Arek-Daos-Schrein, Map `0x02`, Szene 01; die Notiz sagt, Szene 02 lösche den Flag und der Start-up-Event prüfe ihn |
 | `0x59` | „Met Arek at the Tower of Truth“ | Tower of Truth 6F, Map `0xBD`, Talk-Event `0x12`; der Index ordnet dem Talk Iris' Anrede „Sir Arek“ zu und nennt spätere Prüfungen in Durale, Chaed und Dragon Mountain |
 
-**Vorläufige Schlussfolgerung:** Der externe Eventindex widerspricht der Annahme „Arek kommt nur im Intro vor“: Er weist später im Spiel ein Arek-bezogenes Storyereignis am Tower of Truth aus. Das ist ein belastbarer Hinweis auf ein späteres Treffen beziehungsweise eine relevante Storyszene. Der Eintrag allein beweist jedoch nicht, ob Arek in diesem Talk selbst sichtbar ist, ob er dort spricht oder ob Iris ihn nur anspricht. Er belegt auch keinen geheimen oder ungenutzten Trigger; der Index beschreibt ein benanntes Talk-Event und einen Storyflag.
+
+Weitere Dateien desselben externen Commits liefern ergänzenden, aber weiterhin sekundären Kontext:
+
+- `Lufia2_Speakers.json` ordnet unter `sprites` den Spritecode `0x4C` dem Namen „Arek“ zu. Das ist ausdrücklich eine Sprite-/Sprecherlabeltabelle und darf nicht ohne ROMpayload mit einer persistenten Actor-ID gleichgesetzt werden.
+- `Core/Lufia2/L2Persistent.cs` beschreibt die persistenten Storyactor-Records als IDs `0x10-0x4F`, ihre Map-/Start-/Sprite-Zustände in WRAM und Eventkommando `0x35` zum Versetzen. Es nennt Map `0x02`, Starts `0x07-0x0E` als „away“-Positionen außerhalb des Raums. Daraus folgt nicht, dass Arek selbst dort steht oder dass dort sein späterer Auftritt stattfindet.
+- Die Cutscene-/Map-Dokumentation erklärt, dass Cutscenes normale Map-Events sind und die Stage Storycharacters zeigt, die laut Persistent-Records auf der Karte stehen. Das beschreibt die Werkzeugdarstellung, nicht den konkreten Zustand von Map `0xBD), Event `0x12` in der unveränderten US-ROM.
+
+
+**Vorläufige Schlussfolgerung:** Der externe Eventindex widerspricht der Annahme „Arek kommt nur im Intro vor“: Er weist später im Spiel ein Arek-bezogenes Storyereignis am Tower of Truth aus. Das ist ein belastbarer Hinweis auf ein späteres Treffen beziehungsweise eine relevante Storyszene. Der Index belegt eine spätere Arek-bezogene Talk-/Storyflag-Zuordnung und eine Iris-Zeile mit „Sir Arek“. Zusammen mit dem Spritelabel `0x4C = Arek` ist ein späteres sichtbares Auftreten plausibel, aber aus den hier ausgewerteten Sekundärindexen nicht bestätigt: Der Index allein beweist weder, dass der Talkactor die Arek-Sprite-ID nutzt, noch dass Arek selbst spricht, statt nur von Iris angesprochen zu werden. Es gibt weiterhin keinen Beleg für einen geheimen oder ungenutzten Trigger.
 
 **Belegstufe:** externe statische Sekundärquelle geprüft; ROM- und Eventdaten des eigenen US-Referenzcheckouts noch nicht verifiziert. Lufia Forge nennt im untersuchten JSON keinen ROM-Hash. Die Map-ID- und Eventzuordnung muss daher gegen die exakte USA-ROM und deren Map-/Eventpointer bestätigt werden.
 
