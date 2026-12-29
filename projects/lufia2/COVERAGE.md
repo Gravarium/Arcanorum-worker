@@ -8,7 +8,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 
 | System | Status | Current evidence and limit |
 | --- | --- | --- |
-| Initialization / main loop | Source mapped | Root runtime exists; this archive has not yet mapped all boot phases or verified a clean runtime session against ROM data. |
+| Initialization / main loop | Partial | Host startup order, first guest reset-vector entry, NMI/resume boundary, and frame loop are mapped in the [startup report](research/system-startup-main-loop-and-interrupts.md). Build-option variants and fresh ROM runtime/cycle checks remain open. |
 | ROM layout / 65816 code | Partial | Pinned decomp metadata and native runtime audit exist upstream; exact ROM absent here, so no fresh byte-level/hash validation. |
 | World map / areas / dungeons / towns | Unknown | Port assets include map/room-format files, but no complete source-backed map and transition inventory is in this archive. |
 | Movement / collision | Unknown | No complete routine/flag/arithmetic audit recorded here. |
