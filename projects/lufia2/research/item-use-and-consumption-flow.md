@@ -32,6 +32,14 @@ This establishes the source ordering: application occurs before the one-unit inv
 - Target checking calls `$81:FAC9`, `$85:CD8C`, and `$85:D711`; it converts the final carry into a byte result and returns carry set when that result is zero.
 - The script argument, action target, item record pointer, and returned effect state are shared through WRAM. This report does not assign names to all script commands or treat the child address sequence as a complete item VM specification.
 
+## Relative script addressing
+
+- The common runner at `$81:FAC9` treats `WRAM_BATTLE_MESSAGE_NAME_POINTER` as a 16-bit base pointer and `WRAM_BATTLE_MESSAGE_NAME_BANK` as its separate bank byte. If Y is zero, it returns without dispatching a script. Otherwise it adds Y to the base pointer with 16-bit ADC, keeps the bank byte, stores the resulting far pointer in direct-page script state, and calls the script engine entry `$85:B452`.
+- Field-menu item application loads the base from `WRAM_ITEM_RECORD_POINTER`, sets the bank to `$96`, and loads Y from the item record field at `WRAM_RECORD_BUFFER + $16`. Thus this field supplies a relative script offset for the menu-item path.
+- Field-menu spell application uses the spell record pointer and bank `$95`; its relative offset is loaded from `WRAM_RECORD_BUFFER + $12`.
+- Battle item-script setup uses the item's record pointer and bank `$96`, with the relative script offset from `WRAM_RECORD_BUFFER + $1C`. A zero value selects fallback script `$85:EF24` instead. Equipment battle scripts use the same record field `+$1C` and run each equipped item's script through the same relative runner.
+- These paths establish script pointer construction and zero-offset behavior. They do not reconstruct the opcode set or infer effect meanings from the records.
+
 ## Consumption mechanics
 
 - `Lufia2InventoryConsumeMenuItem` masks the item ID to nine bits, ORs in `$0200`, and calls `$81:F15B` (`Lufia2InventoryConsumeRequestedItem`). The marker encodes a request for one item using the inventory's quantity field.
