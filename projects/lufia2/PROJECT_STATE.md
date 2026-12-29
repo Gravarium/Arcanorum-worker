@@ -123,3 +123,8 @@ Der Source-0-Read-/Write-Pfad ist einem konkreten Feld-Actor-Flow zugeordnet: Re
 ## Neuester Befund: Feld-Actor-Zustand nach dem Kampf
 
 Die Rückkehrkette nach Source-0-Feldkampf ist weiter verfolgt: Type 1 spielt $099D; Actor-ID wird aus Resource+$50 wiedergefunden; Type 2 erhält Timer 2/Flag $10; andere Types verstecken den Actor über Statebit $04/Flagbit $20 und Map-Occupancy-Clear. Ein späterer Reveal löscht die Hidebits und generiert den Encounter-Slot erneut. Konkrete Reveal-Trigger und sichtbare Contact-Class-Bedeutungen bleiben offen. Details: [battle.md](research/battle.md) und [field-and-collision.md](research/field-and-collision.md).
+
+
+## Neuester Befund: Type-2-Encounter-Sperre
+
+Die Type-2-Rückkehr setzt ActorFlag $10; der Touch-Overlap-Check verwirft Actor bei Flagmaske $14. ActorPrimaryActionCore löscht $10 zu Beginn des nächsten Primary-Action-Laufs. So ist eine Kontaktsperre bis zu diesem Lauf belegt. Primary-Timer 2 wird mitgeschrieben, seine Dauer-/Ticksemantik bleibt offen. Details: [battle.md](research/battle.md) und [field-and-collision.md](research/field-and-collision.md).
