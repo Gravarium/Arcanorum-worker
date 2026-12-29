@@ -468,3 +468,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Das sind Metadaten über Rangegrößen und CRCs; Map-/Tabellen-Payload und konkrete Questdaten sind nicht im Layout enthalten.
 - Walker-Dateien: `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`. Kein ROM-, Build- oder Laufzeittest.
 - Nächste Arbeit: Typ-5/6 ROM-Abbildungen und Map/Eventpointertabellen gegen historische Befunde verknüpfen; konkrete Werte benötigen wieder verfügbare ROM-/gamedata-Payload.
+
+### Runtime-Datenabdeckungscheck identifiziert am 2026-12-29
+
+- Geprüft: `lufia2_game_data.c`, `.h`, `cmake/Lufia2GameData.cmake`.
+- Befund: Fehlende Datenranges werden bei Gamedata-Load mit Sentinel `0x42` gefüllt; vorhandene Bytes werden in `s_present` markiert. Gepatchter `RomPtr` ruft beim gelesenen, ungelabelten Gap `Lufia2GameDataCheckRead` auf. Dieser loggt 24-Bit-ROMadressen höchstens 32 Mal und markiert die Bytes danach als gemeldet.
+- Nutzung: kann bei verfügbarer `gamedata` plus Laufzeit helfen, unbekannte Tabellen-/Assetreads aufzuspüren; kein vollständiger Readtrace, keine Datenextraktion und aktuell nicht anwendbar, weil der Workspace keine ROM/gamedata enthält.
+- Walker-Dateien: `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`. Kein Build oder Laufzeittest.
+- Nächste Arbeit: konkrete Nutzung erst mit vorhandenem autorisiertem Datenstand; die `maps.dat`/`tables.dat`-Rangeabdeckung und Meldungen dann mit Map-/Eventindex verknüpfen.
