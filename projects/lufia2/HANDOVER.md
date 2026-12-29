@@ -62,3 +62,5 @@ Continue from [PROJECT_STATE.md](PROJECT_STATE.md) and [COVERAGE.md](COVERAGE.md
 ## Project archive boundary
 
 This folder is the authoritative archive for the Lufia II work in this repository. Keep future Lufia-specific source audits, reports, tools, evidence notes, and progress updates under `projects/lufia2/`; update the index, coverage ledger, project state, and work log when new findings are added. Keep the pinned source in the `upstream/Lufia2SNESRecomp` submodule so its original repository identity and licenses remain intact. Do not mix these files into the CMS application area. The archive contains research and source provenance; it does not contain a commercial ROM.
+
+The upstream clone itself is part of this archive at `projects/lufia2/upstream/Lufia2SNESRecomp`, pinned to the exact commit above. Treat that submodule checkout as the source copy for this project; put all derived Lufia notes, tools, patches, and status records beside it under `projects/lufia2/`. A separate workspace clone or generated build directory is only a working cache and is not the archive of record.
