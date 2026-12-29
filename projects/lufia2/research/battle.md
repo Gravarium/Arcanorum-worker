@@ -364,8 +364,8 @@ Am gepinnten Decomp-Quellstand wurden `battle_encounter_loader.c`, `battle_setup
 
 `Lufia2BattleLoadEncounter` (`$81:81E6`) liest Kampfstil aus `$7F:F8A0`, Quelle aus `$7F:F8A3` und Ressource aus `$7F:F8A4`.
 
-- Quelle 0 lädt den normalen Datensatz direkt.
-- Quelle 1–254 ruft zunächst `$81:839F` auf und lädt danach den normalen Datensatz.
+- Quelle 0 übergibt das Ressourcenbyte `$7F:F8A4` direkt als normalen Recordindex.
+- Quelle 1–254 übergibt zunächst die Ressource und `X=0` an `$81:839F`; danach lädt der Caller den normalen Record mit Index 0. Welche Werte der vorbereitende Helper dabei in den Recordpuffer schreibt, muss separat verfolgt werden.
 - Quelle `$FF` nimmt den Sonderrecordpfad. Die Ressource wird als 16-Bit-Pointertabellenindex (×2) an `$97:C53D` verwendet.
 
 Die Werte beschreiben nur den Dispatch im Loader; ihre fachliche Herkunft/Bedeutung für jeden einzelnen Caller ist nicht aus diesem Zweig allein abgeleitet. Der Weltkartenpfad schreibt Gruppe in `$7F:F8A4` und Quelle 1 in `$7F:F8A3`; der allgemeine Feldhandoff kann Quelle `$FF` setzen.
