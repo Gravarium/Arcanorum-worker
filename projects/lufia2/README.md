@@ -150,3 +150,16 @@ build/lufia2-event-set-point-test
 ```
 
 The local run passed all six checks.
+
+## Reproducible capsule turn eligibility checks
+
+`tools/capsule_turn_eligibility_test.c` calls the source-extracted capsule turn queue routine on a synthetic 24-bit bus. Two cases verify that a null capsule record pointer and a nonzero pointer with status bits in the shared no-turn mask leave the 36-byte turn-queue region untouched. Both branches return before random-priority generation. The fixture does not test an eligible Capsule turn, action parameters, original battle data, or ROM/runtime behavior.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/capsule_turn_eligibility_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-capsule-turn-eligibility-test
+build/lufia2-capsule-turn-eligibility-test
+```
+
+The local run passed both checks.
