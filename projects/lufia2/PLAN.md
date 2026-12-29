@@ -1262,3 +1262,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Setup-Pointer $7E:0A6C (Arbeitsrecord $10DF, oder null im Sentinelfall), Statusmaske $2C, Actorbyte $10 und 3-Byte-Turnqueueeintrag verbunden.
 - Der Capsuleturn nutzt dieselbe randomisierte Priorität wie Gegnerturns: zwei Fraction-Helper, sechs skalierte RNG-Ziehungen. Actorbyte $10 geht nach Actionrecordload $85:CDD0 in den Scriptresolver $81:B1A3.
 - Capsule-/Battleberichte ergänzt. Konkrete Capsule-Scriptbytes, Statusbedeutungen und Zielposition-Freigabe offen; kein ROM-/Laufzeittest.
+
+### Party-Zielarray: fünfter Slot ohne Freischalt-Writer (2026-12-29)
+
+- Zielarray-Basis $1BB0, fünf Slots à 4 Byte; vier werden mit normalen Party-Recordpointern befüllt. Der fünfte Slot wird beim Abschluss des Aufbaus auf unavailable ($FF bei $1BC2) gesetzt.
+- Im geprüften Ziel-/Battle-Code kein späterer Writer gefunden; Cursoravailability prüft dieses Byte und überspringt den Slot.
+- Kein Beleg, dass der fünfte Slot für ein Kapselziel gedacht ist. Kapselpointer, Koordinaten, Freischaltpfad und mögliche native Laufzeitwritable bleiben unbekannt.
+- Details in research/battle.md und research/capsule-monsters.md. Keine ROM-/Laufzeitprüfung.
