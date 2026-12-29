@@ -380,3 +380,7 @@ The [status tick report](research/battle-status-tick-expiry-and-recovery-cycle.m
 ## Latest local build check
 
 The pinned source checkout rebuilt successfully with `cmake --build build/linux --parallel 2`. CTest still registers zero tests. Four existing standalone harnesses passed 235 synthetic checks total: 213 capsule-resume, 4 event point-variable, 6 event set-point, and 12 event timer-step checks. These are narrow source-helper checks and provide no original-ROM/runtime parity evidence.
+
+## Save-payload suffix call-site boundary
+
+The [save/load report](research/save-load-erase-menu-flow.md) now records a whole-source caller search for the generic save-buffer and tail-copy APIs: only the known pack/restore field/item-count and Capsule/submenu tail call pairs were found. No extra API caller accounts for the checksum-covered 36-byte suffix. Direct computed writes and unmodeled runtime paths remain possible; the suffix is still unknown.
