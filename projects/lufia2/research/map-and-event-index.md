@@ -223,3 +223,17 @@ Der Punktrecordpfad ist mit dem Eventslotstart verbunden:
 Die Startwerte/Flags und Reihenfolge sind Quellfakten. Ob ein bestimmter Punktrecord pro Karte existiert, ob der betreffende Scriptpointer gültig ist und ob bei voller Slotbelegung tatsächlich Slot 0 überschrieben wird, kann ohne ROM-/gamedata-Payload bzw. Laufzeit nicht pro Map bestätigt werden.
 
 **Fundstellen:** `src/field/field_event_triggers.c` (`$80:E7FA`), `field_event_conditions.c` (`$80:E78D`), `field_event_script.c` (`$80:E722/$80:CBAE`), `field_triggers.c`, `field_map_load.c`.
+
+
+## Script-Wait, Zeigerpersistenz und Resume
+
+Der Slot-Timer wird auch durch Wait-Opcode `$11` aus dem laufenden VM-Script bedient:
+
+- Der Handler liest das Wait-Operandbyte; `Lufia2EventSleep` setzt dessen Bit 7, speichert den Timer in `$7F:D18C+slot` und speichert den Fortsetzungs-Y sowie die Scriptbank in den drei Pointerbytes des Slots (`$7F:D134+3*slot`).
+- Der VM-Lauf gibt bei Yield einen anderen Resume-PC zurück als bei End. End schreibt den Slotindex (0 bis 7) in das Timerbyte und löscht damit das Armed-Bit. Yield lässt den Timer armed.
+- Wenn `$80:CBAE` einen fälligen Slot findet, lädt `$80:CBCC` dessen 16-Bit-Zeiger und Bank zurück in den aktiven Scriptzustand, setzt DB auf die Scriptbank und ruft die VM erneut auf.
+- Ein Scriptdurchlauf ist im rekonstruierten Dispatcher auf 4096 Opcode-Ausführungen begrenzt; der Quellpfad übergibt dann an `$80:CC3F`. Die Fork-/Call-Verschachtelung hat separat ein Limit von 8 Ebenen.
+
+Das belegt das Fortsetzungsformat und die Kontrolle zwischen VM und Timer. Die genaue Wait-Dauer an Randwerten (insbesondere Operand 0), Laufzeitlatenz und Originalverhalten bei Grenzfällen sind ohne ROM-/Emulatortrace nicht bestätigt; hier werden daher keine „Frames bis sichtbare Aktion“-Zusagen abgeleitet.
+
+**Fundstellen:** `src/field/field_event_script.c` (`EventOpWait/$80:D319`, `Lufia2EventSleep/$80:D31C`, `EventRunScript`, `EventResumeSlot/$80:CBCC`, `$80:CBAE`), `event_script_internal.h`.
