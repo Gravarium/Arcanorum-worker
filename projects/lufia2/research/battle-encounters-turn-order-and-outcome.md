@@ -42,6 +42,30 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 - The scan maintains one byte for party-side elimination and one for enemy-side elimination. If neither side is eliminated, it returns with carry clear. When the enemy-side elimination byte remains set, the routine stores field battle result 0. Otherwise, when the party-side elimination byte remains set, it stores result 1 and clears status for each non-null party record. Those numeric values are recorded as source behavior; their UI/text interpretation is not inferred here.
 - The source tests battle control bit $80 near the terminal branch. The full caller context and all other termination causes still need tracing.
 
+### Action-type dispatch
+
+- `Lufia2BattleDispatchAction` at $81:A832 requires M=8, X=16, decimal mode off, direct page zero, program bank $81, data bank $97, and a valid stack range. It calls the target-mask preparation routine, writes the result back to staged action data, then checks the actor's status against the no-turn mask before dispatch.
+- The dispatcher masks staged action type with $1F, doubles it, and reads a 16-bit handler address from the pointer table at $81:A867. The source maps these handler entry points:
+
+| Entry | Source handler |
+| --- | --- |
+| $A8A7 | Skip |
+| $A8A8 | Attack |
+| $A968 / $A977 | Begin spell / spell |
+| $AA1B / $AA2E | Begin item / item |
+| $AAD0 | Defend |
+| $AB07 | Continue |
+| $AB0C | IP action |
+| $AB94 | Collective action |
+| $AC72 | Action 07 |
+| $AD3B | Capsule action |
+| $AD8D / $AEE1 | Wait / wait long |
+| $AE0F | Alternate attack |
+| $AF37 | Follow-up |
+| $AF7A / $AF89 | Begin uncosted spell / uncosted spell |
+
+- Any pointer not represented by the native dispatch switch returns an execution handoff at that handler address. This is a source inventory of the dispatch boundary, not a reconstruction of every handler's gameplay effect.
+
 ### Status tick pass
 
 - `Lufia2BattleStatusTick` is entered at $81:C600 and visits five ally slots and six enemy slots. Each target is resolved through the target-record helper and checked for status bit $01 before the HP effect is applied.
