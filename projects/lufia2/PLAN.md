@@ -973,3 +973,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$81:839F` ist `Lufia2BattleGenerateEncounterRecord`; Quelle 1–254 ruft ihn mit Ressource und `X=0` auf, danach wird Recordindex 0 geladen.
 - Generator liest vier Tabellenzeiger ab `$97:BE93 + 8×Ressource`, baut die Gegnerliste abhängig von aktiver Partyzahl auf, berücksichtigt Spritebreite mit Quelllimit 25, mischt Slots und schreibt den dynamischen Gruppenvektor in den Puffer ab `$7F:F756`; der Folgepfad liest ihn als Record 0.
 - Bericht `research/battle.md` korrigiert die vorher offene Bufferzuordnung und kennzeichnet Tabellenwerte/Partygrenzen weiter als payloadabhängig.
+
+
+### Menü-Item-Verbrauch und Inventarformat ergänzt am 2026-12-29
+
+- Geänderte Dateien: `research/items-magic-equipment.md`, `README.md`.
+- Normaler nutzbarer Menügegenstand: Kontext-/Zielprüfung, Effektaufruf und danach Verbrauch von einem Exemplar sind als Callerfolge nachvollzogen.
+- Special-Item-Zweige: bestätigte Menüausstiege rufen den gemeinsamen Verbraucher auf; Zweigwert `$26` kehrt in dieser Callerfolge ohne Verbrauchsaufruf zurück. Die numerischen Zweige sind nicht als konkrete Itemnamen interpretiert.
+- Inventar: 96 gepackte 16-Bit-Slots ab `$7E:0A8D`; ID-Maske `$01FF`, Mengenbits `$FE00`, Maximalmenge 99. Der Verbraucher scannt rückwärts, zieht eins ab und kompaktiert geleerte Slots hier nicht.
+- Quellbefund am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`; keine USA-Payload-/Laufzeitprüfung. Itemrecords, konkrete Effekte, Verhalten bei fehlendem Slot und Callers außerhalb dieses Menüpfads bleiben offen.
+- Bericht: `research/items-magic-equipment.md`.
