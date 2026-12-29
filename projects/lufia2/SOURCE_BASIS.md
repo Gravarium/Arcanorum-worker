@@ -30,7 +30,7 @@ The analyzed local workspace was /workspace/Lufia2SNESRecomp. Its Git remote was
 
 ## ROM and asset availability
 
-No .sfc or .smc ROM is present in the workspace used for this continuation. No ROM SHA-256 or fresh ROM-to-source comparison can therefore be claimed. The source tree does include project assets such as assets/widescreen/lufia2.l2rooms, assets/widescreen/lufia2.l2mp, and UI layout files. These are port-side assets and do not establish that original graphics, dialogue, maps, or audio payloads are complete.
+No .sfc or .smc ROM is present in the workspace used for this continuation. The checked-in L2RD v6 file `assets/widescreen/lufia2.l2rooms` embeds an intended ROM SHA-256 reference (`7c34ecb16c10f551120ed7b86cfbc947042f479b52ee74bb3c40e92fdd192b3a`), but no ROM file was available to verify that reference. The L2RD asset itself has SHA-256 `e670e56c7403da2d89221a925150cd097090ce9dbd204b3dc0d724ba4652cac3` and a valid internal CRC32. These are asset facts, not a fresh ROM-to-source comparison. The source tree also includes `assets/widescreen/lufia2.l2mp` and UI layout files; port-side assets do not establish that original graphics, dialogue, maps, or audio payloads are complete. See [the world-map/resource report](research/world-map-resource-and-room-data-inventory.md) and its [inventory tool](tools/l2rooms_inventory.py).
 
 scripts/program_listing.py explicitly builds a code-only image while graphics, text, maps, and sound remain zero-filled. That generated listing image is not playable game data.
 
