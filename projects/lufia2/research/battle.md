@@ -153,7 +153,7 @@ Die erfassten Handler decken diese bytecodierten Gruppen ab:
 | `$0C-$12`, `$55`, `$57` | Setzen, Arithmetik/Division, Zufallsskalierung und Aktionsskalierung |
 | `$13-$15`, `$4E` | Akteur-/Ziel-/lokale Statusgruppen lesen oder schreiben bzw. mitteln |
 | `$16-$1B` | bitweise AND/OR/XOR sowie Betrag, Negation, Vorzeichen |
-| `$1C`, `$1F-$27` | Leader-ID, Kampfparameter und Recordbyte-/Wortoperationen |
+| `$1C-$1D`, `$1F-$27` | Leader-ID, Kampfparameter und Recordbyte-/Wortoperationen |
 | `$28-$2B`, `$2E`, `$3E`, `$41`, `$53-$54` | verschiedene Aktionsparameter und Aktionsstart-/Queueoperationen |
 | `$2F-$30`, `$32`, `$35-$37`, `$3C`, `$3F-$40` | Partyflag-/Leader-, Actor-Auswahl, Sprungzustände und Capsule-Ability-Zweige |
 | `$42-$46` | Scriptaufruf/-rückkehr und Partybyte schreiben/lesen/testen |
