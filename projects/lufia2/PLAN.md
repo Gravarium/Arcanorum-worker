@@ -351,3 +351,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine ROM-Scriptbytes ausgewertet und keine Tests/Builds ausgeführt. Die Kategorien sind aus der portablen Quellrekonstruktion; konkrete Gegner-Scripte und menschenlesbare Aktion-/Bedingungsregeln bleiben offen.
 - Nächste Schritte: den Dispatcher für einzelne Aktionsopcodes mit Ergebnis- und Effektpfaden verbinden; verfügbare ROM-/Recorddaten müssen für konkrete Gegner-KI-Zuordnungen erneut in den Workspace eingebracht werden.
+
+
+### Script→Aktionsdispatcher am 2026-12-29
+
+- Geprüft: Aktionssetup-Handler und Opcode-`$01` in `battle_script.c`; gemeinsamer Einstieg `$81:A832` in `battle_action_dispatch.c`.
+- Befund: Scriptopcode `$01` sichert VM-Kontext, ruft regulären Battle-Aktionsdispatcher auf und löscht nach Rückkehr den Aktionsarbeitsbereich, bevor der Scriptkontext restauriert wird. Weitere Scriptopcodes setzen Aktionscodes `1,3,4,6,9,11,12,13,25` in der Dispatcher-Arbeitsstruktur, mit unterschiedlich breiten Argumenten.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine ROM-Scriptdaten, Tests oder Builds in diesem Schritt. Die Aktionscodes sind nicht als sichtbare Gegnerentscheidungen interpretiert.
+- Nächste Schritte: prüfen, welche Aktionscodes in konkreten Scriptrecords bzw. weiteren Datenquellen belegt sind und den ausgewählten Code zu Handler, Zielwirkung und Cleanup weiterverfolgen.
