@@ -12,6 +12,7 @@ This folder keeps the investigation notes, reproducible source pins, and progres
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md): event VM dispatch and object lifecycle notes.
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md): host/APU boundary and audio data transfer notes.
 - [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md): separates INI settings, console reset, SRAM preservation, and derived host state.
+- [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md): maps original four-file encrypted SRAM records and keeps them distinct from host snapshots.
 
 ## Provenance
 
