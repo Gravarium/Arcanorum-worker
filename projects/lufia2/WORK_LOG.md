@@ -222,3 +222,8 @@ Ran `ctest --test-dir build/decomp-tests -N`: zero tests are registered. Source 
 ## Generated decomp manifest snapshot
 
 Inspected the generated manifest under `build/audit-linux` at source revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`: 2,307 function entries, all marked verified/selected, 0 unmatched bindings, 0 HLE entries. The cache uses reference-only OFF and draft replacements ON, but no emitted record is draft. Added the bounded metric and caveat to SOURCE_BASIS and COVERAGE. It does not establish ROM data coverage or runtime parity; ROM was not present.
+
+
+## ROM resource decoder audit
+
+Mapped the `$80:8E9D` resource stream behavior from the checked-in decoder: 16-bit output length, interleaved high-token flag consumption, compact/extended back-reference fields, forward overlap copying, consumed-byte reporting, and empty-stream edge behavior. Documented that the 680-entry CLI checks size/title/region but does not hash the ROM; exact asset extraction remains unavailable because the USA ROM is absent from this workspace. Updated the resource inventory report and coverage ledger. No CLI run or ROM data check was performed.
