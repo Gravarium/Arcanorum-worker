@@ -16,9 +16,7 @@ Die Feld-VM ist kein einzelner einfacher „Textskript“-Interpreter: Ihre Hand
 | Dispatch | `Lufia2FieldDispatchEventOpcode` erwartet CPU-Kontext in Bank $80, A8, X16, Dezimalmodus aus, DP=0 und zulässigem Stackbereich. Es ruft den Byte-Reader als Child auf und liefert anschließend den indirekten Zieloffset aus der Tabelle bei $80:E5A4 zurück. |
 | Opcode-Index | Der Opcode wird als 8-bit Wert behandelt; `PrepareEventOpcode` berechnet den Tabellenoffset `opcode * 2`. |
 | Run loop | `EventRunScript` liest den nächsten Byte, wählt den Handler und interpretiert die Handler-Rückgabe: NEXT setzt fort, END und YIELD beenden den aktuellen Durchlauf, alle übrigen Flows geben einen Handoff-PC zurück. |
-| Arbeitsbudget | `EVENT_OPCODE_LIMIT` ist 4096. Handler mit großen Nebenwirkungen addieren zusätzlich 63 oder 255 Einheiten zu `run.total`; beim Erreichen des Limits wird an die Originalroutine bei $80:CC3F übergeben. Das ist ein Schutz-/Ausführungsbudget im Port, kein nachgewiesenes Spiel-Limit pro Skript. |
-
-The 4096 budget's shared lifetime, charge sites and exact handler-boundary handoff are detailed in [the event VM budget report](field-event-vm-shared-budget-and-handoff.md).
+| Arbeitsbudget | `EVENT_OPCODE_LIMIT` ist 4096. Handler mit großen Nebenwirkungen addieren zusätzlich 63 oder 255 Einheiten zu `run.total`; beim Erreichen des Limits wird an die Originalroutine bei $80:CC3F übergeben. Das ist ein Schutz-/Ausführungsbudget im Port, kein nachgewiesenes Spiel-Limit pro Skript. | 
 | Eventslots | `EVENT_SLOT_COUNT` ist 8. Timerwerte und Pointer liegen laut internen Konstanten bei $7F:D18C und $7F:D134. Timer werden in `RunEventTimerBody` pro Slot geprüft; fällige Scripts werden fortgesetzt. |
 | WAIT | Opcode $11 liest einen Byte-Wert, markiert den Slot-Timer mit Bit 7 und speichert die Fortsetzungsadresse (Y und DB) im Slotpointer. Liefert YIELD, damit der Scriptlauf für diesen Tick endet. |
 | END | Der END-Handler disarmt den aktuellen Slot, indem er das Timerbyte aus dem Direct-Page-Slotindex speichert, und liefert END. Mehrere Opcode-IDs teilen sich laut Enum diesen Handler. |
@@ -26,6 +24,9 @@ The 4096 budget's shared lifetime, charge sites and exact handler-boundary hando
 | Word-Operanden | Zwei Bytes werden low byte first gelesen; danach wird M auf 16-bit gesetzt. |
 | Relative GOTO | `Lufia2EventGoto` liest ein Wort, addiert es zur Event-Skriptbasis und setzt die Eventposition. Ein nicht genommenes GOTO-Ziel wird mit zwei Byte-Leseoperationen übersprungen. |
 | Variablen | Variablenoperanden `$FB-$FF` dereferenzieren slotrelative Bytes; ein gelesener Wert `$C0-$DF` wird in den Variablenoperanden-Callers auf Index `$00-$1F` reduziert. Das ist keine direkte `$C0-$DF`-Slotreferenz. Value-Operanden `$A0-$BF` verwenden eine separate WRAM-Tabelle; `$FB` bleibt dort ein Literal. Adressformel und Call-Frames stehen im Folgeabschnitt. |
+
+
+The 4096 budget's shared lifetime, charge sites and exact handler-boundary handoff are detailed in [the event VM budget report](field-event-vm-shared-budget-and-handoff.md).
 
 ## Opcode- und Handlerumfang
 
