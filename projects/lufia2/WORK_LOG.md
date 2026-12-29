@@ -655,3 +655,6 @@ Rebuilt the pinned checkout with `cmake --build build/linux --parallel 2`; it pa
 ## Event opcode inventory tool
 
 Added `tools/event_opcode_inventory.py` and its [results report](research/event-opcode-byte-label-inventory.md). Against the pinned header, it reports 162 handler constants, 145 constants with opcode-ID comments, 17 without, and 174 distinct byte IDs explicitly named/ranged. `$00/$07/$2C-$2E/$56/$62/$93/$9B/$AC/$AD` share the end handler; `$41-$54` share point arithmetic. No differently named constants share a documented byte ID. A separate source search found every handler constant referenced in field C source. This inventory does not parse the ROM dispatch table or establish runtime reachability; the missing ROM/table data leaves that closure open.
+## Battle HP-change arithmetic trace
+
+Traced `$85:D0CD` into the signed HP scaling path and shared 16×8 multiplier. The report records inputs and widths, random variance order, both 24-bit multiply/right-shift stages and high-byte handoffs, the exact variance contribution `floor(b*v/4096)`, 16-bit add wrap, D=0 defense-underflow behavior, and factor-byte reduction. Added it to the README and battle coverage row. This is a source-level operation trace; no original ROM/runtime fixture was present and no combat code was changed.
