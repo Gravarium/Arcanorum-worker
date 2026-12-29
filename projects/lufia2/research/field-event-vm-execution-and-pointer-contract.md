@@ -81,3 +81,21 @@ Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläch
 - **Bestätigt aus Quellcode:** 155 Enum-Kommentare ergeben 155 eindeutige Opcode-IDs; Tabellenadressierung `$80:E5A4 + opcode*2`; das 4096-Gewichtslimit und der Handoff bei `$80:CC3F`; die genannten gewichteten Handlergruppen und Dispatchfamilien.
 - **Nicht bestätigt:** Inhalt aller 256 Original-Tabellenwörter, Operandenlängen/-formate für jede ID, ROM-gebundene Häufigkeit/Erreichbarkeit und ob nicht kommentierte Indizes genutzt werden.
 - **Nicht ausgeführt:** kein Build, Test, Emulatorlauf oder ROM-Bytevergleich in dieser Arbeitseinheit; ausschließlich statische Quellcodeprüfung.
+
+
+## Fixed event-start selectors by caller
+
+`$80:E722` receives a list-table offset in X and a list key encoded as `Y/2`. The audited fixed-X callsites show these selectors (hex Y → decoded key):
+
+- `$83:B663` map-header setup: `X=0`, `Y=$1E` → key `$0F` (15).
+- `$80:EADC` pending-object initialization: `X=0`, `Y=$04` → key 2.
+- `$83:BE21` probe dispatcher: `X=0`, `Y=$02` → key 1.
+- `$80:E7E9` position-event starter: `X=0`, `Y=$06` → key 3.
+- `$83:B4F2` session transition: `X=0`, `Y=$00` → key 0.
+- `$83:852C` session transition: `X=0`, `Y=$20` → key `$10` (16).
+- `$83:85A5` session transition: `X=0`, `Y=$00` → key 0.
+- `$8E:B2A7` menu reload: `X=0`, `Y=$14` → key `$0A` (10).
+- `$8E:B026` field-menu reload: `X=0`, `Y=$22` → key `$11` (17).
+- `$83:8456` post-battle return: `X=0`, `Y=$0C` → key 6.
+
+These are callsite selectors only. X participates in choosing the event-list table relative to the map event base; other callers derive X/Y dynamically from object/event records. The selector numbers do not establish player-facing event names or identical script contents across maps. Source paths are `field_map_load.c`, `field_pending_initialization.c`, `field_probe_dispatchers.c`, `field_event_triggers.c`, `field_session_setup.c`, `field_menu.c`, and `field_battle_transition.c`.
