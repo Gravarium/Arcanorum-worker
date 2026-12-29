@@ -36,7 +36,17 @@ The code's `StatTotal` records are explicitly described as a base word plus one 
 
 ## Equipment and copy path
 
-The public party header also identifies `$81:F4ED` as the routine for member `$C1` stats plus equipment, and `$81:F481` as the copied-member totals path. `$81:F576` is exposed as a checkpoint before copy-back. This connects the derived-total routine to a larger party-stat/equipment pipeline, but the complete equipment source-to-modifier mapping and all callers need their own trace.
+The pinned decomp header names `$82:F846` as equipment-modifier rebuild and `$82:F86D` as all-party equipment/stat rebuild in its declarations (the implementations are in `party_equipment.c`). The source path is:
+
+1. Each member record has six equipment slots beginning at record offset `$66`; each slot occupies a word. The equipment rebuild selects each of the six slots in order.
+2. A nonzero slot item ID is masked with `$01FF`, loaded through the item-record path at `$81:F1C5`, and its seven word modifiers are read from the item record buffer starting at offset `$1E`.
+3. Those seven item modifiers are added, as 16-bit words, to the member record's seven modifier words at offsets `$86,$88,$8A,$8C,$8E,$90,$92`. Empty equipment slots do not add item modifiers. The accumulation routine itself does not apply a stat cap.
+4. The all-record rebuild starts at record address `$0BAD`, visits seven records at stride `$BE`, rebuilds each record's equipment modifiers, then calls the derived-stat routine `$81:F4D5`. This is a seven-record rebuild loop; it is not evidence that seven characters are simultaneously in the active menu or battle party.
+5. The active-equipment refresh path instead iterates the menu's active member count, rebuilds that member's modifiers, and calls the same derived-stat routine.
+
+The seven equipment words line up by record offset with the data read by `kStatTotals`: `$8A,$8C,$8E,$90,$92` are second modifiers for five direct sums, while `$86` and `$88` are used in the derived `$29` and `$2B` formulas. This is a structural offset relationship from the pinned source; the canonical names and display meaning of each stat remain unknown. The additional first modifiers at `$7C-$84`, override fields `$78/$7A`, and other total fields are not explained by this equipment path alone.
+
+The header also identifies `$81:F4ED` as a member-stat-plus-equipment routine, `$81:F481` as the copied-member totals path, and `$81:F576` as a checkpoint before copy-back. The implementation path above establishes the rebuild and recomputation order but does not trace every UI, battle, save, or item caller.
 
 ## Evidence labels and open work
 
