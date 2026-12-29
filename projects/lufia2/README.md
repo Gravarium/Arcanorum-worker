@@ -84,6 +84,20 @@ build/lufia2-capsule-resume-test
 ```
 
 
+## Reproducible battle status-roll step checks
+
+`tools/battle_status_roll_step_test.c` calls the exported status-roll first-step boundary with a synthetic 24-bit bus. Four checks cover add/remove chance inputs below and equal to the threshold, the 8-bit mask rotation, the four-byte Y decrement, and the next boundary PC. It does not execute the full eight-roll loop or random child.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-battle-status-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-battle-status-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/battle_status_roll_step_test.c build/lufia2-battle-status-tests/liblufia2_decomp.a -o build/lufia2-battle-status-step-test
+build/lufia2-battle-status-step-test
+```
+
+
 ## Reproducible SPC transfer-progress checks
 
 `tools/spc_progress_test.c` exercises the extracted header/payload progress helpers over a synthetic 24-bit memory bus. It checks ordinary cursor advancement, 16-bit source wrap and source-bank rollover (including bank-byte wrap), 16-bit remaining-count wrap, the payload two-byte decrement/more threshold, and the 8-bit sequence increment wrap. It does not emulate CPU-port handshakes, run the SPC driver, inspect a ROM, or test sound data.
