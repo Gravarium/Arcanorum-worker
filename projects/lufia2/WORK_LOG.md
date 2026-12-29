@@ -452,3 +452,8 @@ The `$82:E167` route checks the selected price against 24-bit gold via `$82:9855
 ## Shop spell-state commit gate closed
 
 A whole-source callsite trace closes the normal shop member gate: `$82:E691` preparation assigns state 2 for ineligible, 3 for already present, or 0 for eligible/absent through `$86:8CF5`, which stores the supplied value in the member's animation slot. `$82:E167` reads that slot for the selected member and explicitly continues member selection on 2 or 3 before reaching price check, charge, or spell insertion. Thus neither disabled state can commit through this route. Other entry routes, stale-state behavior, and original runtime confirmation remain open. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
+
+
+## SPC startup and payload handshake
+
+Expanded the audio report with source-level port constants and order: boot startup source `$90:C000`, `$2140=$AB`/`$2141=$CD` handshake and marker writes, then pair-based payload transfer across `$2140-$2143`. The payload path publishes a 7-bit sequence and waits for its high-bit acknowledgement, advances source by pairs, handles source-bank wrap, and sends `$FF` on the mode port at completion. Reconstruction poll limits are distinguished from the original's waiting behavior; no live SPC or exact-ROM payload was tested. See [the audio report](research/audio-spc-command-and-data-paths.md).
