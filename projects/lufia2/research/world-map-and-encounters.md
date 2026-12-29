@@ -74,3 +74,12 @@ Ein Python-Grenzcheck enumerierte für die Bereiche `A=220..255` alle 256 RNG-By
 Der Weltkartenpfad übergibt keine fertige sechsstellige Monsterliste: Er schreibt Stil nach $7F:F8A0, Gruppen-/Ressourcen-ID nach $7F:F8A4 und setzt vor dem Battle-Aufruf die Quelle $7F:F8A3 auf 1. Lufia2BattleLoadEncounter ($81:81E6) leitet Quellenwerte 1–254 an den Generator $81:839F weiter; dieser erstellt Encounterrecord 0 in $7F:F756. Dort liegen anschließend sechs Gruppenbytes, ein Flagbyte und drei weitere Recordbytes. Die Generatorroutine liest ihre Kandidaten ab $97:BE93 + 8×Gruppen-ID und passt Gruppenzahl, Spritebreiten und Slotflags über separate RNG- und Helperpfade an. Die exakten Kandidaten-/Monsterdaten und die Semantik nicht benannter Recordbytes bleiben ROM-/Payload-abhängig.
 
 Detaillierte Quellkette und Schleifenlogik: [Battle-Encounter-Generator](battle.md). Das ergänzt die vorherigen Auswahlformeln; es füllt die fehlenden Tabelleninhalte nicht auf.
+
+
+## Encounterrecord-Rundreise und Source-Gates
+
+Die Feld-/Battle-Pfade teilen die Recordtabelle bei $7FF756 mit einem 10-Byte-Stride. FieldGenerateEncounter wählt für einen Slot 0–31 einen Ressourcenindex aus der Map-Tabelle, beziehungsweise aus der Ancient-Cave-Tabelle, und schreibt per Generator einen Record an diesen Slot. Der Loader verwendet Source 0, um $7FF8A4 direkt als Slotindex zu lesen; Source 1–254 generiert dagegen einen temporären Record in Slot 0 und lädt diesen. Source $FF nimmt einen getrennten Special-Encounter-Zweig.
+
+Nach dem Battle schreibt $85:EEA1 sechs verbleibende Gruppenbytes plus Flagbyte in den durch $7FF8A4 gewählten 10-Byte-Slot, außer bei Source 1 und $FF. Der Weltkarten-Caller setzt Source 1, daher speichert dieser Post-Loop-Pfad für Weltkartenkämpfe keine Restgruppen in der Recordtabelle. Für andere Nichtnull-Sources ist nicht belegt, dass ein späterer Loader die geschriebene Resource-Slotnummer direkt liest: derselbe Sourcebereich generiert im Loader zunächst wieder in Slot 0. Die genaue Zuordnung zwischen Feldactor-Lebenszyklus, Sourcewert und späterem Source-0-Lesen bleibt offen.
+
+Byteoffsets, Branchmatrix und Grenzen stehen im [Battle-Bericht](battle.md). Dies belegt die kontrollflussseitige Verbindung, aber keine sichtbare Respawnregel oder konkrete Encounterpayload.
