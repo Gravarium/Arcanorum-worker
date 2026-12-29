@@ -18,7 +18,7 @@ No ROM-backed execution was available in this workspace.
 - `$82:F97D` replaces a selected equipment slot with the item held in `WRAM_MENU_SELECTED_SPELL` (the address name is inherited from shared WRAM and does not prove that the value is a spell). If a previous item exists, it attempts to place that item into the inventory using the same stack/empty-slot machinery before writing the selected replacement into the slot.
 - `$82:F9B6` swaps an inventory item and equipment item: the inventory item ID is masked to nine bits, the equipped ID is written back to the inventory entry with the `$0200` quantity marker, and the selected inventory item is written into the equipment slot.
 - The unequip-selected menu path calls the slot-transfer helper, then recalculates the member via `$81:F4D5`. Unequip-all iterates six slots, calls the transfer helper for each, and recalculates after the loop. The ordinary equipment-choice apply path validates the selection, calls either the equip or replacement helper, and refreshes the member stats on success.
-- The discard-selected-slot menu path checks a discard-lock flag from the item record, clears the equipment slot, then calls `$82:FC97` and recalculates the member. The exact full effect of `$82:FC97` is outside this bounded report.
+- The discard-selected-slot menu path checks a discard-lock flag from the item record, clears the equipment slot, then calls `$82:FC97` and recalculates the member. The helper at `$82:FC97` increments the selected item ID's 4-bit counter in the saved `$7F:F080` region. This is separate from the 96-entry inventory stack list; the gameplay role of the per-item counter remains unknown.
 - The “equip strongest” menu path scores available inventory candidates per slot, applies selected candidates through `$82:F925`, then recalculates member stats. The scoring handlers are separate and their complete criteria are not reconstructed here.
 
 ## State transition sketch
@@ -43,14 +43,15 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 
 ## Inferences and limits
 
-- The packed `$0200` marker is one quantity unit in the upper seven bits (1 << 9). The shared quantity increment helper shifts the requested count left by nine, adds it to the packed quantity field, and clamps to 99. This confirms the item-count interpretation for these transfer paths.
+- The packed `$0200` marker is one quantity unit in the upper seven bits (1 << 9). The shared inventory quantity increment helper shifts the requested count left by nine, adds it to the packed quantity field, and clamps to 99.
+- There is a second, distinct per-item counter region at `WRAM $7F:F080`. The packed-count helper uses two 4-bit counts per byte for item IDs 0–511 and caps each count at 15. Save code copies this region as the packed-item-count buffer. The helper called after clearing an equipment slot increments this saved count using the item ID; it does not increment a normal 0–99 inventory stack. The counter's full gameplay meaning is not established by this pass.
 - The equipment slot keeps the masked 9-bit item ID in the ordinary equip path; other record flags and how special item IDs are encoded need broader item/inventory coverage.
 - User-facing semantics for “strongest” depend on scoring routines at `$82:BB3B` and `$82:BB4B`; this report does not call either a specific attack/defense formula.
 - Shared WRAM names can be context-specific aliases. The value in `WRAM_MENU_SELECTED_SPELL` is used as the new equipment slot value in the shown routine; its C identifier alone is not evidence that the value is a spell.
 
 ## Open work
 
-1. Trace the remaining helper routines used by the transfer path (`$82:FAF4`, `$82:FB94`, `$82:FAD0`, `$82:FC97`) and pin down their individual search/removal/discard effects.
+1. Trace the remaining helper routines used by the transfer path (`$82:FAF4`, `$82:FB94`, `$82:FAD0`) and pin down their individual search/removal effects. Establish the gameplay role of the separate saved per-item 4-bit counters.
 2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility.
 3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
 4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
