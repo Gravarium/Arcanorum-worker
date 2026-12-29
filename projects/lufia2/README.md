@@ -7,6 +7,7 @@ This folder keeps the investigation notes, reproducible source pins, and progres
 - [Project state](PROJECT_STATE.md): what is available, what has been examined, and current limits.
 - [Coverage and evidence](COVERAGE.md): system-by-system status with facts, hypotheses, and unknowns kept separate.
 - [Source basis and reproducibility](SOURCE_BASIS.md): repository/submodule revisions and local build evidence.
+- [Source inventory](SOURCE_INVENTORY.md): upstream docs and implementation areas indexed for continuation.
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md): current graphics-path investigation.
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md): event VM dispatch and object lifecycle notes.
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md): host/APU boundary and audio data transfer notes.
