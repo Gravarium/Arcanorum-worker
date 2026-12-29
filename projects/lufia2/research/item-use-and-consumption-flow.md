@@ -38,7 +38,7 @@ This establishes the source ordering: application occurs before the one-unit inv
 - Field-menu item application loads the base from `WRAM_ITEM_RECORD_POINTER`, sets the bank to `$96`, and loads Y from the item record field at `WRAM_RECORD_BUFFER + $16`. Thus this field supplies a relative script offset for the menu-item path.
 - Field-menu spell application uses the spell record pointer and bank `$95`; its relative offset is loaded from `WRAM_RECORD_BUFFER + $12`.
 - Battle item-script setup uses the item's record pointer and bank `$96`, with the relative script offset from `WRAM_RECORD_BUFFER + $1C`. A zero value selects fallback script `$85:EF24` instead. Equipment battle scripts use the same record field `+$1C` and run each equipped item's script through the same relative runner.
-- These paths establish script pointer construction and zero-offset behavior. They do not reconstruct the opcode set or infer effect meanings from the records.
+- These paths establish script pointer construction and zero-offset behavior. They do not reconstruct the opcode set or infer effect meanings from the records. The shared VM routing and current native/LLE boundary are summarized in [the battle script report](battle-script-vm-and-item-script-routing.md).
 
 ## Consumption mechanics
 
