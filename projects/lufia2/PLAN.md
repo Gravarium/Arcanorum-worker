@@ -1199,3 +1199,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Sessionresume und Mapheader rufen `$80:E844` zur Map-Eventinitialisierung auf; diese Routine leert Map-Eventrecord-Slots ab `$7F:D466`, nicht den allgemeinen Eventflagblock `$7E:077E`.
 - Save `$80:90C9` ruft Feldsnapshot `$8E:BA0D`, dann Packer `$85:C954`; Load `$80:9099` ruft beim gültigen Buffermarker `$8E:B993` und anschließend `$85:C60E`.
 - Konkrete `$AA`-Textcaller sowie vollständige Auswahl-/Übergangszuordnung bleiben daten-/dispatcherabhängig. Details in `research/initialization-and-resets.md`.
+
+### Eventslot-Sättigung präzisiert (2026-12-29)
+
+- `$80:E722` löst nur bei gefundenem Kartenlisten-Schlüssel einen Slot aus; Timer wird auf `$81` gesetzt und Skriptpointer/-bank werden gespeichert.
+- Der Allocator scannt 0–7; wenn alle Timer armed sind, setzt er den Slotindex explizit auf 0 und initialisiert dort weiter. Die mögliche Überschreibung ist Codeverhalten; ein konkreter Spielzustand mit acht gleichzeitig belegten Slots ist ohne Eventpayload nicht belegt.
+- Referenzkopf von `research/events-and-puzzles.md` auf den tatsächlich geprüften Decomp-Pin `91041650...` korrigiert.
