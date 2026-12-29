@@ -58,3 +58,8 @@ A host build alone does not establish gameplay, original ROM compatibility, or a
 ### Status icon table limitation
 
 The USA assembly listing references status icon tables at $85:9EA6/$85:9EB0 and timing tables at $97:B418/$97:CA5E, but those addresses are not represented by data rows in the listing: the $85 listing segment resumes after the omitted icon-table gap, and the listing has no $97 org segment. scripts/program_listing.py fills only code and leaves non-code domains zero-filled. Therefore its generated image cannot establish icon table contents; no table values should be inferred from that image.
+
+
+### Status recovery raw-listing limit
+
+The recovered C trace for status recovery preserves A across child returns and does not reload the battler status before each later BIT test. The USA listing has no bank-$85 $8Fxx region for the recovery implementation, so this subtle register dataflow cannot be independently checked from recomp/program/usa.asm. Treat the described path as a pinned-source fact with raw-ROM confirmation still open.
