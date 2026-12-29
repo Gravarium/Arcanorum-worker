@@ -20,7 +20,7 @@ Die belegbare Aussage lautet: `$7E:F000` ist ein kontextabhängiger Staging-/Rec
 
 ## Mapheaderpfad
 
-`Lufia2FieldLoadMapHeader` wählt zunächst die Headerquelle: Bei gesetztem Cave-Map-Flag nimmt `MapHeaderSource` Pointer und Bank aus dem Cave-Header-WRAM; sonst bildet die Routine den Map-ID-Index und liest Pointer/Bank aus Tabellen ab `$CFFCBC/$CFF CBE` (im Source als Adressen `$CFFCBC` und `$CFFCBE`). Danach setzt sie Y auf `$F000` und ruft die native Kopier-/Loaderroutine `$83:057D` auf. Die Implementierung dieses Childs ist in diesem Modul nicht inline, deshalb wird hier kein vollständiger Copy- oder Kompressionsvertrag behauptet.
+`Lufia2FieldLoadMapHeader` wählt zunächst die Headerquelle: Bei gesetztem Cave-Map-Flag nimmt `MapHeaderSource` Pointer und Bank aus dem Cave-Header-WRAM; sonst bildet die Routine den Map-ID-Index und liest Pointer/Bank aus Tabellen ab `$CFFCBC/$CFFCBE` (im Source als Adressen `$CFFCBC` und `$CFFCBE`). Danach setzt sie Y auf `$F000` und ruft die native Kopier-/Loaderroutine `$83:057D` auf. Die Implementierung dieses Childs ist in diesem Modul nicht inline, deshalb wird hier kein vollständiger Copy- oder Kompressionsvertrag behauptet.
 
 Danach liest `MapHeaderPublishObjectAttributes` Daten im `$F000`-Arbeitsbereich: Headerfelder bei `$F016/$F017` dienen als Start-/Indexwerte, und der Recordlauf verwendet 10-Byte-Schritte. Aus jedem Record werden Bytes `+7` und `+8` in den veröffentlichten Map-Recordbereich kopiert. Anschließend folgen weitere map-load-Aufrufe für Event-/Object-Initialisierung.
 
