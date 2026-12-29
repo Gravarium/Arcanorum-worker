@@ -234,3 +234,8 @@ The `$4A` word read by battler-script dispatch is written by the `$81:FC0B` reco
 ## Archive and source checkout verified
 
 The archive was freshly cloned at commit `9115bd990abed37c8363acce84a2f70f1d00d473`. Recursive submodule materialization succeeded: `projects/lufia2/upstream/Lufia2SNESRecomp` is pinned to the analyzed `8c0c315d036ce38f48c18c1c766c78c7082e180b`, and both dependencies match their listed revisions. This confirms the cloned source used by the audit is reachable from this separate Lufia project area and reproducible with its attribution intact. It is a pinned upstream gitlink, not a second copy of the source tree. No ROM was mounted or executed during this check. Details: [SOURCE_BASIS.md](SOURCE_BASIS.md).
+
+
+## Enemy action staging remains unresolved
+
+The pinned battle C source confirms a six-row, 12-byte-per-enemy action staging region at `$7F:F5A6`, used by formation reorder and target remapping. A targeted search of the checked-in battle C sources found no producer for those rows; the shared action loader's 12-byte copy from `$7F:0000+X` also has no identified producer there. Enemy AI selection, action-record fields/values, and raw data/runtime confirmation remain open. See [the battle report](research/battle-encounters-turn-order-and-outcome.md).
