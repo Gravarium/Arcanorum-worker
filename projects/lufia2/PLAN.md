@@ -360,3 +360,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine ROM-Scriptdaten, Tests oder Builds in diesem Schritt. Die Aktionscodes sind nicht als sichtbare Gegnerentscheidungen interpretiert.
 - Nächste Schritte: prüfen, welche Aktionscodes in konkreten Scriptrecords bzw. weiteren Datenquellen belegt sind und den ausgewählten Code zu Handler, Zielwirkung und Cleanup weiterverfolgen.
+
+
+### Battle-Zielmaske und aktive Slots am 2026-12-29
+
+- Geprüft: `battle_target_resolution.c`, `battle_util.c`, `battle_action_dispatch.c`, `battle_target_action.c`.
+- Befund: Dispatcher bereinigt angeforderte Zielmaske gegen aktive Records (fünf Party-/Capsulepositionen, sechs Gegnerpositionen; Downed-Bit `0x04`). Wenn kein angefordertes Ziel aktiv ist, wählt der Resolver innerhalb der angefragten Seite per RNG ein aktives Slotbit; Zielrecordauflösung nimmt das niedrigste gesetzte Bit und verschiebt Enemy-Indizes um fünf.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine konkreten ROM-Aktionsmasken/Scripte, Tests oder Builds in diesem Schritt. Auswahlverhalten ist aus portablem Quellpfad; Datenanfragen realer Aktionen bleiben offen.
+- Nächste Schritte: Zielmaske und Action-Work-Offsets mit einzelnen Handlern und Scriptresultaten verbinden; konkrete Aktions-/Gegnerdaten erst nach verfügbarer ROM-/Datengrundlage zuordnen.
