@@ -38,7 +38,7 @@ Wenn `$09E1` (Special Encounters) null ist, folgt die normale Regionsauswahl. Is
 - Ein gesetzter `$09E0`-Lock unterbindet die Sonderauswahl.
 - Wenn der vorige Schrittwert nicht `$FF` ist, wird `$11E3` auf 0 gesetzt und `RandomScale(100)` gezogen. Ergebnisse ab 40 beenden diesen Versuch ohne Encounter. Die unverzerrte Anzahl zugrunde liegender RNG-Bytes für Werte kleiner 40 beträgt 103/256; das skalierte 0–99-Ergebnis ist wegen ganzzahliger Abbildung nicht exakt gleichverteilt.
 - Bei vorherigem Schrittwert `$FF` wird dieser 100er-Gate übersprungen.
-- Danach wird `RandomScale(6)` gezogen. Ein aus `$0BBB` abgeleiteter Levelanteil ist `floor(min(max(Level-30,0),18)/2)`. Die Summe ist Tabellenindex 0–14 in `$9DC7`; das gelesene Gruppenbyte wird als Encountergruppe gesetzt. Encounterart wird auf 3 gesetzt.
+- Danach wird `RandomScale(6)` gezogen (Buckethäufigkeiten je 256 Rohbytes: 43, 43, 42, 43, 43, 42). Ein aus `$0BBB` abgeleiteter Levelanteil ist `floor(min(max(Level-30,0),18)/2)`. Die Summe ist Tabellenindex 0–14 in `$86:9DC7`; das gelesene Gruppenbyte wird als Encountergruppe gesetzt. Encounterart wird auf 3 gesetzt.
 
 Belegt ist damit die Auswahlrechnung und die Tabellenadresse. Welche konkrete Gruppe hinter einem Tabellenindex liegt und welche Story-/Regionsbedingung `$09E1` oder `$09E0` setzt, ist ohne ROM-/WRAM-Payload und vollständigen Writer-Pfad offen.
 
