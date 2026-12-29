@@ -49,6 +49,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Map object records and runtime slots](research/map-object-records-and-runtime-slots.md)
 - [Map-change field event reset scope](research/map-change-field-event-reset-scope.md)
 - [Field dialogue text VM and cursor](research/field-dialogue-text-vm-and-cursor.md)
+- [Field trigger and condition paths](research/field-event-trigger-and-condition-paths.md)
 
 - [L2RD room inventory tool](tools/l2rooms_inventory.py)
 
