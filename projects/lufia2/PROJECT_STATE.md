@@ -179,3 +179,8 @@ The save report now records `saves/lufia2.srm` → `saves/save.srm` migration gu
 ## Test availability clarification
 
 Confirmed via `ctest --test-dir build/decomp-tests -N` that there are zero registered tests. CMake configuration explains why: decomp resource-cli registration requires a top-level decomp configure; the host embeds that project and forcibly disables platform smoke tests; the optional root battle test source is absent. Treat this as unavailable test coverage, not test success. The coverage ledger now records this limitation. No test binaries or behavior were executed.
+
+
+## Manifest coverage metric
+
+The current local generated manifest reports 2,307 verified and selected function records and zero unmatched bindings at source revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`. This is a static replacement-integration count only; it does not close data-table, map/event, runtime or original-ROM gaps. See `SOURCE_BASIS.md` and `COVERAGE.md` for the precise evidence boundary. No ROM was mounted.
