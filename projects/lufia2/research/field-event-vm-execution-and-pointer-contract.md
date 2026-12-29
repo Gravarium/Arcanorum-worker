@@ -177,3 +177,11 @@ The extracted body has explicit handoff boundaries: decimal mode at a due timer 
 ## Reproducible step-check evidence
 
 A small synthetic-bus harness now exercises the extracted stepping API `Lufia2FieldEventTimerStep`. It passes 12 checks for the byte transitions `$81 → $80` (due handoff), `$80 → $7F` (disarm), `$82 → $81` (countdown), two-slot continuation boundaries, and the reverse armed-slot scan. The harness and reproduction command are in [the archive README](../README.md) and [tools/event_timer_step_test.c](../tools/event_timer_step_test.c). This does not execute a resumed script or establish ROM frame cadence; it verifies the extracted step/control contract on synthetic memory only.
+
+## Point-offset opcodes `$83/$84`
+
+The shared handler at `$80:DAE5` reads the next script byte as a point selector, computes an 8-bit `selector - $E0` index, then reads the following byte as an offset. Opcode `$83` adds that byte to the X coordinate at `$7F:D1A3 + X` and writes the result at `$7F:D223 + X`; `$84` does the same from the Y array `$7F:D1E3` into `$7F:D263`. The handler explicitly clears carry before the 8-bit `ADC`, so the addition wraps modulo 256 and its result is written to the staging arrays; it does not write back to the source point arrays. No bounds check appears in this handler.
+
+The point arrays are declared with 64 entries, while the contiguous selector range `$E0-$FF` maps to indices `$00-$1F` under the handler's subtraction. The source comments do not establish how or whether this pair addresses the other half of the 64-entry arrays; bytes outside `$E0-$FF` are transformed by 8-bit arithmetic and must not be assigned an authored meaning without event data evidence.
+
+A synthetic script harness exercises both opcodes through the extracted interpreter and verifies two wrapped sums and destination arrays. See [the README instructions](../README.md) and [the harness](../tools/event_point_opcode_test.c). These results validate only the reconstructed path for supplied synthetic bytes, not any ROM-authored script or gameplay use.
