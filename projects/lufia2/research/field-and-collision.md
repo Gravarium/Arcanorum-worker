@@ -87,7 +87,7 @@ Diese Reihenfolge ist aus dem gepinnten C-Quellstand abgeleitet. Sie belegt Kont
 
 ### Weitere unabhängige Aufrufer
 
-`FieldTraceCellEdges` hat zusätzlich Callsites `$83:B41C`, `$83:8592` und `$8E:B299`. Sie führen ebenfalls in den Tracer, dessen Quellkörper vor dem Walk entpackt. Ihre jeweilige übergeordnete Spielsituation ist getrennt von der Resume-Sequenz zu behandeln.
+Die zusätzlichen Callsite-Kontexte sind im selben Modul eingeordnet: `$83:B41C` liegt in `StartSessionMap` beim Start-/Installationsaufbau; `$83:8592` liegt in `Lufia2FieldRunMapTransition` nach Actor-Flag-Bereinigung; `$8E:B299` liegt in `Lufia2FieldSwitchDisplayScene` vor Scene-/Display-Setup. Alle führen in denselben Tracer, dessen Quellkörper vor dem Walk entpackt. Das belegt unterschiedliche Setup-/Übergangskontexte, aber nicht, dass die Callsites in jeder Spielsitzung ausgeführt werden.
 
 Der separate Helper `FieldClearCellFlagsAndPublish` (`$80:FBCE`) ruft über den Child-Dispatcher `$80:ED0E` zum Entpacken auf, löscht danach Feldzellflags und publiziert einen Frame. Er baut an dieser Stelle nicht selbst `$7E:4000` neu auf. Der aktuelle Caller im geprüften Quellstand ist ein Diagnostik-/Kontrollpfad bei `field_diagnostics_control.c` um Zeile 570; daraus folgt keine Aussage über reguläres Spielverhalten.
 
