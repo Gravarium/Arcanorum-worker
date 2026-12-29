@@ -141,3 +141,6 @@ Ancient Cave battle defeat linkage: result 1 on `$F0/$F1` calls `$84:8B9C` (`Luf
 
 
 Ancient Cave defeat reset: mode `$FF` skips replaying initial Cave items and dispatches default-record and conditional Capsule reset. If Cave exit later runs, nonzero mode returns saved pre-Cave items; mode 0 returns Cave carry-items. This is branch behavior, not a claim that every defeat route reaches ordinary Cave exit. See [Ancient Cave report](research/ancient-cave-generator-and-state.md).
+
+
+Enemy action staging producer search now covers the full recovered C tree, metadata, and USA listing: only the WRAM declaration and formation-reorder consumer directly reference `$7F:F5A6`. It permutes six 12-byte rows and remaps only bytes +0/+2 per row. No direct producer found; computed-pointer/runtime paths remain possible. Enemy AI selection is still unknown. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
