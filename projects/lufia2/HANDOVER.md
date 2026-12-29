@@ -122,3 +122,8 @@ Vor Config-/Language-Auflösung migriert der Recompiler-Runtimepin alte `saves/l
 ## Neuester Kampf-Befund: Feld- und Weltkarten-Übergabe
 
 Die Feldkontakt-/Player-Service-Kette und der getrennte Weltkarten-Encounter-Caller sind jetzt bis zum Battle-Kern sowie in die Ergebnis-/Rückkehrzweige verfolgt. Der Bericht hält die Kontextaliasse im Block $7FF8A0–$7FF8A5 fest und vermeidet eine globale Byte-Semantik ohne Beleg. Encounter-Loader-Source 0, $FF und sonstige Nichtnullwerte sind als unterschiedliche Setupzweige dokumentiert. Details: [research/battle.md](research/battle.md). Der Befund ist statisch auf den gepinnten Referenzquellen; ROM-/Laufzeitprüfung steht aus.
+
+
+## Neuester Battle-Befund: Resultatbyte
+
+Resultat-Schreiber bei $85:93B7, $81:B08A und $81:AB94 sowie die Leser in Loop, Fade und Feld-/Weltkartenrückkehr sind nachgetragen. Wert 0/1/2 wird kontextabhängig ausgewertet; die sichtbare Semantik und erreichbare Sonderpfade bleiben offen. Details: [research/battle.md](research/battle.md). Kein ROM-/Laufzeittest in diesem Schritt.
