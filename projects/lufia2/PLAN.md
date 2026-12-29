@@ -526,3 +526,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Nicht belegt ist, ob der Rewardwert direkt Item-ID, Menge oder einen Zwischencode bezeichnet. Der Ablauf führt ihn durch weitere Rewardroutinen und hat Sonderbehandlungen; Bedeutung nicht raten.
 - Bericht research/map-and-event-index.md erweitert. Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
 - Nächste Arbeit: 9-Bit-REWARD_VALUE in die nachfolgenden Rewarddispatcher und Menü-/Inventareinträge verfolgen, um Code, Zielrecord und Menge zu trennen.
+
+
+### Rewardwert bis ins Inventar am 2026-12-29
+
+- Verfolgt: Conditionreward → DescribeObjectReward → InventoryReceive → InventoryAdd.
+- Für den aus Byte 2/Bit 6 aufgebauten Wert gilt: nichtnegatives Highbyte führt in den Itempfad; Byte 2 wird als Itemrecord-ID gesetzt und Highbyte&1 geht in das zweite Itemrecordbyte. InventoryReceive schiebt dieses Byte nach rechts in den ganzzahligen Anteil; InventoryAdd verarbeitet das ursprüngliche niederwertige Bit beim Packed-Count-Merge weiter.
+- Deshalb ist der Recordwert quellseitig bis zur Item-/Inventarübergabe verknüpft, aber die konkrete sichtbare Countdarstellung für diesen Conditionpfad sollte weiter am vollständigen Packed-Count-Regelwerk abgeglichen werden. Er wurde nicht vorschnell als Itemmenge interpretiert.
+- Bericht research/map-and-event-index.md aktualisiert. Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
+- Nächste Arbeit: den low-bit Countmarker im vollständigen Packed-Count-Format mit den Add-/Receive-Helfern und Reward-UI abgleichen; außerdem prüfen, ob der Bitwert bei condition reward immer 0/1 bleibt (Quellpfad ja, Datenwerte ohne Payload offen).
