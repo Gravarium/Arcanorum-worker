@@ -1300,4 +1300,4 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 
 - `$81:EC56` (`Lufia2InitializeDefaultRecords`) läuft vor der Prüfsumme über `$3BC8–$3FFC` ($0435 Bytes). Bei Mismatch kehrt der Pfad vor dem Saved-State-Unpack zurück, nachdem Default-Recorddaten initialisiert wurden.
 - Bei gültigem Record: 5+5 Headerbytes, $EA Field-State-Bytes, $100 Itemcount-Bytes; Cursor danach $3DBC. Dann sieben Partyrecords, Capsule-Record und zwei gespeicherte Tails.
-undefined
+- TEMP REPLACEMENT
