@@ -57,3 +57,8 @@ Reports trace concrete code/data paths and identify evidence level. For example,
 ## Continuation rule
 
 Continue from [PROJECT_STATE.md](PROJECT_STATE.md) and [COVERAGE.md](COVERAGE.md): choose the next concrete open path, inspect only the relevant pinned source and metadata, add a focused report with evidence references and explicit unknowns, then update the state, coverage, work log, and README index. Preserve exact source pins and do not invent missing game behavior. Use tests/builds when a concrete implementation or suitable fixture makes them meaningful; record what was actually executed and its result.
+
+
+## Project archive boundary
+
+This folder is the authoritative archive for the Lufia II work in this repository. Keep future Lufia-specific source audits, reports, tools, evidence notes, and progress updates under `projects/lufia2/`; update the index, coverage ledger, project state, and work log when new findings are added. Keep the pinned source in the `upstream/Lufia2SNESRecomp` submodule so its original repository identity and licenses remain intact. Do not mix these files into the CMS application area. The archive contains research and source provenance; it does not contain a commercial ROM.
