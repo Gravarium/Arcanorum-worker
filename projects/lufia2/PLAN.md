@@ -663,3 +663,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Ausgeführt: `./build/capsule_resume_test` erfolgreich, Ausgabe `capsule resume harness: 178 checks passed`. Die Harness-Quelldatei wurde nun unter `projects/lufia2/tests/capsule_resume_test.c` im Walker-Bereich gespeichert; das Ergebnis prüft synthetische Quellcodefälle, keine ROM-Daten oder Originalspiel-Laufzeit.
 - Grenze: In diesem Schritt lag keine ROM-/`gamedata`-Payload im Workspace. Der Build und Harnesslauf belegen weder ein spielbares Originalverhalten noch vollständige Quest-/Map-/Eventdaten.
 - Nächste Arbeit: weiter die offenen Caller- und Zustandsübergänge aus den Forschungsberichten nachverfolgen und jeden neuen reproduzierbaren Befund im selben Walker-Bereich protokollieren.
+
+
+### Scene-Reset-Caller abgegrenzt am 2026-12-29
+
+- Geprüft: `field_scene_reset.c`, `field_reload.c`, `field_restore.c`, `field_session_setup.c` sowie `docs/FUNCTION_INDEX.md` im gepinnten Lufia2Decomp-Submodul.
+- `$83:ADDF` ist `Lufia2FieldResetSavedScene`, `$83:ADCA` dessen übergeordneter ResetScene-Pfad. Session-/Destinationsetup ruft `$83:ADDF` explizit auf. `$83:B062` ist dagegen `Lufia2FieldRestore`, ein Display-/Arbeitsbufferpfad, der u. a. vom Map-Reload aufgerufen wird.
+- Direkter FieldRestore setzt Display-/PPU-Zustand zurück und überträgt seine Working Buffers nach Bank `$A6`; dieser Helper schreibt CHOICE_FLAGS `$7E:093B-$7E:097A` nicht direkt. Der Map-Reload-Childlist ruft `$83:B062`, nicht `$83:ADDF`, auf. Damit ist die frühere Resetabgrenzung präzisiert, ohne Childroutinen des gesamten Callgraphen pauschal auszuschließen.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest in diesem Schritt.
+- Nächste Arbeit: konkrete übergeordnete Eintrittsbedingungen der Scene-/Destinationpfade weiter verfolgen und Zustandsänderungen nur dort verallgemeinern, wo Caller und Kindpfade belegt sind.
