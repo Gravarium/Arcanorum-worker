@@ -95,3 +95,6 @@ Battle command/turn distinction: party command selection uses mask $3C, while qu
 
 
 Host INI behavior: Lufia's local readers treat section/key case-insensitively, strip #/; comments, take the first match, and return explicit per-setting fallbacks. The pinned generic `snesrecomp` parser is also mapped: it seeds defaults, handles recognized host sections in file/include order, logs malformed values and continues, and ignores Lufia's `[Lufia2Features]` section before Lufia's own reader processes it. See the [host settings report](research/host-settings-console-reset-persistence.md).
+
+
+INI write-side coverage: traced Lufia's per-key helper and the generic runner's `WriteConfigFile`. Both preserve unrelated content and directly reopen with `wb`; the Lufia helper returns no status, while the generic writer only reports open failure. Duplicate-key and atomicity/fault behavior are bounded as documented in the [host settings report](research/host-settings-console-reset-persistence.md); no injected failure or runtime fixture was used.
