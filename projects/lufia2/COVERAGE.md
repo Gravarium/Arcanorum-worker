@@ -149,3 +149,6 @@ Capsule feeding follow-up: `$82:C683` now traces the selected inventory record, 
 
 
 Capsule feeding tables: adjacent named bases and index widths now bound several source-side shapes: 16-byte amount region, seven word slots each for evolution/reversion food, seven-byte reversion-form and initial-level regions. The threshold loop reads words but its length is unresolved: the next named base is at an odd offset and the loop has no local bound check. All data values remain ROM-unverified. Details: [capsule data and feeding](research/capsule-monster-data-growth-and-feeding.md).
+
+
+Capsule form-state follow-up: source now confirms creation initializes the selected ID's stored form-state to `1`, initial level comes from the ID-indexed `$8E:E4C4` byte area, and a seven-entry loop maps nonzero stored form-states through byte data at `$8E:E485` into the per-ID mapped-form array. The selected/menu form value is a separate WRAM field. The form-state index domain and mapping values remain unverified. See the [capsule report](research/capsule-monster-data-growth-and-feeding.md).
