@@ -80,3 +80,6 @@ Status UI/marker coverage: the source updater copies status into five marker rec
 
 
 Status-icon data boundary: the USA code listing contains references but not the mask/tile/period table values ($85:9EA6, $85:9EB0, $97:B418, $97:CA5E). The code-only image generator zero-fills non-code data, so icon names and exact timing/mask mappings remain unknown without a matching ROM/data dump.
+
+
+Status recovery remains partial: the source maps cure-bit order ($20,$10,$08), RNG bound 7, compare value 4 and bit clear/message route, but the loop's later BIT tests use live child-returned A rather than a reloaded status snapshot. The USA listing omits the $85:8Fxx routine, so exact register dataflow still lacks a listing/ROM cross-check.
