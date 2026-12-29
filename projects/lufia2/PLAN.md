@@ -390,3 +390,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Für die fünf vorhandenen Smokequellen wurde nur in `/tmp` ein minimales CMake-Testprojekt aufgebaut. Runtime-policy, ROM-verify, Presenter und beide VSync-Modi bestanden. Das vorhandene Mode-7-Smoke-Fixture scheiterte zunächst an drei Setupfehlern: OBJ-Frame `capacity` blieb 0 trotz gesetztem `count`; OBJ war im TM aktiviert, aber die Referenzrenderfunktion erhielt `NULL` statt eines leeren OBJ-Frames; Fensterfälle lasen noch auf einer 342er-Canvas mit Extra-43, prüften ihre erwarteten Pixel aber wie bei 256er-Canvas. Eine ausschließlich temporär korrigierte Testkopie bestand ebenfalls. Dadurch ist kein Produktionscode geändert und kein Fehler im Mode-7-Renderpfad belegt.
 - Keine ROM-/Laufzeitprüfung. Die temporären CMake-/Fixturedateien wurden nicht ins Repository übernommen.
 - Offene Arbeit: fehlende Plattformtestquellen bzw. Test-CMake im gepinnten Submodul klären; kanonische Fixtures und Parent-CTest-Registrierung herstellen; danach Lufia-spezifische ROM-/Laufzeitchecks separat durchführen.
+
+
+### Feld-Event-VM Bytecode und Slotpfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp-Submodul `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `field/event_script_internal.h`, `field_event_script.c`, `field_event_value.c`. Dispatch ab `$80:E5A4`; 8 Eventslots mit Timer/24-Bit-Fortsetzungszeiger/Slotbits; Byte- und little-endian-Wortoperandleser mit Bankwechsel beim Y-Wrap; basisrelativer GOTO, WAIT, CALL/RETURN-Rahmen und 4096er Dispatchbudget dokumentiert.
+- Opcodefamilien für Flags/Variablen, Objekt-/Punktbedingungen, Actor-Bewegung/Platzierung, Kamera/Layer/PPU/Audio und native/Actor-Handoffs beschrieben. Quellpfadbefund ist von realen ROMscript- und Questzuordnungen getrennt.
+- Walker-Dateien aktualisiert: `research/events-and-puzzles.md`, `README.md`, `PLAN.md`.
+- Keine ROMbytes dekodiert, keine Tests/Builds und kein Emulatorlauf in diesem Arbeitsschritt. Konkrete Flagbedeutungen, einzelne Operand-/signed-Regeln, HANDOFF-Ziele, Slotwettlaufreihenfolge und Quest-/Rätselzuordnungen bleiben offen.
+- Nächste Arbeit: konkrete Karten-/Eventlisten und Scriptbytes mit den Handlern verbinden; pro Quest die Startbedingung, Flagänderungen, Karten-/Actor-Records und beobachtbaren Folgen belegen.
