@@ -379,3 +379,14 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Ausgeführt: `ctest --test-dir build/linux --output-on-failure` — Exitcode 0, aber Ausgabe `No tests were found!!!`. Für diese Konfiguration sind keine CTest-Tests registriert; daraus folgt kein Testpass.
 - Keine ROM-/Spiel-Laufzeitprüfung in diesem Schritt. Git-Arbeitsbaum des Quellprojekts blieb unverändert.
 - Walker-Änderung: `PLAN.md`. Nächster Schritt: Testregistrierung und Harnessgrenzen im Referenzrepo untersuchen; vorhandene externe/private Testergebnisse nicht als lokal ausgeführt ausgeben.
+
+
+### Build- und Plattform-Smokeprüfung am 2026-12-29
+
+- Checkout: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`, Plattformsubmodul `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
+- Hauptprogramm: `cmake --build build/linux --clean-first --parallel 2` auf Release-Konfiguration — **PASS**, Exitcode 0, Target `Lufia2Recomp` nach 1.495 Schritten gelinkt. Es gab wiederholte C++-Warnungen, dass `-Wno-implicit-function-declaration` nur für C/ObjC gilt; keine Warnung brach den Build.
+- Hauptprojekt-CTest: `ctest --test-dir build/linux --output-on-failure` — Exitcode 0, **keine Tests registriert**.
+- Das Plattform-Submodul deaktiviert seine Smoke-Tests im Hauptbuild explizit. Ein separater Configure-Versuch mit `SNESRECOMP_PLATFORM_BUILD_TESTS=ON` scheitert, weil im gepinnten Submodul fünf referenzierte Dateien fehlen: `margin_pack_smoke.c`, `presenter_bench.c`, `present_timeline_smoke.c`, `snes_obj_continuity_smoke.c`, `snes_bg_continuity_smoke.c`.
+- Für die fünf vorhandenen Smokequellen wurde nur in `/tmp` ein minimales CMake-Testprojekt aufgebaut. Runtime-policy, ROM-verify, Presenter und beide VSync-Modi bestanden. Das vorhandene Mode-7-Smoke-Fixture scheiterte zunächst an drei Setupfehlern: OBJ-Frame `capacity` blieb 0 trotz gesetztem `count`; OBJ war im TM aktiviert, aber die Referenzrenderfunktion erhielt `NULL` statt eines leeren OBJ-Frames; Fensterfälle lasen noch auf einer 342er-Canvas mit Extra-43, prüften ihre erwarteten Pixel aber wie bei 256er-Canvas. Eine ausschließlich temporär korrigierte Testkopie bestand ebenfalls. Dadurch ist kein Produktionscode geändert und kein Fehler im Mode-7-Renderpfad belegt.
+- Keine ROM-/Laufzeitprüfung. Die temporären CMake-/Fixturedateien wurden nicht ins Repository übernommen.
+- Offene Arbeit: fehlende Plattformtestquellen bzw. Test-CMake im gepinnten Submodul klären; kanonische Fixtures und Parent-CTest-Registrierung herstellen; danach Lufia-spezifische ROM-/Laufzeitchecks separat durchführen.
