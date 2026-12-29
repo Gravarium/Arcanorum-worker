@@ -150,3 +150,11 @@ The address `$81:EC56` is `Lufia2InitializeDefaultRecords`. Its behavior is inde
 ### Outer field/menu dispatcher boundary
 
 The field caller `Lufia2FieldRunSaveMenu` at `$83:8386` prepares the field save context, clears direct-page `$6A`, writes `$05` to direct-page `$30`, and calls `$82:E746` (`Lufia2TitleStateDispatch`). That dispatcher indexes an inline bank-$82 target table using `$30`, then hands off to the selected target. This confirms the field save-menu entry reaches a state-table boundary, but the table-selected continuation after name entry cannot be assigned from the C control flow alone. The table bytes and state value after `$82:EC53` still need a listing/ROM-backed data join.
+
+### State-$05 table target from the USA listing
+
+The checked-in USA listing can be assembled with `scripts/program_listing.py`; the resulting code image has `$82:E746 = LDA $30; JSR $8028`. The inner dispatcher uses the JSR return address as the base for its inline 16-bit table and computes the selected byte offset as `2 * state + 1`. For the field caller's state `$05`, that selects the word at `$82:E755`, bytes `61 E8`, hence target `$82:E861` in bank `$82`.
+
+The pinned function index identifies `$82:E861` as `Lufia2MenuOpenAlternateSaveSelection`. Its source calls `$82:E8DE` (save-selection preparation), `$82:8069`, writes `$01` to `$7E:155A`, calls `$82:E8B2` (save-selection loop), then runs the common finish path. This closes the dispatch target for the field save-menu entry. It does not expose the state byte/table path after `$82:EC53`; that remains a separate unresolved continuation.
+
+**Reproduction:** From the upstream submodule root, `python3 -c 'import sys; sys.path.insert(0,"scripts"); import program_listing; from pathlib import Path; b=program_listing.assemble(Path("recomp/program/usa.asm").read_text()); print(b[0x16755:0x16757].hex(" "))'` prints `61 e8`. The assembler fills unlisted asset regions with zero; this claim is only about the table bytes present in the checked-in USA program listing, joined to the verified source address map, not a byte comparison against the user's separate ROM.
