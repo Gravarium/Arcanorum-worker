@@ -33,6 +33,12 @@ Die Mapheader-Attributpublikation legt Record-Byte 7 und Byte 8 an `WRAM_FIELD_M
 
 Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord` liest die State-/Property-Arrays relativ zur Basis minus `$10` mit dem ausgewählten Key. Bei dem Headerrecordpfad zieht er `$10` vom Key ab, bevor er mit Offsetslot `$16` und Stride 10 den Mapheaderrecord erneut sucht. Der Pending-Eventpfad in `field_event_objects.c` zieht ebenso `$10` von `WRAM_FIELD_PENDING_OBJECT_RECORD` ab, bevor er `Lufia2EventMapObject` aufruft. Damit ist der Source-Vertrag `pending key = mapheader record index + $10` belegt, wenn der `$F0`-Gate-Zweig den Key aus dem Zellattribut liefert. Die konkreten Mapbytes und der tatsächlich genommene Zweig pro Platzierung sind weiterhin unbekannt.
 
+## Pending-Listenoffset: Loader-zu-Consumer-Vertrag
+
+`WRAM_FIELD_PENDING_OBJECT_LIST_OFFSET` ist als `$7E:F028` definiert und wird in `Lufia2FieldInitializePendingObjects` als 16-Bit-X-Offset gelesen. Die Recordsuche startet danach bei `$7E:F000 + X`; dort erwartet der Consumer 3-Byte-Einträge `slot/X/Y` und Byte-0-Terminator `$FF`. Damit ist `$F028` im lokalen Vertrag ein relativer Offset in denselben `$F000`-Mapdatenpuffer, kein eigenständiger Zeigerbankwert.
+
+`Lufia2FieldLoadMapHeader` wählt den normalen Headerpointer aus Map-ID-Tabellen oder den Cave-Headerpointer aus Cave-WRAM und ruft `$83:057D` zum Kopieren der Headerdaten nach `$7E:F000`. `Lufia2FieldInstallMap` ruft `Lufia2FieldInitializePendingObjects` an `$83:B575` auf. Die Source zeigt keinen separaten Setter für `$7E:F028` im Pending-Initializer; dort wird der geladene Wert nur konsumiert. Der Header-/Install-Quellpfad macht so die Offsetbeziehung plausibel und ist als Source-Fluss dokumentiert, aber der exakte Intervening-Write-/Lifetime-Nachweis und die mapkonkreten Offset-/Recordbytes bleiben ohne ROM-/Runtime-Daten offen.
+
 ## Object-VM-Interaktionsbranch nach Maprecord-Key
 
 `ObjectChooseInteractionRecord` in `actor/object_vm.c` nimmt den Key in A, speichert ihn in DP `$8B` und liest State/Properties aus `$7F:D296 + key` und `$7F:D376 + key` (entspricht Byte-7/Byte-8-Arrays minus `$10`). Die Source definiert diese Bedingungen:
@@ -85,7 +91,7 @@ Die tatsächliche semantische Bedeutung aller übrigen Bits und Headerbytes erfo
 ## Offene Verknüpfungen
 
 1. Für jede Map konkrete Headerpointer und Recordbytes mit ROM belegen.
-2. `WRAM_FIELD_PENDING_OBJECT_LIST_OFFSET` Erzeuger und dessen Beziehung zum 3-Byte-Listenkopf lückenlos verfolgen.
+2. Den pro Map kopierten Wert bei `$F028`, die Länge dieses Kopierblocks und mögliche Überschreibungen bis zur Pending-Initialisierung belegen.
 3. 10-Byte-Headerrecord, 3-Byte Positionsrecord und Shape-/Placement-Listenindex auf ein gemeinsames Objekt-ID-System abbilden.
 4. Record-State/Properties-Bits nur anhand aller Leser/Schreiber benennen.
 5. Die 48er Laufzeitkapazität gegen reale Kartenlisten und Overflowfälle prüfen.
