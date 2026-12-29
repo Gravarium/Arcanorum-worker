@@ -305,3 +305,17 @@ Der Actor-/Partycode enthält mehrere unterschiedliche Slotbereiche. Sie dürfen
 **Weiter offen:** höchste Zahl gleichzeitig sichtbarer, nicht zur Party gehörender NPCs, weil verfügbare Plätze von Party-Actors, Sonder-/Reserved-Actors, Objektspawn, Spriteverfügbarkeit und konkreten Kartenrecords abhängen. Die Zahlen oben beschreiben Array-/Loopgrenzen, nicht die tatsächliche Belegung einer Karte. Für den sichtbaren NPC-Maximalwert braucht es konkrete Map-/Objektpayload und eine belegte Laufzeitszene.
 
 **Fundstellen am Decomp-Pin** `91041650eadc44c80801a24eca026ecf43689590`: `src/actor/actor_scene_rebuild.c` (40er Reset-/Rebuildschleife), `src/actor/party_scene.c` (Partypositionen 5..0 und 0..5), `src/actor/actor_slots.c` (32er `WRAM_OBJECT_STATE` Spawnscan), `src/system/wram.h` (Arraygrößen).
+
+### Flag-Aufrufer: Sessionstart, Laden und Kartenreload
+
+Die aufrufenden Codepfade schärfen die Resetgrenzen weiter:
+
+- `$83:ACB7` (`Lufia2FieldBeginSessionSetup`) ruft `$83:ADCA` (`Lufia2FieldResetScene`) auf. `$83:ACF5` (`RunSessionSelection`) ruft denselben Reset ebenfalls auf. Damit ist der Szenenreset in zwei Session-Setup-Zweigen belegt; aus diesen Subroutinen allein folgt noch nicht, dass jeder normale Kartenübergang ihn nimmt.
+- `$83:ADCA` ruft `$83:ADDF` als dritten Resetbaustein; `$83:ADDF` ruft `$83:B062` zur Feldpuffer-Wiederherstellung und führt anschließend die selektive Nullung von `SceneClearActorState` aus.
+- `$83:AD23` (`Lufia2FieldResumeSessionSetup`) ruft `$80:E844` zur Map-Eventinitialisierung auf. Der Mapheaderpfad `$83:B659` ruft denselben `$80:E844`-Einstieg auf. `Lufia2FieldInitializeMapEvents` löscht dabei seine 32 Eventrecord-Slots ab `$7F:D466` und lädt die Skriptbasis; das ist ein mapbezogener Reset und nicht die Nullung des allgemeinen Textflagbereichs `$7E:077E`.
+- Save: `$80:90C9` (`Lufia2SaveGameFile`) ruft `$8E:BA0D` (`Lufia2CaptureFieldSaveState`) auf und danach `$85:C954` für den Save-State-Packer. Load: `$80:9099` prüft den geladenen Buffermarker; im gültigen Zweig ruft es `$8E:B993` (`Lufia2RestoreSavedFieldState`) und `$85:C60E` (`Lufia2SaveRestoreState`) auf. Der Laufzeit-Feldsnapshot wird damit im Datei-Save-/Load-Pfad vor bzw. nach dem Save-Recordpacken übertragen.
+- Der Textopcode `$AA` ist als Löschroutine belegt, aber seine konkreten Textscript-Aufrufer bleiben datenabhängig und sind ohne lokales Textpayload offen.
+
+**Präzise Restlücke:** Aufrufstellen von Szenenreset und Field-Snapshot sind jetzt im Quellcode verbunden. Noch offen bleiben die tatsächliche Titelauswahl-/Continue-Verzweigung bis zu diesen Funktionen, die Datenoperanden hinter `$AA` sowie der vollständige Vergleich aller Kartenübergangsvarianten.
+
+Fundstellen: `src/field/field_session_setup.c` (`Lufia2FieldBeginSessionSetup`, `Lufia2FieldResumeSessionSetup`, `RunSessionSelection`); `src/field/field_scene_reset.c`; `src/field/field_map_load.c`; `src/field/field_event_script.c` (`Lufia2FieldInitializeMapEvents`); `src/system/save.c` (`Lufia2SaveGameFile`, `Lufia2LoadGameFile`); `src/system/field_save_state.c`.
