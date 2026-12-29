@@ -133,3 +133,7 @@ Source review confirmed keyed scene list records use a byte key followed by a 16
 ## Map-session scene and event pointer lifecycle
 
 Extended the [map-change reset report](research/map-change-field-event-reset-scope.md) with two observed session-call sequences. `Lufia2FieldResumeSessionSetup` calls event initialization (`$80:E844`), map-specific scene base selection (`$83:B5AD`), map-header loading (`$83:B5D3`), then actor installation. `LoadSessionMap` has a separate order including transition/actor paths before event and scene initialization. Event initialization rewrites the map script base and condition-list pointer and writes all event call records with TDC fill; the fill value is not assumed to be zero. Scene-base selection overwrites `$7E:099E/$7E:09A0`; it does not itself clear the script-bank or scene cursor fields.
+
+## Scene-bootstrap record and text resets
+
+Cross-referenced `scene_bootstrap.c` with the map-session reset trace. Initial/transition/resume wrappers pass record codes `0/1/2` into a shared X=`2` Scene search. A found pointer is installed at `$7E:09B7`; the path resets selected text fields, calls the text engine, and clears text state/control afterward. Map text uses a separate mapID-indexed pointer/bank pair at scene table offsets `+3/+5` and temporarily overrides/restores `WRAM_SCENE_RECORD_BASE`. Added to both dialogue and reset reports; other Scene WRAM lifetimes remain open.
