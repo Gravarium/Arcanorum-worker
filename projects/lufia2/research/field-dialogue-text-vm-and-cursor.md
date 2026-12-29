@@ -1,0 +1,63 @@
+# Field dialogue text VM and cursor path
+
+Status: bounded source-level mapping. This report does not claim that all dialogue scripts, text strings, or opcode meanings have been recovered.
+
+## Evidence basis
+
+- Checkout recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md): `Cellenseres/Lufia2SNESRecomp`, including the pinned `Lufia2Decomp` submodule.
+- Inspected source:
+  - `lib/lufia2-decomp/src/field/field_event_control.c`
+  - `lib/lufia2-decomp/src/field/field_scene_records.c`
+  - `lib/lufia2-decomp/src/field/field_update.c`
+  - `lib/lufia2-decomp/src/text/text_engine.c`
+  - `lib/lufia2-decomp/src/text/text_internal.h`
+  - `lib/lufia2-decomp/src/text/text_script_commands.c`
+- The source models native 65816 state and banked memory accesses. This pass did not read an original ROM, execute the game, or validate concrete NPC dialogue data.
+
+## Confirmed source behavior
+
+### Event request to script pointer
+
+`Lufia2FieldBeginEventControl` stores the requested field-event key from WRAM `$120A`, calls `Lufia2SceneScriptFindRecord` (native entry `$80:C12E`), then writes the selected Y pointer to the text script pointer at `$09B7`. It proceeds to prepare text/event-control state. The preparation path sets the text state to `$80`, clears caller and return-bank state, prepares the window/tile setup, and initializes the speaker/request fields to `$FF`.
+
+The scene script record lookup scans keyed records through an `$FF` terminator. For a matched key, it reads a relative word and resolves the target against the record base in the associated bank. The operand reader advances Y and, on 16-bit pointer wrap, advances the script bank and resumes at `$8000`. This is a banked data contract, not evidence that every map/NPC key or target has been enumerated.
+
+### Text state and dispatch loop
+
+Relevant WRAM fields identified in `text_internal.h` and `text_engine.c` include:
+
+- `$099B`: text state
+- `$099E/$09A0`: script base pointer/bank used by relative GOTO targets
+- `$09B7/$09B9`: current script pointer/bank
+- `$1252/$1254`: caller pointer/bank for a subscript
+- `$1257/$1259/$125A`: return pointer/bank/count work state
+- `$126A-$126E`: choice index, table pointer/bank, and entry count
+
+The text step entry is `$80:9CB8`. The print-delay check can defer a step. Each active step selects the script data bank and restores any finished nested-script frame, then stores the current Y pointer and classifies the next byte. With the text-state mode bit enabled, source distinguishes:
+- byte below `$10`: opcode path, indexed as `opcode * 2` into the native handler table at `$80:CA14`;
+- byte `$10-$7F`: glyph path;
+- byte `$80-$FF`: subscript selector, transformed by subtracting `$80` and looked up in the long table at `$8E:EA00`, with target based at `$8E:EA00`.
+
+When the text mode bit is clear, the engine closes the current window before continuing through its state-dependent path. The source keeps opcode/word execution budget limits (4096) and may return or hand off to code outside the native cases. A limit is a safety boundary of this implementation, not evidence that actual original scripts use that many operations.
+
+### Subscript and end behavior
+
+The subscript call stores the caller's Y and script bank, indexes the `$8E:EA00` offset table, adds the `$EA00` base, updates the current script pointer, and selects the subscript bank. End opcode handling checks whether a caller bank is active: with no caller it uses the finish-script path or hands off; with a caller it restores the caller bank and pointer and clears caller state. A second return-pointer/count mechanism is checked at the start of each step to unwind counted nested work. Exact script data and all nesting patterns are not present in the report evidence.
+
+### Choice menu
+
+Choice opcode `$0B` moves the cursor for up/down input and wraps within the stored choice count. A/L confirms and follows the selected entry's target. The target is read through the stored choice table bank and pointer, then added to the script base and switched back to the base bank. B closes the window and resumes the appropriate text-state path. The command source establishes this control flow; it does not identify the visible choice strings or actual choice outcomes in individual NPC scripts.
+
+### Glyph and pacing path
+
+The engine has a 16-byte-per-glyph font source at long address `$9A:F970` (source constant `$9AF970`), and the glyph upload destination uses VRAM word base `$1800`. Glyph rendering fills a 16-row buffer and uploads through the PPU/DMA helper. Text line advancement adds `$0400` to the stored line start. Print countdown, row queueing, glyph advance, and typing-sound updates are separate parts of the text step; a source mapping of these routines does not establish exact frame pacing for all script contexts.
+
+## Classification
+
+- **Confirmed from pinned source:** event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
+- **Inference:** the event-control path is the bridge used for field/NPC dialogue when an event request resolves to text. A concrete NPC-to-text request should be traced through its caller and real scene records before asserting an individual dialogue route.
+- **Unknown:** actual dialogue strings and their compressed/encoded representation; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
+
+## Next bounded closure
+
+Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.
