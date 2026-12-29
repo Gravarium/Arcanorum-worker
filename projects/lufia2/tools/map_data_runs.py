@@ -72,16 +72,18 @@ def locate(address: int, runs: list[tuple[int, int, int, int]]) -> tuple[int, in
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[3]
-    default_header = (
-        root
-        / "projects/lufia2/reference/Lufia2SNESRecomp/src/lufia2_game_data_layout.h"
-    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("addresses", nargs="+", help="SNES addresses like $CF:FCBC")
-    parser.add_argument("--header", type=Path, default=default_header)
+    parser.add_argument("--header", type=Path)
     args = parser.parse_args()
-    runs, image_size = load_runs(args.header)
+    header = args.header
+    if header is None:
+        root = Path(__file__).resolve().parents[3]
+        header = (
+            root
+            / "projects/lufia2/reference/Lufia2SNESRecomp/src/lufia2_game_data_layout.h"
+        )
+    runs, image_size = load_runs(header)
     print(f"layout image: 0x{image_size:X}; runs: {len(runs)}")
     for value in args.addresses:
         address = parse_address(value)
