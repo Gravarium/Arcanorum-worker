@@ -81,6 +81,31 @@ Zusätzlich zu `$85:D0CD` wurden `BuildActionAdjustments`, `AccumulateActionAdju
 
 Diese Handlerfakten erklären den Einstieg in gemeinsame Wirkungsroutinen, aber liefern keine universelle Schadensformel. Konkrete Werte, Ziele, Statusdaten, Elementresistenzen und Aktionen kommen aus Aktions-/Item-/Zauberrecords und Skripten; diese Tabellen und deren ROM-Referenz müssen noch systematisch ausgewertet werden.
 
+## Niederlage, Gegnerbelohnung und Ergebnisphase
+
+### Besiegtes Ziel
+
+`DefeatTarget` im Zielwirkungsmodul setzt den Zielstatus auf `0x04`, schreibt HP auf null, invalidiert den Zugwarteschlangeneintrag und setzt Aktionsresultat `0x80`.
+
+- Für ein Ziel mit gesetztem Actor-High-Bit (`ACTION_TARGET & 0x80`, der Enemy-Zielpfad im umgebenden Ablauf) liest die Routine einen Recordwert an Offset `0x50`, ruft danach `$81:FBDB` auf und akkumuliert den bereitgestellten Bias-/Rewardwert in die 24-Bit-EXP-Summe. Den Levelwert des Zielrecords akkumuliert sie in die 24-Bit-Goldsumme. Wenn das Itemreward-Feld noch null ist, wird einmal `$81:FB1A` zum Gegner-Itemdrop aufgerufen.
+- `$81:FB1A` sucht im Ressourcenrecord des Gegners den Itemdrop-Eintrag. Der obere Teil des Dropbytes wird als Chance verwendet und gegen einen Zufallswert mit Grenze 100 geprüft; bei Erfolg folgt ein zusätzlicher Zufallswurf mit Grenze 4. Bei dessen Ergebnis 1 wird die Item-ID aus den unteren neun Bits übernommen und das Dropkennzeichen `0x0200` gesetzt.
+- Für den anderen Zieltyp löscht der Pfad IP und erhöht ein benachbartes Actorrecord-Feld. Die genaue sichtbare Bedeutung dieses Felds ist hier noch offen.
+
+Das ist eine Quellbeschreibung der Felder und Zweige. Die Zuordnung von Actor-High-Bit, Reward-Offsets und sichtbaren Gegnerwerten sollte bei der ROM-/Datensatzanalyse noch gegengeprüft werden.
+
+### Ergebnisphase
+
+`Lufia2BattleResults` (`$81:D9E1`) führt nach dem Kampf die Reward- und Level-Up-Ausgabe aus. Die Rekonstruktion belegt folgende Reihenfolge:
+
+1. Setzt den Ergebnis-/Anzeigezustand, aktualisiert Eingabe/Sprites und liest Kampfstatus.
+2. Wenn Statusbit `0x08` in `$0B51` gesetzt ist, verdoppelt sie EXP und Gold jeweils zweimal, mit 24-Bit-Sättigung nach jeder Reward-Skalierung. Damit ist der quellseitige 4x-Pfad bestätigt; wann genau das Flag gesetzt wird, ist noch nachzuverfolgen.
+3. Zeigt die Ergebnisnachrichten und prüft das Itemreward-Feld. Bei gesetztem Reward wird der Item-Lade-/Vergabepfad aufgerufen.
+4. Iteriert die vier Party-IDs. Ein vorhandener Actorrecord erhält den vollen EXP-Reward, sofern sein Battle-Downed-Bit nicht gesetzt ist. Die Routine durchläuft anschließend seine Level-Up-Prüfungen und zeigt Level-Up-/Statmeldungen.
+5. Prüft das aktive Kapselmonster separat: sofern sein Slot aktiv und nicht kampfunfähig ist, addiert es ebenfalls den vollen EXP-Reward und führt seine Level-Up-/Statmeldungen aus.
+6. Addiert den Goldreward zum Gesamtgold und begrenzt das 24-Bit-Ergebnis auf `0x98967F` (9.999.999). Danach wird die Abschlussmeldung ausgegeben und ein kumulativer Kampfzähler aktualisiert.
+
+Diese Reihenfolge zeigt, dass EXP nicht unter den lebenden Partymitgliedern aufgeteilt wird: jeder vorhandene und nicht kampfunfähige Partyrecord erhält die ganze im Kampf gespeicherte Summe. Die Kapselmonsterprüfung ist ein separater Empfängerpfad. Gegnerbelohnungsdaten, konkrete Dropitems und die Flagquelle für den 4x-Pfad sind noch nicht vollständig zugeordnet.
+
 ## Offen
 
 1. Aktionsskript und Datenpfad bis zu HP-/MP-/Attributdelta, Faktor, Varianz und Trefferchance pro Aktionsklasse zurückverfolgen.
