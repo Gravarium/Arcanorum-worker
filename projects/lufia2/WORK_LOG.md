@@ -587,3 +587,6 @@ Actor-bias resolver follow-up: traced the non-enemy `$97:FE26` lookup bit and en
 
 
 HP/MP application clamp follow-up: traced the 16-bit apply order at `$85:D0CD` into the static HP/MP helpers. The `APPLIED_*` words are written from the original nonzero change before current/max bounds are applied; HP clamps positive change at max and negative change at zero, while MP adjusts its working delta at both bounds. Zero changes return before those fields are written. No full parent-action fixture or ROM/runtime test was added because the path also depends on script, random, status, and defeat children. See [battle target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle status-roll step follow-up: traced the add/remove status mask initialization, alternating chance-byte offsets, compare carry insertion, eight rotations, and merge algebra. Added a four-case synthetic test for the exported first-step boundary; strict C11 compile/run passed against the pinned local decomp library. The test does not execute the full loop or verify ROM chance tables/random behavior. See [battle target-action report](research/battle-target-action-hp-mp-and-status.md) and [README](README.md).
