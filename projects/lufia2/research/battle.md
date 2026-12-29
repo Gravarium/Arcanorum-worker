@@ -322,3 +322,12 @@ ShiftDamageProduct führt vier logische Rechtsshifts über das 24-Bit-Produkt au
 Für einen vorzeichenbehafteten 16-Bit-Delta ist der größte negative Betrag 32768. Bei Betrag 32768 und Skala 31 bleibt der normale Pfad; mit Skala 32 erreicht P genau 0x100000 und der BRK-Zweig wird genommen. Für positiven Delta 32767 liegt die entsprechende erste ganzzahlige Skala bei 33. Das ist eine mathematische Bedingung des sichtbaren Codes, kein Nachweis, dass diese Eingabepaare in Original-Aktionsdaten auftreten.
 
 Prüfung: ein Python-Grenzcheck über 32.769 mögliche Delta-Beträge (0 bis 32768) und alle 256 Skalen, insgesamt 8.421.376 Paare, verglich das 65816-Prädikat ((P >> 4) >> 16) != 0 mit P >= 0x100000; alle Paare stimmten überein. Das prüft nur diese arithmetische Äquivalenz, keine ROM-Daten und keinen Laufzeitpfad.
+
+
+### Erreichbarkeit bei Treffer und Verfehlung
+
+Der direkte Caller `$85:D0CD` grenzt die Schwelle weiter ein. Nach den Varianz- und Trefferwürfen führt der Trefferzweig `REP #$20; LDA #16; STA DAMAGE_SCALE` aus, bevor `ScaleHitPointChange` aufgerufen wird. Für jeden darstellbaren signed 16-Bit-HP-Delta beträgt der Betrag höchstens 32768; mit Skala 16 ist P höchstens 0x080000, also kleiner als 0x100000. **Der Overflow-/BRK-Zweig ist auf diesem Trefferzweig mathematisch unerreichbar.**
+
+Im Verfehlungszweig wird der Trefferzähler erhöht und Zielverteidigung gesetzt; dieser Block schreibt DAMAGE_SCALE nicht. `$85:CE6F` kopiert zuvor den 136-Byte-Source-Action-Datensatz nach WORKING_ACTION. Damit stammt die dortige Skala im Verfehlungszweig aus dem Source-Action-Feld, nicht aus dem Trefferwert 16. Der Mehrziel-Vorskalierer verarbeitet Quelloffsets ab 20 und lässt Offset 18 (DAMAGE_SCALE) aus. Ohne Herkunft und Grenzen des Source-Action-Feldes ist die Erreichbarkeit des BRK-Zweigs im Verfehlungs- bzw. weiteren Callerpfad offen.
+
+Fundstellen: `battle_target_action.c`, Treffer-/Verfehlungszweig vor `ScaleHitPointChange` (`$85:D1E6`–`$85:D1FE`); `battle_followup.c`, `CopyTargetAction` und `ScaleTargetFields` im `$85:CE6F`-Pfad.
