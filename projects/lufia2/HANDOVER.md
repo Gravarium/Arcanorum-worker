@@ -55,3 +55,8 @@ Das Hauptrepo ist ein Submodul im Walker-Repo; die .gitmodules-Datei bestätigt 
 ## Arbeitsfortsetzung
 
 Der vollständige Status ist in [PROJECT_STATE.md](PROJECT_STATE.md) zusammengefasst. Für die laufende Aufgabenliste und datierte Prüfschritte siehe [PLAN.md](PLAN.md). Weiterarbeiten am nächsten offenen, belegbaren Systempfad; bei jedem Schritt konkrete Fundstellen, tatsächlich ausgeführte Prüfungen und offene Daten-/Laufzeitlücken festhalten. Keine Vollständigkeit behaupten, solange die offenen Bereiche nicht geprüft sind.
+
+
+## Neuester Buildstatus (2026-12-29)
+
+Der gepinnte Release-Checkout ließ sich sauber bauen; `build/linux/Lufia2Recomp` ist ein gültiges x86-64-ELF-Binary. CTest listet 0 registrierte Tests, und dieser Build nutzte keine ROM-Payload. Die genauen Schritte und Grenzen stehen in [tests/README.md](tests/README.md). Der Gesamtauftrag bleibt offen; die dokumentierten Systemlücken sind in [PLAN.md](PLAN.md) und den einzelnen [Forschungsberichten](research/) nach Bereichen verzeichnet.
