@@ -33,6 +33,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
+- [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Battle script opcode and handler ledger](research/battle-script-opcode-ledger.md)
 - [Field event VM execution and pointer contracts](research/field-event-vm-execution-and-pointer-contract.md)
 - [Field trigger to event slot path](research/field-trigger-to-event-slot-path.md)
