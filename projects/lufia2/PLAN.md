@@ -733,6 +733,6 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Geprüft: Sectionrecordparser, Layerbreiten/-höhen, Cellbasepointer, PresentationReset und Attribute-Builder.
 - Records/Cellbase/Width/Height/Sectionwort werden in parallelen bank-$7F-Arrays mit je zwei Byte Slotabstand gespeichert; `$7F:D038` zählt belegte Slots in Byteeinheiten. `$05AA` wird als Byteoffset in diesen Arrays verwendet.
-- `FieldResetPresentationState` setzt `$05AA=2`, also numerisch Slotindex 1. Attribute builder, packed builder und SectionSize publisher verwenden den Offset. Keine fachliche Layerbezeichnung oder garantierte Belegung dieses Slots ohne Mapresourcepayload.
+- `FieldResetPresentationState` setzt `$05AA=2`, also numerisch Slotindex 1. Packed builder und SectionSize publisher lesen `$05AA` direkt; der finale Attribute builder erhält den Slotoffset als A-Argument, das `FieldReloadMap` vorher aus `$05AA` lädt. Keine fachliche Layerbezeichnung oder garantierte Belegung dieses Slots ohne Mapresourcepayload.
 - Walker-Datei: `research/map-and-event-index.md`. Keine Tests oder ROM-/Laufzeitprüfung.
 - Nächste Arbeit: prüfen, wann der erste Attributaufbau stattfindet und welche Quellbytes dabei die finalen `$7E:4000`-Zellattribute bilden; die ungelabelten Bits bleiben getrennt von belegten Transformationsregeln.
