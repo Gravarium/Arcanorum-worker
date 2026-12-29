@@ -387,3 +387,8 @@ Searched the entire recovered source tree, metadata, and USA listing for `WRAM_B
 ## Arek exact-name scan across pinned source
 
 Materialized checkout and verified root/submodule pins with a clean worktree. A case-insensitive whole-word search for `Arek`, `Arec`, and `Daos` across readable checkout text returned only `ENHANCEMENTS.md`, `scripts/frue_import.py`, `scripts/european_import.py`, and `patches/SHRINE_GRAPHICS.md`. No matching name appears in the readable decomp source/metadata. Added the precise command scope and result to the [Arek/Daos report](research/arek-daos-evidence-inventory.md). This narrows the source-text finding but cannot inspect ROM-embedded strings, numeric event links, or runtime-only paths; no ROM/runtime check was made.
+
+
+## Capsule food selection and inventory path
+
+Traced `$82:C683` from selected-record load through its special-form and normal-food branches, cross-checking C with the USA code listing. Confirmed the branch-specific `$82:FAD0` quantity decrement order, table-driven tier selection at `$8E:E466`, amount lookup at `$8E:E48A`, special-form tables `$8E:E49A/$E4A8/$E4B6`, and the `$7E:154F` amount buffer feeding per-Capsule meter bytes at `$7E:11C2+ID`, capped by `$20`. Added the bounded path and clear unknowns to the capsule report and coverage ledger. Table values and complete menu/particle caller order remain unverified; no ROM/runtime check or tests were run.
