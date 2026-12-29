@@ -32,7 +32,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/region-differences.md` | belegte Programm-/Adressmappings, Importlogik und offene Regionsvergleiche |
 | `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade; Actor-/Partygrenzen (40 Szenenslots, 6 Feldpartypositionen, 32er Objekt-Spawnscan) getrennt belegt, NPC-Maximum offen |
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
-| `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; Gegner-Scriptresolver und VM-Kontext |
+| `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; vier reguläre Partyrecords, separater Capsule-Record, fünf Party-Zielpositionen und sechs Gegnerplätze |
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
 | `research/audio-system.md` | Bootsoundtransfer, APU-Porthandshake, Soundcommandpfade, Resourcequeue, WRAM-Zustand und Reset; Payload/Trackzuordnung offen |
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords, Kauf/Verkauf, Spellpointer/MP-Pfade sowie Spell-Shop-Lernprüfung mit 36 Spellslots, Eligibility-/Known-Checks, Zahlung und Store im ersten freien Slot |
