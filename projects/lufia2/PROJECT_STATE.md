@@ -313,3 +313,7 @@ Added `tools/test_l2rooms_inventory.py` with five synthetic cases: valid raw and
 ## Special loss fade path
 
 For result 1, high-bit source, and resource other than 11/37, the battle exit uses `$85:EAEF`: it requests message index `$F22A`, sends sound calls `$80:96CC/$80:9692` with A=`$D2`, fades battler IDs `$0F..0` through `$81:B444` using palette level `$40` down by 2, copies CGRAM buffer to `$7F:F1DB`, holds 45 frame-upkeep calls, then performs a final `$0E..0` screen-brightness sequence. Message/sound data and visual parity remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+## Ancient Cave battle defeat linkage
+
+Result 1 on map `$F0/$F1` invokes `$84:8B9C` (`Lufia2AncientCaveDefeat`). Session destination `$F0` invokes the Ancient Cave floor generator `$83:9E31`; when floor is `$63` (99), that generator writes map ID `$F1`. The defeat path marks inventory mode `$FF`, calls the Cave party reset, increments a 16-bit defeat counter with wrap clamp, and stages field/reload flags. This confirms the map-ID relationship; player-facing presentation/runtime remains open. See [battle](research/battle-encounters-turn-order-and-outcome.md) and [Ancient Cave](research/ancient-cave-generator-and-state.md) reports.
