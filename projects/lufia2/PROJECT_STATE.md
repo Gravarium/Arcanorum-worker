@@ -203,4 +203,4 @@ Source tracing now covers the `$85:E174` enemy reorder and its target-mask/turn-
 
 ## Enemy action-selection boundary
 
-The shared action loader is now connected to enemy action storage: it requests a record via `$85:CCCE` and copies 12 bytes from `$7F:0000+X` through the direct-page pointer. The slot-reorder path keeps six records aligned and remaps target references. The record producer, AI choice policy, field semantics and decision tables remain unresolved; the report avoids treating the record stride as an AI schema.
+The shared loader boundary is clarified: `$85:CCCE` clears the action work area; `$85:CDFA` selects a pointer-table entry from A.low's first set bit and bit-7 offset; then 12 staging bytes are copied from `$7F:0000+X` through the direct-page pointer at `$B8`. The slot-reorder path keeps six enemy records aligned and remaps targets. The staging producer, pointer-table contents, AI choice policy and field semantics remain unresolved.
