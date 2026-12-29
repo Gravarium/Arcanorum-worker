@@ -91,3 +91,13 @@ Names below are source labels from the pinned handler inventory. A label that re
 | Raw opcode labels | $19, $20, $28, $29, $2B, $8E, $89, $Cx, $Dx, $E3, $EC, $ED, $FB, $FC |
 
 The inventory is deliberately a partial semantic index, not a byte-complete disassembly of all second-level tables. Some source labels group several byte values (for example 3x); some dispatch to low-nibble sub-tables; and several entries retain raw opcode names. Exact operands, branch conditions, frame timing, map-specific reachability and no-op versus reserved distinctions remain to be traced from the native listing and script data.
+
+## Map-bound actor claim, update and release
+
+Verified from field_object_transition.c and field_object_transitions.c: applying a map object record at $83:F4B4 finds its section header, checks the header's byte at offset +6, and spawns an actor from that ID unless the byte is $FF. The newly selected actor slot receives the probe action in $7F:DA2C and the probed fine X/Y position in the object-slot arrays. The same transition reads header byte +9 as an optional pending-update record ID; if present, it finds/initializes the pending record, updates the placed map object and clears pending occupancy.
+
+Claiming a placed object at $83:F620 stores two distinct links: a claimed object-record reference for the actor, and a pending-object index for the actor. The claimed object pointer is derived from the pending-object record pointer minus $10. The transition then transfers/updates tile occupancy, applies the object record and clears the pending X/Y coordinates to $FF. This is direct evidence that a map object and a runtime actor can be associated through explicit per-actor references; it does not identify the visible object's meaning or the map-specific bytes.
+
+Wake/release behavior is also explicit. ObjectWakeMatchingPosition at $83:EF6E scans all 32 object slots and requires state bit $04 clear, object flags bit $80 set, and exact 16-bit fine X/Y equality with the probed position. On a match, it sets state bit $40 and writes 1 into the low byte of the per-slot delay word at $7F:DFAE while preserving its high byte. ObjectRemoveSlot at $83:F205 changes the slot state byte to $04, conditionally releases allocated sprite resources, and clears animation/frame/sprite-slot values to $FF. Since the spawn allocator treats state bit $80 clear as available, this removed state is eligible for reuse.
+
+These are observed memory transitions from the pinned source. Terms such as claim, wake, remove and placed-object describe source function names and call flow; the complete game-level lifecycle and every caller still need map/script payloads and runtime confirmation.
