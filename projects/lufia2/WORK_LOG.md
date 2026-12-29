@@ -147,3 +147,8 @@ Queue bound follow-up: fixed battle-party and enemy arrays expose four and six s
 ## Battle queue consumption and dispatch gate
 
 Connected queue construction to its consumer in `$81:890A`: zero ends the queue and runs post-queue children; `$FF` skips the dead/tombstoned actor slot; other markers load and stage an action, call a follow-up child, then advance by three bytes unless carry exits early. `$81:A867` performs a second no-turn status check for non-`$20` actors and skips before type-table routing when `$2C` is set. Added the details and boundaries to [the battle report](research/battle-encounters-turn-order-and-outcome.md). No build, test, emulator, or ROM comparison was performed in this source-only pass.
+
+
+## Battle no-turn status mask
+
+Cross-checked the composite no-turn mask against status recovery and action presentation. `$2C` combines bits `$04/$08/$20`; the source separately labels `$04` as downed and processes `$08/$10/$20` in cure rolls. This confirms `$08` and `$20` are status flags handled by recovery, but not their player-facing names. Queue eligibility, dispatcher recheck, and presentation all use the composite mask. Updated the battle report; no tests, build, emulator, or ROM were run for this source-only pass.
