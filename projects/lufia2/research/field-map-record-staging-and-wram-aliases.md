@@ -26,6 +26,22 @@ Danach liest `MapHeaderPublishObjectAttributes` Daten im `$F000`-Arbeitsbereich:
 
 Für die Startpositionssuche ist der Offsetslot `$F00E/$F00F` gesondert belegt: `$80:C05C` ruft `$80:BFAA` mit X=`$0E`, Schlüssel `$06` und Schrittweite `$03` auf. `$80:BFAA` liest das 16-Bit-Offsetwort aus `$7E:F00E` und scannt danach Schlüssel/X/Y-Tripletts ab `$7E:F000 + Offset`; `$FF` beendet die Liste. Der Map-2-Slotwert und die Zielrecordbytes sind nicht verfügbar. Damit ist der Slot-/Scanvertrag geklärt, nicht jedoch die konkrete Map-2-Startposition.
 
+Weitere feste Aufrufer belegen, dass X einen 16-Bit-Offsetslot und der gepackte A-Wert Schlüssel plus Recordstride liefert. Die Tabelle zeigt ausgewählte Quellverträge, nicht alle dynamischen BFAA-Aufrufstellen:
+
+| Caller / Funktion | Offsetslot | Stride | Nachgeschalteter Gebrauch |
+|---|---:|---:|---|
+| `$80:C067` / `Lufia2SceneReadActorCell` | `$0E` | 3 | Record `+1/+2` → Actor-Zelle X/Y |
+| `$80:C024` / `Lufia2SceneReadActorAttributes` | `$10` | 8 | Position, zwei 16-Bit-Attributfelder und Präsentationsbyte |
+| `$80:C09A` / `Lufia2SceneReadActorPair` | `$14` | 5 | Record `+1` → Positionsfeld, `+3` → Auxiliary-Feld |
+| `$80:E919` / `Lufia2FieldLookupEventActor` | `$22` | 3 | Event-Actor-Key-Lookup in der mapbezogenen Actorliste |
+| `$80:E51D` / Event-Area-Transition | `$06` | 9 | Gefundenen Area-Record an den Area-Übergang übergeben |
+| `$83:8B47` / `Lufia2FieldLoadObjectRecord` | `$16` | 10 | Objektrecord-Flags, Source-X und Breite |
+| `$83:87B2` / `Lufia2FieldLoadObjectActionHeader` | `$26` | 4 | Pending X/Y und Regionsrecord-ID |
+| `$83:8852` / `Lufia2FieldLoadObjectControlHeader` | `$02` | 15 | Pending X/Y, Regionsrecord-ID und Control-Kind |
+| `$83:8881` / `Lufia2FieldLoadObjectRegionHeader` | `$04` | 10 | Objektflags |
+
+Die verschiedenen Slots/Strides sind callerbelegt. Die Tabellenwerte an diesen Slots und die konkreten Recordinhalte pro Map bleiben Datenfragen.
+
 Das unterscheidet den mapheaderbezogenen 10-Byte-Lauf von dem punktbasierten 3-Byte-Suchvertrag aus dem [Triggerbericht](field-event-trigger-and-condition-paths.md). Der Quellcode belegt die verschiedenen Interpretationen, aber ohne konkrete ROM-Records ist nicht geklärt, welche Tabellenabschnitte im selben Mapheader auf welche Aufrufer zeigen.
 
 ## Konsequenz für Rekonstruktion
