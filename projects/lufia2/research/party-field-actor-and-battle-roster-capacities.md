@@ -36,9 +36,10 @@ This report is source evidence only. It does not derive original character names
 
 ## Important flow distinctions
 
+- The text party membership command consumes a character ID operand, calls the menu party add/remove routine, and mirrors a successful change into the first four scene-party ID entries. Add checks for duplicates and writes the first `$FF` slot; remove shifts later IDs left and writes `$FF` at index 4. Both successful changes call the field party-actor rebuild. This links script-controlled membership to field actor reconstruction, but not to a concrete story scene without the script data.
 - Adding/removing menu party members changes the four-entry active-party ID array and member count. It does not resize the seven-record equipment-stat scan.
 - Battle setup copies the active count into a separate battle count and copies all four party ID/pointer slots. The capsule uses its own pointer; it is not a fifth active party record in that array.
-- Field scene setup reads a five-byte scene-party ID array and a separate five-byte follow-link array. The party membership script uses the first four array entries for IDs and keeps the fifth as an `$FF` terminator; successful add/remove operations rebuild field party actors. The follower links are a separate movement trail and do not increase party capacity.
+- Field scene setup reads a five-byte scene-party ID array and a separate five-byte follow-link array. The membership script uses the first four array entries for IDs and keeps the fifth as an `$FF` terminator; successful add/remove operations rebuild field party actors. The five follow links are separately cleared on a party transition, and actor movement shifts entries 0–3 into 1–4 before writing a new leading link. This is a movement trail operation, not evidence for five active party members.
 - The general actor table has 40 slots. The presence of 40 actor slots does not mean 40 party members: it is the shared field actor capacity used by player/party actors, NPCs and other actor records.
 
 ## Classification
