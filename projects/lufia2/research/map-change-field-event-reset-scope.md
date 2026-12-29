@@ -78,7 +78,7 @@ Die mitgeklonte `recomp/program/usa.asm` enthält dieselben wesentlichen Instruk
 - Session-Setup setzt X auf 7, führt TDC aus und schreibt in `$7FD18C,X` bis X=0.
 - Die Field-Save-Transferfolge kopiert genau vier Bytes ab `$7F:D100` zum Save-Puffer beziehungsweise zurück; MVN mit A=`$0003` kopiert 4 Bytes, weil die Länge inklusiv ist.
 
-Das stärkt die Zuordnung zwischen rekonstruierter Routine und Listing-Instruktionen. Das Listing ist mitgeklonte Projektartefakt-Analyse, kein neuer ROM-Dump; die fehlende kommerzielle ROM wurde damit nicht ersetzt.
+Das stärkt die Zuordnung zwischen rekonstruierter Routine und Listing-Instruktionen. Das Listing endet bei dargestellten Codebereichen in Bank $8E und enthält keine `org $8F...`-Sektion; insbesondere sind die Einträge der Map-Event-Offset-Tabelle ab `$8F:8000` dort nicht enthalten. Es kann daher Codeabläufe cross-checken, aber keine mapabhängigen Scriptzielbytes liefern. Das Listing ist mitgeklonte Projektartefakt-Analyse, kein neuer ROM-Dump; die fehlende kommerzielle ROM wurde damit nicht ersetzt.
 
 ## Quellen
 
