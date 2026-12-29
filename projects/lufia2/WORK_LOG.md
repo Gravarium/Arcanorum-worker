@@ -207,3 +207,8 @@ Read `ParseConfigFile`, `ParseOneConfigFile`, `GetIniSection`, and `ParseBool` i
 ## INI persistence write path
 
 Mapped Lufia's feature-key writes through pinned `recomp-ui` and generic config writes through pinned `snesrecomp`. Both rewrite files directly with `wb`; the Lufia helper returns no status and the runner checks only open failure, not write/close results. First-match duplicate behavior and pass-through of Lufia feature settings are documented. No tests or fault injection run.
+
+
+## SRAM migration and normal-shutdown write
+
+Traced the generic SRAM migration guard and precedence: only root `saves` migrates `saves/lufia2.srm` to `saves/save.srm`, and any readable destination blocks migration. Japanese save roots are excluded. Mapped the unchecked 4096-byte copy loop and distinguished shutdown's direct `RtlWriteSram` from the checked temp/backup `RtlTryWriteSram` path. Updated the save report and coverage ledger. No fixture or fault injection run.
