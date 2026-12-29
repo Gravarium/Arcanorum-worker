@@ -114,3 +114,6 @@ Field encounter records: source-zero loading selects a record by resource × 10 
 
 
 Battle result and field return: `$85:9418` writes result 0 when the enemy scan finds no eligible record and 1 when party records are absent while enemies remain; if both sides have present records it leaves the byte untouched. `$83:83EB` sends result 1 on maps `$F0/$F1` through `$84:8B9C`, otherwise to `$83:ACEF`; other results fade back through source-dependent event handling and `$80:E722`. Exact map/event semantics remain unknown. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+Battle exit actor contact scan: source-gated `$83:B8BF` is the field actor-contact scan, which checks actor slots 8–39 for overlap/contact with the leader and contact edges. It runs before `$80:E722` field continuation; specific map actor/event activation requires map data. See the [battle report](research/battle-encounters-turn-order-and-outcome.md) and [trigger report](research/field-event-trigger-and-condition-paths.md).
