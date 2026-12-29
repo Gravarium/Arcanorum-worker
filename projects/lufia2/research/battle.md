@@ -727,3 +727,30 @@ Der Battle-Entry bei $81:8821 folgt im Quellcode dieser Kette: BattleBeginSessio
 4. Der äußere Feld-Caller $83:845B nimmt anschließend den Feldpfad wieder auf. Er verzweigt anhand Battle-Source und Type/Value/Flags, löscht den Reload-Request $05B3 und ruft $83:85DC. Der Weltkarten-Caller besitzt eigene Pose-/Positionswiederherstellung und nutzt den Resultatwert 1 für den Übergang nach $83:ACEF.
 
 Damit sind die Call-Reihenfolge und die am Code sichtbaren Gates bestimmt. Nicht geklärt sind noch die vollständige Semantik von Resultat 2 und weiteren nicht-null Werten, alle Zugangswege zu ihnen, sowie ob Sonder-/Scriptkämpfe in allen Maps exakt denselben Reward- und Post-Loop-Pfad erreichen. Die Quelle zeigt keine ROM-Payload; keine Laufzeitprüfung erfolgte.
+
+
+## Zwei Post-Loop-Routinen: Statusbereinigung und Restbegegnung
+
+Die beiden nach dem Mainloop aufgerufenen Helfer $85:EDBB und $85:EEA1 verändern unterschiedliche Arten von persistentem Zustand.
+
+### $85:EDBB — Statusbits bereinigen
+
+Lufia2BattleRetainPersistentStatuses setzt den Akkumulator auf 16 Bit und lädt $FFFA. Für sieben Charakterplätze führt der Code OpTestBits mit set=0 auf dem Statuswort an $0BBC + $BE × member aus. Der CPU-Helfer implementiert diesen Aufruf als 16-Bit-TRB: er schreibt Statuswort AND NOT $FFFA. Damit bleiben in jedem bearbeiteten Statuswort nur die Maskenbits $0001 und $0004 erhalten; die genaue Spielfunktion dieser beiden Bits ist durch diesen Pfad allein nicht benannt. Danach wird das Byte $10EE vollständig auf null gesetzt. Der Codebeleg beschreibt somit eine selektive Bereinigung der sieben Charakterstatuswörter und eine vollständige Nullung dieses Capsule-Statusbytes. Ob beide übrig gelassenen Charakterbits im Spielzustand persistenten Status oder etwas anderes codieren, bleibt eine separate Record-/ROM-Datenfrage.
+
+### $85:EEA1 — lebende Encountergruppen zurückschreiben
+
+Lufia2BattleStoreRemainingEncounter prüft zuerst den Battle-Source bei $7FF8A3. Bei Source 1 oder $FF wird der Speichervorgang übersprungen; für andere Werte:
+
+1. werden die sechs Enemy-Pointer gescannt;
+2. für jeden nichtnullen Enemy-Record ohne Statusbit $04 werden Gruppen-ID und Gruppenflag in Arbeitsbytes gesammelt;
+3. nicht belegte Gruppenslots werden auf $FF gesetzt und die Encounterflags in das abschließende Flagbyte geformt;
+4. der Resourcewert aus $7FF8A4 wird in den SNES-Multiplikator $4202 geschrieben, $4203 erhält Recordstride 10, und der 16-Bit-Produktwert aus $4216 dient als Offset;
+5. sieben Bytes (sechs Gruppenbytes plus Flagbyte) werden an $7FF756 + Resource×10 geschrieben.
+
+Das ist ein konkreter Persistenzpfad für verbleibende Gegnergruppen, aber seine fachliche Reichweite wird durch den Source-Gate eingeschränkt. Die zehn Byte des ganzen Encounterrecords sind hier nicht vollständig erklärt; nur der sieben Byte Schreibbereich dieser Routine ist belegt. Es ist nicht belegt, welche sichtbaren Encountertypen jeweils Source 1/$FF oder die übrigen Werte nutzen.
+
+### Bedeutung für Feld- und Weltkartenrückkehr
+
+Da $85:EEA1 vor BattleExit aufgerufen wird, ist das Encounterrecord-Update Teil der inneren Battle-Session-Abwicklung. Der Feld- oder Weltkarten-Caller führt erst nach Rückkehr aus dem Battle-Entry seine eigene Positions-, Map- und Sessionlogik aus. Somit kann die Begegnungsfortsetzung in Battle-WRAM persistiert werden, während die sichtbare Feldrückkehr separat abläuft. Die Zuordnung zu konkreten Regionen, Maps oder Spielregeln bleibt ohne passende Datensatzpayload offen.
+
+Belege: battle_encounter_state.c (beide Routinen), core/cpu_ops.h (TRB-Implementierung), system/wram.h (Encounterrecord- und Sourceadressen), battle_lifecycle_internal.c ($85:EDBB/$85:EEA1-Aufrufreihenfolge). Statische Quellprüfung auf den dokumentierten Pins; kein ROM- oder Originalspiel-Laufzeittest.
