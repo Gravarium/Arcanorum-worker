@@ -1087,3 +1087,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Neuer Bericht `research/board-game.md`; 25 Zellen, 12 Linienprüfungen, 13/14 Drawcount-Initialisierungen, Ziehungs-/Gruppenauswahl, Stakebegrenzung und Pay-/Balancepfad dokumentiert.
 - Belegte Regeln: Erfolgsgrenze für Linienwert mindestens 100; Near-Lines 88–99; Linienbonuszählung ab 101 und weiterer Schritt ab 108; Stake 1–99; Exchange-Balance-Cap 9.999.999. Keine konkreten Symbolnamen oder Tabellenwerte erfunden.
 - README-Systemübersicht aktualisiert. Quellstand Decomp `91041650eadc44c80801a24eca026ecf43689590`; keine ROM-/Runtimeprüfung.
+
+### Arbeitsbereich, Quellenbasis und Card-Table-Pfad ergänzt
+
+- Neuer zentraler Einstieg: `PROJECT_STATE.md` mit Ziel, Quellenherkunft und drei geprüften Revisionen, ROM-/Workspace-Grenzen, vorhandenen Systemberichten und offener Gesamtabdeckung.
+- Im Walker-Arbeitsbereich dokumentiert: Referenz ist der Recompiler-Clone `Cellenseres/Lufia2SNESRecomp`, mit `Cellenseres/Lufia2Decomp` und `mstan/snesrecomp` als Submodule. Der Walker-Ordner selbst enthält Berichte, keinen ROM- oder Ressourcen-Dump.
+- Neuer Bericht `research/card-table.md`: beide Sessionvarianten, Exchange-Einsatz, Linienwahl, Zufallsmoduswahl, Matchauswertung und Auszahlungszweige aus dem gepinnten C-Quellstand verfolgt.
+- Bestätigte Grenzen: Funktionsindexstatus `verified` wurde nicht als neuer Laufzeittest ausgegeben. Tabellenpayload/Odds, sichtbarer Minispielname, symbolische Bedeutungen und Guthaben-Persistenz bleiben offen.
+- README-Index und zentraler Projektstand verlinken auf die neuen Seiten. Keine ROM- oder Originalressourcen in den Walker-Bereich kopiert.
