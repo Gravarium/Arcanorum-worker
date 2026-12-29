@@ -53,6 +53,22 @@ Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord
 
 Die Maske `$10` führt über Apply-Object-Record, Probe-/Bewegungsaufrufe und Eventstart in den Aktivierungspfad. Die Maske `$08`, Propertymaske `$02` und Headerbyte `+5` sind hier nur belegte Branchbedingungen. Ihre vollständige spielseitige Bedeutung und konkrete Rekordbelegung bleiben offen.
 
+## Weitere direkte Verbraucher von Byte 7/8
+
+Der Consumer-Abgleich im Source zeigt folgende konkrete Tests. Die Bitnamen bleiben absichtlich neutral:
+
+| Recordbyte | Maske | Caller und beobachtete Wirkung |
+|---|---:|---|
+| Byte 7 / `state` | `$01` | `EventOpCellType`/`BranchOnCellType`: bei gesetztem `$F0`-Attributgate wird der Statewert über den Maprecord-Key gelesen und Bit 0 für die Eventopcode-Paare `GOTO_IF_CELL_TYPE_BIT0` / `GOTO_UNLESS_CELL_TYPE_BIT0` geprüft; bei gelöschtem Gate liefert der Probehelper A=`0`. |
+| Byte 7 / `state` | `$02` | `ObjectProbeDirectionJump`: bei gelöschtem Bit wird ein 3-Byte-Pointrecord gesucht und dessen Probe kann zum `DX`-Jump führen; bei gesetztem Bit wird dieser Suchpfad übersprungen. `ObjectWakeOrApplyRecord`: bei gesetztem Bit werden Pending-X/Y gesetzt und `Lufia2FieldApplyObjectRecord` mit Aktionsbyte 2 aufgerufen. |
+| Byte 7 / `state` | `$20` | `ObjectApplyProbedRecord`: bei gesetztem Bit wird `Lufia2FieldApplyObjectRecord` mit Aktionsbyte 1 aufgerufen. |
+| Byte 7 / `state` | `$08`, `$10` | `ObjectChooseInteractionRecord`: steuern die zuvor dokumentierten Interaktionszweige. |
+| Byte 8 / `properties` | `$02` | `ObjectChooseInteractionRecord` wählt damit je nach State den Jump-Endpfad oder den Headerbyte-`+5`-Push-Test. |
+| Byte 8 / `properties` | `$04` | `ObjectReactToMapRecord` ruft `ObjectTriggerLeaderReaction` nur auf, wenn dieses Bit gesetzt ist. In `ObjectReactToMovement` wird es bei gesetztem `WRAM_FIELD_CONTROL_FLAGS`-Bit `$04` zum `compare_height`-Gate. |
+| Byte 8 / `properties` | `$02` | In `ObjectReactToMovement` startet das Bit bei `compare_height=false` den Eventpfad. |
+
+`Lufia2FieldProbeObjectAttributes` liefert die zusammengeführten Byte-8-/Byte-7-Werte für den Movement-Caller; die separate `Lufia2FieldProbeObjectProperties`-Routine hat im geprüften Source keinen direkten Aufruf. Der Event-Cell-Type-Opcode liest den Statebyte-1-Fall über denselben Key-/Gate-Vertrag. Diese Callsite-Inventur ordnet nur Branchwirkungen zu. Sie beweist weder gegenseitig ausschließende Bitfelder noch vollständige Gameplay-Namen, alle möglichen Callpfade oder konkrete Datenbelegung.
+
 ### Push-Zweig: Pending-Slot, Zielprüfung und Actor-Aktualisierung
 
 Wenn `byte[header+5] >= 2`, ruft der Object-VM-Pfad `Lufia2FieldFindPendingObject` mit den bereits in DP `$9F/$A0` bereitliegenden Probe-Koordinaten auf. Der Finder scannt die 48 Pending-Slots (`0..47`, `WRAM_FIELD_PENDING_RECORD_X_COUNT`) und vergleicht X und Y byteweise; Treffer gibt Slotindex X mit Carry clear zurück, kein Treffer setzt Carry und gibt die Anzahl zurück. Die Object-VM legt den Suchwert in `$7F:D0BE` ab und ruft danach `Lufia2FieldPushPendingObject`.

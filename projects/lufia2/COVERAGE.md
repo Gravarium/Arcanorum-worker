@@ -50,6 +50,10 @@ Object-transition follow-up: object-record application uses header byte `+6` as 
 
 Pending-list offset follow-up: `$7E:F028` is loaded as a 16-bit list offset before the initializer scans 3-byte `slot/X/Y` records at `$7E:F000 + offset`; the initializer is called from map install at `$83:B575`. Map-header source selection/copy explains the candidate producer, but exact copied bytes, copy length and buffer lifetime to this call remain open; see [map object records](research/map-object-records-and-runtime-slots.md).
 
+Maprecord consumer follow-up: state byte masks `$02/$20/$08/$10` and properties byte masks `$02/$04` are now joined to selected object-VM callers: point-record lookup, apply-record actions, interaction selection, leader reaction, and movement event/height branches. Their full semantics and data distribution remain unknown; see [map object records](research/map-object-records-and-runtime-slots.md).
+
+Field event opcodes also test state bit `$01` in the IF/UNLESS cell-type branch after the `$F0` attribute gate; absent gate returns a zero value. This does not identify the game-facing cell/object type without map data.
+
 Map event initialization is now cross-referenced to object-condition consumers: `$91:B8B5 + mapID*2` feeds `$7F:D1A0`, which other paths use as a `$91`-bank list base with 3-byte records and `$FF` termination. The map script base is separate: `$8F:8000 + mapID*3` contains offset/bank fields, `$FFFF` marks no script, and source composes the banked pointer. Concrete map values and full record semantics remain unchecked.
 
 Dialogue routing source join: Field event scene-control requests now trace through a map-specific Scene base/bank, a key lookup, and a text-pointer installation. The Scene source table is separate from the `$8F:8000` field event script-offset table and `$91:B8B5` object-condition list. The request-to-record-to-text source structure is confirmed; the concrete request key, matched record and dialogue bytes per NPC/map remain unknown.
