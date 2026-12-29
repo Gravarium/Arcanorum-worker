@@ -1174,3 +1174,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Zweimal `$85:DCEA` bildet je einen mit R skalierten Wert aus einer 16-Bit-RNG-Fraktion; insgesamt sechs RNG-Table-Bytes pro Enemyturn. Finalpriority = P − R + U + V, saturierend zu 0…65535.
 - Queueinsert scannt, solange vorhandene Priority >= neue ist: höhere Werte kommen zuerst, Gleichstände bleiben stabil und neue gleiche Einträge gehen dahinter.
 - Ergänzt in `research/battle.md`. Nur quellseitige Rechenableitung, kein Laufzeit-/ROM-Trace.
+### Battle-VM-Operanddecoder nachvollzogen (2026-12-29)
+
+- Cursor: `$BB`-Low-Word plus `$BD`-Bank. Byte- und little-endian Wordfetches erhöhen nur das 16-Bit-Low-Word.
+- `BattleScriptValue`: 16-Bit-Literal bei Bit15=0; bei Bit15=1 Variablendeskriptor. Descriptor-Bit7 trennt global/lokal; low7 wählt Slot; Werte sind 16-bit. Globaler Bereich `$7F:F40E + slot*2`; lokal über A-/B-Basis in `$BE/$C1` und DP offset `$0015`.
+- Direct-read-Opcodeoperanden können den Bit7-Selektor ohne `BattleScriptValue`-Marker nutzen. Konkrete Slottitel und Tabellen-/Scriptpayload fehlen.
+- Ergänzt in `research/battle.md`, `README.md`, `HANDOVER.md`. Statische Quellverfolgung; keine ROM-/Runtimeprüfung.
