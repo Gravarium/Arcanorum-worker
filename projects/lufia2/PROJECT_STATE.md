@@ -39,9 +39,15 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 - Full audio behavior and exact hardware timing.
 - Runtime coverage against the exact USA ROM and equivalence of the PC port to the original.
 
-## Tests and builds
+## Builds and tests
 
-No build or runtime test was run as part of this archive update. The current local workspace did not contain the user-provided ROM, so no ROM checksum or ROM-backed execution could be performed in this snapshot. No GitHub status checks are currently reported for the PR head. Do not treat generated source or a successful host build as proof of in-game equivalence.
+- `cmake --build build/linux --parallel 2` completed successfully against the existing Release configuration.
+- `ctest --test-dir build/linux -N` reported zero configured tests. `ctest --test-dir build/platform-tests -N` also reported zero tests.
+- A separate platform smoke-test configure was attempted with `SNESRECOMP_PLATFORM_BUILD_TESTS=ON`; configuration stopped because SDL3 development package/config files are unavailable. No packages were installed.
+- No ROM-backed runtime test or exact-ROM checksum verification was performed. No `.sfc`/`.smc` file was present under `/workspace`.
+- GitHub reports no status checks for the current PR head.
+
+The successful host build is not evidence of in-game equivalence. The CTest directories with zero tests are not test passes.
 
 ## Next work
 
