@@ -17,7 +17,7 @@ Der Branch läuft, wenn das Map-Loaded-Bit vor dem Installationspfad gesetzt war
 
 ## Was der Reset konkret überschreibt
 
-`Lufia2FieldResetMapEventState` erhält in A ein Byte und X16. Es schreibt den Wert in folgende WRAM-Bereiche:
+`Lufia2FieldResetMapEventState` verlangt A8 und X16, prüft aber den Direct-Page-Zustand nicht. Vor den Schleifen führt es TDC aus (`TransferDirectToA`), also übernimmt D in A; der Storewert hängt daher vom aktiven Direct-Page-Register des Callers ab. Die Routine schreibt diesen Wert in folgende WRAM-Bereiche:
 
 - `$7F:D104-$7F:D133`: 48 Bytes ab dem neutral benannten Feld `WRAM_UNK_7FD104`.
 - `$7F:D1A3-$7F:D2A2`: vier parallele 64-Byte-Arrays für Eventpunkt-X, Eventpunkt-Y, Copy-X und Copy-Y.
@@ -25,7 +25,7 @@ Der Branch läuft, wenn das Map-Loaded-Bit vor dem Installationspfad gesetzt war
 
 Der Value-Variablenbereich liegt innerhalb des zuvor gelöschten 48-Byte-Bereichs. Diese überlappende Nullung ist im Source sichtbar; die Feldnamen allein sagen nicht, dass die beiden Bereiche unabhängige Strukturen sind.
 
-Da `TransferDirectToA` den Direct-Page-Wert in A lädt und die WRAM-Nullschleifen daraus schreiben, wird in diesem Entry der Direct-Page-Wert in die Bereiche geschrieben. Die häufige Nullinitialisierung ist vom aufrufenden CPU-Kontext abhängig; ohne Call-State-Dump ist nicht pauschal behauptet, dass A bei jedem möglichen Eintritt null ist.
+`TransferDirectToA` bedeutet hier TDC (D → A), nicht „A bleibt unverändert“ und nicht das Laden eines WRAM-Bytewerts. Ob der Storewert im konkreten Mapinstallationspfad null ist, erfordert den vollständigen CPU-Callzustand samt D-Register; dieser Bericht behauptet es nicht.
 
 ## Andere Eventdaten und ihre Behandlung
 
