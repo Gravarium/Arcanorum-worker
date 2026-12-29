@@ -127,3 +127,8 @@ Die Feldkontakt-/Player-Service-Kette und der getrennte Weltkarten-Encounter-Cal
 ## Neuester Battle-Befund: Resultatbyte
 
 Resultat-Schreiber bei $85:93B7, $81:B08A und $81:AB94 sowie die Leser in Loop, Fade und Feld-/Weltkartenrückkehr sind nachgetragen. Wert 0/1/2 wird kontextabhängig ausgewertet; die sichtbare Semantik und erreichbare Sonderpfade bleiben offen. Details: [research/battle.md](research/battle.md). Kein ROM-/Laufzeittest in diesem Schritt.
+
+
+## Neuester Battle-Befund: Post-Loop und Rückkehr
+
+Battle-Entry, Resultatgate, Rewardpfad, gemeinsame Post-Loop-/Exit-Sequenz und anschließende getrennte Feld-/Weltkartenrückkehr sind miteinander verknüpft. Resultatbyte 0 führt zu BattleResults, Nichtnull überspringt den Rewardcall; beide Pfade führen in die gemeinsame Exit-/Session-Cleanup-Reihenfolge. Details: [research/battle.md](research/battle.md). Statische Quellprüfung, kein ROM-/Laufzeittest.
