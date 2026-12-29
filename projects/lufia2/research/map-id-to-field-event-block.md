@@ -65,3 +65,8 @@ Objekt-/Regionroutinen verwenden weitere Recordbereiche und WRAM-Listen. Die gen
 - `lib/lufia2-decomp/src/field/field_event_conditions.c`
 - `lib/lufia2-decomp/src/field/event_script_internal.h`
 - `lib/lufia2-decomp/src/system/wram.h`
+
+
+## USA code-listing cross-check and data boundary
+
+The checked-in `recomp/program/usa.asm` independently shows the `$80:E844` table-consumer sequence: `LDA $8F8000,X`, compare against `$FFFF`, then either publish the absent-base sentinel or add `$8000` and read the bank byte at `$8F8002,X` before adding `$8F`. This cross-check confirms the indexed address/branch/rebase instructions. The listing contains no `org $8F` segment, so it does not supply the table rows or per-map event pointers. It is a code-only listing and cannot be used to fill the missing table values. This supports the stated blocker without claiming an exact-ROM table extraction.
