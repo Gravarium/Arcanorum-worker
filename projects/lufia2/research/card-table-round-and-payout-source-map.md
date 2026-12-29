@@ -1,0 +1,69 @@
+# Card-table rounds and payout source map
+
+## Scope and evidence
+
+This is a bounded static map of the card-table round and payout implementation in the pinned `Lufia2Decomp` checkout. It complements [Poker hand evaluation](poker-hand-evaluation-source-map.md), which covers the separate hand evaluator and opponent decision flow.
+
+Inspected source files:
+
+- `src/menu/card_table_outcome.c`
+- `src/menu/card_table_regular_outcome.c`
+- `src/menu/card_table_alternate_outcome.c`
+- `include/menu/card_table_outcome.h`
+- `include/lufia2/card_table.h`
+
+The source implements 65816-style operations over explicit CPU state and WRAM aliases. Names in the C reconstruction are descriptive bindings; this report does not treat them as original symbol names or prove the complete original ROM behavior. Source basis and pins are recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md). No commercial ROM or runtime trace was available for this pass.
+
+## Confirmed source facts
+
+### Shared outcome state and entry contracts
+
+The outcome wrappers check the word-width entry condition and hand off when it is not satisfied. Helpers that call child routines also require a child-call callback. The shared aliases cover selected line count, line match types and symbol counts, line counters, symbol rows, payout amount, stake, balance words, round and variant state, and presentation state.
+
+`Lufia2CardTableMarkPairedLines` derives a line-table index from the selection value by rotate-left then decrement. It scans two-byte match-type entries. For entries whose match type is 2, a nonzero match-symbol count increments the associated line counter. The alternate variant uses its own selection-to-index path and the same paired-line marking loop.
+
+`Lufia2CardTableRestoreTilemap` copies 0x400 16-bit entries from the saved tilemap to the visible tilemap, preserving processor status and X/Y.
+
+### Stake subtraction
+
+`Lufia2CardTableTryPayStake` subtracts the stake from the low balance word and propagates a borrow through the high balance word. If the high word underflows, it clears that high word, returns A=0, and does not proceed to the payment text/service path. On the success path it subtracts the low word into the balance, configures the outcome text mode, and calls the text service; it returns A=1. The source path is therefore a multiword balance check with an explicit low-word mutation only after the borrow check succeeds. Exact account semantics, initial balance, and display strings are not inferred here.
+
+### Regular match evaluation
+
+`Lufia2CardTableEvaluateMatches` dispatches to the regular evaluator. The evaluator first counts leading sevens for the selected rows. A found 7 sets the amount accumulator to 2; depending on the selected row position, it increments one or two line counters and may add two more to the accumulator.
+
+It then scans selected match records in two-byte steps:
+
+- Match type 1 with symbol count 7 adds 2 to the amount and increments that line's counter.
+- Other nonzero match types branch on the symbol count. Count 1 starts the jackpot-round setup; count 2 starts the bonus-round setup; other counts add 8.
+- A match can advance or clear the ordinary match-mode countdown.
+
+The jackpot setup sets pending mode, amount 15, variant/saved variant 12, derives a countdown through the random-scale service plus 4, sets special countdown to 3 and special value to 30, sets song state, and calls tilemap/presentation helpers. The bonus setup sets pending mode, amount 15, variant/saved variant 2, countdown/round counters to 6, initializes related display state, and selects song state. These are source state values; this report does not assign player-facing meanings beyond the helper names already present in the checkout.
+
+The regular round payout wrapper clears counters, updates the round outcome, and evaluates matches. If amount is nonzero it increments the amount once, initializes a payout-step state to 10, and animates payout units until the remaining counter reaches the amount. The display-total path has a branch at 50 that delegates to a service. A nonzero song state is restored through a service call and refreshes the saved variant/timer state.
+
+### Alternate line selection and payout
+
+`Lufia2CardTableChooseAlternateLines` starts with selection 0 and initializes line/accent timers. The first selection loop can cancel on input value 2; otherwise it validates the input/selection path and highlights a choice. Additional selections continue until input value 1 or selection reaches 5. The code increments selection for accepted line choices. This documents the input and state transitions, not the user-visible control labels.
+
+The alternate payout calculation counts 7s across the selected rows, adding 2 and incrementing line counters for each occurrence. For each selected line:
+
+- Match type 0 contributes nothing.
+- Match type 1 with seven symbols adds 2 and increments the line counter.
+- Other match types branch on symbol count: 1 adds 1000 and invokes a celebration sequence; 2 adds 300 and invokes a service; larger values are transformed by a repeated decrement/rotate loop beginning from 10, then added to the accumulator.
+
+The alternate payout wrapper clears outcome counters, calculates payout, and marks paired lines. For a nonzero amount it copies stake into the payout-step state and repeats the payout presentation path once per amount unit, decrementing the amount each iteration.
+
+The alternate-column stop routine visits three columns. Each column has a step/position/speed state; helper calls advance the column and the routine stores the terminal symbol and clears step/position state. The code alone does not establish probability distribution, symbol weights, or the complete RNG call path.
+
+## Hypotheses and unknowns
+
+- The source names and comments suggest game-facing categories, but exact on-screen game terminology and how each match code maps to displayed symbols should be checked against text/assets or a ROM trace.
+- Random selection distributions, table contents, RNG consumption, and all user-input edge cases are not established by this pass.
+- Board-game session, movement, rule resolution, and win/lose paths are separate and remain unaudited.
+- Source-level arithmetic has been recorded at the operation level. This report does not claim exhaustive validation of every M/X width transition, overflow flag, child-service side effect, or balance boundary.
+- No ROM-backed test, emulator trace, save fixture, or payout parity test was run.
+
+## Reproduction
+
+From the repository root, inspect the pinned submodule sources listed above. The archive's [source basis](../SOURCE_BASIS.md) records the exact root and submodule revisions. This report is documentation-only; no generated ROM assets or original ROM bytes are copied into the archive.
