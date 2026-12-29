@@ -1,0 +1,59 @@
+# Feldbewegung und Tile-Kollision: Spieler-Schrittpfad
+
+## Quellenstand und Beleggrenze
+
+Geprüfter Workspace-Stand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`. Die referenzierten Funktionen sind im Decomp-Funktionsindex als `verified` markiert. Hier wird der C-Quellablauf nachvollzogen, nicht unabhängig im Original gemessen. Keine ROM-Bytes oder Karten-Attributtabellen wurden in diesem Schritt ausgewertet.
+
+## Bestätigter Ablauf
+
+### Eingabe und Aktionszustand
+
+`Lufia2FieldHandlePlayerMovement` (`$83:BCC8`) prüft zuerst die Feldkontrollbits `0x1C`; wenn eines davon gesetzt ist, kehrt es ohne den normalen Bewegungsweg zurück. Danach wird die Spielerichtung gelesen. Ein gesetzter Aktionsbutton führt in den separaten Facing-/Leader-Action-Aufruf (`$83:BE64`). Andernfalls läuft die Bewegungsprobe.
+
+Wenn das Kontrollbit `0x01` gesetzt ist, prüft der Handler vor dem normalen Schritt Höhenzustand und Schrittcode. Ein Höhenunterschied gegenüber dem zuvor gesicherten Wert oder Schrittcode 4, 2 bzw. 14 führt in den Blockpfad. Diese konkrete Bedingung ist aus dem Quellcode ablesbar; fachliche Namen für die Schrittcodes sind hier nicht belegt.
+
+### Actor-/Tile-Kollisionsprobe
+
+Der Aufruf `$83:D87D` bereitet die Probe aus dem Actorrecord vor: Tile-X, Tile-Y sowie ein Spanbyte aus `WRAM_UNK_7FE216`. Wenn der zugehörige Display-X-Offset ungleich null ist, setzt der Helper den Span auf 1. Anschließend wählt ein ROM-Tabellenlookup ab `$83:D8A3` einen Richtungs-Probehandler. Ohne die ROM-Tabelle sind die tatsächlichen Tabellenziele für den hier betrachteten Stand nicht belegt.
+
+Die vier Richtungsroutinen lesen Feldattribute aus `WRAM_FIELD_MAP_ATTRIBUTES = $7E:4000`, nachdem `$83:F9AD` Probe-X/Y auf einen Attributindex abgebildet hat. Die Routinen prüfen folgende Masken und benachbarte Probeindizes:
+
+| Routine | Quellseitig belegte Prüfung |
+|---|---|
+| Down, `$83:D8AB` | Y um 1 erhöhen; Maske `$9B` am Index und – falls erster Test frei und Span mindestens 2 – am Index + 1 prüfen. Bei Span unter 2 wird der Direct-Page-Wert als Ergebnis zurückgegeben. |
+| Left, `$83:D8C7` | Maske `$20` am Index prüfen; falls frei, X um 1 verringern und Maske `$8B` dort prüfen. |
+| Up, `$83:D8DE` | Maske `$10` am Index; bei Span mindestens 2 zusätzlich `$10` am Index + 1; danach Y um 1 verringern und Maske `$8B` am Zielindex sowie bei größerem Span auch an +1 prüfen. |
+| Right, `$83:D913` | X um 2 bei gesetztem Carry aus Spanvergleich, sonst um 1 erhöhen; Maske `$AB` am resultierenden Index prüfen. |
+
+Die Maske ist jeweils mit dem Attributbyte verundet; CPU-Zero/Carry wird an Aufrufer zurückgegeben. Die Bitnamen und semantischen Bedeutungen von `$9B/$20/$8B/$10/$AB` sind hier nicht aus den Aufrufern gesichert. Daher sind sie nicht als „Wand“, „Wasser“ oder andere konkrete Geländeklasse benannt.
+
+### Block- und Commitpfade
+
+- Bei blockiertem Schritt ruft `BlockPlayerMovement` (`$83:BD...`) den Actor-Action-Kern mit der Bewegungsrichtung plus 4 auf und führt den Abschlusshelper aus. Es speichert zudem den Facing-Change-Marker.
+- Bei freier Kollisionsprobe führt `CommitPlayerStep` zuerst den Schritt-/Actor-Updatepfad aus (`$83:FC69`, `$83:C0EF`, `$83:FB71`), prüft den zurückgegebenen Zell-/Schrittcode und startet den entsprechenden Actor-Action-Kern. Danach löscht bzw. aktualisiert es Eingabe-/Facingzustand und gegebenenfalls den begleitenden Actor.
+- Ein anderer freier Probeausgang führt über `TryMovementRegion` in Regions-/Sonderaktionen. Das behandelt unter anderem den Fall des Push-Buttons für ein Objekt und weitere Zonenchecks, die an `$8E:B63B` und `$8E:BBAF` delegiert werden. Die komplette konkrete Semantik dieser Zonen-/Callbackroutinen ist hier noch offen.
+
+## Sichere Aussagen, Schlussfolgerungen und offene Punkte
+
+**Bestätigt aus Quellcode:** Eingabesperre über Kontrollflags, getrennte Action-/Bewegungspfade, H/L-/Action-abhängige Push-Verzweigung, die genannten Masken und Spanbedingungen, Rückgabe über CPU-Flags sowie Delegation an Actor-/Regionshelfer.
+
+**Noch nicht semantisch bestätigt:** Welche Geländetypen einzelne Bits codieren, konkrete tile-to-attribute Daten, Sonderwerte der Schrittcodes, exakte ROM-Tabellenziele des Richtungsdispatchers, Kartenränder und die vollständige Koordinaten-/Animationsfolge nach einem erfolgreichen Probe.
+
+**Laufzeitpfade unbekannt:** tatsächliche USA-ROM-Werte für Kartenattribute und Tabellen, Regionabweichungen, blockierte/erlaubte Proben an echten Szenen, Übergänge in Karten-/Eventtrigger und Input-Timing in der Originalhardware.
+
+## Fundstellen
+
+- `src/field/field_player_actions.c`: `Lufia2FieldHandlePlayerMovement` (`$83:BCC8`), `BlockPlayerMovement`, `CommitPlayerStep`, `TryMovementRegion`.
+- `src/field/field_probe_dispatchers.c`: `Lufia2ActorPrepareCollisionProbe`, `Lufia2FieldProbeActorStepCollision` (`$83:D87D`), Tabellenzugriff `$83:D8A3`.
+- `src/field/field_indexed_probes.c`: vier Richtungsproben (`$83:D8AB/$D8C7/$D8DE/$D913`).
+- `src/field/field_coordinate_math.c` und angrenzende Map-Attribute-Aufrufer: Probekoordinate/-index; semantische ROM-Werte separat offen.
+- `src/system/wram.h`: `WRAM_FIELD_MAP_ATTRIBUTES`.
+- `docs/FUNCTION_INDEX.md`: geprüfte Funktionsadressen und Zuordnung.
+
+## Nächste Schritte
+
+1. Probe-X/Y-zu-Mapindex sowie Tilebreite und WRAM-Attributlayout bis zum Kartenladepfad verbinden.
+2. Die Tabelle `$83:D8A3` und Kartenattributdaten mit der exakten USA-ROM auslesen, ohne Bedeutungen aus Maskenkonstanten zu erraten.
+3. Zellcode `$83:FB71`, Regionscallbacks und Pushpfad bis zu den Event-/Objektfolgen verfolgen.
+4. Erfolgreichen Schritt bis Positionscommit, Animation und Event-/Encounterprüfungen durchverfolgen.
+5. Richtungs-, Span- und Kontrollflag-Ausnahmen separat als Reproduzierbarkeitsfälle dokumentieren.
