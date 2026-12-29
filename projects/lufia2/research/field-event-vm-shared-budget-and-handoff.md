@@ -1,0 +1,26 @@
+# Field event VM shared work budget and handoff
+
+## Scope
+
+This report traces the 4096-unit event VM work limit through the timer body, per-slot resume path, recursive fork path, and interpreter loop in the pinned source checkout listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). It documents port source behavior only; it is not an original-game per-frame timing measurement.
+
+## Confirmed source behavior
+
+- `EVENT_OPCODE_LIMIT` is 4096. `Lufia2FieldEventTimerBody` creates one zeroed `EventRun` and passes it through `RunEventTimerBody`. That same object is passed to every due `EventResumeSlot` and to nested `EventRunScript` calls made by `$26/$27` fork handling. `run.total` is therefore shared across the due slots and fork-nested script executions within one timer-body invocation.
+- The loop increments `run.dispatches`, reads the next opcode byte (advancing Y), and computes the handler index before checking `run.total >= 4096`. The check happens before reading the handler-table word or running the semantic handler.
+- When the limit is reached, the source sets `resume_pc = $80:CC3F` and returns a boundary. X already contains the doubled opcode index, and Y is already after the opcode byte. Guest execution resumes at the original indirect `JMP ($E5A4,X)` so that this opcode is dispatched once; the handler then reads its operands. The cap path does not save a `WAIT` timer or write a new slot continuation pointer.
+- If a handler returns NEXT, END, or YIELD, the loop adds one unit and increments `passes[depth]`. END/YIELD return from that script invocation. A handler that hands off through another boundary does not get this completion increment.
+- Before selected expensive handlers, the dispatcher adds a fixed weight: 255 for object-area/region and record operations, party refresh/centering, scene control, full layer redraw, object placement/tile queries; 63 for scroll and spawn-in-area. These values are source weights, not measured CPU cycles.
+- The count is tested before a handler, while its optional weight is added inside the dispatch. As a result, one expensive handler can move `run.total` past 4096 before the following opcode check. The source does not enforce a hard 4096 ceiling on post-handler totals.
+- The outer timer body returns immediately when a slot run reaches a handoff, so it does not continue its own slot scan in that C invocation. Ordinary END/YIELD completion can return to the timer scan, which may then visit another due slot using the same `run.total`.
+
+## Meaning and limits
+
+The value 4096 is a weighted interpreter work budget used by this port's native path to return to the original dispatch boundary. It is not evidence that the game has a 4096-opcode gameplay limit, and it should not be converted to milliseconds or SNES cycles. The fixed 63/255 weights are policy values in the source, not costs derived from hardware timing. The exact continuation/host scheduling outcome after the native boundary depends on the surrounding runtime path and was not exercised here.
+
+This report used the pinned source only. No ROM image, emulator trace, or authored script was used to verify distributions, threshold frequency, or player-visible timing.
+
+## Reproduce
+
+Inspect `lib/lufia2-decomp/src/field/event_script_internal.h` (`EVENT_OPCODE_LIMIT`, `EVENT_OPCODE_LIMIT_HANDOFF`, `EVENT_NEST_LIMIT`) and `field_event_script.c` (`EventRunScript`, `EventOpFork`, `EventScriptOpcode`, `EventResumeSlot`, and `RunEventTimerBody`). A source search for `run->total +=` shows the nine fixed-cost call sites.
+
