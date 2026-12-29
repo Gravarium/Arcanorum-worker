@@ -444,3 +444,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: 8-Bit-Spell-ID wird mit ×2 in die 16-Bit-Zeigertabelle `$95:FA5B` umgesetzt. Der Menüpfad nutzt Recordoffset `$0C` als Kostenbyte und `$12` als Scriptpointer; Loader kopiert Namens-/Recordbereiche. Daraus allein folgt keine konkrete Reset-ID oder Feldwirkung.
 - Walker-Dateien: `research/items-magic-equipment.md`, `README.md`, `PLAN.md`.
 - Keine ROMbytes, Tests oder Emulatorlauf. Nächste Arbeit: verfügbare ROM-Recordbytes mit Spell-ID/Pointertabelle abgleichen und `$12`-Script zum Effektpfad verfolgen.
+
+### Menüspell-Specialzweig und Escape-Kandidat am 2026-12-29
+
+- Geprüft: `menu_list_actions.c`, `menu_special_effects.c`, `field_menu.c`, `menu_selection_save.c`.
+- Befund: `Lufia2MenuUseSelectedSpell` routet Record-Effektbyte 0 zu `$82:AF00`. Dessen Runtime-Effektwert 2 folgt einem lokal `escape` genannten Zweig, schreibt `$7E:09C9 = 2` und verlässt das Feldmenü; Wert `$24` nimmt einen anderen Rückgabezweig mit `$7E:09C9 = 3`. Die Feldmenülogik unterscheidet diese Rückgaben. Das ist eine plausible Spur zum Reset, aber noch keine Spell-ID- oder Teleportwirkung-Zuordnung.
+- Walker-Dateien: `research/items-magic-equipment.md`, `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
+- Ohne ROM-Scriptbytes kein ID-Abgleich; kein Build/Test/Emulatorlauf in diesem Arbeitsschritt.
+- Nächste Arbeit: verfolgen, wie `$7E:09C9=2` nach Verlassen des Menüs in Scene-/Field-Transition umgesetzt wird; danach mit der echten Spellrecord-ID verknüpfen.
