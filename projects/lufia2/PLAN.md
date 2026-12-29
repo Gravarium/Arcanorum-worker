@@ -653,3 +653,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Das belegt weiterhin nicht, dass die Storyactor-ID, die im Tower-of-Truth-Talk erwähnt wird, Arek ist oder dort sichtbar ist.
 - Walker-Dateien: `research/events-and-puzzles.md`, `research/arek-and-arek-daos-shrine.md`. Keine ROMpayload und keine Original-Laufzeitbeobachtung.
 - Nächste Arbeit: konkrete Storyactor-ID-/Sprite-Zuordnung für Tower Map `BD`, Talk `12` nur mit ROM-/gamedata-Payload verifizieren; unabhängig davon weitere offene Quest-/Rätselketten aus vorhandenen strukturellen Quellen erschließen.
+
+
+### Walker-Projektbereich und Linux-Build am 2026-12-29
+
+- Der Projektbereich in `Gravarium/Arcanorum-worker/projects/lufia2/` enthält die Analyseberichte und einen gepinnten Submodul-Link auf den Recompiler-Checkout. Die konkreten Projekt-/Submodul-Commits, Clone-Anleitung, Grenzen beim ROM-/Payload-Transfer und Inventar sind in `SOURCE-CHECKOUT.md` und `research/project-inventory.md` verzeichnet.
+- Der lokale Checkout `/workspace/Lufia2SNESRecomp` stand auf `8c0c315d036ce38f48c18c1c766c78c7082e180b`; Submodule: `lib/lufia2-decomp` `91041650eadc44c80801a24eca026ecf43689590`, `lib/snesrecomp-platform` `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
+- Ausgeführt: `cmake --build build/linux --parallel 2` erfolgreich. `ctest --test-dir build/linux -N` und `ctest --test-dir build/platform-tests -N` registrieren jeweils 0 Tests; daher wird kein CTest-Erfolg behauptet.
+- Ausgeführt: `./build/capsule_resume_test` erfolgreich, Ausgabe `capsule resume harness: 178 checks passed`. Die Harness-Quelldatei wurde nun unter `projects/lufia2/tests/capsule_resume_test.c` im Walker-Bereich gespeichert; das Ergebnis prüft synthetische Quellcodefälle, keine ROM-Daten oder Originalspiel-Laufzeit.
+- Grenze: In diesem Schritt lag keine ROM-/`gamedata`-Payload im Workspace. Der Build und Harnesslauf belegen weder ein spielbares Originalverhalten noch vollständige Quest-/Map-/Eventdaten.
+- Nächste Arbeit: weiter die offenen Caller- und Zustandsübergänge aus den Forschungsberichten nachverfolgen und jeden neuen reproduzierbaren Befund im selben Walker-Bereich protokollieren.
