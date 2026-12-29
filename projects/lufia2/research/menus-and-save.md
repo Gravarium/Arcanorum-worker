@@ -162,3 +162,19 @@ Der Seed in Slotoffset 1 wird beim **Schreiben** nicht aus Uhrzeit oder einem ge
 Beim **Lesen** kopiert $80:914B den gespeicherten Slotseed aus Offset 1 nach $7E:0558, seeding den RNG erneut und verbraucht beim Dekodieren genau einen skalierten Wert pro Nutzbyte. Die untersuchten Save-Pack-/Restore-Übertragungen kopieren Feld-/Itemzustand, sieben Charakterrecords, Kapseldaten und weitere definierte Felder; sie listen weder die 55 RNG-Tabellenbytes noch den RNG-Cursor als Savebereich. Deshalb ist kein Erhalt des RNG-Zustands vom Moment vor dem Save belegt. Save und Load haben einen reproduzierbaren Codec-RNG-Pfad, der durch den Slotseed bestimmt wird.
 
 Fundstellen: src/system/save.c, src/system/random.c, src/system/save_state_pack.c, src/system/save_state_restore.c, include/lufia2/save_buffers.h, src/system/wram.h. Kein neuer Spielstand und keine ROM-Datei zur Laufzeit verwendet.
+
+## Restore-Reihenfolge des 0x435-Byte-Records
+
+Der Restore-Entry bei $85:C60E ruft zunächst $81:EC56 auf, berechnet dann über $85:DE6C die Prüfsumme über $7E:3BC8–$3FFC (Länge $0435) und vergleicht sie mit dem gespeicherten Wort ab $7E:3FFD. Bei ungleicher Prüfsumme wird vor den nachfolgenden State-Unpack-Schritten zurückgegeben.
+
+Bei gültiger Prüfsumme folgt diese quellseitig belegte Reihenfolge:
+
+1. Fünf Bytes ab Recordcursor $3BC8 werden in die Party-/Slotliste geschrieben; fünf Headerbytes werden in $0A7B–$0A7F geschrieben. Danach werden $EA Bytes in den Field-State-Bereich ab $0A8A und $100 Bytes der gepackten Itemcounts in $7F:8080 geschrieben. Der nächste Cursor ergibt sich aus diesen Längen: $3DBC.
+2. Sieben Partyrecords werden der Reihe nach an den festen Arbeitsrecordbasen $0BAD, $0C6B, $0D29, $0DE7, $0EA5, $0F63 und $1021 entpackt.
+3. Der Capsule-Record bei $119D wird entpackt. Danach werden die separaten Capsule-Stats und Battle-Submenu-Choices aus dem Recordtail in ihre jeweiligen WRAM-Arbeitsbereiche kopiert.
+4. Fünf Service-Calls laufen in Reihenfolge: $85:CBDC, $81:F789, $82:994E, $82:C515, $82:C261. Der Quellpfad belegt die Reihenfolge, die Semantik der nicht separat rekonstruierten Childs bleibt an deren eigenen Berichten gebunden.
+5. Für die aktiven Partyplätze werden die sechs gespeicherten Pointerpositionen ab $0A80 in Zweierschritten durchlaufen; jeder nichtnull Pointer führt zu $81:F4E9. Danach werden sieben Party-Level-Mismatch-Checks bei $85:C932 ausgeführt. Wenn der akkumulierte Mismatchwert nicht null ist, wird $81:EC56 erneut aufgerufen.
+
+Der Startcursor $3DBC nach den ersten vier Transfergruppen ist rechnerisch aus dem Code belegt; er ist keine vollständige Bedeutungszuordnung des Records. Die nachfolgenden Party-/Capsule-Serializer und Tailcopies sind als getrennte Codepfade nachgewiesen. Die bereits dokumentierte explizite Cursor-/Restlücke wird damit nicht geschlossen: Bytebedeutung und Alias-/Childwriter der offenen Bereiche bleiben einzeln offen. Kein Original-ROM-/Laufzeittest.
+
+Fundstellen: src/system/save_state_restore.c (Entry, Prüfsummenbranch, Copy-/Unpackreihenfolge und Service-Calls); src/system/save_state_pack.c (Spiegelreihenfolge); src/system/save_party_unpack.c; src/system/save_capsule_record.c; src/system/save_buffers_internal.h; src/system/wram.h.
