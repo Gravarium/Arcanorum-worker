@@ -1295,3 +1295,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - `recomp/program/usa.asm` belegt Codezugriffe, enthält aber nicht die vollständigen ROM-Daten. `scripts/program_listing.py` setzt nicht gelistete Datenbereiche auf null; das erzeugte Bild ist laut Scriptdoc nicht spielfähig.
 - Im aktuellen Workspace keine .sfc/.smc-Datei gefunden. Die Pointer-/Scriptdaten bei $85:9EEC sind daher adressiert, aber ihre Payloadwerte nicht auslesbar.
 - Umfang und Beleggrenze in research/battle.md dokumentiert.
+
+### Save-Restore-Reihenfolge bis zu den Nachchecks verfolgt (2026-12-29)
+
+- Checksumme über $3BC8–$3FFC ($0435 Bytes) wird vor Spielzustands-Unpack geprüft; mismatch kehrt vorher zurück.
+- Bei gültigem Record: 5+5 Headerbytes, $EA Field-State-Bytes, $100 Itemcount-Bytes; Cursor danach $3DBC. Dann sieben Partyrecords, Capsule-Record und zwei gespeicherte Tails.
+- Fünf Setup-Service-Calls, aktive Partypointer-Calls zu $81:F4E9 und sieben Level-Mismatch-Checks folgen. Nicht rekonstruierte Childsemantik bleibt offen.
+- Das ist eine Reihenfolge-/Offsetbestätigung, keine vollständige Bedeutungszuordnung der gesamten $0435-Byte-Spanne. Details in research/menus-and-save.md; kein ROM-/Laufzeittest.
