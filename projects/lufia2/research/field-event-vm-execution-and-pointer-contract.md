@@ -66,3 +66,18 @@ Die Enum hat viele symbolisch benannte Einträge, aber einige Handler heißen ab
 ## Fazit
 
 Die vorhandene Implementierung modelliert bereits zentrale Mechanik einer mehrslotigen Feld-Event-VM: bankübergreifendes Lesen, Dispatch, relative Kontrollflüsse, Slotvariablen, Timer und Yield/End. Die offene Arbeit liegt vor allem darin, alle Opcode-/Operandverträge und Datenquellen systematisch zu verknüpfen und bestätigte Original-ROM-/Laufzeitpfade klar von reiner Sourceabdeckung zu unterscheiden.
+
+
+## Dispatcher-/Budgetaudit der Event-VM
+
+Zusätzliche Quellcodeprüfung der Opcode-Dispatchgrenze (pinned local source, read-only): `event_script_internal.h` enthält 155 eindeutige Opcode-IDs in Handlerkommentaren, im Bereich `$00..$BD`; die extrahierte Menge hat keine doppelten IDs. Das ist eine Zählung der dokumentierten Enum-Zuordnungen, keine ROM-Tabelle und kein Beleg, dass die übrigen Tabellenindizes unbenutzt sind. Die eigentliche ROM-Dispatchstruktur liest weiter aus `$80:E5A4` mit `opcode * 2` als Offset; deren 256 Tabellenwörter wurden in dieser Arbeitseinheit nicht aus ROM ausgelesen.
+
+`EventRunScript` erhöht zuerst den Dispatchzähler und liest das Opcodebyte, prüft danach `run->total >= 4096` und gibt beim Erreichen an `$80:CC3F` ab. Reguläre NEXT/END/YIELD-Pfade erhöhen `total` danach um eins. Einige kostspielige Handler werden zusätzlich gewichtet: Layer-Redraw und Objektregion/-flächen sowie Party-/Scene-Operationen addieren 255, Scroll und Spawn-in-Area addieren 63; damit ist die 4096-Grenze ein gewichtetes Arbeitsbudget und keine garantierte Obergrenze von 4096 tatsächlich ausgeführten Handlern. Der genaue Effekt hängt davon ab, welcher Handlerpfad erreicht wird.
+
+Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläche und Record-Kopien; Partyrefresh/Ebenenzentrierung; Scene-Control; Fork/Fork-if; Redraw/Scroll/Spawn; Kamera-/PPU-/Shake-Steuerung; Variablenvergleiche und -änderungen; sowie den Actor-Opcode-Fallback. `EVENT_OP_19`, `$1E`, `$2B`, `$86`, `$A2` und `$B8` bleiben absichtlich nur numerisch benannt, bis zusätzliche Belege ihre Semantik festigen. Bedeutungsvolle interne Symbolnamen sind ebenfalls keine Bestätigung der Original-Opcode-Dokumentation.
+
+### Belegstatus
+
+- **Bestätigt aus Quellcode:** 155 Enum-Kommentare ergeben 155 eindeutige Opcode-IDs; Tabellenadressierung `$80:E5A4 + opcode*2`; das 4096-Gewichtslimit und der Handoff bei `$80:CC3F`; die genannten gewichteten Handlergruppen und Dispatchfamilien.
+- **Nicht bestätigt:** Inhalt aller 256 Original-Tabellenwörter, Operandenlängen/-formate für jede ID, ROM-gebundene Häufigkeit/Erreichbarkeit und ob nicht kommentierte Indizes genutzt werden.
+- **Nicht ausgeführt:** kein Build, Test, Emulatorlauf oder ROM-Bytevergleich in dieser Arbeitseinheit; ausschließlich statische Quellcodeprüfung.
