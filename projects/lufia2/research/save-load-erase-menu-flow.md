@@ -131,3 +131,8 @@ The source-level pack cursor now closes the directly written prefix with exact o
 | `$411..$435` | `$24` (36) | checksum-covered, no identified pack writer or restore consumer |
 
 The first five sizes sum to `$411` bytes. The checksum length is `$435`, so the remaining `$24` bytes are exactly the suffix shown. Sizes follow the cursor increments and bounded loops in `save_state_pack.c`, `save_party_pack.c`, and `save_capsule_record.c`; tail lengths follow the save/restore tail copy loops and WRAM counts in `wram.h`. This establishes where the modeled sequential path stops, not what the suffix means. Computed or indirect accesses are still not excluded, and the 36 bytes are not asserted to be padding or zero.
+
+
+## Save-copy API call-site follow-up
+
+A whole-source call-site search for `Lufia2SaveCopyBuffer` and `Lufia2SaveCopyRecordTail` found only the two pack-side calls for field state/item counts and the two pack-side calls for Capsule stats/submenu choices, plus their corresponding two restore-side calls apiece. No other decomp-source caller of these generic cursor-based copy helpers was found. This narrows the modeled serializer path: the unexplained `$24`-byte suffix is not omitted because another caller of these copy APIs fills it. The result does not rule out a computed direct bus write, a child with an independently derived address, or a runtime path outside the modeled C source; the suffix remains checksum-covered but unidentified.
