@@ -33,7 +33,7 @@ Die ROM-Dateien bleiben außerhalb des öffentlichen Repositorys. Für den Arbei
 
 ## Rekonstruktionsbasis
 
-Der bestätigte Dateibestand, die Workspace-Quellrevisionen und die Übertragungsgrenzen sind im [Projektinventar](research/project-inventory.md) erfasst. Die gepinnten Repositories, Submodule und Wiederherstellungsschritte stehen im [Quellencheckout](SOURCE-CHECKOUT.md).
+Der bestätigte Dateibestand, die Workspace-Quellrevisionen und die Übertragungsgrenzen sind im [Projektinventar](research/project-inventory.md) erfasst. Das gepinnte Hauptrepo ist unter [`reference/Lufia2SNESRecomp`](reference/Lufia2SNESRecomp) als Submodul verknüpft; Pins und Wiederherstellungsschritte stehen im [Quellencheckout](SOURCE-CHECKOUT.md).
 
 - **Lufia2Decomp:** portable semantische Rekonstruktion der US-SNES-Spiel-Logik in C. Der aktuell für diese Analyse geprüfte Commit ist `91041650eadc44c80801a24eca026ecf43689590`; der Status `verified` im Funktionsindex bezeichnet den Referenzstatus und ersetzt keine hier wiederholte ROM-Prüfung. Das Projekt rekonstruiert beobachtbares Verhalten und ist keine bytegenaue Original-Disassemblierung.
 - **Lufia2SNESRecomp:** nativer PC-Recompiler für die US-Fassung, geprüft auf `8c0c315d036ce38f48c18c1c766c78c7082e180b`. Der Plattform-Submodul-Pin ist ebenfalls im Quellencheckout dokumentiert.
