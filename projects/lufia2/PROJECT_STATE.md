@@ -105,3 +105,7 @@ Added source-traced queue ordering: actor plus 16-bit priority records, descendi
 ## Battle turn queue capacity follow-up
 
 Bounded normal collection to four party slots, six enemy slots and one capsule slot (11 active maximum with a 12-slot turn queue). Documented `$FF` invalidation tombstones, left-compacting removal and final-slot zeroing. The insertion primitive itself is unguarded for nonstandard duplicate/extra insertions; no universal overflow claim is made.
+
+## Latest battle continuation
+
+Queue consumption is now linked to the prior insertion/removal audit in [the battle report](research/battle-encounters-turn-order-and-outcome.md): the turn executor's `$00` end marker, `$FF` tombstone skip, live-action load/stage path, carry-controlled early exit, and post-queue cleanup are documented. The action dispatcher rechecks the no-turn mask for non-`$20` actor markers and routes masked actors to the immediate skip handler. These findings are source-only; the side effects behind the follow-up child, timing of status changes, full table bytes, and runtime outcome remain open.
