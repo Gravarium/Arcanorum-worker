@@ -269,3 +269,7 @@ The new [encounter report](research/world-map-encounter-selection.md) maps the t
 ## World encounter to battle-loader join
 
 The encounter report now follows staged world fields into battle loading: $7F:F8A0 becomes the battle-background ID; world sets source $7F:F8A3 to 1 and group/resource $7F:F8A4; the loader therefore calls the group generator and loads generated slot 0. Its source-$FF special-record path is distinct from the world special group-selection branch. The generator's six group bytes flow through $7F:F756..$7F:F75B into enemy group slots $1345..$134A. Table contents and background semantics remain open. See [world encounter report](research/world-map-encounter-selection.md).
+
+## Generated battle encounter construction
+
+The group generator reads four table words per selected group, shuffles candidate group bytes, skips `$FF`, expands selected group/count pairs into enemy keys, pads to six slots, shuffles the result and derives a packed count/flag byte. It adds groups under the accumulated width limit `$19`, with widths obtained from child routines `$81:FBC6/$81:FB8E`; per-enemy flags use `$81:FB79` plus an RNG draw. Concrete tables and semantics remain unknown. See the [world encounter report](research/world-map-encounter-selection.md).
