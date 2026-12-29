@@ -605,3 +605,6 @@ Action-record slot resolver follow-up: mapped `$85:CDFA` from one-hot low-bit ma
 
 
 Status-chance provenance boundary: documented the eight alternating chance-word offsets as fields in the copied 136-byte action record, the signed-HP cross-side override of work offsets +110 and +114 (20 vs 100), and multi-target division of the full +92..+134 range. The compact request record does not hold these values; the per-action source pointer setup and other authored producers remain unresolved.
+
+
+Battle end-of-queue status lifecycle: mapped the exact post-queue call order (`$81:C600` tick, `$85:9099` timed expiry, `$85:8F67` recovery), the five non-enemy/six enemy scan masks, tick bit `$01`, timed flag `$80` and timer offset +6, and the recovery masks `$20/$10/$08` with limit-7/value-4 rolls. Documented the literal HP tick update and its uninitialized incoming DP `$54` scratch dependency, plus the accumulator-flow caveat in recovery. No ROM/runtime validation or new test was performed for this source-only report.
