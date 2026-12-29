@@ -199,3 +199,6 @@ Battle multi-target preparation: ten synthetic checks cover the `$0100` scaling 
 
 
 Battle action bias: source now maps the `$85:D025` producer through script-context, `$40/$80` flag gates, actor/target resolver inputs, 8-bit bias arithmetic, and the work-field store. Five synthetic wrapper checks pass with resolver outputs supplied by the fixture. The actor-index table, enemy group data, field semantics, and runtime values remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle actor-bias resolver: four synthetic checks cover the non-enemy lookup bit, enemy active-slot/group flag path, and fallback. Source has no local bound check for the table-derived enemy-group index; original table values, valid index domain, and semantic meaning remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
