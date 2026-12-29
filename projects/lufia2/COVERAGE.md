@@ -62,7 +62,7 @@ Selected consumers use Source-X/Y for tile copying; Width/Height to form pending
 
 The maprecord byte-7/byte-8 arrays are explicitly written by map-header publication in the inspected source; event bit opcodes mutate a separate nine-byte saved object-bit pool. Its helper maps `id >> 3` without a bounds check, so IDs 0–71 fit the saved span; higher authored IDs are unknown. The object-animation reset helper writes pool bytes 0–7, not byte 8; byte-8 lifecycle remains open.
 
-Event literal bit operands can remain `$00..$BF` (or `$C0..$FA` subtract `$C0`); `$FB..$FF` use variables. The text `TEST_OBJECT_BIT` reader passes one following byte. Authored values above `$47` could index past the nine-byte pool, but ROM event/text data and variable-result limits are unavailable; reachability remains unverified.
+Event literal bit operands can remain `$00..$BF` (or `$C0..$FA` subtract `$C0`); `$FB..$FF` use variables whose byte results remap `$C0..$DF` to `$00..$1F` and preserve `$E0..$FF`. The text `TEST_OBJECT_BIT` reader passes one following byte. The static operand domain exceeds the nine-byte pool; ROM event/text and variable data are unavailable, so actual reachability remains unverified.
 
 Map event initialization is now cross-referenced to object-condition consumers: `$91:B8B5 + mapID*2` feeds `$7F:D1A0`, which other paths use as a `$91`-bank list base with 3-byte records and `$FF` termination. The map script base is separate: `$8F:8000 + mapID*3` contains offset/bank fields, `$FFFF` marks no script, and source composes the banked pointer. Concrete map values and full record semantics remain unchecked.
 
