@@ -813,3 +813,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `cmake --build build/linux --parallel 2` erfolgreich.
 - `ctest --test-dir build/linux --output-on-failure` beendet erfolgreich, meldet aber `No tests were found!!!`. Im lokalen Decomp-Checkout fehlt `tests/`; deshalb gibt es hier keine ausführbare Testsuite. Der Build ist belegt, ein Testpass nicht.
 - Keine ROM-/gamedata-Payload im Workspace; keine originale Laufzeitprüfung.
+
+
+### Session-Setup-Reset-Caller verfolgt am 2026-12-29
+
+- `$83:ADCA` wird direkt aus `Lufia2FieldBeginSessionSetup` (`$83:ACC3`) und `RunSessionSelection` (`$83:ACF5`) aufgerufen. Der zweite Pfad ruft danach `$83:B062` für Field-Display-Restore auf.
+- Im Begin-Pfad führt `DP:$47.bit7=0` direkt in Map-ID/Zielmap 2 und Session-Mapvorbereitung; gesetztes Bit verzweigt in Sessionauswahl.
+- Nach Reset+Displayrestore wählt `$7E:0B51.bit7` zwischen Destination-Auswahl (clear) und Resume-Session-Setup (set). Die fachliche Bedeutung beider Bits bleibt unbenannt.
+- Bericht: `research/initialization-and-resets.md`; aktuelle Pins dort ergänzt, frühere Passagen mit älterem Pin müssen noch gegen den aktuellen Checkout geprüft werden.
