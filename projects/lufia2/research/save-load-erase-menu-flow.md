@@ -136,3 +136,13 @@ The first five sizes sum to `$411` bytes. The checksum length is `$435`, so the 
 ## Save-copy API call-site follow-up
 
 A whole-source call-site search for `Lufia2SaveCopyBuffer` and `Lufia2SaveCopyRecordTail` found only the two pack-side calls for field state/item counts and the two pack-side calls for Capsule stats/submenu choices, plus their corresponding two restore-side calls apiece. No other decomp-source caller of these generic cursor-based copy helpers was found. This narrows the modeled serializer path: the unexplained `$24`-byte suffix is not omitted because another caller of these copy APIs fills it. The result does not rule out a computed direct bus write, a child with an independently derived address, or a runtime path outside the modeled C source; the suffix remains checksum-covered but unidentified.
+
+## Empty-slot name entry and initialization boundary
+
+`Lufia2SaveRunSlotActions` at `$82:EA3B` polls the menu and passes the selected list index to `$80:905F`. On carry set, the routine enters the empty-slot branch: it calls `$86:8B32` and `$82:838F`, clears direct-page `$22` (the save member index), calls `$82:9971`, pulls X, clears `$7E:0B51`, and enters `Lufia2MenuNameEntryActions`. On carry clear, it follows the existing-slot branch and eventually calls `$80:9099` with the selected slot index, updates the low two SRAM header bits, then returns through the existing-file flow.
+
+`Lufia2MenuNameEntryActions` initializes `$7E:155B`, runs the name-entry setup/draw helpers, then polls input. The code-8/code-4 action reaches `$82:EC53` only when the child at `$82:ECAF` leaves carry clear; the routine first calls confirmation helper `$80:953B` and child `$86:8B32`. This establishes a source-level name-entry return site, but this function itself does not call `$81:EC56` or a save writer.
+
+The address `$81:EC56` is `Lufia2InitializeDefaultRecords`. Its behavior is independently mapped above. A whole-source call-site search found it called from `$85:C60E` and `$85:C74D` within saved-state restoration; the wrapper also exposes it as a bridge entry. These results do not establish that the empty-slot/name-entry path reaches default-record initialization. The new-game handoff from `$82:EC53`, including name storage and the first gameplay scene, remains open pending tracing the parent/menu state machine and its callers.
+
+**Evidence class:** these branches and calls are confirmed in the pinned decompilation/recompilation source at the revision in `SOURCE_BASIS.md`. The address join is also present in `docs/FUNCTION_INDEX.md` and the checked-in USA disassembly listing. There is no mounted exact ROM or runtime trace in this workspace, so this is not a claim about a tested playthrough.
