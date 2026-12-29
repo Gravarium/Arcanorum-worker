@@ -1,0 +1,45 @@
+# Party base and derived stat calculations
+
+## Source scope
+
+This report maps `Lufia2PartyBaseStats` and `Lufia2PartyDerivedStats` in `lib/lufia2-decomp/src/party/stats.c`, plus the member-record tail that consumes them. Revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level behavior; table bytes were not extracted from a mounted original ROM.
+
+## Base stats at a requested level
+
+- The routine selects a member's growth row using member index times $0E and a growth table rooted at bank-$97 offset $B62C. The initial stat bytes use a separate table rooted at $B93C.
+- Seven 16-bit working accumulators are cleared. Starting from level 1, the routine adds seven consecutive per-level growth bytes into them, with 8-bit row-window advances every eight levels. It uses decimal-aware byte addition when the CPU decimal flag is set.
+- Each accumulated value is shifted right by four bits. The routine then adds seven initial base-stat bytes selected from the member's base-value table row. The initial table is stepped by two bytes per stat, so the raw seven bytes are not represented as a dense seven-byte row in this implementation.
+- Accumulators are 16-bit; byte additions propagate carry into the high byte. The code explicitly preserves decimal-mode behavior in the additions. The actual row values are table data and remain unknown without extracting the original bytes.
+
+## Derived totals
+
+The derived routine reads base/modifier words from the selected member record and writes the outputs below:
+
+| Output offset | Source word offsets | Rule in source |
+| --- | --- | --- |
+| $25 | $51 + $74 | 16-bit addition |
+| $27 | $53 + $76 | 16-bit addition |
+| $35 | $5D + $84 + $92 | 16-bit additions |
+| $33 | $5B + $82 + $90 | 16-bit additions, clamp any sum >=200 to 199 |
+| $31 | $59 + $80 + $8E | 16-bit additions |
+| $2F | $57 + $7E + $8C | 16-bit additions |
+| $2D | $55 + $7C + $8A | 16-bit additions |
+
+The first addition's carry feeds the second addition where there are two modifiers. The code's arithmetic helper receives the current decimal-mode state, so these word sums preserve that path's decimal behavior.
+
+It then computes:
+- output $29 = last computed sum (the $2D inputs) + word at $86, unless nonzero override word at $78 replaces the result;
+- output $2B = floor(($2F + $2D) / 2) + word at $88, unless nonzero override word at $7A replaces the result.
+
+The source names the fields by record offsets rather than semantic stat labels here, so this report does not assign names such as attack, speed, or magic to them.
+
+## Member initialization and current HP/MP
+
+The shared member-unpack tail copies stat words and experience data, computes base stats and the experience threshold, calls the derived-stat routine, then sets current HP at record offset $11 to the value stored at $25 and current MP at $13 to the value at $27. This full-HP/MP initialization is visible in the member initialization/unpack path; it is not claimed as a side effect of every level-up.
+
+## Open points
+
+- Exact base-growth and initial-stat table bytes, per-character row definitions, and the semantic stat labels.
+- Complete equipment and temporary modifier producers for record offsets $74, $7C-$92, plus override behavior at $78/$7A.
+- Decimal-mode caller contexts and whether the source ever reaches these routines with decimal mode enabled in normal gameplay.
+- Independent original-ROM and save-record fixtures were not run here.
