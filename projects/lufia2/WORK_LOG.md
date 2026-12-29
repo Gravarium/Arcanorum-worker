@@ -402,3 +402,8 @@ Cross-referenced feeding table base constants and index widths. Recorded a 16-by
 ## Capsule form-state consumer cross-check
 
 Followed the initial-level and form-type table bases to their setup/refresh consumers. New Capsule creation writes form-state 1 and selects an initial-level byte by Capsule ID; the seven-ID form refresh loop maps each nonzero per-ID form-state through `$8E:E485` into the separate mapped-form array. Recorded that the selected/menu form value is distinct from the per-ID form-state. Updated the capsule report and coverage. Full index domain and mapping values remain table-data unknowns; no ROM/runtime check was made.
+
+
+## Capsule resume harness preserved and rerun
+
+A pre-existing local synthetic harness in the ignored build directory was copied byte-for-byte into `tools/capsule_resume_test.c` so it is now durable in the archive. `ctest --test-dir build/decomp-tests -N` confirms zero registered tests. Separately configured and freshly built `lufia2_decomp` with tools/CTest disabled, compiled the archived harness source with `-std=c11 -Wall -Wextra -Wpedantic -Werror`, and ran it: **178 checks passed**. Coverage includes seven-ID offset formulas, saved level/24-bit experience/stat load and store, seven-ID/four-form record pointers, level-experience cap, and ability unlock/reject/already-learned states. It uses synthetic memory, not ROM data; no feeding or ROM runtime behavior is tested. Added exact reproducible commands to README and updated coverage/project state.
