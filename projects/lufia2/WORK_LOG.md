@@ -32,8 +32,9 @@ This is a record of work represented in this archive. “Mapped” means source 
 
 ## Validation actually recorded
 
-- Existing Linux build directory: incremental build command returned exit 0.
-- CTest: no tests were registered in build/linux.
+- This continuation reran `cmake --build build/linux --parallel 2`: exit 0.
+- This continuation reran `ctest --test-dir build/linux --output-on-failure`: exit 0, with `No tests were found!!!`.
+- No playable ROM or ROM-backed run was performed from this checkout; a workspace search found no `.sfc` or `.smc` file.
 - Fresh configure: analyzer completed with 34 roots, 1,543 exact AOT variants, 9 LLE variants; final CMake setup was blocked by unavailable OpenGL development libraries after SDL headless configuration.
 - No playable ROM or ROM-backed run was performed from this checkout.
 
