@@ -4,7 +4,7 @@
 
 Dieses Dokument beschreibt die allgemeine Ereignis- und Skriptmaschine der US-Referenz. Es ist **noch kein vollständiger Katalog konkreter Quests oder Rätsellösungen**. Dafür müssen die zugehörigen Karten-, Szenen- und Bedingungsdaten einzeln mit den Skripten verknüpft werden. Keine hier nicht belegte Rätselregel wird ergänzt.
 
-Referenzstand: `Lufia2Decomp` `cc7e14744606e2e3b642101e8d440d8cc0e1f98f`. Die genannten Funktionen sind im Referenzindex als `verified` ausgewiesen. Das bedeutet, dass die Maintainer sie differenziell gegen die unterstützte US-ROM geprüft haben; dieser Auftrag hat diese Differentialprüfung nicht wiederholt. Die ROM wurde in diesem Schritt nicht gestartet.
+Referenzstand: `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`. Die genannten Funktionen sind im Referenzindex als `verified` ausgewiesen. Das bedeutet, dass die Maintainer sie differenziell gegen die unterstützte US-ROM geprüft haben; dieser Auftrag hat diese Differentialprüfung nicht wiederholt. Die ROM wurde in diesem Schritt nicht gestartet.
 
 ## Ablauf vom Kartenladen zum Ereignis
 
@@ -27,7 +27,7 @@ Die Header-Zeigertabelle ab `$CF:FCBC` wurde als unabhängige Kartenindex-Grenze
 
 - `Lufia2FieldStartEventAtProbe` (`$80:E7FA`) sucht zunächst einen Punkt-Eintrag. Für diesen Aufruf setzt es den Datensatzabstand auf 3 Bytes. `Lufia2FieldFindPointRecord` (`$83:B851`) durchläuft die Liste ab `$7E:F000` bis zum Endmarker `$FF`; X und Y müssen exakt übereinstimmen. Die Suchroutine nimmt den Abstand vom Aufrufer entgegen, daher gilt der Abstand 3 nicht automatisch für andere Suchlisten.
 - Bei einem Treffer wird `Lufia2FieldStartEvent` (`$80:E722`) aufgerufen.
-- Der Ereignisstart sucht einen passenden Eintrag in der Karten-Ereignisliste und verwendet einen nicht belegten Skriptplatz. Er setzt dessen Timerbyte auf `$81` (armed-Bit plus Zähler 1), speichert Skriptposition und -bank sowie weitere platzbezogene Werte. Ist kein unbelegter Platz vorhanden, fällt der beobachtete Suchpfad auf Platz 0 zurück; das Überschreiben eines laufenden Ereignisses muss noch mit konkreten Szenarien geprüft werden.
+- Der Ereignisstart sucht einen passenden Eintrag in der Karten-Ereignisliste und verwendet einen nicht belegten Skriptplatz. Er setzt dessen Timerbyte auf `$81` (armed-Bit plus Zähler 1), speichert Skriptposition und -bank sowie weitere platzbezogene Werte. Der Code scannt Slots 0–7; findet er keinen freien Slot, setzt er X ausdrücklich zurück auf 0 und führt die Initialisierung dort fort. Damit ist der Slot-0-Ersatzpfad quellseitig belegt; ob/wo Spieldaten einen Start bei acht belegten Slots auslösen, bleibt ohne konkrete Eventdaten offen. Ohne passenden Listenschlüssel wird kein Slot initialisiert.
 - Eine getrennte Suchroutine, `Lufia2FieldFindRectangleRecord` (`$83:B882`), prüft X und Y innerhalb der beiden Grenzen einschließlich Rand. Der konkrete Zusammenhang dieser Rechteckdatensätze mit einzelnen Rätselarten ist noch nicht vollständig kartiert.
 - Szenen-/Dialogsteuerung ist ein eigener Pfad: `Lufia2SceneScriptFindRecord` (`$80:C12E`) sucht einen angeforderten Kennwert in einer terminatorbeendeten Liste und liest den zugehörigen relativen Skriptoffset. Dialogdatensätze und Kartenereignisse dürfen daher nicht ungeprüft als dasselbe Datenformat behandelt werden.
 
