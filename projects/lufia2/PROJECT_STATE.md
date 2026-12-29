@@ -169,3 +169,8 @@ The host settings report now includes the `snesrecomp` parser implementation pin
 ## INI write-side follow-up
 
 The host settings report now maps both key-scoped Lufia setting persistence and generic runner config writes. Each reconstructs config.ini directly through `wb`; duplicate active keys beyond the first are retained, and the Lufia write helper does not return file-write success. Crash-safe/atomic persistence has not been established, and no fault-injection or live config test was run.
+
+
+## SRAM migration follow-up
+
+The save report now records `saves/lufia2.srm` → `saves/save.srm` migration guards, the Japanese-root exclusion, and the difference between normal shutdown's direct SRAM write and the checked temp/backup variant. A readable but partial generic SRAM file suppresses migration by source rule; actual corrupt/partial compatibility and failure recovery remain untested. No ROM/save fixture was used.
