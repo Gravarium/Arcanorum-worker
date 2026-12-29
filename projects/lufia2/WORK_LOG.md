@@ -538,3 +538,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Event-slot state follow-up: exhaustive direct-reference search found three slot-bit writers: list-entry allocation (TDC/D-derived byte), condition result storage, and call/fork argument-context setup. Mapped readers include `$19/$1E/$2B`, fork bit-0 gating, store-condition bit-7 gating, and object-result bit 7. END only disarms the timer; it does not clear slot bits. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md). D-dependent initialization is recorded without assuming all callers set D to zero.
+
+
+- Event-variable follow-up: corrected the earlier shorthand: `$FB-$FE` are four current-slot local rows, while `$FF` computes an address in the adjacent slot-X array. A loaded `$C0-$DF` byte becomes index `$00-$1F` for variable-array callers. The separate Value operand path maps `$A0-$BF` into `$7F:D114...`, with `$BF` touching the byte just outside the declared 31-byte range. `$A9/$AA` preserve and restore four locals plus both condition bytes; forks share the argument expansion path. Full detail is in the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
