@@ -529,3 +529,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Save cursor accounting: derived the exact payload ranges through the sequential pack path. The modeled writers cover offsets `$000..$410`; checksum span continues through `$434`, leaving `$411..$434` (36 bytes) with no identified producer/consumer. The offset table and evidence boundary are in [the save/load report](research/save-load-erase-menu-flow.md).
+
+
+- Event VM follow-up: resolved source effects for six opcodes that remain numeric labels: `$19/$1E/$2B` branch on current event-slot bits, while `$86/$A2/$B8` set specific field/reload/direct-page bits. Kept their story-facing names, concrete script operands, and ROM-table reachability open. Details: [field-event VM report](research/field-event-vm-execution-and-pointer-contract.md).
