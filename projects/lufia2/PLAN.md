@@ -1017,3 +1017,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Kein expliziter Full-Slot-Abbruch im First-Free-Loop und kein sichtbarer Branch auf den Platzierungsrückgabewert $FF in der Einfügeroutine. Verhalten bei Kapazitätsgrenze/fehlendem Platz deshalb offen, nicht erfunden.
 - Quellbefund am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590; keine ROM- oder In-Game-Prüfung. Triggercaller und konkrete Gegner-/Variantendaten offen.
 - Bericht: research/battle.md.
+### Insert-Caller bis Action-Dispatcher verbunden am 2026-12-29
+
+- Geänderte Dateien: research/battle.md, README.md.
+- $81:A832 liest Actiontyp bei Action-Work +6, maskiert mit $1F und verwendet die 32-Wort-Tabelle $81:A867. Typen $08 und $18 dispatchen beide nach $81:AC72 (Lufia2BattleAction07). Parameter liegt bei Action-Work +8.
+- $81:AC72 ruft $85:E0E4 als Gate auf. Carry gesetzt: Meldungs-/Wartezweig ohne Insert. Carry gelöscht: F245-Meldungs-/Wartezweig, Parameter neu laden und JSL $85:E412 bei $81:ACED.
+- USA-Listing und gepinnter Decomp-Caller abgeglichen. Damit ist die direkte Funktions-Call-Kette belegt; konkrete Actionrecord-Writer, Parameterwerte und realer Trigger im Spiel bleiben payload-/runtime-offen.
+- Bericht: research/battle.md.
