@@ -138,6 +138,19 @@ Im normalen `FieldInstallMap`-Zweig folgen auf Ressourcenload und Attributgridko
 
 Quellen: `src/field/field_session_setup.c` (`SessionDestination`), `field_map_load.c`, `field_map_install.c`, `field_event_script.c`, `field_pending_initialization.c`, `system/wram.h`, `docs/FUNCTION_INDEX.md`.
 
+
+### Mapresource-Selector und Sectionlayout
+
+Im normalen Resourcezweig nimmt `FieldLoadMapResources` die aktuelle Map-ID als 8-Bit-Eingabe und legt sie mit Null-Highbyte im Direct Page ab. Nach dem Zurücksetzen der Section-Slots wird der erste Resource-Selector mit 16-Bit-Arithmetik als `2 * MapID + $003F` gebildet und an `$80:8E9D` (`DecompressResource`) übergeben; Ziel ist Bank `$7F`, Offset 0.
+
+Ein optionaler weiterer Selector folgt nur dann, wenn der Byteeintrag `$CF:F90E + MapID` ungleich null ist und die unteren vier Bits des 16-Bit-Werts bei `$CF:F9FE + 2*MapID` ungleich null sind. Der Code addiert `$0162` zu diesem Wort, setzt als Ziel den Direct-Page-Second-Section-Offset (zuvor auf 0 gesetzt), Bank `$7F`, und ruft erneut den Resource-Decompressor auf. Danach läuft die Section-Record-Ladung. Ein abschließender Selector wird als Byte bei `$CF:F72E + MapID` plus `$0130` erzeugt und an `$80:EC98` (`FieldDecompressMapData`) übergeben. Die konkreten Tablebytes und daraus resultierenden IDs sind ohne Payload nicht bestimmbar.
+
+Die aus dem geladenen Stream gelesene Sectionliste beginnt mit einem Countbyte; nach einem sechsbyteigen Listenpräfix folgen Einträge. Jeder Eintrag enthält ein 16-Bit-Sectionwort, Widthbyte, Heightbyte und danach pro Zelle zwei Bytes. Der nächste Eintrag wird mit `4 + 2*(Width*Height)` Bytes Abstand adressiert. Width und Height werden in 16-Bit-Layerfeldern gespeichert; der Quellpfad belegt dabei die 8-Bit-Datenbreite der beiden Inputwerte.
+
+Für die gewählte Layersektion multipliziert der Code Width × Height, rundet die Zellenzahl auf eine ganze Vierergruppe auf und packt je vier Zellen in ein Byte. Aus Byte 1 jeder Zweibytezelle werden nur Bits `$30` übernommen; die vier Zwei-Bit-Werte werden als Byte in `$7F:C000` abgelegt. Abschnittsbreite/-höhe werden separat in `WRAM_FIELD_SECTION_WIDTH/HEIGHT` publiziert. Das beschreibt den Codepfad und das Datenlayout; die Bedeutung einzelner Attributcodes und echte Sectionwerte bleiben an die Map-Payload gebunden.
+
+Quellen: `src/field/field_map_install.c`, `src/field/field_section_entries.c`, `src/field/field_sections.c`, `src/field/field_attributes.c`, `src/system/wram.h`, `docs/FUNCTION_INDEX.md`.
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
