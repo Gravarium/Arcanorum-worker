@@ -1120,3 +1120,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Die innere Prüfsumme deckt dagegen `$7E:3BC8–$7E:3FFC` ab. Der 52-Byte-Bereich `$7E:3FC9–$7E:3FFC` hat im expliziten Packcursor keinen zugeordneten Writer. Unbekannt, ob andere Writer ihn vorher setzen, er reserviert ist oder vorherigen Bufferinhalt enthält.
 - Die Cursorlängen pro Partyrecord (62 Bytes) folgen den direkten Packstores und sechs Bitplane-/High-Field-Packpfaden; die Angabe ist eine statische Quellrechnung, kein Original-ROM- oder Laufzeitvergleich.
 - README und Projektstand kennzeichnen diese 52 Bytes jetzt ausdrücklich als offene Lücke, nicht als Padding.
+
+### Save-Menü-Preview als möglicher Writerkontext für Recordlücke verfolgt
+
+- `$82:EAF4 → $82:F20A` baut vier Slotvorschauen vor der Save-Eingabe. Für belegte Header ruft der Preview-Builder `$80:914B` auf; der Decoder schreibt den Slotstream in denselben 2-KiB-WRAM-Buffer.
+- Save-Eingabe läuft anschließend über `$82:EB50 → $82:EB55 → $80:90C9`. Der Packcursor überschreibt nur die dokumentierten Bereiche bis `$7E:3FC8`.
+- **Hypothese:** 52 nicht überschriebenen Bytes könnten im Save-Buffer aus dem zuletzt dekodierten Preview stammen. Nicht bestätigt: andere Writer/Child-Calls und Original-Laufzeitwerte wurden nicht getraced.
+- `research/menus-and-save.md` ergänzt; README/Projektstand zeigen Hypothese und Beleggrenze getrennt.
