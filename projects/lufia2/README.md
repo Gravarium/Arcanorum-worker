@@ -25,6 +25,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
 - [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
 - [World-map movement and vehicle state](research/world-map-vehicle-movement.md)
+- [World-map encounter selection and battle handoff](research/world-map-encounter-selection.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
