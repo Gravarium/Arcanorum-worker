@@ -18,6 +18,20 @@ static uint8_t return_child(void *context, Lufia2CpuState *cpu,
     (void)context; (void)cpu; (void)target; (void)site; (void)frame_size;
     return 1u;
 }
+typedef struct CapsuleChildContext { const Lufia2Memory *memory; } CapsuleChildContext;
+static uint8_t capsule_child(void *context, Lufia2CpuState *cpu,
+    uint32_t target, uint32_t site, uint8_t frame_size) {
+    (void)site; (void)frame_size;
+    CapsuleChildContext *child = context;
+    Lufia2ExecutionResult result;
+    switch (target) {
+    case 0x82ccfeu: result = Lufia2CapsuleBuildAbilityMask(child->memory, cpu); break;
+    case 0x82c4a2u: result = Lufia2CapsuleSelectAbilityFlags(child->memory, cpu); break;
+    case 0x82c38bu: result = Lufia2CapsuleResolveRecord(child->memory, cpu, NULL, NULL); break;
+    default: return 0u;
+    }
+    return result.flow == LUFIA2_EXECUTION_RETURNED;
+}
 static int fail(const char *label, unsigned id, unsigned got, unsigned expected) {
     fprintf(stderr, "%s id=%u got=%u expected=%u\n", label, id, got, expected);
     return 1;
@@ -58,7 +72,7 @@ int main(void) {
     if (bus.bytes[0x113eu] != 0x34u || bus.bytes[0x113fu] != 0x12u || bus.bytes[0x1140u] != 0u) return fail("loaded 24-bit exp", id, bus.bytes[0x113eu], 0x34u);
     for (unsigned i = 0u; i < 5u; ++i) if (bus.bytes[0x10dfu + i] != 0xa0u + i) return fail("loaded stat", id, bus.bytes[0x10dfu + i], 0xa0u + i);
     for (unsigned i = 5u; i < 10u; ++i) if (bus.bytes[0x10dfu + i] != 0u) return fail("cleared stat tail", id, bus.bytes[0x10dfu + i], 0u);
-    checks += 17u;
+    checks += 13u;
     bus.bytes[0x10edu] = 42u;
     bus.bytes[0x113eu] = 0x56u;
     bus.bytes[0x113fu] = 0x34u;
@@ -69,7 +83,7 @@ int main(void) {
     if (bus.bytes[0x7ff1a3u + id] != 42u) return fail("saved level", id, bus.bytes[0x7ff1a3u + id], 42u);
     if (bus.bytes[0x7ff1aau + 3u * id] != 0x56u || bus.bytes[0x7ff1aau + 3u * id + 1u] != 0x34u || bus.bytes[0x7ff1aau + 3u * id + 2u] != 0x12u) return fail("saved 24-bit exp", id, bus.bytes[0x7ff1aau + 3u * id], 0x56u);
     for (unsigned i = 0u; i < 5u; ++i) if (bus.bytes[0x7ff180u + 5u * id + i] != 0x30u + i) return fail("saved stat", id, bus.bytes[0x7ff180u + 5u * id + i], 0x30u + i);
-    checks += 10u;
+    checks += 8u;
     for (unsigned level = 98u; level <= 255u; level += 157u) {
         bus.bytes[0x10edu] = (uint8_t)level;
         Lufia2ExecutionResult capped = Lufia2CapsuleBuildLevelExperience(&memory, &cpu, return_child, NULL);
@@ -111,6 +125,47 @@ int main(void) {
         if (got != expected) return fail("ability mask", form, got, expected);
         ++checks;
     }
+    const unsigned capsule_id = 2u, form = 2u, ability_id = 3u;
+    const unsigned flag_address = 0x11cau + 2u * capsule_id;
+    const unsigned record_index = 5u * capsule_id + form - 1u;
+    const uint16_t record_offset = 0x1000u;
+    const uint16_t record_pointer = (uint16_t)(0xdcb8u + record_offset);
+    const unsigned record_byte = 0x970000u + record_pointer + 18u + ability_id;
+    const unsigned ability_mask_address = 0x8ed8c3u + 2u * ability_id;
+    const unsigned record_table_entry = 0x97dcb8u + 2u * record_index;
+    bus.bytes[0x11a3u] = (uint8_t)capsule_id;
+    bus.bytes[0x11a4u] = (uint8_t)form;
+    bus.bytes[ability_mask_address] = 0x01u;
+    bus.bytes[ability_mask_address + 1u] = 0u;
+    bus.bytes[record_table_entry] = (uint8_t)record_offset;
+    bus.bytes[record_table_entry + 1u] = (uint8_t)(record_offset >> 8);
+    bus.bytes[record_byte] = 1u;
+    bus.bytes[flag_address] = 0u;
+    bus.bytes[flag_address + 1u] = 0u;
+    cpu.accumulator = (uint16_t)ability_id;
+    CapsuleChildContext child_context = {&memory};
+    Lufia2ExecutionResult unlocked = Lufia2CapsuleUnlockAbility(&memory, &cpu, capsule_child, &child_context);
+    if (unlocked.flow != LUFIA2_EXECUTION_RETURNED) return fail("unlock flow", ability_id, unlocked.flow, LUFIA2_EXECUTION_RETURNED);
+    if (cpu.carry != 0u) return fail("unlock carry", ability_id, cpu.carry, 0u);
+    if ((bus.bytes[flag_address] | ((uint16_t)bus.bytes[flag_address + 1u] << 8)) != 8u) return fail("unlocked flag", ability_id, bus.bytes[flag_address], 8u);
+    checks += 3u;
+    bus.bytes[record_byte] = 0u;
+    bus.bytes[flag_address] = 0u;
+    bus.bytes[flag_address + 1u] = 0u;
+    cpu.accumulator = (uint16_t)ability_id;
+    Lufia2ExecutionResult rejected = Lufia2CapsuleUnlockAbility(&memory, &cpu, capsule_child, &child_context);
+    if (rejected.flow != LUFIA2_EXECUTION_RETURNED) return fail("rejected unlock flow", ability_id, rejected.flow, LUFIA2_EXECUTION_RETURNED);
+    if (cpu.carry != 1u) return fail("rejected unlock carry", ability_id, cpu.carry, 1u);
+    if (bus.bytes[flag_address] != 0u || bus.bytes[flag_address + 1u] != 0u) return fail("rejected unlock flag", ability_id, bus.bytes[flag_address], 0u);
+    checks += 3u;
+    bus.bytes[flag_address] = 8u;
+    bus.bytes[flag_address + 1u] = 0u;
+    cpu.accumulator = (uint16_t)ability_id;
+    Lufia2ExecutionResult already_unlocked = Lufia2CapsuleUnlockAbility(&memory, &cpu, capsule_child, &child_context);
+    if (already_unlocked.flow != LUFIA2_EXECUTION_RETURNED) return fail("already-unlocked flow", ability_id, already_unlocked.flow, LUFIA2_EXECUTION_RETURNED);
+    if (cpu.carry != 1u) return fail("already-unlocked carry", ability_id, cpu.carry, 1u);
+    if (bus.bytes[flag_address] != 8u || bus.bytes[flag_address + 1u] != 0u) return fail("already-unlocked flag", ability_id, bus.bytes[flag_address], 8u);
+    checks += 3u;
     printf("capsule resume harness: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;
