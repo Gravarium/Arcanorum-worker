@@ -224,3 +224,8 @@ The enemy script path now has a source-traced actor-to-record step: enemy turn c
 ## Enemy battler-record source
 
 The `$50` script-related record field is now tied to its source: active enemy slot keys at `$1345` flow through the six-slot setup and `$81:FC0B`, which stores the key at `$50` and resolves the bank-$96 source record through `$96:85C0`. Empty `$FF` slots zero their pointer. The `$4A` script-offset source and its concrete data values are still unknown.
+
+
+## Script offset producer narrowed
+
+The `$4A` word read by battler-script dispatch is written by the `$81:FC0B` record builder when its bank-$96 source contains selector 7 in a zero-terminated selector/word list. The copied 16-bit payload becomes destination offset `$4A`. This traces the producer mechanism; actual payload values, presence in each enemy record, and referenced script contents remain data/runtime gaps.
