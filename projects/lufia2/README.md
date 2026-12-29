@@ -60,6 +60,10 @@ Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekt
 
 Der Arbeitsauftrag gilt für das **gesamte Spielsystem**. Dazu gehören auch Questketten und konkrete Rätsel pro Ort sowie sämtliche Wege, auf denen Spielzustände initialisiert, zurückgesetzt, gespeichert, geladen, geheilt oder nach einem Szenenwechsel wiederhergestellt werden. Ein allgemeiner VM-Befund gilt nicht als fertige Quest- oder Rätselanalyse.
 
+
+### Feld-Event-VM (Quellstand 2026-12-29)
+
+Dispatch ab `$80:E5A4`, acht Eventslots, Byte-/Wortleser mit Bankwechsel, Basis+Wort-GOTOs, WAIT sowie CALL/RETURN sind im gepinnten portablen Quellstand nachvollzogen. Der aktuelle Detailbericht trennt Interpreterfakten von noch nicht zugeordneten ROM-Scriptbytes, Questflags und Laufzeitreihenfolgen ([Feld-Event-VM](research/events-and-puzzles.md#feld-event-vm-bytecode-slots-und-operandpfad)).
 ## Aktueller Build- und Teststatus
 
 Der gepinnte Linux-Release-Checkout wurde sauber neu gebaut; `Lufia2Recomp` wurde erfolgreich gelinkt. Für den Hauptbuild sind keine CTest-Tests registriert. Vorhandene Plattform-Smokes bestanden in einem temporären Runner, nachdem ungültige Mode-7-Testfixtures korrigiert wurden; das optionale offizielle Testsetup des gepinnten Plattform-Submoduls verweist außerdem auf mehrere nicht vorhandene Testdateien. Details, Befehle und Grenzen stehen im neuesten [Arbeitsprotokoll](PLAN.md).
