@@ -79,3 +79,19 @@ Diese Einteilung ist ein Recherchemodell. Die exakten Übergänge zwischen den E
 Referenzfunktionen in `metadata/functions.toml` sind für diese Einträge mit `verified` ausgewiesen: `Lufia2ResetSystem`, `Lufia2RunBootSequence`, `Lufia2ClearStartupWorkRam`, `Lufia2InitializeRuntimeDefaults`, `Lufia2InitializeDefaultRecords`, `Lufia2StartDefaultRecords`, `Lufia2PartyResetDefaultRecords`, `Lufia2FieldResetScene`, `Lufia2FieldResetSavedScene`, `Lufia2MenuResetSessionRecords`, `Lufia2ActorResetSceneSlots`, `Lufia2FieldInstallMap`, `Lufia2FieldResetMapEventState`, `Lufia2CaptureFieldSaveState`, `Lufia2RestoreSavedFieldState`, `Lufia2SavePackState`, `Lufia2SaveRestoreState`, `Lufia2LoadGameFile`, `Lufia2SaveGameFile`, `Lufia2FieldStartHpRecovery`, `Lufia2FieldStartMpRecovery`, `Lufia2PartyRestoreVitals`, `Lufia2PartyRestore11`, `Lufia2PartyRestore13`, `Lufia2AncientCaveEnter`, `Lufia2AncientCaveResetParty` und `Lufia2AncientCaveDefeat`.
 
 Die Statusangabe zu den oben genannten C-Routinen ist keine neue ROM-Ausführung; diese Routinen wurden in diesem Arbeitsschritt nicht separat ausgeführt. Der davon getrennte Reset-Zauber wurde im USA-Original direkt benutzt und sein sichtbarer Raum-/Objekteffekt ist in `events-and-puzzles.md` protokolliert.
+
+
+## Ergänzende Quellprüfung: Karten-Eventzustand
+
+Geprüft im aktuellen Workspace-Checkout `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, eingebundenes `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`. Gelesen wurden `src/field/field_event_reset.c`, die aufrufende Map-Installation in `src/field/field_map_install.c` und die zugehörigen Felder in `src/system/wram.h`.
+
+Die Map-Installation ruft `$83:B581` auf, nachdem Map-Ressourcen und das Attributraster geladen wurden. Die Resetfunktion schreibt in dieser Reihenfolge:
+
+1. 48 Bytes ab `$7F:D104` rückwärts durch den Indexbereich. Dieser Bereich reicht einschließlich bis `$7F:D133`.
+2. je 64 Bytes in die vier Eventpunkt-Arrays: X `$7F:D1A3–$7F:D1E2`, Y `$7F:D1E3–$7F:D222`, X-Kopie `$7F:D223–$7F:D262` und Y-Kopie `$7F:D263–$7F:D2A2`.
+3. 32 Bytes der Eventwertvariablen ab `$7F:D114`, also `$7F:D114–$7F:D133`. Dieser Block überlappt den ersten 48-Byte-Bereich; die Quellroutine schreibt ihn deshalb erneut.
+
+**Bitbreiten-/Initialwertvorbehalt:** Die Funktion verlangt M=8 und X=16, prüft aber D nicht. Vor den Store-Schleifen führt sie `TDA` aus und lädt nirgends explizit `A=0`. Daher ist „die Routine schreibt Nullen“ nur dann belegt, wenn der Aufrufkontext D=0 garantiert. Der geprüfte Map-Installationsaufruf hat in dieser Routine selbst keinen expliziten D-Reset direkt vor dem Call. Die konkrete D-Invariante muss deshalb über den vollständigen Callerpfad belegt werden; bis dahin ist der tatsächliche Schreibwert unter einem beliebigen CPU-Einstieg offen. Die vorige Tabelle beschreibt die Bereiche als zurückgesetzt, aber nicht diese Registerbedingung; dieses Detail verengt die Aussage.
+
+Das ist eine Quellcodeableitung, keine Original-ROM-Ausführung. Es wurden für diese Ergänzung keine neuen Tests ausgeführt.
+
