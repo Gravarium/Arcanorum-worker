@@ -180,3 +180,8 @@ At battle-results entry $81:D9E1, the routine calls one frame-input service, the
 ## Party-order swap keeps status records attached
 
 The battle formation swap path first chooses two party members and then swaps the party IDs, the corresponding two-byte battler pointers, and both complete four-byte status-icon records. It swaps record halves at offsets 0–1 and 2–3, so status byte, timer, and marker state move together with the selected party pointer. It then swaps formation blocks and redraws. Selection is gated when the battle party count is one; the picks are party slots, so the Capsule pointer/icon at target index 4 is outside this party-order swap. This is a source-level ordering/lifecycle fact, not a runtime visual check.
+
+
+## Command-selection versus turn-execution masks
+
+The source uses two distinct status tests. Party command selection and the party priority-bound scan test BATTLE_STATUS_NO_COMMAND_MASK = $3C (bits $04,$08,$10,$20); a nonzero result prevents asking that slot for a new command and excludes it from those priority bounds. The party selected-turn path separately tests BATTLE_STATUS_TURN_SELECTED = $10 and publishes a selected-turn action with base+bonus priority. Queue execution and dispatch instead test BATTLE_STATUS_NO_TURN_MASK = $2C (bits $04,$08,$20), which deliberately excludes $10. Thus the already-selected marker can suppress a duplicate command prompt while still allowing its queued turn to execute. The bit's internal name and consumers are source-confirmed; this does not establish a player-facing ailment name. No runtime case was run.
