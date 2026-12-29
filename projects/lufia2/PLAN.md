@@ -784,3 +784,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der Bericht ordnet Pointerfelder und Recordformen nach Verbraucher: Maprecord-Records (10 Byte ab Offset F016), Pending-Object-Liste (3 Byte ab F028), Punkt-Eventliste (3-Byte-Suchschritt), Attributlisten (F026/4 und F01E/3) sowie Rectanglelisten.
 - `F002` ist die belegte gemeinsame 15-Byte-Recordfamilie: Trigger-Rectanglefelder +1…+4; Itemregions-Rectangles +5…+8 und +9…+12; Itembyte +13.
 - Bericht: `research/field-and-collision.md`. Noch offen: tatsächliche Pointer-/Recordpayloads und mapübergreifende Zuordnung der Punkt-Event-Pointerfelder.
+
+
+### Punkt-Eventpointer-Caller zugeordnet am 2026-12-29
+
+- `$80:E7FA` sucht 3-Byte-Punktrecords hinter dem Pointerfeld in X: Sentinel, Eventlistenindex, X und Y. Caller setzen Pointeroffsets `$1A/$1C/$1E/$2A` (Object wake/apply, Leader-facing action, Object event probe, interaction event).
+- Bei Treffer wird das erste Recordbyte als verdoppelter Y-Index an `$80:E722` übergeben. Pointerfeld `$1E` wird zusätzlich als 3-Byte-Attributoverlayliste genutzt.
+- Bericht: `research/field-and-collision.md`. Konkrete pro-Map-Records bleiben ohne Payload unbekannt.
