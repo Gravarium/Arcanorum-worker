@@ -59,3 +59,34 @@ Die Transferroutinen belegen mehrere Rückgabepfade, aber nicht die für Spieler
 3. Itemverbrauch in Feld, Kampf, Capsule-Feeding und Shops inklusive Mengen-/Fehler-/Bestandsgrenzen zusammenführen.
 4. Ausrüstbarkeit, Figurenbeschränkungen, verfluchte/markierte Ausrüstung, Händigkeit, Shop-Kauf/Verkauf und Menümeldungen je Aufrufer analysieren.
 5. Die USA-ROM-Tabellen gegen das identifizierte Recordlayout lesen und Werte mit exakter Prüfsumme belegen; Japan/Deutschland getrennt vergleichen.
+
+
+## Zauberrecord und Kostenpfad
+
+### Bestätigte Quellbefunde
+
+- `Lufia2LoadSpellRecord` (`$81:F414`) liest die Spell-ID aus dem Spell-WRAM-Feld, begrenzt sie auf 8 Bit und verwendet sie als Index in eine 16-Bit-Zeigertabelle in Bank `$95` ab `$95:FA5B`. Der Tabellenwert wird zu `$FA5B` addiert und als Spell-Recordpointer abgelegt.
+- Der Lader kopiert acht Bytes ab dem Recordpointer in den Namens-/Arbeitsbuffer, schreibt an Bufferoffset 8 ein Nullbyte (TDC in 8-Bit-A-Modus) und kopiert anschließend elf weitere Bytes nach Offsets 9 bis 19. Das belegt das Verhalten dieses Loaders; es belegt für sich allein keine fachliche Feldaufteilung des Records.
+- `$81:F3F4` (`Lufia2SpellRecordByteC`) liest Recordbyte `$0C`. `$81:F3E4` liest Byte `$0A`, `$81:F404` Byte `$08`. Die semantischen Namen dieser Felder außer der Kostenverwendung unten sind nicht aus diesen Helfern ableitbar.
+- Im normalen Kampfzauberhandler wird Byte `$0C` als 16-Bit-Subtrahend auf den MP-Wert des Akteurs angewendet. Bei ausreichenden MP wird der neue MP-Wert gespeichert, der Effektindex aus Spell-ID + `$12` gebildet, der Spellrecord geladen und die Aktionswirkung gestartet. Bei zu wenig MP folgt der Fehler-/Wartepfad; bei gesetztem Blockstatus ein eigener Fehlerpfad. Die Quellroutine belegt also Byte `$0C` als MP-Kostenwert für diesen Kampfpfad.
+- Der Menüpfad lädt ebenfalls den Spellrecord und kopiert Byte `$0C` in das 16-Bit-Menüfeld für MP-Kosten (oberes Byte wird auf null gesetzt). Eine anschließende Routine prüft verfügbare Charakter-MP gegen diese Kosten, bevor Ziel-/Effektvorbereitung weiterläuft. Die vollständige Menü-Verbrauchskette und ihr sichtbares Verhalten sind noch nicht vollständig verfolgt.
+- Ein separater Battle-Followup-Pfad `RunUncostedSpell` lädt den Spellrecord und führt Effektindex `Spell-ID + $12` aus, ohne an dieser Stelle MP zu lesen oder abzuziehen. Das ist ein belegter ungekosteter Aktionspfad; welche konkreten Spielaktionen ihn aufrufen, bleibt offen.
+
+### Beleggrenze
+
+Dies sind Quellcodeabläufe aus dem festgehaltenen Checkout, keine unabhängig im Originalspiel beobachteten Kostenwerte. Die USA-ROM-Bytes waren in diesem Schritt nicht verfügbar. Spellnamen, konkrete IDs/Kosten/Wirkungen, Scriptlayout, Zielregeln, Menü-MP-Abzug, alle Aufrufer des ungekosteten Pfads und Regionsunterschiede bleiben offen.
+
+### Fundstellen
+
+- `src/item/item_records.c`: `SpellRecordAddress`, `Lufia2LoadSpellRecord` (`$81:F414`), `Lufia2SpellRecordByteA/C/8` (`$81:F3E4/F3F4/F404`).
+- `src/battle/battle_action_handlers.c`: `RunSpellAction`, normale Spell-Aktion und MP-Prüfung/-Abzug.
+- `src/battle/battle_action_followups.c`: `RunUncostedSpell`, separater ungekosteter Spellpfad.
+- `src/item/menu_application.c`: Menü-Kostenfeld, MP-Prüfung und Effektvorbereitung.
+- `src/system/wram.h`: Spell-ID, Recordpointer und Menü-/Aktions-WRAM-Felder.
+
+### Offen
+
+1. Die Felder `$08`, `$0A` und weitere Recordbytes zu Script-, Ziel-, Nachrichten- und Wirkungsdaten zuordnen.
+2. Menü-MP-Abzug und Aufrufer der normalen sowie ungekosteten Spellhandler bis zum Auslöser zurückverfolgen.
+3. Spell-IDs und konkrete Records erst mit der exakten USA-ROM gegenprüfen; Namen, Kosten, Ziele und Wirkungen nicht aus dem Quellcode allein erfinden.
+4. Spell-Aktion bis zur Zielwirkung und Status-/HP-/MP-/Attributänderung durchverfolgen.
