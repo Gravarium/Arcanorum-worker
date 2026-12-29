@@ -78,3 +78,11 @@ Beim Dispatch ist Actorbyte $10 ein eigener Nicht-Enemy-Zweig: Er lädt den Acti
 **Grenze:** Der Pointer-/Statuscheck und die Queueeinfügung sind codeverifiziert. Bedeutungen einzelner Statusbits innerhalb $2C, konkrete Kapsel-Actionrecords, konfigurierte Scriptwerte und das tatsächliche Zugverhalten benötigen weitere Record-/ROM-Payload oder Laufzeitbelege. Der Zielarray-Pfad initialisiert außerdem eine separate Capsule-Zielposition zunächst als unavailable; deren spätere Verfügbarkeit ist in diesem Abschnitt nicht aufgelöst.
 
 Fundstellen: src/battle/battle_setup_internal.c (BattleFinalizeSetup); src/battle/battle_turn_order.c (Lufia2BattleQueueCapsuleTurn, BattleStageRandomizedTurnPriority); src/battle/battle_action_script.c (Lufia2BattleRunConfiguredScript); src/battle/battle_actions.c (Actorroute in Lufia2BattlePrepareAction); src/battle/battle_turn_priority.c; src/battle/battle_script.c (BattleRandomFraction); src/system/wram.h.
+
+## Zielauswahl: fünfter Party-Slot ist nicht als Kapselziel belegt
+
+Das Party-Zielarray hat fünf 4-Byte-Slots, der Cursor zählt bis fünf, aber nur die ersten vier werden aus normalen Party-Recordpointern befüllt. Der fünfte Slot wird bei vollständigem Zielrecordaufbau explizit auf unavailable ($FF an $1BC2) gesetzt. Im geprüften Ziel-/Battle-Code fand sich danach kein Writer, der den Slot freischaltet; die Cursorprüfung liest den Unavailable-Bytewert und überspringt ihn.
+
+Daraus folgt keine bestätigte Kapsel-Zielauswahl. Der fünfte Slot hat weder einen belegten Kapselpointer noch belegte Koordinaten oder eine Freigaberoute. Das bleibt ein deaktivierter/ungeklärter Target-Slot. Die Suche deckt die lokalen dekompilierten Ziel-/Battle-C-Dateien ab; nicht rekonstruierte ROM-Pfade und Laufzeitverhalten sind nicht ausgeschlossen. Kein ROM-/Laufzeittest.
+
+Fundstellen: `src/battle/battle_targets.c` (`TARGET_CAPSULE_UNAVAILABLE`, `TargetFinishPartyRecords`, `TargetCursorAvailable`); `src/battle/battle_target_helpers.c`; `src/system/wram.h` ($1BB0, fünf Slots).
