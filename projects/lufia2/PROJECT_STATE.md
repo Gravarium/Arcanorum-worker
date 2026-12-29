@@ -154,3 +154,8 @@ Party formation swaps move IDs, battler pointers and complete four-byte marker r
 ## Command and turn status masks
 
 Source distinguishes no-command mask $3C from no-turn mask $2C. The party turn builder tests bit $10 and stages action type $0F, but status recovery also processes bit $10; its semantic meaning is therefore not established as pure selection bookkeeping. The report now records consumers without assigning a player-facing name. Runtime behavior remains untested.
+
+
+## Host INI fallback follow-up
+
+Local Lufia INI readers' case handling, comment trimming, first-key behavior, boolean literals, truncation, and per-setting defaults are now documented in the host settings report. Missing files get defaults; existing malformed files are not regenerated. Generic launcher ParseConfigFile behavior remains outside the local reader trace.
