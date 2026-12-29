@@ -92,3 +92,6 @@ Battle formation reorder: the source swap path exchanges two party IDs, battler 
 
 
 Battle command/turn distinction: party command selection uses mask $3C, while queue/action dispatch uses no-turn mask $2C and excludes bit $10. The party turn builder separately tests bit $10 and stages action type $0F. Recovery also processes bit $10, so its semantics are not established as pure selection bookkeeping; keep the player-facing meaning unknown.
+
+
+Host INI fallback detail: Lufia's local readers treat section/key case-insensitively, strip #/; comments, take the first match, and return explicit per-setting fallbacks for missing/invalid booleans and graphics options. Existing files are not regenerated when malformed. The generic launcher's ParseConfigFile behavior is external and remains open; see the [host settings report](research/host-settings-console-reset-persistence.md).
