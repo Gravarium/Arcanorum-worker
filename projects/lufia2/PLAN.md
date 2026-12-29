@@ -907,3 +907,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `cmake --build build/linux --parallel 2` erfolgreich; `ctest --test-dir build/linux --output-on-failure` erfolgreich, aber keine CTest-Tests registriert.
 - Standalone Capsule-Harness mit `-std=c11 -Wall -Wextra -Werror` frisch kompiliert und ausgeführt: 178 Checks bestanden.
 - Prüfumfang und Grenzen in tests/README.md. Keine ROM- oder In-Game-Prüfung.
+
+### Arek-Literalsuche im lokalen Quellencheckout wiederholt am 2026-12-29
+
+- Geänderte Datei: research/arek-and-arek-daos-shrine.md.
+- Exakte Wortsuche nach Arek/Daos über USA-/Japan-Programmlistings, Decomp-Source, Metadaten, ENHANCEMENTS.md und docs: einziger Treffer `ENHANCEMENTS.md:19` (Arek Daos Shrine in Widescreen-Abdeckung).
+- Lokale Dateisuche fand keine gamedata, maps.dat, text.dat oder Lufia2_StoryFlags.json. Deshalb kein zusätzlicher direkter Event-/Textbeleg.
+- Das Ergebnis gilt nur für den verfügbaren Checkout; es ist kein Negativbeweis gegen einen späteren Arek-Auftritt. Externe Storyflag-Zuordnungen bleiben ungeprüft gegen die exakte USA-ROM.
