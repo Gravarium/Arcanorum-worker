@@ -49,3 +49,8 @@ Die vorgesehenen Forschungsberichte sind angelegt. Das bedeutet nicht, dass die 
 - Quellcodebefunde sind von ROM-Werten und beobachteten Laufzeitpfaden getrennt. Ein synthetischer Harness ist kein Originalspieltest.
 - Keine ROM-Datei, kein Originalspiel-Code und keine Originalressourcen werden durch dieses Inventar als in den Walker übertragen ausgewiesen.
 - README- und PLAN-Statuszeilen bleiben die knappe Übersicht; die Forschungsdateien enthalten Details und offene Fragen.
+
+
+## Bestätigter Ablageort (2026-12-29)
+
+Der separate Lufia-Projektbereich ist `projects/lufia2/` in `Gravarium/Arcanorum-worker`, Branch `codex/lufia2-project-area-20261120`. Die `.gitmodules`-Datei im Zielbranch bestätigt den gepinnten Recompilerpfad `projects/lufia2/reference/Lufia2SNESRecomp` und dessen URL `https://github.com/Cellenseres/Lufia2SNESRecomp.git`. Alle hier erfassten Analysen und Arbeitsschritte werden unter diesem Ordner versioniert; das verknüpfte Submodul hält den exakten geklonten Quellstand fest. ROM- und extrahierte `gamedata`-Bytes sind nicht Bestandteil dieses öffentlichen Ablagebereichs.
