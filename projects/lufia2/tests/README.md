@@ -1,5 +1,7 @@
 # Kapselmonster-Prüfharness
 
+Der ausführbare Harness-Quelltext liegt neben diesem Bericht in [capsule_resume_test.c](capsule_resume_test.c); er ist Teil des Walker-Projektbereichs und nicht nur eine lokale Build-Datei.
+
 `capsule_resume_test.c` ist ein selbst geschriebener Standalone-Harness mit einem synthetischen 24-Bit-Bus. Er enthält keine ROM-Datei, ROM-Bytes oder extrahierten Originalressourcen und ist derzeit nicht in CTest registriert.
 
 ## Ausgeführter Lauf
