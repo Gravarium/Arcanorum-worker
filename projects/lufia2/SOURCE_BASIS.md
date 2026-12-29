@@ -53,3 +53,8 @@ A host build alone does not establish gameplay, original ROM compatibility, or a
 2. On a system with required X11/Wayland and OpenGL development packages, perform a clean configure/build and record tool versions.
 3. Inventory the actual test targets and separate source-level tests from runtime/replay evidence.
 4. Continue bounded subsystem reports; add tests only where source-backed behavior and fixtures exist.
+
+
+### Status icon table limitation
+
+The USA assembly listing references status icon tables at $85:9EA6/$85:9EB0 and timing tables at $97:B418/$97:CA5E, but those addresses are not represented by data rows in the listing: the $85 listing segment resumes after the omitted icon-table gap, and the listing has no $97 org segment. scripts/program_listing.py fills only code and leaves non-code domains zero-filled. Therefore its generated image cannot establish icon table contents; no table values should be inferred from that image.
