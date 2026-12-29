@@ -624,3 +624,13 @@ Der Zielrecordbau behandelt fünf Party-Zielrecords ($1BB0, je 4 Byte), obwohl n
 Das ist kein Beleg, dass der fünfte Eintrag ein Kapselziel ist: Es fehlen ein nachgewiesener Recordpointer/Koordinatenpfad und eine Aktivierung. Bisher belegt ist nur ein fünfter, deaktivierter Slot im Party-Zielarray. Scope der Negativsuche: lokale dekompilierte C-Dateien im Ziel-/Battle-System; indirekte Writes durch nicht erschlossene native Pfade oder ROM-Payload sind damit nicht ausgeschlossen. Kein Laufzeittest.
 
 Fundstellen: `src/system/wram.h` (Party-Zielbasis $1BB0, count 5; Enemy-Zielbasis $1BC8); `src/battle/battle_targets.c` (`TARGET_CAPSULE_UNAVAILABLE`, `TargetBuildPartyRecords`, `TargetFinishPartyRecords`, `TargetCursorAvailable`, `TargetStepCursor`); `src/battle/battle_target_helpers.c` (Party-Cursor).
+
+## Target-Auswahl: Modus, Seitenwechsel und publizierte Maske
+
+Der Eingabeparameter wird in `TARGET_DP_MODE` gesichert. Bit 7 setzt beim Start die Zielseite (Party=0, Gegner=$80); andernfalls beginnt der Cursor bei Party-Slot 0. Für Gegnerseite sucht `TargetFindFirstEnemy` den ersten verfügbaren Eintrag im Suchbereich, dessen fünfter Slot als ursprünglicher Fallback behandelt wird. Horizontale Bewegung läuft auf der aktiven Seite zyklisch bis zu einem verfügbaren Record; vertikale Bewegung nutzt für Party die ROM-Nachbartabellen und wechselt am Rand zwischen Party und Gegner.
+
+Die unteren zwei Modusbits steuern die Bestätigung: Wert 2 wählt nur den Cursorrecord und publiziert die Seite; Wert 3 markiert Partyrecords und beendet, wenn die Summe der vier Selected-Bytes bei Offsets 0,4,8,12 den Prüfwert $FE erreicht; andere Werte nutzen Markieren/erneutes Bestätigen, um eine Auswahl abzuschließen. Select-all invertiert den Selected-Wert aller Records auf der Cursorseite. Beim Publizieren wird je Slot nur ein verfügbarer und markierter Record in die Maske übernommen; Party läuft über fünf Slots, Gegner über sechs. Der fünfte Party-Slot bleibt wegen seines $FF-Unavailable-Bytes ausgeschlossen. Die fünf Partybits werden über die Recordreihenfolge aufgebaut; die speziellen Modus-3-Schleife umfasst dagegen nur vier reguläre Parteislots.
+
+Belegt ist damit die Auswahl-VM samt Seiten-/Moduslogik und Slotmaskenbildung. Daraus allein folgen weder die semantischen Namen aller Moduswerte noch die Bedeutung des deaktivierten fünften Slots. Es wurden keine ROM-Payloads oder Laufzeitbeobachtungen hinzugezogen.
+
+Fundstellen: `src/battle/battle_targets.c` (`TargetSelectInputAction`, `TargetAcceptLone`, `TargetAcceptParty`, `TargetAcceptMarked`, `TargetPublishSelectionMask`, `TargetSwitchToEnemies`, `TargetSwitchToParty`); `src/system/wram.h` (Party count 5, enemy target base).
