@@ -431,3 +431,8 @@ Width-aware analysis of the code-only USA listing from `$80:CC35` at entry M1/X0
 ## Event opcode handler-family coverage
 
 A new [route inventory report](research/event-opcode-handler-family-routing.md) and [reproducible tool](tools/event_opcode_route_inventory.py) compare the 162 enum handler targets against the script, actor/object, and condition dispatch functions plus the 12-entry compare and 9-entry cell-condition tables. All 162 named constants are accounted for in source routing; four appear in both script and actor/object dispatch because the outer loop charges heavy work before semantic handling. This is source coverage only, not a byte-level `$E5A4` ROM-table map or authored-script reachability proof.
+
+
+## Event VM budget and resume boundary
+
+The new [shared-budget report](research/field-event-vm-shared-budget-and-handoff.md) clarifies that one zeroed `EventRun` is shared across due slot scripts and fork-nested runs within a timer-body invocation. The 4096 check follows opcode-byte fetch/index preparation but precedes table-word/handler execution; at the limit the native path hands off at `$80:CC3F` with the opcode index prepared. Nine weighted dispatch sites add fixed 63/255 units, so the value is not a hard post-handler ceiling or measured SNES cycles. Original runtime continuation timing remains unverified.
