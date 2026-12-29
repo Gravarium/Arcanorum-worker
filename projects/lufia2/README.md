@@ -14,6 +14,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/field-event-vm.md](research/field-event-vm.md) — field-event VM state, dispatcher and representative opcode families.
 - [research/dialogue-vm.md](research/dialogue-vm.md) — separate text/dialogue VM, script cursor, command families and open table/return-path questions.
 - [research/capsule-progression-party-size.md](research/capsule-progression-party-size.md) — capsule progression arithmetic, ROM-table dependencies, and the distinction between four active party slots and seven persistent records.
+- [research/party-experience-level-growth.md](research/party-experience-level-growth.md) — 24-bit party experience curve, level cap, fixed-point recurrence, and per-level stat gain limits.
 - [research/ancient-cave-lifecycle-generation.md](research/ancient-cave-lifecycle-generation.md) — source-traced Ancient Cave floor generation, random calls, entry/reset/exit and known data gaps.
 - [research/arek-intro-and-later-references.md](research/arek-intro-and-later-references.md) — source search for Arek references after the intro and limits caused by missing ROM-derived script data.
 - [research/battle-target-action-arithmetic.md](research/battle-target-action-arithmetic.md) — target-action order, action-record fields, scaled RNG and 65816-width HP/MP arithmetic.
