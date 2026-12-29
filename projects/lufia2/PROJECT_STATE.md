@@ -23,19 +23,20 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 ## Verified in this snapshot
 
 - In `field_actor_contact.c`, `PublishActorContact` derives a direction from player/actor tile coordinates and uses 8-bit facing-table lookups before storing the contact class at WRAM `$7FF8A1`.
-- The same routine writes contact mode/source to `$7FF8A3` and actor resource slot (`actor ID - $50`) to `$7FF8A4`.
+- The same routine writes contact mode/source to `$7FF8A3` and actor resource slot (actor ID - `$50`) to `$7FF8A4`.
 - `BattlePrepareOpening` reads the class only if source `$7FF8A3` is zero. Values `$7F`, `$80`, `$3F`, and `$BF` have distinct battle formation/control effects; `$3F` and `$BF` also take a 1-in-2 random branch. The facing-table bytes that produce these classes remain unavailable.
 - The generated USA listing contains references to `$83B9FE,X` and `$83B9F6,X`, but in the inspected region it does not contain table payload bytes. This listing alone therefore does not identify the concrete table values.
 - `Lufia2ResetSystem` disables the video/transfer interrupts and resets CPU state, but contains no SRAM clear. The boot sequence validates four save records, indexes them from 3 down to 0, checks header high bits and checksums, and calls the clear-file path for invalid records.
 - Outer SRAM slots are 0x800 bytes at offsets `file_index << 11`. The inner state packer builds a 0x435-byte record at `$7E:3BC8` with its checksum at `$7E:3FFD`. The report maps explicit field-state, packed-item-count, seven-character, capsule, and submenu spans while leaving unknown field names open.
 - The desktop port's `EnsureDefaultConfig("config.ini")` creates defaults only when the file is absent. This file is host configuration, separate from original game SRAM; details are in [research/reset-save-config.md](research/reset-save-config.md).
 - The source checkout describes `program_listing.py` as producing an image with only program code filled and graphics, text, maps, and sound zeroed; it says that image cannot run the game.
-- [COVERAGE.md](COVERAGE.md) maps current source areas to open evidence work. It also flags a native-runtime report whose own revision prefixes are older than the current checkout pins.
+- The field-event VM uses a separate handler table at `$80:E5A4`, 8 timer slots, a 4096 per-tick opcode accounting limit, and distinct state for flags, variables, points and cursor pointers. See [research/field-event-vm.md](research/field-event-vm.md).
+- **Open source-layout contradiction:** the event header's “13 x 10 bytes” call-frame comment and offsets overlap the per-slot depth bytes at `$7F:D4E6`; the memory-map catalog instead describes 32 four-byte records cleared up to `$7F:D4E5`. The actual frame capacity/extent is unresolved and is not reported as verified.
 
 ## Not verified yet
 
 - Exact values stored in the contact-facing tables and which orientations yield the known selector values.
-- All reachable field event/dialogue scripts and their complete state transitions.
+- All reachable field event/dialogue scripts and their complete state transitions, including resolution of the call-frame/depth overlap.
 - Full combat formulas and every enemy AI path.
 - Complete capsule-monster progression, party-size rules, semantic names for every saved byte, SRAM hardware edges, Ancient Cave generation, and all region-specific differences.
 - Full audio behavior and exact hardware timing.
@@ -56,5 +57,6 @@ The successful host build is not evidence of in-game equivalence. The CTest dire
 1. Recover the actual facing table bytes from an authorized ROM or complete data-bearing disassembly and compute all 16 player/actor orientation pairs.
 2. Trace the nonzero-source encounter path and verify how encounter type and actor resource are assigned.
 3. Reconcile all inner and outer save-format fields with the exact source addresses and complete restore order; verify with ROM-backed fixtures when available.
-4. Add focused, source-linked reports for dialogue/event VM, battle, capsule monsters and Ancient Cave.
-5. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
+4. Resolve the event call-frame/depth extent conflict from the native listing and all read/write/clear sites, then audit dialogue separately.
+5. Add focused, source-linked reports for battle, capsule monsters and Ancient Cave.
+6. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
