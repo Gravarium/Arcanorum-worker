@@ -520,3 +520,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Save/load follow-up: resolved the five `$85:C60E` post-unpack calls against the pinned function index. The restore sequence includes party-pointer setup, all-seven-record equipment/derived-stat rebuild, present-capsule form and conditional stat rebuild, then active-party stat totals and record checks. Detailed call ordering and limits are in [the save/load report](research/save-load-erase-menu-flow.md). No ROM was mounted or run.
+
+
+- Save payload follow-up: pinned the field-state prefix to exact WRAM ranges and its `$1F4`-byte payload extent: five pointer-target bytes, five party-header bytes, `$EA` field-state bytes, and `$100` packed item-count bytes. The exact mapping and semantic limits are in [the save/load report](research/save-load-erase-menu-flow.md). No ROM/runtime comparison was available.
