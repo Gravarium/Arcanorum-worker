@@ -252,3 +252,8 @@ Followed `$85:CCCE` through its implementation and corrected the earlier summary
 ## Action pointer selector callsites
 
 Mapped the four USA listing `JSR $CDFA` sites: two in party-turn staging and two in turn/action-record copy loops. Followed source selector math (A.low first-set-bit scan, +6 for bit7, `$85:9EEC + 2*index` pointer lookup) and record destinations `$B5`/`$B8`. The pointer table values and enemy action staging producer remain unresolved; did not infer AI rules. Updated battle report and coverage.
+
+
+## Enemy battler-script dispatch path
+
+Connected the enemy-side branch in `$81:A79A` to `$81:B1C9`: high-bit actor path loads the action record, resolves the battler, and reads its `$4A` word. Nonzero `$4A` is used as a relative offset from the `$96` record found by character ID at `$50`; zero uses `$85:EF20`. `$81:FAC9` then forms the final banked pointer and calls VM `$85:B452`. Updated battle report/coverage. Script bytes, table values, and action-selection semantics remain unverified.
