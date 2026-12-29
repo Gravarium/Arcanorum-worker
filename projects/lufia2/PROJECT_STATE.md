@@ -64,7 +64,7 @@ The new trigger/condition report records source-defined interaction point-record
 
 ## Latest map-data staging finding
 
-Source cross-reference shows `$7E:F000` is reused by different field record families rather than defining one universal record type. `Lufia2FieldLoadMapHeader` selects normal map or Cave header pointer/bank, calls `$83:057D` with target Y `$F000`, then traverses mapheader-related records in 10-byte increments. Other paths consume point and pending-object lists in 3-byte increments. Do not infer direct binary compatibility or exact overlay lifetime from address equality. The ROM values and loader child behavior remain open.
+Source cross-reference shows `$7E:F000` is reused by different field record families rather than defining one universal record type. `Lufia2FieldLoadMapHeader` selects normal map or Cave header pointer/bank and copies the header to Y=`$F000` through `$83:057D`, bound to `Lufia2RamBlockMove` (`A+1` bytes). For the initial-position lookup, `$80:C05C` enters `$80:BFAA` with X=`$0E`; BFAA reads the 16-bit list offset from `$7E:F00E`, then scans key/X/Y triples at `$7E:F000 + offset` with stride 3. Other consumers use separate slots and 10-byte or 3-byte record contracts. Map-2 pointer/bank, `$F00E` value, matching key/payload and record-lifetime details remain open; see [map-record staging](research/field-map-record-staging-and-wram-aliases.md).
 
 ## Latest map event pointer join
 

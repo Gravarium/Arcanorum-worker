@@ -20,9 +20,11 @@ Die belegbare Aussage lautet: `$7E:F000` ist ein kontextabhängiger Staging-/Rec
 
 ## Mapheaderpfad
 
-`Lufia2FieldLoadMapHeader` wählt zunächst die Headerquelle: Bei gesetztem Cave-Map-Flag nimmt `MapHeaderSource` Pointer und Bank aus dem Cave-Header-WRAM; sonst bildet die Routine den Map-ID-Index und liest Pointer/Bank aus Tabellen ab `$CFFCBC/$CFFCBE` (im Source als Adressen `$CFFCBC` und `$CFFCBE`). Danach setzt sie Y auf `$F000` und ruft die native Kopier-/Loaderroutine `$83:057D` auf. Die Implementierung dieses Childs ist in diesem Modul nicht inline, deshalb wird hier kein vollständiger Copy- oder Kompressionsvertrag behauptet.
+`Lufia2FieldLoadMapHeader` wählt zunächst die Headerquelle: Bei gesetztem Cave-Map-Flag nimmt `MapHeaderSource` Pointer und Bank aus dem Cave-Header-WRAM; sonst bildet die Routine den Map-ID-Index und liest Pointer/Bank aus Tabellen ab `$CFFCBC/$CFFCBE` (im Source als Adressen `$CFFCBC` und `$CFFCBE`). Danach setzt sie Y auf `$F000`, liest das erste Headerwort in A und ruft `$83:057D` auf. Das Dispatch-Manifest bindet `$83:057D` an `Lufia2RamBlockMove`: Der Block-Move kopiert `A + 1` Bytes von X nach Y unter Nutzung der Bankoperanden im RAM-Move-Stub. Der Copy-Vertrag ist damit im gepinnten Source belegt; die Bedeutung des ersten Headerworts als Datenfeld ist nicht benannt.
 
 Danach liest `MapHeaderPublishObjectAttributes` Daten im `$F000`-Arbeitsbereich: Headerfelder bei `$F016/$F017` dienen als Start-/Indexwerte, und der Recordlauf verwendet 10-Byte-Schritte. Aus jedem Record werden Bytes `+7` und `+8` in den veröffentlichten Map-Recordbereich kopiert. Anschließend folgen weitere map-load-Aufrufe für Event-/Object-Initialisierung.
+
+Für die Startpositionssuche ist der Offsetslot `$F00E/$F00F` gesondert belegt: `$80:C05C` ruft `$80:BFAA` mit X=`$0E`, Schlüssel `$06` und Schrittweite `$03` auf. `$80:BFAA` liest das 16-Bit-Offsetwort aus `$7E:F00E` und scannt danach Schlüssel/X/Y-Tripletts ab `$7E:F000 + Offset`; `$FF` beendet die Liste. Der Map-2-Slotwert und die Zielrecordbytes sind nicht verfügbar. Damit ist der Slot-/Scanvertrag geklärt, nicht jedoch die konkrete Map-2-Startposition.
 
 Das unterscheidet den mapheaderbezogenen 10-Byte-Lauf von dem punktbasierten 3-Byte-Suchvertrag aus dem [Triggerbericht](field-event-trigger-and-condition-paths.md). Der Quellcode belegt die verschiedenen Interpretationen, aber ohne konkrete ROM-Records ist nicht geklärt, welche Tabellenabschnitte im selben Mapheader auf welche Aufrufer zeigen.
 
@@ -37,7 +39,7 @@ Das unterscheidet den mapheaderbezogenen 10-Byte-Lauf von dem punktbasierten 3-B
 
 **Bestätigt aus Source:** verschiedene lokale Recordfamilien teilen die Basis `$7E:F000`; `Lufia2FieldLoadMapHeader` wählt normale oder Cave-Headerquelle, setzt den Zielbereich auf `$F000`, ruft `$83:057D` auf und iteriert anschließend mapheaderbezogene Records in 10-Byte-Schritten; Pending-Object-Initialisierung liest eine Recordliste in 3-Byte-Schritten; der Interaktionstrigger nutzt einen 3-Byte-Punktrecordvertrag.
 
-**Offen:** genaue Loadersemantik von `$83:057D`, konkrete Datenoffsets und Bytes für jeden Maptyp, genaue Überlagerungs-/Lebensdauerreihenfolge, vollständige Kopiergrenzen und ursprüngliche Map-/Event-/Scene-Verknüpfungen.
+**Offen:** konkrete Headerbytes und Offsetfelder für jeden Maptyp, die semantische Benennung der internen Headerfelder, genaue Überlagerungs-/Lebensdauerreihenfolge und ursprüngliche Map-/Event-/Scene-Verknüpfungen.
 
 
 ## Scene-Grafik-Records sind ein eigener Recordpfad
