@@ -113,3 +113,7 @@ Cross-referenced `Lufia2FieldInitializeMapEvents` with object-condition consumer
 ## Scene-record to text pointer join
 
 Traced the source-defined downstream side of field event requests. `Lufia2FieldSelectSceneRecordBase` selects a map-specific Scene base/bank via `$87:8010/$87:8012` using `mapID*8`. The field-event scene-control opcode reads a request byte, stores it at `$7E:120A`, and `Lufia2FieldBeginEventControl` looks up that key in the selected Scene record block. On a match, the relative target is bank-adjusted and installed in `TEXT_SCRIPT_POINTER`. Extended the [dialogue VM report](research/field-dialogue-text-vm-and-cursor.md) and [trigger-path report](research/field-trigger-to-event-slot-path.md). No concrete ROM joins or runtime checks were performed.
+
+## Scene text reference codec
+
+Inspected `text/scene_text_resources.c`. `Lufia2TextExpandSceneString` scans source bytes at `$87:8000 + X` until NUL and writes to destination Y in WRAM bank `$7E`, preserving a NUL at the expanded end. A literal byte is copied directly. Byte `$0A` consumes three following reference bytes: first two form a 16-bit value masked with `$0FFF` for the dictionary byte offset; the high nibble of the third byte plus 2 gives the number of bytes copied. Thus this source routine supports expansion lengths 2–17 and advances X by three reference bytes while Y advances by expanded length. Actual dictionary values and decoded strings are absent here; no claim about particular dialogue content or complete caller reachability.
