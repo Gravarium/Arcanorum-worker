@@ -67,8 +67,10 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 
 ## Builds and tests
 
-- `cmake --build build/linux --parallel 2` completed successfully against the existing Release configuration.
-- `ctest --test-dir build/linux -N` reported zero configured tests. `ctest --test-dir build/platform-tests -N` also reported zero tests.
+- Fresh Linux Release configure completed with `cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release`; `cmake --build build/linux --parallel 2` completed and produced `build/linux/Lufia2Recomp`. The app build did not need a ROM.
+- The environment lacked optional ALSA, X11 and Wayland development packages; SDL configured dummy/offscreen display and audio backends. A successful link does not verify interactive display/audio behavior.
+- A separate pinned-decomp configure/build (`build/decomp-tests`, `BUILD_TESTING=ON`, `LUFIA2_BUILD_TOOLS=ON`) compiled all 614 steps, including the static library and `lufia2-resource` CLI. CTest reported no tests because `lib/lufia2-decomp/tests/test_resource_cli.py` is absent from the pinned checkout.
+- `ctest --test-dir build/linux -N` and the prior platform test directory report zero configured tests. No game runtime test was possible in this build check.
 - A separate platform smoke-test configure was attempted with `SNESRECOMP_PLATFORM_BUILD_TESTS=ON`; configuration stopped because SDL3 development package/config files are unavailable. No packages were installed.
 - No ROM-backed runtime test or exact-ROM checksum verification was performed. No `.sfc`/`.smc` file was present under `/workspace`.
 - GitHub reports no status checks for the current PR head.
