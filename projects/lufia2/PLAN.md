@@ -931,3 +931,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Belegt: Story-Befehl `$80:B2B1` ändert die gespeicherte Map-ID und das Record-Byte. Bei einem Actor auf der aktuellen Map setzt er vorher State-Bit `$04` und leert dessen Map-Belegung.
 - Kapazitäten bleiben getrennt: 40 Live-Actor-Slots, fünf Scene-Party-Slots, vier Menü-/Battle-Mitglieder plus separater Capsule-Pointer. Daraus folgt keine bestätigte sichtbare NPC-Obergrenze pro Map.
 - Offene Belege: USA-ROM-Tabelle/Datensätze, Semantik der State- und Record-Bytes sowie tatsächliche Runtime-Sichtbarkeit und Slot-Allocator-Verhalten. Keine ROM- oder In-Game-Prüfung.
+
+### Map-Text-Runner und Actor-Slot-Suche nachverfolgt
+
+- Geänderte Datei: `research/initialization-and-resets.md`.
+- Korrektur der vorher offenen Aufrufzuordnung: `$80:BEAF` ist `Lufia2SceneRunMapText`. Der Aufruf wählt Mapindex × 8 in der Tabelle ab `$87:8010`, liest Scriptpointer/Bank und führt den Scene-Text-/Eventpfad `$80:9CB8` vor dem Saved-Actor-Restore aus.
+- `$80:C1C3` sucht den ersten freien `$FF`-Eintrag in einem 40-Slot-Spritearray und setzt DP `$A7`; bei vollem Array signalisiert Carry. Das belegt einen Slot-Allocator-Pfad, nicht 40 gleichzeitig sichtbare NPCs.
+- Offen: konkrete Map-Scriptinhalte, Wirkung der Tabellenbytes und tatsächliche Sichtbarkeit/Platzierung pro Map. Keine ROM- oder Laufzeitprüfung.
