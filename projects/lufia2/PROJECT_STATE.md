@@ -53,3 +53,7 @@ For each next subsystem, state the exact source revision/files and evidence; cla
 ## Event VM bounded source audit
 
 The existing event VM report now includes an additional dispatch-budget audit: 155 unique IDs appear in opcode comments in the pinned source enum, `$80:E5A4` is indexed by `opcode*2`, and a weighted 4096 per-tick budget can hand off at `$80:CC3F`. Heavy opcode families add 63 or 255 units. This is source coverage only; full ROM table values, every operand contract, event data joins, and reachability remain open. No build, tests, emulator run, or ROM verification were done in this pass.
+
+## Text VM interpreter pass
+
+Expanded the dialogue report with byte-class thresholds, the `$80:CA14` indexed command dispatch, subscript/pointer-bank handling, glyph-to-VRAM upload and delay order, and choice/variable branching. Coverage is still source-only: the exact US-ROM text/command tables and concrete NPC dialogue graph were not examined. This pass used no ROM and ran no build/tests/emulator.
