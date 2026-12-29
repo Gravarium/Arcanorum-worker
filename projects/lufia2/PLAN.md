@@ -1111,3 +1111,5 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `Ctrl+R` lädt den nach dem ersten Frame erstellten Power-On-Snapshot. SRAM wird davor temporär gesichert und danach restauriert; die INI-Dateien bleiben außerhalb dieses Resetpfads.
 - SNES-Spielstände bleiben davon getrennt: vier SRAM-Dateien/Slots im Originalspielpfad. „INI zurücksetzen“ ist daher eine Host-Einstellungssache, kein SNES-Spielreset.
 - Quellbefund am Recompiler-Pin `8c0c315d036ce38f48c18c1c766c78c7082e180b`; kein GUI-Laufzeittest und kein Dateilöschtest durchgeführt. Vollständiger Settings-Reset-UI-Pfad bleibt offen.
+
+- Ergänzende Suche nach Factory-/Reset-to-defaults-Funktionen über Recompiler-`src`, `ports`, `scripts` und gepinntes Platform-Submodul: keine Funktion in den untersuchten Pfaden gefunden. Externe Launcherbibliotheken bleiben als mögliche unabhängige UI-Ebene außerhalb dieses Negativbefunds.
