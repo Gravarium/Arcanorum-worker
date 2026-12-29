@@ -176,9 +176,9 @@ The host settings report now maps both key-scoped Lufia setting persistence and 
 The save report now records `saves/lufia2.srm` → `saves/save.srm` migration guards, the Japanese-root exclusion, and the difference between normal shutdown's direct SRAM write and the checked temp/backup variant. A readable but partial generic SRAM file suppresses migration by source rule; actual corrupt/partial compatibility and failure recovery remain untested. No ROM/save fixture was used.
 
 
-## Test availability clarification
+## Test availability and focused capsule harness
 
-Confirmed via `ctest --test-dir build/decomp-tests -N` that there are zero registered tests. CMake configuration explains why: decomp resource-cli registration requires a top-level decomp configure; the host embeds that project and forcibly disables platform smoke tests; the optional root battle test source is absent. Treat this as unavailable test coverage, not test success. The coverage ledger now records this limitation. No test binaries or behavior were executed.
+`ctest --test-dir build/decomp-tests -N` still reports zero registered tests; the embedded decomp CMake does not register its top-level resource-cli test and the root disables optional platform smoke tests. To add a reproducible check despite that gap, archived `tools/capsule_resume_test.c` and documented a standalone build/run command in `README.md`. A fresh standalone `lufia2_decomp` build succeeded, and the harness compiled with `-Wall -Wextra -Wpedantic -Werror` and passed 178 synthetic checks for capsule offset math, saved level/24-bit experience/stat load/store, record-pointer math, level cap, and ability unlock conditions. It is not a ROM runtime test and does not cover capsule feeding tables. The coverage ledger records both the zero-test CTest status and this harness result.
 
 
 ## Manifest coverage metric
