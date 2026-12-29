@@ -62,15 +62,22 @@ int main(void) {
                  sizeof queue_before) == 0,
           "null pointer leaves queue untouched", &checks);
 
-    /* A nonzero pointer with status bits in mask $2C is ineligible. */
+    /* Every status byte intersecting mask $2C must reject before queue work. */
     bus.bytes[((uint32_t)DB << 16) + CAPSULE_PTR] = 0xdfu;
     bus.bytes[((uint32_t)DB << 16) + CAPSULE_PTR + 1u] = 0x10u;
-    bus.bytes[((uint32_t)DB << 16) + CAPSULE_STATUS] = 0x2cu;
-    (void)Lufia2BattleQueueCapsuleTurn(&memory, &cpu);
-    Check(memcmp(queue_before,
-                 bus.bytes + ((uint32_t)DB << 16) + TURN_QUEUE,
-                 sizeof queue_before) == 0,
-          "no-turn status leaves queue untouched", &checks);
+    for (unsigned status = 0u; status <= 0xffu; ++status) {
+        if ((status & 0x2cu) == 0u) {
+            continue;
+        }
+        bus.bytes[((uint32_t)DB << 16) + CAPSULE_STATUS] = (uint8_t)status;
+        memset(bus.bytes + ((uint32_t)DB << 16) + TURN_QUEUE,
+               0x5au, sizeof queue_before);
+        (void)Lufia2BattleQueueCapsuleTurn(&memory, &cpu);
+        Check(memcmp(queue_before,
+                     bus.bytes + ((uint32_t)DB << 16) + TURN_QUEUE,
+                     sizeof queue_before) == 0,
+              "masked status leaves queue untouched", &checks);
+    }
 
     printf("capsule turn eligibility checks: %u passed\n", checks);
     free(bus.bytes);
