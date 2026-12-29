@@ -698,3 +698,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Resultatwert `1` ist in den beiden Feldern getrennt belegt; eine gemeinsame fachliche Deutung bleibt offen.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload oder Laufzeitbeobachtung.
 - Nächste Arbeit: Callerspezifische Branches nach `$83:ACEF` über `RunSessionSelection` hinaus bis zum ausgewählten Map-/Transitionziel verbinden, ohne die unbekannten Resultatlabels zu ergänzen.
+
+
+### ResumeSessionSetup-Mapreentry am 2026-12-29
+
+- Geprüft: `field_session_setup.c`, `field_map_load.c`, `field_map_install.c`, `field_reload.c`, `scene_bootstrap.c`, `field_cell_edges.c`, Actor-Rebuild und Sprite-Reset; Adressen gegen den gepinnten Funktionsindex abgeglichen.
+- Im Resumezweig folgt auf Map-Eventinitialisierung, Scene-Recordbasis und Mapheader das Reset-/Rebuild von Sprite- und Actorzustand. Zwei `A=$10`-/Reloadbyte-Tests stehen vor Maptext- und Mapinstall-Child. Danach folgen Cell-Edge-Trace, Songpfad, Scrollspeed-Reset, `FieldReloadMap`, Fade-in und Übergabe an `$83:8000`.
+- Reloadbit `$10` bleibt semantisch unbenannt. Die direkte Resume-/Map-Reloadsequenz ruft `$83:ADDF` nicht auf; keine pauschale Aussage über indirekte Kinderwirkungen.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
+- Nächste Arbeit: Übergabe der Mapdestination- und Reloadfelder in `FieldLoadMapHeader`/`FieldInstallMap` bis zur ersten Event-/Objectinitialisierung weiter verbinden.
