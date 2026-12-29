@@ -26,6 +26,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/rng.md` | RNG- und Seedbefunde, synthetische Prüfresultate und offene Eingabequelle |
 | `research/ancient-cave.md` | Generatorphasen, Ressourcen-/Lootbefunde und offene Graph-/Persistenzpfade |
 | `research/events-and-puzzles.md` | Event-VM-/Rätselgrundlagen und dokumentiertes Secret-Skills-Cave-Beispiel |
+| `research/quests-and-story.md` | getrennte Event-/Textflags, Condition-Branches und Questzuordnungsstatus |
 | `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade |
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
 | `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde |
@@ -39,7 +40,6 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 
 Folgende Namen stehen in der vorgesehenen Forschungsstruktur, sind im Branch bei diesem Abgleich aber nicht abrufbar:
 
-- `research/quests-and-story.md`
 - `research/menus-and-save.md`
 - `research/region-differences.md`
 
