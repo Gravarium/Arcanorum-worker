@@ -181,3 +181,22 @@ Die Shop-Callerfolge ist am gepinnten Decomp-Quellcode über Auswahl, Mengenlimi
 **Beleggrenze:** Preisfeldoffset, Rabattbedingung, Multiplikation, Mengenlimit, Sale-Flagtest, Inventory-Receive/Slot-Decrement, Check-/Spend-/Credit-Caller und Goldcap sind Quellbefunde. Konkrete Itempreise/-namen, Shoplisten, Stockdaten, Bedeutung der $167-Discount-ID, Modezuordnung zu sichtbaren Shoptypen und Original-Laufzeitbeobachtung bleiben offen. Keine ROM- oder In-Game-Prüfung.
 
 **Fundstellen:** src/menu/menu_shop_preparation.c (purchase/sale preparation, equipped count), src/menu/menu_shop_transactions.c (buy/sell/quantity), src/menu/menu_shop_equipment.c (item receive), src/menu/menu_shop_dispatch.c (pay selection), src/menu/menu_shop_exchange.c, src/menu/menu_spell_shop.c (price adjustment), src/menu/menu_context_services.c (gold credit), src/menu/menu_price_followup.c (gold check/spend), src/item/inventory_selection.c (packed receive), src/item/item_commands.c (slot decrement), src/system/wram.h.
+## Zauberladen: Lernprüfung, Speicherliste und Zahlung
+
+Der Spell-Shop hat einen eigenen Kaufpfad. Er verwendet Spellrecord-Preisoffset $10, pro Memberrecord einen Spelllistenbereich ab Offset $96 und die 16-Bit-Goldcheck-/Spendroutinen. Keine konkreten Spellrecords oder Listenpayload wurden hier aus der ROM gelesen.
+
+### Lernbarkeit und bekannte Zauber
+
+- Die Spell-Shop-Vorbereitung lädt die gewählte Spell-ID und den Spellrecord, stellt die aktive Partyzahl bereit und läuft über jedes aktive Partylistenmitglied.
+- Die Memberstatusroutine fragt zuerst die Member-/Recordkennung ab und AND-verknüpft sie mit dem Spellrecordbyte bei Offset $0B. Ein Nullresultat setzt UI-Statuswert 2; ein Nichtnullresultat geht in die Spelllistenprüfung. Diese Rohbitprüfung ist belegt; aus den Records allein wird keine Klassen-/Jobbezeichnung erfunden.
+- Für die Listenprüfung wird der Memberrecordpointer plus Offset $96 verwendet. Es werden höchstens 36 Bytes gelesen; jeder Eintrag wird mit $7F maskiert und mit der ausgewählten Spell-ID verglichen. Ein Treffer setzt UI-Statuswert 3; kein Treffer nach 36 Einträgen setzt UI-Statuswert 0.
+- Bei Kauf bestätigt die Memberauswahl den Status: Wert 2 zeigt eine Ablehnungs-/Hinweismeldung, Wert 3 eine bereits-bekannt-Meldung; nur der andere Status geht zum Goldcheck. Diese Werte werden hier als Codezustände benannt, nicht als wörtliche Dialogtexte.
+
+### Preis, Abbuchung und Speicherung
+
+- Das Spell-Shop-Setup lädt den Spellrecord und übernimmt das Wort an Recordoffset $10 als Preisbasis. Es läuft durch denselben Purchase-Price-Adjustment-Helper wie der Item-Shop; die konkrete Recordpreiszahl bleibt ohne Payload offen.
+- Die Lernaktion prüft den 24-Bit-Goldbestand gegen WRAM_MENU_PURCHASE_PRICE. Bei ausreichendem Gold wird die Auswahl belastet und danach der Memberrecordpointer ermittelt.
+- Der Store-Helper addiert $96 zum Memberrecordpointer und sucht die ersten 36 Spellbytes. Beim ersten Wert $FF schreibt er WRAM_MENU_SELECTED_SPELL hinein und aktualisiert die Figurendarstellung. Er beendet nach Einfügen; Speicherreihenfolge ist daher erstes freies Byte in diesem Bereich.
+- Im sichtbaren Lernhandler folgt nach erfolgreichem Goldcheck die Abbuchung, der Store-Aufruf und der Shopabschluss. Ein voller Spelllistenbereich wird vom Store-Helper nicht explizit als Fehler zurückgemeldet; die Lernbarkeitsroutine prüft nur auf schon bekannte ID, nicht auf freien Slot. Ob übergeordnete Daten-/Regeln diesen Zustand ausschließen, bleibt offen.
+
+**Fundstellen:** src/menu/menu_shop_spell.c (Lufia2MenuShopLearnSpell, Lufia2MenuShopStoreLearnedSpell), src/menu/menu_shop_member_spells.c (member status/list scan), src/menu/menu_spell_shop.c (spell price setup/rows), src/menu/menu_shop_dispatch.c (Goldausgabe), src/menu/menu_price_followup.c (Goldcheck/spend), src/system/wram.h.
