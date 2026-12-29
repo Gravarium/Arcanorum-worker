@@ -38,3 +38,14 @@ Das unterscheidet den mapheaderbezogenen 10-Byte-Lauf von dem punktbasierten 3-B
 **Bestätigt aus Source:** verschiedene lokale Recordfamilien teilen die Basis `$7E:F000`; `Lufia2FieldLoadMapHeader` wählt normale oder Cave-Headerquelle, setzt den Zielbereich auf `$F000`, ruft `$83:057D` auf und iteriert anschließend mapheaderbezogene Records in 10-Byte-Schritten; Pending-Object-Initialisierung liest eine Recordliste in 3-Byte-Schritten; der Interaktionstrigger nutzt einen 3-Byte-Punktrecordvertrag.
 
 **Offen:** genaue Loadersemantik von `$83:057D`, konkrete Datenoffsets und Bytes für jeden Maptyp, genaue Überlagerungs-/Lebensdauerreihenfolge, vollständige Kopiergrenzen und ursprüngliche Map-/Event-/Scene-Verknüpfungen.
+
+
+## Scene-Grafik-Records sind ein eigener Recordpfad
+
+`IndexSceneRecords` in `field_scene_graphics.c` liest für normale Maps zunächst ein Byte aus `$CFFBA6 + mapID`. Null bedeutet in diesem Codepfad „keine Scene-Resource-Liste“; sonst wird der Wert um eins verringert und mal zwei als Index in `$CFFC98` verwendet. Bei Cave-Maps kommt der Listenpointer stattdessen aus `WRAM_CAVE_SCENE_RECORD_LIST`. Beide Pfade setzen anschließend DB `$A1` für den Ressourceninhalt.
+
+Am Ressourcenpointer liest der Code bei Offset `+2` ein Byte und maskiert es mit `$7F` als Schleifenzähler. Ab Resource-Offset `+3` folgen 16-Bit-Offsets; für jeden Eintrag wird der Resourcepointer zum Offset addiert. Die Routine speichert den daraus gebildeten Datensatzpointer in `WRAM_FIELD_SCENE_RECORD_OFFSETS` und kopiert zwei Headerbytes aus dem Recordanfang in `WRAM_FIELD_SCENE_RECORD_HEADER_WORDS`. Nach den Einträgen schreibt sie einen Nullterminator in die Offsetliste. Der Zweck des unmaskierten Count-Bits und die konkreten Headerfeld-Semantiken sind nicht aus diesen wenigen Zeilen allein ableitbar.
+
+Dieser `$A1`-Scene-Grafikpfad unterscheidet sich von den mapabhängigen Dialog-Szenenrecords, deren Basis/Bank in `field_bootstrap.c` aus `$87:8010/$87:8012` berechnet wird. Er unterscheidet sich ebenso von Feld-Eventscript-Offsets ab `$8F:8000` und Object-Condition-Listen ab `$91:B8B5`. „Scene“ bezeichnet hier mehrere Quellsubsysteme; die Datenblöcke sind nicht als ein gemeinsames ROM-Recordformat zu behandeln.
+
+**Gesichert:** Map-ID-/Cave-Verzweigung, Tabellenbasen `$CFFBA6/$CFFC98`, Bank `$A1`, maskierter Count und Offset-/Header-Staging. **Offen:** Tabelleninhalte, der Sinn des Count-MSBs, alle Headerfelder, payload-Größen und konkrete mapbezogene Grafikressourcen.
