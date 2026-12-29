@@ -51,6 +51,17 @@ The save-menu decoder at `$82:F22B` first checks the save-file validity path, th
 
 These are preview-source contracts, not complete semantic labels for the saved header fields. By the state-packer layout, `$7E:3BCE..$7E:3BD1` is the last four bytes of the five-byte block copied from field header `$7E:0A7B`; `$7E:3BF4/$3BF7/$3BF8` fall at field-state offsets `$22/$25/$26` in the subsequent copy. The menu reads these bytes after decrypting the whole save record. This proves their use in preview construction, not their meaning in gameplay. The first five preview bytes come directly from the first five-byte block copied from the party record at `$7E:0BAD`.
 
+## Save-buffer reuse and trailing-byte provenance
+
+The save work area is the 2 KiB WRAM range `$7E:3800..$7E:3FFF`, but it is phase-reused:
+
+- `Lufia2ReadGameFile` decrypts the saved record into the buffer across the full `$800`-byte slot, including the final 36 bytes under discussion.
+- `ClearSaveWorkBuffer` writes zero across all `$800` bytes when the game clears a save slot.
+- Battle command setup writes only the first `$C0` bytes at `$7E:3800..$7E:38BF` as staging. Battle tile-rectangle code later uses `$7E:3800` as a source buffer; the inspected copy path reads that source and writes to the field-layer tilemap. Menu alternate-graphics selection reads the byte at `$7E:3810`.
+- Normal save packing overwrites the captured field prefix and the mapped serialized payload, then calculates a checksum. It does not clear the full 2 KiB buffer first.
+
+Thus a continuation save after a valid record was loaded can leave prior decrypted bytes in the trailing 36-byte span, because both pack and restore ignore that span. A clear-slot operation zeroes it, while a new-game save's exact value depends on prior initialization/use not resolved here. These are source-path implications, not evidence that the game assigns semantic meaning to those bytes. The buffer alias explains how bytes can persist; it does not identify their intended format role.
+
 ## Host SRAM persistence
 
 The game info sets the SRAM file path to `saves/save.srm` for the non-Japanese path and the configured Japanese save directory for Japanese language. The Lufia entry calls `RtlMigrateLegacySram("lufia2")` after anchoring the working directory to the executable and before config parsing. After `SnesInit`, it ensures the save directory and calls `RtlReadSram`, which calls migration again with the game-info title before opening the generic path. In the pinned `snesrecomp` dependency, migration runs only when the save root is exactly `saves`, the legacy title is nonempty, and `saves/save.srm` does not already exist. It copies `saves/<legacy_title>.srm` in 4 KiB chunks into `saves/save.srm`; it does not delete the legacy file, and the copy loop does not check write/close errors. Existing generic SRAM wins and suppresses migration.
