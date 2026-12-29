@@ -19,6 +19,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/battle-target-action-arithmetic.md](research/battle-target-action-arithmetic.md) — target-action order, action-record fields, scaled RNG and 65816-width HP/MP arithmetic.
 - [research/battle-turn-order.md](research/battle-turn-order.md) — enemy/capsule priority randomization, party priority path, shared RNG consumption and stable queue insertion.
 - [research/battle-enemy-effect-scripts.md](research/battle-enemy-effect-scripts.md) — enemy target scanning, effect-script record initialization and the boundary between effects and enemy action policy.
+- [research/battle-action-execution-pipeline.md](research/battle-action-execution-pipeline.md) — queued turn-record loading, action preparation and action-type dispatch; enemy choice policy remains open.
 - [research/shared-rng-seed-refill.md](research/shared-rng-seed-refill.md) — shared 55-byte RNG table, boot seeding, XOR refill, scaled draws and cross-system state implications.
 
 ## Working basis
