@@ -55,3 +55,8 @@ Inspected the Lufia entry call sites and the pinned `snesrecomp` RTL source. Doc
 ## Save payload pack/unpack structure
 
 Traced the `$85:C954` state-packer and `$85:C669` restore path plus party/capsule helpers in the pinned decompilation. Recorded the `$7E:3BC8` payload start and `$0435` length, the two 5-byte copies, 234-byte field-state copy, 256-byte packed item-count copy, seven `$BE`-stride party input records, party six-bit compression/sentinel behavior, capsule field regions, and 63+28-byte raw tails. Updated the save report, coverage table, and project state. Exact compressed output cursors, several semantic labels, ROM-backed fixtures, and runtime validation remain open; this pass did not run tests or modify game behavior.
+
+
+## Save payload cursor reconciliation
+
+Counted sequential output writes in the pinned party and capsule serializers. The party routine emits 61 bytes per input record and capsule packing emits 23; combined with the previously mapped prefix and 91 raw-tail bytes, these account for 1,041 bytes of the declared 1,077-byte payload, leaving 36 bytes with no writer identified in the traced helpers. Checked the stat-bit and party-stat child routines for X cursor changes; they do not account for the difference. Updated the save report, coverage, and project state. The remaining span is marked unknown, not padding; no fixture or runtime test was available/performed.
