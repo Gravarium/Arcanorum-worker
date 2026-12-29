@@ -101,3 +101,7 @@ Added source-traced start/transition/resume record codes, map-text pointer pair 
 ## Battle turn queue audit
 
 Added source-traced queue ordering: actor plus 16-bit priority records, descending sort, stable equal-priority insertion, enemy/capsule status gating, randomized spread path (`$0D`, two draws), and party base+bonus path. Recorded D-register-dependent underflow correction and left full-capacity queue behavior unverified. No battle runtime or ROM fixture was used.
+
+## Battle turn queue capacity follow-up
+
+Bounded normal collection to four party slots, six enemy slots and one capsule slot (11 active maximum with a 12-slot turn queue). Documented `$FF` invalidation tombstones, left-compacting removal and final-slot zeroing. The insertion primitive itself is unguarded for nonstandard duplicate/extra insertions; no universal overflow claim is made.
