@@ -467,3 +467,8 @@ Searched the full pinned checkout: the `tests/spc_driver` comparative suite name
 ## Poker hand evaluation pass
 
 Added a source map for the five-word hand preparation, rank-byte sorting, repeated-rank counting, straight/flush detection, class/row score fields, four-seat rank ordering, and the tie-versus-pot-award branch. It preserves raw machine class codes and does not invent all poker labels or imply ROM/runtime parity. The archive README now links the report. Raw card/deck tables, full opponent policy, class-name cross-checks, and deterministic ROM fixtures remain open. See [the poker report](research/poker-hand-evaluation-source-map.md).
+
+
+## Poker opponent decision and stake paths
+
+Extended the poker report from hand ranking into opponent behavior. Source initializes three profile index/value pairs and the decision helper uses rank order, round count, profile value, current stake, and `Lufia2RandomScale` to select action byte 0/1/2. The caller maps those bytes to fold, accept/call, or raise; raised stake is bounded at 99. The response helper independently decides whether an opponent matches a changed stake or folds. Exact profile meanings, random sequence/odds, and game-facing opponent styles remain unknown. See [the poker report](research/poker-hand-evaluation-source-map.md).
