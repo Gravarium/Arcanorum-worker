@@ -1,0 +1,29 @@
+# World-map movement and vehicle-state path
+
+Source inspected at the pinned root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, notably `world/world_map_player.c`, `world/world_frame_callers.c`, `world/world_scene.c`, and the world-map WRAM declarations. This is separate from the field-map terrain probe documented in [field movement](field-movement-and-collision.md).
+
+## Directional step and tile class
+
+The four one-tile directional entries are `$86:98C6/$98CD/$98D4/$98DB`. They adjust the 16-bit target X or Y by one and stage heading values `$0000/$4000/$8000/$C000` for north/west/south/east, then call the shared move check.
+
+`$86:9A71` reads the class for the target world-map tile. It resolves the selected world-map block and the target's low X/Y bits to an intra-block offset, follows the primary or secondary tile list selected by the index sign, then reads a byte through the tile-class table pointer and masks it with `$F0`. Thus the compared value is a class nibble in the high half of a table byte, not the metatile ID itself. The actual table contents are not described by these code paths.
+
+The move check first calls `$86:9AB8` (stopped-arrival check). If that child reports no arrival, the class check uses these branches:
+
+- When the byte at `$7E:09E1` is zero, class values below `$30` call the normal accept helper. Values `$30` or above fall through to a special `$7E:057C`/high-button-bit-`$80` gate; if that does not accept, a helper runs and the move is rejected.
+- When `$7E:09E1` is nonzero and class is not `$40`, any nonzero byte at `$7E:09E0` accepts. With `$7E:09E0` zero, class `$30` accepts directly; any other non-`$40` class runs a helper and restores the player object before acceptance.
+- When `$7E:09E1` is nonzero and class equals `$40`, acceptance requires nonzero `$7E:057C` and high-button bit `$80`; otherwise the normal helper runs and the move is rejected.
+
+The normal accept helper updates the active world object’s `OBJECT_MOVING` byte to 1 and clears carry. Rejection sets carry. These are control-flow facts only; no source evidence here names classes `$30` or `$40` as land, water, or a particular vehicle restriction.
+
+## Vehicle activation and restoration
+
+`$86:A1C5` (activate) reads the active object pointer, writes `$FFFF` to that object's Y field, sets the active-object selector to 1, clears the vehicle scene phase, sets `$7E:09E1` to `$FF`, indexes song data at `$86:A410` with the byte at `$7E:09E0`, and passes the selected song to `$86:D35D`.
+
+`$86:A1EC` restores the player object selector and copies X, Y, and pose from the return-object record at `WORLD_MAP_OBJECT_TABLE + $1D`; it rebuilds animation through its child calls, clears `$7E:09E1` and world move phase, and selects song 0. In world-scene input handling, `EnterVehicleBody` and `LeaveVehicleBody` initiate animated transitions and update target-state/resource fields; they are separate from the per-step class gate.
+
+The names used by `world_map_player.c` are context-specific aliases: `WORLD_VEHICLE_KIND = $7E:09E0` and `WORLD_VEHICLE_ACTIVE = $7E:09E1`. `world_scene.c` names the same addresses `WORLD_TARGET_STATE` and `WORLD_TARGET_PENDING`. Treat them as shared WRAM whose meaning depends on the current world-scene phase, not as permanent independent vehicle fields. The byte at `$7E:057C` and song-table payload values remain unnamed/unread in this report.
+
+## Evidence limits
+
+This maps source-level class lookup, movement gates, object fields, and activation/restore calls. It does not identify original table values, vehicle names, map-specific terrain, special button meaning, or event/script semantics; nor does it validate any route against the original ROM. Exact ROM-backed table and runtime evidence remain open.
