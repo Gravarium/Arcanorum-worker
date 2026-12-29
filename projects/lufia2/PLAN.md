@@ -1009,3 +1009,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Eine WRAM-Zuordnung remappt anschließend Enemy-Zielmasken (High-Bit $80) in Actionfeldern und Turnqueue. Queueiteration endet beim Actorbyte 0; $FF wird als Sonderwert nicht remappt.
 - Quellbefund am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590. Externe Caller-/Laufzeitbedingungen, konkrete Encounterpositionen und Actor-/Action-Recordsemantik bleiben offen; keine AI-Tabellenpayload und kein ROM-/In-Game-Test.
 - Bericht: research/battle.md.
+### Laufzeit-Gegnerinsert und Slotgrenze analysiert am 2026-12-29
+
+- Geänderte Dateien: research/battle.md, README.md.
+- $85:E412 ($85:E4E5 Vorbereitung) sucht eine Spalte, allokiert den ersten Nullpointer von sechs Enemy-Slots und lädt den zugehörigen Pointer aus der Tabelle ab $85:9EC8. Danach folgen Werte-/Breiten-/Höhenabrufe und mehrere Sprite-/Battle-Rebuild-Handoffs.
+- RandomScale(100) wird mit dem gelieferten Chancebyte verglichen; SBC-Carry → ROL → XOR 1 setzt ein Displayflag. Chance-/Flagsemantik bleibt payloadabhängig.
+- Kein expliziter Full-Slot-Abbruch im First-Free-Loop und kein sichtbarer Branch auf den Platzierungsrückgabewert $FF in der Einfügeroutine. Verhalten bei Kapazitätsgrenze/fehlendem Platz deshalb offen, nicht erfunden.
+- Quellbefund am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590; keine ROM- oder In-Game-Prüfung. Triggercaller und konkrete Gegner-/Variantendaten offen.
+- Bericht: research/battle.md.
