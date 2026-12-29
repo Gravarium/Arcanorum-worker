@@ -392,3 +392,8 @@ Materialized checkout and verified root/submodule pins with a clean worktree. A 
 ## Capsule food selection and inventory path
 
 Traced `$82:C683` from selected-record load through its special-form and normal-food branches, cross-checking C with the USA code listing. Confirmed the branch-specific `$82:FAD0` quantity decrement order, table-driven tier selection at `$8E:E466`, amount lookup at `$8E:E48A`, special-form tables `$8E:E49A/$E4A8/$E4B6`, and the `$7E:154F` amount buffer feeding per-Capsule meter bytes at `$7E:11C2+ID`, capped by `$20`. Added the bounded path and clear unknowns to the capsule report and coverage ledger. Table values and complete menu/particle caller order remain unverified; no ROM/runtime check or tests were run.
+
+
+## Capsule food table layout bounds
+
+Cross-referenced feeding table base constants and index widths. Recorded a 16-byte amount region; seven two-byte positions for each per-Capsule evolution/reversion item map; and seven-byte regions for reversion forms and initial levels, each bounded by the next named table base. Left the food-threshold table count explicitly unresolved: word reads advance by two, but the next named base is at an odd offset and the loop itself has no range check. Updated the capsule report and coverage. These are source-layout deductions only; no ROM bytes or values were read.
