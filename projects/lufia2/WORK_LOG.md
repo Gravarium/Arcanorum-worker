@@ -15,7 +15,7 @@ This is a record of work represented in this archive. “Mapped” means source 
 | Field movement and collision | Mapped fine/tile coordinate arithmetic, occupancy, directional masks, and height probes. | Full flag meanings, all callers, pushes/vehicles, and runtime cases remain open. |
 | Graphics | Mapped PPU line history, frame capture, eligibility, ownership, and fallback boundaries. | Original asset completeness and full visual parity remain unverified. |
 | Audio | Mapped host/APU boundary and SPC command/data transfer paths. | No complete ROM-backed track/sample inventory or PCM parity evidence. |
-| Actors, objects, scripts | Preserved the bounded VM dispatch and object lifecycle investigation. | Full opcode, dialogue content, caller, and event coverage is incomplete. |
+| Actors, objects, scripts | Preserved the bounded VM dispatch/object lifecycle investigation; mapped battle actor markers to the four party, one capsule, and six enemy pointer slots. | Full opcode, dialogue content, caller, event, and runtime population coverage is incomplete. |
 | Battle flow | Mapped encounter generation/loading, party/enemy/capsule turn queueing, three-byte queue execution, descending 16-bit insertion with stable equal-priority ordering, selected script action-request producers, action-type dispatch, standard attack setup, target-count scaling and per-target work-copy flow, HP/MP/stat/status application, status-tick presentation, and source-level outcome checks. | Full script opcode/caller coverage, remaining action handlers, target rules, RNG consumption, input tables, and ROM runtime behavior remain open. |
 
 ## Validation actually recorded
