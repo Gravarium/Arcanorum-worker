@@ -108,3 +108,8 @@ Die beiden Cleanup-/Persistenzhelfer nach dem Battle-Mainloop sind jetzt bis zu 
 ## Neuester Befund: Battle-Setup-/Exit-Menüpersistenz
 
 Das Setup-/Exit-Paar für Battle-Submenuzustand ist dokumentiert: ein 28-Byte-Puffer speichert sieben temporäre 7-Byte-Slots als je vier Bytes; Load und Store verwenden Nibble-Differenzen. Zusätzlich nullt $85:EDDB 16 Bytes ab Offset $15 in jedem belegten Battle-Partyrecord, bei Setup und Exit. Die sichtbare Feldsemantik bleibt offen. Details: [research/battle.md](research/battle.md); statischer Quellbefund ohne ROM-/Laufzeittest.
+
+
+## Neuester Befund: Encounterrecord-Rundreise und Source-Gates
+
+Die 10-Byte-Encounterrecordtabelle ab $7FF756 wurde writer-/readerseitig verbunden. Source 0 lädt den Resource-Slot direkt; Source 1–254 generiert temporär Slot 0; Source $FF nutzt einen Special-Encounter-Payload. Der Post-Loop speichert Restgruppen nur bei Source ungleich 1/$FF. Da die Weltkarte Source 1 setzt, schreibt dieser Post-Loop für Weltkartenkämpfe keine Restgruppen in die Slot-Tabelle. Ob Resource-Slots anderer generierter Quellen später als Source 0 gelesen werden, bleibt offen. Details: [battle.md](research/battle.md) und [world-map-and-encounters.md](research/world-map-and-encounters.md).
