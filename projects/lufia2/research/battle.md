@@ -420,3 +420,17 @@ Der vorherige Abschnitt fasst die Rundengrenzen bereits zusammen. Der aktuelle P
 **Fundstellen:** `src/battle/battle_status_recovery.c` (`StatusScan`, `StatusCureRolls`, `$85:8F67/$85:9099`), `src/battle/battle_status_support.c` (`BattlePrepareStatusTarget`, `Lufia2BattleTickStatusMessage`), `src/battle/battle_internal.h` (Downed-Maske), `src/system/wram.h`.
 
 **Prüfgrenze:** statischer Quellpfad am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`; kein ROM-Recordvergleich und kein Original-Laufzeittest.
+
+### Kampfzielauswahl: Records, Modi und veröffentlichte Zielmaske
+
+Der UI-Zielwähler bei $81:D4E0 baut zuerst einen eigenen Satz von 4-Byte-Zielrecords und gibt nach Auswahl eine Bitmaske zurück. Diese Ebene ist von der späteren Aktionszielwirkung getrennt.
+
+- Der WRAM-Satz enthält fünf Party-Zielrecords und sechs Gegner-Zielrecords. Die vier aktiven Party-Battlepointer werden in die Partyrecords übernommen; ein Nullpointer markiert den Slot als nicht verfügbar. Der zusätzliche Capsule-Zielplatz wird in diesem Builder ausdrücklich auf nicht verfügbar gesetzt. Die sechs Gegnerrecords werden einzeln über $81:B8B1 vorbereitet; die Routine übernimmt die zurückgegebenen Verfügbarkeits-/Koordinatenbytes in den UI-Record.
+- Pro Record belegt der Code einen 4-Byte-Stride. Offset +2 ist das Verfügbarkeitsbyte, Offset +3 das Selected-Byte. Null bedeutet im UI-Record verfügbar beziehungsweise nicht ausgewählt; ein gesetztes Byte bedeutet nicht verfügbar beziehungsweise ausgewählt. Die ersten beiden Bytes werden aus einem ROM-Tabellenpfad oder dem Gegner-Helper übernommen und hier nicht fachlich weiter gedeutet.
+- Das Low-Bitpaar der Auswahlanforderung wählt den Bestätigungsmodus: Wert 2 bestätigt direkt den aktuellen einzelnen Cursor; Wert 3 markiert Partyziele und beendet die Auswahl, sobald die Summe der Selected-Bytes $FE erreicht. Andere Werte verwenden Markieren/Bestätigen: ein Druck markiert das aktuelle Ziel, ein weiterer Druck bei markiertem Ziel veröffentlicht die Auswahl. Abbrechen entfernt erst eine Markierung; ohne Markierung beendet es die Auswahl.
+- „Alle“ invertiert die Selected-Bytes auf der aktuell gewählten Seite. Die veröffentlichte Maske wird danach nur aus Records gebildet, die verfügbar und markiert sind. Partyziele bilden die niedrigen Positionsbits; die Gegnerseite ergänzt das Seitenbit $80. Diese Maske geht in den Action-Request und wird später vom Zielresolver über das niedrigste gesetzte Bit in einen Actorrecordindex umgewandelt; für Gegner kommt dort der Indexoffset 5 hinzu.
+- Die Cursorbewegung unterscheidet Seiten: links/rechts läuft über Slots und wechselt am Rand zwischen Party und Gegnern. Hoch/runter verwendet für die Party Nachbartabellen; ein Ende führt zur jeweils anderen Seite. Ein inaktiver/ausgefallener Record wird beim Setzen des Cursors übersprungen.
+
+**Beleggrenze:** Die Recordkonstruktion, Modi, Markierungsbytes, Maskenbildung und anschließende Indexauflösung stammen aus dem Quellcode. Die ROM-Tabellenbytes an $97:B5C9, konkrete Gegnerkoordinaten-/Verfügbarkeitswerte, UI-Szenenbeschriftungen und Aktionsbedeutung jedes Modus sind ohne Payload nicht identifiziert. Kein ROM- oder In-Game-Test.
+
+**Fundstellen:** src/battle/battle_targets.c (Lufia2BattleChooseTargets, TargetBuildPartyRecords, TargetBuildEnemyRecords, TargetPublishSelectionMask, TargetAccept, TargetCancel), src/battle/battle_util.c ($81:B264, $81:B2B5, lowest-bit target resolver), src/system/wram.h (target-record blocks).
