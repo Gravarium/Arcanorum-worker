@@ -90,5 +90,6 @@ Beim geprüften Layout ergab der Lauf:
 | `$91:B8B5` | `0x08B8B5` | maps, Run 1219 | Map-ID-indexierter 16-Bit-Zeiger auf Objektbedingungsliste in Bank `$91` |
 | `$8F:8000` | `0x078000` | graphics, Run 1214 | Eventscriptoffsettabelle laut Feldloader |
 | `$95:FA5B` | `0x0AFA5B` | tables, Run 1220 | Spellrecord-Pointertabelle |
+| `$85:9EEC` | `0x029EEC` | tables, Run 986 (Typ 6) | Actionrecord-Pointertabelle; offset `0xE9` in Run 986, actual pointer bytes live in omitted `tables.dat` payload |
 
 Die Typnamen sind Exportgruppen aus `gamedata`, nicht sichere Bedeutungen der Bytes: Eine vom Code als Eventscript-Tabelle verwendete Adresse liegt laut Split im Typ `graphics`. Das Tool identifiziert den Storage-Run, nicht die Datenstruktur. Es enthält keine Payload und ersetzt kein ROM-Dekodieren. Die genauere Quellverkettung von Mapheader, Eventscriptbasis und Objektbedingungsliste steht in [Map-/Eventindex](research/map-and-event-index.md). Mit verfügbarer Payload können die konkreten Records gezielt extrahiert und gegen Feld-/Spellcode abgeglichen werden.
