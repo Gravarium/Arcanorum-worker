@@ -285,3 +285,7 @@ Direct source-zero battles select a field record at `$7F:F756 + 10 * $7F:F8A4`; 
 ## Battle outcome and field return
 
 Outcome scan `$85:9418` checks four party and six enemy pointers; non-null records with status bit `$04` clear count as present. It writes result 0 when no enemy remains, or 1 when no party remains while enemies do. The field transition routes result 1 on maps `$F0/$F1` through `$84:8B9C` and otherwise to `$83:ACEF`; non-1 results return through field fade, source-dependent `$83:B8BF`, and `$80:E722`. Exact special-map/event semantics remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+### Battle exit contact-rescan link
+
+The `$83:B8BF` call in field return is indexed as `Lufia2FieldProbeActorContact`; the field-trigger implementation scans actor slots 8–39 for contact/overlap and checks contact edges. Ordinary non-`$FF` source return therefore re-enters this scan before `$80:E722` resumes the field path. The exact actor/event is map-data dependent. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [field trigger report](research/field-event-trigger-and-condition-paths.md).
