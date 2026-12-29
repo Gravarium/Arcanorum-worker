@@ -109,3 +109,8 @@ Die USA-Programmliste zeigt Referenzen auf $85:9EEC, stellt aber keine vollstän
 ## Zusätzlicher Befund: Save-Restore-Reihenfolge
 
 Vor der $0435-Byte-Prüfsumme ruft der Restorepfad `$81:EC56` (`Lufia2InitializeDefaultRecords`) auf. Bei Mismatch folgt kein Saved-State-Unpack; zuvor initialisierte Default-Recorddaten bleiben stehen. Bei Treffer werden Header, $EA Field-State-Bytes und $100 Itemcount-Bytes geladen, danach sieben Partyrecords, Capsule-Record und Tails. Setup-Services und vier aktive Partypointer folgen. Danach vergleichen sieben Partychecks 3-Byte-EXP (`+$5F`) mit dem nächsten Levelschwellwert (`+$62`); EXP ≥ Schwelle bei Levelbyte ungleich 99 erhöht den Zähler, und ein Mismatch kann die Defaultinitialisierung erneut auslösen. Die vollständige Bytebedeutung bleibt offen.
+
+
+## Host-Reset: Restore Defaults UI-Gate
+
+Der allgemeine `recomp-ui`-Pin `b36636d4baf3c166c89f1ce91f16f9b248ca287b` enthält ein bestätigtes Settings-Modal, das laut UI Display/Audio/Controller/Launcherwahl zurücksetzt und ROM, SRAM sowie Save States behält. Das Lufia-CMake-Overlay ergänzt Feature-Defaults. In dieser Integration setzt `main.c` jedoch keinen `default_settings`-Pointer in `RecompLauncherCGameInfo`; das Modell zeigt den Restore-Button nur bei vorhandenem Pointer. Der Modalpfad ist daher statisch verborgen. Das ist Host-UI, getrennt vom `Ctrl+R`-Power-On-Reset und SNES-SRAM. Details/Quellstellen: [pc-config-and-reset.md](research/pc-config-and-reset.md).
