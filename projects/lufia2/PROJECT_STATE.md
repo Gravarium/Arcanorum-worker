@@ -8,6 +8,8 @@ Build an evidence-backed, original-behavior PC reconstruction of Lufia II from t
 
 This project is **in progress**. A complete decompilation, full-system reconstruction, 1:1 equivalence, and complete runtime-path coverage have not been established.
 
+The durable record is being maintained in the separate `projects/lufia2/` folder of `Gravarium/Arcanorum-worker`. Current archive work is on branch `codex/lufia2-audit-20261229`, in draft PR #32. It is not merged.
+
 ## Available material
 
 - A local working checkout of `Cellenseres/Lufia2SNESRecomp` at the revision in [SOURCE_CHECKOUT.md](SOURCE_CHECKOUT.md).
@@ -22,9 +24,10 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 
 - In `field_actor_contact.c`, `PublishActorContact` derives a direction from player/actor tile coordinates and uses 8-bit facing-table lookups before storing the contact class at WRAM `$7FF8A1`.
 - The same routine writes contact mode to `$7FF8A3` and actor resource slot (`actor ID - $50`) to `$7FF8A4`.
-- The actor flag test at mask `$10` selects the `$FF` contact-class path; otherwise a second facing-table result is added.
+- The actor flag test at mask `$10` selects the `$FF` contact-class path when clear; when set, the routine computes the second facing lookup and adds it to the first byte.
 - The generated USA listing contains references to `$83B9FE,X` and `$83B9F6,X`, but in the inspected region it does not contain table payload bytes. This listing alone therefore does not identify the concrete table values.
 - The source checkout itself explicitly describes `program_listing.py` as producing an image with only program code filled and graphics, text, maps, and sound zeroed; it says that image cannot run the game.
+- [COVERAGE.md](COVERAGE.md) maps current source areas to open evidence work. It also flags a native-runtime report whose own revision prefixes are older than the current checkout pins.
 
 ## Not verified yet
 
@@ -37,12 +40,12 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 
 ## Tests and builds
 
-No build or runtime test was run as part of this archive update. The current local workspace did not contain the user-provided ROM, so no ROM checksum or ROM-backed execution could be performed in this snapshot. Do not treat generated source or a successful host build as proof of in-game equivalence.
+No build or runtime test was run as part of this archive update. The current local workspace did not contain the user-provided ROM, so no ROM checksum or ROM-backed execution could be performed in this snapshot. No GitHub status checks are currently reported for the PR head. Do not treat generated source or a successful host build as proof of in-game equivalence.
 
 ## Next work
 
-1. Confirm the full source URLs and pinned revisions from the local submodule metadata; the repo URLs are recorded in [SOURCE_CHECKOUT.md](SOURCE_CHECKOUT.md).
-2. Continue static tracing from field contact dispatch into the caller and battle/event consumers.
-3. Find the facing-table payload in a complete ROM-backed or complete disassembly source; if unavailable, keep the numeric mapping explicitly unknown.
-4. Add focused, source-linked reports for each system, then build/test the project only when the required ROM and environment are available.
-5. Keep a coverage matrix with evidence path, confidence, dependencies, and open runtime questions for each subsystem.
+1. Continue static tracing from field contact dispatch into the caller and battle/event consumers.
+2. Find the facing-table payload in a complete ROM-backed or complete data-bearing disassembly source; if unavailable, keep the numeric mapping explicitly unknown.
+3. Add focused, source-linked reports for dialogue/event VM, save/reset persistence, battle, capsule monsters and Ancient Cave.
+4. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
+5. Keep the coverage matrix updated with evidence path, confidence, dependencies and open runtime questions for each subsystem.
