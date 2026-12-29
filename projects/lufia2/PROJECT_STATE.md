@@ -239,3 +239,8 @@ The archive was freshly cloned at commit `9115bd990abed37c8363acce84a2f70f1d00d4
 ## Enemy action staging remains unresolved
 
 The pinned battle C source confirms a six-row, 12-byte-per-enemy action staging region at `$7F:F5A6`, used by formation reorder and target remapping. A targeted search of the checked-in battle C sources found no producer for those rows; the shared action loader's 12-byte copy from `$7F:0000+X` also has no identified producer there. Enemy AI selection, action-record fields/values, and raw data/runtime confirmation remain open. See [the battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+## Enemy action row field boundary
+
+The checked-in USA listing cross-checks the source-defined six-row/12-byte enemy action permutation. Its target-bit remap touches only bytes at row offsets `+0` and `+2` when bit `$80` is set; all other row bytes are moved unchanged by that pass. Field meanings and producer remain unresolved. See [the battle report](research/battle-encounters-turn-order-and-outcome.md).
