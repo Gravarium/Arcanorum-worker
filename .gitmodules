@@ -1,0 +1,3 @@
+[submodule "projects/lufia2/source/Lufia2SNESRecomp"]
+	path = projects/lufia2/source/Lufia2SNESRecomp
+	url = https://github.com/Cellenseres/Lufia2SNESRecomp.git
