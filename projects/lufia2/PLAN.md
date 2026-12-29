@@ -448,7 +448,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Menüspell-Specialzweig und Escape-Kandidat am 2026-12-29
 
 - Geprüft: `menu_list_actions.c`, `menu_special_effects.c`, `field_menu.c`, `menu_selection_save.c`.
-- Befund: `Lufia2MenuUseSelectedSpell` routet Record-Effektbyte 0 zu `$82:AF00`. Dessen Runtime-Effektwert 2 folgt einem lokal `escape` genannten Zweig, schreibt `$7E:09C9 = 2` und verlässt das Feldmenü; Wert `$24` nimmt einen anderen Rückgabezweig mit `$7E:09C9 = 3`. Die Feldmenülogik unterscheidet diese Rückgaben. Das ist eine plausible Spur zum Reset, aber noch keine Spell-ID- oder Teleportwirkung-Zuordnung.
+- Befund: `Lufia2MenuUseSelectedSpell` routet Record-Effektbyte 0 zu `$82:AF00`. Dessen Runtime-Effektwert 2 folgt einem lokal `escape` genannten Zweig, schreibt `$7E:09C9 = 2` und verlässt das Feldmenü; Wert `$24` nimmt einen anderen Rückgabezweig mit `$7E:09C9 = 3`. Die Feldmenülogik unterscheidet diese Rückgaben. Das belegt den Rückgabepfad bei Wert 2, aber nicht die Reset-Spell-ID: `Lufia2FieldRunMenu` kehrt ohne Zielkarte/-koordinate zurück und der untersuchte Branch schreibt keine direkten Map-Transitionflags. Er erklärt die beobachtete Positionsänderung allein nicht.
 - Walker-Dateien: `research/items-magic-equipment.md`, `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
 - Ohne ROM-Scriptbytes kein ID-Abgleich; kein Build/Test/Emulatorlauf in diesem Arbeitsschritt.
 - Nächste Arbeit: verfolgen, wie `$7E:09C9=2` nach Verlassen des Menüs in Scene-/Field-Transition umgesetzt wird; danach mit der echten Spellrecord-ID verknüpfen.
