@@ -66,7 +66,7 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 
 1. Die vollständige Unterfeldkarte des 0x435-Byte-Saverecords und die Semantik der Restore-Handoffs verfolgen.
 2. Externe Launcherbibliotheken auf einen separaten Factory-Reset-/Settings-Reset-UI-Pfad prüfen; Host-`Ctrl+R` und SNES-SRAM sind bereits abgegrenzt.
-3. Danach am nächsten nicht abgedeckten Spielsystem arbeiten und den Quell-Pin nennen.
+3. Kampf-Audit fortgesetzt: Battler-Scriptresolver → `$85:B452` VM → Opcode `$01` → `$81:A832` → Actiontyp-/Handlerlookup `$81:A867` dokumentiert. Als Nächstes konkrete Daten-/Callergrenzen der Enemy-Scriptrecords prüfen; ohne ROM-/gamedata-Bytes bleibt spezifische Gegner-KI offen.
 4. Pro Bericht angeben, welche Referenz vorlag und ob Laufzeit geprüft wurde; abschließend eine Abdeckungsmatrix erstellen.
 
 Der Auftrag ist aktiv. Die vorliegende Dokumentation ist Zwischenstand, keine Abschlussbehauptung.
