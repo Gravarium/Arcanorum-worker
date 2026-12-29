@@ -2,7 +2,7 @@
 
 Abgleich am 2026-12-29. Zielbereich: `projects/lufia2/` in `Gravarium/Arcanorum-worker`, Branch `codex/lufia2-project-area-20261120`.
 
-Dieses Inventar hält fest, welche Analyseunterlagen im Walker-Bereich tatsächlich vorhanden sind und auf welchem Quellcheckout sie beruhen. Eine geplante Datei gilt erst dann als vorhanden, wenn sie im Zielbranch abrufbar ist.
+Dieses Inventar hält fest, welche Analyseunterlagen im Walker-Bereich tatsächlich vorhanden sind und auf welchem Quellcheckout sie beruhen. Reproduzierbare Quellenpins und Clone-Schritte stehen nun zusätzlich in [SOURCE-CHECKOUT.md](../SOURCE-CHECKOUT.md). Eine geplante Datei gilt erst dann als vorhanden, wenn sie im Zielbranch abrufbar ist.
 
 ## Quellcheckout im Workspace
 
@@ -31,7 +31,7 @@ Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Ab
 | `research/region-differences.md` | belegte Programm-/Adressmappings, Importlogik und offene Regionsvergleiche |
 | `research/initialization-and-resets.md` | Start-, Karten-, Reset-, Save-/Load- und Wiederherstellungspfade |
 | `research/field-and-collision.md` | Spielerbewegungs-/Tileprobe, Spanlogik und belegte Kollisionsmasken; ROM-Tabellenwerte offen |
-| `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde |
+| `research/battle.md` | Kampfaktion, Zielwirkung, Turnqueue, Status-/Ergebnis- und Rückkehrbefunde; Gegner-Scriptresolver und VM-Kontext
 | `research/party-and-progression.md` | EXP-, Level- und Statwachstum |
 | `research/items-magic-equipment.md` | Inventar-/Item-/Ausrüstungsrecords sowie Spellpointer und MP-Kostenpfade |
 | `research/capsule-monsters.md` | Kapselmonster, Fütterung, Formfortschritt und Status der synthetischen Quellchecks |
