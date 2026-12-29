@@ -369,3 +369,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine konkreten ROM-Aktionsmasken/Scripte, Tests oder Builds in diesem Schritt. Auswahlverhalten ist aus portablem Quellpfad; Datenanfragen realer Aktionen bleiben offen.
 - Nächste Schritte: Zielmaske und Action-Work-Offsets mit einzelnen Handlern und Scriptresultaten verbinden; konkrete Aktions-/Gegnerdaten erst nach verfügbarer ROM-/Datengrundlage zuordnen.
+
+
+### Sauberer Linux-Release-Build am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp-Submodul `91041650eadc44c80801a24eca026ecf43689590`, Plattformsubmodul `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
+- CMake-Konfiguration: vorhandenes `build/linux`, `CMAKE_BUILD_TYPE=Release`, CMake 4.5.2.
+- Ausgeführt: `cmake --build build/linux --clean-first --parallel 2` — Exitcode 0; sauberer Neuaufbau des Targets `Lufia2Recomp` nach 1.495 Buildschritten erfolgreich. Compiler meldete wiederholt, dass `-Wno-implicit-function-declaration` für C++ ungültig ist; daraus entstand kein Buildfehler.
+- Ausgeführt: `ctest --test-dir build/linux --output-on-failure` — Exitcode 0, aber Ausgabe `No tests were found!!!`. Für diese Konfiguration sind keine CTest-Tests registriert; daraus folgt kein Testpass.
+- Keine ROM-/Spiel-Laufzeitprüfung in diesem Schritt. Git-Arbeitsbaum des Quellprojekts blieb unverändert.
+- Walker-Änderung: `PLAN.md`. Nächster Schritt: Testregistrierung und Harnessgrenzen im Referenzrepo untersuchen; vorhandene externe/private Testergebnisse nicht als lokal ausgeführt ausgeben.
