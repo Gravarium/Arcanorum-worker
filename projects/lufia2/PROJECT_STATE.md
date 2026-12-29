@@ -384,3 +384,7 @@ The pinned source checkout rebuilt successfully with `cmake --build build/linux 
 ## Save-payload suffix call-site boundary
 
 The [save/load report](research/save-load-erase-menu-flow.md) now records a whole-source caller search for the generic save-buffer and tail-copy APIs: only the known pack/restore field/item-count and Capsule/submenu tail call pairs were found. No extra API caller accounts for the checksum-covered 36-byte suffix. Direct computed writes and unmodeled runtime paths remain possible; the suffix is still unknown.
+
+## Platform test-suite boundary
+
+The source CTest configuration registers no decomp test because its `resource-cli` registration is gated on a missing test script. Platform CMake test generation is blocked by five referenced test files absent from the pinned submodule. Runtime-policy and ROM-verification smoke sources pass when compiled directly. The original Mode 7 smoke has fixture setup errors; an archived, unapplied test-only patch sets OBJ capacities, clears stale OBJ subscreen enable before null-OBJ renders, and aligns native window coordinate checks with a 256-pixel canvas. The corrected temporary copy passes. The source submodule remains pinned and unchanged.
