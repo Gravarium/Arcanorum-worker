@@ -644,3 +644,13 @@ Wenn kein angefordertes Low-7-Bit aktiv ist, übernimmt der Resolver die Side-Ke
 Das erklärt den Fallback bei ungültiger/leer gewordener Zielmaske, nicht die Herkunft aller ursprünglichen Requestmasken oder die konkreten Tabellenbytes. Der Resolver ist aus dem gepinnten C-Code verfolgt; die ROM-Tabelle wurde in diesem Schritt nicht gelesen und kein Laufzeittest ausgeführt.
 
 Fundstellen: `src/battle/battle_target_resolution.c` (`Lufia2BattleResolveTargetMask`, ROM_TARGET_BITS); `src/battle/battle_util.c` (`Lufia2BattleActiveMask`, `TargetIndex`); `src/battle/battle_script.c` (`BattleActiveMaskBody`); `src/system/wram.h` (Party-/Enemyrecord arrays).
+
+## Actorcode und 12-Byte-Turnrecord: Auswahl und Grenzen
+
+Der Turn-Actorcode ist kein direkter Recordpointer. `Lufia2BattleActionRecordPointer` sichert den Code, verwendet Bit 7 als Enemy-Side-Kennung und sucht das niedrigste gesetzte Bit in den unteren sechs Bits. Das ergibt den Slotindex 0–5; für Enemycodes wird ein Side-Offset von 6 hinzuaddiert. Der daraus berechnete Index liest einen 16-Bit-Eintrag aus der Pointertabelle ab $85:9EEC. Ein Nullmaskenpfad ist im Quellcode nicht durch einen expliziten Fehlerwert ersetzt; seine Schleife bleibt an den folgenden Kontrollfluss gebunden.
+
+`Lufia2BattleLoadActionRecord` ruft vor der Kopie $85:CCCE und danach den Pointerresolver auf. Anschließend kopiert es genau 12 Bytes aus $7F:0000+X an die durch Direct-Page-$B8 bezeichnete Zieladresse. Der separate Enemy-action-work-Bereich bei $7F:F5A6 umfasst 72 Bytes, also sechs 12-Byte-Slots. Wenn Battle-Enemies räumlich neu geordnet werden, permutiert der Code diese sechs Records synchron zu den Battlerrecords und remappt target-coded bytes in den sechs Actionslots sowie in zugehörigen Party-/Queue-Arbeitsfeldern.
+
+Damit sind Actorcode-Indexierung, Pointertabellenzugriff, Kopierlänge und enemy reorder/remap belegt. Die konkreten $85:9EEC-Pointerwerte, der vollständige 12-Byte-Feldvertrag und die Bedeutungen der sechs Actionrecord-Payloads wurden ohne ROM-/gamedata-Bytes nicht identifiziert. Ein erfolgreicher Quellpfad belegt nicht, welche spezifische Aktion ein konkreter Gegner im Spiel ausführt.
+
+Fundstellen: `src/battle/battle_action_work.c` (`Lufia2BattleActionRecordPointer`, `Lufia2BattleLoadActionRecord`, 12-Byte-Copy); `src/battle/battle_followup.c` (`ENEMY_ACTIONS`, `ReorderEnemyActions`, `RemapEnemyActions`); `src/battle/battle_actions.c` (`ActionRoute`); `src/system/wram.h` (Enemy action area $7F:F5A6, 72 bytes).
