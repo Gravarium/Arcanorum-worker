@@ -689,3 +689,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Diese Callers führen in `RunSessionSelection` und umgehen den DP-`$47`-Test von `Lufia2FieldBeginSessionSetup`. DP-Adresse `$47` ist modulübergreifend ein wiederverwendeter Eingabe-/Scratchslot und wird deshalb nicht als globales Flag interpretiert.
 - Walker-Datei: `research/map-and-event-index.md`. Nur Quelltext-/Callsiteprüfung, keine ROMpayload und keine Laufzeitbeobachtung.
 - Nächste Arbeit: Aufrufersemantik der vier Übergänge einzeln mit deren Zustandsvorbereitung abgleichen; die gemeinsame Adresse allein beweist keine identische Ursache.
+
+
+### Rückkehr-Caller mit Übergabedaten geprüft am 2026-12-29
+
+- Geprüft: Text-RESTART_FIELD, FieldMenuRequest, BattleReturn und WorldEncounter-Aufrufer von `$83:ACEF`.
+- BattleReturn erreicht den Sessioneinstieg nur bei Resultatbyte `1` und Map-ID außerhalb `$F0/$F1`; auf den beiden ausgeschlossenen IDs ruft es `$84:8B9C`. Der WorldEncounterpfad vergleicht sein Ergebnis ebenfalls mit `1` und setzt vor `$83:ACEF` Programmbank `$83` plus Stack `$1FFF`. Menü-/Textpfade bereiten den Stack für denselben Einstieg vor.
+- Resultatwert `1` ist in den beiden Feldern getrennt belegt; eine gemeinsame fachliche Deutung bleibt offen.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload oder Laufzeitbeobachtung.
+- Nächste Arbeit: Callerspezifische Branches nach `$83:ACEF` über `RunSessionSelection` hinaus bis zum ausgewählten Map-/Transitionziel verbinden, ohne die unbekannten Resultatlabels zu ergänzen.
