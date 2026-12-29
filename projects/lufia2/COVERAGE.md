@@ -234,3 +234,5 @@ Status tick scratch provenance is source-mapped for this path: `$85:DCEA` overwr
 ## Battle status evidence note
 
 The lifecycle report maps the 16-bit tick formula from source: three bounded draws form a 16-bit fraction, a high-word multiply yields `F=floor(L*R/65536)`, and the applied amount is `max(1, F+floor(L/2))` with `L=ceil(HP/20)`. The ceiling depends on the source-level `D=0` invariant. Exact ROM tables, random sequences, status names, and runtime outcomes remain open.
+
+Save-payload follow-up: source call-site search finds no extra caller of the generic record-copy APIs beyond the known pack/restore spans. The 36-byte checksum-covered suffix remains unexplained; an API call-site search cannot exclude computed or otherwise indirect writes. See [save/load report](research/save-load-erase-menu-flow.md).
