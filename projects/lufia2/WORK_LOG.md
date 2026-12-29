@@ -109,3 +109,7 @@ Added [field-map-record-staging-and-wram-aliases.md](research/field-map-record-s
 ## Map-indexed script and object-condition pointers
 
 Cross-referenced `Lufia2FieldInitializeMapEvents` with object-condition consumers. The setup reads a 16-bit value from `$91:B8B5 + mapID*2` into `$7F:D1A0`; the same WRAM address is declared `WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET` and is consumed by field object-condition and conditional-event paths as a list base in bank `$91`. A separate map script path indexes `$8F:8000` by `mapID*3`, uses `$FFFF` as no-script, and composes a banked pointer using `$8000` and `$8F`. Documented in [map-event-block-and-object-condition-pointer.md](research/map-event-block-and-object-condition-pointer.md). Exact table contents and map-specific targets remain open.
+
+## Scene-record to text pointer join
+
+Traced the source-defined downstream side of field event requests. `Lufia2FieldSelectSceneRecordBase` selects a map-specific Scene base/bank via `$87:8010/$87:8012` using `mapID*8`. The field-event scene-control opcode reads a request byte, stores it at `$7E:120A`, and `Lufia2FieldBeginEventControl` looks up that key in the selected Scene record block. On a match, the relative target is bank-adjusted and installed in `TEXT_SCRIPT_POINTER`. Extended the [dialogue VM report](research/field-dialogue-text-vm-and-cursor.md) and [trigger-path report](research/field-trigger-to-event-slot-path.md). No concrete ROM joins or runtime checks were performed.
