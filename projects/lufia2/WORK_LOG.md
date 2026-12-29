@@ -45,3 +45,8 @@ This is a record of work represented in this archive. “Mapped” means source 
 - No playable ROM or ROM-backed run was performed from this checkout.
 
 See [COVERAGE.md](COVERAGE.md) for the current system ledger and [PROJECT_STATE.md](PROJECT_STATE.md) for current limitations. The reports are linked in [README.md](README.md).
+
+
+## Host SRAM migration and shutdown write path
+
+Inspected the Lufia entry call sites and the pinned `snesrecomp` RTL source. Documented the two startup migration calls, generic-file precedence, legacy-copy error handling, short-read behavior, and the difference between `RtlWriteSram` (the desktop shutdown call) and `RtlTryWriteSram` (temp/sync/backup implementation not called by the desktop path). Updated [the save report](research/game-save-sram-and-state-separation.md) and [project state](PROJECT_STATE.md). This was source inspection only; no filesystem fault-injection or runtime save test was performed.
