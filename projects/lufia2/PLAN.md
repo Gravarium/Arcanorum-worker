@@ -624,3 +624,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Reguläre Eventflags adressieren mit 8-Bit-Flagindex nur `$077E-$079D` und nicht CHOICE_FLAGS. Die Inventur erfasst symbolische Direktreferenzen; indirekte Transfers müssen weiter separat anhand ihrer Bereichsgrenzen geprüft werden.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
 - Nächste Arbeit: Übergangspfade mit breiten Kopien prüfen und dann zum nächsten offenen Systembereich übergehen.
+
+
+### Arek-Auftritt: Sekundärreferenzen erweitert am 2026-12-29
+
+- Geprüfter externer Stand: `TequilaJosh/Lufia-Forge` `d3bbf3194b3e642b5c487ac645711fa9eed39d10`.
+- JSON-Suche findet genau zwei Arek-Strings in Storyflaglabels/-notizen: `0x7B` (Arek-Daos-Schrein, Map `02`, Szene 01) und `0x59` (Tower of Truth 6F, Map `BD`, Talk 12; Iris nennt „Sir Arek“).
+- Ergänzende Toolreferenzen: Sprecherdatei labelt Sprite `0x4C` als Arek; Persistent-Actor-Code beschreibt Actorrecords `10-4F` und Eventkommando `35`; Cutscene-/Map-Dokumentation erklärt die Stage für Storyactors. Spritecode, Persistent-Actor-ID und konkreter ROM-Event sind getrennte Belegarten und wurden nicht gleichgesetzt.
+- Fazit: ein späteres Arek-bezogenes Event ist durch den Sekundärindex belegt; ob Arek in der unveränderten US-ROM sichtbar ist oder selbst spricht, bleibt ohne ROMpayload/Eventrecord offen. Kein Hinweis auf geheimen oder ungenutzten Trigger.
+- Walker-Datei: `research/arek-and-arek-daos-shrine.md`. Keine lokale ROMpayload und keine Original-Laufzeitbeobachtung.
+- Nächste Arbeit: konkrete externe Event-/Actorzuordnung weiter auflösen, ohne sie als US-ROM-Fakt auszugeben; Originalverifikation bleibt ROM-/gamedata-abhängig.
