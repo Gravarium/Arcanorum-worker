@@ -74,3 +74,21 @@ Der Recompiler hat einen eingebauten Diagnosepfad für fehlende exportierte Payl
 Der Checker protokolliert die 24-Bit-ROMadresse maximal 32 Mal pro Prozess und markiert den gemeldeten Offset danach ebenfalls als gesehen. Das ist ein praktischer Laufzeitindikator für noch nicht exportierte Datenbereiche, aber kein vollständiger Read-Trace: identische Adresse wird nur einmal gemeldet, und nach 32 Meldungen gibt es keine weiteren Logs. Ohne gültige `gamedata` plus emulierten Spielablauf kann er keine Map-/Questlücken aufdecken.
 
 Fundstellen: `src/lufia2_game_data.c` (`LoadFiles`, `PutDataFile`, `Lufia2GameDataCheckRead`), `src/lufia2_game_data.h` (`LUFIA2_GAME_DATA_GAP`) und `cmake/Lufia2GameData.cmake`.
+### SNES-Adresse zu Datenrun: kleines Analysewerkzeug
+
+Das neue Tool `tools/map_data_runs.py` liest die `kGameDataRuns`-Metadaten im gepinnten Submodul und mappt LoROM-Adressen auf lineare Imageoffsets, Exporttyp und Runindex. Beispiel:
+
+```sh
+python3 projects/lufia2/tools/map_data_runs.py '$CF:FCBC' '$91:B8B5' '$8F:8000' '$95:FA5B'
+```
+
+Beim geprüften Layout ergab der Lauf:
+
+| SNES-Adresse | Imageoffset | Exporttyp/Run | Quellzuordnung |
+|---|---:|---|---|
+| `$CF:FCBC` | `0x27FCBC` | maps, Run 1235 | Kartenheader-Pointertabelle; Tabellenrun umfasst `0x2D6` Bytes (= 242 × 3 Bytes) bis `$CF:FFF1` |
+| `$91:B8B5` | `0x08B8B5` | maps, Run 1219 | Map-Eventparameter-Tabelle |
+| `$8F:8000` | `0x078000` | graphics, Run 1214 | Eventscriptoffsettabelle laut Feldloader |
+| `$95:FA5B` | `0x0AFA5B` | tables, Run 1220 | Spellrecord-Pointertabelle |
+
+Die Typnamen sind Exportgruppen aus `gamedata`, nicht sichere Bedeutungen der Bytes: Eine vom Code als Eventscript-Tabelle verwendete Adresse liegt laut Split im Typ `graphics`. Das Tool identifiziert den Storage-Run, nicht die Datenstruktur. Es enthält keine Payload und ersetzt kein ROM-Dekodieren. Mit der Tabelle können wir bei verfügbarer `maps.dat`/`tables.dat` die konkreten Records gezielt extrahieren und gegen Feld-/Spellcode abgleichen.
