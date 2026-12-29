@@ -13,6 +13,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/save-record-map.md](research/save-record-map.md) — outer SRAM slots and the packed inner save record.
 - [research/field-event-vm.md](research/field-event-vm.md) — field-event VM state, dispatcher and representative opcode families.
 - [research/dialogue-vm.md](research/dialogue-vm.md) — separate text/dialogue VM, script cursor, command families and open table/return-path questions.
+- [research/capsule-progression-party-size.md](research/capsule-progression-party-size.md) — capsule progression arithmetic, ROM-table dependencies, and the distinction between four active party slots and seven persistent records.
 
 ## Working basis
 
