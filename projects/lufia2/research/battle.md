@@ -766,3 +766,16 @@ Der Exit bearbeitet zusätzlich zur Encounterpersistenz noch temporäre Partyrec
 - $85:EDDB läuft beim Battle-Setup und beim Battle-Exit. Für jeden der vier Battle-Partyrecordpointer, falls nicht null, nullt die Routine 16 Bytes ab Recordoffset $15. Die 16-Byte-Range wird exakt belegt; welche Battle-Recordfelder sie enthält, ist durch diese Routine allein nicht zugeordnet.
 
 Ablauf im regulären Battle: gespeicherte Submenu-Bytes laden → Battleaufbau → bei Exit temporäre Auswahl zurückschreiben → 16 temporäre Bytes je vorhandenem Partyrecord löschen → danach Fade, Anzeige-Cleanup und Sessionende. Das belegt Zustandserhaltung plus temporäre Battle-Recordbereinigung; es identifiziert nicht die UI-Semantik. Quellbelege: battle_encounter_state.c, battle_party_clear.c, battle_setup_internal.c, battle_lifecycle_internal.c und system/wram.h. Keine ROM-/Laufzeitprüfung in diesem Schritt.
+
+
+## Encounterrecord: Generator, Loader und Restgruppen-Speicher bilden eine bedingte Rundreise
+
+Die Quellpfade verwenden die 10-Byte-Recordtabelle ab $7FF756. Für einen Slotindex i ist der Recordoffset i×10, berechnet über SNES-Multiplikatorregister $4202/$4203/$4216.
+
+- FieldGenerateEncounter ($81:8351) nimmt einen Encounter-Slot 0–31, wählt für normale Maps den Ressourcenindex aus der Map-Encountertabelle oder für Ancient Cave aus der Cave-Tabelle und ruft danach BattleGenerateEncounterRecord ($81:839F) auf. X enthält dabei den zuvor berechneten Slotoffset. Der Generator schreibt den erzeugten Datensatz an diesem Slot: sechs Gruppenbytes (in Schleifenrichtung rückwärts), danach Count/Flagsbyte und drei weitere Recordbytes.
+- Im Battle-Loader ($81:81E6) bedeutet Source 0: Resource aus $7FF8A4 wird als 10-Byte-Slotoffset verwendet; die Routine liest sechs Gruppenbytes und danach Byte 6 aus diesem Record. Source 1–254 ruft zuerst den Generator mit X=0 auf und liest anschließend den so erzeugten temporären Slot 0. Source $FF nutzt einen separaten Special-Encounter-Payloadpfad.
+- Beim Post-Loop schreibt $85:EEA1 für Sourcewerte außer 1/$FF genau sechs verbleibende Gruppenslots plus das Flagbyte zurück nach $7FF756 + Resource×10. Bytes 7–9 werden von diesem Writer nicht angefasst.
+
+Damit ist ein Slot-Read/Write für Source 0 und die Record-0-Zwischenstufe bei Source 1–254 im Quellcode belegt. Source 1 selbst überspringt den Restgruppen-Writer; das trifft auf den Weltkarten-Caller zu, der Source 1 setzt. Für Source 2–254 schreibt der Post-Loop an den Resource-Slot, während der nächste Source-2–254-Loaderpfad zunächst neu generiert und Slot 0 liest. Eine direkte Wiederverwendung desselben gespeicherten Resource-Slots ist für diese Sourceklasse nicht belegt; die Aufrufer-/Actor-Lebenszyklen, die den geschriebenen Slot später als Source 0 einlesen könnten, bleiben zu verfolgen.
+
+Die Recordbytes 7–9 sind nicht durchgängig semantisch aufgelöst. Die Aussagen beschreiben Adressierung und Copy-Schleifen, keine sichtbare Regel für Map-Encounter respawn oder Monstergruppen. Fundstellen: battle/field_encounter_selection.c, battle/battle_encounter_generation.c, battle/battle_encounter_loader.c, battle/battle_encounter_state.c und field/field_actor_contact.c. Kein ROM-/Originalspiel-Laufzeittest.
