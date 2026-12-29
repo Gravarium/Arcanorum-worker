@@ -1,0 +1,40 @@
+# Map-Record-Staging und WRAM-Aliasgrenzen
+
+**Arbeitsstand:** statische Quellcodeanalyse des gepinnten Checkout  
+**Prüfumfang:** kein ROM-Bytevergleich und kein Laufzeittest.
+
+## `$7E:F000` ist eine Basisadresse, kein globaler Recordtyp
+
+Mehrere unabhängige Module referenzieren denselben WRAM-Bereich `$7E:F000` unter unterschiedlichen lokalen Konstanten und für unterschiedliche Zwecke:
+
+| Codepfad | Lokaler Name | Verwendung im Quellcode |
+|---|---|---|
+| `field_record_search.c` | `FIELD_RECORD_STORAGE` | Punkt- und Rechtecksuche; callerbestimmte Schrittweite; Punkt-X/Y an `+1/+2`, Rechteckgrenzen an `+1..+4` |
+| `field_event_triggers.c` | `EVENT_RECORD_STORAGE` | Selektorbyte plus Probe-X/Y für Interaktionstrigger |
+| `field_pending_initialization.c` | `MAP_OBJECT_RECORDS` | 3-Byte-Objektrecords mit `$FF`-Ende; Positionen werden in Pending-Object-State übertragen |
+| `field_map_load.c` | Headerbasis über `$F000` | mapheaderabhängige 10-Byte-Recorditeration und Objektattribute |
+| `field_scene_actor_records.c` | `SCENE_RECORD_STORAGE` | Szene-/Actor-Records, die über eigene Recordindizes ausgewählt werden |
+| `field_object_transition.c`, `field_animation_regions.c`, weitere | jeweilige Modulkonstanten | Header-, Regions- bzw. Objektzustandsdaten |
+
+Die belegbare Aussage lautet: `$7E:F000` ist ein kontextabhängiger Staging-/Recordbereich, dessen Records durch Aufrufer, Offset und Phase interpretiert werden. Gleiche Basisadresse bedeutet nicht gleiche Recordsemantik. Ob einzelne Pfade dieselben Bytes nacheinander überschreiben oder auf unterschiedliche, über Offsets ausgewählte Bereiche zugreifen, muss pro Loader und Aufrufpfad geprüft werden.
+
+## Mapheaderpfad
+
+`Lufia2FieldLoadMapHeader` wählt zunächst die Headerquelle: Bei gesetztem Cave-Map-Flag nimmt `MapHeaderSource` Pointer und Bank aus dem Cave-Header-WRAM; sonst bildet die Routine den Map-ID-Index und liest Pointer/Bank aus Tabellen ab `$CFFCBC/$CFF CBE` (im Source als Adressen `$CFFCBC` und `$CFFCBE`). Danach setzt sie Y auf `$F000` und ruft die native Kopier-/Loaderroutine `$83:057D` auf. Die Implementierung dieses Childs ist in diesem Modul nicht inline, deshalb wird hier kein vollständiger Copy- oder Kompressionsvertrag behauptet.
+
+Danach liest `MapHeaderPublishObjectAttributes` Daten im `$F000`-Arbeitsbereich: Headerfelder bei `$F016/$F017` dienen als Start-/Indexwerte, und der Recordlauf verwendet 10-Byte-Schritte. Aus jedem Record werden Bytes `+7` und `+8` in den veröffentlichten Map-Recordbereich kopiert. Anschließend folgen weitere map-load-Aufrufe für Event-/Object-Initialisierung.
+
+Das unterscheidet den mapheaderbezogenen 10-Byte-Lauf von dem punktbasierten 3-Byte-Suchvertrag aus dem [Triggerbericht](field-event-trigger-and-condition-paths.md). Der Quellcode belegt die verschiedenen Interpretationen, aber ohne konkrete ROM-Records ist nicht geklärt, welche Tabellenabschnitte im selben Mapheader auf welche Aufrufer zeigen.
+
+## Konsequenz für Rekonstruktion
+
+- Kein globales C-Struct für `$7E:F000` aus einem einzelnen Caller ableiten.
+- Jeden Recordvertrag an Loader, Offset, Schrittweite, Sentinel und konsumierenden Caller binden.
+- Den 3-Byte-Interaktionsrecord, 10-Byte-Mapheaderrecord und Scene-/Object-Recordfamilien getrennt dokumentieren.
+- Vor einer Aussage zu Überschreiben/Lebensdauer die vollständige Map-Load-Aufrufreihenfolge und konkrete Datenpointer aus ROM oder einem geprüften Extrakt nachweisen.
+
+## Bestätigt vs. offen
+
+**Bestätigt aus Source:** verschiedene lokale Recordfamilien teilen die Basis `$7E:F000`; `Lufia2FieldLoadMapHeader` wählt normale oder Cave-Headerquelle, setzt den Zielbereich auf `$F000`, ruft `$83:057D` auf und iteriert anschließend mapheaderbezogene Records in 10-Byte-Schritten; Pending-Object-Initialisierung liest eine Recordliste in 3-Byte-Schritten; der Interaktionstrigger nutzt einen 3-Byte-Punktrecordvertrag.
+
+**Offen:** genaue Loadersemantik von `$83:057D`, konkrete Datenoffsets und Bytes für jeden Maptyp, genaue Überlagerungs-/Lebensdauerreihenfolge, vollständige Kopiergrenzen und ursprüngliche Map-/Event-/Scene-Verknüpfungen.
