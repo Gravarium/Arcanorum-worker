@@ -39,3 +39,16 @@ These actor/object script channels are separate from the field-event VM at $80:E
 - Unknown: all opcode meanings, the complete table payloads, actor/object script data for individual maps, persistence of every cursor across yields, exact delay/animation semantics, and runtime reachability of each handler.
 
 Next useful trace: follow a representative map object from map-header event pointers through object-slot initialization, then identify the script pointer and its dispatched handler bytes from the pinned data/source checkout. Until those payloads are available, do not infer quest-specific behavior from handler names.
+## Map records, pending objects and spawned object actors
+
+Verified from field_map_install.c and field_pending_initialization.c: the map-install path calls resource loading at $80:EAE7 and then pending-object initialization at $80:EA5B. The latter scans three-byte rows beginning at $7E:F000 until the first byte is $FF. It reads row bytes 1 and 2 as X and Y coordinates, records them in pending-object coordinate storage, sets a pending flag to $80, probes the map cell via $83:FB51 and stores the resulting map-record reference. It then starts event-list entry 2 through $80:E722 and updates event timers through $80:CBAE.
+
+This is a map-cell/pending-object initialization path. It does not by itself prove that each row spawns an object actor or carries a dialogue/script pointer. The map-cell probe at $83:FB51 returns map-record state; the pending record and the 32 object actor slots are separate structures in the inspected code.
+
+Verified from actor_slots.c: Lufia2ActorSpawn at $83:DF87 scans object actor state slots 0 through 31 and selects the first slot whose state bit $80 is clear. Its initializer writes state $84, sets the per-slot delay byte to 1, initializes selected drawing/position-related scratch fields, and loads the secondary script pointer for the supplied spawn ID. If all 32 slot state bytes have bit $80 set, the scan exits without initializing a free slot.
+
+The secondary script pointer loader multiplies the spawn ID by two, reads a word from bank $91 at $8EC7 plus that index, adds $8EC7 to the word, and stores the resulting script address with bank $91 in the object-script pointer array. This proves an indexed pointer-table format and base addition; it does not expose the table values or identify a spawn ID's in-game role.
+
+Two callers demonstrate separate ways the spawn routine is reached. The text field command path calls Lufia2ActorSpawn directly. The area spawn path chooses coordinates through the shared random-coordinate routine, calls Lufia2ActorSpawn with the requested spawn ID, then writes the chosen fine X/Y positions to the selected slot. These are concrete spawn entrypoints, but not a complete list of all callers or all ID producers.
+
+Evidence: pinned source files field/field_map_install.c, field/field_pending_initialization.c, field/field_probe_records.c, field/field_area_spawn.c, text/text_field_commands.c, actor/actor_slots.c and actor/actor_internal.h at the revisions in SOURCE_CHECKOUT.md.
