@@ -29,6 +29,13 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 - Party queueing iterates party slots until it reaches the party-count field. It publishes only records carrying `BATTLE_STATUS_TURN_SELECTED` ($10), reads the staged action for that slot, and uses base priority plus bonus. The source path shown here does not call the same randomized-priority helper for party entries.
 - `Lufia2BattleExecuteTurns` at $81:890A walks three-byte queue records until the terminator, routes each staged action through original child routines, and exits early when a child signals carry. This routine also resets effect work and restores the layer-2 tilemap buffer around execution.
 
+### Priority jitter and insertion ordering
+
+- `BattleInsertTurnBody` in `battle_turn_queue.c` scans three-byte entries until it finds the zero actor terminator or an existing 16-bit priority lower than the incoming priority. Its compare continues past equal values, so equal-priority entries already in the queue remain ahead of the newly inserted entry.
+- It shifts three-byte records backward from the final slot and writes actor plus the two priority bytes at the selected insertion point. The queue capacity is 12 records (`WRAM_BATTLE_TURN_QUEUE_COUNT`); the actor byte is the terminator test.
+- `Lufia2BattleRandomizeTurnPriority` in `battle_turn_priority.c` takes the 16-bit priority and spread input, multiplies them through child routine $80:834C, derives a range from the high product, calls the random fraction child $85:DCEA twice, combines those results, and adjusts the priority with 16-bit arithmetic. The source has explicit boundary handling for borrow/carry conditions. This report does not reinterpret the result as a signed speed formula.
+- Party entries use base priority plus bonus without this randomization call in the queueing path mapped above; enemy and capsule entries invoke it with spread factor $0D.
+
 ### Outcome check
 
 - `Lufia2BattleCheckOutcome` at $85:93B7 snapshots statuses, then scans six party pointers and six enemy pointers. For non-null records it tests status bit $04.
