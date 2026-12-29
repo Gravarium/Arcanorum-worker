@@ -109,3 +109,8 @@ Bounded normal collection to four party slots, six enemy slots and one capsule s
 ## Latest battle continuation
 
 Queue consumption is now linked to the prior insertion/removal audit in [the battle report](research/battle-encounters-turn-order-and-outcome.md): the turn executor's `$00` end marker, `$FF` tombstone skip, live-action load/stage path, carry-controlled early exit, and post-queue cleanup are documented. The action dispatcher rechecks the no-turn mask for non-`$20` actor markers and routes masked actors to the immediate skip handler. These findings are source-only; the side effects behind the follow-up child, timing of status changes, full table bytes, and runtime outcome remain open.
+
+
+## Battle status-gate continuation
+
+The turn-gate mask is now cross-referenced with the source status-recovery path in [the battle report](research/battle-encounters-turn-order-and-outcome.md). It is composite `$2C`, covering `$04`, `$08`, and `$20`; `$04` is named downed, while `$08` and `$20` are processed by per-status cure checks alongside `$10`. Their original names and exact status data remain unresolved. This connects queue eligibility and dispatch/presentation gates to status processing without claiming full status semantics.
