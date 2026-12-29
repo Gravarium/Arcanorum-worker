@@ -103,6 +103,25 @@ Die Nummer `1` in Battle- und World-Resultatfeldern ist nur als jeweilige Vergle
 
 Quellen: `src/field/field_update.c` (FieldMenuRequest), `src/field/field_battle_transition.c` (BattleReturn), `src/world/world_scene.c` (RunWorldEncounter), `src/text/text_system_commands.c` (`RESTART_FIELD`), `src/field/field_session_setup.c` (`Lufia2FieldSelectSessionSetup`).
 
+
+### ResumeSessionSetup: belegte Map-Reentry-Reihenfolge
+
+Wenn `$7E:0B51.bit7` im `RunSessionSelection` gesetzt ist, geht der Code an `$83:AD23` (`Lufia2FieldResumeSessionSetup`). Der Helper setzt zunächst `$05C0`, `$05C1`, `$7F:D0BF`, `$7F:D0FE` und `$7F:E75A` auf die aktuellen Marker-/Direct-Page-Werte. Danach folgen diese direkten Calls:
+
+1. `$80:E844` — `FieldInitializeMapEvents`
+2. `$83:B5AD` — `FieldSelectSceneRecordBase`
+3. `$83:B5D3` — `FieldLoadMapHeader`
+4. `$83:AB61` — `SpriteResetAllocations`
+5. `$83:A82E` — `ActorRebuildSceneState`
+6. Reloadbyte `$05B3` wird mit `A=$10` getestet; Child `$80:BEAF` ist `SceneRunMapText`.
+7. Derselbe `A=$10`-Test erfolgt vor `$83:B53B` (`FieldInstallMap`).
+8. `$80:F821` (`FieldTraceCellEdges`), `$80:93FE` (Scene-Song-Pfad), Scroll-Speed-Bytes nullen, `$83:85DC` (`FieldReloadMap`) und `$83:AFCD` (`FieldFadeIn`).
+9. Der Helper übergibt anschließend an `$83:8000` (`FieldRunLoop`).
+
+Das bestätigt den Reentry-Ablauf in Quellreihenfolge. Der Ausschnitt nennt keine fachliche Bedeutung für Reloadbyte-Bit `$10`; daher wird es nicht „Maptext laden“, „neue Map“ oder einem Save-/Continue-Modus gleichgesetzt. Die direkte Callfolge enthält keinen `$83:ADDF`-Scene-Clear. Die Map-Reloadroutine enthält ebenfalls keinen direkten Call auf `$83:ADDF`; indirekte Zustandsänderungen ihrer Kinder werden nicht pauschal ausgeschlossen.
+
+Quellen: `src/field/field_session_setup.c`, `src/field/field_map_load.c`, `src/field/field_map_install.c`, `src/field/field_reload.c`, `src/field/scene_bootstrap.c`, `src/field/field_cell_edges.c`, `src/actor/actor_scene_rebuild.c`, `src/actor/sprite_reset.c`, `docs/FUNCTION_INDEX.md`.
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
