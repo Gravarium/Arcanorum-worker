@@ -535,3 +535,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Event VM follow-up: traced three more numeric IDs. `$85` resolves/stores a position, a byte, and a stair-reset value; `$B6/$B7` set/clear the leader state bit and update map occupancy while restoring the event-slot context. This expands source behavior coverage but does not assign authored names or map-script reachability. See [field-event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+- Event-slot state follow-up: exhaustive direct-reference search found three slot-bit writers: list-entry allocation (TDC/D-derived byte), condition result storage, and call/fork argument-context setup. Mapped readers include `$19/$1E/$2B`, fork bit-0 gating, store-condition bit-7 gating, and object-result bit 7. END only disarms the timer; it does not clear slot bits. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md). D-dependent initialization is recorded without assuming all callers set D to zero.
