@@ -65,3 +65,7 @@ The new trigger/condition report records source-defined interaction point-record
 ## Latest map-data staging finding
 
 Source cross-reference shows `$7E:F000` is reused by different field record families rather than defining one universal record type. `Lufia2FieldLoadMapHeader` selects normal map or Cave header pointer/bank, calls `$83:057D` with target Y `$F000`, then traverses mapheader-related records in 10-byte increments. Other paths consume point and pending-object lists in 3-byte increments. Do not infer direct binary compatibility or exact overlay lifetime from address equality. The ROM values and loader child behavior remain open.
+
+## Latest map event pointer join
+
+Source cross-reference confirms that `Lufia2FieldInitializeMapEvents` writes `$91:B8B5 + mapID*2` into `$7F:D1A0`, the same WRAM location declared as `WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET` and consumed by the object-condition list readers in bank `$91`. Event-script-base lookup is a separate `mapID*3` table at `$8F:8000`, with `$FFFF` sentinel and offset/bank rebasing. Added the dedicated report and index entry. ROM values and complete per-map joins remain open.
