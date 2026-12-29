@@ -15,6 +15,12 @@ The item catalog is read from bank `$96`. A candidate item must be field-usable,
 
 The source also defines a 16-bit chest payload and marks the different categories in its high bits. A story chest can be gated by a once-only seen flag; a scroll-chest path has its own floor threshold and probability check. Exact contents still come from ROM tables and game state.
 
+## Spell-chest known-entry fallback
+
+The spell-chest branch at `$83:9192` draws a byte using limit `$23` (35 candidate values, per the Mode 7 random scaling helper), saves it at direct-page `$55`, and calls `$83:C652` (`Lufia2PartyListHasEntry`). That helper scans up to four menu-party ID slots, skips IDs equal to `$FF`, resolves each record through the `$85:9EBA` pointer table, then compares the candidate byte against 36 bytes at record offset `+$96`. It returns carry set on a match.
+
+The caller branches on carry: a match routes to the common-item selection path, which selects a two-byte record from `$91:FFDC` using count `$09`; no match writes the candidate byte to the chest payload and writes marker `$80` as its high byte. This establishes “already present in at least one active party record's 36-byte list” as the fallback condition in source. It does not identify player-facing spell names, prove the candidate domain corresponds to every learnable spell, or establish exact common-item table contents without ROM data. The helper uses the ID array and record table directly; this path does not validate membership via the separately cached pointer words at `$0A80`.
+
 ## Random draws
 
 The cave-specific random helpers call the game's random-byte routine, write the resulting bytes through the SNES Mode 7 multiplier registers, and read the multiplier result to scale a draw. The cave has three distinct helpers: scaled random-below, doubled random index, and a mean of two scaled draws. That average uses 8-bit addition/shift, so wrap and carry semantics matter. The cave is deterministic only with the full initial random state and the exact sequence of calls, including RNG consumed by child routines.
