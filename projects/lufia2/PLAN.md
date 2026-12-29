@@ -1302,3 +1302,12 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Bei gültigem Record: 5+5 Headerbytes, $EA Field-State-Bytes, $100 Itemcount-Bytes; Cursor danach $3DBC. Dann sieben Partyrecords, Capsule-Record und zwei gespeicherte Tails.
 - Es folgen fünf Setup-Service-Calls, die vier aktiven Party-Pointerpositionen `$0A80/$0A82/$0A84/$0A86` (nichtnull → `$81:F4E9`) und sieben Partychecks: 3-Byte-EXP ab Recordoffset `$5F` wird gegen den nächsten Levelschwellwert ab `$62` verglichen; bei EXP ≥ Schwelle und Levelbyte `$0E` ungleich 99 zählt der DP-Mismatchzähler hoch. Ein nichtnuller Zähler ruft `$81:EC56` erneut auf; übrige Childsemantik bleibt offen.
 - Das ist eine Reihenfolge-/Offsetbestätigung, keine vollständige Bedeutungszuordnung der gesamten $0435-Byte-Spanne. Details in research/menus-and-save.md; kein ROM-/Laufzeittest.
+
+
+### Feldkontakt- und Weltkarten-Kampfübergänge verfolgt (2026-12-29)
+
+- Feldactor-Kontakt schreibt Kontaktklasse/Actorindex/abgeleitete Resource in den geteilten WRAM-Übergabeblock und ruft $83:83EB; Player-Service $83:83E0 setzt Battle-Source $FF vor demselben Übergang.
+- Feldübergang: Upload-Zähler abwarten → $80:93FE → Layer-Redraw $83:8E66 → $83:845B (Visual $84:8BC7 und Battle-Kern $81:8821) → Ergebnis-/Fade-/Feldrückkehrpfad.
+- Encounter-Loader ($81:81E6) unterscheidet Source 0, $FF und andere Nichtnullwerte; $FF verzweigt nach 8-Bit-Inkrement auf den Special-Encounter-Loader. Konkrete Resourcepayloads bleiben offen.
+- Weltkarten-Encounter nutzt denselben Battle-Kern, ruft ihn aber aus $86:9D88 direkt auf und stellt bei anderem Ergebnis die vorherige Pose/Position wieder her. Shared-WRAM-Bytes sind kontextabhängig; Details und Caveats in research/battle.md.
+- Statische Quellprüfung auf den gepinnten Commits; kein ROM-/Originalspiel-Laufzeittest.
