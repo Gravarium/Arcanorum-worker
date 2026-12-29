@@ -472,3 +472,8 @@ Added a source map for the five-word hand preparation, rank-byte sorting, repeat
 ## Poker opponent decision and stake paths
 
 Extended the poker report from hand ranking into opponent behavior. Source initializes three profile index/value pairs and the decision helper uses rank order, round count, profile value, current stake, and `Lufia2RandomScale` to select action byte 0/1/2. The caller maps those bytes to fold, accept/call, or raise; raised stake is bounded at 99. The response helper independently decides whether an opponent matches a changed stake or folds. Exact profile meanings, random sequence/odds, and game-facing opponent styles remain unknown. See [the poker report](research/poker-hand-evaluation-source-map.md).
+
+
+## Card-table rounds and payouts
+
+Added a source map for paired-line marking, multiword stake subtraction, regular match and bonus/jackpot round setup, regular payout presentation, alternate line selection, alternate payout branches, and three-column stop state. The report keeps source values and internal match codes literal, and leaves table contents, probability distribution, board-game rules, and ROM/runtime parity open. Linked the report from the archive README and updated the mini-game coverage row. See [the card-table report](research/card-table-round-and-payout-source-map.md).
