@@ -662,3 +662,8 @@ Traced `$85:D0CD` into the signed HP scaling path and shared 16×8 multiplier. T
 ## 2026-12-29: Battle MP and attribute application
 
 Added [battle-mp-attribute-resource-application.md](research/battle-mp-attribute-resource-application.md), documenting the signed MP-delta path, MP variance and defense arithmetic, seven attribute-field offsets and their integer scaling, and the target resource application order. The report separates directly observed source operations from unresolved field semantics and original values. It used the pinned source checkout only; no ROM or emulator was available for a runtime comparison. The top-level README already links the report.
+
+
+## 2026-12-29: Field event opcode lookup
+
+Added [field-event-opcode-table-and-dispatch.md](research/field-event-opcode-table-and-dispatch.md). It distinguishes script byte IDs from the 16-bit handler target offsets, records the `$80:E5A4 + 2*A` lookup and the separate public one-op handoff/full-script loop paths, and traces source work-cap accounting. The original table bytes, authored-script reachability, and emulator/runtime behavior were not checked.
