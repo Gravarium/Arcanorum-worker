@@ -64,6 +64,10 @@ Der Arbeitsauftrag gilt für das **gesamte Spielsystem**. Dazu gehören auch Que
 ### Feld-Event-VM (Quellstand 2026-12-29)
 
 Dispatch ab `$80:E5A4`, acht Eventslots, Byte-/Wortleser mit Bankwechsel, Basis+Wort-GOTOs, WAIT sowie CALL/RETURN sind im gepinnten portablen Quellstand nachvollzogen. Der aktuelle Detailbericht trennt Interpreterfakten von noch nicht zugeordneten ROM-Scriptbytes, Questflags und Laufzeitreihenfolgen ([Feld-Event-VM](research/events-and-puzzles.md#feld-event-vm-bytecode-slots-und-operandpfad)).
+## ROM-Daten und Programmlisting
+
+Der lokale Quellcheckout enthält `recomp/program/usa.asm` mit Programmlisting und Sprungtabellen, aber keine volle ROM und keine extrahierten `gamedata`. Das Buildskript assembliert nur Programbytes; Karten, Text, Grafik und Sound bleiben im erzeugten Image null. Dadurch sind native Programmpfade quellseitig analysierbar, konkrete Event-/Quest-/Spell-Records aber nicht aus diesem Listing allein rekonstruierbar. Der genaue Bestand und die Auswirkungen stehen in [Quellencheckout](SOURCE-CHECKOUT.md#umfang-der-lokalen-Quellbasis).
+
 ## Aktueller Build- und Teststatus
 
 Der gepinnte Linux-Release-Checkout wurde sauber neu gebaut; `Lufia2Recomp` wurde erfolgreich gelinkt. Für den Hauptbuild sind keine CTest-Tests registriert. Vorhandene Plattform-Smokes bestanden in einem temporären Runner, nachdem ungültige Mode-7-Testfixtures korrigiert wurden; das optionale offizielle Testsetup des gepinnten Plattform-Submoduls verweist außerdem auf mehrere nicht vorhandene Testdateien. Details, Befehle und Grenzen stehen im neuesten [Arbeitsprotokoll](PLAN.md).
