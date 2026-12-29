@@ -90,6 +90,19 @@ Der Opcode-Index und die Handler in `field_event_conditions.c`, `field_event_obj
 
 Das Vorhandensein eines Opcodes beweist noch nicht, dass ein bestimmter Ort ihn verwendet. Ebenso ist die vollständige Kombinationslogik jeder Bedingungsliste noch offen. Die konkrete Rätselregel entsteht erst aus Auslöser + Bedingung + Folge im jeweiligen Kartenskript.
 
+
+### Zwei Eventscript-Dispatchtabellen und Storyfigurenkommando `$35`
+
+Die Zahl eines Opcodes ist nur innerhalb ihrer jeweiligen Dispatchmaschine eindeutig:
+
+- **Text-/Storyscript:** Der lokale Textloop verwendet Scriptpointer `$7E:09B7`, Scriptbank `$7E:09B9` und die Dispatch-Tabelle ab `$80:CA14` (`text/text_internal.h`, `text/text_engine.c`). Der externe Lufia-Forge-Symbolindex ordnet diesem Dispatcher Kommando `$35` bei `$80:B2B1` zu. Im lokalen Quellcode ist `$80:B2B1` als `SET_OBJECT_LOCATION` implementiert (`text/text_party_commands.c`).
+- **Feld-Eventslot-VM:** Die separat rekonstruierte Slotmaschine liest ihre Zeiger aus `$7F:D197` und dispatcht über `$80:E5A4` (`field/event_script_internal.h`, `field/field_event_script.c`). In dieser Tabelle ist Opcode `$35` der Vergleich einer Variablen mit einer anderen Variablen und ein bedingter Sprung.
+
+Das sind zwei unterschiedliche Scriptpointer- und Dispatchpfade; deshalb widersprechen sich ihre gleich nummerierten Opcodes nicht.
+
+Der lokal belegte Text-/Storyscript-Handler `SetObjectLocation` liest drei Bytes: Storyactor-ID, Ziel-Map und Ziel-Start. Er berechnet den Index als `ID - $10`, vergleicht den gespeicherten Mapwert bei `$085E + Index` mit der aktuellen Map und setzt bei Übereinstimmung Bitmaske `$04` im Actorzustand sowie ruft `ActorClearMapOccupancy` auf. Danach schreibt er Ziel-Map nach `$085E + Index` und Startnummer nach `$089E + Index`. Direkt belegt sind damit Zustandsänderung und sofortiges Entfernen aus der aktuellen Map, wenn der Actor dort steht. Das spätere Erscheinen beim Laden der Zielmap ist als allgemeiner Lebenszyklus noch mit dem Map-Setup zu verbinden; die konkrete Existenz/ID von Arek bleibt ROMdatenfrage.
+
+
 ### Dialog-/Textskripte als zweite Questebene
 
 Questfortschritt läuft nicht nur über die Feld-Event-VM. Die Textmaschine hat eigene bedingte Befehle und Partyaktionen:
