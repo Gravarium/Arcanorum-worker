@@ -165,3 +165,6 @@ Event-slot state follow-up: `$7F:D14C` slot-byte write/read paths now include al
 
 
 Event variable follow-up: refined operand classes and call-frame behavior. `$FB-$FE` read four slot-local rows; `$FF` aliases the computed slot-X row; `$A0-$BF` follows a separate value-table path, with `$BF` beyond the declared count. `$A9/$AA` save/restore four locals and two condition bytes; map-script data meanings remain open.
+
+
+Event variable/reset follow-up: `$BF` resolves to `$7F:D133`, and map-reset `$83:B581` clears `$D114-$D133` with a 32-byte loop. The reset does not directly clear event pointers, slot bits, local-variable rows, or timers; `$80:E844` clears 32 four-byte call records and session setup separately initializes timers. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md) and [map-reset report](research/map-change-field-event-reset-scope.md).
