@@ -51,3 +51,8 @@ This report is source evidence only. It does not derive original character names
 ## Next bounded closure
 
 The source producer is now traced through text party add/remove commands and the field actor rebuild. The next closure is to map the follower trail's producer/consumer indices to actor slots, then cross-check one concrete scene only if source data values are available. Do not equate battle party capacity with field scene actor count.
+
+
+## Battle target-mask pointer indexing
+
+The status scanner makes the pointer layout explicit. $81:B2B5 maps the lowest set bit in the low six bits to a target index and adds five for bit-7 enemy-side masks, then loads from the pointer sequence based at $0A64. Indices 0–3 select the four party pointers, index 4 selects the separately declared Capsule pointer at $0A6C, and indices 5–10 select six enemy pointers beginning at $0A6E. This explains why target logic has five party-side target bits even though the active party has four characters. The concrete mask sequence is in the battle status report.
