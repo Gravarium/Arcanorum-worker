@@ -124,3 +124,16 @@ build/lufia2-event-point-opcode-test
 ```
 
 The local run passed both checks.
+
+## Reproducible point-variable opcode checks
+
+`tools/event_point_variable_test.c` runs synthetic `$9D/$9E` scripts through the reconstructed interpreter. It checks point-X to variable and variable to point-X copies using a slot-local variable operand for the destination and an explicit synthetic point-index calculation. Both directions pass. The chosen operand bytes are test fixtures only; this does not establish which operand classes original maps use or what the opcodes mean in authored events.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/event_point_variable_test.c build/lufia2-event-timer-tests/liblufia2_decomp.a -o build/lufia2-event-point-variable-test
+build/lufia2-event-point-variable-test
+```
+
+The local run passed both checks.
