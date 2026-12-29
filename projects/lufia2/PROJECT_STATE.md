@@ -398,3 +398,8 @@ The [audio report](research/audio-spc-command-and-data-paths.md) now traces text
 A bounded source-only search found no positive trace of another Arek scene, secret trigger, dialogue, or named asset in the pinned checkout. The result is not proof of absence because encoded script/text IDs, anonymous art, and a mounted exact ROM were not checked. Details and follow-up checks: [Arek appearance and hidden-trigger evidence](research/arek-appearance-and-hidden-trigger-evidence.md).
 
 All durable Lufia work remains grouped in this repository's separate `projects/lufia2/` area. The source basis, exact pinned root/submodule commits, clone instructions, and upstream submodule pointer are documented in [SOURCE_BASIS.md](SOURCE_BASIS.md). This project folder is separate from the CMS area.
+
+
+## Ancient Cave chest and room-generation bounds
+
+The Ancient Cave report now records exact source thresholds for six ordinary chest-content branches (raw byte bucket counts 82/45/30/5/58/36), dynamic floor-filtered item lists, story/scroll/treasure gates, nominal scaled-draw semantics, room-rectangle limits, and the floor-99 direct route to map `$F1`. The control flow returns when the accepted-room count reaches eight before filling that rectangle, so the fill helper receives at most seven. A small arithmetic check verified the chest buckets cover all 256 byte values. This is pinned-source evidence only; ROM table contents and seed-by-seed original execution remain unverified. Full notes: [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md).
