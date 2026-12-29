@@ -136,3 +136,17 @@ Die folgenden Vorhersagen sind nicht in diesen C-Helferprüfungen enthalten und 
 - Welche anderen Spielsysteme können den Tabellenindex zwischen zwei Höhlenetagen verändern?
 - Exakte Ziehungsreihenfolge für alle bedingten Generatorpfade und Tabellenwerte.
 - Regionsabweichungen und Beobachtungen an einer ROM.
+
+
+## Seed-Aufrufer: Boot und Save-Stream
+
+Der Aufrufpfad ist im gepinnten Quellstand nun bis zu den sichtbaren Start- und Save-/Load-Aufrufern verbunden:
+
+- **Bootcontroller $80:8035:** Nach Video-/Default-/Save- und Sound-Signatur-Prüfung gibt es zwei Pfade. Wenn die Sound-Signatur passt, werden Startup-RAM/Defaults, Bild und Sound initialisiert; danach schreibt der Code den festen Wert $96 nach $7E:0558 und ruft $80:82E7 zum Seeden auf. Der alternative Signaturpfad sendet Sound-Reset-Befehle und ruft $80:82E7 in diesem Bootablauf nicht auf. $80:8000 allein setzt keinen neuen RNG-Seed. In diesem Bootpfad ist keine Uhr- oder Zeitquelle als Seed belegt.
+- **Slot schreiben, $80:9184:** Der Code setzt A auf $70, ruft $80:8299 auf und schreibt das Resultat (0–111) in Slotoffset 1 sowie $7E:0558. Danach ruft er $80:82E7 auf. Für 2044 Nutzbytes von Slotoffset 4 bis $7FF setzt er A vor jeder Ziehung auf $FF, verbraucht einen skalierten Wert 0–254 und speichert (Klarbyte + Zufallsbyte) mod 256.
+- **Slot lesen, $80:914B:** Das Byte aus Slotoffset 1 wird nach $7E:0558 kopiert und initialisiert über $80:82E7 denselben Generator. Für dieselben 2044 Nutzbytes wird je ein skaliertes Byte verbraucht; der Klarwert ist (Speicherbyte - Zufallsbyte) mod 256. Danach setzt $80:9099 den Restorepfad fort.
+- **Folge für den Zufallszustand:** Die Save-/Load-Codec-Routinen reseeden aus dem Slotbyte und verbrauchen jeweils eine feste Zahl Streamwerte. In den geprüften Pack-/Restore-Routinen findet sich kein expliziter Transfer der 55 Bytes $7E:0521–$7E:0557 oder des Cursors $7E:0559. Belegt ist daher kein Snapshot des RNG-Zustands vor Save. Nach Codec-Rückkehr hängt der RNG-Zustand vom Slotseed und den verbrauchten Streamwerten ab. Die vollständige Laufzeitfolge nach dem anschließenden Gameplay wurde nicht beobachtet.
+
+**Offene Grenze:** Der Bootzweig, der die Sound-Signatur nicht als passend bewertet, ruft SeedRandom in Lufia2RunBootSequence nicht auf. Welche konkrete Reset-/Warmstart-Situation diesen Pfad nimmt und welche RAM-RNG-Bytes dann überleben, ist ohne vollständige Hardware-/Laufzeitbeobachtung nicht festgelegt. Das ist getrennt von der Save-Slot-Seedinitialisierung.
+
+Fundstellen: src/system/boot.c (Lufia2ResetSystem, Lufia2RunBootSequence, BOOT_RANDOM_SEED); src/system/random.c (Lufia2SeedRandom, Lufia2RandomScale); src/system/save.c (Lufia2ReadGameFile, Lufia2WriteGameFile, Lufia2LoadGameFile); src/system/save_state_pack.c, save_state_restore.c; src/system/wram.h (WRAM_RANDOM_TABLE, WRAM_RANDOM_SEED_WORK, WRAM_RANDOM_NEXT_INDEX). Quellcodeableitung, kein neuer ROM-/Laufzeittest.
