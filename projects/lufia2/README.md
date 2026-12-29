@@ -28,6 +28,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle enemy rewards, experience, gold, and drops](research/battle-enemy-rewards-exp-gold-and-drops.md)
 - [Party level thresholds and stat growth](research/party-level-thresholds-and-stat-growth.md)
 - [Party base and derived stat calculations](research/party-base-and-derived-stat-calculation.md)
+- [Party equipment modifier rebuild](research/party-equipment-modifier-rebuild.md)
 
 ## Provenance
 
