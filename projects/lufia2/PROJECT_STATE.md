@@ -134,3 +134,8 @@ The five status-marker records and five icon sprite states align with pointer in
 ## Status icon table evidence limit
 
 The USA listing shows icon/period table references but omits their data locations. Its generated code-only image cannot supply the values, so icon-to-status names and period mappings remain unknown until a matching ROM or data dump is available. The structural five-slot UI mapping remains source-confirmed.
+
+
+## Status recovery dataflow limit
+
+Status cure order and roll inputs are source-mapped, including the unusual live-A behavior across iterations. The USA listing does not contain the $85:8Fxx recovery routine, so the register behavior has not been verified against a raw US-ROM execution trace. Keep status semantics partial.
