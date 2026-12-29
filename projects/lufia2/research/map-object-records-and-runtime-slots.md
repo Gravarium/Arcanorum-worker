@@ -47,6 +47,14 @@ Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord
 
 Die Maske `$10` führt über Apply-Object-Record, Probe-/Bewegungsaufrufe und Eventstart in den Aktivierungspfad. Die Maske `$08`, Propertymaske `$02` und Headerbyte `+5` sind hier nur belegte Branchbedingungen. Ihre vollständige spielseitige Bedeutung und konkrete Rekordbelegung bleiben offen.
 
+### Push-Zweig: Pending-Slot, Zielprüfung und Actor-Aktualisierung
+
+Wenn `byte[header+5] >= 2`, ruft der Object-VM-Pfad `Lufia2FieldFindPendingObject` mit den bereits in DP `$9F/$A0` bereitliegenden Probe-Koordinaten auf. Der Finder scannt die 48 Pending-Slots (`0..47`, `WRAM_FIELD_PENDING_RECORD_X_COUNT`) und vergleicht X und Y byteweise; Treffer gibt Slotindex X mit Carry clear zurück, kein Treffer setzt Carry und gibt die Anzahl zurück. Die Object-VM legt den Suchwert in `$7F:D0BE` ab und ruft danach `Lufia2FieldPushPendingObject`.
+
+Der Push-Handler liest aus dem gewählten Pending-Slot X/Y und den gespeicherten Key, schreibt `key-$10` als Event-Object-ID und prüft das Ziel über `EventCanPushObjectBody`. Diese Prüfung sichert Ausgangsprobe/Tilehöhe, führt eine Schrittprobe aus und ruft die sekundäre Probe auf. Bei gesetztem Carry wird `allowed=false`; sonst prüft sie Map-Attributbit `$80`. Ist das Bit aus, testet der Ground-Pfad `Lufia2ActorStepBlockedBody`, den Zellwert (Werte `$01` und `$09` passieren diese Wertvergleiche) und die Gleichheit der Tilehöhen. Rohwertnamen und Zweck bleiben unbekannt.
+
+Nur bei `allowed=true` claimt der Handler den Actor, trägt seinen Slot in `EVENT_LISTED_ACTOR_SLOTS` ein, setzt Tileposition, aktualisiert Attribute und stößt Actor-Aktionen an. Bei `allowed=false` wird dieser Aktualisierungsblock übersprungen; der Handler kehrt dennoch normal zurück. Der aufrufende Object-VM-Pfad prüft nach Rückkehr kein separates Push-Ergebnis, läuft über `ObjectFollowerOffsets` weiter und beendet die Interaktion mit `jump=true`. Ob und wie ein späterer Actor-/Scriptpfad den abgelehnten Push sichtbar behandelt, ist damit nicht beantwortet.
+
 Damit ist im Source ein Runtimepfad belegt:
 
 `Mapheaderrecords → Attribute-Arrays → Objekt-/Pending-Probe → Record-State/Properties`
