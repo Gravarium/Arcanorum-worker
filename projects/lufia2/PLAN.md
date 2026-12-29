@@ -959,3 +959,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Quellbefund präzisiert: `$81:FAF5` (`Lufia2MenuResolveActionActor`) mappt die Spell-List-ID auf einen Actor-/Recordslot; `$81:F3BC` führt danach die 16-Bit-MP-Subtraktion am Recordoffset `$13` aus.
 - Reproduzierbare Arithmetikprüfung über 65.536 MP-Werte × 256 Spellkostenbytes: 16.777.216 Kombinationen bestätigten die gleiche unsigned Grenze `cost <= MP` für Vorprüfung und Subtraktions-Carry.
 - Menü- und Special-Spell-Aufruferkette im Bericht ergänzt; konkrete Records/Wirkungen bleiben mangels ROM-Payload offen. Keine Spiel-Laufzeitbeobachtung.
+
+### Battle-Encounter-Loader mit Datensatzformaten nachvollzogen
+
+- Geänderte Dateien: `research/battle.md`, `README.md`.
+- `$81:81E6` Dispatch nach Quelle: 0 direkt normaler Encounterrecord, 1–254 mit vorgeschaltetem `$81:839F`, `$FF` special record via Pointertabelle `$97:C53D`.
+- Normaler Record: 10-Byte-Schritt ab `$7F:F756`; sechs Gruppenbytes, ein Flagbyte werden gelesen. Drei Schrittbytes bleiben in diesem Loader unzugeordnet. Die sechs low-order Flagbits gehen auf sechs Enemy-Flagbytes.
+- Special-Record: belegte Lesezugriffe ergeben mindestens 25 Bytes: 6 Gruppen, 6 X, 6 Y, 16-Bit EXP, 16-Bit Gold, drei Steuerbytes. Sechs WRAM-Gegnerslots und der Formation-/Spritepositionspfad sind verbunden.
+- Keine konkreten USA-Records, Gegnersemantik oder Runtimebeobachtung; Datenpayload fehlt weiterhin.
