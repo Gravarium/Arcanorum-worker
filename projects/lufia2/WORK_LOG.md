@@ -1,0 +1,27 @@
+# Work log
+
+This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
+
+## Recorded investigations
+
+| Area | Work recorded | Remaining boundary |
+| --- | --- | --- |
+| Source provenance | Recorded root project and both submodule URLs and pinned revisions; added clean checkout steps in [SOURCE_BASIS.md](SOURCE_BASIS.md). | The source is not original recovered C; no ROM hash is available in this workspace. |
+| Host configuration and reset | Separated host INI defaults/persistence from console reset; recorded reset snapshot timing and SRAM preservation. | UI-driven settings reset and all runtime variants remain open. |
+| Game saves and persistence | Mapped four 2 KiB SRAM records, read/decrypt, write/encrypt, checksum, validation, clear, battery-file path, and distinction from host savestates. | Full schema and compatibility against real save records are not independently validated. |
+| Capsule monsters | Mapped saved fields/strides, table-driven progression, food/form transitions, ability masks, and save packing. | Full original tables and every battle interaction remain open. |
+| Ancient Cave | Mapped grid/header construction, random helpers, item filtering, entry/exit carry, and defeat reset. | Full table values, deterministic seed fixtures, and runtime distributions remain open. |
+| Startup and frame execution | Mapped desktop initialization order, first guest reset-vector entry, NMI/resume boundary, and host frame loop. | Build variants and fresh ROM runtime/cycle checks remain open. |
+| Field movement and collision | Mapped fine/tile coordinate arithmetic, occupancy, directional masks, and height probes. | Full flag meanings, all callers, pushes/vehicles, and runtime cases remain open. |
+| Graphics | Mapped PPU line history, frame capture, eligibility, ownership, and fallback boundaries. | Original asset completeness and full visual parity remain unverified. |
+| Audio | Mapped host/APU boundary and SPC command/data transfer paths. | No complete ROM-backed track/sample inventory or PCM parity evidence. |
+| Actors, objects, scripts | Preserved the bounded VM dispatch and object lifecycle investigation. | Full opcode, dialogue content, caller, and event coverage is incomplete. |
+
+## Validation actually recorded
+
+- Existing Linux build directory: incremental build command returned exit 0.
+- CTest: no tests were registered in build/linux.
+- Fresh configure: analyzer completed with 34 roots, 1,543 exact AOT variants, 9 LLE variants; final CMake setup was blocked by unavailable OpenGL development libraries after SDL headless configuration.
+- No playable ROM or ROM-backed run was performed from this checkout.
+
+See [COVERAGE.md](COVERAGE.md) for the current system ledger and [PROJECT_STATE.md](PROJECT_STATE.md) for current limitations. The reports are linked in [README.md](README.md).
