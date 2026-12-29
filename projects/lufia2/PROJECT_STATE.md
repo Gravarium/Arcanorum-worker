@@ -301,3 +301,7 @@ After the field contact rescan, the transition calls `$80:E722` with `X=0`, `Y=$
 ### Fixed field event-start callsite selectors
 
 The event VM report now indexes fixed-X callsites to `$80:E722`: map header `Y=$1E` → entry 15; pending init `$04` → 2; probe dispatcher `$02` → 1; position event `$06` → 3; session paths `$00/$20/$00` → 0/16/0; menu reload `$14/$22` → 10/17; battle return `$0C` → 6. These are decoded `Y/2` keys only; X selects a base-relative list-table offset and script meanings/data remain map-dependent. See [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+### Map event base listing cross-check
+
+`recomp/program/usa.asm` independently shows the `$80:E844` `$8F:8000,X` compare/rebase path and bank read at `$8F:8002,X`. The listing has no `org $8F` segment, so it confirms consumer instructions but not per-map event table values. Concrete event bases remain a ROM/data gap. See [map event report](research/map-id-to-field-event-block.md).
