@@ -33,6 +33,12 @@ The shop's member-state preparation at `$82:E691` is a distinct check before the
 - For an applicable member, it obtains that member's record base, adds `$96`, and compares each of 36 list bytes after masking each stored byte with `$7F` against the selected spell ID. A match passes state byte `3`; exhausting all 36 slots passes state byte `0`.
 - These are the exact branch values passed to the sprite/member-state child. Their complete UI meaning is not assigned here. Together with the separate insertion helper, this proves that the shop has explicit per-member applicability and existing-entry checks during member-state preparation; it does not by itself prove every purchase/commit caller is gated by this preparation path.
 
+### Spell-shop purchase commit path
+
+In `Lufia2MenuShopLearnSpell` (`$82:E167`), the chosen member slot is copied to direct-page work state. When the sprite-state branch reaches the transaction path, the code calls `$82:9855` to check the selected price against the 24-bit gold value without writing it. The check is the final carry from a three-byte subtraction. Only with carry set does it call `$82:983D` to subtract and store the price, then `$82:9971` to resolve the selected member record, and `$82:E1DE` to store the selected spell at the first `$FF` slot from record offset `+$96`. It then calls `$82:DE75` for the post-transaction path.
+
+This confirms a sufficient-gold gate before the spell-list write in this source route and the order “check → charge → resolve member record → write spell.” It does not show a local applicability or duplicate check in the commit helper. The per-member spell-state preparation has those checks and feeds child `$86:8CF5`, but whether every route to the transaction branch is constrained by those prepared states still depends on the menu child/input behavior and its data.
+
 ### Field-menu use
 
 - Before use, the menu loads the spell record and reads cost from `WRAM_RECORD_BUFFER + $0D`. The member's available MP is read from the selected member record at offset `+$13`; insufficient MP rejects the attempt.
