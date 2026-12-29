@@ -48,6 +48,12 @@ The seven equipment words line up by record offset with the data read by `kStatT
 
 The header also identifies `$81:F4ED` as a member-stat-plus-equipment routine, `$81:F481` as the copied-member totals path, and `$81:F576` as a checkpoint before copy-back. The implementation path above establishes the rebuild and recomputation order but does not trace every UI, battle, save, or item caller.
 
+## Item-record source of equipment modifiers
+
+The item loader at `$81:F1C5` takes the packed item ID from `$0A06`, masks it to nine bits, and resolves a per-item pointer through the bank-`$96` pointer table beginning at `$96:CF69`. It copies nine initial bytes to the item record buffer, then reads four mask bytes. Each mask controls eight possible 16-bit fields. Set bits cause a word to be read from the compact source stream and written to its indexed field slot; unset slots stay zero because the destination buffer is cleared first.
+
+The equipment rebuild reads seven words from `WRAM_RECORD_BUFFER + $1E`. This confirms that equipment modifiers are consumed from a fixed seven-word region of the loaded item-record buffer, even though the source item stream stores optional words compactly. The exact mapping from each item’s ROM bytes to those seven words depends on its mask bytes and record payload; those values are absent from this source-only trace. The code does not establish whether every equipment item sets all seven fields.
+
 ## Evidence labels and open work
 
 **Verified in pinned source:** seven base-stat work channels; member-indexed growth and initial-value table addressing; growth accumulation and four-bit scaling; seven derived totals; the field offsets and arithmetic order above; one explicit 199 cap; two conditional override words; arithmetic helpers receive decimal-mode state.
