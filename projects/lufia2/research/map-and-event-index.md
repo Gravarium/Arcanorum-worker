@@ -63,6 +63,17 @@ Im portablen Quellcode sind die direkten Aufruferfolgen:
 
 Quellstellen: `src/system/save.c` (LoadGameFile/SaveGameFile/ReadGameFile/WriteGameFile), `src/system/field_save_state.c` (Blocktransfer), `src/system/save_state_restore.c` (innerer Record-Checksum-/Restorepfad), `src/field/field_reload.c` (direkte Reload-Childsequenz).
 
+
+### Symbolische Direktreferenzen auf CHOICE_FLAGS
+
+Repositoryweite Suche in `src/` nach `WRAM_UNK_7E093B`, `CHOICE_FLAGS` und dem Literal `0x093B` findet diese direkten Nutzer:
+
+- **Lesen:** `field_object_initialization.c` (Mapobjekt aktivieren), `field_event_actors.c` (Eventopcode D5 wählt Regionsvariante), `group_object_conditions.c` (Gruppenzählung) und Rewardroutinen in `field_object_rewards.c`.
+- **Schreiben:** `field_object_rewards.c` setzt ein Conditionbit und löscht das abgearbeitete Choicebit; `field_scene_reset.c` leert 64 Bytes.
+- **Größe/Alias:** `system/wram.h` definiert Basis `$093B` und Länge 64; die Capture-/Restore-Blockkopie wird separat unter Save-/Load-Sequenz beschrieben.
+
+Das ist eine Inventur direkter symbolischer Referenzen im gepinnten portablen Quellstand. Sie ersetzt keine vollständige Analyse aller indirekten Schreibpfade; insbesondere breite Kopien und auf andere Basen indizierte Speicherzugriffe müssen über deren jeweilige Grenzen beurteilt werden.
+
 ## Datenlayoutbezug
 
 Das Layoutinventar ordnet $CF:FCBC dem Map-Run 1235 zu; dieser Run ist 0x2D6 Bytes lang, entsprechend rechnerisch 242 × 3 Bytes. $91:B8B5 liegt laut Layout in Map-Run 1219, $8F:8000 in Exportgruppe graphics/Run 1214. Exportgruppen beschreiben den Storage-Split und sind keine fachlichen Typdeklarationen. Der Map/Eventindex-Parser benötigt später die extrahierte Payload, nicht nur diese Runmetadaten.
