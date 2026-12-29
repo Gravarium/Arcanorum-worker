@@ -24,6 +24,15 @@ This report maps the source-backed spell paths that are currently visible in the
 - The shop has a separate storage helper at `$82:E1DE`. It advances the staged member-record pointer by `+$96`, scans at most 36 bytes, and on the first `$FF` writes `WRAM_MENU_SELECTED_SPELL` then invokes child `$86:8CF5` with A=3. This helper itself does not scan for duplicates or repeat the member-applicability test. The surrounding shop flow branches through other handlers before calling it, but their complete business meanings and exact gating conditions are not established by this bounded trace.
 - These two write paths share the member-record list layout but have different local checks. Do not use the shop helper alone as evidence that shop purchases can duplicate spells or bypass eligibility; those questions require tracing every caller and its data.
 
+### Shop per-member spell state preparation
+
+The shop's member-state preparation at `$82:E691` is a distinct check before the store helper:
+
+- It resolves the currently selected spell, then loops member indices from zero up to the menu-party member count. For each member it calls `$82:E6BE` with spell-list offset `$96` and a scan count of 36.
+- The per-member helper loads the spell record and tests the selected member's mask against record byte `+11`. If the bit test is zero, it passes state byte `2` to child `$86:8CF5`.
+- For an applicable member, it obtains that member's record base, adds `$96`, and compares each of 36 list bytes after masking each stored byte with `$7F` against the selected spell ID. A match passes state byte `3`; exhausting all 36 slots passes state byte `0`.
+- These are the exact branch values passed to the sprite/member-state child. Their complete UI meaning is not assigned here. Together with the separate insertion helper, this proves that the shop has explicit per-member applicability and existing-entry checks during member-state preparation; it does not by itself prove every purchase/commit caller is gated by this preparation path.
+
 ### Field-menu use
 
 - Before use, the menu loads the spell record and reads cost from `WRAM_RECORD_BUFFER + $0D`. The member's available MP is read from the selected member record at offset `+$13`; insufficient MP rejects the attempt.
