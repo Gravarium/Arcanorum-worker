@@ -620,3 +620,7 @@ First corrected the 65816 width: after REP #$20, the tick arithmetic operates on
 ## Linux build and existing harness pass
 
 Rebuilt the pinned checkout with `cmake --build build/linux --parallel 2`; it completed successfully. `ctest --test-dir build/decomp-tests -N` reports zero registered tests, so ran the existing standalone binaries directly: capsule resume passed 213 checks, event point-variable 4, event set-point 6, and event timer-step 12 (235 synthetic checks total). These validate bounded source helpers with synthetic data, not the original ROM or gameplay. The source worktree remained clean.
+
+## Save-payload suffix call-site follow-up
+
+Repeated the whole-source call-site search for both generic save-copy APIs. The only callers are the two pack/restore field-state and packed-item-count calls, and the two pack/restore record-tail calls for Capsule stats and battle submenu choices. This closes the possibility of an additional API caller filling the 36-byte suffix. It does not exclude arbitrary computed writes or unmodeled paths, so the suffix remains unknown rather than being labeled padding. Updated [save/load report](research/save-load-erase-menu-flow.md). No ROM/runtime check was made.
