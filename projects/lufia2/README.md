@@ -40,6 +40,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Arek/Daos evidence inventory](research/arek-daos-evidence-inventory.md)
 - [Map ID to field event block](research/map-id-to-field-event-block.md)
 - [Map object records and runtime slots](research/map-object-records-and-runtime-slots.md)
+- [Map-change field event reset scope](research/map-change-field-event-reset-scope.md)
 
 ## Provenance
 
