@@ -15,15 +15,16 @@ Diese Pins sind der tatsächlich geprüfte Quellstand. Ein Checkout von aktuelle
 ## Reproduktion des Checkouts
 
 ```sh
-git clone https://github.com/Cellenseres/Lufia2SNESRecomp.git
-cd Lufia2SNESRecomp
+mkdir -p projects/lufia2/reference
+git clone https://github.com/Cellenseres/Lufia2SNESRecomp.git projects/lufia2/reference/Lufia2SNESRecomp
+cd projects/lufia2/reference/Lufia2SNESRecomp
 git checkout 8c0c315d036ce38f48c18c1c766c78c7082e180b
 git submodule update --init --recursive
 ```
 
 Danach die beiden Submodule auf die im obigen Tableau aufgeführten Commit-IDs prüfen. Der Superproject-Gitlink legt diese Pins bereits fest.
 
-## Was liegt in diesem Walker-Bereich
+## Was liegt im Lufia-Projektbereich
 
 - `README.md` ist der Audit-Einstieg und verlinkt auf Umfang und Beleggrenzen.
 - `PLAN.md` führt erledigte Analyseschritte, Prüfstatus und offene Arbeit chronologisch fort.
@@ -31,7 +32,9 @@ Danach die beiden Submodule auf die im obigen Tableau aufgeführten Commit-IDs p
 - `tests/README.md` beschreibt die vorhandenen, tatsächlich ausgeführten Harness-Prüfungen samt Grenzen.
 - `research/project-inventory.md` führt Dateien im Walker-Projekt und unterscheidet sie vom externen Referenzcheckout.
 
-Das Hauptprojekt liegt zusätzlich als echtes, auf den oben genannten Commit gepinntes Git-Submodul unter [`reference/Lufia2SNESRecomp`](reference/Lufia2SNESRecomp). Dessen beide Submodule werden durch `git submodule update --init --recursive` nachgeladen. So ist der geklonte Arbeitsstand im Walker-Projekt direkt verknüpft, ohne eine zweite Vollkopie des Quellbaums in den Walker-Git-Verlauf zu schreiben. Die Forschungsberichte stehen daneben und benennen ihre Fundstellen und Beleggrenzen.
+Das Hauptprojekt liegt zusätzlich als echtes, auf den oben genannten Commit gepinntes Git-Submodul unter [`reference/Lufia2SNESRecomp`](reference/Lufia2SNESRecomp) relativ zu `projects/lufia2/`. Dessen beide Submodule werden durch `git submodule update --init --recursive` nachgeladen. So ist der geklonte Arbeitsstand im Walker-Projekt direkt verknüpft, als gepinntes Submodul innerhalb des Lufia-Projektordners. Die Berichte und Werkzeuge liegen im selben Projektordner daneben. Die Forschungsberichte stehen daneben und benennen ihre Fundstellen und Beleggrenzen.
+
+Der im Repository bestätigte `.gitmodules`-Eintrag ist `projects/lufia2/reference/Lufia2SNESRecomp`; der Clone ist damit innerhalb dieses Bereichs versioniert verknüpft. Es gibt keinen zweiten, separat abgelegten Lufia-Clone im CMS-/Walker-Wurzelbereich.
 
 ## ROM- und Laufzeitbeleg
 
