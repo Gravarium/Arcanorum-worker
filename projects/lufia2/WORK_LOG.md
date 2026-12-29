@@ -177,3 +177,8 @@ Checked the referenced USA listing locations: the status mask/tile tables in ban
 ## Status recovery register dataflow
 
 Mapped the cure sequence ($20,$10,$08), RNG scale bound 7, success comparison 4, per-bit clear and phrase/message routes. The C implementation intentionally leaves later BIT tests operating on child-returned A and does not reload battler status each iteration. This makes the dataflow conditional across RNG/message calls; do not model it as three independent checks of a cached status byte. The USA listing omits the $85:8Fxx routine, so no raw-listing cross-check was possible. No ROM/runtime validation was performed.
+
+
+## Status marker lifecycle
+
+Connected marker synchronization to the status-message path, the shared frame-input upkeep, and battle-results cleanup. The status-message routine requests 45 frame-input iterations; each upkeep call runs the five-record icon animator before waiting on DP $40. At battle-results entry, the clear routine resets each marker record's first byte and five sprite-state words, but does not zero all four marker-record bytes or battler statuses. Added the path and boundaries to the [battle report](research/battle-encounters-turn-order-and-outcome.md).
