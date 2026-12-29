@@ -517,3 +517,6 @@ Traced both direct child calls following save decode. `$8E:B993` restores saved 
 ## Save restore helper follow-through
 
 Mapped additional restore targets to local source routines: default-record initialization, record checksum accumulation, party unpack, capsule unpack, party level/experience consistency flagging, and seven-record base-stat reconstruction. The report retains addresses for helper calls that still lack a complete source map and separates these source facts from runtime behavior. Coverage now lists the resolved helper boundaries.
+
+
+- Save/load follow-up: resolved the five `$85:C60E` post-unpack calls against the pinned function index. The restore sequence includes party-pointer setup, all-seven-record equipment/derived-stat rebuild, present-capsule form and conditional stat rebuild, then active-party stat totals and record checks. Detailed call ordering and limits are in [the save/load report](research/save-load-erase-menu-flow.md). No ROM was mounted or run.
