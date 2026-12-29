@@ -1362,3 +1362,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Type 2 setzt Primary-Timer 2 und ActorFlag $10. Andere Types setzen Statebit $04, Flagbit $20 und löschen Map-Occupancy.
 - Hide/Reveal-Paare sind statisch verbunden: späterer Reveal löscht Hidebit/Flag und startet Encountergenerierung für Actor-ID−$50. Welcher Event-/Cameraaufruf den Reveal in einer konkreten Map erneut auslöst bleibt offen.
 - Contact-Class-Code-Semantik und konkrete Map-Laufzeitpfade bleiben datenabhängig; Details in research/battle.md und research/field-and-collision.md.
+
+
+### Type-2-Encounter-Sperre mit Contact-Consumer verbunden (2026-12-29)
+
+- $8E:BAE7 setzt ActorFlag $10; die Touch-Overlap-Routine verwirft Actor mit Flagsmaske $14, also blockiert $10 erneuten Kontakt.
+- ActorPrimaryActionCore löscht $10 zu Beginn seines nächsten Primary-Action-Laufs. Belegt ist die Sperre bis zu diesem Lauf, nicht eine bestimmte Framezahl.
+- Primary-Timer 2 wird gesetzt, aber Tick-/Zeitsemantik nicht weiter abgesichert. Details in research/battle.md und research/field-and-collision.md.
