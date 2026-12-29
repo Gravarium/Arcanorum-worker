@@ -66,6 +66,14 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 
 - Any pointer not represented by the native dispatch switch returns an execution handoff at that handler address. This is a source inventory of the dispatch boundary, not a reconstruction of every handler's gameplay effect.
 
+### Normal attack setup and common action boundary
+
+- `Lufia2BattleAttackAction` at $81:A8A8 reads the 16-bit staged parameter, loads that item record through $81:F1C5, and derives an effect byte from the loaded item buffer. For parameter zero (the source's unarmed branch), it selects a fallback effect from the actor marker when the item effect is the sentinel $FF.
+- It builds the attack message using the loaded item name and attack-message pointer. If the message pointer is absent, it selects a fallback string by checking the actor marker's sign and uses message bank $85.
+- For a non-enemy, non-capsule actor it resolves the target record, reads a 16-bit value at target-record offset $6E, masks it to nine bits, and, when nonzero, loads that item record and prepares a second attack-message name. Source labels do not establish all semantic meanings of this target-record field.
+- The handler ends by calling common actor-action routine $81:B057. That routine checks the action-disabled byte and, for the regular (non-alternate) path, resolves the battler and suppresses an actor whose status intersects the no-turn mask. It then invokes setup/message children and enters action presentation at $81:B08A.
+- This maps attack setup and the transition into common execution/presentation. The actual damage/effect calculation, hit result, counter/follow-up behavior, and exact presentation semantics remain outside this bounded pass.
+
 ### Status tick pass
 
 - `Lufia2BattleStatusTick` is entered at $81:C600 and visits five ally slots and six enemy slots. Each target is resolved through the target-record helper and checked for status bit $01 before the HP effect is applied.
