@@ -634,3 +634,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Fazit: ein späteres Arek-bezogenes Event ist durch den Sekundärindex belegt; ob Arek in der unveränderten US-ROM sichtbar ist oder selbst spricht, bleibt ohne ROMpayload/Eventrecord offen. Kein Hinweis auf geheimen oder ungenutzten Trigger.
 - Walker-Datei: `research/arek-and-arek-daos-shrine.md`. Keine lokale ROMpayload und keine Original-Laufzeitbeobachtung.
 - Nächste Arbeit: konkrete externe Event-/Actorzuordnung weiter auflösen, ohne sie als US-ROM-Fakt auszugeben; Originalverifikation bleibt ROM-/gamedata-abhängig.
+
+
+### Storyactor-Versetzkommando mit lokalem Handler verknüpft am 2026-12-29
+
+- Geprüft: lokales `text/text_engine.c`, `text/text_internal.h`, `text/text_party_commands.c`, `field/field_event_script.c`, `field/event_script_internal.h`; externe Lufia-Forge-Symbole/Events-Dokumentation am Commit `d3bbf3194b3e642b5c487ac645711fa9eed39d10`.
+- Die Text-/Storyscript-Dispatchtabelle `$80:CA14` und der Slot-Feld-Eventdispatcher `$80:E5A4` sind unterschiedliche Maschinen. Daher bedeutet `$35` im ersten Pfad Storyactor versetzen (`$80:B2B1`), im zweiten Pfad Variable vergleichen/verzweigen.
+- Lokal rekonstruiertes `SetObjectLocation` liest Storyactor-ID, Ziel-Map und Start; wenn der Actor auf der aktuellen Map steht, setzt es Zustandbit `$04` und räumt Mapbelegung, danach aktualisiert es gespeicherte Map/Startdaten. Der konkrete Arek-Actorrecord und dessen Aufruf aus Map `BD` / Talk `12` bleiben unbestätigt.
+- Walker-Dateien: `research/events-and-puzzles.md`, `research/arek-and-arek-daos-shrine.md`. Keine ROMpayload oder Original-Laufzeitbeobachtung.
+- Nächste Arbeit: Mapwechsel-Setup lokal bis zum Erzeugen persistenter Storyactor-Actors verfolgen und mit dem Versetzhandler verbinden; konkrete Arek-Daten erst bei zugänglicher ROM-/gamedata-Payload verifizieren.
