@@ -376,3 +376,7 @@ The status-tick report now traces the immediate caller chain (`BattleRunFrame` â
 ## Battle status tick scratch producer
 
 The [status tick report](research/battle-status-tick-expiry-and-recovery-cycle.md) records the 16-bit width flow and `$85:DCEA` producer. Three bounded draws form a 16-bit fraction; the high-word multiply gives `F=floor(L*R/65536)`, with `L=ceil(HP/20)` and `F` in `0..L-1`. The tick amount is `max(1, F+floor(L/2))` for the mapped source path. The ceiling uses `D=0`, initialized at boot with no later source-level direct-page/TCD write found. Previous-turn scratch provenance is closed; original ROM tables, exact RNG sequences, and runtime parity remain open.
+
+## Latest local build check
+
+The pinned source checkout rebuilt successfully with `cmake --build build/linux --parallel 2`. CTest still registers zero tests. Four existing standalone harnesses passed 235 synthetic checks total: 213 capsule-resume, 4 event point-variable, 6 event set-point, and 12 event timer-step checks. These are narrow source-helper checks and provide no original-ROM/runtime parity evidence.
