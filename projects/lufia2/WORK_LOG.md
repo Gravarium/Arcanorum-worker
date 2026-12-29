@@ -262,3 +262,8 @@ Connected the enemy-side branch in `$81:A79A` to `$81:B1C9`: high-bit actor path
 ## Battler record pointer resolution
 
 Traced `$81:C5CF` from enemy turn actor markers: low one-hot bits select slot, bit 7 chooses the enemy pointer table; non-enemy bits 0–3 select party pointers and bit 4 selects Capsule from the contiguous `$0A64` WRAM table. Enemy queue creation emits `$80 | (1 << slot)`. This closes the actor-marker-to-live-record link used before per-battler script lookup. Added the chain to the battle report and coverage; raw pointer data/runtime markers remain unverified.
+
+
+## Enemy record construction linkage
+
+Traced six enemy slots from `$85:9EC8` pointer initialization and `$1345` slot keys through the `$FF` empty-slot branch and `$81:FC0B` record builder. The builder writes the slot key at record offset `$50` and resolves the matching bank-$96 source record through `$96:85C0`, confirming the script path's character key. Offset `$4A` is read as a script-relative offset, but its source field/value is not identified. Updated battle report/coverage.
