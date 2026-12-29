@@ -74,7 +74,7 @@ Zusätzliche Quellcodeprüfung der Opcode-Dispatchgrenze (pinned local source, r
 
 `EventRunScript` erhöht zuerst den Dispatchzähler und liest das Opcodebyte, prüft danach `run->total >= 4096` und gibt beim Erreichen an `$80:CC3F` ab. Reguläre NEXT/END/YIELD-Pfade erhöhen `total` danach um eins. Einige kostspielige Handler werden zusätzlich gewichtet: Layer-Redraw und Objektregion/-flächen sowie Party-/Scene-Operationen addieren 255, Scroll und Spawn-in-Area addieren 63; damit ist die 4096-Grenze ein gewichtetes Arbeitsbudget und keine garantierte Obergrenze von 4096 tatsächlich ausgeführten Handlern. Der genaue Effekt hängt davon ab, welcher Handlerpfad erreicht wird.
 
-Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläche und Record-Kopien; Partyrefresh/Ebenenzentrierung; Scene-Control; Fork/Fork-if; Redraw/Scroll/Spawn; Kamera-/PPU-/Shake-Steuerung; Variablenvergleiche und -änderungen; sowie den Actor-Opcode-Fallback. `EVENT_OP_19`, `$1E`, `$2B`, `$86`, `$A2` und `$B8` bleiben absichtlich nur numerisch benannt, bis zusätzliche Belege ihre Semantik festigen. Bedeutungsvolle interne Symbolnamen sind ebenfalls keine Bestätigung der Original-Opcode-Dokumentation.
+Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläche und Record-Kopien; Partyrefresh/Ebenenzentrierung; Scene-Control; Fork/Fork-if; Redraw/Scroll/Spawn; Kamera-/PPU-/Shake-Steuerung; Variablenvergleiche und -änderungen; sowie den Actor-Opcode-Fallback. `EVENT_OP_19`, `$1E`, `$2B`, `$86`, `$A2` und `$B8` bleiben numerische Symbolnamen. Ihr direkter Quellvertrag ist jetzt für diese sechs IDs dokumentiert; menschenlesbare Spielbegriffe, konkrete ROM-Tabellenwerte und Einsätze in Skriptdaten bleiben unbestätigt. Bedeutungsvolle interne Symbolnamen sind ebenfalls keine Bestätigung der Original-Opcode-Dokumentation.
 
 ### Belegstatus
 
@@ -99,3 +99,19 @@ Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläch
 - `$83:8456` post-battle return: `X=0`, `Y=$0C` → key 6.
 
 These are callsite selectors only. X participates in choosing the event-list table relative to the map event base; other callers derive X/Y dynamically from object/event records. The selector numbers do not establish player-facing event names or identical script contents across maps. Source paths are `field_map_load.c`, `field_pending_initialization.c`, `field_probe_dispatchers.c`, `field_event_triggers.c`, `field_session_setup.c`, `field_menu.c`, and `field_battle_transition.c`.
+
+
+## Byte-level behavior for six numeric opcode labels
+
+The named handler implementations allow a bounded source contract without assigning player-facing names:
+
+| Opcode | Confirmed source effect | Remaining uncertainty |
+| --- | --- | --- |
+| `$19` | Reads the current slot byte at `$7F:D14C + DP[$A7]`; if bit 7 is set it skips the next two-byte word, otherwise it takes the word through `Lufia2EventGoto`. | Concrete script operands and player-facing purpose. |
+| `$1E` | Tests bit 0 of that same slot byte. Clear takes the next word as a goto target; set advances over two bytes and then applies the `$19` bit-7 branch. | Meaning of the two target alternatives in actual script data. |
+| `$2B` | Tests bits 0 and 7: it skips the next word only when bit 0 is set and bit 7 is clear; otherwise it takes the goto. | Script-data use and named semantic role. |
+| `$86` | Sets bit 7 in `WRAM_FIELD_FLAGS`, then sets bit 3 in `WRAM_FIELD_RELOAD_FLAGS`. | Why these two bits are paired and which event data invokes it. |
+| `$A2` | Sets bit 5 in `WRAM_FIELD_FLAGS`. | Gameplay meaning and event-data reachability. |
+| `$B8` | Sets bit 0 at direct-page offset `$72`. | Meaning and lifetime of that direct-page field in this handler context. |
+
+These are source effects from `field_event_script.c`, `event_script_internal.h`, `system/wram.h`, and the TSB helper in `core/cpu_internal.h`. They do not prove the IDs' original-ROM table entries or that any particular campaign script reaches them. No ROM or runtime data was used.
