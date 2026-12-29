@@ -353,3 +353,6 @@ The target-action report now details the HP/MP application clamp order at 16-bit
 
 
 The target-action report now maps the eight-step add/remove status chance mask path and its merge algebra. A four-case synthetic first-step fixture passes against the pinned local decomp library; full-loop, random-child, authored-table, and original-ROM evidence remain open. The test and reproduction command are in the archive README.
+
+
+The status-roll analysis is now connected to the `$80:8299` RNG scaling contract: a limit-100 call returns `0..99`, and the add/remove merges use a sample-below-chance threshold for chance bytes `0..100`. This establishes operation order, not original frequency or table values. The synthetic four-case step fixture uses in-range values and passes locally.
