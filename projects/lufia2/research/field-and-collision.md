@@ -224,3 +224,10 @@ Der gewöhnliche Bewegungsdispatch und der Eventstart sind nur in einem engen Zw
 Das belegt die Kopplung eines speziellen Lower-Step-Requests an Listen-Schlüssel `$01` sowie den Kontrollfluss bis zur Bewegungsentscheidung. Der fachliche Name des Actionbytes `1`, die Einträge der Richtungs-/Maptabellen und das konkrete Kartenereignis bleiben ohne Payload offen. Es ist daher kein Beleg dafür, dass jeder blockierte Schritt ein Script startet.
 
 Fundstellen: `src/field/field_player_actions.c` (`Lufia2FieldHandlePlayerMovement`, `TryMovementRegion`, `$83:BD74`-Zweig); `src/field/field_probe_dispatchers.c` (`Lufia2FieldTryLeaderLowerStep`); `src/field/field_event_script.c` (`Lufia2FieldStartEvent`); `docs/FUNCTION_INDEX.md` (`$83:BCC8`, `$83:BDFC`, `$80:E722`).
+
+
+## Encounter-Actor nach Battle-Rückkehr
+
+Für einen Feldkontakt wird der Contact-Class-Byte zusammen mit Actor-ID−$50 gesichert. Nach Battle-Rückkehr folgt bei Type 1 zuerst der Songcall mit dem Songwert aus $099D; danach wird die Actor-ID aus Resource+$50 erneut im Actorarray gesucht. Type 2 setzt Actor-Primary-Timer auf 2 und Flagbit $10. Andere Types setzen ActorState-Bit $04 und ActorFlags-Bit $20 und löschen die Map-Occupancy.
+
+Die Hidebits passen zum Revealpfad: Reveal löscht ActorState-Bit $04 und bei Flagbit $20 auch dieses Flag, dann übergibt es Actor-ID−$50 an die Encountergenerierung. Das zeigt, wie ein Actor bei späterem Reveal wieder einen Encounterrecord erhält. Wann ein konkreter Actor erneut revealed wird und welche sichtbare Bedeutung die Contact-Class-Codes haben, bleibt ohne Map-/Eventpayload und Laufzeitprüfung offen. Details: [battle.md](battle.md).
