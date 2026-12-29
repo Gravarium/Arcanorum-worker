@@ -67,3 +67,21 @@ Die Wirkung von Battle-Flag `$0B51/$08` hat hier keinen sicher zugeordneten sich
 - `lib/lufia2-decomp/src/system/wram.h`: Battle-Reward-WRAM.
 - `lib/lufia2-decomp/docs/FUNCTION_INDEX.md`: Adress- und `verified`-Einträge für die obigen Funktionen.
 
+
+## Party-, Feldactor- und Kampfslot-Kapazitäten
+
+Die feste Gruppengröße ist nicht in allen Systemen gleich. Die folgenden Grenzen sind Array-/Kontrollflussbefunde aus dem gepinnten C-Quellstand, keine Aussage über gleichzeitig sichtbare Figuren in jeder Szene:
+
+| Kontext | Kapazität | Belegter Aufbau |
+|---|---:|---|
+| Menü-/aktive Charaktergruppe | 4 Charaktere | `Lufia2PartyAddMenuMember` scannt vier `WRAM_MENU_PARTY_FIRST_ID`-Slots; bei keinem freien Slot wird A=1 mit Carry gesetzt, bei doppelter ID A=2 mit Carry. `WRAM_MENU_PARTY_CHARACTER_OFFSET` enthält vier Recordpointer-Offsets. |
+| Feldszene | 5 Scene-Party-IDs | `WRAM_SCENE_PARTY_IDS_COUNT=5`; Reset setzt Slot 0 auf ID 0 und die Slots 1–4 auf `$FF`. `Lufia2FieldRebuildPartyActors` läuft über bis zu fünf IDs, bricht aber bei Single-Actor-/Hidden-Sprite-Bedingungen vorzeitig ab. Das belegt fünf Scene-Actor-Einträge, nicht fünf Battle-Party-Mitglieder. |
+| Kampf, normale Party | 4 Records | `BattleCopyPartyFormation` übernimmt den Menücount und kopiert vier Party-IDs sowie die vier zugehörigen Character-Recordpointer. Die Turnqueue durchläuft nur den dynamischen Menücount. |
+| Kampf, Kapsel | 1 eigener Record | `WRAM_BATTLE_CAPSULE_RECORD` liegt direkt hinter den vier 2-Byte-Party-Recordpointern. `BattleFinalizeSetup` setzt den Kapselpointer separat und nullt ihn, wenn keine Kapsel aktiv ist. `BattleQueueCapsuleTurn` prüft diesen Pointer separat von der Partyqueue. |
+| Kampf, Gegner | 6 Records | `WRAM_BATTLE_ENEMY_RECORDS_COUNT=6`; Gegnerqueue und Ziel-/Spritepfade laufen über sechs Slots. |
+
+Der Party-seitige Battle-Active-Mask-Helper scannt Pointeroffsets 0, 2, 4, 6 und 8. Die ersten vier sind die normalen Party-Records; Offset 8 ist der separate Kapselpointer. Ein gesetztes Statusbit `$04` macht einen vorhandenen Record für diese Maske inaktiv. Enemy-Active-Mask scannt sechs Pointer und setzt das Side-Bit `$80`. Damit sind auf der Spielerseite höchstens vier normale Battler plus eine Kapsel als fünf Maskenpositionen adressierbar; die Kapsel ist kein fünfter Menü-Partyplatz.
+
+Getrennt davon besitzt die Feldszene fünf Party-ID-/Follow-Slots. Das kann für sichtbar folgende Scene-Actors relevant sein, erweitert aber nicht die durch Menü- und Battle-Datensätze belegte Vierergruppe. Diese Layouts zeigen technische Erweiterungspunkte für ein eigenes Spiel, aber keine unveränderte Originalregel für beliebig viele NPCs.
+
+Fundstellen: `system/wram.h` (`WRAM_SCENE_PARTY_IDS_COUNT`, `WRAM_FOLLOW_SLOTS_COUNT`, Party-/Capsule-/Enemy-Pointerbereiche); `party/party_records.c` (`Lufia2PartyAddMenuMember`, `$81:F723`); `actor/party_scene.c` (`Lufia2FieldRebuildPartyActors`, `$84:8204`); `battle_setup_internal.c` (`BattleCopyPartyFormation`, `BattleFinalizeSetup`); `battle_util.c` (`Lufia2BattleActiveMask`, `$81:B264`); `battle_turn_order.c` (`Lufia2BattleQueueCapsuleTurn`, `$81:C294`).
