@@ -938,3 +938,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Korrektur der vorher offenen Aufrufzuordnung: `$80:BEAF` ist `Lufia2SceneRunMapText`. Der Aufruf wählt Mapindex × 8 in der Tabelle ab `$87:8010`, liest Scriptpointer/Bank und führt den Scene-Text-/Eventpfad `$80:9CB8` vor dem Saved-Actor-Restore aus.
 - `$80:C1C3` sucht den ersten freien `$FF`-Eintrag in einem 40-Slot-Spritearray und setzt DP `$A7`; bei vollem Array signalisiert Carry. Das belegt einen Slot-Allocator-Pfad, nicht 40 gleichzeitig sichtbare NPCs.
 - Offen: konkrete Map-Scriptinhalte, Wirkung der Tabellenbytes und tatsächliche Sichtbarkeit/Platzierung pro Map. Keine ROM- oder Laufzeitprüfung.
+
+### Weltkarten-Encounterpfad und RNG-Grenzwerte am 2026-12-29
+
+- Neuer Bericht: `research/world-map-and-encounters.md`; im README-Systemindex verlinkt.
+- Quellpfad: `RunWorldMapFrames` → Zellzentrum → `$86:9E4F` Regionrecord → `$86:9C71` Encountercheck → Battle-Handoff. Sperren, Schrittzähler und Region-/Sondergruppenpfade wurden im gepinnten Decomp verfolgt.
+- Belegt: `$11E3` wird beim Ändern der Kamera-Zelle bis `$FF` erhöht. Der Encounterpfad nutzt denselben Bytewert als Schrittzähler und `$11E4` als Vorwert; letzterer ist an anderer Stelle auch ein View-Request-Alias.
+- Rechnerisch exhaustiv geprüft: für alle 256 RNG-Bytes ergeben Bounds 220/221/222/253/254/255 genau 0/1/2/33/34/35 Werte mit `RandomScale(A) >= 220`. `RandomScale(100)<40` ergibt 103 von 256 Rohbytes; `RandomScale(6)`-Buckethäufigkeiten sind 43,43,42,43,43,42.
+- Offen: konkrete USA-Regions-/Sondergruppen, Gewichte, Trigger-Writer und Semantik der Encounterarten. Keine ROM- oder Emulatorlaufzeitprüfung.
