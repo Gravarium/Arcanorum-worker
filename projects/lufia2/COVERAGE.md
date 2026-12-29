@@ -102,3 +102,6 @@ INI write-side coverage: traced Lufia's per-key helper and the generic runner's 
 
 
 World encounter battle-loader join: the staged style byte is consumed as battle background ID; world source 1 selects generated group loading, then generated slot 0 is loaded. The world special branch's group selection is distinct from the battle loader's source-$FF special-record path. Six generated group bytes feed enemy slots $1345..$134A through the record region at $7F:F756. Concrete encounter table data and background meaning remain unverified. See [world encounter report](research/world-map-encounter-selection.md).
+
+
+Generated battle encounter construction: `$81:839F` reads four group-table words per selected group, shuffles candidates, expands group/count pairs to enemy keys, pads to six slots, shuffles, and computes packed flags/count. Group addition is constrained by accumulated width `<$19`; the table contents, enemy widths, RNG values, and flag meaning are unresolved. See [world encounter report](research/world-map-encounter-selection.md).
