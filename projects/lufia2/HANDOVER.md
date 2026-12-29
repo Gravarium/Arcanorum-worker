@@ -108,4 +108,4 @@ Die USA-Programmliste zeigt Referenzen auf $85:9EEC, stellt aber keine vollstän
 
 ## Zusätzlicher Befund: Save-Restore-Reihenfolge
 
-Der Save-Restorepfad prüft zuerst die $0435-Byte-Prüfsumme; bei mismatch folgt kein State-Unpack. Bei Treffer werden Header, $EA Field-State-Bytes und $100 Itemcount-Bytes geladen, danach sieben Partyrecords, Capsule-Record und Tails. Setup-Services, aktive Partypointer und sieben Level-Mismatch-Checks folgen. Die vollständige Bytebedeutung bleibt offen. Details: [menus-and-save.md](research/menus-and-save.md).
+Vor der $0435-Byte-Prüfsumme ruft der Restorepfad `$81:EC56` (`Lufia2InitializeDefaultRecords`) auf. Bei Mismatch folgt kein Saved-State-Unpack; zuvor initialisierte Default-Recorddaten bleiben stehen. Bei Treffer werden Header, $EA Field-State-Bytes und $100 Itemcount-Bytes geladen, danach sieben Partyrecords, Capsule-Record und Tails. Setup-Services, vier aktive Partypointerpositionen und sieben Level-Mismatch-Checks folgen; ein Mismatch kann die Defaultinitialisierung erneut auslösen. Die vollständige Bytebedeutung bleibt offen. Details: [menus-and-save.md](research/menus-and-save.md).
