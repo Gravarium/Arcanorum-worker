@@ -7,7 +7,7 @@ Dieser Bericht beschreibt die Host-Anwendung im gepinnten `Lufia2SNESRecomp`-Che
 - Recompiler: `8c0c315d036ce38f48c18c1c766c78c7082e180b`
 - Decomp-Submodul: `91041650eadc44c80801a24eca026ecf43689590`
 
-Die Befunde stammen aus `src/main.c`. Keine Datei wurde im Workspace verändert, zurückgesetzt oder gelöscht. Die Funktionen sind aus dem Quellcode verfolgt; kein GUI-Laufzeittest dieses Verhaltens wurde ausgeführt.
+Die Befunde stammen aus `src/main.c` sowie `lib/snesrecomp-platform/src/host_boot_desktop.c`. Keine Datei wurde im Workspace verändert, zurückgesetzt oder gelöscht. Die Funktionen sind aus dem Quellcode verfolgt; kein GUI-Laufzeittest dieses Verhaltens wurde ausgeführt. Die Implementierung des externen `recomp-ui`/Keybind-Datei-Backends liegt in diesem Checkout nicht vor.
 
 ## Start und INI-Dateien
 
