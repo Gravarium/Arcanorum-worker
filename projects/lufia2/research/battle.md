@@ -344,3 +344,14 @@ Die Disassemblierung enthält wiederholte Setupstellen für die 16-Bit-Teile der
 Diese Stores belegen die Low-Word-Werte an den genannten Stellen. Sie belegen für sich allein weder den jeweiligen High-Byte-Inhalt der 24-Bit-Indirect-Pointer noch, dass genau dieser Setupblock der direkte Caller von `$85:CE6F` in jedem Actionpfad ist. Die Action-Work-Layouts verorten `$F44E` als Working-Action und `$F4D6` als gespeicherte Kopie; der vollständige Pfad vom einzelnen Action-Handler bis zum Scale-Feld `$F4E8` bleibt noch zu schließen.
 
 Fundstellen: `recomp/program/usa.asm` an den sechs Storeadressen; `battle_followup.c`, `SOURCE_ACTION`, `WORKING_ACTION` und `CopyTargetAction`; `system/wram.h`, `WRAM_BATTLE_ACTION_WORK`/SavedTargetWord.
+
+
+### Caller-Kette über Action-Presentation
+
+Der C-Caller `$81:B057` (`Lufia2BattleRunActorAction`) zeigt eine konkrete Reihenfolge: Nach Disabled-/Actor-Statusprüfungen ruft er `$85:CD8C` auf, danach `$85:CE21`, dann `$85:CD9B`; anschließend folgen Message-Aufruf und `$81:B08A`. Die ersten und dritten Calls sind in `battle_action_work.c` als Save/Restore des 136-Byte-Action-Work-Blocks implementiert: `$7F:F44E` wird vor der Alternate-Action-Vorbereitung nach `$7F:F4D6` kopiert und danach zurückgespielt.
+
+`$85:CE21` (`Lufia2BattlePrepareAlternateAction`) leert die 11 Ergebnisrecords, setzt den Action-Work-Status und ruft bei `$85:CE40` `$85:CE6F` auf. `$85:CE6F` ist die Zielvorbereitung, die den 136-Byte-Source-Action-Record durch die Pointer `$B5` und `$B8` überträgt. Damit ist die Save → Target-Preparation → Restore-Reihenfolge des üblichen Action-Presentation-Pfads belegt.
+
+Zusammen mit den Listing-Setupstellen ist `$F4D6` die plausible Low-Word-Quelle für `$B5` in diesem Pfad. Der vollständige 24-Bit-Pointerzustand bei jedem Eintritt in `$85:CE6F` ist aus den bisher verfolgten Setups nicht vollständig belegt; insbesondere wird hier kein Bankbyte ergänzt. Die Quelle und konkrete Werte von DAMAGE_SCALE im gespeicherten Action-Work-Feld bleiben offen.
+
+Fundstellen: `battle_action_presentation.c`, `Lufia2BattleRunActorAction` (`$81:B057`); `battle_action_work.c`, Save/Restore (`$85:CD8C`/`$85:CD9B`); `battle_action_prepare.c`, `Lufia2BattlePrepareAlternateAction` (`$85:CE21`); `battle_followup.c`, `Lufia2BattlePrepareTargetedAction` (`$85:CE6F`).
