@@ -204,3 +204,8 @@ Source tracing now covers the `$85:E174` enemy reorder and its target-mask/turn-
 ## Enemy action-selection boundary
 
 The shared loader boundary is clarified: `$85:CCCE` clears the action work area; `$85:CDFA` selects a pointer-table entry from A.low's first set bit and bit-7 offset; then 12 staging bytes are copied from `$7F:0000+X` through the direct-page pointer at `$B8`. The slot-reorder path keeps six enemy records aligned and remaps targets. The staging producer, pointer-table contents, AI choice policy and field semantics remain unresolved.
+
+
+## Action pointer selector follow-up
+
+Mapped all four direct `$85:CDFA` calls in the USA listing and linked party-derived selectors and generic B5/B8 record-copy paths to the C model. The selector arithmetic is known (first set bit, bit-7 base offset 6, 16-bit pointer fetch at `$85:9EEC+2*index`); table bytes remain unavailable. Enemy AI selection is still not established.
