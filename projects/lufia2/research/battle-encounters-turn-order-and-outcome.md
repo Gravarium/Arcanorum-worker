@@ -161,3 +161,10 @@ The animation routine at $85:8850 visits exactly five records. It hides a marker
 ## Status-icon table availability check
 
 The USA listing contains code references to mask/tile tables at $85:9EA6/$85:9EB0 and period tables at $97:B418/$97:CA5E, but it does not provide usable values for those locations. The nearest bank-$85 listing region has code/data at $85:9E37, then resumes at $85:9F03; the icon tables lie in the omitted gap. The USA listing has no bank-$97 org regions. scripts/program_listing.py documents and implements a code-only image, leaving graphics, text, maps, and sound zero-filled, so the generated image cannot recover the table values or serve as a playable ROM. Table-to-status and table-to-tile mappings remain unknown pending an authorized matching ROM/data source.
+
+
+## Recovery roll and accumulator dataflow
+
+The recovery scan invokes the cure routine in status-bit order $20, $10, $08. For a bit that passes its BIT test, it loads scale bound 7, calls the RNG scaler at $80:8299, and compares returned A with 4. Equality clears that one bit from the battler status and emits the associated name/phrase/message path; the table uses phrase indices 1, 3, and 5, respectively. No uniform-probability claim is made here.
+
+The C trace does not reload the battler status byte before each later BIT test. After a successful eligibility test, A can be replaced by the RNG result; if cure succeeds, later child/message calls can also change A. The source comment explicitly preserves these child-returned A values. Therefore this is not safely summarized as three independent tests against one cached status snapshot: whether later loop bits are reached depends on the exact A dataflow. The USA listing has no $85:8Fxx segment for this routine, so this register detail could not be cross-checked against the listing; no ROM/runtime case was available.
