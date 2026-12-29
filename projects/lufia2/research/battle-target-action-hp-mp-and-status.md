@@ -1,0 +1,52 @@
+# Battle target action: HP, MP, attributes, and status
+
+## Source scope
+
+This report follows the target-application routine `Lufia2BattleApplyTargetAction` at $85:D0CD in the pinned `lib/lufia2-decomp/src/battle/battle_target_action.c`, plus its named arithmetic helpers in that file. Source revisions are in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level evidence only; no ROM-backed trace or runtime battle test was available.
+
+## Work-area fields named in the source
+
+The routine reads and writes a staged target-action work area. Its local constants identify:
+- source actor at work offset +0 and target actor at +2;
+- action kind at +6, action flags at +12;
+- hit chance at +16 and damage scale at +18;
+- signed HP change at +20 and its variance at +22;
+- signed MP change at +26 and its variance at +28;
+- two status-chance fields at +110 and +114;
+- a target-defense work field at +126;
+- an interruption flag at +130.
+
+The field names are the decompilation's semantic labels. Their use in this routine is directly visible; no complete producer/table catalog is implied.
+
+## Target prechecks and scripts
+
+1. The target actor is resolved through $85:C168.
+2. If the action flags permit the corresponding checks, the routine rejects two blocked target conditions: action flag $10 with target status bit $80 gives action result 3; action flag $20 with target status bit $40 gives result 2. Rejection sets bit 0 in the action flags and returns carry set.
+3. For negative HP-change input, source and target side markers are compared. The routine writes 20 to both status-chance fields when those markers differ and 100 when they match.
+4. `RunTargetScripts` selects a resistance or defense path from action flag $08. It adds a target-record field at offset $35 or $2B to a second field at $43 or $39, stores the sum as target defense, then calls the appropriate equipment scripts or emits the associated message when a script pointer is present. In the non-resistance path, action kind 13 returns without that script call.
+
+## Random samples and change scaling
+
+- The routine samples HP variance and MP variance separately through random child $80:8299.
+- It then samples another value with limit 100 and compares it with the staged hit-chance field. One branch writes 16 into damage scale. The other increments the byte at $7F:ABB7 and copies the random sample to target-defense work. This report does not name these branches “hit” or “miss” without closing their full producer/caller semantics.
+- HP change is signed. The helper multiplies its absolute magnitude by damage scale, shifts the product right by four bits, then multiplies by the HP variance. For negative HP change, it applies the target-defense adjustment and damage-factor path before restoring a signed change. Positive HP change combines the scaled amount and variance.
+- MP change is also treated as signed and scaled with its MP variance. The negative path uses the target-defense adjustment; the positive path adds the variance contribution.
+- Attribute changes iterate over a fixed set of work-area fields. The source multiplies the relevant stat and percentage, divides by 100 through the child routine at $85:DC6F, applies rounding, and writes signed changes. The decrease path uses the actor base stat plus its current stat-change field and clamps intermediate results based on carry/sign checks.
+- Status removals and additions are rolled separately. Each uses random limit 100 and compares each chance field in turn; successful rolls merge the computed mask into the actor status byte and record removed/added masks.
+
+These are structural arithmetic facts from the emulated 65816 operations. This report does not collapse them into one simplified game formula, since doing so could hide overflow, sign, rounding, or random-call ordering.
+
+## Applying the result
+
+- A nonzero HP change is first recorded in the applied-HP-change field. Positive change is capped at max HP; negative change is capped at the current HP so the result cannot wrap below zero. If HP reaches zero, status bit $04 is set and the target is routed through defeat handling.
+- A negative HP change from a source with enemy-side bit $80 to a target without that bit invokes the IP-gain helper. Its calculation includes an additional vector helper, a fixed-point multiplier, division by 100, and a cap before adding to the target's IP byte.
+- Nonzero MP change is recorded and bounded by current/max MP before being applied.
+- If the target is defeated, the routine clears HP and writes downed status. An enemy-marked target enters reward accounting and may roll an item drop. A non-enemy target follows the separate branch that clears its IP field and updates the per-record field at offset $BA.
+- For a surviving target, attribute changes are written back and the routine calls $81:F4D5 to finish the status/update path.
+
+## Limits and next steps
+
+- The exact semantic identity of all status bits and the full meaning of the two status-chance work fields still need caller and data-table tracing.
+- The random comparison branch labels and complete hit/critical/defense behavior remain unconfirmed until the producers of hit chance, damage scale, damage factor, and target-defense inputs are traced together.
+- The supplied code gives reproducible fixed-width operation order, but there is no ROM trace or independent fixture here to validate it against original runtime behavior.
+- Next: trace the work-area producer and the item/spell action scripts that fill these fields, then capture their tables and random-call order separately.
