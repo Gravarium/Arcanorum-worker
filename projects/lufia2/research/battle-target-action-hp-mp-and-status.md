@@ -78,6 +78,19 @@ A focused read of `ApplyHitPointChange` and `ApplyMagicPointChange` in the same 
 These are source-order facts for the reconstructed C implementation of the pinned 65816 path, not a fresh ROM trace. No standalone clamp harness was added: the helpers are static and the complete parent action has random, script, status, and defeat child calls. A direct fixture would need to model those dependencies before it could validate the end-to-end application. The distinction between requested/applied-recorded deltas and the final bounded actor values remains an explicit test target for a future parent-path harness.
 
 
+## Status chance mask and eight-step roll
+
+The status path has a deterministic eight-iteration structure in the pinned `battle_target_action.c`:
+
+- `PrepareStatusRoll` seeds direct-page byte `$54` with `1`. For status additions it starts Y at action-record offset `$78`; for removals it starts at `$7A`.
+- Each iteration asks child `$80:8299` for a value using limit `100`, compares that 8-bit value against the current action-record chance byte by `SBC` with carry set, decrements Y by four, then rotates the status-mask byte left through the comparison carry.
+- The add path reads offsets `$78,$74,$70,$6C,$68,$64,$60,$5C`; the remove path reads `$7A,$76,$72,$6E,$6A,$66,$62,$5E`. The alternating layout agrees with the side-specific writes at action offsets +110 and +114, which lie in the remove sequence. Their status identities are not named by this path.
+- The loop condition observes the carry out of the mask rotation, not the compare carry: the initial low-bit marker rotates out after eight steps. The eight compare results have been shifted into the byte before the merge.
+- For additions, the source computes the new status as `old | ~mask` and stores the bits newly added; for removals, it computes `old & mask` and stores the bits removed. Therefore a comparison carry of one contributes a one to the generated mask; the merge uses its inverse for additions and the mask directly for removals. The source does not establish semantic names for each of the eight bits or the authored chance table values.
+
+Added `tools/battle_status_roll_step_test.c`, a synthetic bus fixture that calls the exported first-step boundary for both add and remove paths. Four checks cover below-threshold and equal-threshold comparisons, mask rotation, Y decrement, and expected next boundary PC. Strict C11 compile/run passed. It validates one exported step only; it does not run the full eight-step parent loop, model the random child, or establish original status tables/runtime behavior.
+
+
 ## Empty target-mask edge check
 
 A separate synthetic fixture in `tools/battle_zero_target_mask_test.c` calls `Lufia2BattlePrepareTargetedAction` with an empty target mask while the source action flag word has bit `$0100` set. The extracted routine returns at `$85:CF67`, stores target count zero, and makes no child call. Since the scaling branch requires target count greater than one, this confirms this fixture does not reach hardware division or target application. Strict C11 compile/run passed. It is a control-flow edge test only; it does not establish an authored zero-target action or any original runtime behavior.
