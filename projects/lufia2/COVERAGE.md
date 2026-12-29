@@ -7,8 +7,8 @@ This map describes the **shape of the pinned reconstruction checkout**, not a pe
 - Main checkout: `Cellenseres/Lufia2SNESRecomp` at `8c0c315d036ce38f48c18c1c766c78c7082e180b`.
 - Decomp submodule: `Cellenseres/Lufia2Decomp` at `91041650eadc44c80801a24eca026ecf43689590`.
 - Platform submodule: `Cellenseres/snesrecomp-platform` at `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
-- The decomp function inventory is `lib/lufia2-decomp/docs/FUNCTION_INDEX.md`; subsystem notes are in `lib/lufia2-decomp/docs/DECOMP_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/MEMORY_MAP.md`, and `docs/RECOMP_ENTRIES.md`.
-- The project has a native-runtime audit in `docs/decomp/NATIVE_RUNTIME_AUDIT.md`. Its instrumentation and replay claims are scoped to the named experiment in that document; they do not establish whole-game completeness.
+- The decomp function inventory is `lib/lufia2-decomp/docs/FUNCTION_INDEX.md`; subsystem notes are in `docs/DECOMP_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/MEMORY_MAP.md`, and `docs/RECOMP_ENTRIES.md`.
+- The native-runtime audit is `docs/decomp/NATIVE_RUNTIME_AUDIT.md`. Its header identifies older checkout prefixes (`8b3b2d7` and `b80e8d3`); its measurements must not be attributed to the newer source pins above without reproducing them.
 
 ## Subsystem inventory
 
@@ -30,7 +30,7 @@ This map describes the **shape of the pinned reconstruction checkout**, not a pe
 
 ## Coverage numbers
 
-The native-runtime audit reports an inventory of 2,305 own native bindings among 2,568 known entries (89.76% of that inventory) for its pinned audit. That denominator is **not** all ROM routines, not gameplay-path coverage, not the percentage of executed work, and not a measure of equivalence. Do not report it as “89.76% of the game decompiled.”
+The older native-runtime audit reports 2,305 own native bindings among 2,568 known entries (89.76% of that inventory) for its own pinned revisions. This number is stale for the checkout pins listed above until reproduced. Even for the audit's revisions, that denominator is **not** all ROM routines, not gameplay-path coverage, not the percentage of executed work, and not a measure of equivalence. Do not report it as “89.76% of the game decompiled.”
 
 The static assembly listing generator explicitly zero-fills graphics, text, maps and sound outside represented program code and states that its output cannot run the game. A C body or generated listing entry must not be treated as evidence that the full game can boot.
 
