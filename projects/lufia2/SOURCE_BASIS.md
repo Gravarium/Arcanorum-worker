@@ -63,3 +63,8 @@ The USA assembly listing references status icon tables at $85:9EA6/$85:9EB0 and 
 ### Status recovery raw-listing limit
 
 The recovered C trace for status recovery preserves A across child returns and does not reload the battler status before each later BIT test. The USA listing has no bank-$85 $8Fxx region for the recovery implementation, so this subtle register dataflow cannot be independently checked from recomp/program/usa.asm. Treat the described path as a pinned-source fact with raw-ROM confirmation still open.
+
+
+### Generated decomp manifest snapshot
+
+At local source revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, `build/audit-linux/generated/decomp_coverage.json` records 2,307 function entries; all 2,307 are `verified` and `selected`, with zero unmatched bindings and zero hand-authored HLE entries. The generated cache has `LUFIA2_DECOMP_REFERENCE_ONLY=OFF` and `LUFIA2_DECOMP_ALLOW_DRAFT_REPLACEMENTS=ON`; no draft-status records occur in the emitted function list. This is a reproducible manifest metric for metadata-backed static replacements, not a percent-complete claim for ROM data, all runtime paths, or gameplay equivalence. The exact US ROM was not present in the workspace during this check.
