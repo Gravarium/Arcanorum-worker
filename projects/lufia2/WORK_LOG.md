@@ -694,7 +694,7 @@ Configured the pinned `lib/lufia2-decomp` project into a clean temporary build d
 
 ## 2026-12-29: Object-bit pool boundary harness
 
-Added [object-bit pool boundary](research/object-bit-pool-boundary.md) and a synthetic harness that calls the real pinned Set/Test/Clear helpers. A fresh static-library build succeeded and all four checks passed: ID 71 reaches the final saved byte, round-trips its bit, leaves neighboring sentinels unchanged, and ID 72 reaches the following byte outside the saved span. This is not authored-data or ROM/runtime evidence.
+Added [object-bit pool boundary](research/object-bit-pool-boundary.md) and a synthetic harness that calls the real pinned Set/Test/Clear/reset helpers. A fresh static-library build succeeded and all five checks passed: ID 71 reaches the final saved byte, round-trips its bit, leaves neighboring sentinels unchanged, ID 72 reaches the following byte outside the saved span, and reset writes offsets 0–7 from D low while preserving offset 8. This is not authored-data or ROM/runtime evidence.
 
 ## Battle opcode table and handler join
 
@@ -781,6 +781,10 @@ Traced `Lufia2EventMapObject` to the same offset-$16/stride-10 maprecord search.
 Followed the loaded fields into event-region routines. Source-X/Y feed tile copying; Width and object-height form pending-region right/bottom bounds in 8-bit arithmetic; active pending entries passing the unsigned half-open byte comparisons get flag bit `$01`. No wraparound interval special case appears in the scanned loop. Record flag `$02` gates region mark/remove/restore, while mask `$22` gates attribute refresh. Save/restore code confirms these fields are mutable working state. Concrete map geometry and semantic flag labels remain unresolved.
 
 Checked write-side separation: the inspected maprecord byte-7/byte-8 arrays are explicitly stored only by map-header publication. Event bit test/set/clear opcodes instead mutate the distinct nine-byte saved `WRAM_FIELD_OBJECT_STATE_BITS` pool. Its helper maps `id >> 3` without a bound check (IDs 0–71 fit the saved span). The reset helper's loop writes pool bytes 0–7 from the direct-page low byte and leaves byte 8 untouched. Recorded this as source behavior, not a bug; byte-8 initialization and authored bit-ID range remain unresolved.
+
+Follow-up mapped the reset helper's call contexts: `$83:8546` in field map transition and conditional `$83:B2A5` in session map loading (only with reload flag bit `$20` clear). Verified the width-sensitive loop writes pool offsets 0–7 from D low and not offset 8, while the save/restore descriptor copies nine bytes. The final pool byte survives these resets, but its intentional lifetime and startup initialization remain unresolved.
+
+Joined pool offset 8 to `$7F:D09D`: `player_controller.c` and `field_player_actions.c` write it as the player's direction, and `field_item_regions.c` reads it under the `OBJECT_FACING` name. IDs `$40..$47` would address bits in that same byte. Recorded the physical alias and callers without asserting authored use or a gameplay defect.
 
 Traced the EventBitOperand encoding and text-party `TEST_OBJECT_BIT`: event literals `$00..$BF` pass through, `$C0..$FA` map to `$00..$3A`, `$FB..$FF` select a variable, and text supplies a direct next-byte operand. Since the bit helper has no bound guard and the save block is nine bytes, IDs above `$47` are a possible out-of-pool access by source contract; actual authored reachability is unknown without ROM/text payload data.
 

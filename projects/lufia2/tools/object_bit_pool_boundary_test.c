@@ -87,6 +87,30 @@ int main(void) {
         return 1;
     }
     ++checks;
+
+    memset(bus.bytes + OBJECT_BITS, 0xcc, 9u);
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.direct_page = 0x005au;
+    cpu.stack = 0x1ff0u;
+    cpu.data_bank = 0x7eu;
+    cpu.program_bank = 0x83u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    if (!CheckCall("reset object animation", Lufia2FieldResetObjectAnimation(
+            &memory, &cpu), 0x83b52du)) return 1;
+    for (unsigned byte = 0u; byte < 8u; ++byte) {
+        if (bus.bytes[OBJECT_BITS + byte] != 0x5au) {
+            fprintf(stderr, "reset wrote pool byte %u as $%02X, expected $5A\n",
+                    byte, bus.bytes[OBJECT_BITS + byte]);
+            return 1;
+        }
+    }
+    if (bus.bytes[OBJECT_BITS + 8u] != 0xccu) {
+        fprintf(stderr, "reset changed pool byte 8 ($%02X)\n",
+                bus.bytes[OBJECT_BITS + 8u]);
+        return 1;
+    }
+    ++checks;
     printf("object bit pool boundary checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;

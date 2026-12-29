@@ -167,7 +167,7 @@ The local run passed all 12 checks. It is separate from CTest, which registers n
 
 ## Reproducible object-bit pool boundary checks
 
-`tools/object_bit_pool_boundary_test.c` calls the pinned exported object-bit set/test/clear helpers on a synthetic 24-bit memory bus. It verifies ID 71 maps to bit 7 of the ninth saved byte and that ID 72 addresses the following byte, while sentinels verify the in-range operation does not touch adjacent pool bytes. The ID 72 case documents the helper's unchecked address calculation; it is not evidence that an authored game event uses that ID or that the resulting adjacent byte is valid game state.
+`tools/object_bit_pool_boundary_test.c` calls the pinned exported object-bit set/test/clear and animation-reset helpers on a synthetic 24-bit memory bus. It verifies ID 71 maps to bit 7 of the ninth saved byte, ID 72 addresses the following byte, and reset writes bytes 0–7 from D's low byte while preserving byte 8. The ID 72 case documents the helper's unchecked address calculation; it is not evidence that an authored game event uses that ID or that the resulting adjacent byte is valid game state.
 
 From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
 
