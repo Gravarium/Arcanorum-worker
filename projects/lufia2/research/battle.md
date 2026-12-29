@@ -459,3 +459,15 @@ $85:E412 (Lufia2BattleInsertEnemy) bildet zusammen mit $85:E4E5 (Lufia2BattlePre
 **Beleggrenze:** Die feste Slotzahl sechs, der First-Free-Pointerpfad, Rückrufreihenfolge und WRAM-Writes sind am gepinnten Quellcode belegt. Konkrete Gegnerkennung, Variante, Chancebedeutung, Scripttrigger, Verhalten bei voller Belegung/fehlender Grafikspalte und Original-Laufzeitpfade benötigen Payload beziehungsweise Caller-/Runtimebelege. Kein ROM- oder In-Game-Test.
 
 **Fundstellen:** src/battle/battle_followup.c (Lufia2BattleInsertEnemy $85:E412, Lufia2BattlePrepareEnemyInsertion $85:E4E5, AllocateInsertedEnemy), src/system/wram.h (Enemy pointer/sprite state), docs/FUNCTION_INDEX.md.
+### Direkte Triggerkette für Gegnerinsert gefunden
+
+Der direkte native Aufrufer von $85:E412 ist jetzt in der USA-Programmlistung identifiziert. Das schließt die Call-Kante auf Handler-Ebene, aber nicht die konkrete Quelle der Actionparameter.
+
+- $81:A832 liest den Actiontyp aus WRAM_BATTLE_ACTION_WORK + 6, maskiert ihn mit $1F und indiziert die 32-Wort-Tabelle bei $81:A867. Die Einträge für Typen $08 und $18 verweisen beide auf $81:AC72 (Lufia2BattleAction07). Der danebenliegende Parameter liegt bei Action-Work + 8.
+- $81:AC72 lädt diesen Parameter und ruft $85:E0E4 als Vorprüfung auf. Bei gesetztem Carry läuft der F245/F26A-Meldungs-/Wartezweig und die Routine kehrt ohne $85:E412-Aufruf zurück.
+- Bei gelöschtem Carry läuft der F245-Meldungs-/Wartezweig weiter; der Parameter aus Action-Work + 8 wird erneut geladen und als A an $85:E412 übergeben. Damit ist der Einfügeaufruf konkret an den Actionhandler und dessen Carry-Zweig gebunden.
+- Der übergebene Bytewert wird am Anfang von $85:E412 gesichert und später in den neuen Display-/Recordpfad übernommen. Der Quellpfad belegt den Werttransport, aber nicht ohne Encounter-/Action-Payload, welche Gegner-ID oder Story-/Kampfsituation welchen Wert erzeugt.
+
+**Belegstatus:** Actiontypdispatch, Tabellenindexe $08/$18, Vorprüfung und bedingter Call sind im assemblierten USA-Programmlisting sowie am gepinnten Decomp-Quellcode abgeglichen. Der konkrete Actionrecord-Writer, Wertebereich und Original-Laufzeitfall bleiben offen.
+
+**Fundstellen:** recomp/program/usa.asm (Dispatcher um $81:A832 und Tabelle $81:A867; JSL $85:E412 bei $81:ACED), src/battle/battle_action_dispatch.c, src/battle/battle_collective_actions.c (Lufia2BattleAction07), src/battle/battle_followup.c (Lufia2BattleInsertEnemy).
