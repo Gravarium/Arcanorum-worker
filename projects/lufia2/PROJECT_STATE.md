@@ -426,3 +426,8 @@ The new [opcode table and dispatch report](research/field-event-opcode-table-and
 
 
 Width-aware analysis of the code-only USA listing from `$80:CC35` at entry M1/X0 resolves the apparent event-index discrepancy: the sequence decodes as `ASL A; XBA; LDA #$00; ROL A; XBA; TAX`, preserving the ninth index bit from ASL carry and yielding full `opcode*2` through `$01FE`. This confirms consistency between the pinned listing and C model, but not fresh exact-ROM bytes. The code-only listing contains no identified `$E5A4` table data rows. See [the opcode dispatch report](research/field-event-opcode-table-and-dispatch.md).
+
+
+## Event opcode handler-family coverage
+
+A new [route inventory report](research/event-opcode-handler-family-routing.md) and [reproducible tool](tools/event_opcode_route_inventory.py) compare the 162 enum handler targets against the script, actor/object, and condition dispatch functions plus the 12-entry compare and 9-entry cell-condition tables. All 162 named constants are accounted for in source routing; four appear in both script and actor/object dispatch because the outer loop charges heavy work before semantic handling. This is source coverage only, not a byte-level `$E5A4` ROM-table map or authored-script reachability proof.
