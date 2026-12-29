@@ -35,3 +35,16 @@ The boot handler compares the controller word at direct page `$46` with `$3000`.
 The checked-in USA listing resolves title-dispatch state 6 at `$82:E757` to `$82:E87B` (`Lufia2MenuOpenClearedSaveSelection`). That routine prepares the save-selection screen, resets the menu selection reference, and calls `$82:E8B2`. The save-mode dispatcher `$82:E8CB` has `$28 EE` at `$82:E8DA`, so mode 6 resolves to `$82:EE28` (`Lufia2SaveRunEraseSelection`) if the mode remains 6 after the opaque `$82:F660` child called by `$82:E8B2`.
 
 This is a conditional boot-time save-selection/erase-menu route, not evidence that the game starts a new adventure. No erase is inferred without the confirmation path, and the `$3000` input meaning and child side effects remain unverified. The address bytes were reproduced from `recomp/program/usa.asm` using `scripts/program_listing.py`; this is listing-derived, not a comparison with the user's separate ROM.
+
+## Field-session start and selection/resume fork
+
+`Lufia2StartFieldSystem` (`$80:8281`) switches the program bank to `$83` and hands off to `$83:ACB7` (`Lufia2FieldBeginSessionSetup`). That routine marks `$7E:0520 = $FF`, calls `$83:ADCA` (`Lufia2FieldResetScene`), then tests bit 7 of direct-page `$47`.
+
+- If DP `$47` bit 7 is clear, the routine writes map ID and destination map `$02`, destination parameters `$00`, `$7E:05B8 = 1`, destination X `$06`, reload flags `$01`, and `$7E:099D = $FF`, then enters `PrepareSessionMap`.
+- If DP `$47` bit 7 is set, it runs `RunSessionSelection`: this resets scene state, prepares display/NMI state, sets DP `$30/$31` to zero, and calls `$82:E746` (`Lufia2TitleStateDispatch`). The state-zero USA-listing table entry at `$82:E74B` is `$82:E75D` (`Lufia2TitleOpenSaveSelection`). That caller initializes save-selection state and invokes `$82:E8B2`; if its mode remains zero after `$82:F660`, `$82:E8CB` dispatches to `$82:E941` (`Lufia2SaveOpenMenu`).
+
+After the title/save selection returns, `RunSessionSelection` tests bit 7 of `$7E:0B51`. If set, it calls `Lufia2FieldResumeSessionSetup` (`$83:AD23`) to restore the saved field context. If clear, it enters `SelectSessionDestination`; that routine tests bit 2 of `$7E:0B51`, then writes destination map `$03` when clear or `$68` when set (both with parameter `$02` and destination X `$03`) before entering `PrepareSessionMap`.
+
+For an empty selected save slot, the title-selection helper sets `$7E:09C2 = 6`; the mode-zero menu path then tail-jumps into name entry and returns to the title selection caller. The name-entry path stores the menu list index in `$7E:0B51`, while the valid-slot path in `$82:EA3B` sets bit 7 in `$7E:0B51` after loading. This connects the save-selection outputs to the field-session fork at source level. The exact menu-list-index range, the meaning of DP `$47` bit 7 and `$0B51` bit 2, and the original runtime values are not asserted here.
+
+`PrepareSessionMap` handles the selected destination through map display preparation, map loading, position installation, optional actor installation, and `StartSessionMap`, which hands back to `$83:8000`. The branch therefore identifies map IDs and the session setup route, but not the scene's authored content, first visible room, or a full new-game runtime trace. No ROM-backed session or gameplay run was performed.
