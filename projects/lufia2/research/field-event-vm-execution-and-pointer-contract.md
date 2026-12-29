@@ -146,3 +146,19 @@ The formula in `Lufia2EventVariableBody` is `WRAM_FIELD_EVENT_SLOT_VARIABLES + 8
 The Value-operand route is separate: `$A0-$BF` is used as an index into `WRAM_FIELD_EVENT_VALUE_VARIABLES` at `$7F:D114` (the declared count is 31), while `$FB` is deliberately left as the byte `$FB`. Thus the same raw operand byte can have different roles according to whether the caller asks for a variable operand or a value operand.
 
 For `$A9` call, the source increments the slot's call depth, records a tagged frame with both condition bytes, and saves the four current local variables into a 10-byte frame before loading the argument list. `$AA` return finds the matching frame tag, restores both condition bytes and copies the four saved variables back to that slot. `$26/$27` fork paths also use `EventArguments`, which snapshots current locals to `$7F:D19C..D19F` so `$FB-$FE` argument references can read the original values while the destination argument list is applied. These are source-level contracts; map-specific operand values and intended script meaning remain unavailable without ROM data.
+
+
+## Map-reset lifetime of the variable tables and event slots
+
+The `$A0-$BF` Value-operand formula reaches `$7F:D114-$7F:D133` (32 byte addresses). `WRAM_FIELD_EVENT_VALUE_VARIABLES_COUNT` is declared as `31`, but `$83:B581` sets `X=31` and stores through `base+X` down to `X=0`, so the reset loop covers all 32 bytes, including `$D133`. The broader 48-byte clear `$7F:D104-$7F:D133` also covers this table, and the explicit second 32-byte clear repeats it. This confirms address coverage for the `$BF` lookup; it does not establish a player-facing meaning for every table entry or whether the `_COUNT` macro is an inclusive last index.
+
+The reset's clear range ends at `$D133`, before these adjacent event-slot arrays:
+
+| State | Range | `$83:B581` map reset | Other traced handling |
+| --- | --- | --- | --- |
+| slot script pointers | `$7F:D134-$D14B` | no direct write | event start/WAIT and resume write individual slot records |
+| per-slot bit/result bytes | `$7F:D14C-$D153` | no direct write | condition/start/call paths write per slot |
+| four local-variable rows | `$7F:D15C-$D17B` | no direct write | event start, arguments and call-frame paths update them |
+| slot timers | `$7F:D18C-$D193` | no direct write | `PrepareMapDisplay` in session setup writes the TDC byte to all eight |
+
+Separately, `$80:E844` clears 32 four-byte event-call records at `$7F:D466-$D4E5`; it does not clear the pointer/bit/local/timer arrays listed above. This state split is why “map event reset” must not be generalized to a full eight-slot reset. The confirmed call order and caller-dependent TDC caveat remain in [the map-reset report](map-change-field-event-reset-scope.md). No ROM or runtime state capture was used.
