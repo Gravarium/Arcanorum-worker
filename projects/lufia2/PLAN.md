@@ -1157,3 +1157,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Damit ist der Slot-/Turnqueue-/Actionrecord-/Battler-Script-Aufrufpfad aus Quellcode verbunden; konkrete Scriptpayload und AI-Wahl bleiben offen.
 - Geändert: `research/battle.md`, `README.md`, `HANDOVER.md`, `PLAN.md`. Kein ROM-/gamedata- oder Emulatorlauf in diesem Schritt.
 - Quellen: `battle_turn_order.c`, `battle_turn_queue.c`, `battle_actions.c`, `battle_action_work.c`, `battle_action_script.c`; Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
+### Actorbyte → Actionrecord-Pointer (2026-12-29)
+
+- `$85:CDD0` leert Actionwork, ruft `$85:CDFA` mit dem Actorbyte und kopiert danach zwölf Bytes ab `$7F:0000 + X` zum im Direct Page angegebenen Zielrecord.
+- `$85:CDFA` zählt das erste gesetzte Actorbit; Bit 7 setzt zusätzlich den Seitenoffset 6. Der daraus berechnete Index wählt einen 16-Bit-Pointer in `$85:9EEC`.
+- Der Algorithmus ist aus dem gepinnten C-Code nachvollzogen. Pointertabellenwerte und Bedeutungen der kopierten Records bleiben ohne Payload offen; daraus wird keine vollständige Gegner-AI abgeleitet.
+- Dokumentiert in `research/battle.md`, `README.md` und `HANDOVER.md`. Keine ROM-/Laufzeitprüfung in diesem Schritt.
