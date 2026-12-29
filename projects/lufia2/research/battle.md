@@ -434,3 +434,15 @@ Der UI-Zielwähler bei $81:D4E0 baut zuerst einen eigenen Satz von 4-Byte-Zielre
 **Beleggrenze:** Die Recordkonstruktion, Modi, Markierungsbytes, Maskenbildung und anschließende Indexauflösung stammen aus dem Quellcode. Die ROM-Tabellenbytes an $97:B5C9, konkrete Gegnerkoordinaten-/Verfügbarkeitswerte, UI-Szenenbeschriftungen und Aktionsbedeutung jedes Modus sind ohne Payload nicht identifiziert. Kein ROM- oder In-Game-Test.
 
 **Fundstellen:** src/battle/battle_targets.c (Lufia2BattleChooseTargets, TargetBuildPartyRecords, TargetBuildEnemyRecords, TargetPublishSelectionMask, TargetAccept, TargetCancel), src/battle/battle_util.c ($81:B264, $81:B2B5, lowest-bit target resolver), src/system/wram.h (target-record blocks).
+### Gegnerreihenfolge nach Positionsänderung und Zielmasken-Remap
+
+$85:E174 prüft, ob die sechs Enemy-Slots bereits nach ihrer horizontalen Spaltenposition geordnet sind. Bei geordneter Folge kehrt der Pfad früh zurück. Ist ein aktiver Slot kleiner als sein Vorgänger, wird eine neue Slotreihenfolge erzeugt und die zugehörigen Kampfzustände werden gemeinsam verschoben.
+
+- Für jeden der sechs Slots wird als Sortierschlüssel die X-Position gelesen, sofern das Sprite-Record-Feld nicht $FF ist; für den sonstigen Slot steht $FF. Eine Bubble-Sort-Schleife erzeugt die geordnete Slotliste. Bei gleichen Keys wird im Vergleichspfad ebenfalls getauscht; Stabilität der Gleichstandsreihenfolge ist daher nicht belegt.
+- Aus der Slotreihenfolge wird in WRAM $1275 eine Zuordnung von alter Slotposition zu neuem Zielbit aufgebaut. Danach werden Enemy-Spritefelder, 7-Byte-Hilfsrecords, 190-Byte-Battlerrecords, 12-Byte-Aktionsrecords sowie Enemy-Pointer entsprechend der Sortierung neu angeordnet.
+- Anschließend wird die Seitenbitmaske jeder Enemy-Zielreferenz remappt: nur Werte mit gesetztem Bit $80 gehen durch die Enemy-Zuordnung; die sechs niedrigen Bits werden auf die neuen Slots abgebildet. Der Pfad bearbeitet dafür die Zielbytes in den Enemy-Aktionsrecords, weiteren sechs Action-Work-Feldern und dem gemeinsamen Action-Work-Ziel. Er läuft außerdem die Turnqueue in 3-Byte-Schritten bis zum Actor-Endmarker 0 durch; der Wert $FF wird beim Remap übersprungen.
+- Das ist ein Identitäts-Preserve-Pfad: die Darstellung/Slotreihenfolge ändert sich, während referenzierende Enemy-Zielmasken auf die neue Ordnung übertragen werden. Ob und wann Spieler ein sichtbares Reorder-Event erleben, ist aus dieser Funktion allein nicht feststellbar.
+
+**Beleggrenze:** Sortier- und Kopieroperationen sind im gepinnten Quellcode nachvollzogen. Eine vollständige externe Caller-/Runtimesequenz, konkrete X-Positionen aus Encounterdaten und die Semantik aller mitkopierten Aktions-/Hilfsbytes bleiben offen. Die fehlenden Enemy-AI-Scriptpayloads werden durch diesen Befund nicht rekonstruiert. Kein ROM- oder In-Game-Test.
+
+**Fundstellen:** src/battle/battle_followup.c (Lufia2BattleReorderEnemies, $85:E174, BuildEnemyColumnOrder, ReorderEnemyActions, RemapEnemyActions), src/system/wram.h (Enemy sprite/action arrays), src/battle/battle_action_dispatch.c (Enemy target-mask consumer).
