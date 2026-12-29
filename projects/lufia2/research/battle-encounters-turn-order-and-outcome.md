@@ -149,3 +149,10 @@ The caller is now identified: after the zero actor terminator, `Lufia2BattleExec
 ## Status-scan target slots
 
 The two selector groups resolve through the same battler-pointer layout as other battle target helpers. Lufia2BattleTargetRecord at $81:B2B5 finds the lowest set target bit among mask bits 0–5, adds index 5 when bit 7 marks the enemy side, and loads the pointer at $0A64 + 2*index. The scan's first masks are $10,$08,$04,$02,$01, producing indices 4 through 0: index 4 is the separate Capsule pointer at $0A6C, and indices 0–3 are the four party pointers at $0A64–$0A6A. Its second masks are $A0,$90,$88,$84,$82,$81, producing indices 10 through 5, the six enemy pointers at $0A6E–$0A78. Missing pointers and downed records are skipped before timer handling. This is a source-backed roster join; it does not identify original character/enemy data or guarantee that every slot is populated in every battle.
+
+
+## Status-icon records and animation
+
+The icon updater at $85:91A1 walks five four-byte marker records at WRAM $1479–$148C in lockstep with five pointers read from $0A64,$0A66,$0A68,$0A6A,$0A6C. Those are the four party pointers and the Capsule pointer, so the five party-side target indices also have five status-icon slots. For each nonzero pointer, it copies the battler status byte ($0F) into marker-record byte +1. When a nonzero status first appears after a zero status, the updater writes $FF to the record timer byte +2 and the marker's first byte; when status becomes zero it clears the first byte.
+
+The animation routine at $85:8850 visits exactly five records. It hides a marker if the record's first byte is zero, the associated pointer is absent, the battler has the downed bit ($04), or no status bits survive mask $3B. Otherwise it advances a timer and, at the table-selected period, cycles through up to 10 icon positions using ROM mask/tile tables and updates the corresponding 13-byte sprite-state record. This confirms the Capsule is included in the five-icon status path. Exact table values, icon-to-status names, screen placement parity, and runtime behavior remain unchecked.
