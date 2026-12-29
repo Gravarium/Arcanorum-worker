@@ -174,3 +174,8 @@ The host settings report now maps both key-scoped Lufia setting persistence and 
 ## SRAM migration follow-up
 
 The save report now records `saves/lufia2.srm` → `saves/save.srm` migration guards, the Japanese-root exclusion, and the difference between normal shutdown's direct SRAM write and the checked temp/backup variant. A readable but partial generic SRAM file suppresses migration by source rule; actual corrupt/partial compatibility and failure recovery remain untested. No ROM/save fixture was used.
+
+
+## Test availability clarification
+
+Confirmed via `ctest --test-dir build/decomp-tests -N` that there are zero registered tests. CMake configuration explains why: decomp resource-cli registration requires a top-level decomp configure; the host embeds that project and forcibly disables platform smoke tests; the optional root battle test source is absent. Treat this as unavailable test coverage, not test success. The coverage ledger now records this limitation. No test binaries or behavior were executed.
