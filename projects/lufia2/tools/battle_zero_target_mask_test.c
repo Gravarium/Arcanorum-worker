@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { BUS_SIZE = 1 << 24, INITIAL_MASK = 0x7ff4d8, SOURCE = 0x7f2000, SOURCE_PTR = 0xb5, TARGET_COUNT = 0x0a2d };
+enum { BUS_SIZE = 1 << 24, INITIAL_MASK = 0x7ff4d8, SOURCE = 0x7f2000, SOURCE_PTR = 0xb5, TARGET_COUNT = 0x09f3, ACTION_TARGET_COUNT = 0x0a05 };
 typedef struct Bus { uint8_t *bytes; } Bus;
 static uint8_t Read(void *ctx, uint32_t address) { return ((Bus *)ctx)->bytes[address & 0x00ffffffu]; }
 static void Write(void *ctx, uint32_t address, uint8_t value) { ((Bus *)ctx)->bytes[address & 0x00ffffffu] = value; }
@@ -33,7 +33,9 @@ int main(void) {
         &memory, &cpu, UnexpectedChild, &calls);
     if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x85cf67u ||
         calls != 0u || bus.bytes[((uint32_t)0x7fu << 16) + TARGET_COUNT] != 0u ||
-        bus.bytes[((uint32_t)0x7fu << 16) + TARGET_COUNT + 1u] != 0u) {
+        bus.bytes[((uint32_t)0x7fu << 16) + TARGET_COUNT + 1u] != 0u ||
+        bus.bytes[((uint32_t)0x7fu << 16) + ACTION_TARGET_COUNT] != 0u ||
+        bus.bytes[((uint32_t)0x7fu << 16) + ACTION_TARGET_COUNT + 1u] != 0u) {
         fprintf(stderr, "FAIL flow=%u pc=$%06X calls=%u count=%u\n",
                 (unsigned)result.flow, result.pc, calls,
                 bus.bytes[((uint32_t)0x7fu << 16) + TARGET_COUNT]);
@@ -44,3 +46,4 @@ int main(void) {
     free(bus.bytes);
     return 0;
 }
+
