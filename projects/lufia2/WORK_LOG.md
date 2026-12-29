@@ -556,3 +556,7 @@ Continued from the pinned source root `8c0c315d036ce38f48c18c1c766c78c7082e180b`
 ## Event timer step harness
 
 Added `tools/event_timer_step_test.c` to the archive and documented its one-command reproduction in the README. Configured and built the pinned decomp library from a fresh `build/lufia2-event-timer-tests` directory, then compiled the harness with `-std=c11 -Wall -Wextra -Wpedantic -Werror` and ran it: all 12 synthetic checks passed. The cases verify decrement-before-due handoff, `$80` disarm, `$82` countdown, ascending pairwise continuation PCs, and reverse scanning for an armed slot. This does not execute event scripts or validate a ROM/frame cadence. CTest remains unregistered in the existing root build.
+
+## Event point-offset opcode pass
+
+Traced `$83/$84` in the pinned event-actor source. Both consume a point selector and an 8-bit offset; `$83` reads the X point table and stages the sum at `$7F:D223`, while `$84` reads Y and stages at `$7F:D263`. The helper subtracts `$E0` from the selector with 8-bit arithmetic; the opcode clears carry before adding the offset, with no bounds check in this handler. Added a synthetic interpreter harness with two passing wrap cases. The source declares 64 point entries, but the contiguous `$E0-$FF` encoding covers indices 0–31; original authored coverage for the remainder is still unknown. No commercial ROM or runtime data was used.
