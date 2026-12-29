@@ -22,7 +22,7 @@ The code records the protocol and bounds in the host reconstruction; no live SPC
 
 ## Validation caveat
 
-The upstream SPC driver document describes extensive tests, but earlier inspection found the referenced test harness `lib/lufia2-decomp/tests/test_resource_cli.py` missing from this checkout. Historical build notes therefore distinguish successful compilation from unavailable test execution. No exact ROM/audio payload or PCM comparison was available in the current workspace.
+The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from the game repository, but a whole-checkout file search found no such harness here, and this checkout registers no SPC-specific CTest. A separate synthetic harness now exercises the public sound header/payload progress helpers over a fake 24-bit bus; 12 checks pass for cursor/count progression, bank wrap, pair thresholds, and sequence-byte wrap. It does not test the SPC driver handshake, uploaded code/data, or PCM. The exact ROM/audio payload remains unavailable in this workspace.
 
 ## Open work
 
