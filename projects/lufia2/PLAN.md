@@ -516,3 +516,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Noch offen: Bit 6 und Byte 2 des 3-Byte-Records, sonstige CHOICE_FLAGS-Produzenten sowie die konkreten Karten-/Rewardrecords. Bericht in research/map-and-event-index.md aktualisiert.
 - Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
 - Nächste Arbeit: Feld-/Menücaller der Kandidaten- und Belohnungspfade über Texte, Itemrecord und Rückgabestatus verbinden; Byte-2-Nutzung weiter repositoryweit suchen.
+
+
+### Mapcondition-Record: Rewardwertfeld am 2026-12-29
+
+- Repositoryweite Suche nach B8B5/B8B7 fand zusätzliche Nutzung in field_camera_services.c und field_object_rewards.c.
+- Byte 0 Bit 6 und Byte 2 werden von Lufia2FieldReadMapResourceFlags zu einem 16-Bit-Wert kombiniert: Byte 2 als Lowbyte, Bit 6 als High-Bit bei $0100. ApplyConditionReward schreibt diesen Wert als 16-Bit-REWARD_VALUE weiter.
+- Damit lautet der quellbelegte Feldüberblick: Byte 0 Bits 0-4 Objekt-ID; Bit 5 filtert den Record im Reward-Sammelpfad aus; Bit 6 markiert das High-Bit des Rewardwerts; Bit 7 erweitert den Choice-Flag-Byteindex um 32. Byte 1 wählt Bitmaske und Byteindex im 64-Byte-CHOICE_FLAGS-Bereich; Byte 2 liefert das Lowbyte des Rewardwerts.
+- Nicht belegt ist, ob der Rewardwert direkt Item-ID, Menge oder einen Zwischencode bezeichnet. Der Ablauf führt ihn durch weitere Rewardroutinen und hat Sonderbehandlungen; Bedeutung nicht raten.
+- Bericht research/map-and-event-index.md erweitert. Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
+- Nächste Arbeit: 9-Bit-REWARD_VALUE in die nachfolgenden Rewarddispatcher und Menü-/Inventareinträge verfolgen, um Code, Zielrecord und Menge zu trennen.
