@@ -805,3 +805,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Wait-Opcode `$11` speichert Timerwert mit Armed-Bit sowie Fortsetzungs-Y und Scriptbank je Slot. `$80:CBAE` stellt den 24-Bit-Scriptzeiger wieder her und führt den Event-VM-Dispatcher fort.
 - End disarmt den Slot; Yield pausiert ihn. Der Quellstand begrenzt einen VM-Lauf auf 4096 Opcodes und Fork-/Call-Nesting auf 8.
 - Bericht: `research/map-and-event-index.md`. Sourcearithmetik ergänzt: Operand 0 speichert `$80`, wird beim nächsten Timeraufruf zu `$7F` und disarmt ohne Resume; Operand 1–127 resumed nach dieser Anzahl an Timeraufrufen. `$80`–`$FF` wiederholt über die unteren 7 Bits. Das ist statisch aus dem Quellcode hergeleitet, nicht im Original-Laufzeittest bestätigt.
+
+
+### Workspace-Build geprüft am 2026-12-29
+
+- Gepinnter Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b` und Decomp-Submodul `91041650eadc44c80801a24eca026ecf43689590`.
+- `cmake --build build/linux --parallel 2` erfolgreich.
+- `ctest --test-dir build/linux --output-on-failure` beendet erfolgreich, meldet aber `No tests were found!!!`. Im lokalen Decomp-Checkout fehlt `tests/`; deshalb gibt es hier keine ausführbare Testsuite. Der Build ist belegt, ein Testpass nicht.
+- Keine ROM-/gamedata-Payload im Workspace; keine originale Laufzeitprüfung.
