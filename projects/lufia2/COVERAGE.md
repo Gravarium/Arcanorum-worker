@@ -159,3 +159,6 @@ Event VM source follow-up: six numeric opcode labels (`$19/$1E/$2B/$86/$A2/$B8`)
 
 
 Event VM source follow-up: `$85`, `$B6`, and `$B7` now have explicit operand/write and actor-occupancy traces alongside the six previously mapped numeric labels. Their authored purpose and concrete ROM event-data reachability remain unknown. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+Event-slot state follow-up: `$7F:D14C` slot-byte write/read paths now include allocation, condition storage, call/fork setup, branch tests, condition-to-flag behavior, and END disarm semantics. Bit meanings remain context-specific; see the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
