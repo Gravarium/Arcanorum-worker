@@ -65,3 +65,16 @@ Die Quelllogik zeigt Auswahl, Vergleiche und Zustandsänderungen, aber der aktue
 - Die Nahrungstier-/Meter-Zellen des Capsule-Menüs im WRAM-Schema eindeutig zuordnen.
 - Evolutions-/Reversionszeilen bei `$8E:E49A` und `$8E:E4A8` sowie Formdaten bei `$8E:E4B6` gegen die sieben Slot-IDs und zulässigen Formen tabellieren.
 - Je Tabellenzeile synthetische Grenzfälle (unter Schwelle, gleich Schwelle, dazwischen, genau `$20`) gegen die emulierten 8-/16-Bit-Operationen testen; danach getrennt im Originalablauf prüfen.
+
+
+## Kapselmonster im Battle-Turnpfad
+
+Die Kapsel nimmt keinen der vier regulären Partyrecordplätze ein. Das Battle-Setup schreibt den Capsule-Recordpointer nach $7E:0A6C: zunächst wird $10DF als Capsule-Arbeitsrecord gesetzt; wenn $0A7F+1 auf 0 überläuft, setzt der Pfad den Pointer auf 0. Die Kapsel-Queue prüft diesen 16-Bit-Pointer separat.
+
+Lufia2BattleQueueCapsuleTurn ($81:C294) fügt genau dann einen Zug ein, wenn der Pointer nichtnull ist und das Statusbyte am Capsule-Record mit Maske $2C keine Bits setzt. Der Pfad bildet Base-Priority plus Priority-Bonus, benutzt denselben Randomizer wie Enemyturns und setzt Actorbyte $10 (BATTLE_ACTOR_CAPSULE). Der Queueeintrag läuft durch denselben Insertor wie die übrigen Turns und ist drei Bytes breit: Actorbyte plus 16-Bit-Priorität. Beim Priority-Randomizer werden zwei RandomFraction-Aufrufe ausgeführt; der bereits dokumentierte Fraction-Helper verbraucht je drei skalierte RNG-Ziehungen, also sechs für diesen Capsule-Prioritywurf.
+
+Beim Dispatch ist Actorbyte $10 ein eigener Nicht-Enemy-Zweig: Er lädt den Actionrecord bei $85:CDD0 und geht über $81:B1A3 in den konfigurierten Kampfscriptpfad. Wenn der Konfigurationsmarker aus ist, ist dessen Defaultpointer $85:EF20; sonst werden Pointer/Bank aus $11:24/$11:26 verwendet. Das belegt einen Scriptdispatch, aber nicht, welche Scriptbytes eine konkrete Kapsel ausführen, welche Ability gewählt wird oder ob alle gespeicherten Zustände im jeweiligen Encounter aktiv sind.
+
+**Grenze:** Der Pointer-/Statuscheck und die Queueeinfügung sind codeverifiziert. Bedeutungen einzelner Statusbits innerhalb $2C, konkrete Kapsel-Actionrecords, konfigurierte Scriptwerte und das tatsächliche Zugverhalten benötigen weitere Record-/ROM-Payload oder Laufzeitbelege. Der Zielarray-Pfad initialisiert außerdem eine separate Capsule-Zielposition zunächst als unavailable; deren spätere Verfügbarkeit ist in diesem Abschnitt nicht aufgelöst.
+
+Fundstellen: src/battle/battle_setup_internal.c (BattleFinalizeSetup); src/battle/battle_turn_order.c (Lufia2BattleQueueCapsuleTurn, BattleStageRandomizedTurnPriority); src/battle/battle_action_script.c (Lufia2BattleRunConfiguredScript); src/battle/battle_actions.c (Actorroute in Lufia2BattlePrepareAction); src/battle/battle_turn_priority.c; src/battle/battle_script.c (BattleRandomFraction); src/system/wram.h.
