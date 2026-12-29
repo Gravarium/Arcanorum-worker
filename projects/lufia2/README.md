@@ -64,7 +64,7 @@ The technical basis is the attributed upstream project and its pinned submodules
 
 ## Reproducible capsule resume checks
 
-The standalone `tools/capsule_resume_test.c` uses a synthetic 24-bit memory bus. It checks capsule ID offset formulas, saved level/24-bit experience/stat load and store, record-pointer math for seven IDs and four forms, the level-experience cap, ability unlock/reject/already-learned paths, all seven food-meter pointer offsets, and special/reversion/ordinary food classification with synthetic item IDs. It does not use a ROM or test the complete feeding threshold/animation loop.
+The standalone `tools/capsule_resume_test.c` uses a synthetic 24-bit memory bus. It checks capsule ID offset formulas, saved level/24-bit experience/stat load and store, record-pointer math for seven IDs and four forms, the level-experience cap, ability unlock/reject/already-learned paths, all seven food-meter pointer offsets, special/reversion/ordinary food classification with synthetic item IDs, and per-ID form-state-to-mapped-form lookup while checking the selected/menu field remains separate. It does not use a ROM or test the complete feeding threshold/animation loop.
 
 From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
 
