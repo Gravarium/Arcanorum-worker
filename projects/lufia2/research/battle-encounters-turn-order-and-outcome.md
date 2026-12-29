@@ -218,3 +218,10 @@ This confirms a per-battler script execution path for enemy-side turns, plus a d
 ## Actor marker to battler-record resolution
 
 The `$81:C5CF` lookup used by `$81:B1C9` resolves a one-hot actor/target marker to the live battler record pointer. It scans the low byte rightward to the first set bit; bit 7 is retained as the enemy-side selector, then the bit index is doubled for a word-table lookup. With bit 7 clear, the table is the contiguous WRAM pointer list at `$0A64`: bits 0–3 select the four party pointers and bit 4 selects the Capsule pointer at `$0A6C`. With bit 7 set, the six enemy-slot bits select the pointer table at `$85:9EC8`. Enemy turn collection builds these markers as `$80 | (1 << slot)` across its six pointer slots. Thus the enemy script lookup is tied to the correct live battler through the current queue actor marker. A zero input has no bounded scan in the source; table contents and a runtime zero-marker case remain unverified.
+
+
+## Enemy battler-record construction and script key
+
+`BattleInitializeRecords` initializes six enemy pointer slots from the word table at `$85:9EC8`, then loops six battle sprite-group keys at WRAM `$1345`. `$FF` clears the corresponding enemy pointer slot; a present key is stored to `$09F2`, the slot's preselected destination pointer is installed at DP `$B2`, and child `$81:FC0B` builds the new battle record. That builder stores `$09F2` at destination record offset `$50` and resolves the matching bank-$96 source record through the pointer table at `$96:85C0`. Thus `$50` is confirmed as the per-record character/sprite key consumed by the battler-script path.
+
+The script path reads the word at battle-record offset `$4A` as a relative script offset, but the record builder sources many fields from the bank-$96 data and dynamically writes some slots. The exact `$4A` source field/meaning and concrete values are not identified here. The pointer-table and source-record bytes are absent, so this closes the record-construction route only at the source-code level.
