@@ -212,3 +212,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Datei: `research/battle.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
 - Offen: Datenrecords und Aktionsskripte von Eingabefeldern bis zu HP-/MP-/Statuswirkung nachverfolgen; danach Turnqueue/Gegner-KI und die vollständige Ergebnis-/Rückkehrkette.
+
+
+### Kampf-Niederlage und Ergebnisphase am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_target_action.c`, `battle_action_support.c`, `battle_results.c`; `$81:D9E1` Ergebnisroutine und `$81:FB1A` Itemdrop sind im Funktionsindex als verifiziert geführt.
+- Befund: Zielstatus/HP und Zugqueue werden im Niederlagenpfad angepasst; Gegnerrewardpfad addiert EXP-/Goldwerte und versucht gegebenenfalls einen Drop. Ergebnisphase skaliert Reward bei gesetztem Kampfbit bis 4x mit 24-Bit-Cap, vergibt volle EXP an vorhandene nicht kampfunfähige Partyrecords sowie separat an ein aktives kampffähiges Kapselmonster und addiert Gold mit Cap 9.999.999.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
+- Offen: Ursprung des 4x-Kampfstatusbits, genaue Bedeutungen der Reward-Recordfelder, Gegner-/Dropdaten, Turnqueue/Initiative, Gegner-KI und der vollständige Rückkehrpfad.
