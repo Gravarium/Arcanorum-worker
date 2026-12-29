@@ -1,0 +1,56 @@
+# Equipment and inventory transfer paths
+
+## Scope and evidence
+
+This report follows equipment slot mutations and inventory transfers in the pinned source basis from [SOURCE_BASIS.md](../SOURCE_BASIS.md). Primary evidence:
+
+- `lib/lufia2-decomp/src/item/inventory_equipment_transfer.c`
+- `lib/lufia2-decomp/src/menu/menu_party_actions.c`
+- `lib/lufia2-decomp/src/party/party_equipment.c`
+
+No ROM-backed execution was available in this workspace.
+
+## Confirmed source facts
+
+- Equipment storage is addressed through a selected party record pointer plus a slot address in Y. The transfer module has six equipment slots and masks item IDs to nine bits (`$01FF`). Inventory capacity checks use 96 entries.
+- `$82:F8DC` removes one item from an equipment slot and returns it to inventory. With carry set on entry, the item ID comes from `WRAM_ITEM_RECORD_ID`; otherwise it selects an equipment slot and reads its ID. It searches for an existing inventory stack first, otherwise asks for an empty inventory slot, then updates the packed inventory item entry by adding the one-item quantity marker `$0200` and ORing the 9-bit ID. Finally it clears the equipment slot. Capacity/search failure returns carry set before the slot is cleared.
+- `$82:F925` equips the item selected by inventory index X. It stores that inventory index, reads the low nine-bit item ID, and examines the target slot. If occupied, it routes through replacement/swap helpers: `$82:FAF4`, `$82:FAA0`, `$82:FB94`, or `$82:F9B6`, depending on existing stack and free-slot conditions. It then writes the selected item ID to the equipment slot and calls `$82:FAD0` with A=1 and the saved inventory index to decrement/remove the selected inventory entry. Failure paths return carry set before final slot assignment.
+- `$82:F97D` replaces a selected equipment slot with the item held in `WRAM_MENU_SELECTED_SPELL` (the address name is inherited from shared WRAM and does not prove that the value is a spell). If a previous item exists, it attempts to place that item into the inventory using the same stack/empty-slot machinery before writing the selected replacement into the slot.
+- `$82:F9B6` swaps an inventory item and equipment item: the inventory item ID is masked to nine bits, the equipped ID is written back to the inventory entry with the `$0200` quantity marker, and the selected inventory item is written into the equipment slot.
+- The unequip-selected menu path calls the slot-transfer helper, then recalculates the member via `$81:F4D5`. Unequip-all iterates six slots, calls the transfer helper for each, and recalculates after the loop. The ordinary equipment-choice apply path validates the selection, calls either the equip or replacement helper, and refreshes the member stats on success.
+- The discard-selected-slot menu path checks a discard-lock flag from the item record, clears the equipment slot, then calls `$82:FC97` and recalculates the member. The exact full effect of `$82:FC97` is outside this bounded report.
+- The “equip strongest” menu path scores available inventory candidates per slot, applies selected candidates through `$82:F925`, then recalculates member stats. The scoring handlers are separate and their complete criteria are not reconstructed here.
+
+## State transition sketch
+
+```text
+equip selected inventory item
+  -> resolve inventory index and 9-bit item id
+  -> if slot occupied: return old item to stack/free inventory or fail
+  -> write selected id to equipment slot
+  -> decrement/remove selected inventory item
+  -> recalculate member stats
+
+unequip selected slot
+  -> resolve item id
+  -> find existing stack or free inventory slot, else fail
+  -> increase packed count by one-item marker
+  -> clear equipment slot
+  -> recalculate member stats
+```
+
+The exact order matters: capacity checks and the old-item inventory transfer occur before the equipment slot is overwritten. The source path returns failure before final slot assignment when required inventory capacity cannot be obtained.
+
+## Inferences and limits
+
+- The packed `$0200` marker behaves as a one-item quantity increment in these paths. Other packed quantity and possession-bit meanings should be read from the inventory helper routines, not inferred from this constant alone.
+- The equipment slot keeps the masked 9-bit item ID in the ordinary equip path; other record flags and how special item IDs are encoded need broader item/inventory coverage.
+- User-facing semantics for “strongest” depend on scoring routines at `$82:BB3B` and `$82:BB4B`; this report does not call either a specific attack/defense formula.
+- Shared WRAM names can be context-specific aliases. The value in `WRAM_MENU_SELECTED_SPELL` is used as the new equipment slot value in the shown routine; its C identifier alone is not evidence that the value is a spell.
+
+## Open work
+
+1. Trace inventory helper routines used by the transfer path (`$82:FAF4`, `$82:FAA0`, `$82:FB94`, `$82:FAD0`, `$82:FC97`) and record exact packed entry/count semantics.
+2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility.
+3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
+4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
