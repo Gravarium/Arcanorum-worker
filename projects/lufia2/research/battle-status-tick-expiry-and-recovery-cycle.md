@@ -1,0 +1,42 @@
+# Battle status tick, expiry, and recovery cycle
+
+## Scope and evidence
+
+This report follows the pinned source path from `Lufia2BattleExecuteTurns` at `$81:890A` into `Lufia2BattleStatusTick` at `$81:C600`, timed-status expiry at `$85:9099`, and recovery scanning at `$85:8F67`. Evidence is from the exact source revision in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is a source trace; no original ROM/runtime run was performed for this report.
+
+## End-of-queue order
+
+The turn executor walks three-byte queue records through the direct-page pointer at `$D5`. When the first byte of the next record is zero, it leaves the per-actor loop and calls these routines in this exact order:
+
+1. `$81:C600` — `Lufia2BattleStatusTick`
+2. `$85:9099` — `Lufia2BattleExpireStatuses`
+3. `$85:8F67` — `Lufia2BattleRecoverStatuses`
+
+The source establishes this after-queue sequence. It does not establish that each host frame or every battle state reaches the same boundary.
+
+## HP tick scan
+
+The tick wrapper scans two marker groups. It begins with side marker 0 and mask `$10`, iterating the five low one-hot slots 4 down to 0; then it sets side marker `$80` and mask `$20`, iterating six enemy slots 5 down to 0. The selector receives `side | one-hot-slot`. A missing actor record is skipped. A present record receives the tick path only if its status byte at record offset `$0F` has bit `$01` set. The source does not assign that bit a plain-language status name here.
+
+For a marked actor, the routine reads current HP at record offset `$11`, uses the SNES divider with 20, obtains quotient and remainder, and forms the ceiling of HP/20 as the random-scale limit. It calls the shared random scaler, then updates direct-page scratch byte `$54` through an 8-bit shift/add/shift sequence and ensures the stored value is nonzero. The scratch byte is not initialized in `Lufia2BattleStatusTick` itself; its incoming value and full multi-target provenance are therefore not collapsed into a standalone damage formula in this report.
+
+The computed scratch value is subtracted from current HP. A positive nonzero result is stored. If the subtraction reaches or passes zero, HP is set to zero, downed status bit `$04` is set, and the 16-bit record field at offset `$BA` is incremented with a wrap guard. For an enemy-side target, an additional child provides reward data that is added to the battle experience and gold totals. For a non-enemy target, the IP field at offset `$BC` is cleared. The path then stages a compact action/presentation record under `$7F:0000`; after scanning, nonzero queued tick records enter the popup/effect presentation calls.
+
+## Timed-status expiry
+
+The expiry scan uses the same five non-enemy and six enemy slot masks and skips absent or downed actor records. It tests actor status bit `$80`; when set, it selects that actor's 30-byte status effect record, decrements the byte at record offset `$06`, and returns without clearing status while the timer remains nonzero. When the timer reaches zero, it clears actor status bit `$80` and queues the status name/message with phrase index 6.
+
+This path only establishes the timer field and flag operation. It does not identify which authored effect uses the timer, the original timer values, or whether every action that sets bit `$80` initializes that record.
+
+## Recovery scan
+
+The recovery scan uses the same actor masks and excludes missing and downed records. It has three listed status masks: `$20`, `$10`, and `$08`. For each mask that passes its current accumulator test, the helper calls `$80:8299` with limit 7 and compares the scaled result with 4. On equality, it clears that status bit from the actor record and emits the corresponding status name and phrase indices 1, 3, or 5. Each qualifying branch has its own random call.
+
+A register-flow detail limits the simple interpretation: after the first recovery roll, later `BIT` instructions operate on the accumulator returned by the random/message child sequence unless an intervening path reloads the actor status. The source comment explicitly preserves those child-returned A values. Thus this report records the literal sequence and does not summarize the three masks as three independent rolls over a freshly reloaded status byte.
+
+## Open points
+
+- Plain-language names and authored data for tick bit `$01`, timed bit `$80`, and recovery masks `$20/$10/$08` are not established by this source path.
+- The initial and cross-target lifecycle of scratch byte `$54` is not fully joined to the HP tick formula here.
+- The source shows the 20-point HP scale and random limit, but original random table values, distribution, tick damage examples, effect records, and battle outcomes remain unverified.
+- Presentation calls follow queued tick records; this report does not run that asynchronous popup/effect chain or prove its visual result.
