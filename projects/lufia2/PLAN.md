@@ -30,7 +30,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Ereignisse und Rätsel | Auslöser, Bedingungen, Schalter/Flags, Objekte, Rätselzustand, Lösung, Fehlschläge und Folgen je Ort | VM/Caller-Kontexte und USA-ROM-Index geprüft; in der Secret Skills Cave Arrow-Schalter, Säule/Bodenplatte/Tür und RESET im Original beobachtet; übrige Quest-/Rätselzuordnung offen ([research/events-and-puzzles.md](research/events-and-puzzles.md)) |
 | Initialisierung, Reset und Wiederherstellung | Spielstart, neues Spiel, Laden, Kartenwechsel, Ereigniszustand, Rast/Heilung, Niederlage, Ahnenhöhle und Wiederaufnahme | Boot-, Feldszene-, Save-/Load-, Recovery-, Karten-Event- und Höhlenroutinen erfasst; komplette Aufrufer-/Lebenszyklusmatrix offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
 | Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Offen |
-| Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Offen |
+| Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Zielwirkungs-Reihenfolge, HP-/MP-Clamps und Skalierung quellseitig nachvollzogen; Aktionsdaten, KI, Tabellen und Laufzeitpfade offen ([research/battle.md](research/battle.md)) |
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | 24-Bit-EXP-Kurvenformel, Level-Up-Schleife und Stat-Growth-Ablauf quellseitig nachvollzogen; Charaktertabellen und genaue Statkurven offen ([research/party-and-progression.md](research/party-and-progression.md)) |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Offen |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
@@ -192,3 +192,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: 24-Bit-Levelkurvenkonstruktion mit Bank-$97-Daten, Levelgrenze 99 und EXP-Cap 9.999.999; BattleResults verteilt das volle EXP auf jeden vorhandenen, nicht kampfunfähigen Member und iteriert Level-Ups. Statwachstum nutzt sieben Cap-/Gain-Felder, sechs sichtbare RNG-Aufrufe, einen Gain-Override und eine Cap-/Boundary-Prüfung.
 - Geänderte Walker-Datei: `research/party-and-progression.md`; Statuszeilen in README und PLAN aktualisiert.
 - Keine Tests oder ROM-Ausführung in diesem Schritt. Exakte Character-Tables, Growth-Seeds, sichtbare Statnamen und Party-/Battle-Ausnahmen offen.
+
+
+### Kampf-Zielwirkung am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_action_dispatch.c`, `battle_target_action.c`, `FUNCTION_INDEX.md`; Zielwirkungsroutine `$85:D0CD` ist im Referenzindex `verified`.
+- Befund: Dispatcher-Auswahl bis zu Aktionshandlern erfasst; Reihenfolge innerhalb der Zielauflösung von Zielskripten über Treffer-/Varianzaufrufe und Statuswürfe bis HP-/MP-/Attributanwendung verfolgt. HP-Heilung wird an MaxHP und Schaden an null begrenzt; besiegter Status wird gesetzt. Multiplikation/Schiebung verwendet breite Zwischenwerte.
+- Geänderte Walker-Datei: `research/battle.md`; README- und PLAN-Statuszeilen aktualisiert.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Die Zahlen- und Skriptdaten der konkreten Aktionen sowie Gegner-KI/Turnqueue bleiben offen.
+- Nächste Schritte: Aktionsdaten bis zu den Eingabefeldern von `$85:D0CD` zurückverfolgen und Gegner-/Akteurwerte zuordnen; danach Turnqueue, KI und Ergebnisfolgen ergänzen.
