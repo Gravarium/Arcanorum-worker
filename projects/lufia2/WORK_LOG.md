@@ -682,3 +682,8 @@ Reassembled the pinned code-only USA listing and ran the 65816 CFG walker from `
 ## 2026-12-29: Event opcode handler-family inventory
 
 Added [event-opcode-handler-family-routing.md](research/event-opcode-handler-family-routing.md) and [event_opcode_route_inventory.py](tools/event_opcode_route_inventory.py). The tool was run against the pinned checkout and found all 162 enum handler constants represented by the main script, actor/object, condition, compare-table, or cell-condition route. Four constants overlap between outer dispatch and actor/object handling due to work accounting plus semantic dispatch. This does not establish original table contents or actual script reachability.
+
+
+## 2026-12-29: Event VM shared budget
+
+Added [field-event-vm-shared-budget-and-handoff.md](research/field-event-vm-shared-budget-and-handoff.md). It maps the 4096 weighted limit, its shared `EventRun` lifetime across due slots/fork recursion, the opcode-read-before-check ordering, exact `$80:CC3F` handoff, fixed 63/255 charges, and distinction from `WAIT`. No ROM/runtime timing claim is made.
