@@ -18,6 +18,7 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 - Original game save handling is mapped through the four 2 KiB SRAM records, read/decrypt, write/encrypt, checksum, validation, and clear paths. Host battery SRAM and emulator savestate slots are documented as distinct layers; real-record compatibility remains untested.
 - Capsule monster saved fields, table-driven progression, food/form transitions, ability masks, and save bit packing are mapped at source level. Complete original table extraction and battle path coverage remain open.
 - Ancient Cave floor generation, grid/header layout, random helper arithmetic, item filtering, entry/exit blue-item carry, and defeat reset are mapped from source. Exact table data and deterministic original-runtime reproduction remain open.
+- Desktop initialization order, first reset-vector run, NMI/resume boundary, and host frame loop are now mapped at source level. Exact boot/runtime behavior across all build variants remains open.
 - Historical build notes report a Linux build and standalone decomp build succeeded. The same notes report no root CTest cases and a missing decomp CLI test script. See the qualifications in [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
 ## Current blockers to stronger completeness claims
