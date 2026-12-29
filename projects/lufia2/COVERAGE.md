@@ -205,3 +205,6 @@ Battle actor-bias resolver: four synthetic checks cover the non-enemy lookup bit
 
 
 Battle target application follow-up: source now specifies the 16-bit HP/MP bound sequence and the pre-clamp `APPLIED_*` recording order. No full action-path harness or ROM/runtime evidence is available for this path. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle status application follow-up: the source-level report records alternating add/remove chance offsets, eight compare/rotate steps, and the final status-mask merge. A four-case synthetic test covers the exported first-step boundary only. Full-loop, random-child, original table, and runtime validation remain open.
