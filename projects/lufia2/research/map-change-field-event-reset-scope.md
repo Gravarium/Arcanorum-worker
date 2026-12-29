@@ -124,3 +124,15 @@ Die Feldsession-Aufrufer zeigen, wann die mapabhängigen Pointer frisch gesetzt 
 Damit ist belegt, dass die mapabhängigen Script-/Scene-Basen in den genannten Sessionpfaden neu bestimmt werden. Ein pauschaler Reset aller Text-/Scene-Zustandsfelder folgt daraus nicht: andere Zustände sind in separaten Text- und Scene-Bootstraproutinen zu prüfen.
 
 **Quellen:** `field_session_setup.c` (`Lufia2FieldResumeSessionSetup`, `LoadSessionMap`), `field_map_load.c` (`Lufia2FieldInitializeMapEvents`), `field_bootstrap.c` (`Lufia2FieldSelectSceneRecordBase`), `field_scene_records.c` (`Lufia2SceneScriptFindRecord`).
+
+
+## Scene-Bootstrap-Reset ist feldbegrenzt
+
+`scene_bootstrap.c` zeigt weitere konkrete Resetmengen, die neben dem Map-Eventreset laufen:
+
+- `Lufia2SceneResetTextState` setzt `WRAM_BATTLE_DISPLAY_MODE`, `WRAM_SCENE_TEXT_AUXILIARY` und `WRAM_TEXT_STATE` auf null.
+- `SceneBootstrapClearText` setzt `WRAM_TEXT_STATE` und `WRAM_SCENE_TEXT_CONTROL` auf null.
+- Initial-, Transition- und Resume-Szenen gehen über Saved-Recordcodes A=`0/1/2` und X=`2` in den gemeinsamen Scene-Finder/Textengine-Pfad. `SceneRunStartRecord` ruft Text nur aus, wenn der Finder nicht `$FFFF` liefert.
+- `Lufia2SceneRunMapText` liest mapID-indexierte Startpointer aus dem zweiten Offset-/Bankpaar `$87:8013 + 8*mapID` / `$87:8015 + 8*mapID` (relativ zur deklarierten Tabellenbasis `$87:8010`). Es speichert den Textpointer, überschreibt `WRAM_SCENE_RECORD_BASE` temporär mit `$8000`, führt die Textengine aus und stellt die vorherige Basis wieder her.
+
+Diese Resetlisten sind enger als „gesamter Dialogzustand“: `WRAM_SCENE_SCRIPT_BANK`, Cursor, Returnpointer, Choicezustand und alle Scene-Actor-Daten müssen separat nach ihren jeweiligen Init-/Use-Sites geprüft werden. Der Source belegt nur die oben genannten Stores.
