@@ -164,3 +164,8 @@ Local Lufia INI readers' case handling, comment trimming, first-key behavior, bo
 ## Generic host INI parser boundary
 
 The host settings report now includes the `snesrecomp` parser implementation pinned at revision `678b0656de909ffb9b762ff32dabc9e13425c811`. The generic parser and Lufia's later local settings reader are separate passes over the same file: the former ignores `[Lufia2Features]`, seeds and applies recognized host values in order, and continues after malformed entries; the latter handles Lufia's feature keys with its own first-match fallback behavior. No runtime config fixture or ROM was used. Continue next with another bounded, source-backed subsystem; runtime and original-ROM validation remain open.
+
+
+## INI write-side follow-up
+
+The host settings report now maps both key-scoped Lufia setting persistence and generic runner config writes. Each reconstructs config.ini directly through `wb`; duplicate active keys beyond the first are retained, and the Lufia write helper does not return file-write success. Crash-safe/atomic persistence has not been established, and no fault-injection or live config test was run.
