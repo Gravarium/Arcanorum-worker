@@ -343,3 +343,8 @@ Cross-referenced `$83:B8BF` from the post-battle transition against the field-tr
 ## Post-battle event list selector
 
 Traced the `$80:E722` call at `$83:8456`: the caller sets `X=0`, `Y=$000C`; event-list lookup shifts Y right and selects key 6 against the current event base. A found entry initializes a free event slot, script pointer/bank and direct-page context. Added the selector and data limits to the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage. Cross-linked the existing [event VM report](research/field-event-vm-execution-and-pointer-contract.md). The map-specific script and conditions remain unknown; no ROM/runtime check.
+
+
+## Map event base used by battle return
+
+Followed `$80:E722`'s current base to map initialization at `$80:E844`. Map ID indexes a three-byte row at `$8F:8000` (offset word and bank byte); `$FFFF` disables the base, otherwise values are rebased by `$8000/$8F`. Initialization clears 13 four-byte event-call records and fetches a distinct map parameter from `$91:B8B5`. Documented that post-battle list entry 6 resolves against that map-specific base in the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage, with a cross-link to the [map event block report](research/map-id-to-field-event-block.md). Table values and script content remain data gaps.
