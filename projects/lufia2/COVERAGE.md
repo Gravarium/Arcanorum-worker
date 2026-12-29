@@ -144,3 +144,5 @@ Ancient Cave defeat reset: mode `$FF` skips replaying initial Cave items and dis
 
 
 Enemy action staging producer search now covers the full recovered C tree, metadata, and USA listing: only the WRAM declaration and formation-reorder consumer directly reference `$7F:F5A6`. It permutes six 12-byte rows and remaps only bytes +0/+2 per row. No direct producer found; computed-pointer/runtime paths remain possible. Enemy AI selection is still unknown. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+Capsule feeding follow-up: `$82:C683` now traces the selected inventory record, special-form gate, quantity subtraction, ordinary food-tier comparison, amount table use, and per-Capsule food-unit buffer/meter. The special branch consumes its item only after a form-table match; the ordinary branch reaches `$82:FAD0` before the food classifier. Table bytes and menu/particle caller ordering remain unknown. See the [capsule data and feeding report](research/capsule-monster-data-growth-and-feeding.md); source/listing only, no ROM runtime.
