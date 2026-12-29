@@ -19,6 +19,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md)
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md)
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
+- [Random generator state and call sites](research/random-generator-state-and-callsites.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
