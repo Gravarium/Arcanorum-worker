@@ -119,3 +119,8 @@ The turn-gate mask is now cross-referenced with the source status-recovery path 
 ## Timed status expiration continuation
 
 The battle report now maps the per-target expiration timer: selected record flag `$80`, countdown byte `+6`, and timer-zero branch clearing actor-status bit `$80` before the expiration message. The scan skips downed/unresolved targets and walks two selector-mask groups. The no-turn bits `$04/$08/$20` are not cleared by this expiration path. `Lufia2BattleExecuteTurns` calls expiry `$85:9099` followed by recovery `$85:8F67` after the zero terminator; an early carry exit bypasses it. Runtime behavior remains unverified.
+
+
+## Status target-slot mapping
+
+The status scan now joins to the battle roster pointer table: $81:B2B5 maps party-side bits to four party pointers plus Capsule at index 4, and enemy-side bit 7 offsets six enemy indices by five. Exact scan masks and addresses are recorded in the battle and roster reports. This confirms the Capsule is included in party-side target scanning despite having a separate declared pointer.
