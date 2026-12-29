@@ -33,3 +33,16 @@ The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from
 - Compare PCM only from an exact ROM and documented deterministic input/replay.
 
 Do not infer missing sound data from labels or claim audio parity from a successful emulator build.
+
+
+## Song request, header validation, and sample preparation
+
+The pinned host source traces the music path beyond the generic port protocol:
+
+- Text command `$B887` reads a song byte and compares it with `WRAM_UNK_7E099D`. On a difference, it stores the new byte, calls `$80:969F` (`Lufia2PrepareSongResource`), then restores field background layers. The cache field's game-facing meaning and authored song IDs are not supplied by this path.
+- `Lufia2PrepareSongResource` calls `$80:941A` (`Lufia2LoadSong`). If the loader returns with carry clear, it sends driver mode 7. The separate `$80:93FE` play wrapper calls the same loader and, on carry clear, sends mode 2 to start playback.
+- The loader rejects an input A value at or above 100. It sets a source pointer at `$7E:2020`, decompresses a resource into the music header staging region, and checks the 16-bit word at header offset `+2` for `$3253`; mismatch returns with carry set. Header byte `+1A` selects two source branches that write upload-mode state and issue driver requests. This records the byte and branch only; its authored semantics and values remain unresolved.
+- Sample preparation scans at most 32 bytes in the music sample list. A clear high bit enters the fixed-resource pass, beginning resource IDs at `$20`; a high-bit entry or the 32-entry limit ends that pass. The later pass clears a 32-byte `$FF` cache, scans until `$FF`, masks each listed ID with `$7F`, searches the source lookup at `$9A34`, and conditionally sends a value from `$9A59` when it is absent from the cache. Exact lookup contents and the meaning of the high-bit/list classes are not asserted here.
+- The song transfer then stages a source pointer at `$7E:2020` and destination `$4400`, sends the resource header through `$80:9911`, issues driver mode `$12`, and stores the APU port reply. `Lufia2PlaySong` later issues mode 2 only after successful loader return.
+
+This is control-flow and source-data-contract evidence only. No ROM-backed song/sample list, SPC execution, handshake timing, or PCM output was validated.
