@@ -56,7 +56,7 @@ Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), 9-Bit-Itemrecord-ID aus Bit 6
 
 ### Reset-Callerpräzisierung: Scene-Clear und FieldRestore getrennt
 
-- `$83:ADDF` ist im Funktionsindex `Lufia2FieldResetSavedScene`. Der Wrapper `$83:ADCA` ruft ihn an Callsite `$83:ADD6` auf und danach `$83:A686`; in diesem Wrapper liegt zwischen diesen beiden Calls keine zusätzliche Verzweigung. Der direkte Destinationpfad `$83:AD7A` ruft ebenfalls `$83:ADDF`, danach `$83:A686`, und prüft dann `$7E:0B51` Bit 1 zur Wahl seiner Mapdestination.
+- `$83:ADDF` ist im Funktionsindex `Lufia2FieldResetSavedScene`. Der Wrapper `$83:ADCA` ruft ihn an Callsite `$83:ADD6` auf und danach `$83:A686`; in diesem Wrapper liegt zwischen diesen beiden Calls keine zusätzliche Verzweigung. Der direkte Destinationpfad `$83:AD7A` ruft ebenfalls `$83:ADDF`, danach `$83:A686`, und prüft dann `$7E:0B51` mit Maske `$02` (Bit 1) zur Wahl seiner Mapdestination.
 - `$83:B062` ist dagegen `Lufia2FieldRestore`. Der Map-Reload ruft es als erstes Reloadkind bei `$83:8637` auf; weitere Calls stehen in Session-Setup bei `$83:ACF9` und `$83:B220`. Diese Adresse darf nicht als Scene-Clear verbucht werden.
 - Der geprüfte `FieldRestore` setzt Präsentations-/PPU-Zustand zurück und überträgt Arbeitsbuffer nach Bank `$A6`; die direkte Routine referenziert `$7E:093B-$7E:097A` nicht. Der Befund gilt für diesen Helper und seine expliziten Transferziele. Er ersetzt keine Analyse sämtlicher Childroutinen.
 - Damit bleibt die enge Aussage: der Map-Reload-Wrapper führt den eigenen Display-Restore und den Map-Eventreset aus, aber ruft in seiner direkten Childsequenz nicht `$83:ADDF` auf. Die Session-/Destinationpfade rufen `$83:ADDF` explizit auf; dort wird der 64-Byte-Bereich gelöscht. Das sagt noch nicht, welche übergeordneten Spielsituationen jeweils in diese Pfade gelangen.
@@ -69,9 +69,9 @@ Quellen: `src/field/field_scene_reset.c` (ResetSavedScene/ResetScene), `src/fiel
 `Lufia2FieldBeginSessionSetup` (`$83:ACB7`) ruft zunächst bei `$83:ACC3` den ResetScene-Wrapper `$83:ADCA` auf. Danach prüft es Direct-Page-Byte `$47`, Bit 7:
 
 - **Bit 7 klar:** Der Helper setzt Ziel-/Mapfelder auf Map-ID 2 und geht direkt in `PrepareSessionMap`.
-- **Bit 7 gesetzt:** Er geht nach `RunSessionSelection`. Dieser Pfad ruft bei `$83:ACF5` erneut `$83:ADCA` auf, danach `$83:B062` (`FieldRestore`). Anschließend prüft er `$7E:0B51`, Bit 7. Bei gesetztem Bit kehrt er über `ResumeSessionSetup` zurück; bei gelöschtem Bit läuft `SelectSessionDestination` (`$83:AD7A`), das `$83:ADDF` direkt aufruft und danach `$83:A686`.
+- **Bit 7 gesetzt:** Er geht nach `RunSessionSelection`. Dieser Pfad ruft bei `$83:ACF5` erneut `$83:ADCA` auf, danach `$83:B062` (`FieldRestore`). Anschließend prüft er `$7E:0B51` mit Maske `$80` (Bit 7). Bei gesetztem Bit kehrt er über `ResumeSessionSetup` zurück; bei gelöschtem Bit läuft `SelectSessionDestination` (`$83:AD7A`), das `$83:ADDF` direkt aufruft und danach `$83:A686`.
 
-Da `$83:ADCA` intern `$83:ADDF` aufruft, enthält der zweite Branch bei normaler Rückkehr mindestens zwei Scene-Clear-Aufrufe und im `0B51.bit7=0`-Zielwahlzweig zusätzlich einen dritten. Im `DP:$47.bit7=0`-Zweig ist in diesem untersuchten Pfad nur der erste Wrapper-Aufruf belegt. Die Bitfelder sind in diesem Ausschnitt nicht fachlich benannt; deshalb wird hier nur die Kontrollflussfolge festgehalten und keine Bedeutung wie New Game/Continue behauptet.
+Da `$83:ADCA` intern `$83:ADDF` aufruft, enthält der zweite Branch bei normaler Rückkehr mindestens zwei Scene-Clear-Aufrufe und im `0B51 & $80 = 0`-Zielwahlzweig zusätzlich einen dritten. Im `DP:$47.bit7=0`-Zweig ist in diesem untersuchten Pfad nur der erste Wrapper-Aufruf belegt. Die Bitfelder sind in diesem Ausschnitt nicht fachlich benannt; deshalb wird hier nur die Kontrollflussfolge festgehalten und keine Bedeutung wie New Game/Continue behauptet.
 
 Quellen: `src/field/field_session_setup.c` (`Lufia2FieldBeginSessionSetup`, `RunSessionSelection`, `SelectSessionDestination`), `src/field/field_scene_reset.c` (`Lufia2FieldResetScene`, `Lufia2FieldResetSavedScene`), `docs/FUNCTION_INDEX.md`.
 
@@ -106,7 +106,7 @@ Quellen: `src/field/field_update.c` (FieldMenuRequest), `src/field/field_battle_
 
 ### ResumeSessionSetup: belegte Map-Reentry-Reihenfolge
 
-Wenn `$7E:0B51.bit7` im `RunSessionSelection` gesetzt ist, geht der Code an `$83:AD23` (`Lufia2FieldResumeSessionSetup`). Der Helper setzt zunächst `$05C0`, `$05C1`, `$7F:D0BF`, `$7F:D0FE` und `$7F:E75A` auf die aktuellen Marker-/Direct-Page-Werte. Danach folgen diese direkten Calls:
+Wenn `$7E:0B51 & $80` im `RunSessionSelection` gesetzt ist, geht der Code an `$83:AD23` (`Lufia2FieldResumeSessionSetup`). Der Helper setzt zunächst `$05C0`, `$05C1`, `$7F:D0BF`, `$7F:D0FE` und `$7F:E75A` auf die aktuellen Marker-/Direct-Page-Werte. Danach folgen diese direkten Calls:
 
 1. `$80:E844` — `FieldInitializeMapEvents`
 2. `$83:B5AD` — `FieldSelectSceneRecordBase`
