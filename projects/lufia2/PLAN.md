@@ -885,3 +885,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Tatsächlich ausgeführte Prüfung: Listing in Python assembliert; Bytes an beiden Overflowadressen und Vektorbytes gelesen. Bridgefunktionen RunRomBreak/RunRomBoundary/RunResetJump gezielt gelesen. Ein Python-Grenzcheck testete alle 8.421.376 Kombinationen aus Delta-Beträgen 0–32768 und Skalen 0–255 gegen die abgeleitete Schwelle P >= $100000; alle bestanden. Kein ROM-Laufzeittest.
 - Zusatzbefund: Der Carry-Zweig des HIT_CHANCE-Vergleichs setzt DAMAGE_SCALE auf 16; bei allen signed 16-Bit-Deltas bleibt das Produkt unter der Overflow-Schwelle. Der Verfehlungs-/Carry-Gegenpfad schreibt die Skala nicht, sondern erhält das kopierte Source-Action-Feld (Offset +18); dessen Werte und Semantik sind offen.
 - Offen: Ob legitime Originaldaten diesen übrigen Pfad bis zum BRK bringen und welche Reset-Semantik das Original beabsichtigt. Kein Sättigungswert behauptet.
+
+### Battle-Source-Action-Pointer weiter zurückverfolgt am 2026-12-29
+
+- Geänderte Datei: research/battle.md.
+- USA-Listing-Store geprüft: `$81:EC5E`/`$81:ED3D` setzen den Low-Word-Teil von `$B8` aus `$F44E`; `$81:EC67`/`$81:ED46` setzen `$B5` aus `$F4D6`; `$85:D743`/`$85:D748` wiederholen die Paare.
+- Die WRAM-Header benennen `$7F:F44E` als Action Work und `$7F:F4D6` als Saved Target Word. Die Stores belegen nicht für sich den High-Byte-Wert der 24-Bit-Indirect-Pointer und schließen den konkreten Caller zu `$85:CE6F` nicht. Dieser Zusammenhang bleibt offen.
+- Prüfung: gezielte Suche in gesamtem USA-Listing plus Quelllektüre der Pointerverwendung in `battle_followup.c` und der WRAM-Definitionen. Kein ROM-/Laufzeittest.
