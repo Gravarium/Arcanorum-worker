@@ -67,3 +67,10 @@ Diese Grenze erklärt, weshalb der aktuelle lokale Checkout echte Fortschritte b
 | **Gesamt** | **1.237** | **2.622.664** | vollständiges US-Image laut Layout |
 
 Die Typ-/Längenkodierung wurde aus den Zahlen in `kGameDataRuns` mit `type = value & 7` und `length = value >> 3` aufsummiert; die Gesamtlänge stimmt mit `LUFIA2_GAME_DATA_IMAGE_SIZE = 0x2804C8` überein. Das Layout enthält außerdem CRC-32-Prüfwerte pro Datendatei. Es enthält keine Nutzdaten, Mapnamen, Scriptbytes oder Tabelleninhalte. Insbesondere die 661.445 Mapbytes und 124.559 Tabellenbytes sind weiterhin ROM-/gamedata-abhängig.
+### Vorhandener Runtime-Check für Datenabdeckung
+
+Der Recompiler hat einen eingebauten Diagnosepfad für fehlende exportierte Payload. `LoadFiles` rekonstruiert das Image mit `LUFIA2_GAME_DATA_GAP = 0x42`, kopiert die vorhandenen Text-/Font-/Grafik-/Musik-/Map-/Tabellen-Ranges hinein und markiert deren Bytes in `s_present`. `cmake/Lufia2GameData.cmake` ergänzt den generierten `RomPtr`-Zugriff so, dass ein ungedeckter gelesener Bytewert `0x42` an `Lufia2GameDataCheckRead` geht.
+
+Der Checker protokolliert die 24-Bit-ROMadresse maximal 32 Mal pro Prozess und markiert den gemeldeten Offset danach ebenfalls als gesehen. Das ist ein praktischer Laufzeitindikator für noch nicht exportierte Datenbereiche, aber kein vollständiger Read-Trace: identische Adresse wird nur einmal gemeldet, und nach 32 Meldungen gibt es keine weiteren Logs. Ohne gültige `gamedata` plus emulierten Spielablauf kann er keine Map-/Questlücken aufdecken.
+
+Fundstellen: `src/lufia2_game_data.c` (`LoadFiles`, `PutDataFile`, `Lufia2GameDataCheckRead`), `src/lufia2_game_data.h` (`LUFIA2_GAME_DATA_GAP`) und `cmake/Lufia2GameData.cmake`.
