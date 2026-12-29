@@ -133,3 +133,27 @@ Der regionspezifische Pfad kann zusätzlich `$83:B711` zur Eventrechteck-Auswert
 **Abgrenzung:** Diese framebasierte Kontakt-/Pending-Event-/Regionslogik erklärt, wo reguläre Eventstarts und Regionseffekte in den Feldloop eingebunden sind. Sie darf nicht mit dem Bewegungsprobe-Helper `$83:FB71` gleichgesetzt werden: derselbe Zellattributleser wird von mehreren voneinander unabhängigen Verbrauchern verwendet.
 
 **Fundstellen:** `src/field/field_session_setup.c` (FrameLoop-Service Site `$83:808C`), `src/field/field_triggers.c` (`$83:81C6/$B66E/$B711/$B747`), `src/actor/actor_movement.c` (`$83:FB71`), `src/field/field_event_script.c` (`$80:E722`), `docs/FUNCTION_INDEX.md`.
+
+
+## Rechtecklisten im Feld-WRAM
+
+Die Scanner lesen Listen über eine map-/scene-relative Pointertabelle ab `$7E:F000`. `FieldRectSearch` bekommt den Tabellenoffset in X und einen Record-Schritt in Y: es lädt den 16-Bit-Listenpointer aus `$7E:F000+X`, prüft Records und erhöht den Listenindex jeweils um den übergebenen Schritt. Das erste Recordbyte `$FF` beendet die Liste. Ohne Sentinel läuft der Originalpfad weiter; die C-Rekonstruktion gibt nach 65.536 Iterationen einen Handoff aus.
+
+Ein geprüfter Recordvergleich liest die vier Koordinaten bei Offsets `+1,+3,+2,+4`. Der Kontrollfluss entspricht den Randbedingungen `x_min <= x < x_max` und `y_min <= y < y_max` (obere Grenzen exklusiv). Das ist aus CMP-/Carry-Reihenfolge ableitbar.
+
+Aufruferparameter im Regionspfad:
+
+| Callsite/Funktion | Pointertabellenoffset X | Record-Schritt Y |
+|---|---:|---:|
+| `$83:B66E`, erster Stair/Slope-Scan | `$02` | `$0F` |
+| `$83:B679`, zweiter Stair/Slope-Scan | `$0A` | `$05` |
+| `$83:B711`, Eventrechtecke | `$0C` | `$05` |
+| `$83:B747`, Area-Rechtecke | `$06` | `$09` |
+
+Ein weiterer Verbraucher (`field_item_regions.c`) liest den Listenpointer aus `$7E:F002`, iteriert in Schritten von 15 Bytes, testet Rechtecke bei Recordoffsets `+5` und `+9` und liest bei `+13` den zugehörigen Itemwert. Das belegt ein 15-Byte-Layout für diesen Verbraucher und eine gemeinsam adressierte Pointertabelle. Es beweist nicht, dass alle Listen am selben Pointerziel dasselbe Recordlayout verwenden: die Aufrufer übergeben explizit unterschiedliche Schritte (5, 9 oder 15).
+
+**Belegt:** Tabellenoffsets, Listenschritte, Sentineltest, vier gelesene Bound-Felder und Vergleichsrichtung; die Item-Regionsfunktion verwendet zusätzlich zwei Rechteckpositionen und ein Itembyte pro 15-Byte-Record.
+
+**Offen:** tatsächliche Pointerwerte und Recorddaten, Bedeutung aller Recordbytes, Kartenzuordnung, Listengrößen sowie Overlap-Priorität in realen Maps. Diese benötigen die ROM-/gamedata-Payload; fachliche Namen aus den Feldoffsets abzuleiten wäre unbelegt.
+
+**Fundstellen:** `src/field/field_triggers.c` (`FieldRectSearch`, `$83:B66E/$B711/$B747`), `src/field/field_item_regions.c` (`REGION_LIST=$F000`, Record-Schritt 15), `src/field/field_record_search.c`.
