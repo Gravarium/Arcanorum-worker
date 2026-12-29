@@ -24,6 +24,15 @@ Spell target checking has a separate affordability gate. It resolves the spell r
 
 The MP-consumption routine separately resolves the actor, loads the saved MP cost, subtracts the low-byte cost from the actor MP word at offset `$13`, and stores the result. The orchestration therefore exposes a check-then-consume separation. All call sites and behavior when consumption is called without a successful affordability check need additional tracing.
 
+## Cross-checks against shared battle handlers
+
+Two handler references can be tied to other pinned source paths:
+
+- `$85:CCCE` is the action-record load path in `battle_action_work.c`: it runs the action prelude and then loads the 12-byte action record addressed by direct-page pointer `$B8`. The item/spell menu wrappers call this before loading their item or spell record.
+- `$85:D711` is `Lufia2BattleCheckAnyMenuEffectTarget` in `menu_target_eligibility.c`. It initializes the target-result record area, scans six target-mask positions, and calls the per-target check at `$85:D7CE` for selected targets. It returns carry set at the first target rejection and carry clear when the selected-target scan completes. This gives the item/spell wrappers' final child return a source-backed target-eligibility role.
+
+Other addresses remain only partly characterized. `$85:CD8C` is also called by the shared battle-action dispatcher before target-request normalization and action-type dispatch, but this pass did not match it to a reconstructed C entry point. The pinned memory-map notes describe `$85:CE21` as a reused action-stage byte and record nearby bit-test/write behavior; that note does not establish a complete handler contract. `$85:CD10` has a memory-map note about four three-byte kind/value records, but this is insufficient to identify its full menu effect semantics.
+
 ## Evidence labels and open work
 
 **Verified in pinned source:** call order and bank changes above; item script pointer at buffer offset `$16`; spell cost/script offsets `$0D/$12`; item and spell message-name pointers; target-mask/request writes; spell affordability comparison against actor MP word at offset `$13`; target-check carry conversion; separate MP subtraction routine.
