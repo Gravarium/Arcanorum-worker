@@ -192,3 +192,8 @@ Mapped the battle formation swap: it exchanges party IDs, two-byte battler point
 ## Party command gate versus queued turn gate
 
 Compared the party command-selection/priority filter ($3C), party turn-builder test (bit $10, source-named TURN_SELECTED), queue/action no-turn checks ($2C), and the recovery path's test of bit $10. The evidence supports different phase-specific consumers, but does not support describing $10 as pure queue bookkeeping or naming its player-facing status. Updated the battle report accordingly. No ROM or runtime case was used.
+
+
+## Host INI fallback behavior
+
+Traced Lufia's local config.ini/platform.ini readers: defaults are generated only for absent files; existing malformed files remain. Local text/bool reads are case-insensitive, strip #/; comments, use the first matching key, and return per-setting fallback values on absence or invalid bool literals. Documented graphics and feature defaults. ParseConfigFile's generic launcher parsing is external to this checkout and remains unresolved. Updated the [host settings report](research/host-settings-console-reset-persistence.md); no parser code or runtime config was changed.
