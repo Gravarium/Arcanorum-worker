@@ -34,3 +34,8 @@ Still open: exact generated floor map records for known seeds; complete table va
 ## Next bounded validation
 
 Use an exact ROM hash and preserved input SRAM/WRAM fixture, capture the RNG state before floor generation, then compare generated room/shape grids, link list, object/chest list, header sections, inventory, and final CPU/RNG state against the original instruction path. Keep generated maps and table bytes separate from host-side room/widescreen assets.
+
+
+## Battle defeat map handoff
+
+The field battle transition routes result 1 on map IDs `$F0` and `$F1` to `$84:8B9C` (`Lufia2AncientCaveDefeat`). The session loader treats destination `$F0` as the Ancient Cave generated-floor route and invokes `$83:9E31` when returning from another map; the generator assigns map ID `$F1` at floor `$63` (99). This statically identifies both special battle-loss map IDs as Ancient Cave session IDs. The defeat handler marks inventory mode `$FF`, calls the Cave party reset, increments the defeat counter with 16-bit wrap clamp, and stages field/reload flags. See [battle outcome report](battle-encounters-turn-order-and-outcome.md); original runtime/display behavior was not tested.
