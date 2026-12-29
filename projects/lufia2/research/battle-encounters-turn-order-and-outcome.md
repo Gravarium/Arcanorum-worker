@@ -267,3 +267,8 @@ The battle exit's fade choice also depends on result/source/resource: on outcome
 ### Field contact rescan clarification
 
 The `$83:B8BF` continuation is indexed as `Lufia2FieldProbeActorContact`; the field-trigger implementation describes it as a scan of actor slots 8–39 for contact/overlap with the leader, with contact-edge checks. Thus, for non-`$FF` source bytes, the battle exit re-enters the field actor-contact scan after the fade and before `$80:E722` resumes the field position/event path. This identifies the routine class from source naming and control flow; it does not prove which specific actor/event activates in a given map. See [field trigger paths](field-event-trigger-and-condition-paths.md).
+
+
+### Battle return starts event-list entry 6
+
+The post-fade call at `$83:8456` sets `X=0` and `Y=$000C` before calling `$80:E722` (`Lufia2FieldStartEvent`). That routine documents its selector as `Y/2`; `$80:E78D` converts the low byte of Y to the list key by shifting right once, so this call selects event-list entry 6 relative to the current field event base. The VM first checks that the current event base bank is not `$FF`, finds the entry/condition list, and if a matching script is available allocates a free event slot, stages the script pointer/bank and copies the direct-page event context. This traces a list-entry selector, not the actual script body or its map-specific conditions. See [field event VM pointer contracts](field-event-vm-execution-and-pointer-contract.md).
