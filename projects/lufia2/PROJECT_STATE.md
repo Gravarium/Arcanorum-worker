@@ -88,3 +88,8 @@ Der Restore ruft `$81:EC56` (`Lufia2InitializeDefaultRecords`) vor der Prüfsumm
 ## Neuester Befund: Feldkontakt- und Weltkarten-Kampfübergang
 
 Der Kampf-Audit umfasst jetzt die Call-Reihenfolge vom Feldactor-Kontakt bzw. Player-Native-Service bis zum Battle-Kern und die davon getrennte Weltkarten-Encounter-Kette. Battle-Source $FF ist im Encounter-Loader ein Sonderfall; Source 0 und andere Nichtnullwerte laufen über andere Setupzweige. Die WRAM-Bytes $7FF8A0–$7FF8A5 werden in Feld- und Weltkartenphasen unterschiedlich verwendet, weshalb die Reports nur belegte Caller-/Reader-/Writerrollen festhalten. Fundstellen, Abzweige und offene Bedeutungen stehen in [research/battle.md](research/battle.md). Statisch aus den gepinnten C-Quellen geprüft, ohne aktuelle ROM-Binärdatei oder Originalspiel-Laufzeittest.
+
+
+## Neuester Befund: Battle-Resultatbyte und Exitkontrolle
+
+Der Resultatbyte-Pfad wurde von den Outcome-, Präsentations- und Collective-Action-Schreibern bis zu Hauptloop, Fade und Feld-/Weltkartenrückkehr verfolgt. Die Werte 0, 1 und 2 steuern unterschiedliche Zweige; sie sind nicht als ein einfacher Wahrheitswert belegbar. Die Leser-/Schreiberliste und noch offene Semantik stehen in [research/battle.md](research/battle.md). Statischer Quellbefund aus den gepinnten Revisionen, keine ROM-Ausführung und kein Originalspiel-Laufzeittest.
