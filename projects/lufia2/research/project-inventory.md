@@ -14,7 +14,7 @@ Der aktuelle Arbeitscheckout liegt unter `/workspace/Lufia2SNESRecomp`:
 
 Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Abläufe verwendet. Der Workspace selbst enthält keinen lokalen Checkout von `Arcanorum-worker`; dessen Projektdateien werden über den verbundenen GitHub-Zugang im oben genannten Branch verwaltet.
 
-**Transfergrenze:** Die Referenzrepos und Submodule sind über exakte Commit-Pins und Clone-Schritte in `SOURCE-CHECKOUT.md` festgehalten. Sie sind nicht als zweite Vollkopie unter `projects/lufia2/` abgelegt; dort liegen die Auditnotizen, Befundtabellen und Projektplanung. Original-ROM-Dateien und extrahierte Originalressourcen liegen ebenfalls nicht im Walker-Ordner. Die exakten ROM-Kennungen stehen in `README.md`; der ROM-Bytebestand war bei den zuletzt dokumentierten Schritten nicht im Workspace verfügbar.
+**Transfergrenze:** Das Hauptrepo ist im Walker-Bereich als gepinntes Git-Submodul unter `reference/Lufia2SNESRecomp` verlinkt; dessen Submodule/Commit-Pins und Clone-Schritte stehen in `SOURCE-CHECKOUT.md`. Die Auditnotizen, Befundtabellen und Projektplanung liegen als eigene Dateien daneben. ROM-Dateien und extrahierte Originalressourcen liegen nicht im Walker-Ordner. Original-ROM-Dateien und extrahierte Originalressourcen liegen ebenfalls nicht im Walker-Ordner. Die exakten ROM-Kennungen stehen in `README.md`; der ROM-Bytebestand war bei den zuletzt dokumentierten Schritten nicht im Workspace verfügbar.
 
 ## Im Zielbranch vorhandene Projektdateien
 
