@@ -1039,3 +1039,8 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Sale: Recordbyte-Bit $20 sperrt; bestätigte Menge wird aus dem Slot entfernt, Gesamtpreis dem 24-Bit-Gold gutgeschrieben und die Owned-Liste aktualisiert. Goldcredit cap: $98:967F (9.999.999).
 - Quellbefund am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590; keine ROM-/Runtimeprüfung. Konkrete Shopdaten, Itemnamen/Preise und sichtbare Modezuordnung offen.
 - Bericht: research/items-magic-equipment.md.
+### Vollinventar-Grenze im Shopkauf gegengeprüft
+
+- Der Shopkauf speichert den Belegungscount der 96 Inventoryslots. Falls kein passender Itemstack existiert und alle 96 Slots belegt sind, blockt ein $60-Vergleich im Buy-Handler vor Receive/Payment.
+- Das ergänzt die Stackgrenze 99: vorhandener Stack → Mengenlimit; neue ID → leerer Inventarslot nötig. Quellpfad dokumentiert; keine ROM-/Runtimeprüfung.
+- Bericht: research/items-magic-equipment.md.
