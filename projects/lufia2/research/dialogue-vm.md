@@ -7,6 +7,7 @@ This report covers the dialogue/text interpreter separately from the field-event
 - The main text step is reconstructed at `$80:9CB8`. Its source runner is `TextEngineRun`; it handles print delay, enters the active script bank, processes commands or glyphs, then advances the output and exits or yields.
 - The active script cursor is a 16-bit pointer at `$09B7` with bank byte `$09B9`. The script base for goto operations is stored separately at `$099E` (word) and `$09A0` (bank); `$1C` adds a fetched word offset to this base.
 - The runner doubles a command byte and indexes the handler word table beginning at `$80:CA14`. The C enum identifies a subset of handler addresses and its switch/delegates recognize a subset of behaviors. This is not a verified inventory of all 256 table words.
+- `TextScriptHead` is state-dependent: when `WRAM_TEXT_STATE` bit 0 is clear, it returns through the close-window/control path, after which the runner fetches a command byte and dispatches it through the table. When bit 0 is set, bytes below `$10` still go to command dispatch, `$10–$7F` take the glyph-print path, and bytes `$80–$FF` take the subscript path. This explains why command IDs above `$0F` can coexist with printable glyph bytes in the same interpreter.
 - The engine has separate return/caller state: caller pointer/bank at `$1252/$1254`, queued return pointer/bank/count at `$1257/$1259/$125A`. These are distinct from the field-event call-frame storage.
 - Subscript commands `$05/$06` index word offsets in the `$8E:EA00` table, add base `$EA00`, and enter bank `$8E`. The helper saves the caller pointer and bank before changing the active cursor. Exact subscript table payloads and all caller/return interactions are not documented here.
 
@@ -43,7 +44,7 @@ The field-event VM has its own pointer/state block and handler table at `$80:E5A
 
 ## Open work
 
-- Reconstruct and compare all 256 text handler-table entries from authorized data; resolve command-byte classification against `TextScriptHead` before assigning a complete byte-to-semantics map.
+- Reconstruct and compare all 256 text handler-table entries from authorized data; map table entries beyond the currently named subset before claiming a complete byte-to-semantics inventory.
 - Trace all subscript caller/return and queued-return paths, including depth/overflow behavior.
 - Inventory the delegated actor, field, system, menu, party, color, object and camera commands and identify which enum values are still neutral.
 - Link map/NPC event records to text script offsets without reproducing narrative dialogue.
