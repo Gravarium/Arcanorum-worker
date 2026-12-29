@@ -53,6 +53,13 @@ For an empty selected save slot, the title-selection helper sets `$7E:09C2 = 6`;
 
 `PrepareSessionMap` runs `PrepareMapDisplay` first. With reload flag bit 4 clear, it compares the map ID against `$02`: values below 2 enter `EnterWorldMap`; values 2 or above enter `LoadSessionMap`. After a normal load result, it installs the resolved session position. If the position helper returns Z set, it installs matching-map session actors, then calls `StartSessionMap`.
 
-`InstallSessionPosition` clears both field-layer scroll-speed bytes and resolves the destination X/Y through `$80:C05C` on the applicable reload-flag paths. It writes the resulting tile coordinates to `$7E:05BD/$05BE` and direct-page `$9F/$A1`; the actual position can depend on that child and the incoming reload flags, so destination X is not claimed to be a final tile coordinate.
+`InstallSessionPosition` clears both field-layer scroll-speed bytes and routes the position through `$80:C05C` on three reload-flag paths. `$80:C05C` is `Lufia2SceneReadActorCell`: it uses the supplied selector to read a scene record through `$80:BFAA` and copies record bytes at offsets `+1/+2` into the pending position. A fourth flag path copies the destination X/Y bytes directly. The selected position is then written to `$7E:05BD/$05BE` and direct-page `$9F/$A1`; the destination X value is therefore not itself necessarily a final tile coordinate.
 
 `StartSessionMap` copies direct-page tile X/Y to the active actor tile coordinates, resets the actor-slot cursor, derives facing from the high nibble of destination parameters, and runs map/actor, visibility, window, and NMI setup services. Its ordinary completion handoff is `$83:8000` (`Lufia2FieldRunLoop`); several explicit branches in the routine also return there after their own setup sequence. This closes the session setup to field-loop boundary, but not the scene scripts, map assets, initial visible frame, or runtime path selected by unavailable table/state values.
+
+
+### Position record lookup details
+
+The `$80:C05C` address used by `InstallSessionPosition` is verified as `Lufia2SceneReadActorCell`, not a generic destination-coordinate converter. Its source selects a record via `$80:BFAA`; on a successful lookup it copies `$7E:F001/$7E:F002`-relative record bytes into pending X/Y fields `$7E:120A/$7E:120B`. On a failed lookup it zeros those position fields and returns carry set. `InstallSessionPosition` then copies the pending fields to the active session tile coordinates `$7E:05BD/$7E:05BE` and DP `$9F/$A1`.
+
+For the direct map-2 branch, setup writes destination X selector `$06` and reload flags `$01`; this enters the reload-bit-0 path and passes `$06` to `$80:C05C`. The resulting tile coordinates depend on the scene-record contents read through `$80:BFAA`; those runtime record bytes are not documented or available in this workspace. The earlier destination X is a selector here, not a confirmed tile coordinate.
