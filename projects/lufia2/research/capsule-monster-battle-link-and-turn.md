@@ -79,3 +79,13 @@ The 12-byte action work record is populated through the shared action-record loa
 - **Confirmed:** the handler input location, 16-bit parameter width, doubled lookup index, table base, low/high-byte split, effect-ID destination, and common action-runner call are source-defined. Generic action-record loading copies 12 bytes from the selected source record.
 - **Unknown:** which table rows are used by Capsule actions, who writes the reachable Capsule action-record parameter in original encounters, the values and meanings in `$97:F63B`, and complete target/effect semantics. The action table bytes are outside the currently available evidence; no ROM/runtime check was made.
 
+
+
+### Effect-ID consumer branches
+
+The shared effect runner provides two concrete consumer contracts for the high-byte-derived effect ID:
+
+- In `Lufia2BattleRunActionEffects`, ID `$FF` skips the ordinary effect-call child and instead enters a bounded 60-frame input/sprite pause loop. Other values call the shared effect routine after popup setup.
+- In `Lufia2BattleRunActionPresentation`, ID `$72` takes a separate branch: it calls the effect routine with `$72`, checks a separate special-result byte, and displays/waits on a special result message or increments the result counter and continues. Other IDs route through the generic action-effect sequence.
+
+These are consumer-side control-flow facts only. They do not identify which Capsule table entries yield either value, nor what a visible effect looks like without the missing runtime assets and table data.
