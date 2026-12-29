@@ -225,3 +225,10 @@ The `$81:C5CF` lookup used by `$81:B1C9` resolves a one-hot actor/target marker 
 `BattleInitializeRecords` initializes six enemy pointer slots from the word table at `$85:9EC8`, then loops six battle sprite-group keys at WRAM `$1345`. `$FF` clears the corresponding enemy pointer slot; a present key is stored to `$09F2`, the slot's preselected destination pointer is installed at DP `$B2`, and child `$81:FC0B` builds the new battle record. That builder stores `$09F2` at destination record offset `$50` and resolves the matching bank-$96 source record through the pointer table at `$96:85C0`. Thus `$50` is confirmed as the per-record character/sprite key consumed by the battler-script path.
 
 The script path reads the word at battle-record offset `$4A` as a relative script offset, but the record builder sources many fields from the bank-$96 data and dynamically writes some slots. The exact `$4A` source field/meaning and concrete values are not identified here. The pointer-table and source-record bytes are absent, so this closes the record-construction route only at the source-code level.
+
+
+## Source of the `$4A` script-offset word
+
+A follow-up through `$81:FC0B` found the generic producer for this field. After copying fixed spans from the selected bank-$96 character record, `Lufia2PartyNewRecord` parses a zero-terminated sequence of 3-byte entries: one selector byte, then a 16-bit payload. For selectors at least 6, it computes destination offset `$48 + 2*(selector - 6)` and copies the following word there. Selector 7 therefore writes the word at destination `$4A`. Since enemy initialization calls this same builder and `$81:B1C9` consumes record `$4A` as the relative script offset, the source-level producer is now narrowed to selector-7 payload in that enemy's bank-$96 source record.
+
+This confirms the conditional copy mechanism, not the actual selector-7 values or whether every enemy source record contains that entry. Exact script offsets, the referenced script bytes, and per-enemy variations still require raw table data and runtime verification.
