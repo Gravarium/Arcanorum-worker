@@ -1,0 +1,35 @@
+# Coverage and evidence ledger
+
+Status values describe evidence in this archive, not a percent-complete estimate.
+
+- **Source mapped**: source or existing documentation identifies relevant structures/entry points.
+- **Partial**: a bounded path has concrete analysis, but subsystem coverage is incomplete.
+- **Unknown**: this archive does not yet have evidence sufficient to describe or validate the subsystem.
+
+| System | Status | Current evidence and limit |
+| --- | --- | --- |
+| Initialization / main loop | Source mapped | Root runtime exists; this archive has not yet mapped all boot phases or verified a clean runtime session against ROM data. |
+| ROM layout / 65816 code | Partial | Pinned decomp metadata and native runtime audit exist upstream; exact ROM absent here, so no fresh byte-level/hash validation. |
+| World map / areas / dungeons / towns | Unknown | Port assets include map/room-format files, but no complete source-backed map and transition inventory is in this archive. |
+| Movement / collision | Unknown | No complete routine/flag/arithmetic audit recorded here. |
+| Actors, NPCs, dialogue, events | Partial | Actor/object VM lifecycle report maps dispatch families and object lifecycle details; text content and full opcode/caller coverage remain open. |
+| Combat / battle effects | Partial | Upstream runtime notes include selected battle paths/replays; no full battle-system reconstruction or ROM-wide parity established. |
+| Characters, enemies, growth, experience | Unknown | Complete tables, signedness/overflow, level curves, and behavior coverage not consolidated here. |
+| Spells / skills | Unknown | No exhaustive table and execution audit in archive. |
+| Items / equipment | Unknown | No exhaustive data/behavior audit in archive. |
+| Capsule monsters | Unknown | Requested target; no complete growth, evolution, feeding, battle, and save-path audit yet. |
+| Menus / UI | Partial | Source has UI layout and rendering code. Native PPU frame capture/offload path is documented; original menu behavior and content are not fully audited. |
+| Save data / persistence / reset | Unknown | No complete save serialization, reset, settings-file, and initialization path map yet. |
+| Graphics / animation | Partial | PPU capture/offload report maps line history, frame capture, eligibility, and fallback boundaries. Asset payload and full original visual parity remain unverified. |
+| Audio / SPC | Partial | SPC protocol/data transfer report covers host/APU boundary; no ROM-backed sample/track inventory or PCM equivalence claim here. |
+| RNG / arithmetic | Unknown | No global callsite and bit-width audit consolidated yet. |
+| Ancient Cave | Unknown | No generator/data/seed/loot/enemy/exit audit in archive. |
+| Tests / build | Partial | Historical build success is recorded with limits; current CTest coverage is not yet a sufficient subsystem regression suite. |
+
+## Evidence categories
+
+- **Confirmed**: directly visible in pinned source or exercised by an identified reproducible test/replay.
+- **Inference**: source structure strongly suggests behavior, but the original ROM or runtime path has not confirmed it.
+- **Unknown**: evidence is missing or ambiguous. Do not silently promote it to a fact.
+
+Next work should close a bounded unknown using source mapping plus a test or precise runtime evidence, then update both the relevant research report and this table. No overall completion percentage is claimed.
