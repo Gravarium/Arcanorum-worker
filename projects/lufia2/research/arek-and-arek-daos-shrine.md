@@ -7,7 +7,7 @@ Taucht Arek nach dem Intro als Figur, Dialog, Gegner oder auslösbarer Inhalt er
 ## Bestätigte Funde
 
 - Im lokalen Referenzcheckout `Cellenseres/Lufia2SNESRecomp` (`8c0c315d036ce38f48c18c1c766c78c7082e180b`) nennt `ENHANCEMENTS.md` den **Arek Daos Shrine** in der Liste der authored Widescreen-Karten. Das bestätigt, dass die Recompiled-Projekt-Dokumentation diesen Ortsnamen einer Kartenabdeckung zuordnet. Es beweist weder, dass Arek dort als Figur vorkommt, noch dass ein ungenutzter Event oder versteckter Trigger existiert.
-- Das Widescreen-Asset `assets/widescreen/lufia2.l2rooms` ist anhand seiner Header-Prüfung an die US-ROM mit SHA-256 `7c34…192b3a` gebunden. Es enthält Darstellungs-/Kartenmetadaten, keine nachgewiesenen Dialog- oder Eventskripte.
+- Das Widescreen-Asset `assets/widescreen/lufia2.l2rooms` ist anhand seiner Header-Prüfung an die US-ROM mit SHA-256 `7c34ecb16c10f551120ed7b86cfbc947042f479b52ee74bb3c40e92fdd192b3a` gebunden. Es enthält Darstellungs-/Kartenmetadaten, keine nachgewiesenen Dialog- oder Eventskripte.
 - `src/lufia2_map_names.c` beschreibt, dass Kartenbezeichnungen zur Laufzeit aus dem ROM-Tabellenbereich `$03:8810` gelesen und expandiert werden. `lib/lufia2-decomp/src/text/scene_text_resources.c` expandiert komprimierte Textressourcen aus der ROM. Die tatsächlichen Spieltexte und ROM-Eventtabellen sind daher nicht vollständig als Klartext im Quellcheckout enthalten.
 - Eine Literaltextsuche in den verfügbaren Quell- und Dokumentationsdateien liefert keine verlässliche Inventarliste für Arek-Dialoge oder Events. Die Nennung des Schreins in der Enhancement-Dokumentation ist ein Orts-/Darstellungsbeleg, kein erzählerischer Auftritt.
 
