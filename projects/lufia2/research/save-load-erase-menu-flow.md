@@ -110,3 +110,8 @@ The call ordering and destination names are supported by the pinned `src/system/
 The pack and restore routines use the same sequential field prefix beginning at `$7E:3BC8`. The first five bytes are copied through the DP long pointer initialized to `$7E:0BAD`, the next five map to `$7E:0A7B..0A7F`, the next `$EA` bytes map to `$7E:0A8A..0B73`, and the following `$100` bytes map to `$7F:F080..F17F` (`WRAM_UNK_7FF080`). Thus the field-state/item-count prefix occupies `$1F4` bytes and ends immediately before the per-member record stream at save-buffer offset `$01F4` (`$7E:3DBC`).
 
 This is a byte-range and copy-direction fact from `src/system/save_state_pack.c`, `src/system/save_state_restore.c`, and `src/system/wram.h`. It does not assign gameplay meanings to the first five pointer-target bytes or the packed item-count array beyond the named copy destination. Remaining record/tail bytes are covered by the adjacent report sections; the 36-byte unexplained checksum-covered region remains unresolved.
+
+
+## Search boundary for the 36-byte gap
+
+A whole `lib/lufia2-decomp` search for `3bc8`, `SAVE_RECORD_DATA`, and `SAVE_RECORD_SIZE` finds the payload base/size references in `src/system/save_state_pack.c` and `src/system/save_state_restore.c`, with no additional matching direct literal use in another source file. This supports the bounded statement that the modeled pack/restore functions do not directly write or consume the remaining 36 bytes. It does not prove that no computed pointer, indirect bus access, or unmodeled runtime path reaches them. The 36 bytes therefore remain unidentified checksum-covered state; they are not labeled padding or assumed zero.
