@@ -73,3 +73,7 @@ Source cross-reference confirms that `Lufia2FieldInitializeMapEvents` writes `$9
 ## Scene lookup and text installation
 
 Source tracing now connects map-selected scene base/bank (`$87:8010/$87:8012`, stride 8) to field scene-control request-byte lookup and target text-pointer installation. The record reader handles relative targets and bank advance in the pinned source. This closes a source-level architectural path while preserving the unresolved data layer: no exact table bytes, per-map keys, NPC callers, dialogue text or full runtime reachability was verified. The expanded source chain is recorded in the dialogue VM and event-trigger reports.
+
+## Scene-text reference expansion contract
+
+Added the source-defined `$0A` scene-text dictionary reference format: two offset bytes masked to 12 bits plus a third byte whose upper nibble encodes length minus two; dictionary bytes are copied from bank `$87` into `$7E` output and the expanded result ends with NUL. Dictionary contents and concrete text records remain unavailable; the finding does not provide any full dialogue extraction.
