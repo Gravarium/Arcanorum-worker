@@ -1149,3 +1149,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Damit sind Offset `$4A` und Actor-ID `$50` funktional getrennt. Die Payloadwerte pro Gegner bleiben mangels ROM-/gamedata offen.
 - Fundstellen: `battle_action_script.c`, `battle_character.c`, `battle_relative_script.c`, `battle_script.c`; Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
 - Nur Quelltextanalyse; keine neue ROM-/Laufzeitprüfung.
+
+### Enemy-Turnqueue an Scriptresolver angeschlossen (2026-12-29)
+
+- `$81:C254` scannt sechs Enemyrecords und queued aktive/tourfähige Slots als Actorbyte `$80 | (1 << slot)` plus 16-Bit-Priorität; Einträge sind drei Bytes und werden prioritätsgeordnet eingefügt.
+- `$81:890A` konsumiert die Queue, lädt den Turnrecord und ruft `$81:A79A` auf. Dessen Enemy-Arm lädt den Actionrecord bei `$85:CDD0` und ruft danach `$81:B1C9` auf.
+- Damit ist der Slot-/Turnqueue-/Actionrecord-/Battler-Script-Aufrufpfad aus Quellcode verbunden; konkrete Scriptpayload und AI-Wahl bleiben offen.
+- Geändert: `research/battle.md`, `README.md`, `HANDOVER.md`, `PLAN.md`. Kein ROM-/gamedata- oder Emulatorlauf in diesem Schritt.
+- Quellen: `battle_turn_order.c`, `battle_turn_queue.c`, `battle_actions.c`, `battle_action_work.c`, `battle_action_script.c`; Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
