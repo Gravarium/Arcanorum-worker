@@ -105,3 +105,7 @@ Added [field-event-trigger-and-condition-paths.md](research/field-event-trigger-
 ## Map-record staging and alias audit
 
 Added [field-map-record-staging-and-wram-aliases.md](research/field-map-record-staging-and-wram-aliases.md). It distinguishes uses of `$7E:F000` by record family and documents the ordinary/Cave map-header source selection, `$83:057D` load call, and later 10-byte header-record traversal. The loader child’s full copy semantics and concrete original data offsets remain open; no ROM/runtime/build/test validation was performed.
+
+## Map-indexed script and object-condition pointers
+
+Cross-referenced `Lufia2FieldInitializeMapEvents` with object-condition consumers. The setup reads a 16-bit value from `$91:B8B5 + mapID*2` into `$7F:D1A0`; the same WRAM address is declared `WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET` and is consumed by field object-condition and conditional-event paths as a list base in bank `$91`. A separate map script path indexes `$8F:8000` by `mapID*3`, uses `$FFFF` as no-script, and composes a banked pointer using `$8000` and `$8F`. Documented in [map-event-block-and-object-condition-pointer.md](research/map-event-block-and-object-condition-pointer.md). Exact table contents and map-specific targets remain open.
