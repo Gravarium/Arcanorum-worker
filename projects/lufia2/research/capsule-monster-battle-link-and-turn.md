@@ -65,9 +65,9 @@ Continue from the already mapped handler and `$97:F63B` lookup by tracing how th
 
 ## Synthetic eligibility check
 
-Added `tools/capsule_turn_eligibility_test.c`, which calls the reconstructed `Lufia2BattleQueueCapsuleTurn` entry with a 24-bit synthetic bus and caller DB `$97`, matching the API's documented calling convention. The two fixtures cover (1) a zero capsule pointer and (2) pointer `$10DF` with status byte `$2C`, which intersects the source's `$2C` no-turn mask. In both paths the routine returns before randomized priority generation and the 36-byte queue region remains unchanged. Local strict C11 compile/run passed 2 checks.
+Added `tools/capsule_turn_eligibility_test.c`, which calls the reconstructed `Lufia2BattleQueueCapsuleTurn` entry with a 24-bit synthetic bus and caller DB `$97`, matching the API's documented calling convention. The fixture covers (1) a zero capsule pointer and (2) all 224 status-byte values whose bits intersect the source's `$2C` no-turn mask, with pointer `$10DF`. Every path returns before randomized priority generation and leaves the 36-byte queue region unchanged. Local strict C11 compile/run passed 225 checks.
 
-This confirms the two early rejection paths in the extracted implementation only. It does not test an eligible turn because that path depends on the random-priority machinery and related synthetic state; it says nothing about ROM-authored battle values, actual Capsule actions, or runtime behavior.
+This confirms the early rejection paths in the extracted implementation only. It does not test an eligible turn because that path depends on the random-priority machinery and related synthetic state; it says nothing about ROM-authored battle values, actual Capsule actions, or runtime behavior.
 
 
 ## Action parameter producer boundary
