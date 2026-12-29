@@ -33,6 +33,20 @@ Die Mapheader-Attributpublikation legt Record-Byte 7 und Byte 8 an `WRAM_FIELD_M
 
 Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord` liest die State-/Property-Arrays relativ zur Basis minus `$10` mit dem ausgewählten Key. Bei dem Headerrecordpfad zieht er `$10` vom Key ab, bevor er mit Offsetslot `$16` und Stride 10 den Mapheaderrecord erneut sucht. Der Pending-Eventpfad in `field_event_objects.c` zieht ebenso `$10` von `WRAM_FIELD_PENDING_OBJECT_RECORD` ab, bevor er `Lufia2EventMapObject` aufruft. Damit ist der Source-Vertrag `pending key = mapheader record index + $10` belegt, wenn der `$F0`-Gate-Zweig den Key aus dem Zellattribut liefert. Die konkreten Mapbytes und der tatsächlich genommene Zweig pro Platzierung sind weiterhin unbekannt.
 
+## Object-VM-Interaktionsbranch nach Maprecord-Key
+
+`ObjectChooseInteractionRecord` in `actor/object_vm.c` nimmt den Key in A, speichert ihn in DP `$8B` und liest State/Properties aus `$7F:D296 + key` und `$7F:D376 + key` (entspricht Byte-7/Byte-8-Arrays minus `$10`). Die Source definiert diese Bedingungen:
+
+| Bedingung (rohe Maske) | Folgender Sourcepfad |
+|---|---|
+| `state OR properties == 0` | Interaction beenden, `jump=false` |
+| `state & $10 != 0` | `ObjectActivateInteractionRecord` |
+| `state & $08 == 0` | `properties & $02` entscheidet `jump` beim Beenden |
+| `state & $08 != 0` und `properties & $02 == 0` | Interaction beenden, `jump=false` |
+| `state & $08 != 0` und `properties & $02 != 0` | Headerrecord über `key-$10`, Offsetslot `$16`, Stride 10 suchen; Byte `+5` gegen 2 prüfen; bei `>=2` `ObjectPushInteractionRecord`, sonst beenden |
+
+Die Maske `$10` führt über Apply-Object-Record, Probe-/Bewegungsaufrufe und Eventstart in den Aktivierungspfad. Die Maske `$08`, Propertymaske `$02` und Headerbyte `+5` sind hier nur belegte Branchbedingungen. Ihre vollständige spielseitige Bedeutung und konkrete Rekordbelegung bleiben offen.
+
 Damit ist im Source ein Runtimepfad belegt:
 
 `Mapheaderrecords → Attribute-Arrays → Objekt-/Pending-Probe → Record-State/Properties`

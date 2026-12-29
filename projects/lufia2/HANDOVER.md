@@ -4,7 +4,7 @@ This file is the durable handover for the Lufia II work in this folder. It point
 
 ## Where the work lives
 
-The archive is `projects/lufia2/` in [Gravarium/Arcanorum-worker](https://github.com/Gravarium/Arcanorum-worker/tree/main/projects/lufia2). It is a standalone project area, separate from the CMS. The local source checkout used for the recorded inspection was `/workspace/Lufia2SNESRecomp`; that source checkout is not the archive and is not copied into this folder. A Git submodule at `upstream/Lufia2SNESRecomp` inside this folder points to the exact root commit below; initialize recursively to materialize the source and its pinned submodules there, with upstream attribution and license files intact.
+The archive is `projects/lufia2/` in [Gravarium/Arcanorum-worker](https://github.com/Gravarium/Arcanorum-worker/tree/main/projects/lufia2). It is a standalone project area, separate from the CMS. All Lufia-specific reports, audit notes, work history, and analysis tools belong here. The exact upstream source is recorded as a Git submodule at `upstream/Lufia2SNESRecomp`; this checkout currently has that submodule and its pinned submodules initialized. The archive commit preserves the exact source pointer, while GitHub retrieves the upstream files when a recursive checkout is made. Keep upstream attribution and license files intact.
 
 Start with:
 - [README.md](README.md) for the complete report index.
