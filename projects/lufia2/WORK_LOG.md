@@ -645,3 +645,7 @@ Confirmed the user-requested location is the separate repository folder `Gravari
 ## Ancient Cave generator thresholds
 
 Expanded the existing [Ancient Cave report](research/ancient-cave-generator-and-state.md) with the source's ordinary-chest roll intervals, table-entry counts, story/scroll/treasure gates, floor price limit, room rectangle bounds, and floor-99 early exit. A small arithmetic check confirmed the six inclusive 8-bit roll buckets partition all 256 byte values with counts 82/45/30/5/58/36. Source inspection also caught a control-flow detail: the accepted-room counter returns at 8 before the fill call, so no more than seven rectangles reach the room-fill helper. These are pinned-source facts; no exact ROM seed replay, live distribution measurement, or player-visible verification was available.
+
+## Event VM `$BF` alias
+
+Joined the event value resolver to object-probe and field-cell paths. The 31 ordinary global value bytes are `$A0..$BE` at `$7F:D114..$D132`; operand `$BF` indexes the adjacent `$7F:D133` byte. Object VM routes `$86/$87` seed it with probe modes 0/1 before event-at-probe startup, while field opcode `$A7` writes a probed cell value there. Map-event reset clears the 32-byte span including this alias. This is a context-sensitive shared byte; authored script uses and caller-specific meaning remain data-dependent. Updated the event VM report and coverage ledger.
