@@ -110,3 +110,18 @@ Fundstellen: `src/item/item_records.c` (`SpellRecordAddress`, `$81:F414`, `$81:F
 **Belegstatus:** Special-Handlerzweige und Menü-/Feldmenü-Kontrollfluss sind Quellbefunde. `escape` ist der lokale Quellname für den Wert-2-Zweig und keine Bezeichnung eines konkreten Spellrecords. Es ist eine Spur zum Verhalten beim Verlassen des Menüs, erklärt aber ohne weitere Callerwirkung nicht den im Tutorial beobachteten Positionswechsel. Ohne Spell-ID und USA-Recordbytes bleibt die Identifikation unbestätigt.
 
 Fundstellen: `src/menu/menu_list_actions.c` (`Lufia2MenuUseSelectedSpell`, `$82:B45B`), `src/menu/menu_special_effects.c` (`$82:AF00`), `src/field/field_menu.c` (`$8E:B000`), `src/menu/menu_selection_save.c` (`$8E:E710`).
+
+### Menüspell: MP-Prüfung, Abzug und Effekt-Reihenfolge
+
+Am gepinnten Decomp-Pin wurden `menu_list_actions.c`, `menu_special_effects.c` und `item/menu_application.c` als zusammenhängende Callerfolge geprüft:
+
+1. `Lufia2MenuUseSelectedSpell` lädt zunächst Spellrecord/Kosten und vergleicht den 8-Bit-Kostenwert (als Wort erweitert) mit dem aktuellen 16-Bit-MP-Feld des ausgewählten Mitglieds. Ein Wert oberhalb der MP verwirft den Versuch.
+2. Beim normalen Spellpfad baut die Routine die Zielwahl auf und ruft `Lufia2CheckMenuSpellTargets` auf. Dieser lädt den Spellrecord erneut, setzt Kostenbyte `$0C` in ein Wort mit Null im hohen Byte und prüft `MP - Kosten` über Carry. Das ist eine weitere Prüfung, noch kein Abzug.
+3. Nach bestätigter Zielwahl ruft die Menüaktion `Lufia2ConsumeMenuSpellMp` (`$81:F3BC`) **vor** `Lufia2ApplyMenuSpell` (`$81:F2E7`) auf. Der Verbrauchspfad löst den ausgewählten Party-Record auf, liest das Kostenfeld und subtrahiert es in 16-Bit-Arithmetik vom MP-Wort bei Recordoffset `$13`. Danach wird der Spellscript-/Effektpfad ausgeführt.
+4. Spellrecords mit Effektbyte 0 gehen durch den Special-Spellhandler. Dessen bestätigte Leave-Field-Menu-Folge ruft ebenfalls `Lufia2ConsumeMenuSpellMp` auf, bevor sie das Menü verlässt. Das Kostenfeld wird auch für diese Sonderaktion übernommen.
+
+Damit ist die Menü-MP-Kette aus Quelltext geschlossen: Kosten laden → prüfen → bei bestätigter Aktion abziehen → Effekt-/Sonderübergang ausführen. Die Abzugsroutine selbst macht keine zweite Unterlaufprüfung; ihre dokumentierten Aufrufer liegen hinter der vorherigen Kosten-/MP-Prüfung. Bei Effektabbrüchen oder ungewöhnlichen Zuständen nach dem Abzug hängt das Resultat von nachfolgenden Script-/Callerpfaden ab.
+
+**Belegt:** Kostenbyte, 16-Bit-Erweiterung, MP-Recordoffset, Prüfreihenfolge und Caller-Reihenfolge. **Offen:** konkrete USA-Spellrecords, sichtbare Meldungen, welche Spell-IDs den normalen oder Special-Pfad nehmen, und ob alle Callsite-Kontexte dieselbe Recordauswahl erhalten. Keine ROM- oder In-Game-Prüfung.
+
+**Fundstellen:** `src/menu/menu_list_actions.c` (`Lufia2MenuUseSelectedSpell`, `$82:B45B`), `src/menu/menu_special_effects.c` (`Lufia2MenuConfirmSpecialSpellUse`, `$82:AF78`, `ReturnAfterCommit`), `src/item/menu_application.c` (`Lufia2CheckMenuSpellTargets`, `Lufia2ConsumeMenuSpellMp`, `Lufia2ApplyMenuSpell`, `$81:F34D/F3BC/F2E7`).
