@@ -1,0 +1,117 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "lufia2/party.h"
+
+typedef struct TestBus { uint8_t *bytes; } TestBus;
+static uint8_t read_byte(void *context, uint32_t address) {
+    TestBus *bus = context;
+    return bus->bytes[address & 0x00ffffffu];
+}
+static void write_byte(void *context, uint32_t address, uint8_t value) {
+    TestBus *bus = context;
+    bus->bytes[address & 0x00ffffffu] = value;
+}
+static uint8_t return_child(void *context, Lufia2CpuState *cpu,
+    uint32_t target, uint32_t site, uint8_t frame_size) {
+    (void)context; (void)cpu; (void)target; (void)site; (void)frame_size;
+    return 1u;
+}
+static int fail(const char *label, unsigned id, unsigned got, unsigned expected) {
+    fprintf(stderr, "%s id=%u got=%u expected=%u\n", label, id, got, expected);
+    return 1;
+}
+int main(void) {
+    TestBus bus = {calloc(1u, 1u << 24)};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {read_byte, write_byte, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x82u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.stack = 0x1ff0u;
+    unsigned checks = 0u;
+    for (unsigned id = 0u; id < 7u; ++id) {
+        bus.bytes[0x11a3u] = (uint8_t)id;
+        Lufia2ExecutionResult r = Lufia2CapsuleSavedOffsets(&memory, &cpu, NULL, NULL);
+        if (r.flow != LUFIA2_EXECUTION_RETURNED) return fail("offset flow", id, r.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[0x09d9u] != id) return fail("saved index", id, bus.bytes[0x09d9u], id);
+        unsigned exp = bus.bytes[0x09dbu] | (bus.bytes[0x09dcu] << 8);
+        unsigned stats = bus.bytes[0x09ddu] | (bus.bytes[0x09deu] << 8);
+        if (exp != 3u * id) return fail("exp offset", id, exp, 3u * id);
+        if (stats != 5u * id) return fail("stats offset", id, stats, 5u * id);
+        checks += 4u;
+    }
+    const unsigned id = 3u;
+    bus.bytes[0x11a3u] = (uint8_t)id;
+    if (Lufia2CapsuleSavedOffsets(&memory, &cpu, NULL, NULL).flow != LUFIA2_EXECUTION_RETURNED) return 3;
+    bus.bytes[0x7ff1a3u + id] = 27u;
+    bus.bytes[0x7ff1aau + 3u * id] = 0x34u;
+    bus.bytes[0x7ff1aau + 3u * id + 1u] = 0x12u;
+    bus.bytes[0x7ff1aau + 3u * id + 2u] = 0x00u;
+    for (unsigned i = 0u; i < 5u; ++i) bus.bytes[0x7ff180u + 5u * id + i] = (uint8_t)(0xa0u + i);
+    for (unsigned i = 0u; i < 10u; ++i) bus.bytes[0x10dfu + i] = 0xffu;
+    Lufia2ExecutionResult loaded = Lufia2CapsuleLoadSavedStats(&memory, &cpu, return_child, NULL);
+    if (loaded.flow != LUFIA2_EXECUTION_RETURNED) return fail("load flow", id, loaded.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x10edu] != 27u) return fail("loaded level", id, bus.bytes[0x10edu], 27u);
+    if (bus.bytes[0x113eu] != 0x34u || bus.bytes[0x113fu] != 0x12u || bus.bytes[0x1140u] != 0u) return fail("loaded 24-bit exp", id, bus.bytes[0x113eu], 0x34u);
+    for (unsigned i = 0u; i < 5u; ++i) if (bus.bytes[0x10dfu + i] != 0xa0u + i) return fail("loaded stat", id, bus.bytes[0x10dfu + i], 0xa0u + i);
+    for (unsigned i = 5u; i < 10u; ++i) if (bus.bytes[0x10dfu + i] != 0u) return fail("cleared stat tail", id, bus.bytes[0x10dfu + i], 0u);
+    checks += 17u;
+    bus.bytes[0x10edu] = 42u;
+    bus.bytes[0x113eu] = 0x56u;
+    bus.bytes[0x113fu] = 0x34u;
+    bus.bytes[0x1140u] = 0x12u;
+    for (unsigned i = 0u; i < 5u; ++i) bus.bytes[0x10dfu + i] = (uint8_t)(0x30u + i);
+    Lufia2ExecutionResult stored = Lufia2CapsuleStoreSavedStats(&memory, &cpu, return_child, NULL);
+    if (stored.flow != LUFIA2_EXECUTION_RETURNED) return fail("store flow", id, stored.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x7ff1a3u + id] != 42u) return fail("saved level", id, bus.bytes[0x7ff1a3u + id], 42u);
+    if (bus.bytes[0x7ff1aau + 3u * id] != 0x56u || bus.bytes[0x7ff1aau + 3u * id + 1u] != 0x34u || bus.bytes[0x7ff1aau + 3u * id + 2u] != 0x12u) return fail("saved 24-bit exp", id, bus.bytes[0x7ff1aau + 3u * id], 0x56u);
+    for (unsigned i = 0u; i < 5u; ++i) if (bus.bytes[0x7ff180u + 5u * id + i] != 0x30u + i) return fail("saved stat", id, bus.bytes[0x7ff180u + 5u * id + i], 0x30u + i);
+    checks += 10u;
+    for (unsigned level = 98u; level <= 255u; level += 157u) {
+        bus.bytes[0x10edu] = (uint8_t)level;
+        Lufia2ExecutionResult capped = Lufia2CapsuleBuildLevelExperience(&memory, &cpu, return_child, NULL);
+        if (capped.flow != LUFIA2_EXECUTION_RETURNED) return fail("cap flow", level, capped.flow, LUFIA2_EXECUTION_RETURNED);
+        unsigned value = bus.bytes[0x1141u] | ((unsigned)bus.bytes[0x1142u] << 8) | ((unsigned)bus.bytes[0x1143u] << 16);
+        if (value != 9999999u) return fail("cap value", level, value, 9999999u);
+        checks += 2u;
+    }
+    for (unsigned capsule = 0u; capsule < 7u; ++capsule) {
+        for (unsigned form = 1u; form <= 4u; ++form) {
+            unsigned index = 5u * capsule + form - 1u;
+            uint16_t record_offset = (uint16_t)(0x1000u + index * 0x10u);
+            uint32_t table_entry = 0x97dcb8u + 2u * index;
+            bus.bytes[0x11a3u] = (uint8_t)capsule;
+            bus.bytes[0x11a4u] = (uint8_t)form;
+            bus.bytes[table_entry] = (uint8_t)record_offset;
+            bus.bytes[table_entry + 1u] = (uint8_t)(record_offset >> 8);
+            Lufia2ExecutionResult form_index = Lufia2CapsuleFormIndex(&memory, &cpu, NULL, NULL);
+            if (form_index.flow != LUFIA2_EXECUTION_RETURNED) return fail("form-index flow", index, form_index.flow, LUFIA2_EXECUTION_RETURNED);
+            if ((cpu.accumulator & 0xffu) != index) return fail("form index", index, cpu.accumulator & 0xffu, index);
+            Lufia2ExecutionResult resolved = Lufia2CapsuleResolveRecord(&memory, &cpu, NULL, NULL);
+            if (resolved.flow != LUFIA2_EXECUTION_RETURNED) return fail("resolve flow", index, resolved.flow, LUFIA2_EXECUTION_RETURNED);
+            unsigned got = bus.bytes[0x09c4u] | ((unsigned)bus.bytes[0x09c5u] << 8);
+            unsigned expected = (uint16_t)(0xdcb8u + record_offset);
+            if (got != expected) return fail("record pointer", index, got, expected);
+            checks += 4u;
+        }
+    }
+    const uint16_t source_mask = 0xa581u;
+    bus.bytes[0x8ed8c3u + 2u * id] = (uint8_t)source_mask;
+    bus.bytes[0x8ed8c3u + 2u * id + 1u] = (uint8_t)(source_mask >> 8);
+    for (unsigned form = 1u; form <= 4u; ++form) {
+        bus.bytes[0x11a4u] = (uint8_t)form;
+        cpu.accumulator = (uint16_t)id;
+        Lufia2ExecutionResult mask = Lufia2CapsuleBuildAbilityMask(&memory, &cpu);
+        if (mask.flow != LUFIA2_EXECUTION_RETURNED) return fail("mask flow", form, mask.flow, LUFIA2_EXECUTION_RETURNED);
+        uint16_t got = (uint16_t)(bus.bytes[0x11u] | ((uint16_t)bus.bytes[0x12u] << 8));
+        uint16_t expected = (uint16_t)(source_mask << (3u * (form - 1u)));
+        if (got != expected) return fail("ability mask", form, got, expected);
+        ++checks;
+    }
+    printf("capsule resume harness: %u checks passed\n", checks);
+    free(bus.bytes);
+    return 0;
+}
