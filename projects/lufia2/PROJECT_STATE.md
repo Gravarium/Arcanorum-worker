@@ -244,3 +244,8 @@ The pinned battle C source confirms a six-row, 12-byte-per-enemy action staging 
 ## Enemy action row field boundary
 
 The checked-in USA listing cross-checks the source-defined six-row/12-byte enemy action permutation. Its target-bit remap touches only bytes at row offsets `+0` and `+2` when bit `$80` is set; all other row bytes are moved unchanged by that pass. Field meanings and producer remain unresolved. See [the battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+## Reproduced room metadata check
+
+The L2RD v6 inventory tool completed successfully from the recursive archive checkout: 98 unique metadata entries, valid CRC32, 81 raw paint encodings and 17 codec-2 entries, with 2,706 total paint records. Its embedded ROM hash was not verified against a ROM. See the [world-map inventory report](research/world-map-resource-and-room-data-inventory.md).
