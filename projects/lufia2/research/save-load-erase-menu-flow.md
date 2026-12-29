@@ -21,7 +21,7 @@ The exact root/submodule revisions are recorded in [SOURCE_BASIS.md](../SOURCE_B
 
 `Lufia2SaveOpenMenu` requests window style `$2B`, builds four slot rows, refreshes the window, prepares cursor state, draws the erase prompt, restores cursor position from saved WRAM, and initializes the save-menu action state. `Lufia2SaveRunAlternateMenu` repeatedly processes slot/character-related actions and dispatches into `Lufia2SaveRunSelection` until the helper returns carry.
 
-The four slot preview records start at `$A5F3` and advance by `$12` (18 bytes) per slot. The slot builder calls the SRAM slot probe first. The no-record branch points the preview source at zeroed WRAM; the record-present branch loads the save record to the save-file buffer and extracts preview data.
+The four slot preview records start at `$A5F3` and advance by `$12` (18 bytes) per slot. The slot builder calls the SRAM slot probe first. The probe's carry branch sets the preview pointer to address zero in bank `$7E`; the other branch loads the save record to the save-file buffer and extracts preview data. The contents at that address are not asserted to be zero by this routine.
 
 The 18-byte preview is assembled from:
 
@@ -48,7 +48,7 @@ This establishes that the source's confirmed erase branch clears the full 8 KiB 
 
 ### Save/load title state and caller context
 
-`Lufia2FieldRunSaveMenu` prepares field state, writes title state 5, dispatches through the title state handler at `$82:E746`, clears field reload flags, and restores the field context. The save-selection path also branches to the source name-entry chain for a slot requiring name input. The title-selection helper file contains separate routines for save selection bits and title selection mode; those routines are not equivalent to host INI settings or host savestates.
+`Lufia2FieldRunSaveMenu` prepares field state, writes title state 5, dispatches through the title state handler at `$82:E746`, clears field reload flags, and restores the field context. The save-selection path also branches to the source name-entry chain in one slot-action branch. The title-selection helper file contains separate routines for save selection bits and title selection mode; those routines are not equivalent to host INI settings or host savestates.
 
 ## Hypotheses and unknowns
 
