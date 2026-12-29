@@ -756,3 +756,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Bericht: `research/field-and-collision.md`. Keine ROM-/gamedata-Payload oder Original-Laufzeitbeobachtung verfügbar; echte Layerwerte und tatsächliche Aufrufhäufigkeit bleiben offen.
 - Die weiteren Tracer-Callsites sind eingeordnet: `$83:B41C` in `StartSessionMap`, `$83:8592` in `Lufia2FieldRunMapTransition`, `$8E:B299` in `Lufia2FieldSwitchDisplayScene`. Das sind getrennte Start-/Übergangspfade; keine Laufzeithäufigkeiten daraus abgeleitet.
 - Nächste Arbeit: die drei zusätzlichen Tracer-Callsites jeweils bis zu ihrem übergeordneten Setup-/Redraw-Grund verfolgen; anschließend Bewegungsprobe → Zellcode → Region/Event-Callbacks verbinden.
+
+
+### Feldloop- und Regions-Eventpfad ergänzt am 2026-12-29
+
+- Der normale Frame-Updatepfad erreicht den Triggerdienst `$83:81C6` über den Callsite `$83:808C`. Quellreihenfolge: Timerupdate, bedingte Actorkontaktprüfung, Pending-Event-Auswahl/Eventstart, danach bedingte Regionsrechtecke.
+- Die Regionsprüfung ruft Stair/Slope-, Area- und abhängig vom Zustand Eventrechteck-Scans auf. Danach kann `$83:FB71` Scene-Werte `$0B/$0C/$0D` an MP-Recovery, HP-Recovery oder Save-Menü weiterleiten. Das sind belegte Codezweige; konkrete Maprecords und tatsächliche Laufzeitbelegung fehlen.
+- Bericht: `research/field-and-collision.md`. Nächste Arbeit: Rechteckrecord-Layout ab `$7E:F000` und Eventstartparameter mit den vorhandenen Map-/Eventtabellen verbinden; keine fachlichen Bezeichnungen ohne konkrete Payload ergänzen.
