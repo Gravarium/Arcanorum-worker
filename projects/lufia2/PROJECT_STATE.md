@@ -259,3 +259,8 @@ The blocked/region movement fallback `$8E:BBAF` now has its current/destination 
 ## World-map movement and vehicle state
 
 Added a separate [world-map vehicle/movement report](research/world-map-vehicle-movement.md). It documents directional target steps, the high-nibble tile-class lookup, `$30/$40` gate branches, and activation/restore routines. Bytes `$7E:09E0/$09E1` are shared with world-scene target-state/pending fields; their meanings are contextual. Original table values and semantic names remain open.
+
+
+## World-map encounter selection
+
+The new [encounter report](research/world-map-encounter-selection.md) maps the tile-center call, camera-cell counter and saturation edge, normal/special RNG gates, weighted group selection, and battle handoff. Source table values and semantic names for encounter kinds remain unresolved; the exact ROM was not used.
