@@ -1024,3 +1024,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - $81:AC72 ruft $85:E0E4 als Gate auf. Carry gesetzt: Meldungs-/Wartezweig ohne Insert. Carry gelöscht: F245-Meldungs-/Wartezweig, Parameter neu laden und JSL $85:E412 bei $81:ACED.
 - USA-Listing und gepinnter Decomp-Caller abgeglichen. Damit ist die direkte Funktions-Call-Kette belegt; konkrete Actionrecord-Writer, Parameterwerte und realer Trigger im Spiel bleiben payload-/runtime-offen.
 - Bericht: research/battle.md.
+### Enemy-Insert-Kapazitätsgate bis Rückgabecarry verfolgt am 2026-12-29
+
+- Geänderte Dateien: research/battle.md, README.md.
+- $85:E0E4 verlangt einen freien der sechs Enemy-Pointerplätze. Außerdem muss die Grafikgruppe resident oder ein leerer Slot unter drei Gruppen verfügbar sein; neue Gruppen prüfen ein aus Dimensionen und WRAM-Weights berechnetes Grafikbudget gegen Limit 65.
+- Bei ausreichend freier Gruppe und Platzierung ruft die Routine $85:E02D; Rückgabewert $FF bedeutet nicht verfügbar. Carry clear = Insert zulässig, gesetztes Carry = Caller verzweigt in den F245/F26A-Ausweichpfad ohne $85:E412.
+- Damit ist der direkte Action07-Caller geschützt, während Lufia2BattleInsertEnemy selbst keinen eigenen bounded Slot-Exit hat. Weitere Caller und Runtimezustände bleiben offen.
+- Quellen: battle_followup.c ($85:E0E4/$85:E02D/$85:E412), battle_collective_actions.c ($81:AC72), Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590. Keine ROM-/In-Game-Prüfung.
