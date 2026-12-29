@@ -302,3 +302,8 @@ Traced `$8E:BBAF` through `$83:FB71` (metatile attribute reader) and `$83:FB12` 
 ## World-map vehicle and tile-class paths
 
 Audited `world_map_player.c`, `world_frame_callers.c`, and world-scene entry/restore code. Four directional routines adjust one target tile and choose fixed 16-bit headings. `$86:9A71` resolves a tile class through the selected map block/list and masks the class-table byte with `$F0`. The move check applies separate `$7E:09E1` zero/nonzero branches and compares class `$30/$40`; nonzero `$7E:09E0` changes one branch. Activation/restore write the same bytes and reset object/scene state, while `world_scene.c` also names them TARGET_STATE/PENDING. Added a new [world-map movement report](research/world-map-vehicle-movement.md), indexed it from README and coverage. No semantic names were inferred for map classes or vehicle kind; no ROM/runtime check.
+
+
+## World-map encounter gate and table selection
+
+Traced `$86:9C71` from its tile-center caller in `RunWorldMapFrames`, through `$7E:11E3/$11E4` camera-cell counters, disabled/mode/lock gates, and `$80:8299` chance arithmetic. Mapped the normal region selector formula, five group/weight entries with stride 2, zero-weight path, weighted choice and class-derived encounter kind. The `$7E:09E1` special path has its own lock, 40/100 gate, party-level-derived table index and kind 3. Mapped staging at `$7F:8A0..8A4`, transition call `$81:8821`, and return handling. Added [world-map encounter report](research/world-map-encounter-selection.md) and index links. Table bytes, player-facing kind semantics, and ROM/runtime confirmation remain open.
