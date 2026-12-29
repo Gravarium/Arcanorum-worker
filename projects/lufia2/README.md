@@ -137,3 +137,16 @@ build/lufia2-event-point-variable-test
 ```
 
 The local run passed all four checks.
+
+## Reproducible set-point opcode checks
+
+`tools/event_set_point_test.c` runs synthetic `$55/$69` scripts through the event interpreter. It checks that `$55` takes its target point selector directly and that `$69` resolves it through the global value table, then copies the four-byte box for point 0 to point 1. Both fixtures pass. The test only covers this point-box source path; actor-position and map-object area variants remain outside its coverage.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/event_set_point_test.c build/lufia2-event-timer-tests/liblufia2_decomp.a -o build/lufia2-event-set-point-test
+build/lufia2-event-set-point-test
+```
+
+The local run passed both checks.
