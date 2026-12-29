@@ -437,3 +437,8 @@ Followed the `$83:9192` spell-chest path through `$83:C652`: a 0..34 candidate i
 ## Party spell insertion path distinction
 
 The spell report now separates the text-event grant handler (`$80:A489` → `$82:FD3D`) from the shop storage helper (`$82:E1DE`). The event grant checks member applicability and existing entries before inserting into the first `$FF` of the 36-byte list; the shop helper's own body scans for the first `$FF` and stores the selected spell, while upstream duplicate/eligibility gating remains a caller-data question. Both use the member-record list at `+$96`. No ROM-backed event/shop records were available. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
+
+
+## Shop member spell eligibility and duplicate state
+
+Traced `$82:E691->$82:E6BE`: the selected spell is checked for each active menu-party member against that member's applicability mask and 36 spell-list bytes at `+$96`. The exact state bytes passed to child `$86:8CF5` are 2 when inapplicable, 3 when already present (stored bytes are masked with `$7F` for comparison), and 0 when applicable but absent from the list. This resolves the shop's per-member presentation/check states; the subsequent purchase/commit caller's full gating and user-facing state names remain open. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
