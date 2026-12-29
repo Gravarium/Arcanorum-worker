@@ -273,3 +273,7 @@ The encounter report now follows staged world fields into battle loading: $7F:F8
 ## Generated battle encounter construction
 
 The group generator reads four table words per selected group, shuffles candidate group bytes, skips `$FF`, expands selected group/count pairs into enemy keys, pads to six slots, shuffles the result and derives a packed count/flag byte. It adds groups under the accumulated width limit `$19`, with widths obtained from child routines `$81:FBC6/$81:FB8E`; per-enemy flags use `$81:FB79` plus an RNG draw. Concrete tables and semantics remain unknown. See the [world encounter report](research/world-map-encounter-selection.md).
+
+## Enemy-group dimension lookup chain
+
+The group generator's width input now traces to `$81:FBC6` (group key -> bank-$96 sprite word lookup) followed by `$81:FB8E` (sprite key minus one -> packed bank-$97 word masked with `$1F1F`). The loader stores low byte as encounter width at `$1339..$133E`, high byte as height at `$133F..$1344`, and group keys at `$1345..$134A`. Table contents and actual measurements remain unverified. See [world encounter report](research/world-map-encounter-selection.md).
