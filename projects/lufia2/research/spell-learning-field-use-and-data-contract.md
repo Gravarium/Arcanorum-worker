@@ -13,6 +13,7 @@ This report maps the source-backed spell paths that are currently visible in the
 ### Learned spell lists and menu grouping
 
 - A member's spell list is addressed at member-record offset `+$96`; the code scans 36 byte slots and treats `$FF` as an empty slot.
+- The Ancient Cave spell-chest path calls the same 36-byte member-list region at `+$96` through `$83:C652`: a drawn candidate found in any non-`$FF` menu-party record takes the common-item fallback; an absent candidate is stored as a spell-marked chest entry. See the [Ancient Cave generator report](ancient-cave-generator-and-state.md) for the call and chest-payload details. This cross-reference does not identify raw spell names or table values.
 - The learn path first loads the selected spell record, tests the member's entry in the ROM member-mask table at `$8E:D8BB` against the record applicability byte at `WRAM_RECORD_BUFFER + 11`, and only then scans for an existing copy or the first `$FF` slot. It stores a spell ID in the first empty slot; if the spell is ineligible, already present, or no slot is free, the routine returns the failure carry state.
 - Menu preparation scans all 36 slots. For each non-`$FF` spell it reads record byte `$08`, tests bit `$40`, and places the ID into one of two temporary groups. This confirms a two-group partition by that bit, not the human-facing names of those groups.
 - Spell-list selection and spell-record selection are separate work bytes (`$0A03` and `$0A0B`). The source keeps both during use; treating them as interchangeable would lose a real distinction.
