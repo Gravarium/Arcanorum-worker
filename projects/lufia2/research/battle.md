@@ -273,7 +273,7 @@ Am Einstieg Lufia2BattleApplyTargetAction ($85:D0CD) folgt ApplyHitPointChange n
 
 1. Ein Null-Delta beendet die Anwendung ohne HP-Schreibzugriff.
 2. Jeder Nichtnull-Delta wird zunächst unverändert in WRAM_BATTLE_APPLIED_HP_CHANGE ($7E:0A2E) geschrieben.
-3. Ein Delta mit N=0 wird als positive Änderung behandelt. Delta + CurrentHP wird gebildet. Ist die Summe unsigned >= MaxHP (Carry aus Addition oder CMP), ersetzt der Code die Änderung durch MaxHP - CurrentHP; anschließend wird CurrentHP + Änderung gespeichert. Damit ist das resultierende HP auf MaxHP begrenzt.
+3. Ein Delta mit N=0 wird als positive Änderung behandelt. Delta + CurrentHP wird mit 16-Bit-ADC gebildet; danach vergleicht CMP das resultierende 16-Bit-A gegen MaxHP. Wenn dieses CMP Carry setzt (A >= MaxHP unsigned), ersetzt der Code die Änderung durch MaxHP - CurrentHP; anschließend wird CurrentHP + Änderung gespeichert. Wichtig: das Addition-Carry wird vor dem Zweig durch CMP überschrieben. Ein möglicher 16-Bit-Wrap vor dem Vergleich ist damit nicht eigens abgefangen. Dass legitime Datensätze diesen Randfall ausschließen, ist mit der fehlenden Tabellenpayload hier nicht belegt.
 4. Ein Delta mit N=1 wird als negative Änderung behandelt. Die Addition mit CurrentHP nutzt 16-Bit-Carry als Unterlaufprüfung. Bei negativem Ergebnis ersetzt der Code den Wert durch -CurrentHP und addiert CurrentHP erneut, sodass 0 gespeichert wird. Sonst speichert er Delta + CurrentHP.
 5. Ist das gespeicherte HP null, setzt der Helper Statusmaske $04 und meldet das Ziel als besiegt. Ein separater Party-zu-Nichtparty-Zweig kann anschließend AddDamageIp aufrufen.
 
