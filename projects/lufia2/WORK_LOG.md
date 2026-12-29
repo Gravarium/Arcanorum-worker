@@ -544,3 +544,7 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Event state/reset follow-up: resolved the Value operand `$BF` address boundary with the map-reset loop. `$A0-$BF` addresses `$7F:D114-$D133`, and `$83:B581` explicitly writes 32 bytes there (also covered by its overlapping `$D104-$D133` clear). Slot pointers, slot bits, locals and timers start after `$D133`; the map reset body does not clear them directly. `$80:E844` separately clears 32 four-byte call records; session setup separately resets eight timers. Details are in the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+## Event timer slot order and delay semantics
+
+Traced `RunEventTimerBody` and `EventTimerSlotDue` in the pinned source. Each tick scans slots 0 through 7. Armed timer bytes decrement first; the slot resumes only if the post-decrement low seven bits are zero (`$81 → $80` resumes, `$80 → $7F` disarms without resuming). A normally returning due script does not end the pass, so multiple slots can resume in one tick. Changes to higher-numbered slots can be observed later in that same pass; already-scanned lower slots are not revisited. A final reverse scan checks for any still-armed slot. Recorded in the [event VM execution report](research/field-event-vm-execution-and-pointer-contract.md) and [coverage index](COVERAGE.md). This is source-level behavior only; frame cadence and ROM-reachable combinations remain open, and no commercial ROM/runtime capture was used.
