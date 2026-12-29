@@ -477,3 +477,8 @@ Extended the poker report from hand ranking into opponent behavior. Source initi
 ## Card-table rounds and payouts
 
 Added a source map for paired-line marking, multiword stake subtraction, regular match and bonus/jackpot round setup, regular payout presentation, alternate line selection, alternate payout branches, and three-column stop state. The report keeps source values and internal match codes literal, and leaves table contents, probability distribution, board-game rules, and ROM/runtime parity open. Linked the report from the archive README and updated the mini-game coverage row. See [the card-table report](research/card-table-round-and-payout-source-map.md).
+
+
+## Board-game session and payout
+
+Added a source map for initialization and tilemap loading, round reset, cell/draw-order shuffles, session draw routing, bounded completed-line scans, stake selection, payout calculation, credit steps, and the balance clamp branch. Raw tables, line/group semantics, special-draw roles, replay/exit paths, and ROM/runtime confirmation remain open. Linked the report from README and updated the mini-game coverage row. See [the board-game report](research/board-game-session-and-payout-source-map.md).
