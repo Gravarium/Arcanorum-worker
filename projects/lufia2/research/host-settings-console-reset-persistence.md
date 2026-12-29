@@ -41,3 +41,10 @@ Do not equate the host's Ctrl+R console reset with clearing game saves or restor
 ## Next verification
 
 Next, map the exact SRAM migration/save/load paths and parser fallback behavior. Runtime checks still require an authorized ROM/save fixture.
+
+
+## Lufia-specific INI read and fallback behavior
+
+In the desktop startup path, config.ini is created only when the file cannot be opened; an existing malformed or partial file is left in place and then read. After the generic ParseConfigFile call, Lufia applies its local visual/feature readers. ReadIniText and ReadIniBool compare section/key names case-insensitively, trim surrounding whitespace, and strip text from the first # or ; before parsing. They return the first matching key. ReadIniBool accepts 1/true/on and 0/false/off; an unknown literal, missing key, or unreadable file returns the caller-provided fallback. ReadIniText reports a match even if snprintf truncates the value to the destination buffer, so callers do not receive a truncation signal.
+
+The local visual defaults/invalid-value outcomes are: output Vulkan off unless a compiled Vulkan build reads OutputMethod=Vulkan; VisualPreset CleanHD unless value is Original; HDMode7 2x when absent or invalid; filter off; bottom scanline hidden unless explicitly Off/0; motion interpolation off; high refresh off unless PresentRate is Display/On; PresentRateHz zero unless parsed as a positive value below 1000 Hz; perspective on unless Off/0. For Lufia feature booleans, FixSoundMenu and AchievementSound default true, FrueLufia and WrathOfFoomy default false; platform.ini VSync defaults true. The full launcher-owned config schema and ParseConfigFile's malformed-value behavior are external to this local reader trace and remain open.
