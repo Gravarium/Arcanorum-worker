@@ -162,3 +162,8 @@ Traced the status expiration scan and per-target timer path. The source checks a
 ## Status scan to roster pointer join
 
 Mapped the two status-scan target mask groups through $81:B2B5: bits 0–4 resolve to party indices 0–3 plus Capsule at index 4; enemy-side bit 7 adds five, yielding enemy indices 5–10. The shared pointer sequence begins at $0A64; Capsule is at $0A6C, immediately after four party pointers, and six enemy pointers occupy $0A6E–$0A78. Added the mapping to the battle report and roster report. No runtime or ROM fixture was used.
+
+
+## Status icon and roster alignment
+
+Mapped the status UI's five four-byte marker records and five 13-byte sprite-state entries to the first five battle pointers: four party members and Capsule. The updater copies each battler's status and initializes/clears the marker sentinel; animation hides absent/downed/no-display-mask entries and cycles icons through ROM mask/tile tables. Exact table data and rendering parity remain open. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
