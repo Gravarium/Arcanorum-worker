@@ -196,3 +196,6 @@ Battle target preparation: one synthetic empty-mask check confirms zero target c
 
 
 Battle multi-target preparation: ten synthetic checks cover the `$0100` scaling gate with two targets, signed first-range scaling, second-range division, helper call counts, and copied work values. The test uses a synthetic factor and stubs target application; original factor values, real target outcomes, and ROM/runtime confirmation remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle action bias: source now maps the `$85:D025` producer through script-context, `$40/$80` flag gates, actor/target resolver inputs, 8-bit bias arithmetic, and the work-field store. Five synthetic wrapper checks pass with resolver outputs supplied by the fixture. The actor-index table, enemy group data, field semantics, and runtime values remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
