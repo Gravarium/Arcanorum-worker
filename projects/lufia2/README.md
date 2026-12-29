@@ -140,7 +140,7 @@ The local run passed all four checks.
 
 ## Reproducible set-point opcode checks
 
-`tools/event_set_point_test.c` runs synthetic `$55/$69` scripts through the event interpreter. Five cases cover direct and value-table target selection with a point-box source, the active slot's one-cell box (including 8-bit plus-one wrap), a found map-list record, and a missing record that preserves the preloaded direct-page scratch box. These checks exercise the source-defined branches on synthetic data; they do not establish original map/event usage or verify the other-position resolver branch.
+`tools/event_set_point_test.c` runs synthetic `$55/$69` scripts through the event interpreter. Six cases cover direct and value-table target selection with a point-box source, the active slot's one-cell box (including 8-bit plus-one wrap), found and missing map-list records, and the actor-position path. They also check that the latter two fallback cases preserve untouched direct-page box bytes. These checks exercise source-defined branches on synthetic data; they do not establish original map/event usage.
 
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 
@@ -149,4 +149,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-event-set-point-test
 ```
 
-The local run passed all five checks.
+The local run passed all six checks.
