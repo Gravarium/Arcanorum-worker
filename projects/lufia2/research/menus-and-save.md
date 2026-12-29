@@ -173,7 +173,7 @@ Bei gültiger Prüfsumme folgt diese quellseitig belegte Reihenfolge:
 2. Sieben Partyrecords werden der Reihe nach an den festen Arbeitsrecordbasen $0BAD, $0C6B, $0D29, $0DE7, $0EA5, $0F63 und $1021 entpackt.
 3. Der Capsule-Record bei $119D wird entpackt. Danach werden die separaten Capsule-Stats und Battle-Submenu-Choices aus dem Recordtail in ihre jeweiligen WRAM-Arbeitsbereiche kopiert.
 4. Fünf Service-Calls laufen in Reihenfolge: $85:CBDC, $81:F789, $82:994E, $82:C515, $82:C261. Der Quellpfad belegt die Reihenfolge, die Semantik der nicht separat rekonstruierten Childs bleibt an deren eigenen Berichten gebunden.
-5. Für die aktiven Partyplätze werden die sechs gespeicherten Pointerpositionen ab $0A80 in Zweierschritten durchlaufen; jeder nichtnull Pointer führt zu $81:F4E9. Danach werden sieben Party-Level-Mismatch-Checks bei $85:C932 ausgeführt. Wenn der akkumulierte Mismatchwert nicht null ist, wird $81:EC56 erneut aufgerufen.
+5. Für die aktiven Partyplätze werden die vier gespeicherten Pointerpositionen $0A80/$0A82/$0A84/$0A86 durchlaufen; jeder nichtnull Pointer führt zu $81:F4E9. Danach werden sieben Party-Level-Mismatch-Checks bei $85:C932 ausgeführt. Wenn der akkumulierte Mismatchwert nicht null ist, wird $81:EC56 erneut aufgerufen.
 
 Der Startcursor $3DBC nach den ersten vier Transfergruppen ist rechnerisch aus dem Code belegt; er ist keine vollständige Bedeutungszuordnung des Records. Die nachfolgenden Party-/Capsule-Serializer und Tailcopies sind als getrennte Codepfade nachgewiesen. Die bereits dokumentierte explizite Cursor-/Restlücke wird damit nicht geschlossen: Bytebedeutung und Alias-/Childwriter der offenen Bereiche bleiben einzeln offen. Kein Original-ROM-/Laufzeittest.
 
