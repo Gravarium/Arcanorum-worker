@@ -736,3 +736,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `FieldResetPresentationState` setzt `$05AA=2`, also numerisch Slotindex 1. Packed builder und SectionSize publisher lesen `$05AA` direkt; der finale Attribute builder erhält den Slotoffset als A-Argument, das `FieldReloadMap` vorher aus `$05AA` lädt. Keine fachliche Layerbezeichnung oder garantierte Belegung dieses Slots ohne Mapresourcepayload.
 - Walker-Datei: `research/map-and-event-index.md`. Keine Tests oder ROM-/Laufzeitprüfung.
 - Nächste Arbeit: prüfen, wann der erste Attributaufbau stattfindet und welche Quellbytes dabei die finalen `$7E:4000`-Zellattribute bilden; die ungelabelten Bits bleiben getrennt von belegten Transformationsregeln.
+
+
+### Mapattribut-Repräsentationen abgegrenzt am 2026-12-29
+
+- Geprüft: `field_attributes.c`, `field_section_entries.c`, `field_publish.c` und deren direkte Caller/WRAM-Basen.
+- Rohe Zellen nutzen 2 Byte; Metatile-ID ist `byte0 | ((byte1 & 3) << 8)`. Der gepackte Attr-Strom ab `$7F:C000` enthält vier Zwei-Bitwerte pro Byte aus Rohzellbyte1-Bits `$30`; der Unpackpfad ersetzt nur diese Bits in den Cellbytes.
+- `$7E:4000` wird in einem getrennten Pass mit `class_bits | ((byte1 & 0x0C) << 2)` aufgebaut; der Klassifikationswert kommt aus der Metatile-Attributtabelle. Danach folgen Overlaypasses für sichtbare Actorzellen, Maprecordzellen, Celllisten und Pending Objects.
+- Masken/Transformationsfakten sind quellverifiziert; semantische Gelände-/Kollisionslabels und reale Datenwerte bleiben ohne ROM-/gamedata-Payload offen.
+- Walker-Datei: `research/field-and-collision.md`. Keine Tests oder Laufzeitbeobachtung.
+- Nächste Arbeit: konkrete übergeordnete Reihenfolge der Pack-/Unpack-/Probeaufbaupfade verfolgen und verbleibende Index-/Zellenrandbedingungen prüfen.
