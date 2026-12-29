@@ -154,6 +154,6 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Arek-/Schrein-Spur am 2026-12-29
 
 - Geprüft: `ENHANCEMENTS.md`, `src/lufia2_map_names.c`, `lib/lufia2-decomp/src/text/scene_text_resources.c` sowie verfügbare ROM-Dateien im Workspace.
-- Befund: Arek Daos Shrine ist in der Widescreen-Abdeckung genannt. Das ist Karten-/Darstellungsabdeckung und kein Beleg für einen Arek-Auftritt oder geheimen Trigger. Die tatsächlichen Namen und Text-/Eventdaten werden zur Laufzeit aus ROM-Ressourcen gelesen; im aktuellen Workspace lag keine `.sfc`-/`.smc`-Datei vor.
-- Geänderte Walker-Datei: `research/arek-and-arek-daos-shrine.md`; nächste Prüfung ist ROM-Mapname → Karten-ID → Event-/Text-/Objektverweise und globale Storyreferenzen.
+- Befund: Neben der Widescreen-Kartenabdeckung wurde der externe Lufia-Forge-Index (Commit `d3bbf3194b3e642b5c487ac645711fa9eed39d10`) geprüft: Introflag `0x7B` ist Map `0x02`/Schrein Szene 01 zugeordnet; Flag `0x59` ist als „Met Arek“ für Tower of Truth 6F, Map `0xBD`, Talk `0x12` indexiert. Das spricht für ein späteres Arek-bezogenes Storyereignis. Sprecher-/Sprite-Rolle und ROM-Daten sind noch nicht lokal geprüft; dies ist keine Bestätigung eines geheimen oder ungenutzten Triggers. Im Workspace lag keine `.sfc`-/`.smc`-Datei vor.
+- Geänderte Walker-Datei: `research/arek-and-arek-daos-shrine.md`; nächste Prüfung ist der direkte ROM-Abgleich von Map `0xBD`/Talk `0x12`/Flag `0x59` samt Actor-/Sprecherrolle sowie der Introsequenz Map `0x02`/Flag `0x7B`.
 - Grenzen: keine ROM-Bytes analysiert, kein Eventpfad ausgeführt, keine Originalspielbeobachtung. Areks späterer Auftritt bleibt offen.
