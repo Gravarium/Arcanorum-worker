@@ -677,3 +677,8 @@ Compared the event-dispatch C model with the raw textual listing. The listing sh
 ## 2026-12-29: Event dispatch width resolved from listing
 
 Reassembled the pinned code-only USA listing and ran the 65816 CFG walker from `$80:CC35` at metadata entry M1/X0. The sequence decodes as `ASL A; XBA; LDA #$00; ROL A; XBA; TAX`; the ASL carry is transferred into A's high byte before the 16-bit index transfer. This confirms the C `opcode*2` index for all 256 byte values at listing/source level. Exact ROM bytes and the `$E5A4` data table remain unavailable. Corrected the report, project state, and coverage note; see [dispatch report](research/field-event-opcode-table-and-dispatch.md).
+
+
+## 2026-12-29: Event opcode handler-family inventory
+
+Added [event-opcode-handler-family-routing.md](research/event-opcode-handler-family-routing.md) and [event_opcode_route_inventory.py](tools/event_opcode_route_inventory.py). The tool was run against the pinned checkout and found all 162 enum handler constants represented by the main script, actor/object, condition, compare-table, or cell-condition route. Four constants overlap between outer dispatch and actor/object handling due to work accounting plus semantic dispatch. This does not establish original table contents or actual script reachability.
