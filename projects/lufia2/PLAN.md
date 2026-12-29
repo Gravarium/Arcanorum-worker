@@ -476,3 +476,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Nutzung: kann bei verfügbarer `gamedata` plus Laufzeit helfen, unbekannte Tabellen-/Assetreads aufzuspüren; kein vollständiger Readtrace, keine Datenextraktion und aktuell nicht anwendbar, weil der Workspace keine ROM/gamedata enthält.
 - Walker-Dateien: `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`. Kein Build oder Laufzeittest.
 - Nächste Arbeit: konkrete Nutzung erst mit vorhandenem autorisiertem Datenstand; die `maps.dat`/`tables.dat`-Rangeabdeckung und Meldungen dann mit Map-/Eventindex verknüpfen.
+
+
+### LoROM-Adresse zu Datenrun am 2026-12-29
+
+- Ergänzt reproduzierbares Mappingwerkzeug `tools/map_data_runs.py`; es prüft die Runlängensumme gegen Imagegröße und mappt LoROM-Adressen auf Offset, Exporttyp und Runindex.
+- Quelllayout-Smoke-Lauf erfolgreich für `$CF:FCBC`, `$CF:FCBE`, `$91:B8B5`, `$8F:8000` und `$95:FA5B`.
+- Befund: Mapheader-Pointertabelle bei `$CF:FCBC` liegt in Map-Run 1235 und hat rechnerisch 242 × 3 Byte. Eventparameter liegen in Map-Run 1219, Eventscript-Offsets bei `$8F:8000` in Exportgruppe `graphics`/Run 1214 und Spellpointertabelle in Tabellen-Run 1220.
+- Diese sind Adress-/Layoutzuordnungen anhand des gepinnten Metadatenheaders, keine Dekodierung der Payload. Keine ROM oder `gamedata` gelesen und kein Spiel-Laufzeittest.
+- Walker-Dateien: `tools/map_data_runs.py`, `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`.
+- Nächste Arbeit: Datenpayload-basierten Parser/Export erst aufsetzen, wenn die referenzierte ROM samt erzeugbarer `gamedata` im Workspace verfügbar ist; unabhängig davon die Quellpfade der Map-/Eventindexierung weiter nachverfolgen.
