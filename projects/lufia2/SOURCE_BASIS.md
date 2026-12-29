@@ -68,3 +68,8 @@ The recovered C trace for status recovery preserves A across child returns and d
 ### Generated decomp manifest snapshot
 
 At local source revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, `build/audit-linux/generated/decomp_coverage.json` records 2,307 function entries; all 2,307 are `verified` and `selected`, with zero unmatched bindings and zero hand-authored HLE entries. The generated cache has `LUFIA2_DECOMP_REFERENCE_ONLY=OFF` and `LUFIA2_DECOMP_ALLOW_DRAFT_REPLACEMENTS=ON`; no draft-status records occur in the emitted function list. This is a reproducible manifest metric for metadata-backed static replacements, not a percent-complete claim for ROM data, all runtime paths, or gameplay equivalence. The exact US ROM was not present in the workspace during this check.
+
+
+## Archive submodule checkout verification
+
+On 2026-12-29, a fresh shallow clone of this archive was checked out with `--recurse-submodules`. The archive HEAD was `9115bd990abed37c8363acce84a2f70f1d00d473`; its tree contains `projects/lufia2/upstream/Lufia2SNESRecomp` as a mode-160000 Git submodule link to `8c0c315d036ce38f48c18c1c766c78c7082e180b`. Recursive materialization completed successfully, and the nested revisions resolved to `lib/lufia2-decomp` `91041650eadc44c80801a24eca026ecf43689590` and `lib/snesrecomp-platform` `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`. This verifies the archive points to the exact analyzed source checkout and that the full pinned source/submodule structure can be reproduced; it does not place duplicate upstream blobs inside this archive repository.
