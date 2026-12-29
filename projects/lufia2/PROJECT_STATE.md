@@ -328,7 +328,7 @@ A whole-checkout search found the WRAM declaration and one direct C use: `battle
 
 ## Latest capsule action and Arek evidence checks
 
-The Capsule battle report now traces the action work parameter at `$7F:F456` through the doubled-word lookup at `$97:F63B`, the low-byte message lookup, and the high-byte effect-ID consumers. The shared consumer has a `$FF` 60-frame pause branch and a separate `$72` result/presentation branch. The two synthetic turn-eligibility checks still pass for null pointer and no-turn status. Original table values and a Capsule-specific producer/reachable record are not established; no ROM/runtime validation was performed.
+The Capsule battle report now traces the action work parameter at `$7F:F456` through the doubled-word lookup at `$97:F63B`, the low-byte message lookup, and the high-byte effect-ID consumers. The shared consumer has a `$FF` 60-frame pause branch and a separate `$72` result/presentation branch. The expanded synthetic turn-eligibility check passes for a null pointer plus all 224 status-byte values intersecting the no-turn mask (225 checks total). Original table values and a Capsule-specific producer/reachable record are not established; no ROM/runtime validation was performed.
 
 The readable-text scan for `Arek/Arec/Daos` was rerun on the pinned checkout and returns the same four files already listed in the Arek report. This confirms only the checkout's readable names and comments; encoded ROM text, numeric event references and hidden runtime triggers remain untested.
 
