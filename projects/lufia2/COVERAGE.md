@@ -228,7 +228,7 @@ Status chance provenance boundary: confirmed the two `$110/$114` work-field over
 Battle status lifecycle: source maps the post-queue order (HP tick, timed expiry, recovery), the shared 5+6 actor-slot scans, status masks and timer offset. Plain-language status names, original field values, and the tick scratch seed remain unverified. See [status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md).
 
 
-Status tick scratch provenance remains unknown at first entry: the immediate round/queue wrappers do not seed DP `$54`, while other battle-script paths reuse this generic scratch byte. Full predecessor action closure is still needed for a deterministic initial value.
+Status tick scratch provenance remains unknown at first entry: the immediate round/queue wrappers do not seed the direct-page word `$54/$55`, while other battle-script paths reuse the generic scratch alias. Full predecessor action closure is still needed for a deterministic initial value.
 
 
 ## Battle status evidence note
