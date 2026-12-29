@@ -75,6 +75,20 @@ Da `$83:ADCA` intern `$83:ADDF` aufruft, enthält der zweite Branch bei normaler
 
 Quellen: `src/field/field_session_setup.c` (`Lufia2FieldBeginSessionSetup`, `RunSessionSelection`, `SelectSessionDestination`), `src/field/field_scene_reset.c` (`Lufia2FieldResetScene`, `Lufia2FieldResetSavedScene`), `docs/FUNCTION_INDEX.md`.
 
+
+### Eingänge in den Session-Resetpfad
+
+Der separate Einstieg `$83:ACEF` ist `Lufia2FieldSelectSessionSetup` und springt direkt nach `RunSessionSelection`; er umgeht den DP-`$47`-Test im `$83:ACB7`-Einstieg. Im geprüften Quellstand geben folgende Pfade an `$83:ACEF` ab:
+
+- Text-Systemkommando `RESTART_FIELD`: stellt Stack `$1FFF` und Programmbank `$83` her.
+- FieldMenuRequest-Rückkehr: stellt ebenfalls den Stack um und gibt an `$83:ACEF` ab.
+- BattleReturn bei Battle-Resultat `1`, außer wenn Map-ID `$F0` oder `$F1`: setzt den Stack und gibt an `$83:ACEF` ab.
+- World-Encounter bei Ergebnis `1`: setzt Stack und Programmbank und gibt an `$83:ACEF` ab.
+
+Diese Callers teilen sich den technischen Sessionauswahleinstieg, aber der Codeausschnitt weist ihnen keine einheitliche fachliche Ursache oder denselben späteren Zustand zu. Direct-Page-Adresse `$47` ist außerdem in anderen Modulen als jeweiliges Eingabe-/Scratchbyte benannt (u. a. World-Input, Battle-Held-Input und Menu-Auswahl). Ihr Session-Setup-Name ist lokal; aus der Adresse allein folgt kein globales Saveflag.
+
+Quellen: `src/field/field_session_setup.c`, `src/text/text_system_commands.c`, `src/field/field_update.c`, `src/field/field_battle_transition.c`, `src/world/world_scene.c`, `docs/FUNCTION_INDEX.md`.
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
