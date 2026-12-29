@@ -4,7 +4,7 @@
 
 Diese Datei sammelt Rücksetz- und Wiederaufnahmewege quer durch das Spiel. **Reset** bedeutet hier nicht eine einzelne Funktion: Kaltstart, Standarddatensatz, Event-Neustart, Heilung, Laden und Ahnenhöhlen-Reset schreiben jeweils andere Zustandsbereiche. Der im Secret-Skills-Cave getestete Reset-Zauber ist ein eigener Rätselraum-Reset und kein Beleg für einen globalen Spiel-, Speicher- oder Konfigurationsreset.
 
-Referenzstand für die hier ergänzten Callsite-Prüfungen: Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp-Submodul `91041650eadc44c80801a24eca026ecf43689590`. Frühere Abschnitte dieser Datei wurden zu einem älteren Pin erstellt; ihre jeweiligen Fundstellen sind mit dem heutigen Pin noch gegenzuprüfen. Die unten genannten öffentlichen Funktionen tragen im Index den Status `verified`; die private ROM-Differentialprüfung wurde in diesem Auftrag nicht wiederholt. Der Ablauf wurde aus C rekonstruiert. Für die konkreten Aufrufpfade aus Spielzuständen und für sichtbare Originalspiel-Ergebnisse bleibt die Matrix teilweise offen.
+Referenzstand für die hier ergänzten Callsite-Prüfungen: Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Decomp-Submodul `91041650eadc44c80801a24eca026ecf43689590`. Einige frühe Abschnitte wurden zunächst gegen einen älteren Pin erstellt. Die historische Revision ist im flachen lokalen Submodul nicht mehr vorhanden und kann deshalb nicht direkt per Git-Diff verglichen werden; eine gezielte Prüfung der unten aufgeführten Hauptpfade wurde am aktuellen Pin ergänzt. Die unten genannten öffentlichen Funktionen tragen im Index den Status `verified`; die private ROM-Differentialprüfung wurde in diesem Auftrag nicht wiederholt. Der Ablauf wurde aus C rekonstruiert. Für die konkreten Aufrufpfade aus Spielzuständen und für sichtbare Originalspiel-Ergebnisse bleibt die Matrix teilweise offen.
 
 ## Vorläufige Reset-Matrix
 
@@ -229,3 +229,15 @@ Damit ist der Scene-Reset als gemeinsamer Teil der Begin-/Selection-Session-Sequ
 
 
 Der Boot-Handoff ist zusätzlich bis zum Sessioneinstieg verbunden: `Lufia2StartFieldSystem` (`$80:8281`) wechselt nach Bank `$83` und übergibt an `Lufia2FieldBeginSessionSetup` (`$83:ACB7`). Damit ist der Codepfad Boot-Handoff → Begin-Session → Scene-Reset quellbelegt. Die konkrete Auswahl zwischen neuem Start, geladenem Spiel und anderen Aufrufarten vor diesem Handoff bleibt anhand dieses Helpers allein offen.
+
+
+## Aktueller-Pin-Abgleich der zentralen Resetpfade (2026-12-29)
+
+Gezielt am verfügbaren Submodul `91041650eadc44c80801a24eca026ecf43689590` gegen `src/system/boot.c`, `src/field/field_scene_reset.c` und `src/system/save.c` geprüft:
+
+- `$80:8000` setzt IRQ-/CPU-Zustand, Stack und Direct Page und übergibt an den Bootcontroller. Der Bootcontroller ruft Video-Setup, Runtime-Defaults, Saveprüfung und Sound-Signaturprüfung auf. Im passenden Signaturzweig folgen Startup-WRAM-Clear, erneute Runtime-Defaults, Startupbild, Soundinitialisierung und RNG-Seedroutine. Die konkrete Save-/Continue-Auswahl bleibt ein späterer Pfad.
+- `$83:ADCA` ruft weiterhin in dieser Reihenfolge `$81:EC35`, `$82:9AA3`, `$83:ADDF` und `$83:A686` auf. `$83:ADDF` ruft vor dem Actor-/Szenenreset `$83:B062` auf. Die zentrale Reset-Orchestrierung aus dem frühen Bericht stimmt damit im aktuellen Quellstand überein.
+- `Lufia2LoadGameFile` ruft nach erfolgreichem Headercheck zunächst `$8E:B993` und anschließend `$85:C60E` auf; `Lufia2SaveGameFile` ruft `$8E:BA0D`, `$85:C954` und danach den SRAM-Schreibpfad auf. Die Trennung von Field-Snapshot und gepacktem Save-State bleibt aktuell.
+- Die benannten Reset-, Save-/Load-, Recovery- und Ancient-Cave-Funktionen existieren im aktuellen Submodul weiterhin. Diese Existenzprüfung bestätigt nicht jede frühere Detailaussage bytegenau; dafür bleiben die direkt beschriebenen aktuellen Quellpfade maßgeblich.
+
+**Beleggrenze:** Das ist eine gezielte Gegenprüfung am aktuellen Pin, kein Vergleich mit der nicht mehr lokal verfügbaren alten Quellrevision und keine erneute ROM-Differential- oder Laufzeitprüfung. Der lokale Checkout enthält keine USA-ROM/gamedata-Payload.
