@@ -967,3 +967,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Normaler Record: 10-Byte-Schritt ab `$7F:F756`; sechs Gruppenbytes, ein Flagbyte werden gelesen. Drei Schrittbytes bleiben in diesem Loader unzugeordnet. Die sechs low-order Flagbits gehen auf sechs Enemy-Flagbytes.
 - Special-Record: belegte Lesezugriffe ergeben mindestens 25 Bytes: 6 Gruppen, 6 X, 6 Y, 16-Bit EXP, 16-Bit Gold, drei Steuerbytes. Sechs WRAM-Gegnerslots und der Formation-/Spritepositionspfad sind verbunden.
 - Keine konkreten USA-Records, Gegnersemantik oder Runtimebeobachtung; Datenpayload fehlt weiterhin.
+
+### Encountergenerator mit Battle-Loader verbunden
+
+- `$81:839F` ist `Lufia2BattleGenerateEncounterRecord`; Quelle 1–254 ruft ihn mit Ressource und `X=0` auf, danach wird Recordindex 0 geladen.
+- Generator liest vier Tabellenzeiger ab `$97:BE93 + 8×Ressource`, baut die Gegnerliste abhängig von aktiver Partyzahl auf, berücksichtigt Spritebreite mit Quelllimit 25, mischt Slots und schreibt den dynamischen Gruppenvektor in den Puffer ab `$7F:F756`; der Folgepfad liest ihn als Record 0.
+- Bericht `research/battle.md` korrigiert die vorher offene Bufferzuordnung und kennzeichnet Tabellenwerte/Partygrenzen weiter als payloadabhängig.
