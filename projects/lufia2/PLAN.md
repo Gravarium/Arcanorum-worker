@@ -232,3 +232,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
 - Offen: tatsächliche Gegner-Script-/KI-Daten, Prioritätswerte und Scriptbedingungen aus den ROM-Records zuordnen; vollständigen Battle-Lifecycle samt Status-Ticks, Escape/Defeat/Victory und Feldrückkehr zusammenführen.
+
+
+### Kampf-Rundengrenze und Statuspfade am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `battle_actions.c`, `battle_status_tick.c`, `battle_status_recovery.c`, `battle_status_support.c`, `battle_followup.c`, `FUNCTION_INDEX.md`.
+- Befund: Leere Turnqueue löst Status-Tick, Timerablauf und Erholungsprüfung aus. Bit `0x01` im Actorstatus löst je betroffenem Ziel einen HP-Tick aus, dessen Berechnung den HP-Wert, Division durch 20 und RNG-Fraction kombiniert. Bei Tod werden Status/HP gesetzt und Rewards je nach Actorpfad weitergeführt. Timed-Statusflag `0x80` zählt den Timer an Effektrecordoffset 6 herunter und entfernt bei Ablauf das zugehörige hohe Statusbit. Drei weitere Statusbits werden einzeln mit Randomlimit 7 und Trefferwert 4 zur Entfernung geprüft.
+- Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
+- Offen: alle Statusbits semantisch auf Records/Spielnamen abbilden, genaue HP-Tick-Rundung verifizieren, Timer-Initialisierung und weitere Turnskip-/Statuswirkungspfadketten verfolgen.
