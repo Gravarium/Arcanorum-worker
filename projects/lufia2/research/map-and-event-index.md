@@ -53,6 +53,16 @@ Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), 9-Bit-Itemrecord-ID aus Bit 6
 - Daraus folgt nur: Map-Eventreset selbst löscht CHOICE_FLAGS nicht; Saved-Scene-Reset tut es. Session-Setup ruft den Saved-Scene-Reset sowohl über den ResetScene-Wrapper als auch in der Destinationauswahl direkt auf. FieldReloadMap beginnt mit einem Display-/Reload-Reset und ruft FieldRestore sowie LoadMapHeader auf, aber keinen ResetScene-Wrapper. Das beschreibt die direkten Childsequenzen dieser Helfer; Childroutinen können weitere Zustände ändern, daher ist daraus keine vollständige Persistenzaussage für jeden Übergang abgeleitet. Save-Restore ist inzwischen quellseitig nachverfolgt: `Lufia2CaptureFieldSaveState` und `Lufia2RestoreSavedFieldState` kopieren denselben 0x22C-Byte-Block von `$7E:077E` bis einschließlich `$7E:09A9` in den Savebuffer ab `$7E:3812` und zurück. `$7E:093B` liegt bei Offset `$01BD` innerhalb dieses Blocks; sein Snapshotbyte liegt bei `$7E:39CF`. Damit werden die 64 CHOICE_FLAGS-Bytes `$7E:093B-$7E:097A` durch Capture/Restore mitgeführt (Snapshotbereich `$7E:39CF-$7E:3A0E`). Der Save-/Load-Caller ruft Capture vor Record-/Slot-Schreiben und Restore nach dem Slotlesen auf. Das belegt ihre Mitnahme im Savebuffer und beim Laden; es belegt nicht, wann ein anderes Session-/Scene-Reset den Zustand davor oder danach löscht.
 
 
+
+### Reset-Callerpräzisierung: Scene-Clear und FieldRestore getrennt
+
+- `$83:ADDF` ist im Funktionsindex `Lufia2FieldResetSavedScene`. Der Wrapper `$83:ADCA` ruft ihn an Callsite `$83:ADD6` auf und danach `$83:A686`; in diesem Wrapper liegt zwischen diesen beiden Calls keine zusätzliche Verzweigung. Der direkte Destinationpfad `$83:AD7A` ruft ebenfalls `$83:ADDF`, danach `$83:A686`, und prüft dann `$7E:0B51` Bit 1 zur Wahl seiner Mapdestination.
+- `$83:B062` ist dagegen `Lufia2FieldRestore`. Der Map-Reload ruft es als erstes Reloadkind bei `$83:8637` auf; weitere Calls stehen in Session-Setup bei `$83:ACF9` und `$83:B220`. Diese Adresse darf nicht als Scene-Clear verbucht werden.
+- Der geprüfte `FieldRestore` setzt Präsentations-/PPU-Zustand zurück und überträgt Arbeitsbuffer nach Bank `$A6`; die direkte Routine referenziert `$7E:093B-$7E:097A` nicht. Der Befund gilt für diesen Helper und seine expliziten Transferziele. Er ersetzt keine Analyse sämtlicher Childroutinen.
+- Damit bleibt die enge Aussage: der Map-Reload-Wrapper führt den eigenen Display-Restore und den Map-Eventreset aus, aber ruft in seiner direkten Childsequenz nicht `$83:ADDF` auf. Die Session-/Destinationpfade rufen `$83:ADDF` explizit auf; dort wird der 64-Byte-Bereich gelöscht. Das sagt noch nicht, welche übergeordneten Spielsituationen jeweils in diese Pfade gelangen.
+
+Quellen: `src/field/field_scene_reset.c` (ResetSavedScene/ResetScene), `src/field/field_reload.c` (Reload-Childliste), `src/field/field_restore.c` (FieldRestore), `src/field/field_session_setup.c` (Session-/Destination-Callsites), `docs/FUNCTION_INDEX.md`.
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
