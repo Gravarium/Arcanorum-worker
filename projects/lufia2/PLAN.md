@@ -1298,7 +1298,7 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 
 ### Save-Restore-Reihenfolge bis zu den Nachchecks verfolgt (2026-12-29)
 
-- Checksumme über $3BC8–$3FFC ($0435 Bytes) wird vor Spielzustands-Unpack geprüft; mismatch kehrt vorher zurück.
+- `$81:EC56` (`Lufia2InitializeDefaultRecords`) läuft vor der Prüfsumme über `$3BC8–$3FFC` ($0435 Bytes). Bei Mismatch kehrt der Pfad vor dem Saved-State-Unpack zurück, nachdem Default-Recorddaten initialisiert wurden.
 - Bei gültigem Record: 5+5 Headerbytes, $EA Field-State-Bytes, $100 Itemcount-Bytes; Cursor danach $3DBC. Dann sieben Partyrecords, Capsule-Record und zwei gespeicherte Tails.
-- Fünf Setup-Service-Calls, aktive Partypointer-Calls zu $81:F4E9 und sieben Level-Mismatch-Checks folgen. Nicht rekonstruierte Childsemantik bleibt offen.
+- Es folgen fünf Setup-Service-Calls, die vier aktiven Party-Pointerpositionen `$0A80/$0A82/$0A84/$0A86` (nichtnull → `$81:F4E9`) und sieben Level-Mismatch-Checks. Ein nichtnulles Mismatch ruft `$81:EC56` erneut auf; Childsemantik bleibt offen.
 - Das ist eine Reihenfolge-/Offsetbestätigung, keine vollständige Bedeutungszuordnung der gesamten $0435-Byte-Spanne. Details in research/menus-and-save.md; kein ROM-/Laufzeittest.
