@@ -162,3 +162,14 @@ The reset's clear range ends at `$D133`, before these adjacent event-slot arrays
 | slot timers | `$7F:D18C-$D193` | no direct write | `PrepareMapDisplay` in session setup writes the TDC byte to all eight |
 
 Separately, `$80:E844` clears 32 four-byte event-call records at `$7F:D466-$D4E5`; it does not clear the pointer/bit/local/timer arrays listed above. This state split is why “map event reset” must not be generalized to a full eight-slot reset. The confirmed call order and caller-dependent TDC caveat remain in [the map-reset report](map-change-field-event-reset-scope.md). No ROM or runtime state capture was used.
+
+
+## Event timer tick order and re-arming behavior
+
+The source-level timer body at `$80:CBAE` scans slot indexes in ascending order, `X=0..7`. For each byte at `$7F:D18C+X`, `EventTimerSlotDue` first tests bit 7. A clear bit leaves the byte untouched. A set bit causes an 8-bit decrement, writes the decremented byte back, masks with `$7F`, and reports due only when those low seven bits are now zero. Consequently, `$81` becomes `$80` and resumes that slot on this tick; `$82` becomes `$81` and waits; `$80` becomes `$7F`, disarms, and does not resume. This is the decrement-before-dispatch rule, not a count-up or a test of the pre-decrement value.
+
+For each due slot, `EventResumeSlot` reloads the stored 24-bit script pointer from that slot's three-byte pointer record and enters the script VM. If it returns normally, the timer loop advances to the next slot and continues in the same tick; one tick can therefore resume multiple slots. The ascending scan also gives a source-order consequence: a script resumed at slot N can affect a not-yet-scanned higher slot in the same pass, while a lower slot already passed is not revisited until a later tick. This is a consequence of the visible loop and shared memory writes; whether authored game data relies on this ordering is not established here.
+
+After slots 0 through 7, a second scan checks from slot 7 down to slot 0 for any timer with bit 7 set. If one exists, it sets/tests the field event armed flag through the flag helper and finishes the timer body. If none exists, the scan's X underflow terminates the search. Thus this final reverse scan is an armed-slot existence check, not another countdown pass.
+
+The extracted body has explicit handoff boundaries: decimal mode at a due timer returns at `$80:CBCC`; a script VM boundary propagates its resume PC; and redraw work can hand off at `$80:CC0E`. These boundaries mean the C wrapper's “returned” path is not by itself evidence that a complete original frame ran. The source also requires the timer preparation to set the redraw byte and inspect the field armed flag before scanning. This report establishes source control flow and byte effects only; it does not establish real-time frame cadence, the authored meaning of timer values, or ROM-specific reachable slot combinations. No commercial ROM or runtime capture was used.
