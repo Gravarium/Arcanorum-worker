@@ -632,3 +632,11 @@ The standalone decomp CTest target registers no test because its sole `resource-
 ## Music load and request path
 
 Traced text command `$B887` through `$80:969F` and the separate play wrapper `$80:93FE` into `$80:941A`. The loader accepts A values below 100, stages a song resource from `$7E:2020`, checks header word `$3253` at `+2`, branches on header byte `+1A`, scans the 32-entry sample list, uses lookup addresses `$9A34/$9A59` and a 32-byte cache, sends header/data through `$80:9911` and mode `$12`, then returns for the caller's mode 7 (prepare) or mode 2 (play) request. Authored IDs, lookup values, byte meanings, SPC execution and PCM remain open. See [audio path report](research/audio-spc-command-and-data-paths.md). Source-only pass; no ROM/runtime check was made.
+
+## Arek appearance and hidden-trigger evidence check
+
+Searched the pinned checkout's searchable USA/Japan program listings, text-support data, decomp metadata/source, and project-side asset index for Arek/Arec and related Daos, intro, and deity terms. No positive trace of another Arek scene, secret trigger, dialogue, or named asset was found. The only relevant name hit outside this report is the enhancement/location list's “Arek Daos Shrine”; the intro NMI routine at $80:92A4 covers title/logo state progression and is not the full narrative intro. Encoded text, numeric event IDs, anonymous art, and absent ROM assets remain unexamined, so the result is “no evidence found in this source-only pass,” not proof of absence. See [Arek evidence report](research/arek-appearance-and-hidden-trigger-evidence.md).
+
+## Archive placement
+
+Confirmed the user-requested location is the separate repository folder `Gravarium/Arcanorum-worker/projects/lufia2/`, outside the CMS. The exact upstream clone basis and pinned submodule revisions are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md), and the upstream root is represented by the pinned Git submodule pointer under `upstream/Lufia2SNESRecomp`; this archive stores reports and provenance rather than copying the upstream source files into the report tree.
