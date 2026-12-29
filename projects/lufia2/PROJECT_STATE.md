@@ -54,7 +54,7 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 - Bewegung, Kollision, Interaktion, NPCs und Dialog-/Event-VM
 - Rätselbedingungen, Trigger, Gegenstände und Zustandsfortschreibung
 - vollständige Kampf-, Gegner-, Zauber-, Status-, XP- und Levelpfade
-- Inventar, Ausrüstung, Menüs, Speicherstände und Persistenz
+- Inventar, Ausrüstung, Menüs und Persistenz: SRAM-Slots, Feldsnapshot, Record-Prüfsumme, Party-/Capsule-Pack/Unpack und Restore-Vorbereitung sind quellseitig nachverfolgt; Record-Unterfelder und mehrere Handoffs offen. Der Originalpfad nutzt SRAM, keinen INI-Dateipfad.
 - Kapselmonster, Gruppenlogik und belegbare Partygrenzen
 - Grafik-/Animationsdaten und vollständige Audiozuordnung
 - Ancient Cave und prozedurale Auswahl-/Generierungspfade
@@ -63,9 +63,9 @@ Teilberichte existieren für Audio/Boot, Reset- und Wiederherstellungspfade, aus
 
 ## Nächste Arbeit
 
-1. Card-Table-Bericht in den Inhaltsindex aufnehmen.
-2. Weiter am nächsten belegbaren Spielsystem arbeiten und den Quell-Pin nennen.
-3. Pro Bericht klar angeben, welche Referenz tatsächlich vorlag und ob Laufzeit geprüft wurde.
-4. Zum Schluss eine Abdeckungsmatrix mit erledigt, teilweise, offen und nicht im Quellstand enthalten erstellen.
+1. Die vollständige Unterfeldkarte des 0x435-Byte-Saverecords und die Semantik der Restore-Handoffs verfolgen.
+2. Den PC-Recompiler auf Host-Konfigurations-/INI-Pfade prüfen, getrennt vom originalen SRAM-Save.
+3. Danach am nächsten nicht abgedeckten Spielsystem arbeiten und den Quell-Pin nennen.
+4. Pro Bericht angeben, welche Referenz vorlag und ob Laufzeit geprüft wurde; abschließend eine Abdeckungsmatrix erstellen.
 
 Der Auftrag ist aktiv. Die vorliegende Dokumentation ist Zwischenstand, keine Abschlussbehauptung.
