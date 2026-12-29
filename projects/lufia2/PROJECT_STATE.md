@@ -373,6 +373,6 @@ The new [battle status lifecycle report](research/battle-status-tick-expiry-and-
 The status-tick report now traces the immediate caller chain (`BattleRunFrame` → `$81:890A` → `$81:C600`) and confirms neither wrapper seeds DP `$54` before the tick. Its first-tick value depends on predecessor state not yet closed across all action paths; the report leaves it unknown.
 
 
-## Battle status tick width correction
+## Battle status tick scratch producer
 
-The [status tick report](research/battle-status-tick-expiry-and-recovery-cycle.md) now records the verified 65816 width flow: the caller remains at 16-bit accumulator width through the status-preserving RNG helper, and direct-page $54/$55 is a 16-bit scratch word. The first incoming word and its complete predecessor provenance remain unknown, and the instruction sequence retains its fixed-width carry/wrap behavior rather than being reduced to a guessed formula.
+The [status tick report](research/battle-status-tick-expiry-and-recovery-cycle.md) records the verified 16-bit width flow and the `$85:DCEA` producer: it stores the current actor’s HP-derived random-fraction limit to direct-page word `$54/$55`, then returns the computed fraction result. The tick combines those values with the literal 16-bit shift/add/shift sequence and overwrites the scratch word with the nonzero damage amount. Previous-turn scratch provenance is closed for this source path; raw ROM values, RNG outcomes, and runtime parity remain open.
