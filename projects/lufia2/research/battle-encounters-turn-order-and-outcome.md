@@ -31,7 +31,7 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 
 ### Outcome check
 
-- `Lufia2BattleCheckOutcome` at $85:940? snapshots statuses, then scans six party pointers and six enemy pointers. For non-null records it tests status bit $04.
+- `Lufia2BattleCheckOutcome` at $85:93B7 snapshots statuses, then scans six party pointers and six enemy pointers. For non-null records it tests status bit $04.
 - The scan maintains one byte for party-side elimination and one for enemy-side elimination. If neither side is eliminated, it returns with carry clear. When the enemy-side elimination byte remains set, the routine stores field battle result 0. Otherwise, when the party-side elimination byte remains set, it stores result 1 and clears status for each non-null party record. Those numeric values are recorded as source behavior; their UI/text interpretation is not inferred here.
 - The source tests battle control bit $80 near the terminal branch. The full caller context and all other termination causes still need tracing.
 
