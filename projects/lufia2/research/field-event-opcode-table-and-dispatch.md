@@ -29,3 +29,10 @@ The existing [byte-label inventory](event-opcode-byte-label-inventory.md) finds 
 - The dispatcher source does not establish that all table targets are reachable or that every routine has matching original-ROM bytes.
 - The existing source-only opcode inventory tool was not changed; this report complements it with the lookup and dispatch contract.
 - No emulator or game runtime was used.
+
+
+## Raw listing comparison and width caveat
+
+A targeted search of `recomp/program/usa.asm` finds the call site sequence represented as `JSR $E8B9; ASL A; XBA; LDA #$2A00; XBA; TAX; JMP ($E5A4,X)` near the `$CC35` dispatcher body. The text listing does not annotate the accumulator-width (M) state alongside this sequence. The C source explicitly requires 8-bit A and 16-bit X at the public entry and models the table offset as the full unsigned product `A*2` (so `$A7` becomes `$014E`). The raw instruction text by itself is insufficient to confirm that high-bit cases produce that same 9-bit index: the exact instruction encodings and live M/B state at this point must be checked against the exact ROM or a width-annotated trace. The lookup contract described above is therefore confirmed for the pinned C model; original instruction-level equivalence for all byte values remains an open audit item.
+
+The listing search found the indirect jump instruction but no emitted data rows identified as the 256 words at `$80:E5A4`. It is a code listing, not a byte-complete table dump. This corroborates the exact-table gap without proving the table is absent from the ROM.
