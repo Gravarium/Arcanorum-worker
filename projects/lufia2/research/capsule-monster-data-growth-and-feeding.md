@@ -45,3 +45,19 @@ On the ordinary-food branch, `$82:FAD0` is called with `A=1` and the selected me
 `Lufia2CapsuleDescribeFood` also resolves a form/tier amount through `$8E:E48A`. It compares the selected item ID against the entry returned from the Capsule item-address helper; on equality the byte amount is multiplied by three and message selector `11` is stored. The temporary amount is `$7E:154F`. The particle routine `$82:CBAF` consumes that buffer one unit at a time and increments the selected Capsule's byte at `WRAM_CAPSULE_FLAG_BYTES + selectedID` (`$7E:11C2 + ID`) until it equals the explicit limit `$20`. The menu-side finish path also checks for exactly `$20` and then routes through `$82:C78E` (form advance). The exact caller ordering between menu completion, particle application, and any delayed follow-up is not established by this static pass; no claim is made that the threshold transition always happens immediately when the final particle is applied.
 
 **Confirmed:** control-flow order, table base addresses, record-buffer fields, per-Capsule WRAM destinations, byte/word widths, and the `$20` comparison are directly represented in pinned source and the matching USA code listing. **Unknown:** table values/entry meanings, the complete call order through the menu/animation loop, and original-ROM behavior for all item/form combinations. This was source/listing inspection only; no ROM runtime or new tests were used.
+
+## Adjacent ROM table schema (values still unavailable)
+
+Cross-reference of every feeding-related table base, the adjacent referenced bases, and the indexing instructions yields the following bounded schema without extracting bytes:
+
+| ROM range/start | Source-side layout evidence | Bounded conclusion |
+| --- | --- | --- |
+| `$8E:E466` | Food tier loop reads 16-bit words and advances X by 2; next named base is form types at `$8E:E485`. | Threshold list begins here; its entry count is not proved. The 31-byte gap is not divisible by two, and the loop has no local bounds check. Do not infer the final threshold or a safe maximum from this listing. |
+| `$8E:E485` | Form-type helper indexes by one-byte form-state; next named base is food values at `$8E:E48A`. | Five byte positions lie before the next named table. Valid index range/value mapping remains table-data dependent. |
+| `$8E:E48A` | Amount lookup index is `(selected form - 1) * 4 + floor(food tier / 4)`; next named base is evolution-food at `$8E:E49A`. | A 16-byte region, structurally consistent with four rows of four byte amounts. This identifies shape only, not the values or valid form range. |
+| `$8E:E49A` | Evolution-food lookup uses `selected ID * 2`; next table starts at `$8E:E4A8`. | Seven 16-bit per-ID positions (14 bytes), matching the seven tracked Capsule IDs. |
+| `$8E:E4A8` | Reversion-food lookup also uses `selected ID * 2`; next table starts at `$8E:E4B6`. | Seven 16-bit per-ID positions (14 bytes). |
+| `$8E:E4B6` | Reversion-form lookup uses selected ID as a byte offset; the initial-level table starts at `$8E:E4C4`. | Seven byte positions (7 bytes), matching the seven IDs. |
+| `$8E:E4C4` | Initial level lookup is indexed by Capsule ID; growth factors begin at `$8E:E4CB`. | Seven byte positions (7 bytes). |
+
+These lengths are address/index-layout deductions from named source references and adjacent bases. They are **not** a byte-level ROM extraction; padding/overlap and actual contents still need validation against the exact ROM. In particular, the threshold-list length remains unresolved because its next known base begins at an odd offset relative to its word reads.
