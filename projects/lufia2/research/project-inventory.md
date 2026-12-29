@@ -14,13 +14,14 @@ Der aktuelle Arbeitscheckout liegt unter `/workspace/Lufia2SNESRecomp`:
 
 Diese Quellstände werden als Referenz für die dokumentierten Funktionen und Abläufe verwendet. Der Workspace selbst enthält keinen lokalen Checkout von `Arcanorum-worker`; dessen Projektdateien werden über den verbundenen GitHub-Zugang im oben genannten Branch verwaltet.
 
-**Transfergrenze:** Das Hauptrepo ist im Walker-Bereich als gepinntes Git-Submodul unter `reference/Lufia2SNESRecomp` verlinkt; dessen Submodule/Commit-Pins und Clone-Schritte stehen in `SOURCE-CHECKOUT.md`. Die Auditnotizen, Befundtabellen und Projektplanung liegen als eigene Dateien daneben. ROM-Dateien und extrahierte Originalressourcen liegen nicht im Walker-Ordner. Original-ROM-Dateien und extrahierte Originalressourcen liegen ebenfalls nicht im Walker-Ordner. Die exakten ROM-Kennungen stehen in `README.md`; der ROM-Bytebestand war bei den zuletzt dokumentierten Schritten nicht im Workspace verfügbar.
+**Transfergrenze:** Das Hauptrepo ist innerhalb dieses Projektordners als gepinntes Git-Submodul unter `projects/lufia2/reference/Lufia2SNESRecomp` verlinkt; dessen Submodule/Commit-Pins und Clone-Schritte stehen in `SOURCE-CHECKOUT.md`. Die Auditnotizen, Befundtabellen und Projektplanung liegen ebenfalls unter `projects/lufia2/`. ROM-Dateien und extrahierte Originalressourcen liegen nicht im Projektordner. Die exakten ROM-Kennungen stehen in `README.md`; der ROM-Bytebestand war bei den zuletzt dokumentierten Schritten nicht im Workspace verfügbar.
 
 ## Im Zielbranch vorhandene Projektdateien
 
 | Datei | Inhalt / Stand |
 |---|---|
-| `HANDOVER.md` | zentrale Übergabe: Clone-Basis, gesamter bisheriger Systemumfang, Belege, Prüfgrenzen und Fortsetzungslinks |\n| `README.md` | Ziel, Belegstatus, ROM-Kennungen, Systemübersicht und bekannte Analysefortschritte |
+| `HANDOVER.md` | zentrale Übergabe: Clone-Basis, gesamter bisheriger Systemumfang, Belege, Prüfgrenzen und Fortsetzungslinks |
+| `README.md` | Ziel, Belegstatus, ROM-Kennungen, Systemübersicht und bekannte Analysefortschritte |
 | `SOURCE-CHECKOUT.md` | geprüfte Projekt-/Submodul-Commits, Clone-Anleitung, Transfergrenze und ROM-/Laufzeit-Beleggrenzen |
 | `PLAN.md` | fortlaufender Arbeitsauftrag, Vollständigkeitsliste und datiertes Arbeitsprotokoll |
 | `research/source-map.md` | Quellen- und Modulkarten |
