@@ -75,3 +75,17 @@ cmake --build build/lufia2-capsule-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/capsule_resume_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-capsule-resume-test
 build/lufia2-capsule-resume-test
 ```
+
+
+## Reproducible SPC transfer-progress checks
+
+`tools/spc_progress_test.c` exercises the extracted header/payload progress helpers over a synthetic 24-bit memory bus. It checks ordinary cursor advancement, 16-bit source wrap and source-bank rollover (including bank-byte wrap), 16-bit remaining-count wrap, the payload two-byte decrement/more threshold, and the 8-bit sequence increment wrap. It does not emulate CPU-port handshakes, run the SPC driver, inspect a ROM, or test sound data.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively and building the standalone decomp library as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/spc_progress_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-spc-progress-test
+build/lufia2-spc-progress-test
+```
+
+The current run passed 12 synthetic checks. This is separate from CTest, which registers no tests in the current root build.
