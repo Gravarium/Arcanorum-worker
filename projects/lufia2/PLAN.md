@@ -798,3 +798,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Ein getroffener Punktrecord liefert über `$80:E7FA` den Eventlistenindex an `$80:E722`; der Eventresolver prüft den Eintrag und legt bei Scriptbasis ungleich `$FF` einen Slot an.
 - Acht Slots: der erste nicht-armed Timer wird gewählt; Startwert `$81`, Scriptpointer/Bank und Probe-X/Y werden gesichert. Bei voller Belegung fällt die Quelle auf Slot 0 zurück. `$80:CBAE` zählt armed Timer herunter und setzt fällige Scripts im Framepfad fort.
 - Bericht: `research/map-and-event-index.md`. Per-Map-Pointer-/Scriptwerte und Laufzeitverhalten bei voller Slotbelegung bleiben payload-/runtime-offen.
+
+
+### Event-Wait/Resume-Pfad ergänzt am 2026-12-29
+
+- Wait-Opcode `$11` speichert Timerwert mit Armed-Bit sowie Fortsetzungs-Y und Scriptbank je Slot. `$80:CBAE` stellt den 24-Bit-Scriptzeiger wieder her und führt den Event-VM-Dispatcher fort.
+- End disarmt den Slot; Yield pausiert ihn. Der Quellstand begrenzt einen VM-Lauf auf 4096 Opcodes und Fork-/Call-Nesting auf 8.
+- Bericht: `research/map-and-event-index.md`. Wait-Randwerte, Latenz und Original-Laufzeitverhalten sind nicht geprüft.
