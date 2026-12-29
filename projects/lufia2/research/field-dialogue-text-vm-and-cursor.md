@@ -163,3 +163,15 @@ Die Quellroutine `Lufia2SceneScriptFindRecord` liefert noch genauere Suchregeln:
 - Im `FindRecord`-Suchloop steht kein eigener Zähler-/Budgetabbruch; der gezeigte Pfad endet am `$FF`-Sentinel oder bei einem Handler-Handoff/unerwarteten CPU-Kontext. Daraus folgt keine Aussage über reale ROM-Datenintegrität oder das Verhalten außerhalb der modellierten Funktionsgrenzen.
 
 Die Recordform und das Ende sind Quellcodefakten. Die Datenbytes an den mapabhängigen Scene-Basen, die konkrete Anzahl an Schlüsseln, alle existierenden Keys und der genaue inhaltliche Sinn von Gruppenoffsets `X=4`/`X=6` bleiben offen.
+
+
+## Scene-Bootstrap: Start-, Transition-, Resume- und Map-Text
+
+`scene_bootstrap.c` ergänzt den Event-Control-Pfad um eigene Szenenstart-Routen:
+
+- `Lufia2SceneRunInitialRecord`, `Lufia2SceneRunTransitionRecord` und `Lufia2SceneRunResumeRecord` rufen denselben Saved-Record-Pfad mit A=`0`, `1` bzw. `2` auf. Dieser Pfad setzt X=`2`, sucht über `Lufia2SceneScriptFindRecord`, schreibt einen Trefferpointer nach `$7E:09B7`, setzt den Textzustand zurück, führt die Textengine aus und räumt danach Textzustand/-control auf.
+- `Lufia2SceneRunStartRecord` nutzt ebenfalls den Record-Finder; bei Nicht-Fund (`Y=$FFFF`) wird der Textstart übersprungen. Der genaue inhaltliche Sinn der Recordcodes 0/1/2 ist nur als Funktions-/Callerbezeichnung sichtbar, nicht aus ROM-Daten verifiziert.
+- `Lufia2SceneRunMapText` berechnet `mapID*8` in derselben `$87:8010`-Tabelle, liest jedoch einen zweiten Pointer-/Bank-Paarbereich bei Tabellenoffset `+3/+5` statt dem Scene-Record-Basis-Paar `+0/+2`. Der Zielpointer wird banknormalisiert und als `$7E:09B7` gespeichert; danach setzt die Funktion `WRAM_SCENE_RECORD_BASE` temporär auf `$8000` und stellt den vorigen Wert nach dem Textengine-Aufruf wieder her.
+- `Lufia2SceneResetTextState` löscht nur Battle-Display-Mode, Scene-Text-Auxiliary und `TEXT_STATE`. `SceneBootstrapClearText` löscht `TEXT_STATE` und `SCENE_TEXT_CONTROL`. Dies sind konkrete begrenzte Text-Resetmengen, kein pauschales Löschen aller Scene-/Dialog-WRAM-Felder.
+
+Der Quellcode zeigt damit getrennte Einstiegspfade für saved scene records und map text sowie ein temporäres Basis-Override. Die exakten Tabellenbytes, Recordinhalte, Texte, Aufrufhäufigkeiten und Original-Runtime-Reichweite sind offen.
