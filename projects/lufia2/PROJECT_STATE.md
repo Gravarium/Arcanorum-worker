@@ -149,3 +149,8 @@ Marker synchronization occurs in the status-message path; shared frame-input upk
 ## Battle status marker reorder
 
 Party formation swaps move IDs, battler pointers and complete four-byte marker records together, while Capsule slot 4 remains outside party reorder. This closes the source-level question of whether an ordinary party swap leaves an actor's status marker behind. Visual/runtime confirmation remains open.
+
+
+## Command and turn status masks
+
+Source distinguishes no-command mask $3C from no-turn mask $2C. The former includes the selected-turn marker $10, while the latter excludes it; party command entry can skip an already-selected slot and the queued action can still execute. This is now documented in the battle report. Runtime behavior remains untested.
