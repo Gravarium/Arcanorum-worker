@@ -114,6 +114,12 @@ Im geprüften Source werden die Maprecord-Byte-7/Byte-8-Arrays explizit nur von 
 
 `Lufia2FieldResetObjectAnimation` schreibt in seinem Bitpool-Loop die Bytes 0 bis 7 (jeweils über ein 8-Bit-Store), nicht Byte 8; sein Wert kommt aus `cpu->direct_page`. Ob/wo Byte 8 vor oder nach diesem Helper anderweitig initialisiert wird, bleibt offen. Der Text-Party-Dispatcher routet außerdem den Helper `$83:8AC9` (Bit-Test) durch seine Child-Service-Tabelle.
 
+### Event-/Textoperand für Object-Bit-IDs
+
+Der Eventoperandhelper `$83:E9B0` dekodiert ein Byte so: `$00..$BF` bleibt unverändert; `$C0..$FA` wird durch Subtraktion von `$C0` zu `$00..$3A`; `$FB..$FF` wechselt in den Eventvariablenpfad. Damit können nichtvariable Eventliteral-Operanden bis `$BF` als Bit-ID an `id >> 3` gehen, obwohl der gespeicherte Pool nur Byteoffsets `0..8` abdeckt (ID `0..$47`). Der `$FB..$FF`-Variablepfad hat in dieser Analyse keinen nachgewiesenen Maximalwert. Der Text-Party-Befehl `TEST_OBJECT_BIT` liest ein folgendes Byte und ruft denselben Bit-Testhelper auf; ein data-seitiges Limit ist nicht sichtbar.
+
+Das ist eine Quellcode-Reichweitenwarnung, keine bestätigte Beschädigung: Ohne ROM-Event-/Textdaten ist nicht belegt, ob tatsächlich IDs über `$47` aufgerufen werden, ob ein überlappender Bereich absichtlich genutzt wird oder ob eine zusätzliche Laufzeitkonvention die Werte begrenzt. Für Tests wäre ein synthetischer ID-Sweep nützlich, aber er könnte authored Datenreichweite nicht ersetzen.
+
 Die tatsächliche semantische Bedeutung aller übrigen Bits und Headerbytes erfordert weiteren Konsumentenabgleich und konkrete ROM-Datensätze. Die neutralen Namen „state“ und „properties“ sind Arbeitsnamen aus den WRAM-Feldern und kein vollständiges Designschema.
 
 ## Abgegrenzte Fakten
