@@ -442,3 +442,8 @@ The spell report now separates the text-event grant handler (`$80:A489` → `$82
 ## Shop member spell eligibility and duplicate state
 
 Traced `$82:E691->$82:E6BE`: the selected spell is checked for each active menu-party member against that member's applicability mask and 36 spell-list bytes at `+$96`. The exact state bytes passed to child `$86:8CF5` are 2 when inapplicable, 3 when already present (stored bytes are masked with `$7F` for comparison), and 0 when applicable but absent from the list. This resolves the shop's per-member presentation/check states; the subsequent purchase/commit caller's full gating and user-facing state names remain open. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
+
+
+## Spell shop purchase commit order
+
+The `$82:E167` route checks the selected price against 24-bit gold via `$82:9855` without mutation. If the subtraction leaves carry set, it calls `$82:983D` to charge, `$82:9971` to resolve the selected member record, `$82:E1DE` to insert the selected spell at the first `$FF` of the `+$96` list, then `$82:DE75` for post-transaction handling. This confirms price-check/charge/write order. Duplicate and applicability checks exist in per-member preparation, but input/UI enforcement connecting that state to every commit route remains open. See [the spell report](research/spell-learning-field-use-and-data-contract.md).
