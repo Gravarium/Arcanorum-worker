@@ -253,3 +253,6 @@ The initializer data source `$85:B2A1` is outside the checked-in USA code listin
 
 
 On the normal map-3 setup path, `$83:B5AD` selects the map's scene-record base/bank before `StartSessionMap`. Its reload-bit-0 branch calls `$80:C12E` with A=`$02` (from `$7E:05B8`) and X=`$0004`; the finder compares A against keys in the map-specific scene-record list. The returned Y is written to `$7E:09B7`, then event-control setup `$83:BB76` and text-engine step `$80:9CB8` run before the field-loop handoff. The lookup algorithm is source-mapped; presence/value of key `$02` and the selected script bytes are not available without the map-3 payload.
+
+
+The map-specific scene-record pointer table at `$87:8010` is also omitted from the checked-in USA listing (there is no bank-$87 `org` section). Thus the source can identify the map-ID index and record-search key but not the Map 3 base/bank or initial script target.
