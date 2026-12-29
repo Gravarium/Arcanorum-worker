@@ -289,3 +289,7 @@ Outcome scan `$85:9418` checks four party and six enemy pointers; non-null recor
 ### Battle exit contact-rescan link
 
 The `$83:B8BF` call in field return is indexed as `Lufia2FieldProbeActorContact`; the field-trigger implementation scans actor slots 8–39 for contact/overlap and checks contact edges. Ordinary non-`$FF` source return therefore re-enters this scan before `$80:E722` resumes the field path. The exact actor/event is map-data dependent. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [field trigger report](research/field-event-trigger-and-condition-paths.md).
+
+### Post-battle event list entry
+
+After the field contact rescan, the transition calls `$80:E722` with `X=0`, `Y=$000C`; the event VM uses `Y/2`, so this selects list entry 6 relative to the current field event base. If the base bank is active and a matching condition/script exists, the VM allocates a free event slot and stages its pointer/bank and context. Map-specific script contents and conditions remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md) and [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
