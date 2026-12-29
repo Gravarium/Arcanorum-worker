@@ -358,4 +358,7 @@ The target-action report now maps the eight-step add/remove status chance mask p
 The status-roll analysis is now connected to the `$80:8299` RNG scaling contract: a limit-100 call returns `0..99`, and the add/remove merges use a sample-below-chance threshold for chance bytes `0..100`. This establishes operation order, not original frequency or table values. The synthetic four-case step fixture uses in-range values and passes locally.
 
 
-A local synthetic regression sweep reran the seven listed battle/capsule harnesses and passed 256 checks total (5 action bias, 4 actor bias, 11 multi-target scaling, 1 empty target mask, 6 Capsule action-pointer arithmetic, 225 Capsule turn eligibility, 4 status-roll first-step checks). These fixtures do not use original ROM data or validate live gameplay.
+A local synthetic regression sweep reran the eight listed battle/capsule harnesses and passed 268 checks total (5 action bias, 4 actor bias, 11 multi-target scaling, 1 empty target mask, 6 Capsule action-pointer arithmetic, 225 Capsule turn eligibility, 4 status-roll first-step checks, 12 action-record pointer checks). These fixtures do not use original ROM data or validate live gameplay.
+
+
+The action-record pointer report now follows `$85:CDFA` slot arithmetic and the party staging writes to `$7F:0000+X`. Its 12-case synthetic lookup test checks arithmetic against fixture table pointers; the table contents and handoff from the 12-byte command record to the 136-byte DP `$B5` source action remain open.
