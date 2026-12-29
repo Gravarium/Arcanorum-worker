@@ -1354,3 +1354,11 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Feldkontakt speichert Direct Page als Source und Actor-ID−$50 als Resource. FieldTriggerChild hält den belegten Caller auf Direct Page 0.
 - Loader Source 0 liest den Resource-Slot; $85:EEA1 schreibt Restgruppen zurück auf denselben Slot. Das schließt die statische Datenkette für diesen Feld-Actor-Pfad; ob und wann der Actor im Laufzeitspiel denselben Slot erneut nutzt bleibt offen.
 - Weltkarten-Source 1 und Scriptbattle-Source $FF bleiben getrennte Pfade. Details in research/battle.md und research/world-map-and-encounters.md.
+
+
+### Feld-Actor-Exitzustand und Hide/Reveal verkettet (2026-12-29)
+
+- Nach Source-0-Battle wird Contact Type 1 als Songcall mit $099D ausgewertet; anschließend wird Actor-ID aus Resource+$50 rekonstruiert.
+- Type 2 setzt Primary-Timer 2 und ActorFlag $10. Andere Types setzen Statebit $04, Flagbit $20 und löschen Map-Occupancy.
+- Hide/Reveal-Paare sind statisch verbunden: späterer Reveal löscht Hidebit/Flag und startet Encountergenerierung für Actor-ID−$50. Welcher Event-/Cameraaufruf den Reveal in einer konkreten Map erneut auslöst bleibt offen.
+- Contact-Class-Code-Semantik und konkrete Map-Laufzeitpfade bleiben datenabhängig; Details in research/battle.md und research/field-and-collision.md.
