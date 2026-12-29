@@ -1,0 +1,51 @@
+# Spell learning, field use, and data contract
+
+This report maps the source-backed spell paths that are currently visible in the pinned decompilation. It is not a full spell catalog: the ROM tables and all battle effect scripts are not available as raw data in this workspace.
+
+## Confirmed source facts
+
+### Record lookup
+
+- The spell ID is held in direct-page work byte `$0A0B`. `SpellRecordAddress` reads its low byte, multiplies it by two, looks up a 16-bit relative offset through the table at `$95:FA5B), then adds `$FA5B` to form the address in bank `$95`.
+- `Lufia2LoadSpellRecord` follows that pointer and copies 20 bytes into the menu name buffer beginning at `$0B77`: eight bytes, a TDC-derived terminator byte, then eleven more bytes. This is the source routine's copy shape; text encoding and exact record semantics are not inferred here.
+- Separate helpers read bytes at record offsets `$08`, `$0A`, and `$0C`. The loader/consumer paths also read record-buffer fields at offsets `+9`, `+0C`, `+0D`, and `+12`; their meanings depend on the caller. The decompilation does not justify assigning one global semantic name to every such byte.
+
+### Learned spell lists and menu grouping
+
+- A member's spell list is addressed at member-record offset `+$96`; the code scans 36 byte slots and treats `$FF` as an empty slot.
+- The learn path first loads the selected spell record, tests the member's entry in the ROM member-mask table at `$8E:D8BB` against the record applicability byte at `WRAM_RECORD_BUFFER + 11`, and only then scans for an existing copy or the first `$FF` slot. It stores a spell ID in the first empty slot; if the spell is ineligible, already present, or no slot is free, the routine returns the failure carry state.
+- Menu preparation scans all 36 slots. For each non-`$FF` spell it reads record byte `$08`, tests bit `$40`, and places the ID into one of two temporary groups. This confirms a two-group partition by that bit, not the human-facing names of those groups.
+- Spell-list selection and spell-record selection are separate work bytes (`$0A03` and `$0A0B`). The source keeps both during use; treating them as interchangeable would lose a real distinction.
+
+### Field-menu use
+
+- Before use, the menu loads the spell record and reads cost from `WRAM_RECORD_BUFFER + $0D`. The member's available MP is read from the selected member record at offset `+$13`; insufficient MP rejects the attempt.
+- The record byte at `WRAM_RECORD_BUFFER + 9` is checked for bit `$40`. A clear bit rejects the field-menu use path.
+- Record byte `WRAM_RECORD_BUFFER + $0C` chooses between two flows: zero goes through the no-target branch; nonzero enters target selection.
+- For a targeted use, the routine records the selected target mask, validates the requested target, resolves the spell's script operand from record offset `+$12`, and routes through the shared action/script execution helpers. MP subtraction is a separate later routine: it reloads the member pointer and subtracts the stored byte cost.
+- Failed affordability, invalid use flags, cancelled target selection, or target validation failure return before the successful apply/consume path. Exact effects are delegated to the shared script/action engine and depend on spell table/script data.
+
+### Battle command entry
+
+The battle-script spell-action handler reads a spell ID operand, obtains the cost through spell record byte `$0C`, compares it against a value returned by the battle-stat helper, and checks bit `$02` of another battle-stat result. The source then creates different action-code/condition values for usable and rejected casts. On the usable path it loads the spell record and copies spell-name data for battle presentation. The called stat selector meanings and all resulting spell effects are not established by this bounded trace.
+
+## Evidence classification
+
+- **Confirmed:** lookup arithmetic, listed source offsets, 36-slot list scan, `$FF` sentinel, applicability-mask test, byte-`$08` bit-`$40` grouping, menu cost/flag/target/script dispatch order, and separate MP subtraction are visible in the pinned source.
+- **Inference:** table entries and record offsets carry the intended gameplay meanings implied by local names and call context. These need concrete ROM records and complete callers to validate.
+- **Unknown:** spell names/values from the original table, every field's meaning, every spell's event/effect script, full battle targeting and costs, and original runtime parity.
+
+## Sources
+
+- `lib/lufia2-decomp/src/item/item_records.c`
+- `lib/lufia2-decomp/src/item/menu_application.c`
+- `lib/lufia2-decomp/src/menu/menu_list_actions.c`
+- `lib/lufia2-decomp/src/menu/menu_list_sort.c`
+- `lib/lufia2-decomp/src/menu/menu_screen.c`
+- `lib/lufia2-decomp/src/menu/menu_shop_spell.c`
+- `lib/lufia2-decomp/src/party/capsule_abilities.c` (shared learn-selected-spell routine)
+- `lib/lufia2-decomp/src/battle/battle_script.c`
+- `lib/lufia2-decomp/src/system/wram.h`
+- `lib/lufia2-decomp/include/lufia2/item.h`
+
+Pinned repository revisions and ROM availability are recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md).
