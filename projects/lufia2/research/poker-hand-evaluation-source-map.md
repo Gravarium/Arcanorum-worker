@@ -1,0 +1,28 @@
+# Poker hand evaluation source map
+
+## Scope and evidence
+
+This is a static trace of recovered poker hand preparation, evaluation, classification, and seat ordering. Evidence is the pinned source in `lib/lufia2-decomp/src/menu/poker_results.c`, poker control flow in `menu/poker.c`, the matching USA listing region around bank-$84 offsets `$BB2F-$BC77` and `$C3B4-$C55A`, plus WRAM aliases in `src/system/wram.h`.
+
+The report records machine-level fields and branches. It does not claim exact card/table bytes or original runtime parity.
+
+## Confirmed source facts
+
+- Each hand uses five 16-bit card words in a ten-byte work area. The evaluator masks low byte values when grouping/ordering ranks and masks high byte values when testing the suit/flush condition.
+- `Lufia2PokerPrepareHandRanks` copies five words into a work area, prepares a per-seat visible-card count, then sorts the words by low-byte rank. A branch can zero the final work word and decrement the visible count when a non-current seat is being displayed. The source does not label this display state as a final showdown rule.
+- Repeated-rank measurement scans the sorted work words. It counts matches against the current low-byte rank, accumulates a rank-group count, records group size/row data, and stores the group's rank value. These are stored in separate per-seat arrays (`POKER_RANKS`, `POKER_ROWS`, and `POKER_VALUES`).
+- If the repeated-rank field is nonzero, the evaluator follows that branch rather than attempting straight/flush measurement. Otherwise it measures sequential low-byte ranks and matching high-byte suit values. A completed straight writes class code 4; a completed flush ORs bit 3 into the class field. The straight helper includes a special wrap check for the rank value it compares against 13 and can rewrite the work value to 14. These are observed byte values, not card-face names.
+- `Lufia2PokerClassifyHand` converts the stored group/class fields into a compact numeric sort weight and a secondary row field. The source uses separate weights for repeated-rank cases, straight, and flush combinations; without the game-facing labels for every internal class, the report leaves the numeric codes intact.
+- `Lufia2PokerRankHands` evaluates four seat entries and performs an insertion-style ordering using rank weight first and the stored high value second. It swaps the associated seat-order word with the other ranking fields. Strict lower-than comparisons leave equal rank/value entries in their prior relative order in this pass.
+- The round controller branches to the tie presentation when its result accumulator is zero; otherwise it runs pot-award and replay handling. The evaluator report does not infer a player-facing tie message beyond that control-flow branch.
+
+## Evidence boundaries
+
+- Internal class/row codes are machine values. Assigning labels such as pair, full house, or straight flush to every code needs a complete data/score-table cross-check and/or verified game references.
+- The card byte encoding is inferred only from the source masks and comparisons; raw card records and deck permutation data are not included here.
+- The visible-card branch is mapped as a work/visibility change. Its precise interaction with every betting phase and showdown caller needs a separate caller trace.
+- No exact ROM, deterministic deck fixture, or poker runtime trace was available. No complete odds or opponent-decision model is claimed.
+
+## Reproduction pointers
+
+Inspect `PokerPrepareHandRanks`, `PokerCountCardMatches`, `PokerMeasureHand`, `PokerClassifyHand`, `PokerRankHands`, and `PokerResolveShowdown` in `src/menu/poker_results.c`; compare to the USA listing at the corresponding bank-$84 routines. See also `src/menu/poker.c` for the controller branch between tie and pot award.
