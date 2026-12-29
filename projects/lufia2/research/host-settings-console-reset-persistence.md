@@ -1,6 +1,6 @@
 # Host settings, console reset, and persistence boundaries
 
-Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, especially `src/main.c`, `cmake/Lufia2LauncherFeatures.cmake`, and the pinned `recomp-ui` revision `b36636d4baf3c166c89f1ce91f16f9b248ca287b` selected by `CMakeLists.txt`.
+Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, especially `src/main.c`, `cmake/Lufia2LauncherFeatures.cmake`, and the pinned `snesrecomp` dependency revision `678b0656de909ffb9b762ff32dabc9e13425c811` selected by `CMakeLists.txt`.
 
 ## Confirmed host configuration flow
 
@@ -48,3 +48,17 @@ Next, map the exact SRAM migration/save/load paths and parser fallback behavior.
 In the desktop startup path, config.ini is created only when the file cannot be opened; an existing malformed or partial file is left in place and then read. After the generic ParseConfigFile call, Lufia applies its local visual/feature readers. ReadIniText and ReadIniBool compare section/key names case-insensitively, trim surrounding whitespace, and strip text from the first # or ; before parsing. They return the first matching key. ReadIniBool accepts 1/true/on and 0/false/off; an unknown literal, missing key, or unreadable file returns the caller-provided fallback. ReadIniText reports a match even if snprintf truncates the value to the destination buffer, so callers do not receive a truncation signal.
 
 The local visual defaults/invalid-value outcomes are: output Vulkan off unless a compiled Vulkan build reads OutputMethod=Vulkan; VisualPreset CleanHD unless value is Original; HDMode7 2x when absent or invalid; filter off; bottom scanline hidden unless explicitly Off/0; motion interpolation off; high refresh off unless PresentRate is Display/On; PresentRateHz zero unless atof(value) yields a positive number below 1000; accepted values are rounded after multiplication by 1000, and atof's numeric-prefix behavior is not separately rejected; perspective on unless Off/0. For Lufia feature booleans, FixSoundMenu and AchievementSound default true, FrueLufia and WrathOfFoomy default false; platform.ini VSync defaults true. The full launcher-owned config schema and ParseConfigFile's malformed-value behavior are external to this local reader trace and remain open.
+
+
+## Generic launcher parser boundary
+
+The previously unresolved parser behavior is now source-mapped in the pinned `snesrecomp` dependency at `runner/src/desktop/mmx_config.c` and `runner/src/util.c` (revision `678b0656de909ffb9b762ff32dabc9e13425c811`). This parser runs before Lufia's local `LoadVisualConfig` and feature reads.
+
+- `ParseConfigFile` seeds host defaults first, then reads `config.ini` (or the explicit `--config` path); the source comment says the old `config.user.ini` layer is gone. It does not search alternate filenames.
+- The generic parser recognizes `[Video]` and `[Emulation]` as host-owned sections, but not `[Lufia2Features]`. That section therefore emits an “Invalid .ini section” diagnostic and its entries are ignored by this parser. Lufia's later local readers still open the same file and process those feature keys.
+- Readable files are parsed line by line. A malformed key/value or an invalid value logs an error and parsing continues; the file-level call still reports success. Missing/unreadable files warn but retain the seeded host defaults. Thus a partly malformed existing file is neither wholesale-reset nor wholly rejected.
+- `!include` is resolved relative to the including file, parsed immediately in place, and limited to nesting depth 10. Consequently, later valid assignments overwrite earlier ones, including assignments from an include when the parent file has a later duplicate key. Unknown/invalid sections do not contribute values.
+- The generic boolean parser accepts exactly case-insensitive `0/1`, `false/true`, `no/yes`, and `off/on`; trailing characters make the value invalid. Invalid booleans leave the pre-seeded or previously assigned value intact. This differs from Lufia's local boolean reader, which accepts only `1/true/on` and `0/false/off` and returns the Lufia caller's explicit fallback on an invalid literal.
+- These are distinct readers of the same file: the generic host parser applies recognized host keys in file order; the Lufia reader later searches for the first matching local key. Do not treat duplicate-key precedence as uniform across the entire INI schema.
+
+**Evidence class:** confirmed from pinned source. No build, test, emulator session, ROM read, or live config fixture was used in this pass.
