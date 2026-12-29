@@ -101,3 +101,7 @@ Continued source audit in `text_engine.c`/`text_script_commands.c`. Documented `
 ## Field trigger and condition path
 
 Added [field-event-trigger-and-condition-paths.md](research/field-event-trigger-and-condition-paths.md). It maps the source-defined point-record search, selector-to-event-start mapping, separate position-event entry, and condition families for leader position, map cells, and object groups. Concrete map tables, staged record bytes, NPC/script joins, ROM opcode values, and runtime reachability remain open. Source-only inspection; no ROM, build, tests, or emulator run.
+
+## Map-record staging and alias audit
+
+Added [field-map-record-staging-and-wram-aliases.md](research/field-map-record-staging-and-wram-aliases.md). It distinguishes uses of `$7E:F000` by record family and documents the ordinary/Cave map-header source selection, `$83:057D` load call, and later 10-byte header-record traversal. The loader child’s full copy semantics and concrete original data offsets remain open; no ROM/runtime/build/test validation was performed.
