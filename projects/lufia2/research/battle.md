@@ -540,3 +540,15 @@ Der Aufruferpfad verbindet Gegnerturns mit dem zuvor dokumentierten Battler-Scri
 **Abgrenzung:** Queue-Reihenfolge und Dispatch erklären, wann der Enemy-Scriptpfad aufgerufen wird, aber nicht die Enemy-AI-Wahl. Gewichtungen, konkrete Actionrecords, Scriptoffsets und Aktionssequenzen liegen als ROM-/gamedata-Payload außerhalb dieses Checkout-Belegs. Die Schwellenbedeutung und Bindung der 16-Bit-Priority für Gleichstände ist aus den hier verfolgten Helfern allein nicht weiter interpretiert.
 
 **Fundstellen am Decomp-Pin:** `battle_turn_order.c` (`$81:C254`, Queue-Insertion), `battle_turn_queue.c` (3-Byte-Einfügen), `battle_actions.c` (`$81:890A`, `$81:A79A`, Enemy-/Party-/Capsule-Actionroute), `battle_action_work.c` (`$85:CDD0`, `$85:CDFA`), `battle_action_script.c` (`$81:B1C9`).
+### Actorbyte zum Actionrecord: Pointerauflösung
+
+Der Enemy-Arm von `Lufia2BattlePrepareAction` ruft `$85:CDD0` auf, bevor er `$81:B1C9` startet. Der Actionrecordloader ruft `$85:CCCE` zum Leeren des Actionwork auf und danach `$85:CDFA` mit dem Actorbyte.
+
+- `$85:CDFA` speichert das Actorbyte in Scratch und testet Bit 7. Ist Bit 7 gesetzt, wird der Seitenoffset auf 6 gesetzt; sonst bleibt er 0.
+- Eine Schleife schiebt den Actorbyte nach rechts, bis das erste gesetzte Bit in Carry erscheint; der Schleifenzähler zählt dessen Position. Diese Position plus Seitenoffset ergibt den Index.
+- Der Index wird verdoppelt und liest einen 16-Bit-Pointer aus der Tabelle bei `$85:9EEC`. `$85:CDD0` kopiert anschließend 12 Bytes von `$7F:0000 + X` in den Zielrecord, dessen 24-Bit-Adresse im Direct-Page-Pointer `$B8` steht.
+- Damit ist der geometrische Auswahlalgorithmus codeverifiziert: Actorbit → Seitenoffset → Index → Pointertabelle → 12-Byte-Recordtransfer. Die Werte der Pointertabelle und die semantischen Namen der zwölf Recordquellen sind aus diesem Quellstand nicht sicher ableitbar.
+
+**Grenze:** Der Pointerindex wird aus der Actorbitmaske bestimmt; daraus folgt nicht, dass die daraus gelesenen 12 Bytes den vollständigen Gegner-AI-Zustand enthalten. Sie sind der Actionrecord, den dieser Dispatcher lädt, bevor er den Battler-Scriptresolver aufruft. Die Beziehungen zu Scriptoffset, Gegnerverhalten und Actionparametern bleiben payloadabhängig.
+
+**Fundstellen:** `battle_actions.c` (`$81:A79A` Enemy-Arm), `battle_action_work.c` (`$85:CDD0`, `$85:CDFA`), `battle_action_script.c` (`$81:B1C9`), `battle_turn_order.c` (`$81:C254`); Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
