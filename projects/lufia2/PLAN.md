@@ -838,3 +838,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Ergebnisroutine: Gruppenstatus über nichtnullen Recordpointer und Statusbit $04; Enemyende schreibt Ergebnis 0, Partyende bei weiter vorhandenem Gegner Ergebnis 1 und leert anschließend Party-Statusbytes.
 - Feldrückkehr: Resultat 1 auf Map $F0/$F1 ruft Ancient-Cave-Defeat $84:8B9C; auf anderen Maps geht es nach $83:ACEF (Sessionauswahl). Der normale Ausgang geht über Feldtransition und Eventstart $80:E722.
 - Dateien: research/battle.md und research/initialization-and-resets.md. UI-/Game-Over-/Continue-Bedeutung, Heilung und ROM-Laufzeit bleiben offen; dies ist ein Quellpfadbefund.
+
+
+### $7E:0B51-Caller eingegrenzt am 2026-12-29
+
+- Geprüft: field_session_setup.c, save_menu_dispatch.c, battle_results.c und alternate_display.c am gepinnten Decomp-Submodul.
+- Session-Setup liest Bit 7 für Resume/Destination und Bit 2 für die Zielauswahl. Das Save-Menü schreibt dort auch WRAM_MENU_LIST_INDEX und löscht das Byte in einem eigenen Slotpfad; BattleResults und AlternateDisplay lesen andere Bits desselben Bytes.
+- BattleCheckOutcome und FieldBattleTransition schreiben $7E:0B51 nicht direkt. Keine globale Bitbedeutung und keine Game-Over-Deutung daraus abgeleitet.
+- Bericht: research/initialization-and-resets.md. Offen: übergeordnete Caller-Initialisierung vor $83:ACEF sowie Laufzeitwert im normalen Kampf-Niederlagepfad.
