@@ -397,3 +397,8 @@ Traced `$82:C683` from selected-record load through its special-form and normal-
 ## Capsule food table layout bounds
 
 Cross-referenced feeding table base constants and index widths. Recorded a 16-byte amount region; seven two-byte positions for each per-Capsule evolution/reversion item map; and seven-byte regions for reversion forms and initial levels, each bounded by the next named table base. Left the food-threshold table count explicitly unresolved: word reads advance by two, but the next named base is at an odd offset and the loop itself has no range check. Updated the capsule report and coverage. These are source-layout deductions only; no ROM bytes or values were read.
+
+
+## Capsule form-state consumer cross-check
+
+Followed the initial-level and form-type table bases to their setup/refresh consumers. New Capsule creation writes form-state 1 and selects an initial-level byte by Capsule ID; the seven-ID form refresh loop maps each nonzero per-ID form-state through `$8E:E485` into the separate mapped-form array. Recorded that the selected/menu form value is distinct from the per-ID form-state. Updated the capsule report and coverage. Full index domain and mapping values remain table-data unknowns; no ROM/runtime check was made.
