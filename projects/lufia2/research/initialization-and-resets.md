@@ -226,3 +226,6 @@ Damit ist der Scene-Reset als gemeinsamer Teil der Begin-/Selection-Session-Sequ
 **Nicht belegt:** fachliche Namen für DP `$47.bit7` und `$7E:0B51.bit7`, der vollständige externe Caller-/Title-Menüpfad für jede Kombination, sowie ob jede Sessionaufnahme „Continue“ oder ein anderer Übergang ist. Die Bits werden deshalb als Branch-Gates dokumentiert und nicht als benannte Spieloptionen interpretiert.
 
 **Fundstellen:** `src/field/field_session_setup.c` (`$83:ACB7/$83:ACEF/$83:ACF5/$83:ACC3/$83:ACF9`), `field_scene_reset.c` (`$83:ADCA/$83:ADDF`), `field_restore.c` (`$83:B062`), `docs/FUNCTION_INDEX.md`. Diese Prüfung ist source-only und keine ROM-/Runtime-Validierung.
+
+
+Der Boot-Handoff ist zusätzlich bis zum Sessioneinstieg verbunden: `Lufia2StartFieldSystem` (`$80:8281`) wechselt nach Bank `$83` und übergibt an `Lufia2FieldBeginSessionSetup` (`$83:ACB7`). Damit ist der Codepfad Boot-Handoff → Begin-Session → Scene-Reset quellbelegt. Die konkrete Auswahl zwischen neuem Start, geladenem Spiel und anderen Aufrufarten vor diesem Handoff bleibt anhand dieses Helpers allein offen.
