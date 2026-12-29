@@ -18,6 +18,18 @@ The routine reads and writes a staged target-action work area. Its local constan
 
 The field names are the decompilation's semantic labels. Their use in this routine is directly visible; no complete producer/table catalog is implied.
 
+## Producer: target count and per-target action copy
+
+`Lufia2BattlePrepareTargetedAction` at $85:CE6F in `battle_followup.c` connects the staged action to $85:D0CD:
+
+- It counts the set bits of the initial target mask over six target positions and stores the result in both the target-count and dispatch-target-count fields.
+- It reads the source action through the 24-bit pointer in direct-page offsets $B5..$B7 and uses the working-action pointer at $B8..$BA. The per-target copy transfers 136 bytes, offsets 135 down through 0.
+- If source action word at offset 12 has bit $0100 set and more than one target is selected, it scales source-action fields before per-target copying. For offsets 20 through 86 at six-byte steps, negative fields are multiplied by a target-count-indexed factor from $85:9E9B; nonnegative fields are divided by target count. Fields at offsets 92 through 134, stepping by two, are divided by target count. This is the exact loop structure; the archive does not assign names to those fields.
+- For each selected target bit, it copies the action record, stores the current target marker at working-action offset +2, calls `Lufia2BattleCalculateActionBias` ($85:D025), writes target count to the dispatch field, and calls `Lufia2BattleApplyTargetAction` ($85:D0CD).
+- `CalculateActionBias` writes the derived byte at working-action offset +4 (named DAMAGE_FACTOR by the target-action routine). Its calculation consults action flags, actor records and the target marker; the full meaning of the bias source remains open.
+
+This provides the source-level producer/consumer link for the work area. It does not establish a human-readable meaning for every copied byte, and repeated-target scaling has not been compared against an original-ROM run.
+
 ## Target prechecks and scripts
 
 1. The target actor is resolved through $85:C168.
