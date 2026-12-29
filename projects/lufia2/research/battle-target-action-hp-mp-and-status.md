@@ -67,3 +67,12 @@ These are structural arithmetic facts from the emulated 65816 operations. This r
 ## Empty target-mask edge check
 
 A separate synthetic fixture in `tools/battle_zero_target_mask_test.c` calls `Lufia2BattlePrepareTargetedAction` with an empty target mask while the source action flag word has bit `$0100` set. The extracted routine returns at `$85:CF67`, stores target count zero, and makes no child call. Since the scaling branch requires target count greater than one, this confirms this fixture does not reach hardware division or target application. Strict C11 compile/run passed. It is a control-flow edge test only; it does not establish an authored zero-target action or any original runtime behavior.
+
+
+## Synthetic nonempty multi-target scaling check
+
+Added `tools/battle_multi_target_scale_test.c`. It runs the extracted preparation function with target mask `$0003`, action flag word bit `$0100`, and synthetic target-count factor `$80`. The bus models the SNES multiply/divide registers; multiplication calls the extracted 16×8 helper, while target bias/application children are stubbed and forced to return without triggering extra status branches.
+
+Ten checks pass: both count fields become 2; signed input `-101` scales to `-50`; positive `101` divides to `50`; `-5` truncates by magnitude to `-2`; a field in the second range `9` divides to `4`; the working-record copy receives those scaled values; the multiply helper is called twice; the target children six times; and 32 divider operations occur. This confirms the extracted preparation/scaling order under the synthetic factor and stubs, not original factor-table values, target application math, authored action reachability, or ROM/runtime behavior. Strict C11 compile/run passed.
+
+The empty-mask fixture was tightened to check both stored count fields (`$09F3` and `$0A05` offsets in the caller's data bank), in addition to the normal return and absence of child calls.
