@@ -61,3 +61,8 @@ The status scanner makes the pointer layout explicit. $81:B2B5 maps the lowest s
 ## Status icon slot count
 
 The status-marker updater and animation both traverse five records in parallel with pointer indices 0–4: the four party pointers plus Capsule. Marker records have a four-byte stride; the animation has five corresponding 13-byte sprite-state records. This is separate from the four party-only status-window traversal, which remains four members. Details are in the [battle report](battle-encounters-turn-order-and-outcome.md).
+
+
+## In-battle reorder and status marker ownership
+
+The party formation swap moves party IDs, their battler pointers, and both full four-byte status-marker records in the same operation before formation redraw. Thus the marker record follows a swapped party member; the separate Capsule pointer and marker at slot 4 are not among the party picks. This is distinct from the four party status-window loop and is source-only; see the [battle report](battle-encounters-turn-order-and-outcome.md).
