@@ -257,3 +257,8 @@ build/lufia2-battle-actor-bias-flag-test
 ```
 
 The local strict C11 run passed all four checks.
+
+
+## Platform smoke-test finding
+
+The CTest gap is partly structural: the decomp CMake file gates its only test on an absent resource CLI test script, and platform CMake references five test sources missing from the pinned submodule. Direct compilation and execution of present runtime-policy and ROM-verification smokes passed. The original Mode 7 smoke failed because its fixtures left OBJ capacities unset, retained OBJ-only subscreen state while passing no OBJ frame, and checked native window positions on a widened canvas. A temporary copy with these test-fixture corrections passed; the unapplied patch is [here](patches/snesrecomp-platform-mode7-smoke-fixture.patch). No pinned source file or game behavior was changed.
