@@ -338,3 +338,6 @@ The Capsule action-pointer helper also has six passing strict C11 synthetic chec
 
 
 Battle target-action preparation now has one synthetic empty-target-mask check: flag `$0100` plus zero selected targets stores count zero and exits without child calls or division. This closes only the source control-flow edge; real action producers, nonempty target scaling, and ROM/runtime confirmation remain open.
+
+
+Battle target preparation now has a synthetic two-target scaling fixture (10 passing checks) using factor `$80`; it validates signed and positive scaling/truncation, the second field range, divider and multiplier call counts, and copied working fields. Target bias/application children are stubs. The empty-mask test checks both stored count fields. Original factor table, real action producers, and target outcome/runtime evidence remain open.
