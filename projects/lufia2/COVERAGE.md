@@ -67,3 +67,7 @@ Battle queue consumption follow-up: `$81:890A` distinguishes zero terminator, `$
 
 
 Battle status-gate follow-up: `BATTLE_STATUS_NO_TURN_MASK` is the composite `$2C = $04 | $08 | $20`; `$04` is separately named downed, and the recovery path rolls cure checks for `$20`, `$10`, and `$08`. This links the turn gates to the status path while leaving `$08/$20` names and full status-table semantics unknown. Details are in the [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+
+Timed-status expiry follow-up: the expiration scan walks two selector-mask groups, skips unresolved/downed targets, checks a selected record's `$80` timed flag, decrements its byte-`+6` timer, and at zero clears actor-status bit `$80` before the expiration phrase/message path. This does not clear no-turn bits `$04/$08/$20`. The actual phase/frequency of the scan has no named C caller in the targeted search. See the [battle report](research/battle-encounters-turn-order-and-outcome.md); no ROM/runtime check was made.
