@@ -6,7 +6,7 @@
 
 `Lufia2BattleExecuteTurns` at `$81:890A` walks the three-byte turn queue. A zero actor byte ends the list. An actor byte of `$FF` is skipped. Otherwise the loop calls `$85:CDAA` to load a turn record, calls `$81:A79A` to prepare/execute that actor's action, then calls `$85:937D` to remove that actor from the queue. It advances by three bytes between entries.
 
-The record loader `Lufia2BattleLoadTurnRecord` copies 12 bytes from the turn-record pointer at direct-page `$B5`; the action-record loader `Lufia2BattleLoadActionRecord` first clears action work and copies 12 bytes from the action-record pointer at direct-page `$B8`. `Lufia2BattleActionRecordPointer` chooses an entry by shifting a bit mask until it finds the first set bit and then indexes a pointer table at `$85:9EEC`. This is a record-address lookup path, not an explanation of how enemy-specific actions are selected or how the bit mask is produced.
+The record loader `Lufia2BattleLoadTurnRecord` copies 12 bytes from the turn-record pointer at direct-page `$B5`; the action-record loader `Lufia2BattleLoadActionRecord` first clears action work and copies 12 bytes from the action-record pointer at direct-page `$B8`. `Lufia2BattleActionRecordPointer` chooses an entry by shifting a bit mask until it finds the first set bit and then indexes a pointer table at `$85:9EEC`. This is a record-address lookup path, not an explanation of how enemy-specific actions are selected or how the bit mask is produced. The traced routine has no zero-mask exit: it shifts until a set bit reaches carry, so callers must provide a nonzero mask for this path to return; whether the original caller contract guarantees that is not established here.
 
 ## Preparation and dispatch
 
