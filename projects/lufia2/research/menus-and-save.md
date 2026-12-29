@@ -169,7 +169,7 @@ Der Restore-Entry bei $85:C60E ruft zunächst $81:EC56 auf, berechnet dann über
 
 Bei gültiger Prüfsumme folgt diese quellseitig belegte Reihenfolge:
 
-1. Fünf Bytes ab Recordcursor $3BC8 werden in die Party-/Slotliste geschrieben; fünf Headerbytes werden in $0A7B–$0A7F geschrieben. Danach werden $EA Bytes in den Field-State-Bereich ab $0A8A und $100 Bytes der gepackten Itemcounts in $7F:8080 geschrieben. Der nächste Cursor ergibt sich aus diesen Längen: $3DBC.
+1. Fünf Bytes ab Recordcursor $3BC8 werden in die Party-/Slotliste geschrieben; fünf Headerbytes werden in $0A7B–$0A7F geschrieben. Danach werden $EA Bytes in den Field-State-Bereich ab $0A8A und $100 Bytes der gepackten Itemcounts in $7F:F080 geschrieben. Der nächste Cursor ergibt sich aus diesen Längen: $3DBC.
 2. Sieben Partyrecords werden der Reihe nach an den festen Arbeitsrecordbasen $0BAD, $0C6B, $0D29, $0DE7, $0EA5, $0F63 und $1021 entpackt.
 3. Der Capsule-Record bei $119D wird entpackt. Danach werden die separaten Capsule-Stats und Battle-Submenu-Choices aus dem Recordtail in ihre jeweiligen WRAM-Arbeitsbereiche kopiert.
 4. Fünf Service-Calls laufen in Reihenfolge: $85:CBDC, $81:F789, $82:994E, $82:C515, $82:C261. Der Quellpfad belegt die Reihenfolge, die Semantik der nicht separat rekonstruierten Childs bleibt an deren eigenen Berichten gebunden.
