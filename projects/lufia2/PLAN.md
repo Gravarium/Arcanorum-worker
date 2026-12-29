@@ -892,3 +892,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - USA-Listing-Store geprüft: `$81:EC5E`/`$81:ED3D` setzen den Low-Word-Teil von `$B8` aus `$F44E`; `$81:EC67`/`$81:ED46` setzen `$B5` aus `$F4D6`; `$85:D743`/`$85:D748` wiederholen die Paare.
 - Die WRAM-Header benennen `$7F:F44E` als Action Work und `$7F:F4D6` als Saved Target Word. Die Stores belegen nicht für sich den High-Byte-Wert der 24-Bit-Indirect-Pointer und schließen den konkreten Caller zu `$85:CE6F` nicht. Dieser Zusammenhang bleibt offen.
 - Prüfung: gezielte Suche in gesamtem USA-Listing plus Quelllektüre der Pointerverwendung in `battle_followup.c` und der WRAM-Definitionen. Kein ROM-/Laufzeittest.
+
+### Battle-Action-Presentation-Aufrufkette ergänzt am 2026-12-29
+
+- Geänderte Datei: research/battle.md.
+- `$81:B057` ruft nach seinen Vorprüfungen in Reihenfolge `$85:CD8C` (Save Action Work), `$85:CE21` (Alternate-Action-Vorbereitung), `$85:CD9B` (Restore Action Work), Messagepfad und `$81:B08A` auf.
+- `$85:CE21` ruft `$85:CE6F` zur Zielvorbereitung. Der gespeicherte Work-Block ist 136 Byte; der Save/Restore-Code kopiert zwischen `$7F:F44E` und `$7F:F4D6`.
+- Grenze: Die genaue 24-Bit-Pointerbank bei jedem Eintritt in `$85:CE6F` und konkrete Quellwerte des Skalenfelds sind weiter offen. Keine ROM- oder Laufzeitprüfung.
