@@ -124,3 +124,8 @@ The battle report now maps the per-target expiration timer: selected record flag
 ## Status target-slot mapping
 
 The status scan now joins to the battle roster pointer table: $81:B2B5 maps party-side bits to four party pointers plus Capsule at index 4, and enemy-side bit 7 offsets six enemy indices by five. Exact scan masks and addresses are recorded in the battle and roster reports. This confirms the Capsule is included in party-side target scanning despite having a separate declared pointer.
+
+
+## Status UI to roster alignment
+
+The five status-marker records and five icon sprite states align with pointer indices 0–4: four battle party members plus Capsule. Source maps marker activation, status-byte copy, hidden conditions and table-driven icon cycling. The icon tables and rendered parity are not audited, so this is a structural mapping only.
