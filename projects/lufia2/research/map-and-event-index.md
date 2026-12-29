@@ -24,14 +24,14 @@ Wenn der Offset nicht $FFFF ist, wird $8000 zum Offset addiert und $8F zum Bankb
 
 Der 16-Bit-Wert aus $91:B8B5 + 2*m ist kein direktes Skriptparameterwort. $7F:D1A0 ist in wram.h als WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET benannt. Die Aufrufer setzen Datenbank $91 und laden diesen Offset nach Y. Ab dort lesen sie die map-spezifische Liste bei Bank $91, Adresse Offset + Y.
 
-Die Liste besteht laut Leserpfaden aus 3-Byte-Einträgen und endet beim Byte $FF. Das erste Byte wird für Objekt-ID-Vergleiche mit $1F maskiert. Der Resolver liest Bit 7 als Erweiterungsbit; der Reward-Sammelpfad überspringt Einträge mit gesetztem Bit 5. Bit 6 ist in den verfolgten Pfaden nicht interpretiert. Das zweite Byte wird durch den gemeinsamen Bit-Helfer in Bitmaske = 1 << (Byte1 & 7) und Byteindex = Byte1 >> 3 zerlegt; bei gesetztem Erweiterungsbit kommen 32 zum Byteindex hinzu. Der abschließende Test nutzt diese Bitmaske gegen das Byte $7E:093B + Byteindex. Der Bereich umfasst 64 Bytes, wird beim Scene-Reset genullt und ist im Rewardcode als CHOICE_FLAGS bekannt: Der Sammelpfad prüft die Bits und übernimmt bei gesetztem Bit den zweiten Listeneintrag in die Kandidatenwerte; spätere Auswahl markiert einen Wert und löscht das passende CHOICE_FLAGS-Bit. Das belegt den Ablauf dieses Auswahlpfads, nicht die fachliche Bedeutung jedes Bits oder aller Produzenten:
+Die Liste besteht laut Leserpfaden aus 3-Byte-Einträgen und endet beim Byte $FF. Das erste Byte wird für Objekt-ID-Vergleiche mit $1F maskiert. Der Reward-Sammelpfad überspringt Einträge mit gesetztem Bit 5. Bit 6 ist ein High-Bit-Marker des in Byte 2 gespeicherten Werts: FieldReadMapResourceFlags gibt (Byte0.bit6 ? $0100 : 0) | Byte2 zurück; der Rewardpfad übernimmt das 16-Bit-Ergebnis in REWARD_VALUE. Bit 7 ist das Erweiterungsbit für den Conditionbitindex. Das zweite Byte wird durch den gemeinsamen Bit-Helfer in Bitmaske = 1 << (Byte1 & 7) und Byteindex = Byte1 >> 3 zerlegt; bei gesetztem Erweiterungsbit kommen 32 zum Byteindex hinzu. Der abschließende Test nutzt diese Bitmaske gegen das Byte $7E:093B + Byteindex. Der Bereich umfasst 64 Bytes, wird beim Scene-Reset genullt und ist im Rewardcode als CHOICE_FLAGS bekannt: Der Sammelpfad prüft die Bits und übernimmt bei gesetztem Bit den zweiten Listeneintrag in die Kandidatenwerte; spätere Auswahl markiert einen Wert und löscht das passende CHOICE_FLAGS-Bit. Der 9-Bit-Wert wird vom Rewardcode weiterverwendet; seine konkrete Datenbedeutung ist anhand dieses Pfades allein nicht vollständig geklärt:
 
 - Karteninitialisierung prüft jeden Eintrag über die Objektbedingungsresolver und richtet bei erfüllter Bedingung das ausgewählte Objekt ein.
 - Bedingte Eventobjektregionen suchen in derselben Liste nach der vom Script gelesenen ID. Kein Treffer führt in den „missing object“-Meldungspfad; Treffer lädt Objektaktions-/Regionsheader und aktualisiert die Region.
 - Der Rewardpfad prüft ebenfalls die Objekt-ID gegen dieselbe Liste.
 - Gruppenobjektzählung indiziert dieselbe Tabelle über Map-IDs und gruppiert Maps zusätzlich über $94:C998.
 
-Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), Erweiterungsbit und Bitindexabbildung des zweiten Bytes quellseitig erklärt. Das dritte Byte wurde in den verfolgten Pfaden nicht gelesen; Bit 6 und Byte 2 sowie die konkreten Einträge pro Ort bleiben ohne weitere Belege bzw. Datenpayload offen.
+Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), 9-Bit-Wert aus Bit 6 und Byte 2, Erweiterungsbit und Bitindexabbildung des zweiten Bytes quellseitig erklärt. Offen bleiben die fachliche Bedeutung des 9-Bit-Werts, Bitbelegung 0-4 abseits der ID, konkrete Werte pro Ort und Datenpayload.
 
 ## Datenlayoutbezug
 
@@ -39,9 +39,9 @@ Das Layoutinventar ordnet $CF:FCBC dem Map-Run 1235 zu; dieser Run ist 0x2D6 Byt
 
 ## Belegstatus und offene Punkte
 
-**Quellseitig bestätigt:** Strides 3/2/3 für Mapheader-, Mapbedingungszeiger- und Eventbasisindex; Eventbasisbildung; $FFFF-Offsetzweig; 3-Byte-Objektbedingungseinträge mit $FF-Ende; ID-Maske $1F; Reward-Sammelfilter in Bit 5; Bit 7 als Erweiterung um 32 Bytes; Byte 1 als Bitnummer; Test gegen den 64-Byte-Bereich $7E:093B; gemeinsame Nutzung der map-spezifischen Liste durch mehrere Aufrufer.
+**Quellseitig bestätigt:** Strides 3/2/3 für Mapheader-, Mapbedingungszeiger- und Eventbasisindex; Eventbasisbildung; $FFFF-Offsetzweig; 3-Byte-Objektbedingungseinträge mit $FF-Ende; ID-Maske $1F; Reward-Sammelfilter in Bit 5; Bit 6 plus Byte 2 als 9-Bit-Wert; Bit 7 als Erweiterung um 32 Bytes; Byte 1 als Bitnummer; Test gegen den 64-Byte-Bereich $7E:093B; gemeinsame Nutzung der map-spezifischen Liste durch mehrere Aufrufer.
 
-**Noch unbekannt:** tatsächliche Pointerwerte und Eventscript-/Conditionlisten-Inhalte, Bedeutung von Bit 6 und Conditionbyte 2, fachliche Zuordnung/Erzeugung aller Bits bei $7E:093B, Objekt-/Map-IDs mit konkreten Bedeutungen, tatsächliche Bankfenster-/Offsetgrenzen und Laufzeitreihenfolge anhand eines konkreten Kartenstarts. Diese Punkte benötigen ROM-/gamedata-Payload und passende Laufzeitbeobachtung.
+**Noch unbekannt:** tatsächliche Pointerwerte und Eventscript-/Conditionlisten-Inhalte, fachliche Bedeutung des 9-Bit-Werts und Zuordnung/Erzeugung aller Bits bei $7E:093B, Objekt-/Map-IDs mit konkreten Bedeutungen, tatsächliche Bankfenster-/Offsetgrenzen und Laufzeitreihenfolge anhand eines konkreten Kartenstarts. Diese Punkte benötigen ROM-/gamedata-Payload und passende Laufzeitbeobachtung.
 
 ## Quellfundstellen
 
@@ -51,6 +51,7 @@ Referenz: Lufia2SNESRecomp 8c0c315d036ce38f48c18c1c766c78c7082e180b; Submodul Lu
 - src/system/wram.h:947 — Bedeutung des Zielworts $7F:D1A0.
 - src/field/field_object_initialization.c:18-61 — Objektbedingungsliste beim Kartenaufbau.
 - src/field/field_event_actors.c:2057-2160 — Suche aus bedingtem Eventobjekt und Treffer-/Fehlerpfad.
-- src/field/field_object_rewards.c:54-80 — Rewardabgleich mit derselben Liste.
+- src/field/field_object_rewards.c:54-80,168-238,293-345,349-400 — ID-Abgleich, 9-Bit-Wert, Choice-Kandidaten sammeln und Auswahlbits ändern.
+- src/field/field_camera_services.c:107-118 — Byte 2 plus Byte-0-Bit-6 als 16-Bit-Ergebnis.
 - src/field/group_object_conditions.c:1-90 — Mapgruppen und erneute Nutzung der Bedingungsliste.
 - src/field/field_event_reader.c:78-106 und src/field/field_event_script.c:54-64 — Eventbasis-/Skriptzeigerbezug.
