@@ -17,6 +17,24 @@ Das ist ein begrenztes Suchergebnis, kein Beweis, dass solche Inhalte im Origina
 
 Eine gezielte Suche nach „Arek“, „Arec“ und „Daos“ im lesbaren Workspace fand außer diesen Projekt-/Import-/Patchreferenzen keine Dialog- oder Eventtextpassage. Die Suche erfasst nicht alle möglichen Kodierungen in ROM-Daten.
 
+## Genauere Ressourcenzuordnung
+
+Die Quelltexte erlauben eine präzisere Einordnung der IDs, ohne damit die ursprünglichen Eventinhalte zu belegen:
+
+| US-Ressourcen-ID | Beleg im Projekt | Aussagegrenze |
+| --- | --- | --- |
+| `0x126–0x12A` (294–298) | `patches/SHRINE_GRAPHICS.md` nennt fünf Daos-Shrine-Maps; dieselben IDs stehen in der `SHRINE`-Menge in `scripts/frue_import.py` und in `SHARED_PICTURES` in `scripts/european_import.py`. | Die Port-/Importpfade behandeln vorhandene Kartenressourcen; daraus folgt keine zusätzliche Szene oder Figur. |
+| `0x10E`, `0x130` | `SHRINE_GRAPHICS.md` ordnet diese zwei Ressourcen den Kartenlayer-Reparaturen für Submarine Shrine und Ancient Cave Final Floor zu. | Sie sind keine Arek-Dialog- oder Triggerbelege. |
+| `0x147`, `0x15C` | Die Patchnotiz nennt Resource `0x147` für Blockdefinitionen/-eigenschaften und `0x15C` für Tiles. | Grafik-/Tileset-Daten allein belegen keine Storyverwendung. |
+
+`scripts/frue_import.py` überspringt alle neun IDs aus der SHRINE-Menge beim generischen Resource-Import. Sein Kommentar sagt, Frue repariere Bilder und Maps wie der Port. Die Foomy/Daos-Kommentare beziehen sich auf die importierte Frue-Änderung; der Code markiert Foomy als Ersatz für Daos im Fremdpatch-Kontext. `scripts/european_import.py` behandelt die Daos-Ressourcen als in der Europa-Version intakt und übernimmt passende Bild-/Mapressourcen. Keiner dieser Pfade importiert oder ändert dadurch ein USA-Eventskript.
+
+Der BPS-Umfang in `patches/SHRINE_GRAPHICS.md` ist explizit: vier dekodierte Grafikressourcen werden repariert; Scriptdaten, Actorrecords, Paletten, Code und sonstige Nicht-Ressourcendaten bleiben unverändert. Damit kann dieser Portpatch keine zusätzlichen Arek-Trigger in den USA-Eventdaten einführen. Das sagt nichts darüber aus, ob solche Daten im unmodifizierten Original existieren.
+
+## Abgrenzung „Intro“
+
+Die dekompilierte Funktion `Lufia2IntroNmi` bei `$80:92A4` in `lib/lufia2-decomp/src/title/title.c` ist ein enger Logo-/Titelablauf: Scrollzeilen, erstes Logo, Fade-in, Hold, Fade-out, zweites Logo und Abschluss. Dieser Funktionsname ist deshalb kein Beleg für die narrative Eröffnungsszene, in der der Nutzer Arek erinnert. Ein Fehlen von Arek in dieser Logo-State-Machine kann nicht als Beweis gegen einen späteren Erzählauftritt verwendet werden.
+
 ## Folgerung
 
 Sicher ist nur: Der Ort ist in Widescreen-/Map- und Assetdaten vertreten. Aus den vorhandenen Textnotizen lässt sich weder ein weiterer Auftritt Areks noch ein geheimer Trigger ableiten. Die Aussage „Arek erscheint nur im Intro“ kann anhand dieser Quellen weder bestätigt noch widerlegt werden.
