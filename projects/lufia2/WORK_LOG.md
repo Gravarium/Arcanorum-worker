@@ -417,3 +417,8 @@ Reran `cmake --build build/linux --parallel 2` after the standalone decomp build
 ## Capsule food classifier harness extension
 
 Extended the archived synthetic C harness with ten checks: all seven selected Capsule IDs resolve to the food-meter byte at `$7E:11C2+ID`, item ID `$35` classifies into the special branch, a synthetic per-ID reversion-table match classifies special, and a different item classifies ordinary. Rebuilt/linked against the fresh standalone decomp library with warnings-as-errors and reran: **198 checks passed**. Updated README, capsule report, coverage, and project state. The fixtures are synthetic and establish no original item/table values; the full feeding threshold and animation path remains untested.
+
+
+## Capsule form mapping synthetic boundary checks
+
+Added seven test cases over Capsule IDs `0..6` with deliberately synthetic form-state values/table bytes. The harness verifies each per-ID state selects the mapped-form byte at the table base and writes to the corresponding per-ID mapped-form field; it also checks the separate selected/menu form value remains unchanged. Recompiled with warnings-as-errors against the fresh decomp library and reran: **213 synthetic checks passed**. Uploaded the exact tested source and updated README, report/coverage and project state. The fixture confirms index/dataflow only; it does not assert which form-state values occur in the original game or validate ROM contents.
