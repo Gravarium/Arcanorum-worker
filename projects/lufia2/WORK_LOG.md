@@ -667,3 +667,8 @@ Added [battle-mp-attribute-resource-application.md](research/battle-mp-attribute
 ## 2026-12-29: Field event opcode lookup
 
 Added [field-event-opcode-table-and-dispatch.md](research/field-event-opcode-table-and-dispatch.md). It distinguishes script byte IDs from the 16-bit handler target offsets, records the `$80:E5A4 + 2*A` lookup and the separate public one-op handoff/full-script loop paths, and traces source work-cap accounting. The original table bytes, authored-script reachability, and emulator/runtime behavior were not checked.
+
+
+## 2026-12-29: Event dispatch width caveat
+
+Compared the event-dispatch C model with the raw textual listing. The listing shows `ASL A; XBA; LDA #$2A00; XBA; TAX; JMP ($E5A4,X)` but omits M-width state, so the C `A*2` model's high-bit behavior is not yet confirmed at original-instruction level. The table data rows also remain unlocated in the code listing. Added this evidence boundary to [the dispatch report](research/field-event-opcode-table-and-dispatch.md); exact ROM/runtime evidence is still absent.
