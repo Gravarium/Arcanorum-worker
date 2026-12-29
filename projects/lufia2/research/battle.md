@@ -552,3 +552,14 @@ Der Enemy-Arm von `Lufia2BattlePrepareAction` ruft `$85:CDD0` auf, bevor er `$81
 **Grenze:** Der Pointerindex wird aus der Actorbitmaske bestimmt; daraus folgt nicht, dass die daraus gelesenen 12 Bytes den vollständigen Gegner-AI-Zustand enthalten. Sie sind der Actionrecord, den dieser Dispatcher lädt, bevor er den Battler-Scriptresolver aufruft. Die Beziehungen zu Scriptoffset, Gegnerverhalten und Actionparametern bleiben payloadabhängig.
 
 **Fundstellen:** `battle_actions.c` (`$81:A79A` Enemy-Arm), `battle_action_work.c` (`$85:CDD0`, `$85:CDFA`), `battle_action_script.c` (`$81:B1C9`), `battle_turn_order.c` (`$81:C254`); Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590`.
+### Datenherkunft der Pointertabelle `$85:9EEC`
+
+Die Pointertabelle selbst ist nicht im gepflegten USA-Programmlisting enthalten. Das lässt sich von der Datenlayoutmetadatei des gepinnten Recompilers unterscheiden:
+
+- LoROM-Abbildung `$85:9EEC` → Imageoffset `0x029EEC`.
+- Im `kGameDataRuns`-Layout liegt dieser Offset in Run 986 (Typ 6, `tables.dat`), Runstart `0x029E03`, relative Position `0xE9`, Runlänge 2302 Bytes.
+- `kGameDataRuns` trägt nur Runlängen und Datentypen; es enthält die Pointerbytes nicht. Der öffentliche Checkout hat kein vollständiges `tables.dat` und im aktuellen Workspace liegt keine ROMdatei.
+
+**Folge:** Die Auswahlroutine und der Ablageort ihrer Mappingtabelle sind bestätigt. Konkrete 12 Pointerwerte und die pro Slot ausgewählten 12-Byte-Records können hier nicht ausgelesen werden. Das ist eine Datenpayload-Lücke, keine offene C-Dispatchroutine.
+
+**Fundstellen:** gepinnter Recompiler `src/lufia2_game_data_layout.h` (`kGameDataRuns`); [Datenrun- und Adressmapping](../SOURCE-CHECKOUT.md); Decomp `src/battle/battle_action_work.c` (`$85:CDFA`).
