@@ -672,3 +672,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Direkter FieldRestore setzt Display-/PPU-Zustand zurück und überträgt seine Working Buffers nach Bank `$A6`; dieser Helper schreibt CHOICE_FLAGS `$7E:093B-$7E:097A` nicht direkt. Der Map-Reload-Childlist ruft `$83:B062`, nicht `$83:ADDF`, auf. Damit ist die frühere Resetabgrenzung präzisiert, ohne Childroutinen des gesamten Callgraphen pauschal auszuschließen.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest in diesem Schritt.
 - Nächste Arbeit: konkrete übergeordnete Eintrittsbedingungen der Scene-/Destinationpfade weiter verfolgen und Zustandsänderungen nur dort verallgemeinern, wo Caller und Kindpfade belegt sind.
+
+
+### Sessionstart-Resetkaskade am 2026-12-29
+
+- Geprüft: `Lufia2FieldBeginSessionSetup`, `RunSessionSelection`, `SelectSessionDestination` und die Scene-Reset-Wrapper im gepinnten Submodul.
+- Der Sessionstart ruft `$83:ADCA` zunächst immer auf. Direct-Page-Byte `$47`, Bit 7, wählt danach entweder den direkten Map-2-Vorbereitungspfad oder Sessionauswahl. Der Auswahlpfad ruft `$83:ADCA` ein zweites Mal auf, verwendet anschließend `$83:B062` als `FieldRestore` und verzweigt über `$7E:0B51`, Bit 7. Bei Bit 7 klar ruft `SelectSessionDestination` nochmals `$83:ADDF` direkt auf.
+- Damit sind in diesem Branch zwei Scene-Clear-Wrapper-Aufrufe und im Zielwahlzweig ein zusätzlicher direkter Scene-Clear belegt. Fachliche Bedeutung der Bits ist im geprüften Ausschnitt nicht benannt und bleibt offen.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build oder Laufzeittest.
+- Nächste Arbeit: Callers oberhalb des Sessionstart-Einstiegs untersuchen, um die DP-/WRAM-Branchbits nur mit belegten Quellen einem Spielzustand zuzuordnen.
