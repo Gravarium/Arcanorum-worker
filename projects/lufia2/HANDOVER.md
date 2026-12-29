@@ -118,3 +118,7 @@ Der allgemeine `recomp-ui`-Pin `b36636d4baf3c166c89f1ce91f16f9b248ca287b` enthä
 ## Host-SRAM-Migration
 
 Vor Config-/Language-Auflösung migriert der Recompiler-Runtimepin alte `saves/lufia2.srm`-Daten nach `saves/save.srm`, falls die generische Datei fehlt. Es wird kopiert, nicht verschoben; vorhandenes `save.srm` verhindert die Migration und lässt die alte Datei liegen. Japanisch nutzt später separat `saves/japan/save.srm`, dessen Root den generischen Migrationspfad sperrt. Normaler Lufia-Shutdown schreibt über `RtlWriteSram`; Details und Versionspins: [pc-config-and-reset.md](research/pc-config-and-reset.md).
+
+## Neuester Kampf-Befund: Feld- und Weltkarten-Übergabe
+
+Die Feldkontakt-/Player-Service-Kette und der getrennte Weltkarten-Encounter-Caller sind jetzt bis zum Battle-Kern sowie in die Ergebnis-/Rückkehrzweige verfolgt. Der Bericht hält die Kontextaliasse im Block $7FF8A0–$7FF8A5 fest und vermeidet eine globale Byte-Semantik ohne Beleg. Encounter-Loader-Source 0, $FF und sonstige Nichtnullwerte sind als unterschiedliche Setupzweige dokumentiert. Details: [research/battle.md](research/battle.md). Der Befund ist statisch auf den gepinnten Referenzquellen; ROM-/Laufzeitprüfung steht aus.
