@@ -55,6 +55,14 @@ Der Push-Handler liest aus dem gewählten Pending-Slot X/Y und den gespeicherten
 
 Nur bei `allowed=true` claimt der Handler den Actor, trägt seinen Slot in `EVENT_LISTED_ACTOR_SLOTS` ein, setzt Tileposition, aktualisiert Attribute und stößt Actor-Aktionen an. Bei `allowed=false` wird dieser Aktualisierungsblock übersprungen; der Handler kehrt dennoch normal zurück. Der aufrufende Object-VM-Pfad prüft nach Rückkehr kein separates Push-Ergebnis, läuft über `ObjectFollowerOffsets` weiter und beendet die Interaktion mit `jump=true`. Ob und wie ein späterer Actor-/Scriptpfad den abgelehnten Push sichtbar behandelt, ist damit nicht beantwortet.
 
+### Apply-Record-Übergang und Tile-Refresh
+
+Der `$10`-Statepfad ruft `Lufia2FieldApplyObjectRecord` mit Aktionsbyte `3` auf. Die Funktion sucht den Headerrecord über `key-$10`, Offsetslot `$16`, Stride 10. Headerbyte `+6 == $FF` überspringt Actor-Spawn; andernfalls wird diese Byte-ID an `Lufia2ActorSpawnFromId` übergeben, und anschließend werden Aktionsbyte sowie Probe-X/Y in den neuen Actor-Slot geschrieben und dessen Fine-Position skaliert.
+
+Danach prüft `ObjectTransitionUpdatePending` Headerbyte `+9`. Bei `$FF` endet dieser Update-Teil. Sonst wird das Byte als Update-Record-ID gespeichert und ein Pending-Slot über Probe-X/Y gesucht. Nur wenn der Slot gefunden wurde, schreibt `ObjectTransitionPreparePending` `ID+$10` in dessen Pending-Key und sucht den Headerrecord erneut. Falls Byte `+7 OR +8 == 0`, setzt es die Pending-X/Y des gefundenen Slots auf `$FF` und dessen Flags auf `0`; bei nichtnulligem OR lässt es diese Felder stehen. Unabhängig davon, ob ein Slot gefunden wurde, folgt danach `Lufia2FieldUpdatePlacedObject` und `Lufia2FieldClearPendingOccupancy` für die Update-ID.
+
+Der Updatepfad lädt den platzierten Objectrecord, verschiebt den Pending-Y-Wert anhand der aktuellen Object-Höhe, kopiert Tiles, rendert Objekt-Layer, löscht ein Tilebit, erhöht die Object-Höhe und aktualisiert Attribute. `ClearPendingOccupancy` berechnet eine Mapzelle aus Pending-X/Y und Höhe und löscht dort Attributbit `$08`. Das sind Source-Schreibpfade; welche realen Maprecords und IDs diesen Übergang auslösen, bleibt ohne passende ROM-Daten offen.
+
 Damit ist im Source ein Runtimepfad belegt:
 
 `Mapheaderrecords → Attribute-Arrays → Objekt-/Pending-Probe → Record-State/Properties`
