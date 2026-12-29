@@ -77,3 +77,6 @@ Battle target-slot join: status-scan masks resolve through $81:B2B5 into the com
 
 
 Status UI/marker coverage: the source updater copies status into five marker records aligned to four party pointers plus Capsule; animation cycles the five records and hides them for absent, downed, or no-display-mask status. The 10-entry mask/tile tables and runtime parity remain unverified. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+Status-icon data boundary: the USA code listing contains references but not the mask/tile/period table values ($85:9EA6, $85:9EB0, $97:B418, $97:CA5E). The code-only image generator zero-fills non-code data, so icon names and exact timing/mask mappings remain unknown without a matching ROM/data dump.
