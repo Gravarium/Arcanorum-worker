@@ -66,7 +66,7 @@ Diese Einteilung ist ein Recherchemodell. Die exakten Übergänge zwischen den E
 
 - Kaltstart/Softreset bis zur Titelauswahl und der exakte neue-Spiel-vs.-Fortsetzen-Branch.
 - Menüpfad, der `InitializeDefaultRecords` und `PartyResetDefaultRecords` auslöst.
-- Vollständige Save-Slot-Lade-/Speicherfehlerfälle und Checksummenpfad.
+- Save-Slot-Prüfsummen-/Leerpfad und RNG-Byte-Stream quellseitig nachverfolgt; fehlende Fehlerzustände und SRAM-Laufzeitbeobachtung bleiben offen.
 - Kartenwechsel: welche Bereiche in jedem Übergangszweig neu geladen, gesichert, wiederhergestellt oder gelöscht werden; Bedeutung von Map-Flagbit 0.
 - Rast/Herberge: Kartenobjekt-/Szenenrecord und verwendeter Recoverybefehl pro Ort.
 - Kampfende, Niederlage/Game Over und Wiederbelebung außerhalb der Ahnenhöhle.
@@ -100,3 +100,29 @@ Das ist eine Quellcodeableitung, keine Original-ROM-Ausführung. Es wurden für 
 ### Nachtrag zur Bridge-Invariante
 
 Die direkte Map-Installationsroutine setzt D nicht selbst unmittelbar vor `$83:B581`. Der Recompiler-Bridgewrapper validiert jedoch für genau diesen Zielpfad ausdrücklich D=0 und lässt sonst die Originalroutine laufen. Das belegt den Nullschreibwert des dekompilierten Pfads, aber keine unabhängige Messung sämtlicher Originalaufrufer. Geprüft: `src/decomp_bridge/actor_bridge.c`, Funktion `Lufia2DecompBridge_83B581`; kein Laufzeittest.
+
+
+## Save-SRAM-Layout und Prüffehlerpfad (Quellablauf)
+
+Geprüft im aktuellen Checkout: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`. Gelesen: `src/system/save.c`, `save_file_check.c`, `save_state_pack.c`, `save_state_restore.c`, `save_record_checksum.c`, `system/wram.h`.
+
+### Vier SRAM-Slots
+
+- `WRAM_SAVE_FILE_BUFFER` ist 2048 Bytes (`$7E:3800–$7E:3FFF`). Die Slotadressroutine `$80:91D3` bildet den Slotindex auf einen Offset in 0x800-Byte-Schritten ab; die Save-Routinen arbeiten mit dem SRAM-Fenster ab `$70:0000`. Damit liegen vier 2-KiB-Slots in den 8 KiB SRAM.
+- Slotbyte 0 ist Header/Status; Slotbyte 1 ist der Seed für die folgende RNG-Sequenz; Slotbytes 2–3 halten eine 16-Bit-Prüfsumme. Die transformierte Nutzdatenregion beginnt ab Slotoffset 4 und reicht in den Routinen bis Offset `$7FF`.
+- Schreiben: ein Seedbyte wird an Slotoffset 1 gespeichert und in den RNG-Seed-Arbeitszustand kopiert. Für jedes Nutzdatenbyte wird ein RNG-Byte `r` addiert: gespeichertes Byte = `(Datenbyte + r) mod 256`.
+- Lesen: derselbe Seed initialisiert den RNG erneut. Pro Byte wird die Umkehrung ausgeführt: Datenbyte = `(gespeichertes Byte - r) mod 256`. Dies ist ein reproduzierbarer RNG-basierter Byte-Stream, keine aus diesen Routinen ableitbare kryptographische Verschlüsselung.
+- Die Dateiprüfsumme startet bei `$6502` und addiert als 16-Bit-Akkumulator die little-endian Wörter ab Slotoffset 4 bis einschließlich `$7FE`; gespeichert wird das Ergebnis in Slotbytes 2–3. Die Schleife umfasst 0x7FC Nutzdatenbytes. Die ersten vier Slotbytes sind davon ausgenommen.
+
+### Validierung, Leerslot und Fehlerbehandlung
+
+- Beim Start besucht `Lufia2ValidateSaveFiles` vier Slots in absteigender Indexfolge 3, 2, 1, 0. Es ruft für jeden Slot die Dateiprüfsummenprüfung auf. Bei Prüfsummenabweichung wird `Lufia2ClearGameFile` aufgerufen.
+- Der Clearpfad leert zunächst den 2048-Byte-Arbeitsbuffer, schreibt diesen als Slotinhalt und setzt anschließend das Slotheaderbyte auf `$F0`. Das ist der im Quellcode erkennbare Leerslotmarker.
+- Beim Laden setzt `Lufia2LoadGameFile` nach dem Einlesen den Field-Savebuffer und den gepackten Save-Record wieder ein, wenn die oberen vier Headerbits null sind; sonst wird ein Statusbit im Rückgabestatus gesetzt und der Restorepfad übersprungen.
+- Der interne Save-Recordpacker schreibt 0x435 Bytes Recorddaten ab `$7E:3BC8` und legt seinen Recordchecksumwert getrennt bei `$7E:3FFD` ab. Beim Entpacken wird diese interne Recordchecksum zuerst verglichen; Abweichung führt vor dem Einspielen des Records zurück. Die Slot-Stream-Prüfsumme und der interne Save-Recordchecksum sind getrennte Prüfschichten.
+- `Lufia2SaveCheckGameFile` setzt im Stackstatus ein Bit, wenn der gelesene Header keine der oberen `$F0`-Flags enthält. Das ist eine eigene Slot-/Menüstatusabfrage und nicht identisch mit der internen Recordchecksum.
+
+### Grenzen dieses Befunds
+
+Das beschreibt die C-Rekonstruktion und den Recompilerpfad, nicht eine neue SRAM-Aufzeichnung des Originals. Die Werte nach den vier Slotbytes enthalten den kompletten 2044-Byte-Stream; die Quelle dieser gesamten Nutzdatenregion und die Bedeutung aller Reserve-/Zwischenbytes außerhalb des 0x435-Byte-Records sind noch nicht vollständig tabelliert. Ebenso wurden beschädigte SRAM-Patterns hier nicht in Laufzeit getestet. Die lokalen Routinen wurden gelesen, aber in diesem Schritt nicht ausgeführt.
+
