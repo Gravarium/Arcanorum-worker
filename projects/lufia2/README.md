@@ -34,6 +34,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Battle script opcode and handler ledger](research/battle-script-opcode-ledger.md)
+- [Field event VM execution and pointer contracts](research/field-event-vm-execution-and-pointer-contract.md)
 
 ## Provenance
 
