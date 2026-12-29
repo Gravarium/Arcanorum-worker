@@ -309,3 +309,7 @@ The event VM report now indexes fixed-X callsites to `$80:E722`: map header `Y=$
 ## L2RD inventory parser tests
 
 Added `tools/test_l2rooms_inventory.py` with five synthetic cases: valid raw and codec-2 maps, duplicate IDs, payload CRC mismatch, and compressed decoded-size rejection. The exact current test file and archived parser ran via unittest in `/tmp`; all 5 passed. This validates structural checks only and does not verify original ROM identity or map payload correctness. Reproduction command: `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`.
+
+## Special loss fade path
+
+For result 1, high-bit source, and resource other than 11/37, the battle exit uses `$85:EAEF`: it requests message index `$F22A`, sends sound calls `$80:96CC/$80:9692` with A=`$D2`, fades battler IDs `$0F..0` through `$81:B444` using palette level `$40` down by 2, copies CGRAM buffer to `$7F:F1DB`, holds 45 frame-upkeep calls, then performs a final `$0E..0` screen-brightness sequence. Message/sound data and visual parity remain open. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
