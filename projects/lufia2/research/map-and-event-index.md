@@ -24,14 +24,14 @@ Wenn der Offset nicht $FFFF ist, wird $8000 zum Offset addiert und $8F zum Bankb
 
 Der 16-Bit-Wert aus $91:B8B5 + 2*m ist kein direktes Skriptparameterwort. $7F:D1A0 ist in wram.h als WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET benannt. Die Aufrufer setzen Datenbank $91 und laden diesen Offset nach Y. Ab dort lesen sie die map-spezifische Liste bei Bank $91, Adresse Offset + Y.
 
-Die Liste besteht laut Leserpfaden aus 3-Byte-Einträgen und endet beim Byte $FF. Das erste Byte wird für Objekt-ID-Vergleiche mit $1F maskiert:
+Die Liste besteht laut Leserpfaden aus 3-Byte-Einträgen und endet beim Byte $FF. Das erste Byte wird für Objekt-ID-Vergleiche mit $1F maskiert. Zusätzlich liest der Resolver daraus Bit 7 als Erweiterungsbit. Das zweite Byte wird durch den gemeinsamen Flagbit-Helfer in Bitmaske = 1 << (Byte1 & 7) und Byteindex = Byte1 >> 3 zerlegt; bei gesetztem Erweiterungsbit kommen 32 zum Byteindex hinzu. Der abschließende Test nutzt diese Bitmaske gegen das Byte $7E:093B + Byteindex. Der Bereich umfasst 64 Bytes, wird beim Scene-Reset genullt und ist im Rewardcode als CHOICE_FLAGS bekannt und dort bitweise getestet/gesetzt/gelöscht. Das belegt die konkrete Bitindexabbildung und gemeinsame Laufzeitablage, aber nicht die fachliche Bedeutung jedes Bits oder aller Produzenten:
 
 - Karteninitialisierung prüft jeden Eintrag über die Objektbedingungsresolver und richtet bei erfüllter Bedingung das ausgewählte Objekt ein.
 - Bedingte Eventobjektregionen suchen in derselben Liste nach der vom Script gelesenen ID. Kein Treffer führt in den „missing object“-Meldungspfad; Treffer lädt Objektaktions-/Regionsheader und aktualisiert die Region.
 - Der Rewardpfad prüft ebenfalls die Objekt-ID gegen dieselbe Liste.
 - Gruppenobjektzählung indiziert dieselbe Tabelle über Map-IDs und gruppiert Maps zusätzlich über $94:C998.
 
-Damit ist die gemeinsame Struktur und ihre Nutzung belegt; die Bedeutungen der beiden übrigen Bytes jedes Listeneintrags und die konkreten Einträge pro Ort sind ohne Datenpayload offen.
+Damit sind Objekt-ID, Erweiterungsbit und Bitindexabbildung des zweiten Bytes quellseitig erklärt. Das dritte Byte wurde in den verfolgten Pfaden nicht gelesen; seine Bedeutung und die konkreten Einträge pro Ort bleiben ohne weitere Belege bzw. Datenpayload offen.
 
 ## Datenlayoutbezug
 
@@ -39,9 +39,9 @@ Das Layoutinventar ordnet $CF:FCBC dem Map-Run 1235 zu; dieser Run ist 0x2D6 Byt
 
 ## Belegstatus und offene Punkte
 
-**Quellseitig bestätigt:** Strides 3/2/3 für Mapheader-, Mapbedingungszeiger- und Eventbasisindex; Eventbasisbildung; $FFFF-Offsetzweig; 3-Byte-Objektbedingungseinträge mit $FF-Ende; ID-Maske $1F; gemeinsame Nutzung der map-spezifischen Liste durch mehrere Aufrufer.
+**Quellseitig bestätigt:** Strides 3/2/3 für Mapheader-, Mapbedingungszeiger- und Eventbasisindex; Eventbasisbildung; $FFFF-Offsetzweig; 3-Byte-Objektbedingungseinträge mit $FF-Ende; ID-Maske $1F; Bit 7 als Erweiterung um 32 Bytes; Byte 1 als Bitnummer; Test gegen den 64-Byte-Bereich $7E:093B; gemeinsame Nutzung der map-spezifischen Liste durch mehrere Aufrufer.
 
-**Noch unbekannt:** tatsächliche Pointerwerte, Eventscript-/Conditionlisten-Inhalte, Semantik der Objektbedingungsbytes 1/2, Objekt-/Map-IDs mit konkreten Bedeutungen, tatsächliche Bankfenster-/Offsetgrenzen und Laufzeitreihenfolge anhand eines konkreten Kartenstarts. Diese Punkte benötigen ROM-/gamedata-Payload und passende Laufzeitbeobachtung.
+**Noch unbekannt:** tatsächliche Pointerwerte und Eventscript-/Conditionlisten-Inhalte, Bedeutung des dritten Conditionbyte, fachliche Zuordnung/Erzeugung aller Bits bei $7E:093B, Objekt-/Map-IDs mit konkreten Bedeutungen, tatsächliche Bankfenster-/Offsetgrenzen und Laufzeitreihenfolge anhand eines konkreten Kartenstarts. Diese Punkte benötigen ROM-/gamedata-Payload und passende Laufzeitbeobachtung.
 
 ## Quellfundstellen
 
