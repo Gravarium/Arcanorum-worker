@@ -8,7 +8,7 @@
 
 The party scan visits four battle party record pointers. For each nonzero pointer, it reads status byte offset 15 and tests `BATTLE_STATUS_DOWNED` (`$04`). If that bit is clear for any referenced party record, the party marker becomes zero. The enemy scan performs the same test across six enemy record pointers. `battle_internal.h` names this status bit `BATTLE_STATUS_DOWNED`.
 
-When both markers are zero, both sides therefore have at least one referenced record with status bit 2 clear, and the function returns carry clear without setting the finished flag. Otherwise it sets `BATTLE_CONTROL_FINISHED`. If the enemy marker is still nonzero, it writes field battle result 0. If the enemy marker is zero but the party marker is nonzero, it writes result 1 and calls a routine that clears party-record status for the four party slots.
+When both markers are zero, both sides therefore have at least one referenced record with `BATTLE_STATUS_DOWNED` clear, and the function returns carry clear without setting the finished flag. Otherwise it sets `BATTLE_CONTROL_FINISHED`. If the enemy marker is still nonzero, it writes field battle result 0. If the enemy marker is zero but the party marker is nonzero, it writes result 1 and calls a routine that clears party-record status for the four party slots.
 
 This records the code's predicate and branch order. The pinned source labels bit `$04` as downed; the raw marker still means only that a referenced record passed or failed this status test. If both sides have no qualifying record, the enemy-marker branch wins and the function writes result 0.
 
@@ -16,7 +16,7 @@ This records the code's predicate and branch order. The pinned source labels bit
 
 The status snapshot helper caches five pointer-based party status bytes and six fixed enemy status bytes. It reads them into the battle status cache before evaluating the outcome. The outcome-specific cleanup calls `Lufia2BattleClearRecordStatus` for the four party-record slots; this report does not assign meaning to each cleared bit.
 
-A separate `Lufia2BattleReleaseDefeatedEnemies` path checks enemy status bit 2 and clears selected enemy records, invalidates their sprite slots, and releases unused graphics groups. That routine tests the same raw bit (`$04`) but applies it in a separate record and sprite cleanup stage; its exact placement relative to every outcome branch requires the full caller trace.
+A separate `Lufia2BattleReleaseDefeatedEnemies` path checks the downed status bit and clears selected enemy records, invalidates their sprite slots, and releases unused graphics groups. That routine tests the same raw bit (`$04`) but applies it in a separate record and sprite cleanup stage; its exact placement relative to every outcome branch requires the full caller trace.
 
 ## Result consumer
 
@@ -24,7 +24,7 @@ In `BattleFinishMainLoop`, a nonzero field battle result returns before the rewa
 
 ## Verified facts and limits
 
-**Verified:** snapshot-before-check order; four party slots and six enemy slots in outcome scan; pointer null checks; raw status offset 15 and bit-2 predicate; finished-flag set when either side has no qualifying record; result writes 0/1 and branch order; party status cleanup call; result-zero reward path; defeat cleanup invalidates enemy sprite slots and checks status.
+**Verified:** snapshot-before-check order; four party slots and six enemy slots in outcome scan; pointer null checks; raw status offset 15 and `BATTLE_STATUS_DOWNED` (`$04`) predicate; finished-flag set when either side has no qualifying record; result writes 0/1 and branch order; party status cleanup call; result-zero reward path; defeat cleanup invalidates enemy sprite slots and checks status.
 
 **Unknown:** whether the five cached party status bytes include a capsule actor and how each is later restored; all callers and exact ordering among defeat cleanup, rewards and field handoff; complete result values beyond this path; runtime behavior for simultaneous party/enemy defeat or empty record sets.
 
