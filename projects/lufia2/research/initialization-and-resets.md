@@ -251,3 +251,15 @@ Am aktuellen Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590 wurden src/batt
 3. Ergebnis ungleich 1 folgt dem normalen visuellen Feldrückkehrpfad; bei Battle-Source ungleich $FF ruft er zusätzlich den Feld-Transition-Helper auf, danach den Punkt-Eventstart $80:E722.
 
 Grenze: Der statische Pfad benennt weder den UI-Text noch eine vollständige Game-Over-, Continue-, Wiederbelebungs- oder HP-/MP-Wiederherstellungsregel. $83:ACEF ist nur als Session-Setup-Einstieg bestätigt. Keine Original-ROM-Laufzeitbeobachtung dieses Niederlagepfads.
+
+
+## Session-Steuerbyte $7E:0B51: bekannte Caller und Mehrfachnutzung
+
+Prüfung der direkten Referenzen am Decomp-Pin 91041650eadc44c80801a24eca026ecf43689590 zeigt, dass $7E:0B51 nicht allein aus dem Kampfresultat interpretiert werden darf:
+
+- Lufia2FieldSelectSessionSetup liest Bit 7 in RunSessionSelection: klar führt zur Destination-Auswahl, gesetzt zu ResumeSessionSetup. SelectSessionDestination liest zusätzlich Bit 2 und wählt abhängig davon Map 0x68 oder Map 0x03.
+- Lufia2SaveRunMenuActions ($82:E9D5) schreibt nach erfolgreicher Slotbestätigung den aktuellen WRAM_MENU_LIST_INDEX nach $7E:0B51 ($82:EA11).
+- Lufia2SaveRunSlotActions ($82:EA3B) löscht $7E:0B51 in einem eigenen Slotpfad ($82:EA8D). Ein anderer Save-Action-Zweig testet Bit 7 und verändert danach SRAM-Flags; der Wert wird dabei nicht als dauerhafte Storybedeutung benannt.
+- BattleResults ($81:D9E1) liest Bits 3 und 2 zur Belohnungsskalierung; AlternateDisplay liest Bit 2 zur Aktualisierung von SRAM-Flags. BattleCheckOutcome und FieldBattleTransition schreiben dieses Byte nicht direkt.
+
+Damit sind konkrete Nutzer und Schreibstellen belegt, aber keine globale Bedeutung der Bits. Insbesondere belegt das Ergebnis-1-Handoff an $83:ACEF nicht, dass der Kampf selbst Bit 7 setzt oder dass der Sessionzweig sicher Game Over darstellt. Ob ein übergeordneter Caller das Byte vor diesem Handoff setzt, bleibt offen.
