@@ -93,3 +93,8 @@ Der Kampf-Audit umfasst jetzt die Call-Reihenfolge vom Feldactor-Kontakt bzw. Pl
 ## Neuester Befund: Battle-Resultatbyte und Exitkontrolle
 
 Der Resultatbyte-Pfad wurde von den Outcome-, Präsentations- und Collective-Action-Schreibern bis zu Hauptloop, Fade und Feld-/Weltkartenrückkehr verfolgt. Die Werte 0, 1 und 2 steuern unterschiedliche Zweige; sie sind nicht als ein einfacher Wahrheitswert belegbar. Die Leser-/Schreiberliste und noch offene Semantik stehen in [research/battle.md](research/battle.md). Statischer Quellbefund aus den gepinnten Revisionen, keine ROM-Ausführung und kein Originalspiel-Laufzeittest.
+
+
+## Neuester Befund: Post-Loop, Belohnungen und Session-Exit
+
+Die Callkette vom Battle-Entry über Mainloop und Resultatbyte bis zu Belohnungen, Post-Loop, BattleExit und Session-Cleanup ist dokumentiert. Resultatbyte 0 führt in den BattleResults-/Rewardpfad; Nichtnull überspringt diesen Call, teilt aber den nachfolgenden Battle-Exit. Der Feld- und Weltkarten-Caller setzt danach seine eigene Rückkehrlogik fort. Verbleibende Semantik-/Erreichbarkeitsfragen stehen in [research/battle.md](research/battle.md); kein ROM-/Laufzeittest.
