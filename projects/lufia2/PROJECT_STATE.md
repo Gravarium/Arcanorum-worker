@@ -388,3 +388,7 @@ The [save/load report](research/save-load-erase-menu-flow.md) now records a whol
 ## Platform test-suite boundary
 
 The source CTest configuration registers no decomp test because its `resource-cli` registration is gated on a missing test script. Platform CMake test generation is blocked by five referenced test files absent from the pinned submodule. Runtime-policy and ROM-verification smoke sources pass when compiled directly. The original Mode 7 smoke has fixture setup errors; an archived, unapplied test-only patch sets OBJ capacities, clears stale OBJ subscreen enable before null-OBJ renders, and aligns native window coordinate checks with a 256-pixel canvas. The corrected temporary copy passes. The source submodule remains pinned and unchanged.
+
+## Music resource path
+
+The [audio report](research/audio-spc-command-and-data-paths.md) now traces text song de-duplication, the `$80:941A` loader, `$3253` header check, header `+1A` branch, fixed/dynamic sample-list passes, 32-entry cache, header upload and mode `$12` handoff. The distinct prepare and play wrappers issue modes 7 and 2 after successful loading. Song/sample IDs, table bytes, SPC timing and PCM equivalence remain unknown.
