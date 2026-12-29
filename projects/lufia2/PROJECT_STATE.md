@@ -81,3 +81,7 @@ Added the source-defined `$0A` scene-text dictionary reference format: two offse
 ## Scene resource path distinction
 
 The map-record report now includes the indexed scene-graphics resource list: normal map index table `$CFFBA6`, resource pointer table `$CFFC98`, Cave-specific WRAM pointer, bank `$A1`, count mask `$7F`, offset array and two-byte per-record header staging. This is distinct from `$87` dialog scene blocks and the other map/event data paths. No resource table values or actual assets were verified.
+
+## Actor-keyed Scene search
+
+Source cross-reference adds an actor-keyed Scene lookup: `ObjectReactToMapRecord` passes an Actor ID to the shared Scene selector with X=`6`, and handles no record by setting actor flag `$04` and timer `$09`. Event-control uses X=`4` with a script request byte. This expands the known source call graph, but the selector meanings, concrete records and displayed behavior remain unverified.
