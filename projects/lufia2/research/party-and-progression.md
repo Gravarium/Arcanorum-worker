@@ -1,0 +1,69 @@
+# Gruppe, Erfahrung und Levelaufstieg
+
+## Belegstand und Referenz
+
+Geprüfter Workspace-Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, eingebundenes `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`. Die Funktionsmetadaten markieren die relevanten Routinen als `verified`; das ist kein neuer ROM-Differenztest. Die exakten USA-ROM-Wachstumstabellenbytes lagen im Workspace nicht vor.
+
+## Belegte EXP-Berechnung
+
+`Lufia2PartyExperienceForLevel` (`$81:F9E9`, `src/party/experience.c`) konstruiert den benötigten EXP-Schwellwert für die Arbeits-Levelzahl:
+
+- Die aktuelle Charakter-/Member-ID kommt aus DP `$09FA`; die Levelzahl liegt in `$09FE`. EXP ist 24-Bit in `$0A2A–$0A2C`.
+- Die Routine wählt in Bank `$97` einen Wachstumsdatensatz pro Charakter. Der im Quellcode angegebene Tabellenstart ist `$97:B633`, die Datensatzschrittweite `$70` Bytes. Der Startschritt für den Wachstumswert steht big-endian in einer Tabelle ab `$97:B99E`, indexiert mit `2 × Member-ID`.
+- Die Routine summiert pro Levelschritt einen 32-Bit-Wert in fester Skalierung (die laufende Summe ist um 8 Bits skaliert). Die Step-Fortschreibung verwendet den SNES-Multiplikator und die Form `step += step × factor / 256`; ein neuer Faktor wird nach jeweils acht Levelstufen geladen.
+- Nach dem Aufsummieren wird das obere 24-Bit-Ergebnis gebildet und 10 abgezogen. Diese Schwelle wird geschrieben und mit der 24-Bit-EXP des Records verglichen.
+- Bei Arbeitslevel `>= $62` (98 dezimal) setzt die Routine die Schwelle auf `$98967F`, also 9.999.999. Der Levelaufstiegspfad selbst verhindert eine Inkrementierung, sobald der gespeicherte Level `$63` (99) ist.
+
+Die Formelstruktur und Tabellenadressierung sind aus dem Quellcode belegt. Konkrete Startwerte/Faktoren je Charakter und die vollständige Levelkurve sind ohne ROM-Bytes nicht rekonstruiert.
+
+## Levelprüfung und Aufrufreihenfolge
+
+`Lufia2PartyLevelUpCheck` (`$81:F979`) liest die aktuelle Levelzahl aus dem ausgewählten Record, berechnet den Schwellwert neu und vergleicht 24-Bit-Records:
+
+1. Zunächst wird der gespeicherte „nächste Level“-EXP-Wert bei Recordoffset `$62–$64` mit dem berechneten Wert verglichen. Bei Abweichung kehrt die Funktion mit A=`$02` zurück, bevor sie den aktuellen EXP-Stand als Level-Up prüft.
+2. Danach wird aktuelle EXP bei Recordoffset `$5F–$61` mit dem Schwellwert verglichen. Ist der Level noch kleiner als 99 und reicht EXP aus, erhöht die Routine den Level um eins, berechnet die nächste Schwelle und schreibt sie bei `$62–$64`. Der Rückgabewert A=`$01` markiert den Aufstiegszweig; bei Level 99 wird nicht weiter erhöht.
+3. `Lufia2PartyApplyLevel` (`$81:F7CA`) führt den Status-/Schwellwertcheck aus. Nur bei A=`$01` folgen die Wachstumsdaten, Statwachstum und die abgeleiteten Stat-Refresh-Aufrufe.
+4. Die Battle-Results-Schleife ruft diesen Pfad wiederholt auf, solange das Aufstiegsresultat Carry gesetzt zurückgibt. Somit kann ein Kampf mehrere Level aufeinander anwenden; die Schleife beendet sich, wenn kein weiterer Levelaufstieg vorliegt.
+
+Der Sonderrückgabewert A=`$02` ist im Aufrufer als „kein Aufstieg in diesem Durchlauf“ behandelt. Eine fachliche Erklärung, warum gespeicherte und neu berechnete Schwelle auseinanderliegen können, ist aus diesen Funktionen allein nicht belegt.
+
+## Statwachstum
+
+`Lufia2PartyStatGrowth` (`$81:F7ED`, `src/party/stat_growth.c`) arbeitet mit sieben 16-Bit-Stat-Caps bei `$0A1C` und sieben Gain-Bytes bei `$0A38`. Die Cap-/Basiswerte kommen über einen separaten Kindaufruf aus der Wachstumsdatenroutine; die sieben Felder sind hier noch nicht zuverlässig mit sichtbaren Statnamen verbunden.
+
+- Die Funktion lädt den Level des Records und ruft die Cap-/Basisdatenroutine bei `$81:F87F` auf.
+- Im sichtbaren C-Pfad werden sechs RNG-Aufrufe mit A=`5` ausgeführt und als Gain-Bytes in Zellen 1 bis 6 abgelegt. Danach wird Gain-Zelle 5 auf null gesetzt. Gain-Zelle 0 wird durch den vorigen Kindaufruf vorbereitet und in diesem Ausschnitt nicht hergeleitet.
+- Die Zielprüfung läuft über alle sieben Felder. Ein 16-Bit-Cap von null setzt den zugehörigen Gain auf null. Bei Überlauf über die Zielgrenze begrenzt der Code den Gain anhand des Abstands zwischen aktuellem Wert und `cap + gain`; der Codepfad enthält für einen mindestens fünf Punkte großen Überstand eine instrumentierte Boundary-Rückgabe.
+- Das Anwenden berechnet die Differenz zwischen `cap + begrenztem Gain` und aktuellem Statwert und addiert sie mit 16-Bit-Arithmetik. Die konkreten Cap-Werte, RNG-Ergebnisse je Level und Sonderfälle des Boundary-Pfads sind nicht aus den vorhandenen Tabellenbytes bestätigt.
+
+Das ist eine Ablaufbeschreibung der emulierten Routinen. Sie reicht noch nicht, um eine vollständige Charakter-Statkurve ohne die Tabellen und die vorherige Cap-Datenroutine auszurechnen.
+
+## EXP-Belohnungen im Kampf
+
+`Lufia2BattleResults` (`$81:D9E1`, `src/battle/battle_results.c`) verarbeitet Rewards nach dem Kampf:
+
+- Battle-EXP ist ein 24-Bit-Wert bei `WRAM_BATTLE_EXPERIENCE_REWARD`. Für bis zu vier Battle-Party-Slots iteriert der Ergebniscode über die vorhandenen Memberrecords. Für jeden vorhandenen, nicht als `DOWNED` markierten Member wird der volle Battle-EXP-Wert zum 24-Bit-EXP-Record addiert; dieser Quellpfad teilt die Belohnung nicht durch die Anzahl der aktiven Mitglieder.
+- Addition und Reward-Skalierung saturieren bei 9.999.999. Wenn Battle-Flagbyte `$0B51` Bit `$08` gesetzt ist, wird sowohl EXP als auch Gold durch zwei 24-Bit-Linksverschiebungen bis maximal vierfach skaliert, sofern der Zwischenschritt nicht bereits in die Sättigung läuft.
+- Nach dem Addieren werden Levelaufstiege wiederholt geprüft und abgewickelt. Der Report zieht die EXP anschließend nicht aus dem Record ab; die Subtraktionsroutine bildet den Rest bis zum nächsten Schwellwert in temporären DP-Ausgabebytes für die Ergebnisanzeige.
+- Capsule-EXP läuft über einen getrennten Award-/Levelpfad in derselben Battle-Results-Routine; Details bleiben im Kapselmonster-Bericht.
+
+Die Wirkung von Battle-Flag `$0B51/$08` hat hier keinen sicher zugeordneten sichtbaren Namen. Die konkrete Battle-Reward-Quelle je Gegner, Boss- und Sonderkampf sowie alle Active-/Downed-Sonderfälle brauchen weitere Caller- und Laufzeitprüfung.
+
+## Offene Daten und Prüfungen
+
+- Tabellen `$97:B633–` und `$97:B99E` aus der exakten USA-ROM auslesen, Grenzen/Datensatzlayout prüfen und die sieben Charakterkurven mit Testfällen tabellieren.
+- Die Cap-/Basisdatenroutine `$81:F87F` vom Aufrufer bis zu ihren ROM-Tabellen verfolgen; sieben Slots sichtbaren Statnamen zuordnen.
+- Level-up-Growth mit kontrollierten Seeds und 16-Bit-Grenzfällen gegen die C-Routine und anschließend gegen das Original prüfen.
+- Battle-Flag `$0B51` Herkunft/Setzer und die EXP-/Gold-Reward-Aggregation vor BattleResults verfolgen.
+- Partywechsel, kampfunfähige Figuren, Level 99, EXP-Cap und mehrere Level-Ups in einem Kampf separat testen und mit sichtbaren Ergebnistexten abgleichen.
+- Japan-/Deutschland-Regionsvergleich nicht begonnen.
+
+## Quellfundstellen
+
+- `lib/lufia2-decomp/src/party/experience.c`: 24-Bit-Levelkurve, Tabellenadressierung und 98/99-Cap.
+- `lib/lufia2-decomp/src/party/level_up.c`: Schwellwertvergleich und Level-Inkrement.
+- `lib/lufia2-decomp/src/party/stat_growth.c`: sieben Gains/Caps, RNG-Aufrufe und Anwendung.
+- `lib/lufia2-decomp/src/battle/battle_results.c`: EXP-Reward, Scaling, aktive Party und Level-Up-Schleife.
+- `lib/lufia2-decomp/src/system/wram.h`: Battle-Reward-WRAM.
+- `lib/lufia2-decomp/docs/FUNCTION_INDEX.md`: Adress- und `verified`-Einträge für die obigen Funktionen.
+
