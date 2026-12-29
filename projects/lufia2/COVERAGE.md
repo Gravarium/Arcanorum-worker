@@ -17,7 +17,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 | Characters, enemies, growth, experience | Unknown | Complete tables, signedness/overflow, level curves, and behavior coverage not consolidated here. |
 | Spells / skills | Unknown | No exhaustive table and execution audit in archive. |
 | Items / equipment | Unknown | No exhaustive data/behavior audit in archive. |
-| Capsule monsters | Unknown | Requested target; no complete growth, evolution, feeding, battle, and save-path audit yet. |
+| Capsule monsters | Partial | Saved record layout, table-driven experience/stat growth, food/form tables, ability flags, and save codec are mapped in the [capsule report](research/capsule-monster-data-growth-and-feeding.md). Complete ROM table extraction, exact item/form chart, all battle interactions, and independent fixture validation remain open. |
 | Menus / UI | Partial | Source has UI layout and rendering code. Native PPU frame capture/offload path is documented; original menu behavior and content are not fully audited. |
 | Save data / persistence / reset | Partial | Host INI, console reset, original four-file encrypted SRAM records, checksum, validation, file paths, and host savestate separation are mapped in the [persistence report](research/game-save-sram-and-state-separation.md) and [reset report](research/host-settings-console-reset-persistence.md). Exact low-level migration, complete record schema, real-save compatibility, and settings-reset UI remain open. |
 | Graphics / animation | Partial | PPU capture/offload report maps line history, frame capture, eligibility, and fallback boundaries. Asset payload and full original visual parity remain unverified. |
