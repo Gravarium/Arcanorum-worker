@@ -310,3 +310,15 @@ Damit überspringt der normale BEQ-Pfad das BRK-Opcodebyte und setzt bei $A6 for
 **Nicht belegt:** Ob valide Originalspiel-Eingaben oder Aktionsdaten den Zweig überhaupt erreichen; ob ein Reset hier als beabsichtigte Overflow-Behandlung des Originalspiels gelten soll; und welche zulässigen Tabellenwerte den Test beeinflussen. Daher wird der BRK-Zweig nicht als saturierende Schadensformel beschrieben. Die bisherige Skalierungsbeschreibung gilt für den normalen Pfad nach dem BEQ; Overflow-Erreichbarkeit bleibt offen.
 
 Fundstellen: recomp/program/usa.asm bei den beiden Adressen; src/decomp_bridge/native_continuation.c (RunRomBreak, RunRomBoundary, RunResetJump); src/battle/battle_target_action.c (ScaleHitPointChange).
+
+
+### Overflow-Schwelle aus der Bitbreite
+
+ShiftDamageProduct führt vier logische Rechtsshifts über das 24-Bit-Produkt aus und prüft danach, ob das verbliebene obere Byte null ist. Für das unsigned Produkt P = Betrag(16-Bit-Delta) × 8-Bit-Skala gilt deshalb exakt:
+
+- normaler Skalierungspfad, wenn P < 0x100000;
+- BRK-Zweig, wenn P >= 0x100000, da floor(P / 16) dann mindestens 0x10000 ist und dessen oberes Byte nicht null ist.
+
+Für einen vorzeichenbehafteten 16-Bit-Delta ist der größte negative Betrag 32768. Bei Betrag 32768 und Skala 31 bleibt der normale Pfad; mit Skala 32 erreicht P genau 0x100000 und der BRK-Zweig wird genommen. Für positiven Delta 32767 liegt die entsprechende erste ganzzahlige Skala bei 33. Das ist eine mathematische Bedingung des sichtbaren Codes, kein Nachweis, dass diese Eingabepaare in Original-Aktionsdaten auftreten.
+
+Prüfung: ein Python-Grenzcheck über 32.769 mögliche Delta-Beträge (0 bis 32768) und alle 256 Skalen, insgesamt 8.421.376 Paare, verglich das 65816-Prädikat ((P >> 4) >> 16) != 0 mit P >= 0x100000; alle Paare stimmten überein. Das prüft nur diese arithmetische Äquivalenz, keine ROM-Daten und keinen Laufzeitpfad.
