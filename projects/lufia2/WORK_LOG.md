@@ -117,3 +117,7 @@ Traced the source-defined downstream side of field event requests. `Lufia2FieldS
 ## Scene text reference codec
 
 Inspected `text/scene_text_resources.c`. `Lufia2TextExpandSceneString` scans source bytes at `$87:8000 + X` until NUL and writes to destination Y in WRAM bank `$7E`, preserving a NUL at the expanded end. A literal byte is copied directly. Byte `$0A` consumes three following reference bytes: first two form a 16-bit value masked with `$0FFF` for the dictionary byte offset; the high nibble of the third byte plus 2 gives the number of bytes copied. Thus this source routine supports expansion lengths 2–17 and advances X by three reference bytes while Y advances by expanded length. Actual dictionary values and decoded strings are absent here; no claim about particular dialogue content or complete caller reachability.
+
+## Scene-Grafik-Record-Index
+
+Erweitert den Map-Recordbericht: `IndexSceneRecords` wählt bei normalen Maps über `$CFFBA6`/`$CFFC98` eine Scene-Grafikressource, bei Cave-Maps aus WRAM; der Block wird in DB `$A1` gelesen. Ein maskierter Count und 16-Bit-Offsets werden in WRAM-Offset-/Headerlisten indiziert. Dieser Grafikpfad ist getrennt von Dialog-Scene-Records in `$87`, Eventskriptblöcken in `$8F` und Object-Condition-Listen in `$91`. Konkrete Assets und Headersemantik bleiben offen.
