@@ -77,11 +77,22 @@ The scene-record finder does not identify a map on its own. Field setup first se
 
 The separate `Lufia2SceneRunMapText` path also indexes the same table with map ID times eight, but reads fields at offsets `+3` and `+5` for a script pointer/bank and then enters the text engine after scene-script pointer setup. Thus the source contains both a keyed scene-record path used by event control and a map-selected text path. The current source establishes their distinct setup; it does not provide table contents or prove how every map uses the map-text path.
 
+### Interaction probe to event-script slot
+
+The source also provides a bounded path from a facing interaction into the field event VM:
+
+1. `Lufia2ObjectStartInteractionEvent` probes the next tile from the object's/player-facing context and calls `Lufia2FieldStartEventAtProbe`.
+2. The probe path invokes `Lufia2FieldFindPointRecord` with a three-byte record stride. The search walks the staged record window at `$7E:F000), compares the probe coordinates with record bytes at offsets +1 and +2, and stops on a leading `$FF` byte.
+3. On a match, the caller reads the record's leading byte, doubles it to form the Y selector, and calls `Lufia2FieldStartEvent`. This is a staged point-record-to-event-list selection; the value is not established as a human-readable NPC ID.
+4. `EventStartBody` resolves that selector through the field event list machinery. If it finds a startable entry, it chooses an available one of eight event slots, arms its timer, and saves the event script pointer/bank plus the probe coordinates. The event script can then execute the scene-control handler described above, which carries a separate request key into the scene-record lookup.
+
+Position events have a separate caller that enters the same event start routine with its own selector. This means facing interaction and position-trigger scripts converge on event-slot scheduling, but they need not select the same event list. The staged record at `$7E:F000`, the event-list data, scene-record data and text dictionary are separate parts of the chain; their exact original values are not in the checked-in source artifacts.
+
 ## Classification
 
-- **Confirmed from pinned source:** per-map eight-byte scene record selection; event-VM scene-control handler → operand byte → keyed scene-record lookup → text pointer installation → per-field-tick text dispatch; dictionary-pointer lookup and NUL-terminated entry scan during pre-measurement; event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
+- **Confirmed from pinned source:** facing interaction probe → staged point-record match → event-list selection → event-slot pointer/bank capture; per-map eight-byte scene record selection; event-VM scene-control handler → operand byte → keyed scene-record lookup → text pointer installation → per-field-tick text dispatch; dictionary-pointer lookup and NUL-terminated entry scan during pre-measurement; event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
 - **Inference:** the event-control path is the bridge used for field/NPC dialogue when an event request resolves to text. A concrete NPC-to-text request should be traced through its caller and real scene records before asserting an individual dialogue route.
-- **Unknown:** actual dialogue and dictionary strings, per-map scene-table values and NPC request keys, and full byte-to-character mapping; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
+- **Unknown:** actual dialogue and dictionary strings, concrete point-record/event-list joins, per-map scene-table values and NPC request keys, and full byte-to-character mapping; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
 
 ## Next bounded closure
 
