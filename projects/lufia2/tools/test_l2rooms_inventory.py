@@ -61,6 +61,12 @@ class L2RoomsInventoryTests(unittest.TestCase):
         self.assertTrue(result["payload_crc32_valid"])
         self.assertFalse(result["rom_file_was_checked"])
 
+    def test_valid_codec2_minimum_decoded_size(self):
+        result = self.inspect_bytes(
+            make_asset(codec=2, count=1, encoded_size=1, decoded_size=5)
+        )
+        self.assertEqual(result["paint_codec_counts"], {2: 1})
+
     def test_duplicate_map_ids_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate map IDs"):
             self.inspect_bytes(make_asset((7, 7)))
