@@ -62,3 +62,15 @@ The previously unresolved parser behavior is now source-mapped in the pinned `sn
 - These are distinct readers of the same file: the generic host parser applies recognized host keys in file order; the Lufia reader later searches for the first matching local key. Do not treat duplicate-key precedence as uniform across the entire INI schema.
 
 **Evidence class:** confirmed from pinned source. No build, test, emulator session, ROM read, or live config fixture was used in this pass.
+
+
+## INI write-side behavior and limits
+
+The Lufia launcher persists feature values via `launcher_ini_kv_write` from the pinned `recomp-ui` revision `b36636d4baf3c166c89f1ce91f16f9b248ca287b`; the general runner uses `WriteConfigFile` from pinned `snesrecomp` `678b0656de909ffb9b762ff32dabc9e13425c811`.
+
+- Lufia feature writes are key-scoped: the helper reads the file into memory, edits the first active matching key in the first matching section (or first commented placeholder), or inserts the key/section if absent. It preserves unrelated lines as it reconstructs the file. Duplicate active keys after the first are not removed, while Lufia's read path also returns the first matching key; later duplicates can therefore remain stale but shadowed.
+- The helper opens the target with `wb` and rewrites the reconstructed content directly. Its API returns `void`, and the caller does not receive a write/close error. The source does not show temp-file/rename atomic replacement for this operation. Allocation and partial-write failure outcomes are not robustly reported; do not claim crash-safe persistence.
+- Generic `WriteConfigFile` similarly reconstructs config.ini directly with `wb`, replacing selected first matching host keys and preserving unrelated lines/sections, then appending missing managed keys. Its file-open failure logs a warning, but write/close results are not checked. Lufia `[Lufia2Features]` entries are outside its managed key list and pass through untouched.
+- `PersistInt`/`PersistText` call the Lufia helper at selected UI changes; the launcher-return path writes its feature settings when the launcher result is not `UNAVAILABLE`. GUI-unavailable fallback does not run that feature-write block.
+
+**Evidence class:** confirmed source behavior and error-reporting limits. No write fixture, fault injection, or runtime test was performed.
