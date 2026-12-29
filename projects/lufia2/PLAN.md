@@ -946,3 +946,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Belegt: `$11E3` wird beim Ändern der Kamera-Zelle bis `$FF` erhöht. Der Encounterpfad nutzt denselben Bytewert als Schrittzähler und `$11E4` als Vorwert; letzterer ist an anderer Stelle auch ein View-Request-Alias.
 - Rechnerisch exhaustiv geprüft: für alle 256 RNG-Bytes ergeben Bounds 220/221/222/253/254/255 genau 0/1/2/33/34/35 Werte mit `RandomScale(A) >= 220`. `RandomScale(100)<40` ergibt 103 von 256 Rohbytes; `RandomScale(6)`-Buckethäufigkeiten sind 43,43,42,43,43,42.
 - Offen: konkrete USA-Regions-/Sondergruppen, Gewichte, Trigger-Writer und Semantik der Encounterarten. Keine ROM- oder Emulatorlaufzeitprüfung.
+
+### Menüspell-MP-Kette geschlossen am 2026-12-29
+
+- Geänderte Dateien: `research/items-magic-equipment.md`, `README.md`.
+- Callerfolge nachvollzogen: Spellrecord/Kosten laden und gegen 16-Bit-MP prüfen → Zielprüfung → nach Zielbestätigung MP abziehen → Spellscript ausführen. Der Special-Spell-Leave-Menu-Pfad ruft denselben MP-Verbraucher auf.
+- `$81:F3BC` löst den gewählten Partyrecord auf und subtrahiert das Kostenbyte als 16-Bit-Wert vom MP-Wort bei Recordoffset `$13`; die Routine selbst prüft Unterlauf nicht erneut. Die normalen Caller liegen hinter dem MP-Check.
+- Offen bleiben USA-Recordpayload, konkrete Spell-IDs/Wirkungen und ungewöhnliche Abbruchzustände nach dem Abzug. Quellpfad dokumentiert; kein ROM-/In-Game-Test.
