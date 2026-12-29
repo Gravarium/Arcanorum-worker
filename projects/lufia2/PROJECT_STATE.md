@@ -403,3 +403,7 @@ All durable Lufia work remains grouped in this repository's separate `projects/l
 ## Ancient Cave chest and room-generation bounds
 
 The Ancient Cave report now records exact source thresholds for six ordinary chest-content branches (raw byte bucket counts 82/45/30/5/58/36), dynamic floor-filtered item lists, story/scroll/treasure gates, nominal scaled-draw semantics, room-rectangle limits, and the floor-99 direct route to map `$F1`. The control flow returns when the accepted-room count reaches eight before filling that rectangle, so the fill helper receives at most seven. A small arithmetic check verified the chest buckets cover all 256 byte values. This is pinned-source evidence only; ROM table contents and seed-by-seed original execution remain unverified. Full notes: [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md).
+
+## Event value alias joined to object probes
+
+The event VM report now establishes a cross-module alias: value operand `$BF` indexes `$7F:D133`, adjacent to 31 ordinary global value bytes `$A0..$BE`. Object probe routes `$86/$87` write mode 0/1 there before event startup; event opcode `$A7` writes the probed cell value there; map-event reset clears the full 32-byte span. This reconciles the 31-value count with operand range `$A0..$BF` without assigning one global semantic to the alias. Authored `$BF` uses and map/runtime context remain open.
