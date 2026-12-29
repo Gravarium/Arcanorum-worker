@@ -419,3 +419,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Walker-Dateien: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
 - Keine ROMdaten, Tests oder Emulatorlauf in diesem Schritt.
 - Nächste Arbeit: Callers der Reset-Zauber- und Load/Restore-Pfade verbinden; erst dann feststellen, ob sie diese Routinen teilen oder getrennte Persistenzpfade verwenden.
+
+
+### Save-Load-Caller und Resetzauber-Abgrenzung am 2026-12-29
+
+- Geprüft: `system/save.c`, `save_state_restore.c`, `field_save_state.c`, `field/field_restore.c`, `item/menu_application.c` und `docs/FUNCTION_INDEX.md`.
+- Befund: Bei gültigem Saveheader ruft `Lufia2LoadGameFile` nach Slotlesen zuerst **$8E:B993** (`Lufia2RestoreSavedFieldState`) und danach **$85:C60E** (`Lufia2SaveRestoreState`) auf. Damit ist der Field-State-Helper direkter Teil des Loadpfads. Der Recordrestore prüft den internen 0x435-Byte-Checksum und restauriert Party-/Capsule- und weitere Recorddaten.
+- Spellmenücode lädt Scriptpointer/Kosten aus Spellrecords und nutzt gemeinsame Dispatchpfade; keine portable Zuordnung der Reset-Spell-ID zu einer konkreten Teleportfunktion gefunden. Keine Behauptung über deren native/ROM-Effekt.
+- Bericht und Übersichten aktualisiert: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
+- Keine ROMdaten, Tests oder Emulatorlauf in diesem Arbeitsschritt.
+- Nächste Arbeit: $8E:B993 Feldsnapshot-Schreibmengen mit Capture-Pfad und Savebuffer-Offsets durchrechnen; anschließend Spell-ID/Scriptrecord mit der autorisierten USA-ROM zuordnen.
