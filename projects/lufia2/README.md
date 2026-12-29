@@ -33,13 +33,13 @@ Die ROM-Dateien bleiben außerhalb des öffentlichen Repositorys. Für den Arbei
 
 ## Rekonstruktionsbasis
 
-Der bestätigte Dateibestand, die Workspace-Quellrevisionen und die Übertragungsgrenzen sind im [Projektinventar](research/project-inventory.md) erfasst.
+Der bestätigte Dateibestand, die Workspace-Quellrevisionen und die Übertragungsgrenzen sind im [Projektinventar](research/project-inventory.md) erfasst. Die gepinnten Repositories, Submodule und Wiederherstellungsschritte stehen im [Quellencheckout](SOURCE-CHECKOUT.md).
 
-- **Lufia2Decomp:** portable semantische Rekonstruktion der US-SNES-Spiel-Logik in C. Am geprüften Commit `cc7e14744606e2e3b642101e8d440d8cc0e1f98f` weist `metadata/functions.toml` 2.305 Funktionen als `verified` aus. Diese Metadaten wurden gezählt, die private differenzielle ROM-Prüfung wurde in diesem Auftrag nicht wiederholt. Das Projekt rekonstruiert beobachtbares Verhalten und ist keine bytegenaue Original-Disassemblierung.
-- **Lufia2SNESRecomp:** nativer PC-Recompiler für die US-Fassung. Er führt das ursprüngliche 2D-Spiel aus; er ist keine 3D-Umsetzung.
+- **Lufia2Decomp:** portable semantische Rekonstruktion der US-SNES-Spiel-Logik in C. Der aktuell für diese Analyse geprüfte Commit ist `91041650eadc44c80801a24eca026ecf43689590`; der Status `verified` im Funktionsindex bezeichnet den Referenzstatus und ersetzt keine hier wiederholte ROM-Prüfung. Das Projekt rekonstruiert beobachtbares Verhalten und ist keine bytegenaue Original-Disassemblierung.
+- **Lufia2SNESRecomp:** nativer PC-Recompiler für die US-Fassung, geprüft auf `8c0c315d036ce38f48c18c1c766c78c7082e180b`. Der Plattform-Submodul-Pin ist ebenfalls im Quellencheckout dokumentiert.
 - Die Quellbereiche umfassen unter anderem Actor/Objekt-VM, Kampf, Höhle, Feld und Ereignisskripte, Gegenstände, Menüs, Gruppe, System, Text, Titel und Weltkarte.
 
-Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekturübersicht](https://github.com/Cellenseres/Lufia2Decomp/blob/main/docs/ARCHITECTURE.md), [Lufia II Recompiled](https://github.com/Cellenseres/Lufia2SNESRecomp).
+Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekturübersicht](https://github.com/Cellenseres/Lufia2Decomp/blob/91041650eadc44c80801a24eca026ecf43689590/docs/ARCHITECTURE.md), [Lufia II Recompiled](https://github.com/Cellenseres/Lufia2SNESRecomp).
 
 ## Systeme und Analysefortschritt
 
