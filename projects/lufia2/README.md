@@ -58,6 +58,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Field trigger and condition paths](research/field-event-trigger-and-condition-paths.md)
 - [Field map record staging and WRAM aliases](research/field-map-record-staging-and-wram-aliases.md)
 - [Map event block and object-condition pointer](research/map-event-block-and-object-condition-pointer.md)
+- [Field condition opcode and result flow](research/field-condition-opcode-and-result-flow.md)
 
 - [L2RD room inventory tool](tools/l2rooms_inventory.py)
 - [L2RD synthetic parser tests](tools/test_l2rooms_inventory.py): run with `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`
