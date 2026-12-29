@@ -193,3 +193,22 @@ Der portable Body von **$85:C60E** enthält an seiner untersuchten Stelle keinen
 Der portable Menü-Spellpfad liest Spellrecord, Kosten und Scriptpointer aus dem Spellrecord und führt danach einen gemeinsamen Script-/Effect-Dispatcher aus. In der Quellrekonstruktion gibt es hier keine belegte, sichtbare Spell-ID „Reset“ mit eigener, eindeutig zugeordneter Teleport-/Raumzustandsfunktion. Ohne USA-ROM-Scriptbytes plus Spell-ID-Abgleich bleibt offen, ob die beobachtete Reset-Wirkung über einen speziellen Feldscript-Effekt, native Routine oder eine andere Tabellenzuordnung läuft. Die frühere Beobachtung aus dem Tutorialraum belegt das sichtbare Zurücksetzen dort, aber nicht die technische Caller-Verbindung zu den obigen generischen Resetpfaden.
 
 **Quellstellen:** `system/save.c`, `system/save_state_restore.c`, `system/field_save_state.c`, `field/field_restore.c`, `field/field_scene_reset.c`, `item/menu_application.c`. Keine neue ROM- oder Emulatorprüfung in diesem Abschnitt.
+
+
+### Field-Snapshot-Layout im 2-KiB-Savebuffer
+
+Die Field-Capture-/Restore-Routine verwendet den Savebuffer ab **$7E:3800**. Die relativen Ziele sind in der Quelle fest verdrahtet; die Blöcke liegen direkt nacheinander:
+
+| Savebuffer-Offset | Größe | Gespeicherter Inhalt im Quellcode |
+|---:|---:|---|
+| `+$10` | 1 | Map-ID |
+| `+$11` | 1 | Layer-Tabellenoffset |
+| `+$12` | `0x22C` | Eventflags / Field-Flagsblock |
+| `+$23E` | `0x164` | Actor-/Field-Arbeitsbereich ab `$7E:05D2` |
+| `+$3A2` | 9 | Objektzustandsbits |
+| `+$3AA` | 9 | Szenenbytes ab `$7E:09DF` |
+| `+$3B3` | 4 | Scriptflags ab `$7F:D100` |
+| `+$3B7` | 3 | drei weitere Feldzustandsbytes |
+| `+$3BA` | 1 | Hintergrundwert |
+
+Das sind insgesamt mindestens **`0x3BB` Bytes** ab Bufferbeginn, inklusive der vorangehenden Header-/Zwischenbytes. Der Capturepfad kopiert die Livebereiche in diese Offsets; der Restorepfad kopiert sie zurück und schreibt Map-ID sowie Layerindex jeweils mit auf 16 Bit verbreitertem Null-Highbyte in ihre Livefelder. Diese Bytezuordnung ist quellbelegt. Die semantische Bedeutung aller 9 Actor-/Scene-Sonderbytes und der drei zusätzlichen Zustandsbytes ist nicht vollständig geklärt.
