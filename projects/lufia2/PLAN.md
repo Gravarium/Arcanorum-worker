@@ -899,3 +899,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$81:B057` ruft nach seinen Vorprüfungen in Reihenfolge `$85:CD8C` (Save Action Work), `$85:CE21` (Alternate-Action-Vorbereitung), `$85:CD9B` (Restore Action Work), Messagepfad und `$81:B08A` auf.
 - `$85:CE21` ruft `$85:CE6F` zur Zielvorbereitung. Der gespeicherte Work-Block ist 136 Byte; der Save/Restore-Code kopiert zwischen `$7F:F44E` und `$7F:F4D6`.
 - Grenze: Die genaue 24-Bit-Pointerbank bei jedem Eintritt in `$85:CE6F` und konkrete Quellwerte des Skalenfelds sind weiter offen. Keine ROM- oder Laufzeitprüfung.
+
+### Recompiler-Build und Harness erneut geprüft am 2026-12-29
+
+- Geänderte Datei: tests/README.md.
+- Geprüfter Quellstand: Recompiler `8c0c315d036ce38f48c18c1c766c78c7082e180b`; Decomp `91041650eadc44c80801a24eca026ecf43689590`.
+- `cmake --build build/linux --parallel 2` erfolgreich; `ctest --test-dir build/linux --output-on-failure` erfolgreich, aber keine CTest-Tests registriert.
+- Standalone Capsule-Harness mit `-std=c11 -Wall -Wextra -Werror` frisch kompiliert und ausgeführt: 178 Checks bestanden.
+- Prüfumfang und Grenzen in tests/README.md. Keine ROM- oder In-Game-Prüfung.
