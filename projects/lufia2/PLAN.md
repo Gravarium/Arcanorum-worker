@@ -496,3 +496,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Bericht: `research/map-and-event-index.md`; Quellstellen und offene Datenfragen sind dort einzeln angegeben. `SOURCE-CHECKOUT.md` und `README.md` berichtigt.
 - Keine ROM-/gamedata-Payload gelesen, kein Build und kein Laufzeittest. Konkrete Werte und Bedingungsbyte-Semantik bleiben offen.
 - Nächste Arbeit: Verzweigungen der Objektbedingungsresolver `$8E:C338/$8E:C34F` bis zu den Datenbytes zurückverfolgen; danach map-spezifische Einträge nur mit verfügbarer Payload enumerieren.
+
+
+### Objektbedingungs-Bitlayout am 2026-12-29
+
+- Verfolgt: field_object_conditions.c Resolver `$8E:C338/$8E:C34F`, gemeinsamen Flagbit-Helfer, Eventobjektcaller, Reward- und Gruppenpfade.
+- Befund: Conditionbyte 0 liefert Objekt-ID in Bits 0–4 und Erweiterungsschalter in Bit 7. Conditionbyte 1 wird als Bitnummer zerlegt: Maske `1 << (n & 7)`, Byteindex `n >> 3`; Erweiterungsschalter addiert 32. Der Caller testet die Maske gegen den 64-Byte-Bereich `$7E:093B + Byteindex`.
+- Dieser WRAM-Bereich wird beim Scene-Reset genullt und vom Rewardcode als CHOICE_FLAGS getestet, gesetzt und gelöscht. Er ist gemeinsame Laufzeitablage. Die fachliche Zuordnung/Erzeugung jedes Bits bleibt offen; Eventflagwort und Conditionbitarray dürfen nicht gleichgesetzt werden.
+- Conditionbyte 2 wurde in den verfolgten Pfaden nicht gelesen. Seine Semantik bleibt offen. Der konkrete Drei-Byte-Listeneintrag kann daher nicht vollständig erklärt werden.
+- Bericht `research/map-and-event-index.md` präzisiert. Keine ROM-/gamedata-Payload, Tests, Build oder Laufzeitprüfung.
+- Nächste Arbeit: Schreib- und Leserpfade für CHOICE_FLAGS im Reward-/Event-/Menüablauf verbinden und abgrenzen, danach erneut prüfen, ob Conditionbyte 2 an anderen Callern verwendet wird.
