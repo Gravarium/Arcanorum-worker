@@ -34,13 +34,14 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 - The text/dialogue VM is a separate interpreter at `$80:9CB8`, with cursor `$09B7/$09B9`, goto base `$099E/$09A0`, and handler table `$80:CA14`. A separate report records supported command families and open full-table/subscript-return work: [research/dialogue-vm.md](research/dialogue-vm.md). The text stream's mode split is now source-traced: with the window inactive it dispatches command bytes; with the window active, low bytes remain commands, `$10–$7F` are glyphs, and `$80+` select subscripts.
 - The field trigger report traces timer step → contact gating/actor scan → event-start gate → event-list startup, plus the shared `$83:83EB` battle transition and its post-battle event-list handoff: [research/field-contact-event-flow.md](research/field-contact-event-flow.md). Quest-specific map/NPC data still cannot be linked without its script/list payload. The trigger byte at `$7F:D0A3` is also an unresolved alias: trigger code tests it as a nonzero gate, while the memory map calls it the second claimed-actor byte and leader interaction and object-push paths write 1 and `$20`, actor claiming copies a caller byte, and reset paths write `$FF` there.
 - **Open source-layout contradiction:** the event header's “13 x 10 bytes” call-frame comment and offsets overlap the per-slot depth bytes at `$7F:D4E6`; the memory-map catalog instead describes 32 four-byte records cleared up to `$7F:D4E5`. The actual frame capacity/extent is unresolved and is not reported as verified.
+- **Capsule progression and party storage:** [research/capsule-progression-party-size.md](research/capsule-progression-party-size.md) records four active menu member slots and four battle party ID slots, alongside seven persistent character and capsule save entries. The report traces the 3-byte capsule experience cap, the level-98 branch, the four-byte step/multiplier path, six form-dependent stat-growth channels, feeding/evolution table lookups and ability masks. Exact ROM table values, all valid form domains, and capsule occupancy in battle slots remain unresolved.
 
 ## Not verified yet
 
 - Exact values stored in the contact-facing tables and which orientations yield the known selector values.
 - All reachable field event/dialogue scripts and their complete state transitions, including resolution of the call-frame/depth overlap.
 - Full combat formulas and every enemy AI path.
-- Complete capsule-monster progression, party-size rules, semantic names for every saved byte, SRAM hardware edges, Ancient Cave generation, and all region-specific differences.
+- Complete capsule-monster progression, exact party-size rules across all modes, semantic names for every saved byte, SRAM hardware edges, Ancient Cave generation, and all region-specific differences.
 - Full audio behavior and exact hardware timing.
 - Runtime coverage against the exact USA ROM and equivalence of the PC port to the original.
 
@@ -60,5 +61,5 @@ The successful host build is not evidence of in-game equivalence. The CTest dire
 2. Trace the nonzero-source encounter path and verify how encounter type and actor resource are assigned.
 3. Reconcile all inner and outer save-format fields with the exact source addresses and complete restore order; verify with ROM-backed fixtures when available.
 4. Resolve the event call-frame/depth extent conflict from the native listing and all read/write/clear sites; trace dialogue subscript returns and fill out the unnamed text handler table entries.
-5. Add focused, source-linked reports for battle, capsule monsters and Ancient Cave.
+5. Continue source-grounded audits of combat, capsule monsters and Ancient Cave, preserving the distinction between pinned-source facts and absent ROM-table/runtime evidence.
 6. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
