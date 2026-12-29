@@ -34,7 +34,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | 24-Bit-EXP-Kurvenformel, Level-Up-Schleife und Stat-Growth-Ablauf quellseitig nachvollzogen; Charaktertabellen und genaue Statkurven offen ([research/party-and-progression.md](research/party-and-progression.md)) |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Itemrecordlayout, Inventarmenge, sechs Ausrüstungsslots und Modifier-Rebuild quellseitig verfolgt; Wirkwerte, Restriktionen, Shops, Zauber und ROM-Tabellen offen ([research/items-magic-equipment.md](research/items-magic-equipment.md)) |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
-| Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | Vier SRAM-Slots, RNG-Byte-Stream und Prüffehler-/Leermarkerpfad quellseitig nachverfolgt; sichtbare Slotabläufe und Originalfehlerfälle offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
+| Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | vier 0x800-Byte-Slots, Header/Seed/Checksumme, RNG-Stream, innerer Record, Vorschau und Gesamtlöschpfad quellseitig verfolgt; sichtbare Feldbedeutungen und Restore-Laufzeit offen ([research/menus-and-save.md](research/menus-and-save.md)) |
 | Regionsvergleich | Abweichungen und Gemeinsamkeiten USA/Japan/Deutschland | USA- und Japan-ROM identifiziert; japanische Adresskarte und Code-/Datenvergleich offen |
 
 Ein Bereich gilt erst als implementierungsbereit, wenn die Regeln mit Quellen belegt, die Zustandsänderungen beschrieben und die noch offenen Ausnahmen ausdrücklich markiert sind. Ein bloßer Dateiname oder eine als geprüft markierte Quellfunktion reicht dafür nicht.
@@ -286,7 +286,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Walker-Zweig `Gravarium/Arcanorum-worker` / `codex/lufia2-project-area-20261120` wurde mit dem aktuellen Workspace abgeglichen.
 - Im Workspace liegen `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590` und `snesrecomp-platform` `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
-- Im Walker-Bereich wurden fünfzehn vorhandene Forschungs-/Projektdateien verifiziert. Vier vorgesehene Dateien sind dort noch nicht vorhanden: Quest-/Story, Feld/Kollision, Menüs/Speichern und Regionsvergleich.
+- Im Walker-Bereich wurden sechzehn vorhandene Forschungs-/Projektdateien verifiziert. Vier vorgesehene Dateien sind dort noch nicht vorhanden: Quest-/Story, Feld/Kollision, Menüs/Speichern und Regionsvergleich.
 - Geänderte Walker-Dateien: `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Die Quellrepos, Submodule und ROM-Dateien sind nicht in den Walker-Unterordner kopiert. Das Inventar markiert diesen Unterschied ausdrücklich; es behauptet keine vollständige Spieleabdeckung.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Dokumentationsschritt.
@@ -311,3 +311,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/quests-and-story.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Keine konkrete Questflagnummer oder Storykette aus ROM-Daten zugeordnet.
 - Nächste Schritte: Karten- und Szenenrecords mit Ortsnamen verbinden, Event-/Textoperanden aus USA-ROM auslesen und pro Quest den gesamten Trigger → Bedingung → Dialog → Zustandsänderung → Folgepfad nachweisen.
+
+
+### Save-/Menüpfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `save.c`, `save_state_pack.c`, `save_state_restore.c`, `save_record_checksum.c`, `save_file_flags.c`, `save_menu_build.c`, `menu_save_erase.c`, `save_menu_selection.c`, `random.c`.
+- Befund: vier 0x800-Byte-Slots; Streambyte 4 bis 0x7FF wird mit einem per Seed gestarteten skalierten RNG-Wert additiv geschrieben bzw. subtraktiv gelesen. Slotchecksumme startet bei 0x6502 und summiert gespeicherte 16-Bit-Wörter; innerer 0x435-Byte-Record besitzt getrennte 16-Bit-Checksumme. Slotmenü baut vier Previews; Erase-Zweig für entsprechende zweite Cursorwahl schreibt Null über $70:0000–$70:1FFF und revalidiert.
+- Geänderte Walker-Dateien: `research/menus-and-save.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
+- Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Vorschauoffsets sind nicht fachlich benannt; sichtbare Erase-Dialogbelegung und vollständige Restorefolge offen.
+- Nächste Schritte: den 0x435-Byte-Record feldweise schließen, Previewfelder über UI-Text/Character-Lader zuordnen und Save-Load-Rückkehr mit Session-/Mapsetup verfolgen.
