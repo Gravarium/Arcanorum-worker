@@ -38,6 +38,8 @@ These are WRAM mutations and consumers. Their existence does not establish that 
 
 `Lufia2TextExecutePartyCommand` dispatches the handler target `$A63A` to `RevealActor` and `$B2B1` to `SetObjectLocation`. `TextScriptOpcode` first indexes the native text handler table at `$80:CA14` with `opcode*2`, then tries the command-family executors, including the party-command executor. Therefore `$A63A` and `$B2B1` are handler target addresses in this C model, not the script opcode bytes themselves. This trace did not establish the table entries that select those targets, so it assigns no byte IDs and makes no claim that either command is reachable in a particular authored text script.
 
+Neither command body directly updates `WRAM_EVENT_FLAGS`. The text VM has separate set/clear-flag handlers (`$1A`/`$1B`, targets `$A392`/`$A3AC` in `text_engine.c`), and the field-save capture copies a `$022C`-byte block beginning at `WRAM_EVENT_FLAGS`. This shows that event-flag state and actor descriptor mutation have separate code/storage paths; it does not establish that a real script pairs a particular flag with either actor command.
+
 ## Save capture boundary
 
 `Lufia2CaptureFieldSaveState` transfers five named blocks. The actor-related block copies `$7E:05D2..$7E:0735` (size `$0164`) to the save buffer at `SAVE_FIELD_BUFFER+$023E`. Other blocks copy event flags, object-state bits, scene bytes, and four script-flag bytes. The descriptor arrays at `$7E:081E..$7E:091D` lie outside each listed live block; this capture routine does not directly serialize them.
