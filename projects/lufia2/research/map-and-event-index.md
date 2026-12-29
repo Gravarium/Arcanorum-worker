@@ -31,6 +31,18 @@ Die Liste besteht laut Leserpfaden aus 3-Byte-Einträgen und endet beim Byte $FF
 - Der Rewardpfad prüft ebenfalls die Objekt-ID gegen dieselbe Liste.
 - Gruppenobjektzählung indiziert dieselbe Tabelle über Map-IDs und gruppiert Maps zusätzlich über $94:C998.
 
+### Rewardkandidaten, Kartenobjekte und Events
+
+Der Code verbindet die gemeinsame Mapconditionliste an drei Stellen:
+
+1. **Rewardkandidaten sammeln.** GatherCollectedChoices durchläuft eine Wortzeigerfolge ab $91:B8B5 + X (X beginnt bei 2) bis zum $FFFF-Sentinel bzw. zur Schleifengrenze $1E2. Jeder geladene Offset zeigt auf eine Liste von 3-Byte-Records in derselben Bank. Records mit Byte0-Bit5 werden im Sammelpfad übersprungen. Für die übrigen berechnet der Conditionresolver aus Byte0-Bit7 und Byte1 den CHOICE_FLAGS-Bitort; wenn das Bit gesetzt ist, wird Byte1 in CHOICE_VALUES übernommen. Der Auswahlpfad markiert den gewählten Kandidaten mit $8000 und löscht das passende CHOICE_FLAGS-Bit.
+2. **Reward auf Kartenobjekt.** Lufia2FieldTryObjectReward liest den aktuellen Objektrecord bei $7E:F000, sucht dessen Objekt-ID in der aktuellen Mapconditionliste (Byte0 & $1F) und bricht ohne Treffer ab. Bei Treffer prüft ApplyConditionReward das zugehörige CHOICE_FLAGS-Bit; wenn es bereits gesetzt ist, kehrt der Pfad früh zurück. Sonst wird Byte2 plus Byte0-Bit6 als 9-Bit-Item-ID benutzt. Falls der Conditionwert in der gewählten Kandidatenliste vorkommt, schreibt der Code anstelle des direkten Lookupwerts $2B in REWARD_VALUE; die vollständige Bedeutung dieses Ersatzpfads ist aus diesem lokalen Ausschnitt noch offen.
+3. **Eventregion für bedingtes Objekt.** Eventopcode $D5 nimmt eine Objekt-ID aus dem Script, sucht dieselbe Mapconditionliste und meldet „missing object“, falls die ID fehlt. Bei Treffer lädt er Aktions-/Regionsheader, wertet dasselbe Conditionbit aus und wählt aus dem Kartenobjektrecord eine der beiden Koordinaten-/Größenvarianten (Offset +2 oder +6), bevor er die Eventregion aktualisiert.
+
+Davon getrennt sind Eventopcodes $05/$04/$70: Ihr Decoder behandelt einen platzierten Objekttyp n+$10 und prüft Position, Box oder Boxliste. Das ist ein weiterer Objekt-/Eventconditionpfad; der Quellcode verbindet ihn nicht direkt mit dem 3-Byte-Mapconditionrecord.
+
+**Beleggrenze:** Diese Verdrahtung ist quellseitig bestätigt. Ohne Tabellen- und Scriptpayload bleiben konkrete Map-IDs, Objekt-IDs, Byte1-Kandidaten, Flagzustände, der reale Ersatzreward und die tatsächliche Karten-/Eventreihenfolge offen.
+
 Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), 9-Bit-Itemrecord-ID aus Bit 6 und Byte 2, Erweiterungsbit und Bitindexabbildung des zweiten Bytes quellseitig erklärt. Offen bleiben Bitbelegung 0-4 abseits der ID, konkrete IDs pro Ort und Datenpayload.
 
 ## Datenlayoutbezug
