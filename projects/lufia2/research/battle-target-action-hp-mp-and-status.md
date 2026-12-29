@@ -64,6 +64,20 @@ These are structural arithmetic facts from the emulated 65816 operations. This r
 - Next: trace the work-area producer and the item/spell action scripts that fill these fields, then capture their tables and random-call order separately.
 
 
+## HP/MP application clamp details
+
+A focused read of `ApplyHitPointChange` and `ApplyMagicPointChange` in the same pinned source clarifies the order and what the `APPLIED_*` words mean in this routine:
+
+- Both helpers operate with the accumulator in 16-bit mode. The actor record fields are word-sized in the source: current HP at record offset `$11`, current MP at `$13`, max HP at `$25`, and max MP at `$27`.
+- A zero HP delta returns before writing `WRAM_BATTLE_APPLIED_HP_CHANGE`. For nonzero HP delta, the original signed delta is copied to `APPLIED_HP_CHANGE` before the current-HP bound is calculated.
+- For a nonnegative HP delta, the routine forms current HP plus the delta and compares that 16-bit result with max HP. When the result is at or above max, it substitutes `maxHP - currentHP`; it then adds the chosen delta to current HP and stores the result. Otherwise it uses the original delta. The branch is a literal 16-bit add/compare/subtract sequence; this report does not generalize it into a wider saturating-arithmetic guarantee for malformed or out-of-domain values.
+- For a negative HP delta, it adds the signed word to current HP. If the add indicates underflow, it substitutes `-currentHP`; otherwise it retains the original delta. It adds that selected change to current HP. A resulting zero sets actor status bit `$04`, records the added status bit through the helper, and hands control to defeat handling. Thus the clamp avoids subtracting below zero for ordinary in-range current HP values.
+- A zero MP delta likewise returns before writing `APPLIED_MP_CHANGE`. For nonzero MP change, the original delta is first copied to `APPLIED_MP_CHANGE`. The positive path compares current MP plus delta against max MP; at/above max it replaces the working MP delta with `maxMP - currentMP`. The negative path replaces it with `-currentMP` on underflow; if current MP is already zero it stores zero as the working delta. The selected delta is then added to current MP and stored.
+- The HP applied-change word is not rewritten by the shown HP clamp. The MP working delta can be rewritten at a bound, but its applied-change word was stored before that rewrite. Searches in the pinned decomp source found no other writer or consumer for these two applied-change symbols beyond their declarations and these writes; presentation meaning is therefore not assigned here.
+
+These are source-order facts for the reconstructed C implementation of the pinned 65816 path, not a fresh ROM trace. No standalone clamp harness was added: the helpers are static and the complete parent action has random, script, status, and defeat child calls. A direct fixture would need to model those dependencies before it could validate the end-to-end application. The distinction between requested/applied-recorded deltas and the final bounded actor values remains an explicit test target for a future parent-path harness.
+
+
 ## Empty target-mask edge check
 
 A separate synthetic fixture in `tools/battle_zero_target_mask_test.c` calls `Lufia2BattlePrepareTargetedAction` with an empty target mask while the source action flag word has bit `$0100` set. The extracted routine returns at `$85:CF67`, stores target count zero, and makes no child call. Since the scaling branch requires target count greater than one, this confirms this fixture does not reach hardware division or target application. Strict C11 compile/run passed. It is a control-flow edge test only; it does not establish an authored zero-target action or any original runtime behavior.
