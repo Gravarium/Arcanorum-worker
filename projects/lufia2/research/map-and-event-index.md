@@ -209,3 +209,17 @@ Referenz: Lufia2SNESRecomp 8c0c315d036ce38f48c18c1c766c78c7082e180b; Submodul Lu
 - src/item/inventory.c:136-202 — Inventarslot und Countbyte-Verarbeitung.
 - src/field/group_object_conditions.c:1-90 — Mapgruppen und erneute Nutzung der Bedingungsliste.
 - src/field/field_event_reader.c:78-106 und src/field/field_event_script.c:54-64 — Eventbasis-/Skriptzeigerbezug.
+
+
+## Punktrecord bis Eventslot und Timer
+
+Der Punktrecordpfad ist mit dem Eventslotstart verbunden:
+
+1. `$80:E7FA` sucht die 3-Byte-Punktrecordliste, deren Pointerfeldoffset der Caller in X liefert. Gesucht werden Probe-X/Y gegen die Recordbytes +1/+2; Byte 0 wird bei Treffer als Eventlistenindex verwendet.
+2. Der Index wird verdoppelt und an `$80:E722` übergeben. `FieldStartEvent` verarbeitet den Listeneintrag `Y/2`: es löst zuerst den maprelativen Eventlisten-/Bedingungseintrag über `$80:E78D` auf und legt bei Erfolg dessen Scriptpointer/Bank als Slotresumezeiger ab. Bei Basisbank `$FF` wird kein Slot angelegt.
+3. Der Eventstart sucht in acht Slots den ersten Timer ohne gesetztes Bit 7. Er markiert den Slot mit Timerwert `$81`, initialisiert Slot-/Variablen-/Callzustand und speichert 24-Bit-Skriptresumezeiger plus Probe-X/Y. Wenn alle acht Timer armed sind, setzt der Quellpfad den Slotindex auf 0 und schreibt dort weiter; die Quelle belegt dieses Fallback, nicht seine Häufigkeit im Originalspiel.
+4. `$80:CBAE` scannt die acht Timer im Field-Update. Bei gesetztem Bit 7 zählt es den unteren 7-Bit-Wert herunter; bei 0 nach dem Dekrement ruft es den Slot-Resume-/Eventscriptpfad auf. Im normalen Feldframe wird dieser Timerdienst am Trigger-Update früh vor Kontakt-/Pending-Event- und Regionsprüfungen ausgeführt. Der Mapheaderpfad ruft ihn ebenfalls nach seinem initialen Eventstart auf.
+
+Die Startwerte/Flags und Reihenfolge sind Quellfakten. Ob ein bestimmter Punktrecord pro Karte existiert, ob der betreffende Scriptpointer gültig ist und ob bei voller Slotbelegung tatsächlich Slot 0 überschrieben wird, kann ohne ROM-/gamedata-Payload bzw. Laufzeit nicht pro Map bestätigt werden.
+
+**Fundstellen:** `src/field/field_event_triggers.c` (`$80:E7FA`), `field_event_conditions.c` (`$80:E78D`), `field_event_script.c` (`$80:E722/$80:CBAE`), `field_triggers.c`, `field_map_load.c`.
