@@ -19,13 +19,14 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 - Capsule monster saved fields, table-driven progression, food/form transitions, ability masks, and save bit packing are mapped at source level. Complete original table extraction and battle path coverage remain open.
 - Ancient Cave floor generation, grid/header layout, random helper arithmetic, item filtering, entry/exit blue-item carry, and defeat reset are mapped from source. Exact table data and deterministic original-runtime reproduction remain open.
 - Desktop initialization order, first reset-vector run, NMI/resume boundary, and host frame loop are now mapped at source level. Exact boot/runtime behavior across all build variants remains open.
+- Field movement and collision are partially mapped: fine-position math, occupancy, directional masks, and height probes. Complete flag meaning and caller/runtime composition remain open.
 - Current validation: incremental `build/linux` build command returned exit 0; CTest found no tests. A fresh configure completed decomp manifest/CFG analysis but stopped at missing OpenGL development libraries after using SDL's headless configuration flag. See [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
 ## Current blockers to stronger completeness claims
 
 1. The exact US ROM is absent from the present workspace, so ROM hash, raw asset extraction, and ROM-to-source comparisons cannot be independently repeated here.
 2. Runtime behavior is only covered where tests/replays and fixtures exist. Prior notes are not a substitute for re-running those artifacts.
-3. Full map/event, dialogue, battle, item, save, RNG, sound, and graphics coverage is not yet demonstrated. Capsule and Ancient Cave are now partially mapped but lack complete data catalogs and independent ROM runtime validation. Use [COVERAGE.md](COVERAGE.md) as the conservative ledger.
+3. Full map/event, dialogue, battle, item, save, RNG, sound, and graphics coverage is not yet demonstrated. Capsule, Ancient Cave, and movement/collision are partially mapped but lack complete catalogs and independent ROM runtime validation. Use [COVERAGE.md](COVERAGE.md) as the conservative ledger.
 4. Some paths depend on live PPU/APU state, caller context, or unavailable asset payloads. Keep these classified as unknown until evidence closes the gap.
 
 ## Working rules
