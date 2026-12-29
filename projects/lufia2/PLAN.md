@@ -429,3 +429,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Bericht und Übersichten aktualisiert: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
 - Keine ROMdaten, Tests oder Emulatorlauf in diesem Arbeitsschritt.
 - Nächste Arbeit: $8E:B993 Feldsnapshot-Schreibmengen mit Capture-Pfad und Savebuffer-Offsets durchrechnen; anschließend Spell-ID/Scriptrecord mit der autorisierten USA-ROM zuordnen.
+
+
+### Field-Snapshot-Layout am 2026-12-29
+
+- Geprüft: `system/field_save_state.c` und `WRAM_SAVE_FILE_BUFFER` in `system/wram.h`.
+- Befund: Capture und Restore benutzen den Puffer ab `$7E:3800`; belegte Offsets reichen von `+$10` (Map-ID) bis `+$3BA` (Hintergrundbyte). Enthalten sind u. a. `0x22C` Eventflag-/Fieldbytes, `0x164` Actorbytes, 9 Objektzustandsbytes, 9 Szenenbytes und 4 Scriptflagbytes. Restore schreibt Map-/Layer-IDs mit Null-Highbyte zurück.
+- Walker-Dateien: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
+- Exakte Quelllayoutdaten; die Bedeutung einiger unbenannter Bytes ist offen. Keine ROMprüfung oder Tests in diesem Schritt.
