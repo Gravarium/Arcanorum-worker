@@ -74,7 +74,7 @@ Zusätzliche Quellcodeprüfung der Opcode-Dispatchgrenze (pinned local source, r
 
 `EventRunScript` erhöht zuerst den Dispatchzähler und liest das Opcodebyte, prüft danach `run->total >= 4096` und gibt beim Erreichen an `$80:CC3F` ab. Reguläre NEXT/END/YIELD-Pfade erhöhen `total` danach um eins. Einige kostspielige Handler werden zusätzlich gewichtet: Layer-Redraw und Objektregion/-flächen sowie Party-/Scene-Operationen addieren 255, Scroll und Spawn-in-Area addieren 63; damit ist die 4096-Grenze ein gewichtetes Arbeitsbudget und keine garantierte Obergrenze von 4096 tatsächlich ausgeführten Handlern. Der genaue Effekt hängt davon ab, welcher Handlerpfad erreicht wird.
 
-Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläche und Record-Kopien; Partyrefresh/Ebenenzentrierung; Scene-Control; Fork/Fork-if; Redraw/Scroll/Spawn; Kamera-/PPU-/Shake-Steuerung; Variablenvergleiche und -änderungen; sowie den Actor-Opcode-Fallback. `EVENT_OP_19`, `$1E`, `$2B`, `$86`, `$A2` und `$B8` bleiben numerische Symbolnamen. Ihr direkter Quellvertrag ist jetzt für diese sechs IDs dokumentiert; menschenlesbare Spielbegriffe, konkrete ROM-Tabellenwerte und Einsätze in Skriptdaten bleiben unbestätigt. Bedeutungsvolle interne Symbolnamen sind ebenfalls keine Bestätigung der Original-Opcode-Dokumentation.
+Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläche und Record-Kopien; Partyrefresh/Ebenenzentrierung; Scene-Control; Fork/Fork-if; Redraw/Scroll/Spawn; Kamera-/PPU-/Shake-Steuerung; Variablenvergleiche und -änderungen; sowie den Actor-Opcode-Fallback. `EVENT_OP_19`, `$1E`, `$2B`, `$85`, `$86`, `$A2`, `$B6`, `$B7` und `$B8` bleiben numerische Symbolnamen. Ihre direkten Quellverträge sind für diese neun IDs dokumentiert; menschenlesbare Spielbegriffe, konkrete ROM-Tabellenwerte und Einsätze in Skriptdaten bleiben unbestätigt. `$14` wird separat im Bericht zu den Feldbedingungen behandelt. Bedeutungsvolle interne Symbolnamen sind ebenfalls keine Bestätigung der Original-Opcode-Dokumentation.
 
 ### Belegstatus
 
@@ -115,3 +115,14 @@ The named handler implementations allow a bounded source contract without assign
 | `$B8` | Sets bit 0 at direct-page offset `$72`. | Meaning and lifetime of that direct-page field in this handler context. |
 
 These are source effects from `field_event_script.c`, `event_script_internal.h`, `system/wram.h`, and the TSB helper in `core/cpu_internal.h`. They do not prove the IDs' original-ROM table entries or that any particular campaign script reaches them. No ROM or runtime data was used.
+
+
+## More byte-level behavior for numeric actor opcodes
+
+| Opcode | Confirmed source effect | Remaining uncertainty |
+| --- | --- | --- |
+| `$85` | Reads a value operand, resolves a position operand, stores the resulting X/Y bytes to `$7E:05BD/$05BE`, reads one more byte into `$7E:05BF`, then writes `$FF` to `$7F:D0BF` (stair-reset state). | Meaning of the three `$05BD..$05BF` bytes and which maps/scripts use this opcode. |
+| `$B6` | Sets bit 1 in the leader state byte at `$7E:0622`, then clears that actor's map occupancy through `$83:FA12`. | Authored purpose and event-data reachability. |
+| `$B7` | Clears bit 1 in `$7E:0622`, then marks that actor's map occupancy through `$83:FA3F`. | Authored purpose and event-data reachability. |
+
+The `$B6/$B7` handlers save the current event slot, temporarily select actor slot zero for actor-record offset resolution, run the map-occupancy operation, and restore the event slot. `$85` writes are confirmed from `field_event_actors.c` and `system/wram.h`; the B6/B7 state and map-record sequence is confirmed in the same source plus actor occupancy helpers. No player-facing alias or concrete event script is inferred.
