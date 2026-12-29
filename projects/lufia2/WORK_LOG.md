@@ -497,3 +497,8 @@ Added a source map for controller edge generation, the ordered input mask table,
 ## Main-menu selection and dispatch
 
 Added a source map for main-screen initialization, menu input return-code handling, selected-list dispatch, shortcut branches, scene/auxiliary transitions, and the common inline handler-table pointer contract. It records numeric indices, source tables, and addresses without inventing user-facing labels. Linked it from README and expanded the menu coverage row. Handler-table contents, screen text/assets, complete action paths, and ROM/runtime confirmation remain open. See [the main-menu report](research/main-menu-selection-and-dispatch.md).
+
+
+## Save, load, and erase menu flow
+
+Added a source map connecting the slot-selection UI with the previously documented SRAM record layer. It maps four 18-byte previews, source-field extraction, save selection and header-slot mutation, confirmation/action branches, name-entry handoff, and the full 8 KiB erase branch. The report avoids claiming preview contents are initialized or assigning prompt text. Linked it from README and updated persistence coverage; real-SRAM and host I/O failure checks remain open. See [the save-menu report](research/save-load-erase-menu-flow.md).
