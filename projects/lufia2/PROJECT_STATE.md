@@ -321,3 +321,7 @@ Result 1 on map `$F0/$F1` invokes `$84:8B9C` (`Lufia2AncientCaveDefeat`). Sessio
 ### Ancient Cave defeat reset details
 
 Defeat mode `$FF` makes `Lufia2AncientCaveResetParty` skip the Cave initial-item grant, then call default party-record reset and conditional Capsule reset (`$0A7F == 7`). If the Cave exit later runs, nonzero inventory mode selects the saved pre-Cave item list after backed-up state restoration; mode 0 instead selects Cave carry-items. The route to normal Cave exit after every defeat is not established without runtime/map data. See [Ancient Cave report](research/ancient-cave-generator-and-state.md).
+
+### Enemy action staging whole-checkout search
+
+A whole-checkout search found the WRAM declaration and one direct C use: `battle_followup.c` copies/permutates six 12-byte action rows with enemy formation order, then remaps target bits at row offsets +0 and +2. The USA listing has corresponding copy/store/fixup instructions. No other direct symbol/address reference or producer was found across recovered C, metadata, and the listing. Computed-pointer writes or runtime/data-driven paths are not excluded; producer and AI choice policy remain unknown. See [battle report](research/battle-encounters-turn-order-and-outcome.md).
