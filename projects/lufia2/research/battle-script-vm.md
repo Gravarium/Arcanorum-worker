@@ -1,6 +1,8 @@
-# Battle script virtual machine
+# Battle script VM: interpreter and reconstructed subset
 
 **Evidence base:** pinned `Cellenseres/Lufia2Decomp` revision `91041650eadc44c80801a24eca026ecf43689590`; `src/battle/battle_script.c`. Static source trace only. This describes the interpreter implementation and does not include ROM-resident battle scripts or their per-enemy meanings.
+
+**Coverage caveat:** the source file itself says “other opcodes run on LLE.” The C reconstruction implements the VM loop and a subset of handlers; it does not claim that every native opcode handler has been ported into C.
 
 ## Interpreter state and dispatch
 
