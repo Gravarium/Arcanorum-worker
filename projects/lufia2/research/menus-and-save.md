@@ -127,6 +127,8 @@ Aus den expliziten `X`-Schreibschritten von `Lufia2SavePackState`, `Lufia2SavePa
 
 Die 61 Bytes pro Partyrecord setzen sich aus den Quellschreibschritten zusammen: 23 direkte HP-/MP-/EXP-/Equipment-/saved bytes, 30 Bytes für neun Dreiergruppen plus drei Tailbytes aus dem 6-Bit-Abschnitt, ein Levelbyte, drei Stat-Plane-Bytes, ein gepacktes Equipment-Highbitbyte sowie drei gepackte High-/Statusbytes. Das Levelbyte ist separat von den 23 direkten Bytes gezählt.
 
+Die Capsule-Recordlänge 23 folgt aus zwei Headerbytes, sieben Formbytes und sieben 16-Bit-Feldern, die zu 14 Streambytes codiert werden. Die Capsule-Tailcopy startet mit X=`$3E` und schreibt Indizes 62 bis 0 (63 Bytes); die Submenu-Tailcopy startet mit X=`$1B` und schreibt 27 bis 0 (28 Bytes).
+
 Der Packcursor endet exklusiv bei `$3FD9` (letzter belegter Byteoffset `$3FD8`). Die innere Prüfsumme umfasst laut `Lufia2SaveRestoreState` aber `0x435` Bytes von `$3BC8` bis `$3FFC`. Damit bleiben `$3FD9–$3FFC` (36 Bytes) im expliziten Recordpackpfad ohne zugeordneten Writer. Die Routine zählt diese Bytes in der Prüfsumme mit. **Nicht belegt** ist, ob andere Writer sie vor dem Packen setzen, ob sie reserviert sind oder ob ihr Inhalt aus vorherigem Bufferzustand stammt.
 
 
