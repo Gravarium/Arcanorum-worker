@@ -136,4 +136,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-event-point-variable-test
 ```
 
-The local run passed both checks.
+The local run passed all four checks.
