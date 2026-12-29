@@ -1113,3 +1113,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Quellbefund am Recompiler-Pin `8c0c315d036ce38f48c18c1c766c78c7082e180b`; kein GUI-Laufzeittest und kein Dateilöschtest durchgeführt. Vollständiger Settings-Reset-UI-Pfad bleibt offen.
 
 - Ergänzende Suche nach Factory-/Reset-to-defaults-Funktionen über Recompiler-`src`, `ports`, `scripts` und gepinntes Platform-Submodul: keine Funktion in den untersuchten Pfaden gefunden. Externe Launcherbibliotheken bleiben als mögliche unabhängige UI-Ebene außerhalb dieses Negativbefunds.
+
+### Save-Record-Cursor bis zur Prüfsumme bilanziert
+
+- Neue Cursorrechnung in `research/menus-and-save.md`: Header/Fieldbuffer/Itemcounts belegen `$7E:3BC8–$7E:3DBB`; sieben gepackte Partyrecords belegen `$7E:3DBC–$7E:3F6D`; Capsule- und Battle-Submenu-Tails enden bei `$7E:3FC8`.
+- Die innere Prüfsumme deckt dagegen `$7E:3BC8–$7E:3FFC` ab. Der 52-Byte-Bereich `$7E:3FC9–$7E:3FFC` hat im expliziten Packcursor keinen zugeordneten Writer. Unbekannt, ob andere Writer ihn vorher setzen, er reserviert ist oder vorherigen Bufferinhalt enthält.
+- Die Cursorlängen pro Partyrecord (62 Bytes) folgen den direkten Packstores und sechs Bitplane-/High-Field-Packpfaden; die Angabe ist eine statische Quellrechnung, kein Original-ROM- oder Laufzeitvergleich.
+- README und Projektstand kennzeichnen diese 52 Bytes jetzt ausdrücklich als offene Lücke, nicht als Padding.
