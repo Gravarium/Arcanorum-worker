@@ -12,7 +12,7 @@ No ROM-backed execution was available in this workspace.
 
 ## Confirmed source facts
 
-- Equipment storage is addressed through a selected party record pointer plus a slot address in Y. The transfer module has six equipment slots and masks item IDs to nine bits (`$01FF`). Inventory capacity checks use 96 entries.
+- Equipment storage is addressed through a selected party record pointer plus a slot address in Y. The transfer module has six equipment slots and masks item IDs to nine bits (`$01FF`). Inventory has 96 packed 16-bit entries (192 bytes). In the inventory helpers, bits 0–8 hold the item identifier and bits 9–15 hold the quantity; quantity reads shift the upper byte right once, and the helper caps stack quantity at 99.
 - `$82:F8DC` removes one item from an equipment slot and returns it to inventory. With carry set on entry, the item ID comes from `WRAM_ITEM_RECORD_ID`; otherwise it selects an equipment slot and reads its ID. It searches for an existing inventory stack first, otherwise asks for an empty inventory slot, then updates the packed inventory item entry by adding the one-item quantity marker `$0200` and ORing the 9-bit ID. Finally it clears the equipment slot. Capacity/search failure returns carry set before the slot is cleared.
 - `$82:F925` equips the item selected by inventory index X. It stores that inventory index, reads the low nine-bit item ID, and examines the target slot. If occupied, it routes through replacement/swap helpers: `$82:FAF4`, `$82:FAA0`, `$82:FB94`, or `$82:F9B6`, depending on existing stack and free-slot conditions. It then writes the selected item ID to the equipment slot and calls `$82:FAD0` with A=1 and the saved inventory index to decrement/remove the selected inventory entry. Failure paths return carry set before final slot assignment.
 - `$82:F97D` replaces a selected equipment slot with the item held in `WRAM_MENU_SELECTED_SPELL` (the address name is inherited from shared WRAM and does not prove that the value is a spell). If a previous item exists, it attempts to place that item into the inventory using the same stack/empty-slot machinery before writing the selected replacement into the slot.
@@ -43,14 +43,14 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 
 ## Inferences and limits
 
-- The packed `$0200` marker behaves as a one-item quantity increment in these paths. Other packed quantity and possession-bit meanings should be read from the inventory helper routines, not inferred from this constant alone.
+- The packed `$0200` marker is one quantity unit in the upper seven bits (1 << 9). The shared quantity increment helper shifts the requested count left by nine, adds it to the packed quantity field, and clamps to 99. This confirms the item-count interpretation for these transfer paths.
 - The equipment slot keeps the masked 9-bit item ID in the ordinary equip path; other record flags and how special item IDs are encoded need broader item/inventory coverage.
 - User-facing semantics for “strongest” depend on scoring routines at `$82:BB3B` and `$82:BB4B`; this report does not call either a specific attack/defense formula.
 - Shared WRAM names can be context-specific aliases. The value in `WRAM_MENU_SELECTED_SPELL` is used as the new equipment slot value in the shown routine; its C identifier alone is not evidence that the value is a spell.
 
 ## Open work
 
-1. Trace inventory helper routines used by the transfer path (`$82:FAF4`, `$82:FAA0`, `$82:FB94`, `$82:FAD0`, `$82:FC97`) and record exact packed entry/count semantics.
+1. Trace the remaining helper routines used by the transfer path (`$82:FAF4`, `$82:FB94`, `$82:FAD0`, `$82:FC97`) and pin down their individual search/removal/discard effects.
 2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility.
 3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
 4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
