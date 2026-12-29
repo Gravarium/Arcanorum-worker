@@ -129,3 +129,7 @@ Cross-referenced `ObjectReactToMapRecord`: after selecting the actor at the prob
 ## Scene finder record shape and LoROM wrap
 
 Source review confirmed keyed scene list records use a byte key followed by a 16-bit offset; `$FF` ends the search, and misses return `$FFFF`. The read-word helper is two little-endian operand-byte reads. Operand cursor wrap from `$FFFF` to `$0000` increments the current Scene bank and resets Y to `$8000`. No explicit iteration budget is present in `FindRecord`; ROM lists and their terminators were not inspected.
+
+## Map-session scene and event pointer lifecycle
+
+Extended the [map-change reset report](research/map-change-field-event-reset-scope.md) with two observed session-call sequences. `Lufia2FieldResumeSessionSetup` calls event initialization (`$80:E844`), map-specific scene base selection (`$83:B5AD`), map-header loading (`$83:B5D3`), then actor installation. `LoadSessionMap` has a separate order including transition/actor paths before event and scene initialization. Event initialization rewrites the map script base and condition-list pointer and writes all event call records with TDC fill; the fill value is not assumed to be zero. Scene-base selection overwrites `$7E:099E/$7E:09A0`; it does not itself clear the script-bank or scene cursor fields.
