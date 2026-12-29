@@ -400,3 +400,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Walker-Dateien aktualisiert: `research/events-and-puzzles.md`, `README.md`, `PLAN.md`.
 - Keine ROMbytes dekodiert, keine Tests/Builds und kein Emulatorlauf in diesem Arbeitsschritt. Konkrete Flagbedeutungen, einzelne Operand-/signed-Regeln, HANDOFF-Ziele, Slotwettlaufreihenfolge und Quest-/Rätselzuordnungen bleiben offen.
 - Nächste Arbeit: konkrete Karten-/Eventlisten und Scriptbytes mit den Handlern verbinden; pro Quest die Startbedingung, Flagänderungen, Karten-/Actor-Records und beobachtbaren Folgen belegen.
+
+
+### Selektiver Karten-Event-Reset am 2026-12-29
+
+- Geprüft: `field_map_install.c`, `field_event_reset.c`, WRAM-Definitionen in `system/wram.h`; Quellstand `8c0c315d...` / Decomp `91041650...`.
+- Befund: Bei gelöschtem Map-Flagbit 0 lädt der Installer Kartenressourcen und ruft vor den weiteren Installationsroutinen den Eventreset bei `$83:B581` auf. Dieser löscht 48 Bytes ab `$7F:D104`, vier Punktarrays à 64 Bytes und 32 Bytes ab `$7F:D114`; letzterer Bereich überlappt den 48-Byte-Block. Header-COUNT 31 versus inklusive Reset-Schleife 32 Bytes wurde als Zählgrenzenfrage festgehalten.
+- Walker-Dateien: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
+- Keine ROM-/Laufzeitprüfung und keine Tests/Builds in diesem Arbeitsschritt. Kein Beleg, dass dieser Pfad den Reset-Zauber oder einen globalen Questreset implementiert.
+- Nächste Schritte: Callerketten von Mapinstall, Szenenwechsel, Spielstart, Save-Restore und Reset-Zauber getrennt vergleichen; die jeweiligen WRAM-/Flag-Schreibmengen nebeneinander dokumentieren.
