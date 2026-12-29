@@ -12,7 +12,7 @@ Its pinned submodules are:
 | lib/lufia2-decomp | [Cellenseres/Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp) | 91041650eadc44c80801a24eca026ecf43689590 |
 | lib/snesrecomp-platform | [Cellenseres/snesrecomp-platform](https://github.com/Cellenseres/snesrecomp-platform) | 25dc98101fa9fdc1aead9c8c0c75c154cf1958b6 |
 
-These are the code and data definitions that the reports in this folder examine. The source checkout is not copied into this archive; this folder preserves the source identity, research, work record, and reproducible checkout instructions. Upstream names, attribution, and licenses must remain attached to any reuse. The decompilation is reconstructed semantic 65816 code and data, not a restored original source tree.
+These are the code and data definitions that the reports in this folder examine. The source checkout is not copied into this archive; this folder preserves the source identity, research, work record, and reproducible checkout instructions. The archive now contains a Git submodule pointer at `projects/lufia2/upstream/Lufia2SNESRecomp`, pinned to the same root commit. Running `git submodule update --init --recursive` from the archive checkout materializes that upstream source and its pinned direct submodules there, with attribution and license files intact. Upstream names, attribution, and licenses must remain attached to any reuse. The decompilation is reconstructed semantic 65816 code and data, not a restored original source tree.
 
 ## Recreate the pinned checkout
 
