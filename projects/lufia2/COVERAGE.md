@@ -14,7 +14,7 @@ This map describes the **shape of the pinned reconstruction checkout**, not a pe
 
 | System | Evidence present in checkout | Current assessment | Important open work |
 |---|---|---|---|
-| Boot, reset, NMI, arithmetic, RNG | `src/system/` includes boot, NMI, math, random, save and frame routines | Multiple native routines reconstructed; not a complete hardware or startup proof | Audit reset paths, initialization order, save persistence, interrupt timing and all callers |
+| Boot, reset, NMI, arithmetic, RNG | `src/system/` includes boot, NMI, math, random, save and frame routines | Multiple native routines reconstructed; reset/boot and save validation paths statically traced | Verify SRAM hardware edges, full save serialization, timing and all callers |
 | World map and region transitions | `src/world/` includes map, player, scene, region, perspective and motion routines | Substantial source coverage exists | Verify all map records, transition conditions, field-to-world links and ROM-backed data |
 | Field movement, collisions, actors | `src/field/` and `src/actor/` contain movement, contact, visibility, actor update and scene routines | Several native paths have C reconstructions; contact table values remain unresolved in current evidence | Complete trigger/contact consumer tracing, collision edge cases and actor lifecycle |
 | Events and dialogue | `src/text/` contains text engine, condition, script, field, object, party, menu, cave and system command modules | A command-driven text/event interpreter is represented | Inventory opcodes and scripts; establish reachability, state writes and unimplemented commands |
@@ -26,6 +26,7 @@ This map describes the **shape of the pinned reconstruction checkout**, not a pe
 | Menus and side games | `src/menu/` includes card/board games and menu presentations; `src/item/` includes item menus | Many selected menu routines are represented | Audit all menus, input flows, cursor bounds, prices, payout and display edge cases |
 | Graphics, animation, PPU | Field/world/battle graphics modules plus platform renderer and decomp runtime audit | Reconstructed and instrumented paths exist | Establish full asset tables, timing, all scenes, DMA/HDMA and frame-by-frame equivalence |
 | Audio and SPC | `src/spc/` has driver, effects, mixer, music and voice modules; `docs/SPC_DRIVER.md` exists | Audio runtime is represented | Verify song/effect data, timing, reset/resume and exact PCM behavior across full game |
+| Desktop port configuration | `src/main.c`, `docs/SETTINGS.md`, and platform host boot read/write `config.ini` and `keybinds.ini` | Host settings/default creation is separate from original game SRAM | Verify every setting and migration path; document which reset action affects config versus saves |
 | Data tables and ROM layout | Memory map, bank configs, generated listings, manifests and importer scripts | Address/routine infrastructure exists; the inspected USA program listing omits non-code payload | Recover data-bearing table/map/text/music payloads from an authorized exact ROM or complete source |
 
 ## Coverage numbers
