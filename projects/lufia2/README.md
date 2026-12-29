@@ -202,3 +202,16 @@ build/lufia2-battle-multi-target-scale-test
 ```
 
 The local strict C11 run passed all ten checks.
+
+## Reproducible battle action-bias checks
+
+`tools/battle_action_bias_test.c` exercises the extracted `Lufia2BattleCalculateActionBias` wrapper with synthetic actor-resolver return bytes. Five cases cover script-context gating, action flag `$40`, the target-record bit-0 condition, action flag `$80` suppressing the `$60` addition, and the final 16-bit work-record store. It does not test the actor resolver's ROM lookup table or assign meaning to the returned bias bits.
+
+From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src projects/lufia2/tools/battle_action_bias_test.c build/lufia2-capsule-tests/liblufia2_decomp.a -o build/lufia2-battle-action-bias-test
+build/lufia2-battle-action-bias-test
+```
+
+The local strict C11 run passed all five checks.
