@@ -122,6 +122,22 @@ Das bestätigt den Reentry-Ablauf in Quellreihenfolge. Der Ausschnitt nennt kein
 
 Quellen: `src/field/field_session_setup.c`, `src/field/field_map_load.c`, `src/field/field_map_install.c`, `src/field/field_reload.c`, `src/field/scene_bootstrap.c`, `src/field/field_cell_edges.c`, `src/actor/actor_scene_rebuild.c`, `src/actor/sprite_reset.c`, `docs/FUNCTION_INDEX.md`.
 
+
+### Map-ID-Feld, Headerwahl und erster Event-/Objektaufbau
+
+Die Feldadressen sind getrennt zu lesen: `$05AC` ist `WRAM_FIELD_MAP_ID`, `$05AE` ist `WRAM_FIELD_DESTINATION_MAP`. Die Tabellenwahl in `FieldLoadMapHeader` indiziert ausdrücklich mit `$05AC`; `SessionDestination` schreibt seine Mapkonstante ebenfalls direkt nach `$05AC` und setzt `$05B3` (Reloadbyte) auf `1`. Aus einem Wert in `$05AE` allein folgt daher nicht, dass der Headerloader ihn bereits als aktuelle Map-ID verwendet.
+
+`WRAM_FIELD_MAP_FLAGS.bit0` steuert zwei passende Modusentscheidungen:
+
+- In `FieldLoadMapHeader`: Bit klar → Map-ID × 3 indexiert die normale Headerpointertabelle `$CF:FCBC`; Bit gesetzt → Pointer/Bank kommen aus dem Cave-Header-WRAM. Der gesetzte Zweig ruft zusätzlich `$8E:B847` (`CaveBuildMapHeader`) auf.
+- In `FieldInstallMap`: Bit klar → normaler Mapressourcen-/Attributpfad; Bit gesetzt → dieser reguläre Installationsblock wird übersprungen.
+
+Nach Pointerwahl/Parsing publiziert `FieldLoadMapHeader` Byte 7 und 8 der 10-Byte-Headerrecords. Anschließend initialisiert es Map-Eventbasis und Callrecords (`$80:E844`), ruft `FieldStartEvent` (`$80:E722`) mit X=0 und Y=`$001E`, dann `FieldEventTimerTick` (`$80:CBAE`). Diese Aufrufreihenfolge ist bestätigt; die konkrete Event-/Scriptbedeutung dieser Registerwerte benötigt den zugehörigen Datenblock.
+
+Im normalen `FieldInstallMap`-Zweig folgen auf Ressourcenload und Attributgridkopie: Map-Event-State-Reset (`$83:B581`), Pending-Object-Initialisierung (`$80:EA5B`), Map-Objektbedingungen (`$83:86EA`) und gespeicherte Object Controls (`$83:8728`). Damit ist der erste direkte Objektaufbaupfad nach der Header/Eventinitialisierung verbunden. Karten-/Eventpayload und die tatsächlich sichtbaren Objekte bleiben datenabhängig.
+
+Quellen: `src/field/field_session_setup.c` (`SessionDestination`), `field_map_load.c`, `field_map_install.c`, `field_event_script.c`, `field_pending_initialization.c`, `system/wram.h`, `docs/FUNCTION_INDEX.md`.
+
 ### Save-/Load-Sequenz für den Field-Snapshot
 
 Im portablen Quellcode sind die direkten Aufruferfolgen:
