@@ -14,7 +14,8 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 - Existing project documentation includes a native runtime audit, verification notes, rendering runtime notes, settings, capture notes, a function index, memory map, architecture overview, SPC driver documentation, and decompilation status.
 - The latest source area investigated in this continuation is the graphics path: line-specific PPU register history is converted to an immutable portable frame capture; a generated PPU hook can record lines and intercept PPU memory writes; eligible captures may go to presenter jobs, while rejected/incomplete paths retain the serial renderer. See [graphics report](research/graphics-ppu-capture-and-offload.md).
 - Earlier notes carried in the conversation describe actor/object script lifecycle dispatch, pending object records, map object condition checks, and sound command/SPC transfer boundaries. Those notes are preserved as scoped research reports. They do not prove every opcode, caller, or runtime path.
-- Host settings and reset behavior are now mapped at source level: config initialization/persistence is separate from console reset; the reset path preserves SRAM. Full game-save serialization remains open.
+- Host settings and reset behavior are now mapped at source level: config initialization/persistence is separate from console reset; the reset path preserves SRAM.
+- Original game save handling is mapped through the four 2 KiB SRAM records, read/decrypt, write/encrypt, checksum, validation, and clear paths. Host battery SRAM and emulator savestate slots are documented as distinct layers; real-record compatibility remains untested.
 - Historical build notes report a Linux build and standalone decomp build succeeded. The same notes report no root CTest cases and a missing decomp CLI test script. See the qualifications in [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
 ## Current blockers to stronger completeness claims
