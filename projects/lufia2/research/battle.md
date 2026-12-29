@@ -779,3 +779,15 @@ Die Quellpfade verwenden die 10-Byte-Recordtabelle ab $7FF756. Für einen Slotin
 Damit ist ein Slot-Read/Write für Source 0 und die Record-0-Zwischenstufe bei Source 1–254 im Quellcode belegt. Source 1 selbst überspringt den Restgruppen-Writer; das trifft auf den Weltkarten-Caller zu, der Source 1 setzt. Für Source 2–254 schreibt der Post-Loop an den Resource-Slot, während der nächste Source-2–254-Loaderpfad zunächst neu generiert und Slot 0 liest. Eine direkte Wiederverwendung desselben gespeicherten Resource-Slots ist für diese Sourceklasse nicht belegt; die Aufrufer-/Actor-Lebenszyklen, die den geschriebenen Slot später als Source 0 einlesen könnten, bleiben zu verfolgen.
 
 Die Recordbytes 7–9 sind nicht durchgängig semantisch aufgelöst. Die Aussagen beschreiben Adressierung und Copy-Schleifen, keine sichtbare Regel für Map-Encounter respawn oder Monstergruppen. Fundstellen: battle/field_encounter_selection.c, battle/battle_encounter_generation.c, battle/battle_encounter_loader.c, battle/battle_encounter_state.c und field/field_actor_contact.c. Kein ROM-/Originalspiel-Laufzeittest.
+
+
+## Geschlossener Feld-Actor-Pfad für Source 0
+
+Für den üblichen Feld-Actor-Encounter lässt sich jetzt ein konkreter Source-0-Producer mit dem Read-/Write-Pfad verbinden:
+
+1. Beim Reveal prüft FieldRevealActorState das Actorflag $20, löscht es und übergibt Actor-ID minus $50 an FieldGenerateEncounter. Der Generator akzeptiert Slots 0–31, wählt aus Map-/Cave-Recordtabelle den Encounter-Ressourcenindex und schreibt den Encounterrecord in den durch Actor-ID−$50 bestimmten 10-Byte-Slot.
+2. Der Feld-Triggerpfad scannt Actor-Slots 8–39 nach Kontakt. Beim Kontakt speichert PublishActorContact den Direct-Page-Wert als Battle-Source und Actor-ID−$50 als Resource. FieldTriggerChild fordert nach dem $83:B8BF-Call Direct Page 0; im belegten Callerpfad ist Source somit 0.
+3. BattleLoadEncounter nimmt bei Source 0 die Resource als Slotindex und liest die sechs Gruppenbytes plus Flagbyte aus genau diesem 10-Byte-Slot.
+4. BattleStoreRemainingEncounter ($85:EEA1) überspringt Sources 1/$FF, nicht aber 0. Es schreibt die verbleibenden sechs Gruppenbytes plus Flagbyte in denselben Resource-Slot.
+
+Damit ist der statische Feld-Actor-Roundtrip: Reveal/Encountergenerierung → Kontakt → Source-0-Recordload → Battle → Restgruppen-Writeback auf denselben Slot. Das belegt keine Laufzeitgarantie, dass Actor und Slot nach jedem Ergebnis erneut aktiv werden, und sagt noch nichts über konkrete Monsterpayloads. Die getrennten Weltkarten- und Scriptbattlepfade bleiben bei Source 1 beziehungsweise $FF und benutzen andere Gates. Fundstellen: field/field_actor_visibility.c, field/field_triggers.c, field/field_actor_contact.c, battle/field_encounter_selection.c, battle/battle_encounter_generation.c, battle/battle_encounter_loader.c und battle/battle_encounter_state.c. Kein ROM-/Originalspiel-Laufzeittest.
