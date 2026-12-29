@@ -26,6 +26,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle script action requests](research/battle-script-action-requests.md)
 - [Battle actor markers and record pointers](research/battle-battler-identities-and-record-pointers.md)
 - [Battle enemy rewards, experience, gold, and drops](research/battle-enemy-rewards-exp-gold-and-drops.md)
+- [Party level thresholds and stat growth](research/party-level-thresholds-and-stat-growth.md)
 
 ## Provenance
 
