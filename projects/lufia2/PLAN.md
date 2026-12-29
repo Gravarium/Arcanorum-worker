@@ -1168,3 +1168,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - LoROM `$85:9EEC` mappt zu Imageoffset `0x029EEC` und liegt in `kGameDataRuns`-Run 986, Typ 6 (`tables.dat`), relativem Offset `0xE9`.
 - Der öffentliche Clone enthält die Runmetadaten, aber keine Pointerpayload. Damit ist der fehlende Teil konkret als ausgelagertes Datenfile benannt, nicht als unanalysierte Dispatcherlogik.
 - Geändert: `research/battle.md`, `SOURCE-CHECKOUT.md`, `HANDOVER.md`, `PLAN.md`. Kein ROM-/gamedata- oder Laufzeittest.
+### Turnpriorität und Reihenfolge präzisiert (2026-12-29)
+
+- Base-Priority + Bonus wird 16-bit addiert, Spread ist 13; Produkt-Highbyte bestimmt R (1 bei H=0, sonst H+2; R 1–14).
+- Zweimal `$85:DCEA` bildet je einen mit R skalierten Wert aus einer 16-Bit-RNG-Fraktion; insgesamt sechs RNG-Table-Bytes pro Enemyturn. Finalpriority = P − R + U + V, saturierend zu 0…65535.
+- Queueinsert scannt, solange vorhandene Priority >= neue ist: höhere Werte kommen zuerst, Gleichstände bleiben stabil und neue gleiche Einträge gehen dahinter.
+- Ergänzt in `research/battle.md`. Nur quellseitige Rechenableitung, kein Laufzeit-/ROM-Trace.
