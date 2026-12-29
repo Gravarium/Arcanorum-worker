@@ -660,3 +660,42 @@ Fundstellen: `src/battle/battle_action_work.c` (`Lufia2BattleActionRecordPointer
 Die Quellauflistung `recomp/program/usa.asm` enthält den Zugriff auf $85:9EEC, aber sie ist keine vollständige ROM-Dump-/Datenrepräsentation. Der lokale Listingbereich bei `org $859E37` enthält nur 10 Bytes bis $85:9E40; der nächste Bereich beginnt erst bei `org $859F03`. Damit liegt $85:9EEC im nicht gelisteten Zwischenraum. `scripts/program_listing.py` beschreibt und implementiert, dass nur Programmcode in das Bild geschrieben und Grafik, Text, Karten und Audio auf null gesetzt werden; der erzeugte Datenbestand ist ausdrücklich nicht spielfähig. Im aktuellen Workspace wurde keine .sfc/.smc-Datei gefunden. Damit sind die Adresse und der Zugriffspfad auf die Pointertabelle belegt, ihre tatsächlichen Tabellenbytes und die konkrete Payload nicht.
 
 Fundstellen: `recomp/program/usa.asm` (Tabellenzugriffe an den Listing-Zeilen 24309 und 74097); `scripts/program_listing.py` (Modulbeschreibung und Zero-Fill-Verhalten); Workspace-Suche nach .sfc/.smc am 2026-12-29.
+
+
+## Übergabe zwischen Feldkontakt, Feldkampf und Weltkartenkampf
+
+### Gemeinsame Übergabebytes und Grenzen der Benennung
+
+Der rekonstruierte Übergabeblock liegt bei Long-WRAM $7F:F8A0–$7F:F8A5 (in den Quelldateien als $7FF8A0–$7FF8A5 adressiert). Die Bezeichner sind kontextabhängig: $A2 und $A3 werden nicht durchgehend als derselbe Zustand benutzt. Die sicheren Aussagen sind Schreib-/Lesepfade, nicht eine spielweite Bedeutung pro Byte.
+
+- Beim Feldactor-Kontakt schreibt field_actor_contact.c die berechnete Kontaktklasse nach $7FF8A2, den Direct-Page-Actorindex nach $7FF8A3 und Actor-ID - $50 nach $7FF8A4; danach ruft der Pfad $83:83EB auf.
+- Beim Spieler-Native-Service $83:83E0 setzt Lufia2FieldEncounterHandoff $7FF8A3 ausdrücklich auf $FF und ruft anschließend $83:83EB.
+- Der Encounter-Loader liest $7FF8A0 als Battle-Style/Background-ID, $7FF8A3 als Battle-Source und $7FF8A4 als Battle-Resource. Das zeigt, dass derselbe Übergabeblock nach einem anderen Setup als Kampfparameter gelesen wird.
+- Im Weltkartenpfad sind $7FF8A0, $7FF8A2 und $7FF8A3 als Encounter-Kind, Ergebnis und Aktivierungsbyte verwendet. Diese Weltkartenbezeichner dürfen nicht ohne weiteren Beleg auf den Feldkampf-Loader übertragen werden.
+
+### Feldkampf-Sequenz
+
+$83:83EB (Lufia2FieldBattleTransition) wartet zunächst, bis der Field-Column-Upload-Zähler null ist. Dann ruft sie $80:93FE, $83:8E66 (FieldRedrawAllLayers) und $83:845B in dieser Reihenfolge auf. $83:845B sichert CPU-Zustand, ruft die visuelle Übergangsroutine $84:8BC7, prüft ein Bit in $7E:09A9, setzt Direct-Page $6A auf null und ruft den Battle-Kern $81:8821. Danach wird der Feldzustand abhängig von den Übergabebytes und Postbattle-Flags wieder aufgenommen.
+
+Nach dem Battle-Kern prüft $83:83EB das Ergebnis. Bei Ergebnis 1 und Feldmap-ID $F0 oder $F1 geht der Pfad nach $84:8B9C; bei Ergebnis 1 auf anderen Maps übergibt er an $83:ACEF. Im übrigen Rückkehrpfad setzt er Mosaic-/Fade-Zustand, wartet auf Fade-Abschluss, ruft $83:B8BF nur bei Battle-Source ungleich $FF auf und kehrt schließlich über $80:E722 zurück. Das belegt konkrete Abzweige, aber nicht die fachliche Bedeutung aller Ergebniswerte oder Postbattle-Bits.
+
+ResumeFieldAfterBattle unterscheidet in $83:845B Battle-Source $FF von Nicht-$FF. Beim Nicht-$FF-Pfad werden Type/Value weiter ausgewertet; Type 1 löst $80:93FE aus, danach folgen $80:BF92 und abhängig von Type $8E:BAE7 oder $8E:BB17. Beim $FF-Pfad werden mehrere Bits in $7E:079D abhängig von Type/Flags getestet. Beide Varianten löschen anschließend den Reload-Request $05B3 und rufen $83:85DC.
+
+### Encounter-Loader: drei Source-Klassen
+
+Lufia2BattleLoadEncounter ($81:81E6) löscht zuerst Enemy-Spriteslots über $85:DE8E, kopiert $7FF8A0 in den Battle-Background-Slot und klassifiziert $7FF8A3:
+
+1. Source 0: lädt $7FF8A4 als Ressource und führt den Feld-Encounter-Lader aus.
+2. Source ungleich 0: erhöht den 8-Bit-Wert. Bei Source $FF läuft das Byte auf 0 über und verzweigt zum Special-Encounter-Lader. Bei anderen Nichtnullwerten lädt der Pfad die Ressource, ruft $81:839F auf, setzt A auf null und führt anschließend ebenfalls den Feld-Encounter-Lader aus.
+
+Damit ist $FF in dieser Routine ein eigener Sentinelpfad, nicht bloß ein weiterer regulärer Sourcewert. Die Routine legt noch nicht fest, welche konkreten Gegner oder Actor-Records zu einem Resourcewert gehören; dafür fehlen je nach Bereich die Datensatzpayloads.
+
+### Weltkarten-Encounter als eigener Caller
+
+Lufia2WorldMapCheckEncounter ($86:9C71) prüft zunächst die Begegnungschance, wählt bei gesetztem Special-Encounter-Zustand eine Spezialgruppe, sonst eine Regionsgruppe, und ruft danach RunWorldEncounter. Dieser Caller setzt das Weltkarten-Aktivierungsbyte $7FF8A3 auf 1, setzt $7FF8A1 auf $FF, animiert den Übergang ab $86:9DD6 und ruft anschließend direkt den Battle-Kern $81:8821 auf. Ergebnis 1 übergibt an den gemeinsamen Field-Session-Einstieg $83:ACEF; bei anderem Ergebnis stellt der Caller die gespeicherte Spielerpose und Weltkartenposition wieder her.
+
+Der direkte Weltkarten-Caller belegt, dass nicht jeder Kampf über $83:83EB laufen muss. Beide Wege verwenden den Battle-Kern, haben aber unterschiedliche Vorbereitungs- und Rückkehrketten. Die vollständige Encounter-/Gruppenwahl steht in research/world-map-and-encounters.md; hier werden keine nicht gelesenen Tabellenwerte behauptet.
+
+### Belegstatus und offene Pfade
+
+Diese Zuordnung wurde statisch aus den gepinnten C-Rekonstruktionen verfolgt: field/encounter.c, field/field_battle_transition.c, field/field_actor_contact.c, battle/battle_encounter_loader.c, actor/player_controller.c und world/world_scene.c. Sie nutzt die Pins in SOURCE-CHECKOUT.md; keine ROM-Binärdatei wurde für diesen Schritt ausgeführt und es gab keinen Originalspiel-Laufzeittest. Noch offen sind die vollständige Semantik der Battle-Resultwerte, alle Schreiber für $7FF8A1–$7FF8A5, die Ressourcentabellen und die indirekten Event-Caller.
