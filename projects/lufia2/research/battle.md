@@ -1,0 +1,67 @@
+# Kampf: Zielaktion, Treffer und Ressourcenänderung
+
+## Geltungsbereich und Belegstatus
+
+Diese Notiz verfolgt den gemeinsamen Zielwirkungs-Pfad der Kampfaktionen bis zur Anwendung von HP-, MP-, Attribut- und Statusänderungen. Die Fakten unten stammen aus der portablen C-Rekonstruktion im lokalen Checkout:
+
+- `Lufia2SNESRecomp`: `8c0c315d036ce38f48c18c1c766c78c7082e180b`
+- Submodul `Lufia2Decomp`: `91041650eadc44c80801a24eca026ecf43689590`
+- Verifizierter Funktionsindex: `lib/lufia2-decomp/docs/FUNCTION_INDEX.md`
+
+„Verified“ ist der Status im Referenzprojekt. Die Abläufe wurden hier aus den C-Routinen nachvollzogen; in diesem Arbeitsschritt liefen weder Original-ROM-Maschinencode noch ein Originalspiel-Laufzeittest. Die Datei enthält keine kopierten ROM-Daten.
+
+## Einstieg und Aktionsdispatch
+
+`Lufia2BattleDispatchAction` bei `src/battle/battle_action_dispatch.c` (SNES-Adresse `$81:A832`) prüft zuerst den Dispatcher-Kontext, ermittelt die Zielmaske und schreibt sie in die Aktionsanforderung. Für Akteure außer dem Sonderbereich ab ID `$20` wird ein weiterer Akteursschritt ausgeführt; ein Statusbit kann die Aktion überspringen. Danach wird der Aktionsdatensatztyp auf fünf Bits begrenzt, verdoppelt und als Index in die Aktionssprungtabelle verwendet. Die Tabelle leitet unter anderem zu Angriff, Zauber, Item, Verteidigung, IP-, Kapsel- und Warteaktionen weiter. Unbekannte Handler gehen an den Originalpfad zurück.
+
+Der Zielwirkungs-Pfad `Lufia2BattleApplyTargetAction` beginnt an `$85:D0CD`. Er setzt das Aktionsergebnis auf den Arbeitswert und ruft zunächst `$85:C168` zur Zielbehandlung auf. Je nach Aktionsflags und Akteurstatus kann er die Aktion vor jeder Wirkungsberechnung zurückweisen.
+
+## Reihenfolge im Zielwirkungs-Pfad
+
+Der aus `$85:D0CD` nachvollzogene Ablauf ist:
+
+1. Zielbehandlung und frühe Abbruch-/Immunitätsprüfungen.
+2. Falls der vorgegebene HP-Delta negativ ist, Vorbereitung zweier Statuswahrscheinlichkeiten abhängig von Quelle/Ziel.
+3. `RunTargetScripts`: Verteidigung oder Resistenz aus zwei Akteurbytes bilden; je nach Aktionsart Ausrüstungs- oder Akteur-Skript ausführen.
+4. Unterbrechung prüfen.
+5. Drei Zufallsaufrufe mit Grenze 100: HP-Varianz, MP-Varianz, anschließend Trefferchance. Der dritte Wert wird mit dem Aktionsfeld `HIT_CHANCE` verglichen.
+6. Bei Treffer `DAMAGE_SCALE = 16`; bei Fehlschlag Trefferzähler erhöhen und Zielverteidigung als Zielparameter setzen.
+7. HP-, MP- und Attributdelta skalieren; danach zwei Statusmasken würfeln.
+8. Falls durch die Statusverarbeitung der Akteur als kampfunfähig markiert wird, in den Defeat-Pfad wechseln.
+9. Gegebenenfalls Statusanimation zurücksetzen; HP-Änderung anwenden. Ein neu besiegtes Ziel wechselt ebenfalls in den Defeat-Pfad.
+10. MP-Änderung anwenden, Attributänderungen übertragen und `$81:F4D5` aufrufen.
+
+Dies beschreibt nur die Reihenfolge innerhalb dieses Zielwirkungs-Pfads. Aktionsauswahl, Initiative, sämtliche Follow-ups und Ergebnis-/Belohnungslogik sind separate Pfade.
+
+## HP-Skalierung und Anwendung
+
+`ScaleHitPointChange` behandelt den 16-Bit-HP-Delta vorzeichenbehaftet. Der Betrag wird mit dem 8-Bit-Skalierungsfaktor multipliziert; das 24-Bit-Produkt wird vier Stellen nach rechts geschoben. Das Zwischenresultat wird mit dem 8-Bit-HP-Varianzfaktor multipliziert. Bei Schaden wird anschließend Zielverteidigung berücksichtigt, danach wird das Ergebnis mit `DAMAGE_FACTOR` skaliert und als negativer HP-Delta abgelegt. Bei Heilung wird der Varianzanteil addiert. Die Routine nutzt die 65816-Multiplikator-Hardware über die rekonstruierten Systemhelfer. Produktbreite und Schiebeoperation sind damit relevant; eine vereinfachte 16-Bit-Formel wäre nicht gleichwertig.
+
+Der sichtbare C-Kontrollfluss erlaubt noch keine allgemeingültige Kurzformel, weil konkrete Vorwerte, Skalierungsfelder und Rundungs-/Sättigungsdetails der aufrufenden Aktionsskripte separat zuzuordnen sind. Insbesondere sind die Werte hinter `DAMAGE_SCALE`, `DAMAGE_FACTOR`, `HIT_POINT_VARIANCE` und dem initialen HP-Delta nicht hier als feste Originalwerte behauptet.
+
+`ApplyHitPointChange` verwendet 16-Bit-Arithmetik. Heilung wird an maximalen HP begrenzt. Schaden wird an null begrenzt; bei null wird Statusbit `0x04` gesetzt und das Ziel als besiegt gemeldet. Bei Schaden von einem Party-Akteur auf ein Nicht-Party-Ziel ruft der Pfad unter zusätzlichen Bedingungen `AddDamageIp` auf.
+
+`AddDamageIp` leitet den IP-Zuwachs aus Schaden im Verhältnis zu maximalen HP und einem prozentartigen Akteursfeld ab. Es verwendet Vektorlängen-/Divisionshelfer, skaliert mit Konstanten `0x40` und `0x80`, addiert den abgeleiteten Wert plus `12` und sättigt den IP-Zielwert bei `0xFF`. Die exakte semantische Benennung der beteiligten Record-Offsets und das Verhalten für alle Akteurklassen sind noch nicht vollständig abgesichert; daher ist dies eine Kontrollflussbeschreibung, keine fertige Spielerregel.
+
+## MP, Attribute und Status
+
+- `ApplyMagicPointChange` übernimmt den vorzeichenbehafteten Delta und begrenzt positives Ergebnis an maximalen MP sowie negatives Ergebnis an null.
+- Attributänderungen werden in `ApplyAttributeChanges` abhängig davon übertragen, ob ein Skriptkontext aktiv ist. Skriptgesteuerte Felder werden als Aktionsänderungen weitergereicht; andernfalls werden sie zunächst mit Actor-Modifikatoren addiert. Der Loop verarbeitet die Aktionsfelder im Bereich von `$20` bis vor `$2C`, jeweils in 16-Bit-Schritten, und schreibt die daraus gebildeten Werte in Akteurfelder.
+- Die Statusroutinen würfeln Masken einzeln und führen danach die im Arbeitskontext abgelegten Hinzufügen-/Entfernen-Masken aus. Ein gesetztes Statusbit `0x04` kann vor der zweiten Maske den sofortigen Niederlagenpfad auslösen.
+
+Welche konkrete Aktion welche Status-/Attributfelder füllt, welche Resistenzen und Skripte die einzelnen Gegner besitzen und wie jede Nachricht den resultierenden Aktionsstatus abbildet, bleibt eine separate Daten-/Skriptanalyse.
+
+## Fundstellen
+
+- `src/battle/battle_action_dispatch.c`: `Lufia2BattleDispatchAction`, Einstieg `$81:A832`.
+- `src/battle/battle_target_action.c`: `Lufia2BattleApplyTargetAction` (`$85:D0CD`), `RunTargetScripts`, `ScaleHitPointChange`, `ScaleMagicPointChange`, `ScaleAttributeChanges`, Statuswürfe, `AddDamageIp`, `ApplyHitPointChange`, `ApplyMagicPointChange`.
+- `docs/FUNCTION_INDEX.md`: `$85:D0CD` ist als `Lufia2BattleApplyTargetAction`, Status `verified`, eingetragen; der Dispatcher ist in `metadata/functions.toml` verzeichnet.
+- Weitere verwendete Ziele: `$85:C168` Zielbehandlung, `$85:DA11` Ausrüstungsskripte, `$81:FAC9` Skript, `$80:834C` Multiplikation, `$80:8299` Zufallsgrenze, `$85:DB6D` Vektordivision und `$81:F4D5` Abschluss-/Folgeschritt.
+
+## Offen
+
+1. Aktionsskript und Datenpfad bis zu HP-/MP-/Attributdelta, Faktor, Varianz und Trefferchance pro Aktionsklasse zurückverfolgen.
+2. Akteur- und Gegnerrecord-Felder zu tatsächlichen Werten/Tabellen und semantischen Namen zuordnen.
+3. Resistenzen, Statuswahrscheinlichkeiten, Immunitäts- und Niederlagenfolgen pro Gegner-/Aktionsgruppe erfassen.
+4. Turnqueue, Gegner-KI, Aktionsvorbereitung, Follow-ups, Belohnung und Rückkehr in Feld/Ancient Cave in eine durchgängige Kampfablaufkarte einordnen.
+5. Tabellen-/ROM-Daten und Laufzeitpfade gegen die konkrete US-ROM prüfen, sobald deren Bytes im Analyseworkspace verfügbar sind.
