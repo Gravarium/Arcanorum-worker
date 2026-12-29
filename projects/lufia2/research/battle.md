@@ -265,3 +265,16 @@ Lufia2BattleCheckOutcome ($85:93B7, battle_outcome.c) nimmt einen Statussnapshot
 Das belegt den Codepfad und den Ergebniswert, nicht den sichtbaren Game-Over-/Weiter-Spiel-Dialog oder eine Wiederbelebungsregel. Der Session-Setup-Zweig $83:ACEF selbst darf deshalb ohne UI-/Recordbelege nicht als Game Over bezeichnet werden. Ebenfalls nicht belegt sind alle möglichen Sonderpfade, die Ergebnisbytes außerhalb dieses Outcome-Handlers schreiben.
 
 Quellen: src/battle/battle_outcome.c, src/field/field_battle_transition.c, src/field/field_session_setup.c, src/system/wram.h. Quellcode-only; keine ROM-Payload oder Original-Laufzeitbeobachtung.
+
+
+### 16-Bit-HP-Delta: Anwendung und Grenzen (Pin 2026-12-29)
+
+Am Einstieg Lufia2BattleApplyTargetAction ($85:D0CD) folgt ApplyHitPointChange nach der HP-Skalierung. Der Helper arbeitet im 16-Bit-Akkumulator und liest HP bei Actor-Recordoffset $11 sowie Max-HP bei $25 als 16-Bit-Werte.
+
+1. Ein Null-Delta beendet die Anwendung ohne HP-Schreibzugriff.
+2. Jeder Nichtnull-Delta wird zunächst unverändert in WRAM_BATTLE_APPLIED_HP_CHANGE ($7E:0A2E) geschrieben.
+3. Ein Delta mit N=0 wird als positive Änderung behandelt. Delta + CurrentHP wird gebildet. Ist die Summe unsigned >= MaxHP (Carry aus Addition oder CMP), ersetzt der Code die Änderung durch MaxHP - CurrentHP; anschließend wird CurrentHP + Änderung gespeichert. Damit ist das resultierende HP auf MaxHP begrenzt.
+4. Ein Delta mit N=1 wird als negative Änderung behandelt. Die Addition mit CurrentHP nutzt 16-Bit-Carry als Unterlaufprüfung. Bei negativem Ergebnis ersetzt der Code den Wert durch -CurrentHP und addiert CurrentHP erneut, sodass 0 gespeichert wird. Sonst speichert er Delta + CurrentHP.
+5. Ist das gespeicherte HP null, setzt der Helper Statusmaske $04 und meldet das Ziel als besiegt. Ein separater Party-zu-Nichtparty-Zweig kann anschließend AddDamageIp aufrufen.
+
+Wichtig für Nachbau und UI: WRAM_BATTLE_APPLIED_HP_CHANGE wird vor der Begrenzung beschrieben und innerhalb dieses Helpers nicht auf den tatsächlich gekappten HP-Unterschied aktualisiert. Die Variable allein belegt daher keinen finalen HP-Delta für Meldungen. Dies ist eine Quellableitung, keine erneute ROM-Differential- oder Laufzeitprüfung. Quelle: lib/lufia2-decomp/src/battle/battle_target_action.c und system/wram.h.
