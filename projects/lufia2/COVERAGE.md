@@ -132,3 +132,6 @@ Map event base listing check: the USA code listing confirms the `$8F:8000,X` sen
 
 
 L2RD inventory tooling now has five standalone synthetic unittest cases covering valid minimal raw and codec-2 structures, duplicate map IDs, bad CRC, and compressed decoded-size bounds. All 5 passed against the archived parser copied to a temporary directory. These tests do not validate ROM hash/table content or real asset paint payloads. Run with `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`; see [tool and tests](tools/l2rooms_inventory.py).
+
+
+Special loss exit: result 1 plus high-bit source and resource not 11/37 routes to `$85:EAEF`; source maps message `$F22A`, sound calls `$80:96CC/$80:9692`, per-battler gray/fade at `$81:B444`, CGRAM staging `$7F:F1DB`, a 45-frame hold, and a final screen-brightness fade. Concrete message/sound assets and pixel parity remain unknown. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
