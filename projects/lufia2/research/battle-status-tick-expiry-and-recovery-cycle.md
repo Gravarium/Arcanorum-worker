@@ -22,6 +22,13 @@ For a marked actor, the routine reads current HP at record offset `$11`, uses th
 
 The computed scratch value is subtracted from current HP. A positive nonzero result is stored. If the subtraction reaches or passes zero, HP is set to zero, downed status bit `$04` is set, and the 16-bit record field at offset `$BA` is incremented with a wrap guard. For an enemy-side target, an additional child provides reward data that is added to the battle experience and gold totals. For a non-enemy target, the IP field at offset `$BC` is cleared. The path then stages a compact action/presentation record under `$7F:0000`; after scanning, nonzero queued tick records enter the popup/effect presentation calls.
 
+## Incoming DP `$54` scratch boundary
+
+The direct caller chain is visible in the pinned source: `BattleRunFrame` calls `$81:890A` at call site `$81:88C1`; `Lufia2BattleExecuteTurns` calls `$81:C600` only after the current three-byte turn-queue record begins with zero. Neither wrapper writes direct-page byte `$54` before entering the status tick. The tick body itself reads it as part of the damage update and writes it back, but does not seed it first.
+
+The name `DP_SCRATCH_A` is a generic alias used by several battle-script, IP, display, and message helpers elsewhere. The source does not establish one value at the end of every possible turn-action path. Therefore the exact first-tick scratch value remains a caller-state question; this report does not assign a default or claim a single deterministic initial tick amount. A whole predecessor closure would be needed to prove that value across all queued actions.
+
+
 ## Timed-status expiry
 
 The expiry scan uses the same five non-enemy and six enemy slot masks and skips absent or downed actor records. It tests actor status bit `$80`; when set, it selects that actor's 30-byte status effect record, decrements the byte at record offset `$06`, and returns without clearing status while the timer remains nonzero. When the timer reaches zero, it clears actor status bit `$80` and queues the status name/message with phrase index 6.
