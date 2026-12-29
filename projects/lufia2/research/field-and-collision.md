@@ -72,3 +72,29 @@ Fundstellen: `src/field/field_section_entries.c` (`BuildPackedAttributes`), `src
 3. Zellcode `$83:FB71`, Regionscallbacks und Pushpfad bis zu den Event-/Objektfolgen verfolgen.
 4. Erfolgreichen Schritt bis Positionscommit, Animation und Event-/Encounterprüfungen durchverfolgen.
 5. Richtungs-, Span- und Kontrollflag-Ausnahmen separat als Reproduzierbarkeitsfälle dokumentieren.
+
+
+## Aufrufreihenfolge: Packen, Entpacken und finaler Attributaufbau
+
+Diese Reihenfolge ist aus dem gepinnten C-Quellstand abgeleitet. Sie belegt Kontrollfluss und Speichertransformationen, aber keine tatsächliche Aufrufhäufigkeit oder Kartenwerte im Originalspiel.
+
+### Karteninstallation und Session-Fortsetzung
+
+- Der normale Mapresource-Lader führt beim Installieren die Section-Records und optionalen Sections ein, dekomprimiert die Kartenzellen, publiziert die Section-Größe und baut danach den gepackten Attributstrom ab `$7F:C000` auf (`field_map_install.c`, Resourcepfad `$80:EAE7`).
+- In einem Resume-Setup folgt auf die Installation `FieldTraceCellEdges` am Callsite `$83:AD5E` (`$80:F821`). Der Tracer ruft intern `FieldUnpackAttributes` (`$80:ED0E`) auf, bevor er seine Kantenmarkierungen verarbeitet.
+- Später ruft `FieldReloadMap` `FieldBuildAttributes` (`$80:ED9C`) auf; davor lädt dieser Pfad den aktuellen Slotoffset aus `$05AA`. Das ist ein belegter Pfad von installiertem/komprimiertem Attributzustand über Entpacken zu einem späteren Neuaufbau des finalen Grids `$7E:4000`.
+- Diese Sequenz gilt für den untersuchten Resume-Callsite. Sie ist kein Beleg dafür, dass jeder Kartenwechsel dieselbe Folge ausführt.
+
+### Weitere unabhängige Aufrufer
+
+`FieldTraceCellEdges` hat zusätzlich Callsites `$83:B41C`, `$83:8592` und `$8E:B299`. Sie führen ebenfalls in den Tracer, dessen Quellkörper vor dem Walk entpackt. Ihre jeweilige übergeordnete Spielsituation ist getrennt von der Resume-Sequenz zu behandeln.
+
+Der separate Helper `FieldClearCellFlagsAndPublish` (`$80:FBCE`) ruft über den Child-Dispatcher `$80:ED0E` zum Entpacken auf, löscht danach Feldzellflags und publiziert einen Frame. Er baut an dieser Stelle nicht selbst `$7E:4000` neu auf. Der aktuelle Caller im geprüften Quellstand ist ein Diagnostik-/Kontrollpfad bei `field_diagnostics_control.c` um Zeile 570; daraus folgt keine Aussage über reguläres Spielverhalten.
+
+### Belegstatus und offene Punkte
+
+**Bestätigt im Source:** die oben genannten Callsites, lokale Reihenfolge innerhalb der Funktionen, Aufruf des Unpack-Helfers im Kanten-Tracer, sowie der spätere Aufruf von `FieldBuildAttributes` im Mapreload-Pfad.
+
+**Nicht belegt:** ob gepackte Daten für jeden Aufrufer frisch aus der ROM oder aus einem bereits veränderten WRAM-Zustand stammen; ob und wann jeder Callsite in normalen Spielsitzungen erreicht wird; konkrete Layer-/Mappayloadwerte; und die Laufzeitwirkung der Kantenmarkierungen auf echte Karten. Dafür fehlen ROM-/gamedata-Payload und Original-Laufzeitbeobachtung in diesem Workspace.
+
+**Fundstellen:** `src/field/field_map_install.c`, `field_session_setup.c` (Callsites `$83:AD5E/$83:B41C/$83:8592/$8E:B299`), `field_cell_edges.c` (`$80:F821` → `$80:ED0E`), `field_reload.c` (`$80:ED9C`), `field_publish.c` (`$80:FBCE`) und `field_diagnostics_control.c`.
