@@ -16,6 +16,17 @@ The report records machine-level fields and branches. It does not claim exact ca
 - `Lufia2PokerRankHands` evaluates four seat entries and performs an insertion-style ordering using rank weight first and the stored high value second. It swaps the associated seat-order word with the other ranking fields. Strict lower-than comparisons leave equal rank/value entries in their prior relative order in this pass.
 - The round controller branches to the tie presentation when its result accumulator is zero; otherwise it runs pot-award and replay handling. The evaluator report does not infer a player-facing tie message beyond that control-flow branch.
 
+## Opponent action and stake path
+
+A bounded follow-up in `poker_decisions.c` connects the evaluator output to the betting state:
+
+- Poker initialization stages three opponent profile indices `0,1,2` and corresponding profile values `50,40,30`. The source uses these bytes in decision arithmetic; their player-facing meaning is not established by the code names.
+- `Lufia2PokerChooseOpponentAction` first orders hands and locates the opponent in that order. Its budget estimator combines the profile value, round counter, rank fields, and a call to `$80:8299` (the shared random service), then compares the result with current round stake. It writes one of three direct-page action bytes: `0`, `1`, or `2`. This is a source-level decision path, not a fully named strategy model.
+- `Lufia2PokerTakeOpponentTurn` interprets those bytes: `0` clears the opponent's active seat and increments round status; `1` accepts the current stake; `2` enters a raise path. The raise loop updates the displayed and stored stake and returns through the acceptance path. The chooser clamps its proposed stake to `99` when its 8-bit candidate reaches/exceeds that limit.
+- `Lufia2PokerMatchOpponentStake` is a separate response path after a stake change. It rechecks rank/budget, then either adds the current stake to the opponent's accepted amount or clears the opponent seat and increments round status. Its budget decision can also consume the shared random service.
+
+These routines connect hand ordering to fold/call/raise state changes. They do not prove exact probabilities or stable AI personality descriptions: random outcomes depend on the shared global RNG and prior calls, while the source table records and complete runtime sequence are unavailable.
+
 ## Evidence boundaries
 
 - Internal class/row codes are machine values. Assigning labels such as pair, full house, or straight flush to every code needs a complete data/score-table cross-check and/or verified game references.
