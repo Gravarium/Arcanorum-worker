@@ -247,3 +247,8 @@ Traced the shared action loader: it calls child `$85:CCCE`, then copies a 12-byt
 ## Action loader clarification
 
 Followed `$85:CCCE` through its implementation and corrected the earlier summary: it clears 132 bytes of action work. `$85:CDFA` then selects a pointer-table entry via A.low's first set bit and the bit-7 offset; the loader copies 12 staging bytes from `$7F:0000+X` to the DP `$B8` record. The staging producer and `$85:9EEC` table values remain unknown. Corrected the battle report and coverage ledger so the clear child is not described as an AI selector.
+
+
+## Action pointer selector callsites
+
+Mapped the four USA listing `JSR $CDFA` sites: two in party-turn staging and two in turn/action-record copy loops. Followed source selector math (A.low first-set-bit scan, +6 for bit7, `$85:9EEC + 2*index` pointer lookup) and record destinations `$B5`/`$B8`. The pointer table values and enemy action staging producer remain unresolved; did not infer AI rules. Updated battle report and coverage.
