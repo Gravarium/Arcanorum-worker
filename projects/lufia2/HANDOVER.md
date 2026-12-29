@@ -101,3 +101,7 @@ Der Resolver behält angeforderte aktive Ziele bei; wenn keine aktive Schnittmen
 ## Zusätzlicher Befund: Enemy-Turnrecord-Pfad
 
 Der Actorcode wird auf einen 16-Bit-Pointer aus $85:9EEC abgebildet; der Loader kopiert daraus 12 Bytes in den Actionrecord-Arbeitsbereich. Sechs Enemy-Actionslots zu je 12 Bytes werden bei Enemy-Reorder synchron permutiert und Zielmaskenbytes remappt. Konkrete Pointer und Actionpayloads bleiben datenabhängig und unbekannt. Details und Callersequenz: [battle.md](research/battle.md).
+
+## Datenzugriff begrenzt: ROM-Payload fehlt im aktuellen Workspace
+
+Die USA-Programmliste zeigt Referenzen auf $85:9EEC, stellt aber keine vollständigen ROM-Daten bereit: `program_listing.py` füllt nicht gelistete Bereiche mit null und erklärt das Ergebnis für nicht spielfähig. Bei der Workspace-Suche lag keine .sfc/.smc-Datei vor. Deshalb können Pointeradressen und Caller belegt werden, während Tabellenwerte und konkrete Gegneraktionen offen bleiben. Details: [battle.md](research/battle.md).
