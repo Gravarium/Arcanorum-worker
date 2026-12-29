@@ -331,3 +331,16 @@ Der direkte Caller `$85:D0CD` grenzt die Schwelle weiter ein. Nach dem 100er-Zuf
 Im Nicht-Carry-Zweig wird das Aktionszählerfeld erhöht und Zielverteidigung gesetzt; dieser Block schreibt DAMAGE_SCALE nicht. `$85:CE6F` kopiert zuvor den 136-Byte-Source-Action-Datensatz nach WORKING_ACTION. Damit stammt die dortige Skala im Verfehlungszweig aus dem Source-Action-Feld, nicht aus dem Trefferwert 16. Der Mehrziel-Vorskalierer verarbeitet Quelloffsets ab 20 und lässt Offset 18 (DAMAGE_SCALE) aus. Ohne Herkunft und Grenzen des Source-Action-Feldes ist die Erreichbarkeit des BRK-Zweigs im Nicht-Carry- bzw. weiteren Callerpfad offen.
 
 Fundstellen: `battle_target_action.c`, Vergleich und Skala-16-Zweig vor `ScaleHitPointChange`: CMP `$85:D1EA`, BCC `$85:D1EE`, LDA #$0010 `$85:D1F2`, STA `$85:D1F5`; `battle_followup.c`, `CopyTargetAction` und `ScaleTargetFields` im `$85:CE6F`-Pfad.
+
+
+### Source-Action-Pointer: statische Setupstellen
+
+Die Disassemblierung enthält wiederholte Setupstellen für die 16-Bit-Teile der Direct-Page-Pointer, die der Zielvorbereitung als SOURCE_ACTION ($B5) und WORKING_ACTION ($B8) verwendet:
+
+- `$81:EC5E` und `$81:ED3D`: `STX $B8` unmittelbar nach `LDX #$F44E`.
+- `$81:EC67` und `$81:ED46`: `STX $B5` unmittelbar nach `LDX #$F4D6`.
+- `$85:D743`: `STY $B5` unmittelbar nach `LDY #$F4D6`; `$85:D748`: `STY $B8` unmittelbar nach `LDY #$F44E`.
+
+Diese Stores belegen die Low-Word-Werte an den genannten Stellen. Sie belegen für sich allein weder den jeweiligen High-Byte-Inhalt der 24-Bit-Indirect-Pointer noch, dass genau dieser Setupblock der direkte Caller von `$85:CE6F` in jedem Actionpfad ist. Die Action-Work-Layouts verorten `$F44E` als Working-Action und `$F4D6` als gespeicherte Kopie; der vollständige Pfad vom einzelnen Action-Handler bis zum Scale-Feld `$F4E8` bleibt noch zu schließen.
+
+Fundstellen: `recomp/program/usa.asm` an den sechs Storeadressen; `battle_followup.c`, `SOURCE_ACTION`, `WORKING_ACTION` und `CopyTargetAction`; `system/wram.h`, `WRAM_BATTLE_ACTION_WORK`/SavedTargetWord.
