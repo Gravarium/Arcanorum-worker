@@ -362,3 +362,6 @@ A local synthetic regression sweep reran the eight listed battle/capsule harness
 
 
 The action-record pointer report now follows `$85:CDFA` slot arithmetic and the party staging writes to `$7F:0000+X`. Its 12-case synthetic lookup test checks arithmetic against fixture table pointers; the table contents and handoff from the 12-byte command record to the 136-byte DP `$B5` source action remain open.
+
+
+Status chance provenance is partially mapped: eight chance words live in the copied 136-byte source action; negative HP changes overwrite two removal offsets based on side-marker difference, and multi-target flag `$0100` divides the whole chance-word range by target count. The pointer setup for authored source action records and other chance producers remain open.
