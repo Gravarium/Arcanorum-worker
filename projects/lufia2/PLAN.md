@@ -157,3 +157,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: Neben der Widescreen-Kartenabdeckung wurde der externe Lufia-Forge-Index (Commit `d3bbf3194b3e642b5c487ac645711fa9eed39d10`) geprüft: Introflag `0x7B` ist Map `0x02`/Schrein Szene 01 zugeordnet; Flag `0x59` ist als „Met Arek“ für Tower of Truth 6F, Map `0xBD`, Talk `0x12` indexiert. Das spricht für ein späteres Arek-bezogenes Storyereignis. Sprecher-/Sprite-Rolle und ROM-Daten sind noch nicht lokal geprüft; dies ist keine Bestätigung eines geheimen oder ungenutzten Triggers. Im Workspace lag keine `.sfc`-/`.smc`-Datei vor.
 - Geänderte Walker-Datei: `research/arek-and-arek-daos-shrine.md`; nächste Prüfung ist der direkte ROM-Abgleich von Map `0xBD`/Talk `0x12`/Flag `0x59` samt Actor-/Sprecherrolle sowie der Introsequenz Map `0x02`/Flag `0x7B`.
 - Grenzen: keine ROM-Bytes analysiert, kein Eventpfad ausgeführt, keine Originalspielbeobachtung. Areks späterer Auftritt bleibt offen.
+
+
+### Karten-Event-Reset: Direct-Page-Bedingung am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`; Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `src/field/field_event_reset.c`, `src/field/field_map_install.c` und `src/system/wram.h`.
+- Befund: `$83:B581` schreibt in 48 Bytes ab `$7F:D104`, vier 64-Byte-Eventpunktarrays ab `$7F:D1A3` bis `$7F:D2A2` und erneut 32 Eventwertbytes ab `$7F:D114`. Die Store-Werte werden durch `TDA` gebildet; D wird in der Funktion nicht geprüft oder gesetzt. Die Behauptung, alle Arrays seien mit Null initialisiert, benötigt daher einen belegten D=0-Callerpfad.
+- Doku erweitert: `research/initialization-and-resets.md`. Keine Tests ausgeführt; Quelllektüre allein.
+- Offen: vollständige CPU-/Direct-Page-Invariante durch sämtliche Map-Installationscaller verfolgen und gegebenenfalls das Audit-Pseudocode entsprechend einschränken.
