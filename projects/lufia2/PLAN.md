@@ -597,3 +597,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Der Befund gilt nur für diesen Helper. Andere Reloadkinder und das abschließende Kind bei `$83:B154` werden dadurch nicht pauschal als frei von indirekten Zustandsänderungen bewertet.
 - Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
 - Nächste Arbeit: übrige Reloadkinder anhand ihrer Funktionszuordnung abgleichen und anschließend die gesamte Conditionbit-Lebenszyklusmatrix aktualisieren.
+
+
+### Weitere direkte Reload-Helper geprüft am 2026-12-29
+
+- Geprüft: Adressen in `docs/FUNCTION_INDEX.md` plus `field_scene_graphics.c`, `field_scene_actors.c` und `actor/sprite_reset.c`.
+- Die direkten Implementierungen bei `$80:EF8E` (Scene Graphics), `$83:A76D` (Scene Actors rebuild) und `$83:AB61` (Sprite Allocation Reset) schreiben das CHOICE_FLAGS-Aliasfeld `$7E:093B-$7E:097A` nicht direkt. Sprite-Reset schreibt seine Allocation-Flags.
+- Das ist keine transitive Garantie für verschachtelte Kindaufrufe oder breite Transfers. Die offene Aussage bleibt auf die direkten Helper begrenzt.
+- Walker-Datei: `research/map-and-event-index.md`. Keine ROMpayload, kein Build/Test oder Emulatorlauf.
+- Nächste Arbeit: Reload-Subcalls weiter verfolgen, besonders Actor-Rebuild und Abschluss bei `$83:B154`; Änderungen nur nach klaren Speicherbelegen festhalten.
