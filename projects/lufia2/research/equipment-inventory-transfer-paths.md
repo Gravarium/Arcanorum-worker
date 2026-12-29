@@ -21,6 +21,21 @@ No ROM-backed execution was available in this workspace.
 - The discard-selected-slot menu path checks a discard-lock flag from the item record, clears the equipment slot, then calls `$82:FC97` and recalculates the member. The helper at `$82:FC97` increments the selected item ID's 4-bit counter in the saved `$7F:F080` region. This is separate from the 96-entry inventory stack list; the gameplay role of the per-item counter remains unknown.
 - The “equip strongest” menu path scores available inventory candidates per slot, applies selected candidates through `$82:F925`, then recalculates member stats. The scoring handlers are separate and their complete criteria are not reconstructed here.
 
+## Automatic strongest-item selection
+
+The `$82:BA65` menu path maintains a best-row value per slot offset and then applies each selected candidate through `$82:F925`.
+
+Confirmed source sequence:
+
+1. Slot offsets are iterated in steps of two from 0 while offset < 8, so this path evaluates four slot offsets (0, 2, 4, 6). It first runs the slot-availability helper `$82:F893`; if carry is clear, it constructs/scans that slot's candidate list.
+2. Candidate rows terminate at item ID `$FFFF`. Only rows whose attribute byte equals `$20` are evaluated. The candidate's packed inventory item is loaded into the item record buffer.
+3. The routine calls `$82:BB6E` to derive two comparison words from record-buffer words at offsets `+$1E`, `+$20`, `+$22`, and `+$24`: score word 0 gets `+$22` added to `+$1E`; score word 1 gets `+$24 >> 2` and `+$22 >> 2` added to `+$20`.
+4. The current equipped item's corresponding two words are loaded as the initial best. A slot-indexed pointer table at `$82:BB66` selects one of two recognized handler addresses, `$82:BB3B` or `$82:BB4B`. The current C routine does not reconstruct those target bodies, so their mapping to slot/score semantics is unresolved.
+5. The selected score word is compared against the current best. If current best is greater than or equal to candidate, the candidate is rejected; therefore equal scores keep the earlier row. A strictly larger candidate replaces the stored best score and candidate row.
+6. After candidate scanning, each nonempty best row is applied through `$82:F925`; the member's stats are recalculated once after the slot loop.
+
+The source thus proves weighted comparisons and stable first-candidate tie handling for the implemented comparison step. It does not prove which human-readable stats the score words represent, all eligibility rules hidden in the slot/list helpers, or the exact values stored in the pointer table without ROM-backed bytes.
+
 ## State transition sketch
 
 ```text
@@ -55,7 +70,7 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 
 ## Open work
 
-1. Confirm the ROM-backed possession-bit interpretation and each caller's carry convention, especially the interaction with saved per-item 4-bit counters. Establish the counters' gameplay role.
+1. Confirm the ROM-backed possession-bit interpretation and each caller's carry convention, especially the interaction with saved per-item 4-bit counters. Establish the counters' gameplay role and identify the slot-indexed strongest-score handlers from exact data/runtime evidence.
 2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility.
 3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
 4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
