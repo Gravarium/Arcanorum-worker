@@ -252,3 +252,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/battle.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt.
 - Offen: Textlabel/Region für Leave, $83:ACEF Game-Over/Recoverykette, spezielle Battle-Source-Fälle, vollständige Feldrückkehr und Unterschiede bei Ancient-Cave-/Storykämpfen.
+
+
+### Korrektur des Ergebnis-1-Handoffs am 2026-12-29
+
+- Nachgeprüft: `$83:ACEF` im Funktionsindex und `field_session_setup.c`.
+- Korrektur: `$83:ACEF` ist `Lufia2FieldSelectSessionSetup`, kein belegter Game-Over-Einstieg. Es wählt zwischen Session-Resume und Zielauswahl; der Zielpfad setzt Map `0x68` oder `0x03` abhängig von `$7E:0B51 & 0x04` und beginnt Map-Setup.
+- Geänderte Walker-Datei: `research/battle.md`. Frühere Formulierung, die den Handoff als Game-Over-/Recovery-Kette bezeichnete, wurde präzisiert. Der tatsächliche Niederlagenpfad und die Semantik der Zustandsbits bleiben offen.
+- Keine Tests oder ROM-Laufzeitprüfung in diesem Schritt.
