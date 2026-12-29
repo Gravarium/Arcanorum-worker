@@ -123,11 +123,11 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-event-point-opcode-test
 ```
 
-The local run passed both checks.
+The local run passed all four checks.
 
 ## Reproducible point-variable opcode checks
 
-`tools/event_point_variable_test.c` runs synthetic `$9D/$9E` scripts through the reconstructed interpreter. It checks point-X to variable and variable to point-X copies using a slot-local variable operand for the destination and an explicit synthetic point-index calculation. Both directions pass. The chosen operand bytes are test fixtures only; this does not establish which operand classes original maps use or what the opcodes mean in authored events.
+`tools/event_point_variable_test.c` runs synthetic `$9D/$9E` scripts through the reconstructed interpreter. Four cases check both copy directions with (1) `$FB` passthrough plus an offset wrapping the computed point index to 0 and (2) a global value operand `$A0` reading `$E2` from `$7F:D114`, then adding 3 to select point index 5. The first operand resolves slot-local value 2 as the variable-table index. These are fixtures only; this does not establish which operand classes original maps use or the opcodes' authored meaning.
 
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 
