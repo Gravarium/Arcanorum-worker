@@ -1,0 +1,38 @@
+# Battle script control and math operands
+
+## Scope and evidence
+
+This is a source-derived operand-width map for the listed control, arithmetic, and record-setup handlers. IDs come from the opcode/table join in [battle-opcode-table-listing-and-handler-join.md](battle-opcode-table-listing-and-handler-join.md); read order and consumption are from the pinned `battle_script.c` and checked-in USA listing. Counts are bytes after the opcode. This does not claim that authored battle scripts use every form, and it has not been compared against an exact mounted ROM.
+
+## Fixed layouts
+
+| Opcode ID(s) | Handler | Bytes after opcode | Source-derived layout and flow |
+| --- | --- | ---: | --- |
+| `$03` | `JUMP` | 2 | Little-endian offset added to script base `$0A42`; cursor low word becomes the result. |
+| `$04` | `JUMP_IF_F42E` | 2 | One branch/skip word is always consumed. If `$7F:F42E` is nonzero it is used as the relative jump offset; otherwise the word is consumed as fall-through data. |
+| `$05` | `RANDOM_JUMP` | 3 | One byte threshold, then one word either used as a relative jump offset or consumed on the non-taken path. |
+| `$06–$0B` | equality and signed comparisons | 5 | One variable selector byte, one encoded 16-bit value (literal or variable), then one word used as the branch offset or consumed on fall-through. |
+| `$0C` | `SET` | 3 | One destination variable selector, then one encoded 16-bit value. |
+| `$0D–$0E` | `ADD`, `SUBTRACT` | 3 | One in-place variable selector, then one encoded 16-bit right operand. The 16-bit arithmetic result is written back through the same selector. |
+| `$16–$18` | `AND`, `OR`, `XOR` | 3 | One in-place variable selector, then one encoded 16-bit operand; result is written back through that selector. |
+| `$19–$1B` | `ABS`, `NEGATE`, `SIGN` | 1 | One in-place variable selector. The helper reads and writes the same variable. |
+| `$1F` | `SET_F45C` | 2 | One literal little-endian word copied to `$7F:F45C`. |
+| `$20` | `SET_F45E` | 2 | Two byte operands, copied in order to `$7F:F45E` and `$7F:F460`. |
+| `$21` | `MOVE_SETUP` | 5 | One word, one encoded value word, then one byte. These seed movement/action fields; this note does not infer player-facing meanings for the operands. |
+| `$23` | `STEP_SETUP` | 2 | One word consumed and used to initialize movement state. |
+| `$24` | `RECORD_WORD_BYTE` | 4 | One selector byte, one encoded value word, and one byte. The selector indexes the word-offset table; the final byte is stored at the following record byte. |
+| `$25` | `RECORD_BYTE_CLEAR` | 2 | Two bytes. The first selects a byte-offset entry; the second supplies the value used by the paired record writes. |
+| `$26–$27` | `RECORD_BYTE_26`, `RECORD_BYTE_27` | 2 | One offset selector byte and one value byte. `$26` adds 2 to its selected byte offset before storing; `$27` uses the listed byte offset directly. |
+
+For conditional comparison handlers, the final two bytes are always consumed: the taken branch interprets them as a relative target from `$0A42`, and the untaken branch discards the word and continues. Thus instruction width does not vary with the comparison result. `BattleScriptValue` always consumes a word whether it resolves as a literal or reads a variable.
+
+## Bit width and arithmetic notes
+
+- Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
+- The compare helpers use 16-bit comparison flags. `$08–$0B` implement signed relations using N/V (and Z for less-or-equal); `$06/$07` use equality and inequality.
+- `ADD` and `SUBTRACT` operate in 16-bit accumulator width. This report records source operation width and layout, not a full overflow/parity audit for each arithmetic opcode.
+- No script data was available to confirm whether every listed operand pattern occurs in a concrete encounter.
+
+## Remaining work
+
+The map is deliberately partial. Selector/group-stat, battler/action-record, capsule, popup, timer, call/return, and child-driven handlers need their own operand traces. Conditional or helper-dependent reads must be counted per execution path, and all layouts still need ROM-backed script samples for content validation.

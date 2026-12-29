@@ -26,8 +26,8 @@ This report documents the common fetch primitives used by the battle script VM, 
 ## Concrete operand examples
 
 - `JUMP` (`$03`) consumes a 16-bit little-endian offset and writes cursor low word as `$0A42 + offset`. The script base/bank fields are the jump origin; the opcode fetch itself already advanced past the opcode.
-- The shared compare/math operand reader first consumes a destination selector byte, reads the source variable selected by the next byte, then calls `BattleScriptValue` for a 16-bit literal-or-variable operand. The final store uses the first selector byte. Some math opcode bodies have additional operation-specific behavior, so this is not a universal instruction template.
-- The unary helper consumes a destination selector byte and a source selector byte, computes a 16-bit result, and writes it through the destination selector. This covers the abs/negate/sign helper path, subject to each handler's exact return address and flags.
+- The shared compare/math operand reader consumes one variable selector byte, reads that variable, then calls `BattleScriptValue` for a 16-bit literal-or-variable operand. Binary arithmetic and bitwise helpers write their result back through the same selector byte. Some math opcode bodies have additional operation-specific behavior, so this is not a universal instruction template.
+- The unary helper consumes one variable selector byte, reads it, computes a 16-bit result, and writes it back through that same selector. This covers the abs/negate/sign helper path, subject to each handler's exact return address and flags.
 
 ## Limits and next step
 
