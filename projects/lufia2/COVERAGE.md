@@ -202,3 +202,6 @@ Battle action bias: source now maps the `$85:D025` producer through script-conte
 
 
 Battle actor-bias resolver: four synthetic checks cover the non-enemy lookup bit, enemy active-slot/group flag path, and fallback. Source has no local bound check for the table-derived enemy-group index; original table values, valid index domain, and semantic meaning remain open. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle target application follow-up: source now specifies the 16-bit HP/MP bound sequence and the pre-clamp `APPLIED_*` recording order. No full action-path harness or ROM/runtime evidence is available for this path. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
