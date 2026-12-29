@@ -223,3 +223,6 @@ Action record provenance remains partial: `$85:CDFA` slot selection and party st
 
 
 Status chance provenance boundary: confirmed the two `$110/$114` work-field overrides for negative HP changes and the target-count division of the full eight-chance-word range. Source action-pointer setup and complete authored-value provenance remain open; see [target-action report](research/battle-target-action-hp-mp-and-status.md).
+
+
+Battle status lifecycle: source maps the post-queue order (HP tick, timed expiry, recovery), the shared 5+6 actor-slot scans, status masks and timer offset. Plain-language status names, original field values, and the tick scratch seed remain unverified. See [status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md).
