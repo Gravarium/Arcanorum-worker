@@ -641,6 +641,10 @@ Searched the pinned checkout's searchable USA/Japan program listings, text-suppo
 
 Confirmed the user-requested location is the separate repository folder `Gravarium/Arcanorum-worker/projects/lufia2/`, outside the CMS. The exact upstream clone basis and pinned submodule revisions are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md), and the upstream root is represented by the pinned Git submodule pointer under `upstream/Lufia2SNESRecomp`; this archive stores reports and provenance rather than copying the upstream source files into the report tree.
 
+## Audio driver mode inventory
+
+Added [audio-driver-mode-and-caller-inventory.md](research/audio-driver-mode-and-caller-inventory.md). It inventories source-observed host request bytes, `$2140/$2141` payload/read actions, and wait behavior across the pinned sound command, driver, queue, table, transfer, and upload modules. The mode bytes are not assigned SPC-side semantics. No build, test, ROM read, SPC trace, or runtime check was performed for this documentation-only pass.
+
 
 ## Ancient Cave generator thresholds
 

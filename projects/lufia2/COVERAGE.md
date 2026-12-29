@@ -239,7 +239,7 @@ Save-payload follow-up: source call-site search finds no extra caller of the gen
 
 Platform-test note: CTest has no registered decomp test because its only registration depends on an absent script; platform test generation references five missing source files. Direct runtime-policy and ROM-verification smokes pass. The unmodified Mode 7 smoke fails due to fixture setup; an unapplied patch in [patches](patches/snesrecomp-platform-mode7-smoke-fixture.patch) corrects the test data, and the temporary corrected copy passes. These are platform-library checks, not game runtime or ROM parity tests.
 
-Audio follow-up: source now maps the text song request through prepare/play wrappers, the `$3253` header check, raw header `+1A` branch, 32-entry sample-list/cache flow, resource-header transfer and mode `$12` handoff. Original song/sample IDs and values, driver runtime, transfer timing and PCM parity remain open. See [audio report](research/audio-spc-command-and-data-paths.md).
+Audio follow-up: source now maps the text song request through prepare/play wrappers, the `$3253` header check, raw header `+1A` branch, 32-entry sample-list/cache flow, resource-header transfer and mode `$12` handoff. A separate caller inventory records the observed host-side mode bytes, data-port operations, and waits while leaving SPC meanings unassigned. Original song/sample IDs and values, driver runtime, transfer timing and PCM parity remain open. See [audio data-path report](research/audio-spc-command-and-data-paths.md) and [mode/caller inventory](research/audio-driver-mode-and-caller-inventory.md).
 
 ## Battle MP and attribute scaling
 
