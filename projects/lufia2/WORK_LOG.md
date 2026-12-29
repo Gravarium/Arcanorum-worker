@@ -121,3 +121,7 @@ Inspected `text/scene_text_resources.c`. `Lufia2TextExpandSceneString` scans sou
 ## Scene-Grafik-Record-Index
 
 Erweitert den Map-Recordbericht: `IndexSceneRecords` wählt bei normalen Maps über `$CFFBA6`/`$CFFC98` eine Scene-Grafikressource, bei Cave-Maps aus WRAM; der Block wird in DB `$A1` gelesen. Ein maskierter Count und 16-Bit-Offsets werden in WRAM-Offset-/Headerlisten indiziert. Dieser Grafikpfad ist getrennt von Dialog-Scene-Records in `$87`, Eventskriptblöcken in `$8F` und Object-Condition-Listen in `$91`. Konkrete Assets und Headersemantik bleiben offen.
+
+## Actor-keyed scene lookup
+
+Cross-referenced `ObjectReactToMapRecord`: after selecting the actor at the probe, the source passes its actor ID to `Lufia2SceneScriptSelectRecord` (`X=6`). A missing scene pointer (`$FFFF`) sets actor flag bit `$04` and primary timer `$09`. This establishes a separate actor-keyed route into the Scene finder alongside the event-control key route (`X=4`). Updated the dialogue VM report with the call distinction and unknowns.
