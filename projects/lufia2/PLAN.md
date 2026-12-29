@@ -460,3 +460,11 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Walker-Dateien: `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`.
 - Keine ROMprüfung, Tests oder Build in diesem Schritt.
 - Nächste Schritte: verfügbare portable Datenextraktoren/Map-Header- und Eventpointerpfade auswerten; konkrete Questdaten erst wieder mit zugänglicher autorisierter USA-ROM prüfen.
+
+### Datenlayout-Run-Inventur am 2026-12-29
+
+- Geprüft: `src/lufia2_game_data_layout.h`, `src/lufia2_game_data.c`; einmalig mit kleinem Python-Parser über `kGameDataRuns` summiert (`type=value & 7`, `length=value >> 3`).
+- Ergebnis: 1.237 Runs, 2.622.664 Bytes gesamt (= `0x2804C8`): 602 Code-Runs/197.931 B; 10 Text-Runs/283.749 B; 1 Font-Run/1.680 B; 8 Grafik-Runs/1.226.682 B; 3 Musik-Runs/126.618 B; 4 Map-Runs/661.445 B; 609 Tabellen-Runs/124.559 B. Summe exakt am Imageformat.
+- Das sind Metadaten über Rangegrößen und CRCs; Map-/Tabellen-Payload und konkrete Questdaten sind nicht im Layout enthalten.
+- Walker-Dateien: `SOURCE-CHECKOUT.md`, `README.md`, `PLAN.md`. Kein ROM-, Build- oder Laufzeittest.
+- Nächste Arbeit: Typ-5/6 ROM-Abbildungen und Map/Eventpointertabellen gegen historische Befunde verknüpfen; konkrete Werte benötigen wieder verfügbare ROM-/gamedata-Payload.
