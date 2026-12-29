@@ -152,3 +152,26 @@ Die Funktion löscht nach dem hier analysierten Code weder pauschal den gesamten
 ### Quellstellen
 
 `lib/lufia2-decomp/src/field/field_map_install.c`, `field_event_reset.c` und `system/wram.h`. Bezugspunkte: Installer **$83:B53B–$83:B580**, Reset **$83:B581–$83:B5AC**, Map-Flag **$05B6**, Eventreset-Basen **$7F:D104**, **$7F:D114**, **$7F:D1A3** (Punkt-X-Basis) und zugehörige Y-/Copy-Arrays.
+
+
+## Drei getrennte Feldzustands-Pfade
+
+Der Quellvergleich zeigt, dass „Reset“ in diesem Bereich mindestens drei verschiedene Routinen meint. Ihre Wirkungen dürfen nicht zusammengezogen werden:
+
+| Pfad | Einstieg | Sichtbarer Quellablauf | Was offen bleibt |
+|---|---|---|---|
+| Map-Event-Reset | `$83:B581` | Im vorigen Abschnitt belegte, selektive Nullsetzung der Event- und Punktarbeitsbereiche; ausgelöst vom Mapinstaller im Flagbit-0-gelöscht-Zweig. | Semantik der unbekannten Felder, konkrete Map/Quest-Verwendung. |
+| Saved-Scene-Reset | `$83:ADDF` | Ruft `$83:B062`, liest Actorrecords aus Bank `$87`, löscht verschiedene Actor-/Event-/Map-Arbeitsbereiche, setzt Szenenparty und Options-/Fieldzustände zurück. | Welche Recordtabelle für welche Szene gewählt wird und die Bedeutung der unbenannten Bytes. |
+| Session Map Display Setup | `$83:B1A4` (interner Ablauf) | Nach Map-Child setzt es Field- und Map-Flags auf 0, setzt mehrere Display-/Steuerzustände und löscht acht Timerbytes ab `$7F:D18C`; ruft danach weitere Map-/Setuproutinen. | Ob dieser Pfad bei jedem Raumwechsel läuft oder nur für bestimmte Sessionstarts; genaue Bedeutung der DP-/unknown state bytes. |
+
+### Saved-Scene-Reset Details
+
+`Lufia2FieldResetSavedScene` verlangt Bank **$83**, 8-Bit-A und 16-Bit-X. Bei passendem Zustand ruft es erst **$83:B062**. Danach kopiert `SceneReadSavedActors` bis zu 64 Einträge aus Bank **$87** in Saved-Actor-Arbeitsfelder. Anschließend `SceneClearActorState` leert, in absteigender X-Schleife, 16-bit-schrittweise Arbeitsfelder beginnend bei Eventflags **$7E:0760** und weiteren Actor-/Map-Bereichen bis zum Bereich **$7E:097C**; es setzt außerdem Party-ID-Slots, Hilfsarrays und weitere Scenebytes. `SceneResetOptions` setzt ausgewählte Default-/Sentinelwerte und nullt `WRAM_FIELD_FLAGS` sowie `WRAM_FIELD_MAP_FLAGS`. Die Feldnamen mehrerer Arrays sind im WRAM-Header unbekannt; ihre Bedeutung ist deshalb nicht über den Resetcode hinaus benannt.
+
+`Lufia2FieldResetScene` ist wiederum ein äußerer Caller. Im rekonstruierten Pfad ruft er **$81:EC35**, **$82:9AA3**, **$83:ADDF** und **$83:A686** in dieser Reihenfolge auf. Das zeigt, dass der Saved-Scene-Reset eingebettet ist; die vier Ziele sind keine vier gleichartigen „alles löschen“-Routinen.
+
+### Session-Setup Details
+
+Im Map-Display-Setup setzt der Quellpfad nach erfolgreichem Childcall an **$83:900C** unter anderem `WRAM_FIELD_FLAGS` und `WRAM_FIELD_MAP_FLAGS` auf Null. Danach schreibt er Null in acht zusammenhängende Timerbytes ab **$7F:D18C**, wartet/ruft den Setup-Child **$84:8328** und setzt einen Session-Zähler auf 8, bevor er den Mapsetup-Caller **$83:B503** aufruft. Die acht Timerbytes sind dieselben Adressen, die der Event-VM-Header als Eventslot-Timerbereich ausweist. Das ist eine direkte Adressüberlappung; der Zweck des Sessionablaufs ergibt sich aus den Aufrufen, nicht allein aus der Adresse.
+
+**Belegstatus:** Kontrollfluss, Schreibadressen und Schleifenlängen sind portable Quellbefunde. Für diese drei Pfade wurden keine neuen ROMbytes oder Emulatorframes geprüft. Aussagen zu Questflags, „INI“-Persistenz oder Reset-Zauberwirkung folgen daraus nicht, solange kein konkreter Caller-/Scriptpfad sie verbindet.
