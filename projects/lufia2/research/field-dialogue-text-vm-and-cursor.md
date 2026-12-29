@@ -52,9 +52,20 @@ Choice opcode `$0B` moves the cursor for up/down input and wraps within the stor
 
 The engine has a 16-byte-per-glyph font source at long address `$9A:F970` (source constant `$9AF970`), and the glyph upload destination uses VRAM word base `$1800`. Glyph rendering fills a 16-row buffer and uploads through the PPU/DMA helper. Text line advancement adds `$0400` to the stored line start. Print countdown, row queueing, glyph advance, and typing-sound updates are separate parts of the text step; a source mapping of these routines does not establish exact frame pacing for all script contexts.
 
+### Field event VM to text VM bridge
+
+A more specific caller path is visible in the pinned source:
+
+1. The field event VM dispatches handler `EVENT_OP_BEGIN_SCENE_CONTROL` (handler address `$80:D6B4` in the source enum). Its dispatch path assigns a heavy-opcode budget weight and calls `Lufia2EventControlOpcode`.
+2. That opcode routine reads the next event-script byte through `Lufia2EventNextByte`. It preserves the event script data bank and Y cursor, sets the scene-record search index to X=4, and calls `Lufia2FieldBeginEventControl` in bank `$83`.
+3. `Lufia2FieldBeginEventControl` stores the operand byte at WRAM `$120A`, calls `Lufia2SceneScriptFindRecord` using X=4, and stores the returned Y pointer as the active text pointer at `$09B7`. It then prepares text state `$80`, clears caller/return banks, marks field object slots when the actor-state condition is met, and sets speaker actor/request to `$FF`.
+4. Control returns to the event interpreter after the operand has been consumed. The field update path (`Lufia2FieldEventTickWithServices`) first runs event/timer child calls, then checks text state: prompt-related bits route to the prompt tick; otherwise a negative text state routes to `Lufia2TextEngineStepBodyWithServices`.
+
+The source also contains `Lufia2SceneScriptSelectRecord`, a distinct call site for the same keyed record finder; it uses X=6 and writes the result to the same current text pointer. This confirms there is more than one caller contract, but the inspected code does not establish which individual scene/NPC uses which request key.
+
 ## Classification
 
-- **Confirmed from pinned source:** event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
+- **Confirmed from pinned source:** event-VM scene-control handler → operand byte → keyed scene-record lookup → text pointer installation → per-field-tick text dispatch; event key lookup and relative-target formation; text pointer/bank state; byte-classification thresholds; subscript offset-table addressing; choice navigation and pointer selection; glyph data stride and VRAM base; explicit handoff and bounded dispatch behavior.
 - **Inference:** the event-control path is the bridge used for field/NPC dialogue when an event request resolves to text. A concrete NPC-to-text request should be traced through its caller and real scene records before asserting an individual dialogue route.
 - **Unknown:** actual dialogue strings and their compressed/encoded representation; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
 
