@@ -69,7 +69,7 @@ Quellen: `src/field/field_scene_reset.c` (ResetSavedScene/ResetScene), `src/fiel
 `Lufia2FieldBeginSessionSetup` (`$83:ACB7`) ruft zunächst bei `$83:ACC3` den ResetScene-Wrapper `$83:ADCA` auf. Danach prüft es Direct-Page-Byte `$47`, Bit 7:
 
 - **Bit 7 klar:** Der Helper setzt Ziel-/Mapfelder auf Map-ID 2 und geht direkt in `PrepareSessionMap`.
-- **Bit 7 gesetzt:** Er geht nach `RunSessionSelection`. Dieser Pfad ruft bei `$83:ACF5` erneut `$83:ADCA` auf, danach `$83:B062` (`FieldRestore`). Anschließend prüft er `$7E:0B51` mit Maske `$80` (Bit 7). Bei gesetztem Bit kehrt er über `ResumeSessionSetup` zurück; bei gelöschtem Bit läuft `SelectSessionDestination` (`$83:AD7A`), das `$83:ADDF` direkt aufruft und danach `$83:A686`.
+- **Maske `$80` gesetzt (Bit 7):** Er geht nach `RunSessionSelection`. Dieser Pfad ruft bei `$83:ACF5` erneut `$83:ADCA` auf, danach `$83:B062` (`FieldRestore`). Anschließend prüft er `$7E:0B51` mit Maske `$80` (Bit 7). Bei gesetztem Bit kehrt er über `ResumeSessionSetup` zurück; bei gelöschtem Bit läuft `SelectSessionDestination` (`$83:AD7A`), das `$83:ADDF` direkt aufruft und danach `$83:A686`.
 
 Da `$83:ADCA` intern `$83:ADDF` aufruft, enthält der zweite Branch bei normaler Rückkehr mindestens zwei Scene-Clear-Aufrufe und im `0B51 & $80 = 0`-Zielwahlzweig zusätzlich einen dritten. Im `DP:$47.bit7=0`-Zweig ist in diesem untersuchten Pfad nur der erste Wrapper-Aufruf belegt. Die Bitfelder sind in diesem Ausschnitt nicht fachlich benannt; deshalb wird hier nur die Kontrollflussfolge festgehalten und keine Bedeutung wie New Game/Continue behauptet.
 
