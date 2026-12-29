@@ -227,3 +227,8 @@ Inspected the generated manifest under `build/audit-linux` at source revision `8
 ## ROM resource decoder audit
 
 Mapped the `$80:8E9D` resource stream behavior from the checked-in decoder: 16-bit output length, interleaved high-token flag consumption, compact/extended back-reference fields, forward overlap copying, consumed-byte reporting, and empty-stream edge behavior. Documented that the 680-entry CLI checks size/title/region but does not hash the ROM; exact asset extraction remains unavailable because the USA ROM is absent from this workspace. Updated the resource inventory report and coverage ledger. No CLI run or ROM data check was performed.
+
+
+## Resource codec synthetic smoke check
+
+Ran a temporary C harness against `liblufia2_resource_format.a`; literal output, overlapping back-reference output, invalid pre-output reference rejection, and empty-stream result all matched the implementation's documented contracts. Added the standalone reproducible source at `tools/resource_codec_smoke.c` and updated the resource report/coverage. This is not a ROM fixture, not an original behavior test, and is not registered in CTest.
