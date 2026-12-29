@@ -105,3 +105,6 @@ World encounter battle-loader join: the staged style byte is consumed as battle 
 
 
 Generated battle encounter construction: `$81:839F` reads four group-table words per selected group, shuffles candidates, expands group/count pairs to enemy keys, pads to six slots, shuffles, and computes packed flags/count. Group addition is constrained by accumulated width `<$19`; the table contents, enemy widths, RNG values, and flag meaning are unresolved. See [world encounter report](research/world-map-encounter-selection.md).
+
+
+Encounter dimensions: group keys pass through `$81:FBC6` and `$81:FB8E`; a lookup word at `$97:CA64` is masked with `$1F1F` and split into low-byte encounter width and high-byte height arrays at `$1339..$1344`. Group keys are staged at `$1345..$134A`. Original lookup entries and measured sprite sizes remain unknown. See [world encounter report](research/world-map-encounter-selection.md).
