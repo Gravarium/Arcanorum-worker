@@ -1,0 +1,64 @@
+# Mapobjekt-Records und Laufzeitplätze
+
+**Arbeitsstand:** statische Quellcodeanalyse der Mapheader-/Pending-Object-Routinen  
+**Beleggrenze:** Recordgrößen und Speicherflüsse stammen aus dem Source. Die Mapbytes pro Karte und ihre Bezeichnungen wurden nicht aus einer lokalen US-ROM extrahiert.
+
+## Drei getrennte Recordkontexte
+
+### A. Kartenheaderrecords: zehn Bytes
+
+`Lufia2FieldLoadMapHeader` liest Headerrecords ab `Y=$F000`, bis Byte 0 `$FF` ist. Es rückt je Record um 10 Bytes vor und veröffentlicht Byte 7 und Byte 8 in zwei WRAM-Arrays mit je 224 Einträgen. Das ist ein Header-/Attributscan.
+
+### B. Map-Objektpositionsliste: drei Bytes
+
+`Lufia2FieldInitializePendingObjects` liest am durch `WRAM_FIELD_PENDING_OBJECT_LIST_OFFSET` angegebenen Offset aus `$7E:F000` eine Liste von Records mit 3-Byte-Schrittweite. Jeder Record:
+
+- Byte 0: wird als Index/Slot `Y` der pending-X/Y/Flag/Record-Arrays verwendet,
+- Byte 1: wird als X-Koordinate gespeichert,
+- Byte 2: wird als Y-Koordinate gespeichert.
+
+Byte 0 `$FF` beendet die Liste. Für jeden Eintrag wird der Flagbyte auf `$80` gesetzt und der Objektattribut-Probehelper bei `$83:FB51` aufgerufen. Der zurückgegebene Wert wird als Mapping zwischen Laufzeitplatz und Objektrecordindex gespeichert. Die Routine durchläuft die Liste und initialisiert anschließend Eventposition und Timer.
+
+Die Pending-Arrays haben jeweils 48 Einträge; der Eventobjektpfad verwendet ebenfalls `EVENT_OBJECT_RECORD_COUNT=48`. Das ist ein struktureller Kapazitätshinweis aus der Implementierung, aber kein Beleg dafür, dass jede Karte 48 aktive Objekte enthält.
+
+### C. Objekt-/Form-Placement-Listen
+
+Der Eventobjekt-Helper `EventObjectCoversRow` sucht in `$7E:F000` mit Recordstride 15 in einer Liste bei Offset 2, wertet Placement-Column/-Row und Shape-ID aus und sucht anschließend in einer zweiten Liste ab Offset 4 mit Recordstride 10 nach Shapezeilen. Dieser Pfad fragt, ob ein Objekt dessen Platzierung/Shape eine Actor-Zeile abdeckt.
+
+Das ist ein anderes Schema als die 3-Byte Pending-Positionsliste. Beide Routinen verwenden den WRAM-Bereich `$7E:F000`; das spricht für ein wiederverwendetes Mapdaten-/Arbeitsbufferfenster, dessen aktiver Inhalt und Pointerkontext je Phase wechseln. Die bloße gleiche Basisadresse macht die Schemas nicht identisch.
+
+## Laufzeitzuordnung von Maprecord zu Zustand/Properties
+
+Die Mapheader-Attributpublikation legt Record-Byte 7 und Byte 8 in den WRAM-Arrays `WRAM_FIELD_MAP_RECORD_BYTE7` und `WRAM_FIELD_MAP_RECORD_BYTE8`. `field_probe_records.c` greift relativ zu diesen Arrays auf Record-State und Properties zu. Wenn ein Pending-Objekt gefunden wird, verwendet der Probe-Pfad `WRAM_FIELD_PENDING_OBJECT_RECORD`, um auf denselben Objektrecordindex zu verweisen.
+
+Damit ist im Source ein Runtimepfad belegt:
+
+`Mapheaderrecords → Attribute-Arrays → Objekt-/Pending-Probe → Record-State/Properties`
+
+Die tatsächliche semantische Bedeutung aller Bits und Headerbytes erfordert Konsumentenabgleich und konkrete ROM-Datensätze. Die neutralen Namen „state“ und „properties“ sind Arbeitsnamen aus den WRAM-Feldern und kein vollständiges Designschema.
+
+## Abgegrenzte Fakten
+
+- Headerattribute: 10-Byte-Records, Terminator in Byte 0, Bytes 7 und 8 werden veröffentlicht.
+- Pending-Positionsliste: 3-Byte-Records (Slotindex, X, Y), Terminator im ersten Byte.
+- Pending-Runtimeplätze: 48 Einträge.
+- Objekt-Shape-Abfrage: zwei weitere Listen mit Strides 15 und 10.
+- Objekt-State/Properties werden über Maprecordindizes und Pending-Recordindizes adressiert.
+- `$7E:F000` wird von mehreren Map-/Eventroutinen als Record-/Arbeitsbereich verwendet; aktive Recordform ist vom aktuellen Loader-/Scriptkontext abhängig.
+
+## Offene Verknüpfungen
+
+1. Für jede Map konkrete Headerpointer und Recordbytes mit ROM belegen.
+2. `WRAM_FIELD_PENDING_OBJECT_LIST_OFFSET` Erzeuger und dessen Beziehung zum 3-Byte-Listenkopf lückenlos verfolgen.
+3. 10-Byte-Headerrecord, 3-Byte Positionsrecord und Shape-/Placement-Listenindex auf ein gemeinsames Objekt-ID-System abbilden.
+4. Record-State/Properties-Bits nur anhand aller Leser/Schreiber benennen.
+5. Die 48er Laufzeitkapazität gegen reale Kartenlisten und Overflowfälle prüfen.
+
+## Quellen
+
+- `lib/lufia2-decomp/src/field/field_map_load.c`
+- `lib/lufia2-decomp/src/field/field_pending_initialization.c`
+- `lib/lufia2-decomp/src/field/field_probe_records.c`
+- `lib/lufia2-decomp/src/field/field_event_objects.c`
+- `lib/lufia2-decomp/src/field/field_internal.h`
+- `lib/lufia2-decomp/src/system/wram.h`
