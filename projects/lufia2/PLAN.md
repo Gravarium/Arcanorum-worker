@@ -33,7 +33,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Offen |
 | Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | Offen |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Offen |
-| Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen quellseitig nachverfolgt; Tabellenwerte, Feedingregeln und ROM-Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
+| Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
 | Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | Offen |
 | Regionsvergleich | Abweichungen und Gemeinsamkeiten USA/Japan/Deutschland | USA- und Japan-ROM identifiziert; japanische Adresskarte und Code-/Datenvergleich offen |
 
@@ -139,3 +139,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Aktueller Capsule-Harness: `projects/lufia2/tests/capsule_resume_test.c` wurde mit `cc -std=c11 -Wall -Wextra -Werror` gegen das aktuelle `liblufia2_decomp.a` kompiliert und lief mit **178 Checks bestanden**. Geprüft wurden sieben IDs für Offsets, Load-/Store-Roundtrip mit Level, 24-Bit-EXP und fünf Stats, Arbeits-Statclear, EXP-Cap bei Level 98/255, Formindex/Recordpointer für IDs 0–6 und Formen 1–4, Ability-Masken für Formen 1–4 sowie drei synthetische Unlock-Fälle (freigeschalteter Recordeintrag, fehlender Eintrag, Bit bereits gesetzt). Der synthetische Harness ist in GitHub gesichert; Wiederholungsbefehl und Grenzen stehen in `projects/lufia2/tests/README.md`. Er ist nicht CTest-registriert und nutzt keine echten ROM-Tabellen. Ein anfänglicher Harness-Fehler verwechselte Levelstart-EXP `$7E:113E` mit Level-EXP `$7E:1141`; `wram.h` bestätigte die getrennten Felder, danach bestanden die korrigierten Checks.
 - Die separat hochgeladene USA-ROM lag in diesem Workspace nicht als Eingabedatei vor. Die Generierung verwendete das im Projekt vorhandene Programmquellmaterial; daraus folgt kein neuer ROM-Prüfsummen-, Originalcode-Laufzeit- oder ROM-Differenznachweis. Keine ROM-Datei, kein Originalcode und keine extrahierten Originalressourcen wurden in den Walker kopiert.
 - Nächste Schritte: den fehlenden 23-Byte-Speicherslot-Pack/Unpack-Test wiederherstellen und beurteilen, ob der Standalone-Harness in einem geeigneten Testziel registriert werden kann; die Ability-IDs zu echten Namen/Schwellen zuordnen und Feeding-/Formtabellen weiter auswerten; eine interaktive Desktop-Konfiguration mit X11/Wayland-Entwicklungsbibliotheken versuchen, damit der Konsolenbuild nicht als GUI-Laufzeitnachweis stehen bleibt. Danach weitere offene Spielsysteme systematisch dokumentieren und alle Laufzeitbehauptungen von synthetischen Quelltests getrennt halten.
+
+
+### Capsule-Fütterungspfad am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315`; Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geänderte Datei: `research/capsule-monsters.md`; Statuszeilen in `README.md` und `PLAN.md` aktualisiert.
+- Ablauf nachvollzogen: Sondernahrungs-Klassifizierung, Form-5-Sonderzweig, normale Nahrungstierwahl anhand 16-Bit-Schwellen, Meter-/Tierpfad und Formfortschritt bei Vergleich mit `$20`. Die ROM-Bytes der Tabellen waren nicht verfügbar; konkrete Schwellen, Itemzuordnung und sichtbare Bedeutung bleiben offen.
+- Keine neue ROM-Prüfung, keine Laufzeitbeobachtung und keine neuen Harness-Tests in diesem Teilschritt. Die zuvor dokumentierten 178 synthetischen Prüfungen ändern diesen Belegstatus nicht.
+- Nächste Schritte: Tabellen mit der exakten USA-ROM abgleichen, WRAM-Meterzellen zuordnen und Grenzfälle gezielt testen; danach den Save-Slot-Pack/Unpack-Harness erneut aufbauen.
