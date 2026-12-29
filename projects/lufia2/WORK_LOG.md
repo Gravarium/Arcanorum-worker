@@ -482,3 +482,8 @@ Added a source map for paired-line marking, multiword stake subtraction, regular
 ## Board-game session and payout
 
 Added a source map for initialization and tilemap loading, round reset, cell/draw-order shuffles, session draw routing, bounded completed-line scans, stake selection, payout calculation, credit steps, and the balance clamp branch. Raw tables, line/group semantics, special-draw roles, replay/exit paths, and ROM/runtime confirmation remain open. Linked the report from README and updated the mini-game coverage row. See [the board-game report](research/board-game-session-and-payout-source-map.md).
+
+
+## Field condition opcode and result flow
+
+Added a source map for the field condition dispatcher: opcode-byte families and handler routes, condition operand/result storage, keep/goto/invert behavior, leader position, map-cell masks, placed-object scans, same-tile and block comparisons, and the actor-list bit test. The report keeps the condition result byte as a multi-bit source value and leaves map/script contents and ROM/runtime confirmation open. Linked the report in README and the actors/events coverage row. See [the condition report](research/field-condition-opcode-and-result-flow.md).
