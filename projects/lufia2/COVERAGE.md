@@ -74,3 +74,6 @@ Timed-status expiry follow-up: the expiration scan walks two selector-mask group
 
 
 Battle target-slot join: status-scan masks resolve through $81:B2B5 into the common pointer sequence: party indices 0–3, Capsule index 4, enemy indices 5–10. This accounts for five party-side target bits with four active party pointers plus a distinct Capsule pointer. See the battle report and roster report.
+
+
+Status UI/marker coverage: the source updater copies status into five marker records aligned to four party pointers plus Capsule; animation cycles the five records and hides them for absent, downed, or no-display-mask status. The 10-entry mask/tile tables and runtime parity remain unverified. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
