@@ -71,3 +71,8 @@ Rechecked the existing project references and separated five Daos Shrine map res
 Followed the length into `$85:DE6C`: the checksum helper loads `$0435`, decrements to `$0434`, and sums indices `$0434..$000`. The 36-byte unresolved tail is therefore definitely included in checksum calculation; this does not establish whether it is reserved or carries prior buffer bytes. Added this proof and caveat to the save report.
 
 Compared the restore path at `$85:C60E`: it validates the same `$0435` checksum span first, then unpacks the same region sequence. Its cursor ends at relative `$410` and leaves `$411..$434` unread after a valid checksum. Updated the report, project state and coverage; the bytes are checksum-covered but semantically untouched by the current pack/restore routines.
+
+
+## Save-menu preview contract
+
+Traced `$82:F22B` preview construction: four 18-byte records at `$7E:A5F3 + slot*$12`, including validity/read flow, five bytes from `$7E:3BC8..3BCC`, the roster source at `$7E:3BCE..3BD1`, derived level previews, and the three trailing bytes from `$7E:3BF4/$3BF7/$3BF8`. Their source uses are mapped without guessing all gameplay labels. Updated save report, coverage, and project state.
