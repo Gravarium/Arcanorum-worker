@@ -225,12 +225,12 @@ Action record provenance remains partial: `$85:CDFA` slot selection and party st
 Status chance provenance boundary: confirmed the two `$110/$114` work-field overrides for negative HP changes and the target-count division of the full eight-chance-word range. Source action-pointer setup and complete authored-value provenance remain open; see [target-action report](research/battle-target-action-hp-mp-and-status.md).
 
 
-Battle status lifecycle: source maps the post-queue order (HP tick, timed expiry, recovery), the shared 5+6 actor-slot scans, status masks and timer offset. Plain-language status names, original field values, and the tick scratch seed remain unverified. See [status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md).
+Battle status lifecycle: source maps the post-queue order (HP tick, timed expiry, recovery), the shared 5+6 actor-slot scans, status masks, timer offset, and the 16-bit tick scratch producer at `$85:DCEA`. The current actor’s HP-derived limit is written to `$54/$55` before the random fraction is built; the tick then replaces it with the computed nonzero amount. Plain-language status names, exact ROM values, and runtime outcomes remain unverified. See [status lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md).
 
 
-Status tick scratch provenance remains unknown at first entry: the immediate round/queue wrappers do not seed the direct-page word `$54/$55`, while other battle-script paths reuse the generic scratch alias. Full predecessor action closure is still needed for a deterministic initial value.
+Status tick scratch provenance is source-mapped for this path: `$85:DCEA` overwrites the direct-page word `$54/$55` with the current tick’s HP-derived limit before the combine sequence. No previous-turn predecessor closure is needed for this calculation.
 
 
 ## Battle status evidence note
 
-Status tick arithmetic is documented at instruction-width level in [the lifecycle report](research/battle-status-tick-expiry-and-recovery-cycle.md): the scratch location is the 16-bit direct-page word $54/$55 after REP #$20, including across the status-preserving RNG call. Its initial caller value, full queued-action predecessor closure, exact-ROM data, and runtime outcomes remain open.
+The lifecycle report traces the 16-bit arithmetic and its direct producer at `$85:DCEA`: the current actor’s HP-derived limit is stored at `$54/$55`, then used with the returned random-fraction value. Exact ROM data, random outputs, status names, and runtime outcomes remain open.
