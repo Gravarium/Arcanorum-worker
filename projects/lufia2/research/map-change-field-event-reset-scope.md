@@ -69,8 +69,20 @@ Das heißt: Mapwechsel-Reset, Session-Setup, Textbefehl und Save-State-Transfer 
 5. Unterschied zwischen normaler Map und Cave-/Ancient-Cave-Installationspfad.
 6. Tests mit ROM-/WRAM-Referenzzuständen vor und nach Mapwechsel.
 
+## Cross-check im USA-65816-Listing
+
+Die mitgeklonte `recomp/program/usa.asm` enthält dieselben wesentlichen Instruktionsfolgen wie die C-Rekonstruktion:
+
+- Mapinstall ruft `JSR $B581` auf.
+- Der Reset verwendet `LDX #$002F`, `TDC`, `STA $7FD104,X` und dekrementiert bis zum Ende; danach werden die vier 64-Byte-Pointarrays in einem $3F..0-Loop beschrieben und schließlich 32 Variablebytes.
+- Session-Setup setzt X auf 7, führt TDC aus und schreibt in `$7FD18C,X` bis X=0.
+- Die Field-Save-Transferfolge kopiert genau vier Bytes ab `$7F:D100` zum Save-Puffer beziehungsweise zurück; MVN mit A=`$0003` kopiert 4 Bytes, weil die Länge inklusiv ist.
+
+Das stärkt die Zuordnung zwischen rekonstruierter Routine und Listing-Instruktionen. Das Listing ist mitgeklonte Projektartefakt-Analyse, kein neuer ROM-Dump; die fehlende kommerzielle ROM wurde damit nicht ersetzt.
+
 ## Quellen
 
+- `recomp/program/usa.asm` (native Listing-Sequenzen für Mapreset, Sessiontimer und Field-Save-Transfer)
 - `lib/lufia2-decomp/src/field/field_map_install.c`
 - `lib/lufia2-decomp/src/field/field_event_reset.c`
 - `lib/lufia2-decomp/src/text/text_engine.c` (Textopcode `$AA`, schreibt `$7F:D100-$7F:D103`)
