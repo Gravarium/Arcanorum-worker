@@ -338,3 +338,8 @@ Traced `$85:9418` pointer/status scan and result-byte writes, then `$83:83EB` fi
 ## Battle-exit field contact rescan
 
 Cross-referenced `$83:B8BF` from the post-battle transition against the field-trigger implementation. It is the field actor-contact scan over slots 8–39, using overlap and contact-edge tests; the call occurs before `$80:E722` field continuation and is skipped for source `$FF`. Updated the battle report, project state and coverage ledger with the map-data boundary. No runtime test was used.
+
+
+## Post-battle event list selector
+
+Traced the `$80:E722` call at `$83:8456`: the caller sets `X=0`, `Y=$000C`; event-list lookup shifts Y right and selects key 6 against the current event base. A found entry initializes a free event slot, script pointer/bank and direct-page context. Added the selector and data limits to the [battle report](research/battle-encounters-turn-order-and-outcome.md), project state and coverage. Cross-linked the existing [event VM report](research/field-event-vm-execution-and-pointer-contract.md). The map-specific script and conditions remain unknown; no ROM/runtime check.
