@@ -523,3 +523,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Save payload follow-up: pinned the field-state prefix to exact WRAM ranges and its `$1F4`-byte payload extent: five pointer-target bytes, five party-header bytes, `$EA` field-state bytes, and `$100` packed item-count bytes. The exact mapping and semantic limits are in [the save/load report](research/save-load-erase-menu-flow.md). No ROM/runtime comparison was available.
+
+
+- Whole-submodule search follow-up: searched the pinned decomp source for the save payload base and size identifiers. Direct uses are confined to the pack/restore implementations; this narrows but does not close the 36-byte gap because computed or indirect accesses are not excluded. Recorded the limit in [the save/load report](research/save-load-erase-menu-flow.md).
