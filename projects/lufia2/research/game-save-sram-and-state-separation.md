@@ -19,6 +19,19 @@ The state packer at `$85:C954` and restore path at `$85:C669` are reciprocal ove
 - In each party input record, the routines preserve selected HP/MP and experience bytes, 16 alternating equipment/modifier bytes in offsets `$66..$84`, two saved bytes at `$94..$95`, and the tail `$BA..$BC`. Thirty-six six-bit fields at `$96..$B9` are packed four per three output bytes. On restore, encoded `$3F` expands to `$FF`. Level, stat data, selected high bits of vitals/modifiers, and status are separately bit-packed through three stat-bit planes and high-pair bytes. The stat children are part of the call contract, so exact byte ownership must retain original 8/16-bit width and carry behavior.
 - The capsule record is packed after all seven party records. Its routine copies header bytes at offsets `$06..$07`, packs seven form fields from `$1E..$24`, and copies the word-field bytes in `$2D..$3A`, carrying high bits through a separate bit accumulator. Two raw save tails follow: 63 bytes of capsule saved stats from `$7F:F180` and 28 battle submenu-choice bytes from `$7F:F1BF`.
 
+### Output-cursor arithmetic and unresolved 36-byte span
+
+The explicit output writes in the party routine account for 61 bytes per input record: 23 selected vitals/experience/equipment/saved bytes; 27 bytes for 36 six-bit fields; 3 raw tail bytes; one level byte; three accumulated stat-bit planes; one equipment high-bit byte; and three high-pair/status bytes. The eight `$85:CBD2` child calls only shift A into the three direct-page planes and do not increment X. The initial `$85:CC69` child calculates party stat bonuses; its nested `$81:F87F` base-stat function saves and restores X. The capsule routine emits 23 bytes (2 header + 7 form + 14 word-field bytes).
+
+Using the writer's sequential X cursor and those source writes gives this aggregate:
+- fixed field/item-count prefix: 500 bytes (`$000..$1F3`);
+- seven party payloads: 427 bytes (`$1F4..$39E`);
+- capsule payload: 23 bytes (`$39F..$3B5`);
+- raw tails: 91 bytes (`$3B6..$410`);
+- declared payload length: `$0435` (1077 bytes), leaving relative offsets `$411..$434` (36 bytes) with no write identified in these routines.
+
+This is a confirmed accounting discrepancy between the inspected sequential writes and the declared checksum span. The 36 bytes may be reserved, written by a path not yet covered, or affected by a cursor contract outside these helpers; their meaning and initialization are unknown. Do not label them as padding or assume their saved values. A byte-level fixture or further call/cursor tracing is needed to resolve it.
+
 These routines specify the field and source-region contracts, but not every semantic label or the final output offset for each compressed party field. The seven per-party output sizes and the mapping of all packed stat/status bits still need a traced cursor ledger or a verified fixture; do not infer them from the aggregate record length. The packer calculates and stores the checksum only after these regions are written; restore later validates each party member and may call a repair/preparation child.
 
 ## Host SRAM persistence
