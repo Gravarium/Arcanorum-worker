@@ -318,3 +318,8 @@ Followed world encounter staging through Lufia2BattleLoadEncounter at $81:81E6: 
 ## Generated battle encounter construction
 
 Traced `$81:839F` and its helpers in `battle_encounter_generation.c`: four group-table words are loaded per selector, candidate group bytes are shuffled and `$FF` entries skipped; selected group/count pairs expand to enemy keys, fill a six-slot output with `$FF` padding, and are shuffled. Further groups are selected under accumulated width limit `$19` using dimensions returned by `$81:FBC6/$81:FB8E`; flag selection calls `$81:FB79` and RNG. Added the bounded control-flow summary and explicit data/runtime limits to the [world encounter report](research/world-map-encounter-selection.md), project state and coverage ledger. No ROM/build/runtime test was used.
+
+
+## Encounter group dimension lookup chain
+
+Traced the width helper calls to their table readers: `$81:FBC6` maps a group key through `$96:85C0/$96:85CF`; `$81:FB8E` indexes `$97:CA64` using the returned byte minus one and masks the word with `$1F1F`. The loader splits low/high bytes into encounter width `$1339..$133E` and height `$133F..$1344`; group keys occupy `$1345..$134A`. Added the lookup sequence to the [world encounter report](research/world-map-encounter-selection.md), project state and coverage ledger. This establishes the source path, not concrete sprite dimensions; no matching ROM data/runtime test was used.
