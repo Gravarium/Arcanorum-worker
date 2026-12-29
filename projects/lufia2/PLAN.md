@@ -35,7 +35,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Itemrecordlayout, Inventarmenge, sechs Ausrüstungsslots und Modifier-Rebuild quellseitig verfolgt; Wirkwerte, Restriktionen, Shops, Zauber und ROM-Tabellen offen ([research/items-magic-equipment.md](research/items-magic-equipment.md)) |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
 | Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | vier 0x800-Byte-Slots, Header/Seed/Checksumme, RNG-Stream, innerer Record, Vorschau und Gesamtlöschpfad quellseitig verfolgt; sichtbare Feldbedeutungen und Restore-Laufzeit offen ([research/menus-and-save.md](research/menus-and-save.md)) |
-| Regionsvergleich | Abweichungen und Gemeinsamkeiten USA/Japan/Deutschland | USA- und Japan-ROM identifiziert; japanische Adresskarte und Code-/Datenvergleich offen |
+| Regionsvergleich | Abweichungen und Gemeinsamkeiten USA/Japan/Deutschland | Japan-Programmpfad, 112 Adressmappings und fünf RAMverschiebungsbereiche sowie europäischer US-Codepfad festgehalten; ROM-Daten-/Gameplayvergleich offen ([research/region-differences.md](research/region-differences.md)) |
 
 Ein Bereich gilt erst als implementierungsbereit, wenn die Regeln mit Quellen belegt, die Zustandsänderungen beschrieben und die noch offenen Ausnahmen ausdrücklich markiert sind. Ein bloßer Dateiname oder eine als geprüft markierte Quellfunktion reicht dafür nicht.
 
@@ -286,7 +286,7 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 - Walker-Zweig `Gravarium/Arcanorum-worker` / `codex/lufia2-project-area-20261120` wurde mit dem aktuellen Workspace abgeglichen.
 - Im Workspace liegen `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590` und `snesrecomp-platform` `25dc98101fa9fdc1aead9c8c0c75c154cf1958b6`.
-- Im Walker-Bereich wurden sechzehn vorhandene Forschungs-/Projektdateien verifiziert. Vier vorgesehene Dateien sind dort noch nicht vorhanden: Quest-/Story, Feld/Kollision, Menüs/Speichern und Regionsvergleich.
+- Im Walker-Bereich wurden siebzehn vorhandene Forschungs-/Projektdateien verifiziert. Vier vorgesehene Dateien sind dort noch nicht vorhanden: Quest-/Story, Feld/Kollision, Menüs/Speichern und Regionsvergleich.
 - Geänderte Walker-Dateien: `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Die Quellrepos, Submodule und ROM-Dateien sind nicht in den Walker-Unterordner kopiert. Das Inventar markiert diesen Unterschied ausdrücklich; es behauptet keine vollständige Spieleabdeckung.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Dokumentationsschritt.
@@ -321,3 +321,13 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Geänderte Walker-Dateien: `research/menus-and-save.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
 - Keine Tests, kein Build und keine ROM-Laufzeitprüfung in diesem Schritt. Vorschauoffsets sind nicht fachlich benannt; sichtbare Erase-Dialogbelegung und vollständige Restorefolge offen.
 - Nächste Schritte: den 0x435-Byte-Record feldweise schließen, Previewfelder über UI-Text/Character-Lader zuordnen und Save-Load-Rückkehr mit Session-/Mapsetup verfolgen.
+
+
+### Regions-/Programmvergleich am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Geprüft: `README.md`, `recomp/README.md`, `recomp/program/usa.asm`, `recomp/program/japan.asm`, `scripts/japanese_program.py`, `scripts/japanese_import.py`, `scripts/TRANSLATIONS.md`.
+- Befund aus Repositorycode/-konfiguration: Japan eigener Programmpfad mit 248 Seeds, 112 Hook-/Call-Adressen (32 unverändert, 80 verschoben, 11 bankübergreifend), fünf RAM-Verschiebungsintervallen. Europäische Veröffentlichungen nutzen das US-Programm. Importer führt CRC32-Erwartungen für USA/Japan und übernimmt den US-Soundprogrammbereich in den Japan-Datenpatch.
+- Geänderte Walker-Dateien: `research/region-differences.md`, `research/project-inventory.md`, `README.md`, `PLAN.md`.
+- Keine ROM-Dateien eingelesen, keine Tests und kein Build. Mappingzählung stammt aus Generator-Konstanten und ist keine vollständige ROM-Differenzkarte.
+- Offen: tatsächliche ROM-Prüfung, Datensatz-/Text-/Event-/Mapabweichungen, Gameplayunterschiede sowie deutsche/spanische/niederländische Datenvergleich.
