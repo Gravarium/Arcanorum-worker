@@ -44,6 +44,8 @@ The existing build/linux incremental cmake --build command returned exit 0; ctes
 
 A fresh configure in build/audit-linux completed decomp manifest and native analysis (34 roots, 1,543 exact AOT variants, 9 LLE variants), then stopped during CMake configuration. SDL first required X11/Wayland development libraries; after enabling SDL's documented SDL_UNIX_CONSOLE_BUILD=ON, root configuration required OpenGL development libraries. Those libraries were absent and passwordless sudo was unavailable. No clean executable build was produced.
 
+A later headless configure confirmed the dependency boundary. With SDL's console build enabled, its configured video backends were `dummy` and `offscreen`, so X11/Wayland headers were not needed for this check. A temporary, unretained root-CMake adapter disabled the platform's forced OpenGL target and let configure proceed farther; it then stopped in pinned `recomp-ui/recomp_ui.cmake`, whose launcher function unconditionally calls `recomp_resolve_gl()` / `find_package(OpenGL REQUIRED)`. The native analyzer completed again (34 roots, 1,543 exact AOT variants, 9 LLE variants), but no host executable was generated. This checkout has no `sudo` command, so the required system GL development package could not be installed. The upstream submodule was restored unchanged after the diagnostic.
+
 For an environment with the required graphics development libraries:
 
     cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
