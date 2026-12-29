@@ -1228,5 +1228,5 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 ### Textskript-Bedingungs-VM verfolgt (2026-12-29)
 
 - Opcode $14 ($80:A074) liest Bedingungsbytes bis $FF; Dispatcher springt nur beim Rücksprung $80:A3C6, während $80:9D00 Textausführung fortsetzt.
-- Flag-Verknüpfungsbits, Bytevariablenvergleich, Kurzschlusszweige $20/$30, Comparatoren und sieben Spezialpfade $C0–$F8 quellseitig protokolliert. Record- und Ortsbedeutungen bleiben ohne Skript-/Tabellenpayload offen.
+- Flag-Verknüpfungsbits, Bytevariablenvergleich, Kurzschlusszweige $20/$30, Comparatoren und acht Spezialpfade $C0–$F8 quellseitig protokolliert. Record- und Ortsbedeutungen bleiben ohne Skript-/Tabellenpayload offen.
 - Ergänzt: research/events-and-puzzles.md. Source-only-Ableitung, keine neue ROM- oder Laufzeitprüfung.
