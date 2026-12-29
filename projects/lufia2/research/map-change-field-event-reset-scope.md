@@ -111,3 +111,16 @@ Der zuvor offene Übergang vom Field-Save-Transfer zur persistierten Datei ist d
 - `lib/lufia2-decomp/src/system/save_state_pack.c` (`Lufia2SavePackState`, Checksum-Umfang)
 - `lib/lufia2-decomp/src/system/save_state_restore.c` (Record-Restore und Field-State-Restore)
 - `lib/lufia2-decomp/src/system/field_save_state.c` (Offset `$3B3` und D100-D103)
+
+
+## Sessionpfade für Script- und Scene-Basen
+
+Die Feldsession-Aufrufer zeigen, wann die mapabhängigen Pointer frisch gesetzt werden:
+
+- `Lufia2FieldResumeSessionSetup` ruft in Reihenfolge `$80:E844` (`Lufia2FieldInitializeMapEvents`), `$83:B5AD` (`Lufia2FieldSelectSceneRecordBase`), `$83:B5D3` (`Lufia2FieldLoadMapHeader`), danach Actor-Installations-/Folgepfade auf. Im Event-Setup wird der 32×4-Byte-Call-Record-Bereich beschrieben; die Scriptbasis und `$7F:D1A0` werden aus der aktuellen Map-ID neu berechnet. Die Recordstores benutzen TDC als Füllwert, daher wird hier kein Nullwert behauptet, solange der D-Register-Callkontext nicht belegt ist.
+- `LoadSessionMap` ruft in einem anderen beobachteten Ablauf zunächst Transition-/Actor-Pfade, dann `$80:E844`, `$83:B5AD` und `$83:B5D3` auf. Die Reihenfolge ist also abhängig vom Sessionpfad und nicht als ein universelles lineares Resetrezept zu verallgemeinern.
+- `Lufia2FieldSelectSceneRecordBase` überschreibt `WRAM_SCENE_RECORD_BASE` (`$7E:099E`) und `WRAM_SCENE_RECORD_BANK` (`$7E:09A0`) aus einer `mapID*8`-Tabelle. In dieser Routine ist kein explizites Clear von `WRAM_SCENE_SCRIPT_BANK` oder `WRAM_SCENE_CURSOR_STATE` enthalten; spätere Scene-Record-Leser laden die Recordbank und setzen ihren Suchcursor selbst.
+
+Damit ist belegt, dass die mapabhängigen Script-/Scene-Basen in den genannten Sessionpfaden neu bestimmt werden. Ein pauschaler Reset aller Text-/Scene-Zustandsfelder folgt daraus nicht: andere Zustände sind in separaten Text- und Scene-Bootstraproutinen zu prüfen.
+
+**Quellen:** `field_session_setup.c` (`Lufia2FieldResumeSessionSetup`, `LoadSessionMap`), `field_map_load.c` (`Lufia2FieldInitializeMapEvents`), `field_bootstrap.c` (`Lufia2FieldSelectSceneRecordBase`), `field_scene_records.c` (`Lufia2SceneScriptFindRecord`).
