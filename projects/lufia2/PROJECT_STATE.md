@@ -103,3 +103,8 @@ Die Callkette vom Battle-Entry über Mainloop und Resultatbyte bis zu Belohnunge
 ## Neuester Befund: Post-Loop-Status und Encounter-Persistenz
 
 Die beiden Cleanup-/Persistenzhelfer nach dem Battle-Mainloop sind jetzt bis zu ihren Schreibwirkungen untersucht. $85:EDBB lässt in sieben Charakterstatuswörtern nur Bitmaske $0005 übrig und nullt $10EE; die Bedeutungen bleiben datenabhängig. $85:EEA1 speichert für Sourcewerte außer 1/$FF sechs überlebende Gegnergruppen plus Flagbyte in einen Encounterrecord mit 10-Byte-Stride. Details und Grenzen: [research/battle.md](research/battle.md). Statischer Quellbefund, kein ROM-/Laufzeittest.
+
+
+## Neuester Befund: Battle-Setup-/Exit-Menüpersistenz
+
+Das Setup-/Exit-Paar für Battle-Submenuzustand ist dokumentiert: ein 28-Byte-Puffer speichert sieben temporäre 7-Byte-Slots als je vier Bytes; Load und Store verwenden Nibble-Differenzen. Zusätzlich nullt $85:EDDB 16 Bytes ab Offset $15 in jedem belegten Battle-Partyrecord, bei Setup und Exit. Die sichtbare Feldsemantik bleibt offen. Details: [research/battle.md](research/battle.md); statischer Quellbefund ohne ROM-/Laufzeittest.
