@@ -89,3 +89,8 @@ The shared effect runner provides two concrete consumer contracts for the high-b
 - In `Lufia2BattleRunActionPresentation`, ID `$72` takes a separate branch: it calls the effect routine with `$72`, checks a separate special-result byte, and displays/waits on a special result message or increments the result counter and continues. Other IDs route through the generic action-effect sequence.
 
 These are consumer-side control-flow facts only. They do not identify which Capsule table entries yield either value, nor what a visible effect looks like without the missing runtime assets and table data.
+
+
+### Synthetic action-pointer check
+
+Added `tools/capsule_action_pointer_test.c` for `Lufia2CapsuleActionRecordPointer`. Six synthetic fixtures use parameters `0,1,2,$7FFF,$8000,$FFFF`; they verify the 16-bit doubled index, table-word address including the `$97→$98` bank crossing, and 16-bit base-plus-offset result. Strict C11 compile/run passed all six checks. This validates the extracted arithmetic only; fixture words are synthetic and do not establish original table contents, Capsule action reachability, message meaning, or runtime behavior.
