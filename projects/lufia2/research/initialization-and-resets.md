@@ -268,3 +268,15 @@ Damit sind konkrete Nutzer und Schreibstellen belegt, aber keine globale Bedeutu
 ### Direkte Session-Handoffs ohne B51-Store
 
 Der aktuelle Callerabgleich umfasst die unmittelbaren Handoffs an $83:ACEF aus dem Textkommando RESTART_FIELD ($80), dem World-Encounter-Ergebnis 1 ($86), dem Feld-Menü-Rückkehrpfad ($83) und dem normalen Kampf-Niederlagezweig ($83). Diese Handoff-Blöcke setzen den Stack/Bankzustand, schreiben aber selbst kein $7E:0B51. Daraus folgt nur, dass die unmittelbaren Übergabeblöcke das Byte nicht direkt setzen; frühere Kindaufrufe bzw. der Zustand vor dem Handoff und die Laufzeitwerte bleiben gesondert offen.
+
+## Story-Actor-Persistenz, Map-Restore und Kapazitäten
+
+Am Decomp-Pin `91041650eadc44c80801a24eca026ecf43689590` wurden `field_scene_reset.c`, `field_session_setup.c`, `text_party_commands.c` und `system/wram.h` gezielt verbunden:
+
+- `SceneReadSavedActors` liest aus Bank `$87:$8000` 64 Datensätze zu je vier Bytes in getrennte WRAM-Arrays: Actor-ID, Zustand, Map-ID und Record-Byte. `$FF` kennzeichnet einen leeren ID-Eintrag; für diesen Eintrag werden die drei übrigen Felder beim Lesen nicht überschrieben.
+- `InstallSessionActors` läuft die gewöhnlichen gespeicherten Indizes 62 bis 0 rückwärts durch. Für belegte Records prüft es die gespeicherte Map-ID gegen die aktuelle Map; bei Gleichheit stellt es Actor-Identität und Recorddaten wieder her. Index 63 wird über einen gesonderten Reserved-Actor-Pfad behandelt: dessen Map-ID liegt bei `$7E:089D`, die Wiederherstellung erfolgt über `$8E:BC99` und `Lufia2FieldRestoreReservedActor`.
+- Der Story-Textbefehl `SET_OBJECT_LOCATION` (`$80:B2B1`) liest eine Actor-ID, adressiert den zugehörigen Saved-Actor-Eintrag, und prüft, ob der Actor auf der aktuellen Map steht. In diesem Fall findet er die Live-Actor-Instanz, setzt Bit `$04` im Actor-State und ruft `Lufia2ActorClearMapOccupancy` auf. Danach schreibt der Befehl die neue gespeicherte Map-ID und das Record-Byte. Die genaue Semantik von State-Bit `$04` und des Record-Bytes ist aus diesem Pfad allein nicht bestimmt.
+- WRAM reserviert 40 Live-Actor-Slots (`WRAM_ACTOR_ID_COUNT`), fünf Scene-Party-IDs/Follow-Slots und getrennte Saved-Actor-Arrays. Das sind unterschiedliche Pools: 40 ist die Runtime-Poolgröße, keine belegte Maximalzahl sichtbarer NPCs pro Map; 64 ist die Anzahl eingelesener Saved-Actor-Einträge einschließlich des separat behandelten Reserved-Slots.
+- Die fünf Scene-Party-Slots sind ebenfalls kein NPC-Kapazitätsmaß: Menü- und Battle-Party besitzen vier normale Mitglieder; der Battle-Capsule-Pointer ist separat. Diese Grenzen stammen aus separaten Quellpfaden.
+
+**Belegt:** Tabellenbreiten/Indizes, Mapvergleich und Restore-/Schreibreihenfolge im Decomp-Quelltext sowie WRAM-Kapazitätskonstanten. **Offen:** Nutzdaten der Saved-Actor-Tabelle in der exakten USA-ROM, die Bedeutung aller State-/Record-Bytes, genaue Slot-Allocator-Semantik und tatsächlich gleichzeitig sichtbare Actorzahl pro Map. Keine Laufzeitbeobachtung.
