@@ -383,3 +383,7 @@ Followed `$84:8B9C` through `Lufia2AncientCaveResetParty`: mode `$FF` skips the 
 ## Enemy action staging whole-checkout search
 
 Searched the entire recovered source tree, metadata, and USA listing for `WRAM_BATTLE_ENEMY_ACTION_RECORDS` and `$7F:F5A6`. The direct C use is the formation reorder in `battle_followup.c`, with matching listing loads/stores; it permutes six 12-byte rows and remaps target bits at offsets +0/+2 per row. No direct producer or additional address reference appeared. Updated the battle report, state and coverage, retaining the caveat that computed-pointer/runtime writes are not excluded.
+
+## Arek exact-name scan across pinned source
+
+Materialized checkout and verified root/submodule pins with a clean worktree. A case-insensitive whole-word search for `Arek`, `Arec`, and `Daos` across readable checkout text returned only `ENHANCEMENTS.md`, `scripts/frue_import.py`, `scripts/european_import.py`, and `patches/SHRINE_GRAPHICS.md`. No matching name appears in the readable decomp source/metadata. Added the precise command scope and result to the [Arek/Daos report](research/arek-daos-evidence-inventory.md). This narrows the source-text finding but cannot inspect ROM-embedded strings, numeric event links, or runtime-only paths; no ROM/runtime check was made.
