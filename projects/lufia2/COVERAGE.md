@@ -187,3 +187,6 @@ Capsule action parameter: source confirms the 16-bit action-work parameter at `$
 
 
 Capsule effect consumers: shared action presentation source has a `$FF` effect-ID branch that waits through the effect phase and a separate `$72` result branch. Which Capsule action records map to these values is unresolved; visual and ROM confirmation are absent. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
+
+
+Capsule action pointer helper: six passing synthetic checks cover the doubled 16-bit parameter index, bank-crossing word fetch, and 16-bit base-plus-offset result. Original `$97:F63B` table words, Capsule producer/reachability, and ROM/runtime confirmation remain open. See [capsule battle report](research/capsule-monster-battle-link-and-turn.md).
