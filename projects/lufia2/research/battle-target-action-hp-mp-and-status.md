@@ -76,3 +76,12 @@ Added `tools/battle_multi_target_scale_test.c`. It runs the extracted preparatio
 Ten checks pass: both count fields become 2; signed input `-101` scales to `-50`; positive `101` divides to `50`; `-5` truncates by magnitude to `-2`; a field in the second range `9` divides to `4`; the working-record copy receives those scaled values; the multiply helper is called twice; the target children six times; and 32 divider operations occur. This confirms the extracted preparation/scaling order under the synthetic factor and stubs, not original factor-table values, target application math, authored action reachability, or ROM/runtime behavior. Strict C11 compile/run passed.
 
 The empty-mask fixture was tightened to check both stored count fields (`$09F3` and `$0A05` offsets in the caller's data bank), in addition to the normal return and absence of child calls.
+
+
+## Action-bias producer details
+
+The producer `Lufia2BattleCalculateActionBias` at `$85:D025` first clears the bias byte. When the battle-script context is nonzero and action flag `$40` is clear, it calls `$85:D080` once with the source actor byte at work offset `+0` and once with the target-mask byte at `+2`. The two returned bytes are added at 8-bit width, then shifted left six times at 8-bit width and stored as the bias byte at `$09FC`. The child `$85:D080` is `Lufia2BattleReadActorBiasFlag`: non-enemy markers derive one bit from the bank-`$97` actor-index table; enemy markers scan active enemy records and combine the actor-index entry with the corresponding enemy-group flag. The table contents and gameplay meaning are unavailable here.
+
+The producer then resolves the target marker through `$85:C168` and reads bit 0 of target record offset `+16`. If that bit is set and action flag `$80` is clear, it adds `$60` to the bias at 8-bit width; otherwise it keeps the bias. The result is stored as a word at action-work offset `+4`, which the target-action routine names `DAMAGE_FACTOR`.
+
+Added `tools/battle_action_bias_test.c`: five synthetic cases pass for script-context off/on, action flags `$40/$80`, the target-record bit, the derived byte and final work-field store. The harness stubs the actor resolver with supplied 0/1 values; it does not test actor-index or enemy-group lookup data, the full target application, or original runtime values. Strict C11 compile/run passed.
