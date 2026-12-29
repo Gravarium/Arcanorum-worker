@@ -135,3 +135,6 @@ L2RD inventory tooling now has five standalone synthetic unittest cases covering
 
 
 Special loss exit: result 1 plus high-bit source and resource not 11/37 routes to `$85:EAEF`; source maps message `$F22A`, sound calls `$80:96CC/$80:9692`, per-battler gray/fade at `$81:B444`, CGRAM staging `$7F:F1DB`, a 45-frame hold, and a final screen-brightness fade. Concrete message/sound assets and pixel parity remain unknown. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
+
+
+Ancient Cave battle defeat linkage: result 1 on `$F0/$F1` calls `$84:8B9C` (`Lufia2AncientCaveDefeat`). Session load of `$F0` enters floor generation, and floor `$63` writes `$F1`; the defeat routine resets Cave party state and increments a wrap-clamped counter. The cross-system map relationship is source-confirmed; exact presentation remains runtime/data-unverified. See [battle](research/battle-encounters-turn-order-and-outcome.md) and [Ancient Cave](research/ancient-cave-generator-and-state.md).
