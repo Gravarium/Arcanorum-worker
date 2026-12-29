@@ -1255,3 +1255,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 
 Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber die Gruppe-zu-Enemy-Expansion besitzt keinen sichtbaren Abbruch bei sechs. Dass die konkrete USA-Payload innerhalb dieser Arbeits-/Recordbreite bleibt, ist weiterhin offen.
+
+
+### Capsuleturn bis zum konfigurierten Script verfolgt (2026-12-29)
+
+- Setup-Pointer $7E:0A6C (Arbeitsrecord $10DF, oder null im Sentinelfall), Statusmaske $2C, Actorbyte $10 und 3-Byte-Turnqueueeintrag verbunden.
+- Der Capsuleturn nutzt dieselbe randomisierte Priorität wie Gegnerturns: zwei Fraction-Helper, sechs skalierte RNG-Ziehungen. Actorbyte $10 geht nach Actionrecordload $85:CDD0 in den Scriptresolver $81:B1A3.
+- Capsule-/Battleberichte ergänzt. Konkrete Capsule-Scriptbytes, Statusbedeutungen und Zielposition-Freigabe offen; kein ROM-/Laufzeittest.
