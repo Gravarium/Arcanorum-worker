@@ -26,6 +26,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Capsule monster battle link and turn](research/capsule-monster-battle-link-and-turn.md)
 - [Capsule combat turn queue and action routing](research/capsule-turn-queue-and-action-routing.md)
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md)
+- [Capsule ability flags and battle-script bridge](research/capsule-ability-battle-script-bridge.md)
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
 - [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
