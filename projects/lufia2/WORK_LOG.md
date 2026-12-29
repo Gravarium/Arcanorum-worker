@@ -526,3 +526,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Whole-submodule search follow-up: searched the pinned decomp source for the save payload base and size identifiers. Direct uses are confined to the pack/restore implementations; this narrows but does not close the 36-byte gap because computed or indirect accesses are not excluded. Recorded the limit in [the save/load report](research/save-load-erase-menu-flow.md).
+
+
+- Save cursor accounting: derived the exact payload ranges through the sequential pack path. The modeled writers cover offsets `$000..$410`; checksum span continues through `$434`, leaving `$411..$434` (36 bytes) with no identified producer/consumer. The offset table and evidence boundary are in [the save/load report](research/save-load-erase-menu-flow.md).
