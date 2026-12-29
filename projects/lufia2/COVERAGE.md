@@ -83,3 +83,6 @@ Status-icon data boundary: the USA code listing contains references but not the 
 
 
 Status recovery remains partial: the source maps cure-bit order ($20,$10,$08), RNG bound 7, compare value 4 and bit clear/message route, but the loop's later BIT tests use live child-returned A rather than a reloaded status snapshot. The USA listing omits the $85:8Fxx routine, so exact register dataflow still lacks a listing/ROM cross-check.
+
+
+Status marker lifecycle: status-message flow synchronizes the five marker records, then its 45 frame-input iterations call shared upkeep that animates them. Battle results clears each marker's first byte and five sprite-state words, not all marker-record bytes or battler statuses. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
