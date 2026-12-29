@@ -128,6 +128,26 @@ Für Party, Kapselmonster und jeden lebenden Gegner wird diese Routine vor dem Q
 
 `Lufia2BattleRunBattlerScript` (`$81:B1C9`) liest den aktuellen Battler, ermittelt über `$81:C5CF` den Sprite-/Actorbezug und prüft das zugehörige Scriptfeld. Ist ein Script vorhanden, wird über `$81:FCE2` der Scriptpointer geladen, im Kontext mit Bank `$96` abgelegt und an den gemeinsamen Scriptstart `$81:FAC9` übergeben. Fehlt das Script, wird Pointer `$EF20` in Bank `$85` als Default gewählt. Damit ist der Resolver samt Fallback belegt, aber noch nicht, welche Scriptdaten pro Gegner welche konkrete Aktion wählen, wie Bedingungen/Targets funktionieren oder ob der Scriptcaller in allen Gegnerzügen gleich ist. Diese KI-Regeln bleiben offen.
 
+## Status-Ticks und Rundengrenze
+
+`Lufia2BattleExecuteTurns` erreicht beim ersten Queueeintrag mit Actorbyte `0` die Rundengrenze und ruft in dieser Reihenfolge auf: `$81:C600` Status-Tick, `$85:9099` Ablaufprüfung zeitlich begrenzter Statuszustände und `$85:8F67` Erholungsprüfung. Damit sind diese Schritte im Quellpfad an die leere Turnqueue gebunden.
+
+### Statusbit 1: HP-Tick
+
+`$81:C600` scannt zuerst fünf Party-Slots (Actor-Masken ab `0x10`) und danach sechs Gegner-Slots (ab `0x80`). `$81:C652` bildet je Ziel einen Effektrecord und führt die HP-Tickroutine nur aus, wenn Statusbit `0x01` im Battlerstatus gesetzt ist.
+
+Die Tickroutine liest den 16-Bit-HP-Wert bei Actorrecord-Offset `0x11`, teilt ihn über den SNES-Divider durch `20`, kombiniert das Ergebnis mit einem Zufallsfraction-Aufruf und zieht den berechneten Wert vom HP-Feld ab. Die genaue Festkomma-/Carry-Formel ist in der C-Sequenz dokumentiert; sie sollte nicht ohne Nachbildung der Hardwareoperationen durch eine vereinfachte Prozentrechnung ersetzt werden.
+
+Wenn HP dadurch null wird, setzt der Pfad Status `0x04`, schreibt HP null und erhöht das benachbarte Feld `0xBA`. Für Gegner-Actoren lädt er über `$81:FBDB` die Rewardbytes aus deren Record und addiert sie zu den vorhandenen 24-Bit-EXP-/Goldsummen. Bei Party-Actoren wird das Feld bei Offset `0xBC` gelöscht. Der Tick erzeugt anschließend einen Ergebnis-/Effektdatensatz; eine konkrete Statusbezeichnung für Bit `0x01` oder die genaue sichtbare Rundung ist hier nicht behauptet.
+
+### Ablauf und mögliche Erholung
+
+`$85:9099` scannt dieselben fünf Party- und sechs Gegnerpositionen. Für jedes Ziel baut es den Statusrecord. Wenn dort das timed-Flag `0x80` gesetzt ist, wird der Timer an Recordoffset `6` um eins verringert. Bei null wird das hohe Statusbit des Actorstatus mit `& 0x7F` entfernt und die Ablaufphrase `6` für die Statusmeldung angehängt. Dieser Pfad zählt also Timer herunter; nicht jeder Status wird dadurch entfernt.
+
+Anschließend `$85:8F67` prüft für ein gewähltes, nicht kampfunfähiges Ziel die Statusbits `0x20`, `0x10` und `0x08` einzeln. Für jedes gesetzte dieser Bits ruft es den Zufallshelfer mit Grenze `7` auf; nur Ergebnis `4` entfernt das jeweilige Bit und zeigt die zugehörige Statusmeldung. Der Beleg beschreibt die exakte Bedingung, nicht die Namen dieser drei Statusbits.
+
+Statusbezeichnungen, tatsächliche Timer-Initialisierung pro Effekt, weitere Statusaktionen (z. B. Sperren/Verwirrung) und ihre Beziehungen zum Turnskip-Pfad bleiben noch mit Records und Scriptdaten zu verknüpfen.
+
 ## Offen
 
 1. Aktionsskript und Datenpfad bis zu HP-/MP-/Attributdelta, Faktor, Varianz und Trefferchance pro Aktionsklasse zurückverfolgen.
