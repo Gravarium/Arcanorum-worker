@@ -57,3 +57,7 @@ The existing event VM report now includes an additional dispatch-budget audit: 1
 ## Text VM interpreter pass
 
 Expanded the dialogue report with byte-class thresholds, the `$80:CA14` indexed command dispatch, subscript/pointer-bank handling, glyph-to-VRAM upload and delay order, and choice/variable branching. Coverage is still source-only: the exact US-ROM text/command tables and concrete NPC dialogue graph were not examined. This pass used no ROM and ran no build/tests/emulator.
+
+## Latest bounded field audit
+
+The new trigger/condition report records source-defined interaction point-record structure, the selector-byte-to-event-start path, position-event selector entry, a distinct rectangle-search helper, and event conditions over leader positions, map cells and object lists. This improves the field trigger execution model but does not close the data side: exact ROM point/event/scene records, their loaders, concrete NPC and map joins, full operands and reachability still require data evidence. No ROM-byte read, build, test, or runtime work occurred in this pass.
