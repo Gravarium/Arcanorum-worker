@@ -31,7 +31,7 @@ Dieser Plan ist die Arbeitsanweisung für die Fortsetzung des Projekts im Codex-
 | Initialisierung, Reset und Wiederherstellung | Spielstart, neues Spiel, Laden, Kartenwechsel, Ereigniszustand, Rast/Heilung, Niederlage, Ahnenhöhle und Wiederaufnahme | Boot-, Feldszene-, Save-/Load-, Recovery-, Karten-Event- und Höhlenroutinen erfasst; komplette Aufrufer-/Lebenszyklusmatrix offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
 | Feldbewegung und Kollision | Eingaben, Tile-Prüfung, Bewegung, Übergänge und Sonderfälle | Offen |
 | Kampf | Zugreihenfolge, Aktionen, Treffer, Schaden, Status, Gegner-KI und Ergebnis | Offen |
-| Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | Offen |
+| Gruppe und Wachstum | Erfahrung, Levelgrenzen, Werte, Zufalls-/Tabellenwachstum und Grenzen | 24-Bit-EXP-Kurvenformel, Level-Up-Schleife und Stat-Growth-Ablauf quellseitig nachvollzogen; Charaktertabellen und genaue Statkurven offen ([research/party-and-progression.md](research/party-and-progression.md)) |
 | Ausrüstung, Gegenstände und Zauber | Nutzung, Ziele, Kosten, Wirkungen, Status und Ausrüstungswechsel | Offen |
 | Kapselmonster | Werte, Formen, Entwicklung, Erfahrung, Fähigkeiten und Kampfeinbindung | Record-/EXP-/Fähigkeits-/Wachstumsroutinen sowie Feeding-/Formwechsel-Kontrolllogik quellseitig nachverfolgt; ROM-Tabellenwerte und Laufzeit offen ([research/capsule-monsters.md](research/capsule-monsters.md)) |
 | Menüs und Speichern | Bedienabläufe, Zustände, Speicherformat und Laden | Vier SRAM-Slots, RNG-Byte-Stream und Prüffehler-/Leermarkerpfad quellseitig nachverfolgt; sichtbare Slotabläufe und Originalfehlerfälle offen ([research/initialization-and-resets.md](research/initialization-and-resets.md)) |
@@ -62,6 +62,7 @@ Ein Bereich gilt erst als implementierungsbereit, wenn die Regeln mit Quellen be
 - `research/items-magic-equipment.md`
 - `research/capsule-monsters.md`
 - `research/arek-and-arek-daos-shrine.md`
+- `research/party-and-progression.md`
 - `research/menus-and-save.md`
 - `research/region-differences.md`
 
@@ -182,3 +183,12 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: vier Slots zu je 0x800 Bytes, Header/Seed/16-Bit-Prüfsumme in den ersten vier Bytes, RNG-additive Bytekodierung der Nutzdaten und umgekehrte Subtraktion beim Lesen. Bootvalidierung prüft alle vier Slots; Prüfsummenfehler führt zum Löschen/Leermarker `$F0`. Recordchecksum und Slotchecksum sind getrennte Pfade.
 - Doku erweitert: `research/initialization-and-resets.md`. Keine Tests oder ROM-Ausführung in diesem Schritt.
 - Offen: alle Bytes im 2044-Byte-Stream fachlich zuordnen, SRAM-Fehlerfälle im Original beobachten und Slot-/Menüstatus vollständig mit den sichtbaren Fehlermeldungen verknüpfen.
+
+
+### EXP- und Statwachstum am 2026-12-29
+
+- Geprüfter Quellstand: `Lufia2SNESRecomp` `8c0c315d036ce38f48c18c1c766c78c7082e180b`, Submodul `Lufia2Decomp` `91041650eadc44c80801a24eca026ecf43689590`.
+- Quellroutinen: `experience.c`, `level_up.c`, `stat_growth.c`, `battle_results.c`; relevante Funktionen stehen im Decomp-Funktionsindex als `verified`.
+- Befund: 24-Bit-Levelkurvenkonstruktion mit Bank-$97-Daten, Levelgrenze 99 und EXP-Cap 9.999.999; BattleResults verteilt das volle EXP auf jeden vorhandenen, nicht kampfunfähigen Member und iteriert Level-Ups. Statwachstum nutzt sieben Cap-/Gain-Felder, sechs sichtbare RNG-Aufrufe, einen Gain-Override und eine Cap-/Boundary-Prüfung.
+- Geänderte Walker-Datei: `research/party-and-progression.md`; Statuszeilen in README und PLAN aktualisiert.
+- Keine Tests oder ROM-Ausführung in diesem Schritt. Exakte Character-Tables, Growth-Seeds, sichtbare Statnamen und Party-/Battle-Ausnahmen offen.
