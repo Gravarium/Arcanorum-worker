@@ -1116,16 +1116,16 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 
 ### Save-Record-Cursor bis zur Prüfsumme bilanziert
 
-- Neue Cursorrechnung in `research/menus-and-save.md`: Header/Fieldbuffer/Itemcounts belegen `$7E:3BC8–$7E:3DBB`; sieben gepackte Partyrecords belegen `$7E:3DBC–$7E:3F6D`; Capsule- und Battle-Submenu-Tails enden bei `$7E:3FC8`.
-- Die innere Prüfsumme deckt dagegen `$7E:3BC8–$7E:3FFC` ab. Der 52-Byte-Bereich `$7E:3FC9–$7E:3FFC` hat im expliziten Packcursor keinen zugeordneten Writer. Unbekannt, ob andere Writer ihn vorher setzen, er reserviert ist oder vorherigen Bufferinhalt enthält.
-- Die Cursorlängen pro Partyrecord (62 Bytes) folgen den direkten Packstores und sechs Bitplane-/High-Field-Packpfaden; die Angabe ist eine statische Quellrechnung, kein Original-ROM- oder Laufzeitvergleich.
-- README und Projektstand kennzeichnen diese 52 Bytes jetzt ausdrücklich als offene Lücke, nicht als Padding.
+- Neue Cursorrechnung in `research/menus-and-save.md`: Header/Fieldbuffer/Itemcounts belegen `$7E:3BC8–$7E:3DBB`; sieben gepackte Partyrecords zu je 61 Bytes belegen `$7E:3DBC–$7E:3F66`; der gepackte Capsule-Record und die beiden Tails enden bei `$7E:3FD8`.
+- Die innere Prüfsumme deckt dagegen `$7E:3BC8–$7E:3FFC` ab. Der offene 36-Byte-Bereich `$7E:3FD9–$7E:3FFC` hat im expliziten Packcursor keinen zugeordneten Writer; der Submenu-Tail belegt `$3FC9–$3FD8` davon. Unbekannt, ob andere Writer ihn vorher setzen, er reserviert ist oder vorherigen Bufferinhalt enthält.
+- Die Cursorlängen pro Partyrecord (61 Bytes) folgen den direkten Packstores und sechs Bitplane-/High-Field-Packpfaden; die Angabe ist eine statische Quellrechnung, kein Original-ROM- oder Laufzeitvergleich.
+- README und Projektstand kennzeichnen diese 36 Bytes jetzt ausdrücklich als offene Lücke, nicht als Padding.
 
 ### Save-Menü-Preview als möglicher Writerkontext für Recordlücke verfolgt
 
 - `$82:EAF4 → $82:F20A` baut vier Slotvorschauen vor der Save-Eingabe. Für belegte Header ruft der Preview-Builder `$80:914B` auf; der Decoder schreibt den Slotstream in denselben 2-KiB-WRAM-Buffer.
-- Save-Eingabe läuft anschließend über `$82:EB50 → $82:EB55 → $80:90C9`. Der Packcursor überschreibt nur die dokumentierten Bereiche bis `$7E:3FC8`.
-- Quellbefund präzisiert: `Lufia2ReadGameFile` schreibt Bufferoffsets 4 bis 0x7FF, also einschließlich der Lücke bei 0x7C9–0x7FC. Der Packcursor endet vor ihr; `Lufia2WriteGameFile` verschlüsselt den vollständigen Nutzbereich einschließlich dieser Bytes.
+- Save-Eingabe läuft anschließend über `$82:EB50 → $82:EB55 → $80:90C9`. Der Packcursor überschreibt nur die dokumentierten Bereiche bis `$7E:3FD8`.
+- Quellbefund präzisiert: `Lufia2ReadGameFile` schreibt Bufferoffsets 4 bis 0x7FF, also einschließlich der offenen Tail bei 0x7D9–0x7FC. Der Packcursor endet vor ihm; `Lufia2WriteGameFile` verschlüsselt den vollständigen Nutzbereich einschließlich dieser Bytes.
 - **Hypothese:** Im normalen Save-Menü bleiben die Bytes aus dem zuletzt dekodierten belegten Preview bis zum Zielslot erhalten. Mögliche Zwischenwriter und fachliche Auswertung bleiben mangels Laufzeittrace offen.
 - `research/menus-and-save.md` ergänzt; README/Projektstand zeigen Hypothese und Beleggrenze getrennt.
 
