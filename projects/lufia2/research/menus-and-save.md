@@ -150,5 +150,6 @@ Eine Quellreferenzsuche über alle direkten `WRAM_SAVE_FILE_BUFFER`-Verwendungen
 - `battle_commands.c`: setzt beim Battle-Command-Setup nur die ersten `0xC0` Bufferbytes auf `$FF`.
 - `save_menu_build.c`, Tileeffect-Routinen und `menu_record_services.c`: die erfassten Zugriffe sind Lesen/Preview bzw. Tile-Quellzugriff.
 - Der direkte Save-Record-Schreiber `save_state_pack.c` endet beim dokumentierten Cursor `$7E:3FC8`.
+- Das USA-Programmlisting enthält in der Weltkartenroutine auch `STA $3FCE,Y`. Der Decomp-Einstieg verlangt DB=`$86`; dies ist `$86:3FCE,Y`, kein Zugriff auf den Savebuffer in Bank `$7E`.
 
 In den direkten symbolischen Bufferreferenzen wurde kein weiterer ausdrücklicher Writer für `$7E:3FC9–$7E:3FFC` gefunden. Das ist eine statische Quelltextsuche, kein vollständiger Alias-/Pointer-/Laufzeitbeweis: Child-Routinen mit indirekten WRAM-Pointern müssen separat ausgeschlossen werden. Das stützt die „letztes Preview“-Hypothese, beweist sie aber nicht.
