@@ -43,6 +43,10 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 
 ## Inferences and limits
 
+- The existing-stack check at `$82:FB1F` first checks the ROM-backed possession-bit map. If that bit is already set, it returns count 1. Otherwise it scans the 96 16-bit inventory entries for the 9-bit item ID and returns the upper seven-bit quantity; no match returns A=0 with carry set. This describes the helper's observable branches; special-item meaning and every caller convention need broader mapping.
+- The stack-limit helper at `$82:FAF4` reads the selected entry's upper seven quantity bits and reports carry when the value equals 99.
+- The empty-slot helper at `$82:FB94` scans 96 16-bit entries in order and returns the first all-zero word; if none is zero it returns carry set.
+- The decrement helper at `$82:FAD0` subtracts the requested quantity from the entry at X. A nonzero remainder is repacked with the preserved 9-bit item ID; a zero remainder clears the 16-bit entry.
 - The packed `$0200` marker is one quantity unit in the upper seven bits (1 << 9). The shared inventory quantity increment helper shifts the requested count left by nine, adds it to the packed quantity field, and clamps to 99.
 - There is a second, distinct per-item counter region at `WRAM $7F:F080`. The packed-count helper uses two 4-bit counts per byte for item IDs 0–511 and caps each count at 15. Save code copies this region as the packed-item-count buffer. The helper called after clearing an equipment slot increments this saved count using the item ID; it does not increment a normal 0–99 inventory stack. The counter's full gameplay meaning is not established by this pass.
 - The equipment slot keeps the masked 9-bit item ID in the ordinary equip path; other record flags and how special item IDs are encoded need broader item/inventory coverage.
@@ -51,7 +55,7 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 
 ## Open work
 
-1. Trace the remaining helper routines used by the transfer path (`$82:FAF4`, `$82:FB94`, `$82:FAD0`) and pin down their individual search/removal effects. Establish the gameplay role of the separate saved per-item 4-bit counters.
+1. Confirm the ROM-backed possession-bit interpretation and each caller's carry convention, especially the interaction with saved per-item 4-bit counters. Establish the counters' gameplay role.
 2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility.
 3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
 4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
