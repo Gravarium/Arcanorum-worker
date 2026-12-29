@@ -53,6 +53,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Battle script opcode and handler ledger](research/battle-script-opcode-ledger.md)
 - [Field event VM execution and pointer contracts](research/field-event-vm-execution-and-pointer-contract.md)
+- [Field event VM shared budget and handoff](research/field-event-vm-shared-budget-and-handoff.md)
 - [Event opcode byte-label inventory](research/event-opcode-byte-label-inventory.md)
 - [Event opcode handler-family routing](research/event-opcode-handler-family-routing.md)
 - [Event opcode route inventory tool](tools/event_opcode_route_inventory.py)
