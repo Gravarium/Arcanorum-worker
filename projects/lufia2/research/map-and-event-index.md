@@ -45,6 +45,13 @@ Davon getrennt sind Eventopcodes $05/$04/$70: Ihr Decoder behandelt einen platzi
 
 Damit sind Objekt-ID, Reward-Sammelfilter (Bit 5), 9-Bit-Itemrecord-ID aus Bit 6 und Byte 2, Erweiterungsbit und Bitindexabbildung des zweiten Bytes quellseitig erklärt. Offen bleiben Bitbelegung 0-4 abseits der ID, konkrete IDs pro Ort und Datenpayload.
 
+### Conditionbit-Lebenszyklus im Map-/Scene-Reset
+
+- Im Pfad von FieldInstallMap, wenn Map-Flagbit 0 die Ressourceninstallation freigibt, ist die Reihenfolge innerhalb dieses Helpers: Mapressourcen laden; Attributbereich vorbereiten; FieldResetMapEventState aufrufen; danach 80:EA5B; FieldApplyObjectConditions ($83:86EA); SavedObjectControls ($83:8728). Die Liste wird also im Installer nach dessen selektivem Eventreset ausgewertet.
+- FieldResetMapEventState löscht 48 Bytes ab $7F:D104, vier 64-Byte-Pointarrays und 32 Bytes ab $7F:D114. In dieser Routine gibt es keinen Schreibzugriff auf $7E:093B.
+- FieldResetSavedScene ruft SceneClearActorState auf; diese Routine setzt die 64 Bytes $7E:093B-$7E:097A auf 0. Das ist der belegte Clearpfad für das CHOICE_FLAGS-Aliasfeld.
+- Daraus folgt nur: Map-Eventreset selbst löscht CHOICE_FLAGS nicht; Saved-Scene-Reset tut es. Ob ein nachgelagerter Caller oder Save-Restore weitere Writes ausführt, ist separat zu verfolgen. Diese Funktionsschreibmengen belegen keine allgemeine Persistenz zwischen beliebigen Kartenwechseln.
+
 ## Datenlayoutbezug
 
 Das Layoutinventar ordnet $CF:FCBC dem Map-Run 1235 zu; dieser Run ist 0x2D6 Bytes lang, entsprechend rechnerisch 242 × 3 Bytes. $91:B8B5 liegt laut Layout in Map-Run 1219, $8F:8000 in Exportgruppe graphics/Run 1214. Exportgruppen beschreiben den Storage-Split und sind keine fachlichen Typdeklarationen. Der Map/Eventindex-Parser benötigt später die extrahierte Payload, nicht nur diese Runmetadaten.
@@ -64,6 +71,7 @@ Referenz: Lufia2SNESRecomp 8c0c315d036ce38f48c18c1c766c78c7082e180b; Submodul Lu
 - src/field/field_object_initialization.c:18-61 — Objektbedingungsliste beim Kartenaufbau.
 - src/field/field_event_actors.c:2057-2160 — Suche aus bedingtem Eventobjekt und Treffer-/Fehlerpfad.
 - src/field/field_object_rewards.c:54-80,168-238,293-345,349-400 — ID-Abgleich, 9-Bit-Wert, Choice-Kandidaten sammeln und Auswahlbits ändern.
+- src/field/field_map_install.c:43-84, src/field/field_event_reset.c:10-33 und src/field/field_scene_reset.c:51-75,117-130 — Map-Reset versus Scene-Reset und Zeitpunkt der Objektbedingungsprüfung.
 - src/field/field_camera_services.c:107-118 — Byte 2 plus Byte-0-Bit-6 als 16-Bit-Ergebnis.
 - src/field/field_object_rewards.c:444-477 und src/item/inventory_receive.c:11-34 — Item-/Spellzweig und Übergabe des Itemrecord-Countbytes an Inventarlogik.
 - src/item/inventory.c:136-202 — Inventarslot und Countbyte-Verarbeitung.
