@@ -1223,3 +1223,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Im gepinnten Checkout `reference/Lufia2SNESRecomp` wurde ein sauberer Release-Build bis zum Linken von `build/linux/Lufia2Recomp` fortgesetzt; der vollständige Build und der anschließende inkrementelle Build endeten mit Exitcode 0.
 - `ctest --test-dir build/linux -N` ergab 0 registrierte Tests. Das bestätigt keine Laufzeitabdeckung.
 - Keine Quelländerung im Referenzcheckout, keine ROM und keine vollständige `gamedata` im Buildlauf verwendet. Details und Grenzen: [tests/README.md](tests/README.md).
+
+
+### Textskript-Bedingungs-VM verfolgt (2026-12-29)
+
+- Opcode $14 ($80:A074) liest Bedingungsbytes bis $FF; Dispatcher springt nur beim Rücksprung $80:A3C6, während $80:9D00 Textausführung fortsetzt.
+- Flag-Verknüpfungsbits, Bytevariablenvergleich, Kurzschlusszweige $20/$30, Comparatoren und sieben Spezialpfade $C0–$F8 quellseitig protokolliert. Record- und Ortsbedeutungen bleiben ohne Skript-/Tabellenpayload offen.
+- Ergänzt: research/events-and-puzzles.md. Source-only-Ableitung, keine neue ROM- oder Laufzeitprüfung.
