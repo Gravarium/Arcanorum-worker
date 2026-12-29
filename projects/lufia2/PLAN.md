@@ -1339,3 +1339,10 @@ Korrektur zur Gegnerzahlgrenze: Die Battle-Recordbreite ist sechs Slots, aber di
 - Setup lädt die persistierten 28 Submenu-Bytes; Exit packt die sieben temporären 7-Byte-Slots jeweils in vier Bytes zurück. Nibble-Differenzen, drei kopierte Bytes und zwei Direct-Page-Schreibwerte sind quellseitig kartiert.
 - $85:EDDB nullt bei Setup und Exit je vorhandenem Partyrecord 16 Bytes ab Offset $15 (vier Partyrecords).
 - Sichtbare Bedeutung der Submenu-Felder und genaue Semantik der bereinigten Partyrecordbytes bleiben offen. Details in research/battle.md; kein ROM-/Laufzeittest.
+
+
+### Encounterrecord-Writer und Reader über alle Sourcezweige gekoppelt (2026-12-29)
+
+- 10-Byte-Slots ab $7FF756 byteweise zwischen FieldGenerateEncounter, BattleGenerateEncounterRecord, BattleLoadEncounter und StoreRemainingEncounter gekoppelt.
+- Loader-Matrix: Source 0 lädt Resource-Slot; Source 1–254 generiert temporär Record 0 und lädt ihn; Source $FF nutzt Special-Encounter-Payload. Post-Loop schreibt nur für Source !=1/$FF zurück.
+- Worldmap setzt Source 1 und überspringt damit diesen Restgruppen-Writer. Für andere generierte Sources ist kein direkter Roundtrip des gespeicherten Resource-Slots belegt. Details in research/battle.md und research/world-map-and-encounters.md.
