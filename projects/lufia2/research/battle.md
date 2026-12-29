@@ -278,3 +278,18 @@ Am Einstieg Lufia2BattleApplyTargetAction ($85:D0CD) folgt ApplyHitPointChange n
 5. Ist das gespeicherte HP null, setzt der Helper Statusmaske $04 und meldet das Ziel als besiegt. Ein separater Party-zu-Nichtparty-Zweig kann anschließend AddDamageIp aufrufen.
 
 Wichtig für Nachbau und UI: WRAM_BATTLE_APPLIED_HP_CHANGE wird vor der Begrenzung beschrieben und innerhalb dieses Helpers nicht auf den tatsächlich gekappten HP-Unterschied aktualisiert. Die Variable allein belegt daher keinen finalen HP-Delta für Meldungen. Dies ist eine Quellableitung, keine erneute ROM-Differential- oder Laufzeitprüfung. Quelle: lib/lufia2-decomp/src/battle/battle_target_action.c und system/wram.h.
+
+
+### Skalierungs- und Varianzpfad: exakte Wort-/Produktfolge
+
+Der statisch belegte Safe-Path in ScaleHitPointChange ($85:D0CD, battle_target_action.c) kann als Operationen mit den tatsächlich verwendeten Breiten festgehalten werden. Das gemeinsame Child $80:834C berechnet ein 16×8-Produkt in drei Bytes (DP $51–$53; multiply_16_by_8.c). ShiftDamageProduct verschiebt alle drei Bytes viermal logisch nach rechts.
+
+Mit B als erstem 16-Bit-Ergebnis gilt:
+
+- x = signed 16-bit HIT_POINT_CHANGE; für Schaden wird x vor der Multiplikation in seinen 16-Bit-Betrag umgewandelt.
+- P = uint24(x_abs × DAMAGE_SCALE); B = P >> 4. Wenn das oberste Byte von B ungleich null bleibt, handoff't der port zum nativen Fortsetzungspunkt $85:D243 (Schaden) bzw. $85:D2AB (Heilung). Diese Fälle sind im folgenden C-Safe-Path nicht weiter berechnet.
+- Bei B <= $FFFF wird B in SCALED_PRODUCT und MULTIPLICAND kopiert. Ein neuer 16×8-Call multipliziert B mit dem zuvor aus dem Aktionsbereich gesampelten HIT_POINT_VARIANCE. Der Code liest danach PRODUCT+1 als 16-Bit-Wort, also die Bytes 1–2 des 24-Bit-Produkts (floor(B × variance / 256)).
+- Heilung: HIT_POINT_CHANGE = (B + floor(B × variance / 256)) mod 65536. Es folgt kein DAMAGE_FACTOR- oder Verteidigungszweig.
+- Schaden: B + floor(B × variance / 256) wird als 16-Bit-Addition gebildet; davon wird floor(TARGET_DEFENSE / 2) unsigned abgezogen. Bei Borrow setzt TDC den Zwischenwert auf 0. Sonst bleibt der 16-Bit-Rest. Danach wird logisch ein Bit nach rechts geschoben: M = floor(rest / 2). Ein 16×8-Produkt mit DAMAGE_FACTOR folgt. Der Code bildet H = floor(M × DAMAGE_FACTOR / 256) und speichert HIT_POINT_CHANGE = -(M - H) als 16-Bit-Zweierkomplement.
+
+Die Summen B + Variance-Anteil selbst werden nicht auf Addition-Carry geprüft; ein 16-Bit-Wrap ist im Quellablauf möglich. Ebenso sind Varianzbereiche, DAMAGE_FACTOR-Werte und die Häufigkeit des nativen Overflow-Handoffs ohne Aktions-/ROM-Payload nicht bestimmt. Die Darstellung oben beschreibt Operationsfolge und Trunkierung, keine ausgedachte Spielerformel. Quelle: battle_target_action.c, system/multiply_16_by_8.c und system/random.c.
