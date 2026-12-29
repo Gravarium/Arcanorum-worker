@@ -125,3 +125,7 @@ Erweitert den Map-Recordbericht: `IndexSceneRecords` wählt bei normalen Maps ü
 ## Actor-keyed scene lookup
 
 Cross-referenced `ObjectReactToMapRecord`: after selecting the actor at the probe, the source passes its actor ID to `Lufia2SceneScriptSelectRecord` (`X=6`). A missing scene pointer (`$FFFF`) sets actor flag bit `$04` and primary timer `$09`. This establishes a separate actor-keyed route into the Scene finder alongside the event-control key route (`X=4`). Updated the dialogue VM report with the call distinction and unknowns.
+
+## Scene finder record shape and LoROM wrap
+
+Source review confirmed keyed scene list records use a byte key followed by a 16-bit offset; `$FF` ends the search, and misses return `$FFFF`. The read-word helper is two little-endian operand-byte reads. Operand cursor wrap from `$FFFF` to `$0000` increments the current Scene bank and resets Y to `$8000`. No explicit iteration budget is present in `FindRecord`; ROM lists and their terminators were not inspected.
