@@ -35,6 +35,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Field movement and collision](research/field-movement-and-collision.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Battle HP-change integer path](research/battle-hp-change-integer-path.md)
+- [Battle MP, attribute, and resource application](research/battle-mp-attribute-resource-application.md)
 - [Battle target action: HP, MP, attributes, and status](research/battle-target-action-hp-mp-and-status.md)
 - [Battle status tick, expiry, and recovery cycle](research/battle-status-tick-expiry-and-recovery-cycle.md)
 - [Battle script action requests](research/battle-script-action-requests.md)
