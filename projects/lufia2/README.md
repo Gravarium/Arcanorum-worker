@@ -24,6 +24,7 @@ This directory is the durable project record for the Lufia II SNES analysis and 
 - [research/battle-encounter-loading.md](research/battle-encounter-loading.md) — normal and special encounter loading, record consumption order, six enemy slots and placement bounds.
 - [research/battle-random-encounter-generation.md](research/battle-random-encounter-generation.md) — random group selection, party-count scaling, width filter, enemy-list shuffle and unresolved ROM table values.
 - [research/battle-retained-state.md](research/battle-retained-state.md) — status-bit normalization, packed submenu choice transfer, and remaining encounter writeback.
+- [research/battle-outcome-and-reward-gate.md](research/battle-outcome-and-reward-gate.md) — status-bit outcome predicates, result 0/1 branches, party cleanup and the result-zero reward gate.
 - [research/shared-rng-seed-refill.md](research/shared-rng-seed-refill.md) — shared 55-byte RNG table, boot seeding, XOR refill, scaled draws and cross-system state implications.
 
 ## Working basis
