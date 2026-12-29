@@ -23,15 +23,16 @@ The checkout is a reconstruction/recompilation project, not the original game's 
 ## Verified in this snapshot
 
 - In `field_actor_contact.c`, `PublishActorContact` derives a direction from player/actor tile coordinates and uses 8-bit facing-table lookups before storing the contact class at WRAM `$7FF8A1`.
-- The same routine writes contact mode to `$7FF8A3` and actor resource slot (`actor ID - $50`) to `$7FF8A4`.
+- The same routine writes contact mode/source to `$7FF8A3` and actor resource slot (`actor ID - $50`) to `$7FF8A4`.
 - The actor flag test at mask `$10` selects the `$FF` contact-class path when clear; when set, the routine computes the second facing lookup and adds it to the first byte.
+- `BattlePrepareOpening` reads the class only if source `$7FF8A3` is zero. Values `$7F`, `$80`, `$3F`, and `$BF` have distinct battle formation/control effects; `$3F` and `$BF` also take a 1-in-2 random branch. The facing-table bytes that produce these classes remain unavailable.
 - The generated USA listing contains references to `$83B9FE,X` and `$83B9F6,X`, but in the inspected region it does not contain table payload bytes. This listing alone therefore does not identify the concrete table values.
 - The source checkout itself explicitly describes `program_listing.py` as producing an image with only program code filled and graphics, text, maps, and sound zeroed; it says that image cannot run the game.
 - [COVERAGE.md](COVERAGE.md) maps current source areas to open evidence work. It also flags a native-runtime report whose own revision prefixes are older than the current checkout pins.
 
 ## Not verified yet
 
-- Exact values stored in the contact-facing tables and the full mapping from contact class to every battle/event behavior.
+- Exact values stored in the contact-facing tables and which orientations yield the known selector values.
 - All reachable field event/dialogue scripts and their complete state transitions.
 - Full combat formulas and every enemy AI path.
 - Complete capsule-monster progression, party-size rules, save/reset persistence, Ancient Cave generation, and all region-specific differences.
@@ -44,8 +45,8 @@ No build or runtime test was run as part of this archive update. The current loc
 
 ## Next work
 
-1. Continue static tracing from field contact dispatch into the caller and battle/event consumers.
-2. Find the facing-table payload in a complete ROM-backed or complete data-bearing disassembly source; if unavailable, keep the numeric mapping explicitly unknown.
+1. Recover the actual facing table bytes from an authorized ROM or complete data-bearing disassembly and compute all 16 player/actor orientation pairs.
+2. Trace the nonzero-source encounter path and verify how encounter type and actor resource are assigned.
 3. Add focused, source-linked reports for dialogue/event VM, save/reset persistence, battle, capsule monsters and Ancient Cave.
 4. Reconcile report revisions against the exact pinned source commits before reusing prior measurements or claims.
 5. Keep the coverage matrix updated with evidence path, confidence, dependencies and open runtime questions for each subsystem.
