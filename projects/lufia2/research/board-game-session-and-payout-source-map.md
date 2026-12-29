@@ -1,0 +1,65 @@
+# Board-game session and payout source map
+
+## Scope and evidence
+
+This report maps bounded board-game paths from the pinned `Lufia2Decomp` checkout. It is source analysis, not a claim of full game-rule recovery or ROM parity. See [SOURCE_BASIS.md](../SOURCE_BASIS.md) for root and submodule revisions. No commercial ROM or runtime trace was available for this pass.
+
+Inspected:
+
+- `src/menu/board_game.c`
+- `src/menu/board_game_session.c`
+- `src/menu/board_game_selection.c`
+- `src/menu/board_game_results.c`
+
+The implementation models 65816 operations with explicit accumulator/index width state and WRAM aliases. Source helper names and internal codes are treated as reconstruction labels.
+
+## Confirmed source facts
+
+### Initialization and round reset
+
+Board entry helpers require program bank `$84`, 16-bit index registers, direct page zero, and decimal mode off. Child calls also check that the call returned with the expected CPU mode; invalid states hand off rather than continuing the modeled path.
+
+`Lufia2BoardGameInitialize` sets up 49 particle iterations and calls the random-scale service for particle positions and steps. It fills OAM/temporary buffers, initializes cell and draw-order word arrays, clears the cell-group array, then reads grouped records through a banked pointer starting at `$84:DA39`. The source writes an initial card-game stake value of 1 and clears the special-menu scene state.
+
+`Lufia2BoardGameResetRound` clears 12 line-total words, clears completed-line state, sets remaining draws to 13, and sets a flag on 25 cell words. It clears a 4-by-3 tilemap region in the staging buffer. If the first or second position is negative, it seeds them from the current board position (offsets +2 and +6 respectively). It then requests text/presentation through a child service.
+
+`Lufia2BoardGameLoadTilemaps` decodes resource IDs `$02A0` and `$029F` into `$7E:4000`; it copies 1024 words to `$7E:2000` while setting bit `$2000`, then copies a second 1024 words to `$7E:2800` while clearing that bit.
+
+### Shuffling and draw state
+
+`Lufia2BoardGameShuffleCells` performs 24 swaps. Each swap obtains two indices through the random-scale helper with a range argument of 25, doubles the returned values to index a word array, and exchanges two cell words.
+
+`Lufia2BoardGameShuffleDrawOrder` first calls the cell shuffle, then performs 80 swaps on the draw-order word array using range 25 for both indices. It clears 12 line totals and makes two random-scale calls with range arguments 30 and 60, storing the doubled results in the two special-draw state words.
+
+These call arguments and operations are confirmed; they do not establish the RNG algorithm’s distribution or the game-facing meaning of each special-draw value.
+
+### Session draw loop and grouped selection
+
+The session routine initializes display/palette state, constructs its board arrays, and enters a draw loop. At each iteration it calls board/input/presentation helpers, exits when remaining-draw state is zero, otherwise chooses between grouped and ungrouped draw paths based on a cell-group byte after decrementing it. Both paths loop through input until the helper reports completion. The grouped path records the selected group and applies a nibble-gated helper call before finalizing the draw.
+
+The draw-animation path stores packed draw positions, updates a projected orbit, and finalizes positions through dedicated state fields. These are control-flow and memory facts only; the precise player-facing group rules are unresolved here.
+
+### Completed-line scan
+
+`Lufia2BoardGameCountCompletedLines` accumulates five cell words per scan, stores a line total, and repeats across line directions. A line total at least 100 increments a counter in the first scan. Other scan loops use a nonzero accumulated sum to classify line completion/near completion and update the corresponding WRAM counters. Because the implementation has multiple scans and bit masks, the exact semantic label of every counter is intentionally not inferred from this bounded read.
+
+### Stake selection and payout
+
+The results module includes a stake-selection path that limits available stake, splits it into displayed digits, reserves the selected amount, and supports changing the selected stake. This report does not assign control labels or fully enumerate input edge cases.
+
+`CalculateBoardPayout` scans 12 line totals. Each total at least 101 adds 2 to an accumulator; a total at least 108 adds 2 more. It combines that accumulator with the board bonus state. It then derives a base payout by repeatedly rotating the stake left once per completed line, which is equivalent to repeated doubling at the operation level when carry is clear; it folds in the bonus count using repeated addition and performs another rotate-left before storing the intermediate payout.
+
+`Lufia2BoardGamePayCompletedLines` presents the result and credits payout in steps, starting from a payout-step state of 10000 and reducing that step when the remaining amount is smaller. `Lufia2BoardGameCreditPayoutStep` adds the step to the low balance word, propagates carry into the next byte, and clamps to `$00967F` when the high byte is at least `$98` and the low-word comparison requires the clamp. This records the source arithmetic and cap branch; it does not validate currency parity against the ROM.
+
+## Hypotheses and unknowns
+
+- Board-game naming in this C layer does not by itself establish the exact on-screen name or rules.
+- Raw tile, draw-order, group, and payout data tables have not been independently enumerated or checked against a ROM.
+- The complete role of both special-draw values, group-selection policy, line classification, bonus progression, and all session exit/replay conditions need separate path traces.
+- Random-scale implementation and call sequence across a complete session have not been checked against deterministic fixtures.
+- Width transitions, overflow/carry behavior, maximum-balance edge cases, child-call side effects, and animation timing are not exhaustively tested.
+- No original-ROM trace, save fixture, rendered capture, or runtime payout parity test was available.
+
+## Reproduction
+
+Inspect the pinned submodule paths listed above from the recursive checkout described in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This report contains no ROM bytes or generated game assets.
