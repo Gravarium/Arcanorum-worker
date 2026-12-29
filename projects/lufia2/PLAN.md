@@ -437,3 +437,10 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Befund: Capture und Restore benutzen den Puffer ab `$7E:3800`; belegte Offsets reichen von `+$10` (Map-ID) bis `+$3BA` (Hintergrundbyte). Enthalten sind u. a. `0x22C` Eventflag-/Fieldbytes, `0x164` Actorbytes, 9 Objektzustandsbytes, 9 Szenenbytes und 4 Scriptflagbytes. Restore schreibt Map-/Layer-IDs mit Null-Highbyte zurück.
 - Walker-Dateien: `research/initialization-and-resets.md`, `README.md`, `PLAN.md`.
 - Exakte Quelllayoutdaten; die Bedeutung einiger unbenannter Bytes ist offen. Keine ROMprüfung oder Tests in diesem Schritt.
+
+### Spellrecord-Auflösung am 2026-12-29
+
+- Geprüft: `item/item_records.c`, `item/menu_application.c`, `system/wram.h`, `docs/FUNCTION_INDEX.md`.
+- Befund: 8-Bit-Spell-ID wird mit ×2 in die 16-Bit-Zeigertabelle `$95:FA5B` umgesetzt. Der Menüpfad nutzt Recordoffset `$0C` als Kostenbyte und `$12` als Scriptpointer; Loader kopiert Namens-/Recordbereiche. Daraus allein folgt keine konkrete Reset-ID oder Feldwirkung.
+- Walker-Dateien: `research/items-magic-equipment.md`, `README.md`, `PLAN.md`.
+- Keine ROMbytes, Tests oder Emulatorlauf. Nächste Arbeit: verfügbare ROM-Recordbytes mit Spell-ID/Pointertabelle abgleichen und `$12`-Script zum Effektpfad verfolgen.
