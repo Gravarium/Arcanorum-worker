@@ -1205,3 +1205,8 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - `$80:E722` löst nur bei gefundenem Kartenlisten-Schlüssel einen Slot aus; Timer wird auf `$81` gesetzt und Skriptpointer/-bank werden gespeichert.
 - Der Allocator scannt 0–7; wenn alle Timer armed sind, setzt er den Slotindex explizit auf 0 und initialisiert dort weiter. Die mögliche Überschreibung ist Codeverhalten; ein konkreter Spielzustand mit acht gleichzeitig belegten Slots ist ohne Eventpayload nicht belegt.
 - Referenzkopf von `research/events-and-puzzles.md` auf den tatsächlich geprüften Decomp-Pin `91041650...` korrigiert.
+
+### Condition-Listen kurzschließend nachgewiesen (2026-12-29)
+
+- `TestConditionList` setzt bei erstem Carry-set-Treffer `$7F:D19A=$FF` und wertet spätere Einträge nicht aus (Trefferpfad OR/short-circuit).
+- Im No-hit-Fall schreibt dieser Loop nicht selbst `$00` ins Conditionbyte; Ausgangswert bleibt callerseitig zu klären. Ergänzt in `research/events-and-puzzles.md`.
