@@ -185,3 +185,12 @@ The battle formation swap path first chooses two party members and then swaps th
 ## Command-selection versus turn-execution masks
 
 The source uses two distinct masks. Party command selection and priority-bound collection test BATTLE_STATUS_NO_COMMAND_MASK = $3C (bits $04,$08,$10,$20); a nonzero result skips new command input and excludes that slot from the priority bounds. The party turn builder separately tests status bit $10 (named BATTLE_STATUS_TURN_SELECTED) and publishes action type $0F with base+bonus priority. Queue execution and dispatch test BATTLE_STATUS_NO_TURN_MASK = $2C (bits $04,$08,$20), which excludes $10. However, the recovery path also tests bit $10 as one of its recoverable status bits, and the follow-up path reads it as a condition. So the safe finding is that bit $10 has different phase-specific consumers; do not treat it as pure queue bookkeeping or assign it a player-facing status name from this evidence. No runtime case was run.
+
+
+## Enemy formation reorder and target remapping
+
+The source's `$85:E174` enemy reorder path is a conditional repair step: it scans six display slots and returns immediately when all active enemy columns are already ordered. Otherwise it builds a stable-slot index list from the six `column-origin` values, using `$FF` for absent display records, and sorts those keys ascending. Equal keys are swapped too, so this is not stable for ties; the six-slot `sort-order` table is the authoritative permutation for the subsequent copies.
+
+The permutation is applied to the six enemy display-record columns (eight 6-byte fields), six 7-byte auxiliary records, six 190-byte battler records, and six 12-byte enemy action records. The pointer table is also rebuilt from the reordered/empty slots. A per-old-slot bit map at data-bank:`$1275` is constructed from the new order. For target bytes with bit 7 clear, `RemapEnemyTarget` converts each set old enemy-slot bit to its new slot bit and starts the result at `$80`; bytes with bit 7 set are left untouched by that helper. It applies to a fixed list of action-record target fields, scratch action targets, and battle action work. The three-byte turn queue is then scanned until its zero actor terminator: `$FF` tombstones are skipped, and live actor bytes are remapped through the same permutation.
+
+This path preserves enemy record/action/target identity when display order changes. It does not disclose how an enemy chooses its action or the meaning of the underlying battle target-table data. Source only: no ROM values or runtime formation were checked.
