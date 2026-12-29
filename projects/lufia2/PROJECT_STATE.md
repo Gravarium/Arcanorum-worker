@@ -189,3 +189,8 @@ The current local generated manifest reports 2,307 verified and selected functio
 ## Resource decoder pass
 
 Source tracing now covers the 680-entry SNES resource pointer table and `$80:8E9D` stream decoder format, including its non-consuming literal tokens, high-token flag bits, compact/extended references, overlap copy, and empty-stream edge. The extractor CLI's ROM gate is only size/title/region; exact ROM hash validation belongs to the separate host verifier. No ROM file is mounted now, so no compressed game resources were extracted or cross-checked. See the world-map/resource report.
+
+
+## Resource decoder smoke evidence
+
+A synthetic C smoke check passed against the resource decoder for literal output, overlapping back-references, bad-reference detection, and the zero-length stream edge. The test source is archived under `tools/resource_codec_smoke.c`; it is not part of CTest and does not validate any actual ROM stream. The ROM remains absent from the current workspace.
