@@ -24,3 +24,21 @@ This report used the pinned source only. No ROM image, emulator trace, or author
 
 Inspect `lib/lufia2-decomp/src/field/event_script_internal.h` (`EVENT_OPCODE_LIMIT`, `EVENT_OPCODE_LIMIT_HANDOFF`, `EVENT_NEST_LIMIT`) and `field_event_script.c` (`EventRunScript`, `EventOpFork`, `EventScriptOpcode`, `EventResumeSlot`, and `RunEventTimerBody`). A source search for `run->total +=` shows the nine fixed-cost call sites.
 
+
+## Fixed handler weights
+
+`run->total +=` occurs at nine source call sites. Grouped by the selected handler target:
+
+| Weight | Handler targets |
+| --- | --- |
+| 255 | `UPDATE_OBJECT_AREA`, `COPY_OBJECT_AREA`, `UPDATE_OBJECT_SIZE`, `DRAW_OBJECT_AREA` |
+| 255 | `COPY_OBJECT_RECORD` |
+| 255 | `UPDATE_OBJECT_REGION`, `UPDATE_OBJECT_REGION_ALT`, `COPY_OBJECT_REGION`, `UPDATE_OBJECT_REGION_VALUE`, `UPDATE_OBJECT_REGION_AT` |
+| 255 | `REFRESH_PARTY`, `REFRESH_PARTY_CLEAR_MODE`, `CENTER_LAYERS` |
+| 255 | `BEGIN_SCENE_CONTROL` |
+| 255 | `REDRAW_LAYERS` |
+| 255 | `PLACE_OBJECT`, `OBJECT_TILES_AT`, `OBJECT_TILES_AT_POSITION` |
+| 63 | `SCROLL` |
+| 63 | `SPAWN_IN_AREA` |
+
+Each completed opcode also receives the common one-unit completion increment. The values above are extra precharges and are not the total cost of an opcode.
