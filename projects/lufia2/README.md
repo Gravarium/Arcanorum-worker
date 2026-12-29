@@ -4,6 +4,10 @@ Dieses Verzeichnis ist der isolierte Arbeitsbereich für die Analyse und später
 
 Der Zweck ist eine technische Implementierungsspezifikation, kein Spielerhandbuch: Regeln, Formeln, Zufallsabläufe, Puzzlebedingungen, Zustandsänderungen und Sonderfälle werden so dokumentiert, dass sie in einer eigenen Laufzeit reproduzierbar umgesetzt und geprüft werden können.
 
+## Projektstand und Quellen
+
+Der laufende Stand, die tatsächlichen Clone-Quellen und Pins, Workspace-/ROM-Grenzen sowie die Gesamtlücken stehen in [PROJECT_STATE.md](PROJECT_STATE.md). Der Quellherkunftsnachweis bleibt erhalten.
+
 ## Arbeitsregeln
 
 - Keine Regel wird als bestätigt eingetragen, wenn sie nur plausibel klingt.
@@ -56,6 +60,7 @@ Quellen: [Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp), [Architekt
 | Zauber, Fähigkeiten und Gegenstände | Kosten, Ziele, Wirkungen, Statusänderungen, Benutzung und Ausrüstung | Item-ID/Recordlayout, Mengenpackung, sechs Slots und Modifier-Rebuild; Menü-Itemeffekt, Zielprüfung, Verbrauch und gepackter 96-Slot-Bestand; Shop-Stückpreis/Discountbedingung, Kaufmengenlimit, Itemaufnahme, Zahlungsdispatcher, Verkaufssperre, Slotabzug und 24-Bit-Goldcap; dazu Spellpointer, Kostenbyte `$0C`, Menü-/Kampf-MP-Prüfung und Abzugsreihenfolge, ungekosteter Spellpfad sowie Spell-Shop-Lernprüfung mit 36 Spellslots, Eligibility-/Known-Checks, Goldzahlung und Store in ersten freien Slot quellseitig verfolgt; konkrete Tabellenwerte, Wirkungen und ROM-Abgleich offen ([Forschung](research/items-magic-equipment.md)) |
 | Brettspielmodul | Zell-/Gruppenauswahl, Ziehungen, Linienwertung, Stakes und Auszahlung | 25 Zellen, 12 Linien (5 Zeilen, 5 Spalten, 2 Diagonalen), Completed-Schwelle 100, Near-Lines 88–99, Einsatz 1–99 und Guthabencap quellseitig nachverfolgt; Werte-/Symbolmapping und genaue Paytable offen ([Forschung](research/board-game.md)) |
 | Poker-Tischspiel | Eintritt, Stake, Deal, Handwertung, Tie, Pot und Replay | Vier Sitzindexe, 10er Eintritt aus 24-Bit-Exchange-Guthaben, Carryoverpfad und Rang-/Suit-/Straight-/Match-Auswertung quellseitig verfolgt; Kartendaten, Handnamen, AI und Originalwerte offen ([Forschung](research/poker.md)) |
+| Card-Table-/Spaltenpfad | Sessionvarianten, Einsatz, Linien, Symboltreffer und Auszahlungszustände | Quellseitig verfolgt; Originalmenüname, Odds-/Symbolpayload und Persistenz über Saves offen ([Forschung](research/card-table.md)) |
 | Kapselmonster | Werte, Formen, Erfahrung, Fähigkeiten, Lernen und Kampfeinbindung | 178 synthetische Quell-Harnesschecks bestanden; der Quellablauf für Nahrungsklassifizierung, Tierwahl und Formfortschritt ist nachvollzogen, Tabellenwerte und ROM-Laufzeit bleiben offen ([Forschung](research/capsule-monsters.md), [Tests](tests/README.md)) |
 | Ahnenhöhle / Ancient Cave | Eintritt, Gruppenreset, Stockwerksaufbau, Räume, Objekte, Truhen, Beute, Tod und Verlassen | Etagenzähler, Phasenfolge, Itemfilter und USA-Beutetabellen geprüft; Graph, Objekttabellen, voller RNG-Trace und Exit-Persistenz offen ([Forschung](research/ancient-cave.md)) |
 | Zufallssystem | Seed, Zufallszustand, Tabelle, Zufallsbereich und Aufrufreihenfolge | Vier RNG-Helfer bestanden 622.592 Fälle, die Seedroutine weitere 256; Seedquelle und spielweiter Verbrauch offen ([Forschung](research/rng.md)) |
