@@ -17,7 +17,7 @@
 - Byte 1: wird als X-Koordinate gespeichert,
 - Byte 2: wird als Y-Koordinate gespeichert.
 
-Byte 0 `$FF` beendet die Liste. Für jeden Eintrag wird der Flagbyte auf `$80` gesetzt und der Objektattribut-Probehelper bei `$83:FB51` aufgerufen. Der zurückgegebene Wert wird als Mapping zwischen Laufzeitplatz und Objektrecordindex gespeichert. Die Routine durchläuft die Liste und initialisiert anschließend Eventposition und Timer.
+Byte 0 `$FF` beendet die Liste. Für jeden Eintrag wird der Flagbyte auf `$80` gesetzt und der Objektattribut-Probehelper bei `$83:FB51` aufgerufen. X nach dem Child wird als Mapping für diesen Pending-Slot gespeichert. Bei gesetztem `$F0`-Attributgate ist X der um `$10` gebiaste Maprecord-Key; bei gelöschtem Gate bleibt X der vom Zellwerthelper gelieferte Wert. Die Routine durchläuft die Liste und initialisiert anschließend Eventposition und Timer.
 
 Die Pending-Arrays haben jeweils 48 Einträge; der Eventobjektpfad verwendet ebenfalls `EVENT_OBJECT_RECORD_COUNT=48`. Das ist ein struktureller Kapazitätshinweis aus der Implementierung, aber kein Beleg dafür, dass jede Karte 48 aktive Objekte enthält.
 
@@ -29,7 +29,9 @@ Das ist ein anderes Schema als die 3-Byte Pending-Positionsliste. Beide Routinen
 
 ## Laufzeitzuordnung von Maprecord zu Zustand/Properties
 
-Die Mapheader-Attributpublikation legt Record-Byte 7 und Byte 8 in den WRAM-Arrays `WRAM_FIELD_MAP_RECORD_BYTE7` und `WRAM_FIELD_MAP_RECORD_BYTE8`. `field_probe_records.c` greift relativ zu diesen Arrays auf Record-State und Properties zu. Wenn ein Pending-Objekt gefunden wird, verwendet der Probe-Pfad `WRAM_FIELD_PENDING_OBJECT_RECORD`, um auf denselben Objektrecordindex zu verweisen.
+Die Mapheader-Attributpublikation legt Record-Byte 7 und Byte 8 an `WRAM_FIELD_MAP_RECORD_BYTE7 + record[0]` und `WRAM_FIELD_MAP_RECORD_BYTE8 + record[0]` ab. `field_probe_records.c` definiert State/Properties-Basen jeweils als diese Arrays minus `$10`; bei gesetztem Attributgate wird mit X=Attributkey gelesen. So löst Key `record[0] + $10` genau die veröffentlichten Byte-7/Byte-8-Werte auf.
+
+Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord` liest die State-/Property-Arrays relativ zur Basis minus `$10` mit dem ausgewählten Key. Bei dem Headerrecordpfad zieht er `$10` vom Key ab, bevor er mit Offsetslot `$16` und Stride 10 den Mapheaderrecord erneut sucht. Der Pending-Eventpfad in `field_event_objects.c` zieht ebenso `$10` von `WRAM_FIELD_PENDING_OBJECT_RECORD` ab, bevor er `Lufia2EventMapObject` aufruft. Damit ist der Source-Vertrag `pending key = mapheader record index + $10` belegt, wenn der `$F0`-Gate-Zweig den Key aus dem Zellattribut liefert. Die konkreten Mapbytes und der tatsächlich genommene Zweig pro Platzierung sind weiterhin unbekannt.
 
 Damit ist im Source ein Runtimepfad belegt:
 
