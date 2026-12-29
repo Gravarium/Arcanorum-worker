@@ -1186,3 +1186,9 @@ Für jeden abgeschlossenen Schritt werden Datum, betroffene Systeme, geänderte 
 - Condition-Opcodefamilien `$04/$05/$70`, `$12/$13/$6D`, `$14-$18`, `$20`, `$6E/$6F`, `$72-$77`, `$87-$89` und `$94-$96` den Handlerpfaden zugeordnet.
 - Operandformen für Leader-, Zellen- und Objektprüfungen, Condition-Listen bis `$FF`, Resultbytes, Scriptflagvergleich und Branch-Tails dokumentiert; `$14` explizit als Sonderpfad statt vereinfachter generischer OR-Regel festgehalten.
 - Ergänzt: `research/events-and-puzzles.md`. Ausschließlich quellseitige Verfolgung; Karten-/Questoperanden und Original-Laufzeitpfade bleiben ohne Datenpayload offen.
+
+### Questflag-Lebenszyklen getrennt (2026-12-29)
+
+- Szenen-Reset löscht `$7E:077E–$7E:079D` (32 allgemeine Text-/Eventflagbytes) im belegten `SceneClearActorState`-Pfad; keine Aussage über jeden Kartenwechsel.
+- Feld-Snapshot kopiert den `$7E:077E`-Block mit Länge `$022C` und separat `$7F:D100–$7F:D103` (vier Feldskript-Flagbytes); Textopcode `$AA` löscht diese vier Scriptbytes. `$7F:D104–$7F:D133` ist der getrennte 48-Byte-Map-Eventreset.
+- Belegt in `research/quests-and-story.md`; konkreter Story-Caller und SRAM-Timing bleiben offen.
