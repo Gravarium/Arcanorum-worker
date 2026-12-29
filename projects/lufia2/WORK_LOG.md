@@ -358,3 +358,8 @@ Compared fixed-X `$80:E722` callers and decoded each Y/2 selector: map header 15
 ## Map event base USA-listing cross-check
 
 Checked the `$80:E844` consumer in `recomp/program/usa.asm`: it loads `$8F:8000,X`, compares `$FFFF`, applies the `$8000/$8F` rebase on present entries, and reads the bank byte at `$8F:8002,X`. The listing has no `org $8F` data section, so it supplies no table rows. Added this limited cross-check to the [map event report](research/map-id-to-field-event-block.md), project state and coverage. No ROM table values were claimed.
+
+
+## L2RD inventory parser tests
+
+Added `tools/test_l2rooms_inventory.py` with synthetic fixtures for valid raw structure, duplicate map IDs, CRC mismatch, and compressed decoded-size range rejection. Fetched the archived parser and ran the same test file in `/tmp` using `python3 -m unittest discover -s /tmp/l2rd-inventory-tests -p 'test_*.py' -v`: all 4 passed. The test only checks parser structure; no original ROM or real map payload is used. Added the reproducible archive command to README, state, and coverage.
