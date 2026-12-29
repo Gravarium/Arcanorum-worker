@@ -532,3 +532,6 @@ Mapped additional restore targets to local source routines: default-record initi
 
 
 - Event VM follow-up: resolved source effects for six opcodes that remain numeric labels: `$19/$1E/$2B` branch on current event-slot bits, while `$86/$A2/$B8` set specific field/reload/direct-page bits. Kept their story-facing names, concrete script operands, and ROM-table reachability open. Details: [field-event VM report](research/field-event-vm-execution-and-pointer-contract.md).
+
+
+- Event VM follow-up: traced three more numeric IDs. `$85` resolves/stores a position, a byte, and a stair-reset value; `$B6/$B7` set/clear the leader state bit and update map occupancy while restoring the event-slot context. This expands source behavior coverage but does not assign authored names or map-script reachability. See [field-event VM report](research/field-event-vm-execution-and-pointer-contract.md).
