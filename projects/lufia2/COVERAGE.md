@@ -11,7 +11,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 | Initialization / main loop | Partial | Host startup order, first guest reset-vector entry, NMI/resume boundary, and frame loop are mapped in the [startup report](research/system-startup-main-loop-and-interrupts.md). Build-option variants and fresh ROM runtime/cycle checks remain open. |
 | ROM layout / 65816 code | Partial | Pinned decomp metadata and native runtime audit exist upstream; exact ROM absent here, so no fresh byte-level/hash validation. |
 | World map / areas / dungeons / towns | Unknown | Port assets include map/room-format files, but no complete source-backed map and transition inventory is in this archive. |
-| Movement / collision | Unknown | No complete routine/flag/arithmetic audit recorded here. |
+| Movement / collision | Partial | Fine/tile arithmetic, actor occupancy rules, directional collision masks, and height probes are mapped in the [movement report](research/field-movement-and-collision.md). Full bit meanings, caller composition, pushes, vehicles, and ROM runtime cases remain open. |
 | Actors, NPCs, dialogue, events | Partial | Actor/object VM lifecycle report maps dispatch families and object lifecycle details; text content and full opcode/caller coverage remain open. |
 | Combat / battle effects | Partial | Upstream runtime notes include selected battle paths/replays; no full battle-system reconstruction or ROM-wide parity established. |
 | Characters, enemies, growth, experience | Unknown | Complete tables, signedness/overflow, level curves, and behavior coverage not consolidated here. |
