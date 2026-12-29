@@ -89,3 +89,7 @@ Der Capsule-Recordpointer und Statusmaskentest entscheiden, ob Actorbyte $10 in 
 ## Zusätzlicher Befund: fünfter Party-Zielslot
 
 Der Party-Target-Cursor zählt fünf Slots; vier werden aus normalen Party-Recordpointern befüllt. Slot 4 wird bei $1BC2 als unavailable markiert und im geprüften Ziel-/Battle-Code nicht wieder freigeschaltet. Das reicht nicht aus, um ihn als Capsule-Ziel zu identifizieren. Die Suche ist statisch und auf dekompilierte Ziel-/Battle-C-Dateien begrenzt; Laufzeitpfade und ROM-Payload bleiben offen. Details: [battle.md](research/battle.md) und [capsule-monsters.md](research/capsule-monsters.md).
+
+## Zusätzlicher Befund: Battle-Target-Auswahl
+
+Die Target-VM unterscheidet Startseite über Request-Bit 7 und Bestätigung über die unteren zwei Modusbits. Der spezielle Mehrfachmodus läuft über genau vier reguläre Party-Selected-Bytes; publizierte Masken filtern unavailable Records heraus. Das fünfte Partyarray-Element bleibt $FF-gesperrt und ist nicht als Capsule-Ziel identifiziert. [battle.md](research/battle.md) enthält Kontrollfluss, Maskenpfad und Quellfundstellen; der Befund ist statisch, ohne ROM-/Laufzeitprüfung.
