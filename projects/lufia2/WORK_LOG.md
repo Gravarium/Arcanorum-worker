@@ -427,3 +427,8 @@ Added seven test cases over Capsule IDs `0..6` with deliberately synthetic form-
 ## Menu party membership and record refresh
 
 Added a source/listing trace for the four-entry menu party list: add/remove scan and shift behavior, `$85:9EBA` record-pointer rebuild, status-byte clear, and HP/MP recovery copies. The report keeps this four-slot working list distinct from stored roster and field follower capacities. Evidence is the pinned recovered C plus USA listing around `$81:F5ED-$F7BD`; character-table values, caller/story population, status meaning, and runtime behavior remain unresolved. No ROM/save fixture was used. See [the menu party report](research/menu-party-membership-and-record-refresh.md).
+
+
+## Ancient Cave spell-chest fallback
+
+Followed the `$83:9192` spell-chest path through `$83:C652`: a 0..34 candidate is checked against 36 bytes at offset `$96` in up to four menu-party records; a match falls back to one of nine entries in the common-item table, and a miss writes the candidate with the `$80` chest marker. The helper resolves record pointers via `$85:9EBA` and skips `$FF` party IDs. Player-facing spell names, candidate-table meaning, concrete fallback items, and ROM/runtime confirmation remain open. See [the Ancient Cave report](research/ancient-cave-generator-and-state.md).
