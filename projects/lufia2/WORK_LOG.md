@@ -1510,3 +1510,8 @@ Resolved the `$80` control-byte operation in `$85:93B7`: `OpTestBits(..., set=1)
 ## Battle result-zero follow-through
 
 Followed the `$81:88F4` result-byte branch through `BattleFinishMainLoop`, the optional transition `$85:E7BC`, and `$81:D9E1`. Result 0 enters the reward/report routine, which performs party and Capsule experience, gold and item-reward processing; nonzero skips that routine. The transition is gated by its enable byte. This aligns result 0 with the source's no-enemy-remaining branch but does not assign localized win/loss labels or close exceptional routes. Updated the battle report and coverage. Source-only trace, no ROM/runtime check.
+
+
+## Battle reward music request
+
+Resolved the `$80:93FE` child in the result-zero finalizer as `Lufia2PlaySong`. The preceding `LDA #29` means this route requests song value 29 after the optional transition and before `$81:D9E1`. The authored song name/resource bytes are not available, so no track label is inferred. Updated the battle result trace and coverage; source-only, no audio/runtime validation.
