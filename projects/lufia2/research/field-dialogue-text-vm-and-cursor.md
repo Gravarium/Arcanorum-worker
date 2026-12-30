@@ -44,6 +44,14 @@ Relevant WRAM fields identified in `text_internal.h` and `text_engine.c` include
 - `$1257/$1259/$125A`: return pointer/bank/count work state
 - `$126A-$126E`: choice index, table pointer/bank, and entry count
 
+### Actor-control state command and unresolved script byte
+
+The source names a text-state command handler `SET_ACTOR_CONTROL` at native entry `$80:ADEC`. `Lufia2TextExecuteStateCommand` is called by the text interpreter after its specialized opcode handlers; the command then calls `Lufia2TextNextByte` with continuation address `$80:ADEE`, so it consumes one byte operand from the current banked text script. A zero operand sets bit 0 of `$7E:09A6`; every nonzero byte clears that bit. Field actor movement code consults this gate when updating the five-byte action-history trail (see the actor capacity report).
+
+This handler address is not itself the script opcode byte. The text interpreter obtains a handler by indexing the bank-$80 table at `$CA14 + 2*opcode`, but the corresponding table contents are not present in the pinned source listing available here. The exact opcode byte that resolves to `$80:ADEC`, and whether authored text scripts invoke it, therefore remain unknown. In particular, do not identify it with byte `$B5`: the separate `TEXT_OP_B5` handler is `$80:ADD1` and has different state effects.
+
+**Evidence class:** handler address, dispatch family, one-byte operand read, and zero/nonzero bit behavior are source-confirmed. Opcode-to-handler table row and authored-script reachability are unverified because table data and the exact ROM are unavailable in this workspace.
+
 The text step entry is `$80:9CB8`. The print-delay check can defer a step. Each active step selects the script data bank and restores any finished nested-script frame, then stores the current Y pointer and classifies the next byte. With the text-state mode bit enabled, source distinguishes:
 - byte below `$10`: opcode path, indexed as `opcode * 2` into the native handler table at `$80:CA14`;
 - byte `$10-$7F`: glyph path;
