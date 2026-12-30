@@ -64,9 +64,31 @@ The shared `$80:953B` command helper has several distinct source-level inputs. A
 | Field event immediate-sound handler `$80:D2BB` | One byte read from the event stream by `$80:E8B9` | `Lufia2SendImmediateSound` suppresses dispatch when map-flags bit `$02` is set; after a dispatched request it clears `$7E:17AC` | The enum value is a handler address, not a decoded script opcode ID. Details are in the [field sound report](event-immediate-sound-command-path.md). |
 | Text system command `$80:B8BD` | One byte read from the text stream at `$80:B8BF` | Routes through `$84:8775`; it calls the immediate-sound gate, so the same map-flags behavior applies | The command handler address and operand source are known; text contents and audible ID meanings are not. |
 | Battle effect wrapper `$81:9E13` | Byte loaded through the 24-bit pointer in direct-page `$C3..$C5` | Preserves Y across the child call, then increments the DP pointer by one in 16-bit mode | No direct C caller of this public wrapper was found in the pinned source search; actual script/runtime reachability is open. |
-| World-map wrapper `$86:D378` | Existing A value at wrapper entry | Calls `$80:953B` and checks the world-scene state on return; it does not fetch or rewrite a byte itself | No direct C caller of this public wrapper was found in the pinned source search; actual script/runtime reachability is open. |
+| World-map wrapper `$86:D378` | Existing A value at wrapper entry | Calls `$80:953B` and checks the world-scene state on return; it does not fetch or rewrite a byte itself | Eleven source call sites are listed below. Parent-scene selection and retail occurrence remain unverified. |
 
 The shared command routine accepts only A values below `$8F`; accepted values go to `$2140`, followed by mode 4 on `$2142/$2143` and the reply wait. This joins several producer contracts to the same hardware boundary without assigning a semantic name to any byte or implying the wrappers are all used in authored game data. The search covered C source and public headers at the pinned revisions. It cannot rule out indirect dispatch, assembly-only callers, or runtime table references. No ROM-backed script or SPC run was available.
+
+### World-map wrapper call sites
+
+A source-wide search for the target address `0x86d378u` finds 11 child-call sites in the pinned decompilation. Each has an immediately preceding `OpLoadA` or named sound constant; because each value is below `$8F`, the shared helper's source gate takes the port-send path:
+
+| Caller site | A value at wrapper entry | Source file |
+| --- | ---: | --- |
+| `$86:B26E` | `$74` | `world_scene_timed_windows.c` |
+| `$86:B2E3` | `$73` | `world_scene_timed_windows.c` |
+| `$86:B34C` | `$2C` | `world_scene_timed_windows.c` |
+| `$86:B965` | `$6B` | `world_scene_motion.c` |
+| `$86:B9DE` | `$53` | `world_scene_motion.c` |
+| `$86:BAF6` | `$8E` | `world_scene_motion.c` |
+| `$86:B7F3` | `$8E` | `world_scene_window_frames.c` |
+| `$86:9B3A` | `$81` | `world_scene.c` |
+| `$86:9B73` | `$74` | `world_scene.c` |
+| `$86:B0C4` | `$8E` (`GROUP_SCENE_WINDOW_SOUND`) | `world_scene_group_windows.c` |
+| `$86:B102` | `$2B` (`GROUP_SCENE_WINDOW_FINAL_SOUND`) | `world_scene_group_windows.c` |
+
+Reproduce the table from the archive root with `python3 projects/lufia2/tools/world_sound_wrapper_callsites.py`; its fixture check is `python3 -m unittest discover -s projects/lufia2/tools -p 'test_world_sound_wrapper_callsites.py' -v`. The scanner joins direct child calls to the nearest preceding `OpLoadA` in these world-source functions and resolves same-file named constants. A negative value in `a_value` marks an input it could not resolve and must not be interpreted as a sound ID.
+
+These are source-level call contracts, not proof that each containing scene occurs in authored ROM data or that the byte is a named sound. The battle-effect wrapper `$81:9E13` remains different: no direct `0x819e13u` child target appears in `lib/lufia2-decomp/src`; the bridge registers the public entry, while native/guest reachability is still an open runtime question.
 
 ## CONFIG sound-setting dispatch
 
