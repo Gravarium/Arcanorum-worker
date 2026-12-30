@@ -1143,3 +1143,7 @@ Joined the counter report to the existing pinned-PC startup evidence in the save
 ## Capsule-feed counter increment gate
 
 Refined the non-shop counter writer at `$82:C6D0`: after the selected stack removal at `$82:FAD0` and the `$82:C647` carry branch, the caller tests loaded item-field bit `$8000`; only the clear-bit route increments the selected item counter by one before continuing into food-tier selection. Updated the packed-counter report with the call ordering and explicit unknown semantic label/reason. This is a source-level branch trace; no gameplay table values, test, ROM or runtime comparison were added.
+
+## Capsule-feed item-field bit location
+
+Joined the `$8000` feed gate to the item-record decoder layout: it reads a 16-bit word starting at decoded offset `+$0D`, so bit 15 is bit 7 of adjacent direct-record byte `+$0E`. Added this as a raw observed use in the item-record table and clarified it in the Capsule feeding report. The semantic name remains unknown; this does not redefine the separate byte-mask consumers at `+$0D`. Source-only; no test or ROM/runtime comparison.

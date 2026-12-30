@@ -585,3 +585,6 @@ Followed the capacity carry path from `$82:E80C` through `$82:E8B2` and the `$82
 ## Packed-counter initialization boundary
 
 The source path for `$81:EC56` (`Lufia2InitializeDefaultRecords`) calls `InitializeRecordBuffers`, which writes zero through WMDATA `$2180` after setting the WRAM port `$2181/$2183` to address `$09F0`, bank 0. Its `$7E8` writes cover `$7E:09F0..$7E:11D7`, exclusive end `$7E:11D8`; the packed item counter at `$7F:F080` is outside this direct clear. Separately, the pinned PC runtime's `SnesInit` hard-reset path zeroes all `$20000` WRAM bytes, so a fresh PC cold start begins with the counters zero; host console reset is a snapshot restore path instead. This does not establish original-hardware power-on contents or all writes before a new-game save. Report and coverage ledger updated. Source-only evidence; no new test or ROM/runtime check.
+## Capsule feed item-record bit location
+
+The `$82:C683` packed-counter gate tests `$8000` on a 16-bit word starting at decoded item-record offset `+$0D`; the tested high bit is therefore bit 7 of adjacent direct byte `+$0E`. This ties the feed condition to the loader's first-nine-direct-byte record layout but assigns no semantic label. The packed-counter, item-record, and Capsule feed reports are cross-linked through their existing index entries. Source-only trace; no ROM/runtime check.
