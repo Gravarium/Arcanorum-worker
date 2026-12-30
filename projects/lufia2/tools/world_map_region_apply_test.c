@@ -1,0 +1,152 @@
+#include "core/cpu_internal.h"
+#include "lufia2/world_map.h"
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum {
+    BUS_SIZE = 1 << 24,
+    RESOURCE_OFFSET = 0x8609ebu,
+    RESOURCE_INDEX = 0x86ce36u,
+    RESOURCE_POINTER = 0xcffcbcu,
+    RESOURCE_BANK = 0x7eu,
+    RESOURCE_BASE = 0x2000u,
+    REGION_LIST = 0x2010u,
+    REGION_SIZE = 9u,
+    TARGET_STATE = 0x8609e0u,
+    TARGET_PENDING = 0x8609e1u,
+    REGION_SAVED_STACK = 0x8609e8u,
+    CURRENT_REGION = 0x0009edu,
+    MOVE_PHASE = 0x8611e3u,
+    ACTIVE_OBJECT = 0x8611e7u,
+    TILE_X = 0x8611f2u,
+    TILE_Y = 0x8611f4u,
+    PLAYER_OBJECT = 0x0300u,
+    OBJECT_POSE = 0x0fu,
+    FIELD_MAP_ID = 0x0005acu,
+    FIELD_DESTINATION_X = 0x8605b0u,
+    FIELD_DESTINATION_PARAMETERS = 0x8605b2u,
+    LAST_REGION_TILE = 0x8609e6u
+};
+typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct ChildState {
+    const Lufia2Memory *memory;
+    unsigned calls;
+    uint8_t bad;
+} ChildState;
+static uint8_t Read(void *context, uint32_t address) {
+    return ((Bus *)context)->bytes[address & 0x00ffffffu];
+}
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+}
+static void Set16(Bus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[address] = (uint8_t)value;
+    bus->bytes[address + 1u] = (uint8_t)(value >> 8);
+}
+static uint16_t Get16(const Bus *bus, uint32_t address) {
+    return (uint16_t)(bus->bytes[address] |
+        (uint16_t)((uint16_t)bus->bytes[address + 1u] << 8));
+}
+static void SetRecord(Bus *bus, uint16_t base, uint8_t id, uint8_t min_x,
+                      uint8_t min_y, uint8_t max_x, uint8_t max_y,
+                      uint8_t parameters, uint16_t destination, uint8_t map_id) {
+    const uint32_t address = ((uint32_t)RESOURCE_BANK << 16) | base;
+    bus->bytes[address] = id;
+    bus->bytes[address + 1u] = min_x;
+    bus->bytes[address + 2u] = min_y;
+    bus->bytes[address + 3u] = max_x;
+    bus->bytes[address + 4u] = max_y;
+    bus->bytes[address + 5u] = parameters;
+    Set16(bus, address + 6u, destination);
+    bus->bytes[address + 8u] = map_id;
+}
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    ChildState *child = context;
+    if (frame_size != 2u) child->bad = 1u;
+    if (child->calls == 0u) {
+        if (target != 0x869eddu || site != 0x869e65u) child->bad = 1u;
+        const Lufia2ExecutionResult found = Lufia2WorldMapRegionSearch(
+            child->memory, cpu);
+        if (found.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
+    } else if (child->calls == 1u) {
+        if (target != 0x86e709u || site != 0x869e81u) child->bad = 1u;
+        cpu->x = PLAYER_OBJECT;
+    } else {
+        static const uint32_t targets[3] = {0x86d37du, 0x86d397u, 0x86d32du};
+        static const uint32_t sites[3] = {0x869ec9u, 0x869eccu, 0x869ecfu};
+        const unsigned transition_call = child->calls - 2u;
+        if (transition_call >= 3u || target != targets[transition_call] ||
+            site != sites[transition_call]) child->bad = 1u;
+    }
+    ++child->calls;
+    cpu->accumulator_is_8_bit = 1u;
+    cpu->index_is_8_bit = 0u;
+    cpu->decimal = 0u;
+    SimulateRtsFrame(child->memory, cpu);
+    return 1u;
+}
+int main(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Set16(&bus, RESOURCE_OFFSET, 0u);
+    Set16(&bus, RESOURCE_INDEX, 0u);
+    bus.bytes[RESOURCE_POINTER] = (uint8_t)RESOURCE_BASE;
+    bus.bytes[RESOURCE_POINTER + 1u] = (uint8_t)(RESOURCE_BASE >> 8);
+    bus.bytes[RESOURCE_POINTER + 2u] = RESOURCE_BANK;
+    Set16(&bus, ((uint32_t)RESOURCE_BANK << 16) | (RESOURCE_BASE + 6u),
+          REGION_LIST - RESOURCE_BASE);
+    SetRecord(&bus, REGION_LIST, 2u, 10u, 20u, 12u, 25u,
+              0xf3u, 0x1234u, 0x56u);
+    SetRecord(&bus, REGION_LIST + REGION_SIZE, 0x80u, 0u, 0u, 0u, 0u,
+              0u, 0u, 0u);
+    bus.bytes[TARGET_STATE] = 0u;
+    bus.bytes[TARGET_PENDING] = 0u;
+    bus.bytes[CURRENT_REGION] = 1u;
+    bus.bytes[MOVE_PHASE] = 0x77u;
+    bus.bytes[ACTIVE_OBJECT] = 0u;
+    Set16(&bus, TILE_X, 11u);
+    Set16(&bus, TILE_Y, 21u);
+    bus.bytes[PLAYER_OBJECT + OBJECT_POSE] = 2u;
+    bus.bytes[0x869ed9u + 2u] = 0x08u;
+    Set16(&bus, REGION_SAVED_STACK, 0x1ff0u);
+    bus.bytes[0x1ff1u] = 0x86u;
+    bus.bytes[0x1ff2u] = 0x20u;
+    ChildState child = {&memory, 0u, 0u};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x86u;
+    cpu.data_bank = 0x86u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    const Lufia2ExecutionResult result = Lufia2WorldMapApplyRegionRecord(
+        &memory, &cpu, Child, &child);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x869ed8u && child.calls == 5u && !child.bad &&
+        bus.bytes[FIELD_MAP_ID] == 0x56u &&
+        Get16(&bus, FIELD_DESTINATION_X) == 0x1234u &&
+        bus.bytes[FIELD_DESTINATION_PARAMETERS] == 0x0bu &&
+        bus.bytes[LAST_REGION_TILE] == 11u &&
+        bus.bytes[LAST_REGION_TILE + 1u] == 21u &&
+        bus.bytes[MOVE_PHASE] == 0u && bus.bytes[CURRENT_REGION] == 1u &&
+        bus.bytes[0x10u] == RESOURCE_BANK && cpu.data_bank == 0x86u &&
+        cpu.stack == 0x1ff2u && cpu.accumulator_is_8_bit &&
+        !cpu.index_is_8_bit && !cpu.decimal;
+    if (!ok) fprintf(stderr,
+        "region apply: flow=%u pc=$%06X calls=%u bad=%u map=$%02X dest=$%04X param=$%02X tile=$%04X/$%04X phase=$%02X current=$%02X DPbank=$%02X DB=$%02X S=$%04X M=%u Xw=%u D=%u\n",
+        (unsigned)result.flow, (unsigned)result.pc, child.calls, child.bad,
+        bus.bytes[FIELD_MAP_ID], Get16(&bus, FIELD_DESTINATION_X),
+        bus.bytes[FIELD_DESTINATION_PARAMETERS],
+        (uint16_t)(bus.bytes[LAST_REGION_TILE] |
+            ((uint16_t)bus.bytes[LAST_REGION_TILE + 1u] << 8)),
+        Get16(&bus, LAST_REGION_TILE + 2u), bus.bytes[MOVE_PHASE],
+        bus.bytes[CURRENT_REGION], bus.bytes[0x10u], cpu.data_bank, cpu.stack,
+        cpu.accumulator_is_8_bit, cpu.index_is_8_bit, cpu.decimal);
+    free(bus.bytes);
+    if (!ok) return 1;
+    puts("world-map region apply checks: 1 passed");
+    return 0;
+}

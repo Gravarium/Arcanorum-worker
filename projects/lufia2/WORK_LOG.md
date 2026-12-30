@@ -6,6 +6,8 @@ Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-regi
 
 Then added `world_map_region_search_test.c` and traced the actual `$86:9EDD` implementation plus resource-pointer resolution. Three synthetic records test `[min,max)` X/Y bounds, one 9-byte scan step, sentinel miss, carry/X results, DBR and stack. The full aggregate runner now passes 64 strict-warning C harnesses plus resource smoke (65 programs total). No authored region payload or retail runtime was used.
 
+Extended the region work with `world_map_region_apply_test.c`, chaining the real search into `$86:9E4F` over synthetic resource and record bytes. It checks the found-region path through map ID, destination word, `$F0` parameter/class combination, tile-byte pair, phase clear, child order, and saved stack/DBR/status restore. All 65 strict-warning C harnesses plus resource smoke pass (66 programs total). Transition children remain stubbed, and no authored region or ROM runtime data was used.
+
 ## 2026-12-30 — Trace world-map vehicle restoration
 
 Added `tools/world_map_vehicle_restore_test.c` for `$86:A1EC`. Two synthetic source-execution cases verify restoring the active player selector, copying saved X/Y/pose from the return-object record, child-call order and animation input, clearing vehicle-active and move-phase bytes, zero-A sound reset, return PC, and CPU state. The aggregate runner passes 62 strict-warning C harnesses plus resource smoke (63 C programs total). Child internals, authored object records, vehicle song/animation data, and retail runtime behavior remain unverified. All material is stored under the Lufia archive; the pinned upstream clone remains unchanged.

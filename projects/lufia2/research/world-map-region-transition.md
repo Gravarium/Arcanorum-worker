@@ -21,7 +21,7 @@ The current region ID at `$09ED` has two source-defined cases. If its negative f
 - Record map ID is copied to field map byte `$05AC`.
 - Parameter byte `+5` is copied as-is when it is below `$F0`; otherwise the low nibble is ORed with the selected pose-class byte at DP `$00`.
 - Destination word `+6` is copied to field destination X at `$05B0`; the computed parameter is copied to `$05B2`.
-- Current world-map tile X/Y words at `$11F2/$11F4` are copied to the last-region-tile pair beginning at `$09E6`.
+- The low-byte world-map tile X/Y values at `$11F2/$11F4` are copied to the two-byte last-region-tile pair at `$09E6/$09E7`.
 - Child calls `$86:D37D`, `$86:D397`, and `$86:D32D` run in that order. The wrapper then restores the saved region stack from `$09E8`, DBR, and status before returning at `$86:9ED8`.
 
 These are control-flow and field-transfer facts. The class table bytes, authored region records, destination meanings, and caller/runtime conditions are not validated against a retail ROM here. The names “current region” and “class” follow source identifiers; the parameter prefix behavior does not identify player-facing labels.
@@ -30,4 +30,6 @@ These are control-flow and field-transfer facts. The class table bytes, authored
 
 `tools/world_map_region_gate_test.c` calls the actual `$86:9E4F` body for two isolated early branches. One checks pending `$01` plus state `$02` returns before invoking the region-search child and leaves the region ID and move phase untouched. The other gives the search child carry set and checks `$09ED` is cleared while move phase remains unchanged. Both verify return PC and stack/DBR context.
 
-`tools/world_map_region_search_test.c` executes the real `$86:9EDD` search and its actual resource-pointer resolver on synthetic resource/header/record data. Three cases cover inclusive lower X/Y edges, exclusive upper X/Y edges, advancing by one 9-byte record, a sentinel no-hit, returned carry/X/DBR/stack state, and the DP data-bank byte. These are synthetic data only. The found-region branch of `$86:9E4F`, class/parameter composition, destination staging, child transition internals, and retail runtime reachability remain untested.
+`tools/world_map_region_search_test.c` executes the real `$86:9EDD` search and its actual resource-pointer resolver on synthetic resource/header/record data. Three cases cover inclusive lower X/Y edges, exclusive upper X/Y edges, advancing by one 9-byte record, a sentinel no-hit, returned carry/X/DBR/stack state, and the DP data-bank byte. These are synthetic data only.
+
+`tools/world_map_region_apply_test.c` then runs a synthetic found-region record through the actual `$86:9E4F` wrapper and the real region search. Its one case verifies a changed region ID reaches destination staging: map ID `$56`, destination word `$1234`, parameter `$F3` combined with synthetic pose class `$08` to `$0B`, low-byte tile pair `$0B/$15` at `$09E6/$09E7`, move-phase clear, three transition-child call targets/order, and the saved DBR/status/stack restoration. The child transition routines and graphics/field handoff remain callback stubs; no authored tables, ROM bytes, or retail transition were run.
