@@ -22,6 +22,10 @@ This report extends the partial fixed-layout map with variable operations, group
 
 `MULTIPLY` and signed `DIVIDE` use the common selector-plus-value pattern from the control/math report. `RANDOM_SCALE` differs: it reads the selected variable as the bound and consumes no second value word. `LONG_DIVIDE` reads two byte selectors and performs its long divide using their values; its result store is keyed by the first selector.
 
+For `$55` (`UNSIGNED_DIVIDE`, `$85:B71D`), the first byte selects the in-place variable. The handler reads its 16-bit unsigned value, then reads a 16-bit encoded value (bit 15 selects a variable; otherwise it is an immediate) and uses only that value's low byte as the divisor. It clears the high dividend byte, invokes the shared 24/8 SNES hardware-divider path, and writes the 16-bit quotient back through the original selector. Thus the operand span is three bytes after the opcode; the encoding's high byte is a variable/immediate tag, not part of the divisor.
+
+The actual-VM fixture passes `$14 / $03 = $06`, `$FFFF / $01 = $FFFF`, and `$FFFF / $FF = $0101`. The harness models divider MMIO and verifies the result write and cursor after the following `$00`. Division by a zero divisor is not covered; its exact behavior through the source helper and SNES registers needs a dedicated hardware-semantics fixture.
+
 ## Group-stat operations
 
 | Opcode ID(s) | Handler family | Bytes after opcode | Source-derived layout and boundary |

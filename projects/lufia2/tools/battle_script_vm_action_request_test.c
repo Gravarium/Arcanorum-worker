@@ -422,6 +422,47 @@ static int RunEndFF(void) {
     return ok;
 }
 
+static int RunUnsignedDivideCase(uint16_t initial, uint16_t divisor,
+                                 uint16_t expected) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x55u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u); /* global variable 0 */
+    Write16(&bus, SCRIPT_ADDRESS + 2u, divisor);
+    Write(&bus, SCRIPT_ADDRESS + 4u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x55u, 0xb71du);
+    Write16(&bus, 0x7ff40eu, initial);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
+        Read16(&bus, 0x7e00bbu) == 0x8005u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM UNSIGNED_DIVIDE failed: %u/%u value=$%04X expected=$%04X cursor=$%04X\n",
+            initial, divisor, Read16(&bus, 0x7ff40eu), expected,
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -492,12 +533,15 @@ int main(void) {
     passed += (unsigned)RunAverageActorStatCase(0x03u, 10u, 11u, 10u, 0);
     passed += (unsigned)RunAverageActorStatCase(0x00u, 10u, 11u, 0u, 1);
     passed += (unsigned)RunEndFF();
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 8u) {
+    passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
+    passed += (unsigned)RunUnsignedDivideCase(65535u, 1u, 65535u);
+    passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 11u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 8u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 11u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, and end marker)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, and unsigned divide)\n",
            passed);
     return 0;
 }
