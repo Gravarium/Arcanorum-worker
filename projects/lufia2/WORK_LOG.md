@@ -858,3 +858,7 @@ Traced `EventOpConditionalObjectRegion` at `$80:D5F2`: event byte read, `$91:B8B
 ## Field event object-region and area opcode family
 
 Traced the operand routing for ten related source handler constants through the shared event position/value/variable/area readers and the update, copy, and render paths. Documented the `$7F:D048` region-record staging, object flag tests, save/mark/remove/restore order, tile copy, attribute refresh, endpoint subtraction for area size, and the renderer-only draw route. Added [the opcode-family report](research/event-object-region-area-opcode-family.md), coverage note and index entry. Original dispatch-table bytes, authored operands, and map-specific results remain unverified; no gameplay code or runtime behavior was changed. `event_opcode_route_inventory.py` was rerun and still accounts for 162/162 named handler constants with zero unrouted constants.
+
+## Scene-selector direct caller audit
+
+Expanded the dialogue/scene trace after a complete source-text search found three direct callers of `Lufia2SceneScriptSelectRecord` (all use X=`6`): actor interaction, actor contact, and object-VM actor reaction. Recorded each caller's distinct no-match/match continuation and separated the player callback service dispatcher from direct search callers. Corrected the report's prior two-caller scope; no caller result proves that a found pointer always starts a visible dialog. Concrete Scene table data and runtime behavior remain unavailable.
