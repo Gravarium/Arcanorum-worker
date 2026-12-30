@@ -10,6 +10,9 @@ This report documents the source-level item record reader and the field offsets 
 - `lib/lufia2-decomp/src/menu/menu_pending_item.c`
 - `lib/lufia2-decomp/src/item/menu_application.c`
 - `lib/lufia2-decomp/src/menu/menu_shop_preparation.c`
+- `lib/lufia2-decomp/src/battle/battle_command_lists.c`
+- `lib/lufia2-decomp/src/battle/battle_action_handlers.c`
+- `lib/lufia2-decomp/src/battle/battle_special_actions.c`
 
 No ROM-backed extraction was available for this pass; all facts below describe the pinned decoder and consumers.
 
@@ -36,6 +39,7 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 | `+$0x15` | High byte of item record word 7; ANDed with a member mask for equipment eligibility and shop preview. | Character-bit meanings require table data. |
 | `+$0x16` | A 16-bit value is loaded into Y and used with bank $96 in menu item application; the battle item handler also reads it as a fallback word when `+$18` is zero. | Treat as caller-specific script/data references; the global record schema and exact pointer target are not fully proven. |
 | `+$0x18` | The battle item handler reads this 16-bit word and passes it to the message-building routine; if zero, it reads `+$16` instead. | This establishes a primary/fallback selection in this battle path, not the contents or rendered wording. |
+| `+$0x1A` | The normal battle attack handler reads this 16-bit word as its attack-message pointer after loading the staged item; the same read occurs after loading a target-record item for the follow-on message. | A zero pointer selects the handler's actor-dependent fallback message; concrete text and pointer values are unavailable. |
 | `+$0x1E` through `+$0x2B` | Seven consecutive 16-bit values feed party equipment modifier accumulation and equipment comparison. | Their semantic stat labels and actual item values remain open. |
 | `+$0x1C` | Battle item and equipment script setup loads this value as a relative offset from the item record pointer in bank $96; the battle-item path selects a fallback script when it is zero. | The menu item-use path uses a separate field at `+$0x16`; opcode meanings remain open. |
 | `+$0x30` | Battle item action reads this byte after loading an item and routes its adjusted value into the battle effect state; an alternate attack route reads and shifts the same byte before effect playback. | The byte's table values and concrete effect/animation mapping are unavailable. |
@@ -50,11 +54,11 @@ The source does not name these fields' visual roles, and this pass does not deco
 
 ### Battle item action record consumers
 
-`RunItemAction` in `battle_action_handlers.c` loads the selected item, reads decoded byte `+$30`, adjusts it, and stores the result in the battle effect work byte. It then reads the 16-bit words at `+$18` and `+$16`; a zero `+$18` selects `+$16` before the value is passed to the message builder. `Lufia2BattleBeginItemAction` also reads `+$30` for its item-parameter route and shifts the byte before effect playback. These reads establish use and branch order, not the names of effects or message text. The menu application's `+$16` consumer remains a distinct caller path and is not presumed to share the battle meaning.
+`RunItemAction` in `battle_action_handlers.c` loads the selected item, reads decoded byte `+$30`, adjusts it, and stores the result in the battle effect work byte. It then reads the 16-bit words at `+$18` and `+$16`; a zero `+$18` selects `+$16` before the value is passed to the message builder. The attack handler reads `+$1A` for the item attack message, and uses an actor-dependent bank-$85 fallback if the word is zero. Its later target-record item load repeats the `+$1A` read. `Lufia2BattleBeginItemAction` also reads `+$30` for its item-parameter route and shifts the byte before effect playback. These reads establish use and branch order, not the names of effects or message text. The menu application's `+$16` consumer remains a distinct caller path and is not presumed to share the battle meaning.
 
 ## Safe conclusions versus unknowns
 
-**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, the listed field consumers, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item handler reads of `+$16`, `+$18`, and `+$30`.
+**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, the listed field consumers, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item/attack handler reads of `+$16`, `+$18`, `+$1A`, and `+$30`.
 
 **Unknown:** exact commercial table bytes, every field's meaning, all flag bit semantics, whether optional-word omissions have defined defaults in every consumer, and original-runtime parity.
 

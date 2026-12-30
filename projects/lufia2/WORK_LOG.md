@@ -1622,3 +1622,7 @@ Confirmed the `$81:BF3F` battle item-command builder loads records through `$81:
 ## Battle item action record consumers
 
 Extended the source consumer census from the item-list builder into battle action handling. `RunItemAction` loads the record, routes byte `+$30` into battle effect state, and selects word `+$16` only when word `+$18` is zero before message construction. The alternate item-parameter route in `$81:AE0F` reads and shifts `+$30` before effect playback. Updated the item-record report, coverage, and project state; item table values, message contents, and effect mappings remain unknown. Documentation-only; no tests or runtime were run.
+
+## Item attack-message record consumer
+
+Traced the remaining battle attack message word at item-record offset `+$1A`: `$81:A8A8` reads it after the staged item load, uses an actor-dependent bank-$85 fallback when it is zero, and repeats the read after loading a nonzero target-record item ID. Added the source paths to the item-record report and synchronized coverage/project state. No message bytes or authored item values were available. Documentation-only; no tests or runtime were run.
