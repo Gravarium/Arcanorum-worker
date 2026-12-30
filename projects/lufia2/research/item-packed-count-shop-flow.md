@@ -42,7 +42,7 @@ The source-level reads/writes located for this region are:
 | `$82:FC7D`, `$82:E433` | Read selected nibble / scan IDs 0–511 | Return one count, or build the nonzero owned-item list. ID zero is specially hidden by the reader. |
 | Save-pack copy (`save_state_pack.c`; partial-copy resume site `$85:C998`) | Read `$7F:F080..$7F:F17F` and copy 256 bytes to the save record buffer | Uses Y=`$FF` and copies through the inclusive endpoint; this is the persisted counter span. |
 | Save-restore copy (`save_state_restore.c`; partial-copy resume site `$85:C67B`) | Copy 256 save-record bytes back to `$7F:F080..$7F:F17F` | Restores the full 512-ID nibble domain. |
-| `$82:F660` menu-context snapshot/restore | Copy 347 bytes between `$7F:F080..$7F:F1DA` and `$7E:A498..$7E:A5F2` | Broader temporary buffer span; not the save-counter schema. |
+| `$82:F660/$82:F682` menu-context snapshot/restore | Copy 347 bytes between `$7F:F080..$7F:F1DA` and `$7E:A498..$7E:A5F2` | Snapshot is called from `$82:E8B7` before mode dispatch and `$82:E98F` before save selection; restore is called from `$82:EBED` and conditionally `$82:F096`. This is a broader temporary buffer span, not the save-counter schema. |
 | `$82:A4BE` main-menu dispatcher, list index 6 | Write `$FF` to `$7F:F080..$7F:F168` (233 bytes) | Does not cover the final 23 bytes of the save span. The menu label/purpose is unknown. |
 | `$81:EC56` default-record initialization | No overlap with `$7F:F080` | Its `$7E:09F0..$7E:11D7` WRAM-port clear is a separate region. |
 | Pinned PC `SnesInit` cold start | Zero the emulated 128 KiB WRAM | Includes this address on fresh host startup. Console reset instead restores the captured first-frame snapshot and then restores SRAM. |
