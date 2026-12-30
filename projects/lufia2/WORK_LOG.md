@@ -1364,3 +1364,7 @@ Consolidated direct access directions for gameplay nibble operations, shop reads
 ## Menu snapshot callsites for packed-counter alias
 
 Joined the 347-byte `$82:F660/$82:F682` snapshot helper to its direct save-menu callsites: snapshots at `$82:E8B7` and `$82:E98F`, restores at `$82:EBED` and conditional `$82:F096`. Added those edges to the storage ledger; this narrows menu-buffer lifetime without assigning a semantic meaning to the overlaid bytes. Documentation-only; no test run.
+
+## Equipment modifier reader inventory
+
+Searched the pinned decomp source for direct reads of item-record modifier offsets `$1E..$2A` and documented the rebuild, preview, item-stat-copy, and `$82:BB6E` strongest-item score readers. Corrected the weight helper description: it reads four words and rewrites two. Semantic field names and original values remain open. Documentation-only; no test run.

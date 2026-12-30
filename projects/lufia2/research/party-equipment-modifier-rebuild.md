@@ -20,8 +20,21 @@ This is source evidence. No ROM bytes or runtime session were available for inde
 - The additions use 16-bit accumulator operations with decimal mode off. Carry is explicitly cleared before each ADC; therefore each word is accumulated independently as binary 16-bit addition, with the CPU's carry-out not propagated into the next modifier word. Overflow/wrap behavior is the native 16-bit result.
 - Once modifier rebuild completes, the all-party path calls `$81:F4D5` for that record before advancing by the `$BE` record stride. The active-party refresh path similarly rebuilds equipment modifiers and then calls `$81:F4D5` for each active member selected through `WRAM_MENU_PARTY_CHARACTER_OFFSET`.
 - Equipment comparison uses a separate seven-word region at member offset `$37`. It copies current modifiers there, adds the candidate item's seven words, and can subtract those words again. This is a preview calculation path; it does not itself write the normal accumulator region at `$86`.
-- The menu-side equipment weight helper at `$82:BB6E` modifies three record-buffer words using a sum and two right shifts before equipment presentation/selection paths. This report does not infer a semantic label for those source fields.
+- The menu-side equipment-weight helper at `$82:BB6E` reads words `+$1E`, `+$20`, `+$22`, and `+$24`; it rewrites only `+$1E` and `+$20` with a weighted pair used by equipment presentation/automatic selection. This report does not infer a semantic label for those source fields.
 - Explicit mutation callers and recalculation timing are now mapped in [equipment and inventory transfer paths](equipment-inventory-transfer-paths.md): equip/replace, unequip, discard, automatic selection, shop close, and save restore.
+
+## Direct readers of the seven item words
+
+The focused source search for these record-buffer offsets found four direct reader families in the pinned C source:
+
+| Reader | Direct use of item-record words |
+| --- | --- |
+| `party/party_equipment.c`, `$82:F846` path | Adds all seven words at `+$1E..+$2A` by 16-bit ordinal into party accumulators `+$86..+$92`. |
+| `party/party_equipment_comparison.c`, `$82:F76B/$82:F7B4/$82:F7FD` | Reads all seven words to create, add to, or subtract from the separate comparison vector at member `+$37..+$43`. |
+| `menu/menu_party_actions.c`, `$82:BE71` and its equipment picker callers | Copies all seven item words into the candidate/current comparison vector. The strongest-item scan also calls the weight helper before comparing candidates. |
+| `menu/menu_party_actions.c`, `$82:BB6E` | Reads `+$1E,+$20,+$22,+$24`; produces `score0 = record[$1E] + record[$22]` and `score1 = record[$20] + (record[$24] >> 2) + (record[$22] >> 2)`. These are 16-bit binary accumulator operations with carry cleared before each ADC. |
+
+No additional direct source reads of these literal record-buffer word offsets were found by the scoped search across `lib/lufia2-decomp/src`. This does not rule out indirect/table-driven consumers, and does not provide the original record values. The `$BB6E` transformed pair is used for automatic strongest-item comparison; its user-facing meaning remains unknown.
 
 ## Modifier ordinal to derived-output mapping
 
@@ -57,12 +70,12 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 
 - The six slots and seven-word modifier array strongly indicate equipment contributes a fixed vector to each member's stat calculation. The mapping from modifier ordinal to user-facing stat remains unconfirmed here.
 - The all-record loop count is seven, while active refresh uses the current active-party count. The source establishes these separate iteration domains; it does not by itself establish which inactive records are reachable in every game state.
-- The comparison region is used to calculate candidate equipment values, but every UI path that consumes it was not exhaustively audited. No claim is made about final display rounding or whether all comparison views share this code.
+- The comparison region and direct reader families are source-mapped, but indirect/table-driven consumers may remain. No claim is made about final display rounding or whether every comparison view shares this code.
 - The reports do not establish concrete item values because the corresponding ROM data is not present for a fresh extraction.
 
 ## Open work
 
-1. Trace the seven item-record word ordinals through all readers and the derived-stat routine, then confirm names against the pinned record schema and original data.
+1. Confirm semantic names for the seven item-record word ordinals against a complete record schema and original data; the direct readers and derived-output join are source-mapped above.
 2. Audit indirect/computed equipment-slot writes and any remaining callers of `$82:F846` / `$82:994E`; direct menu mutation and known all-party refresh edges are mapped in the transfer-path report.
 3. Add deterministic fixtures for empty slots, each of six slots, 16-bit wrap boundaries, and comparison add/subtract once a lawful record fixture is available.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.
