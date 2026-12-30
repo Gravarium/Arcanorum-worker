@@ -402,6 +402,20 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-save-record-checksum-tail-test
 ```
 
+## Erased SRAM checksum result
+
+`tools/save_zero_sram_checksum_test.c` calls the extracted `$80:90FC` save-file checksum with each of the four slot indices against an all-zero synthetic SRAM bus. The source routine initializes its 16-bit sum to `$6502` and adds zero words from slot offset `$0004` through `$07FE`; each stored checksum at `$0002..$0003` is `$0000`, so all four compare as mismatches. `$80:9037` then routes every slot through `$80:911C`, which writes the empty header `$F0`. The test checks the four exact `$6502` results plus stack and data-bank restoration. It does not execute the full validation caller or test host SRAM persistence.
+
+From the archive checkout root:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-save-zero-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-save-zero-tests --parallel 2 --target lufia2_decomp lufia2_resource_format
+python3 projects/lufia2/tools/run_synthetic_c_harnesses.py --library-dir build/lufia2-save-zero-tests --build-dir build/lufia2-save-zero-test-bins
+```
+
+All 30 archived C harnesses passed against the pinned static decomp library, including the four zero-slot checksum checks.
+
 ## Reproducible music sample-cache checks
 
 `tools/music_sample_cache_test.c` verifies the 32-slot cache clear and descending lookup with synthetic bytes. The 39 checks cover all cache slots, boundary preservation, highest-slot duplicate selection, slot zero, miss wrap to `$FFFF`, and `$FF` equality. It does not test real sample IDs, the SPC driver, or audio output.

@@ -1264,3 +1264,8 @@ Joined the corrected option target `$82:BFAD` to the SPC port request. `ChangeOp
 ## Save erase then checksum-validation path
 
 Corrected the `$80:9037` label: it is the four-slot save validator, called immediately after the erase branch writes zero across 8 KiB of memory-mapped SRAM. It visits slots 3, 2, 1, 0; a checksum mismatch routes through `$80:911C` (`Lufia2ClearGameFile`) and writes empty header `$F0` at that slot's first byte. The validator records one carry-derived bit per processed slot. Exact checksum outcomes for all-zero contents and host persistence remain unverified. Updated save-flow report, coverage, and project state; no ROM/runtime test.
+
+
+## Synthetic zero-SRAM checksum check
+
+Added `tools/save_zero_sram_checksum_test.c` to call the extracted `$80:90FC` checksum helper for slot indices 0 through 3 on an all-zero 24-bit SRAM bus. Each result is `$6502`, while each stored checksum is `$0000`; the source validator therefore takes its mismatch branch for all four and calls `$80:911C`, leaving `$F0` headers. The validation routine's four ROL inputs yield `$0F`. Configured and built a fresh static decomp library at `build/lufia2-save-zero-tests`, then ran the archived C harness suite; all 30 passed, including the new four-slot test. Updated save erase report, coverage, README and state. Synthetic/source-level only; no ROM/runtime or host SRAM persistence check.

@@ -646,3 +646,8 @@ Traced the correct `$82:BFAD` CONFIG sound target alongside the misdispatch. It 
 ## Erase path validation service correction
 
 Corrected the save erase report: `$80:9037` is `Lufia2ValidateSaveFiles`, not a host SRAM-write service. After `$82:EE28` zeroes `$700000..$701FFF`, the validator checks four files from slot 3 down to slot 0. It calls `$80:90E5` for each checksum; on mismatch it calls `$80:911C`, which clears the work buffer and writes `$F0` to that slot's first SRAM byte. Its direct-page invalid-file byte is updated by one rotate per slot. The exact all-zero checksum results are not inferred. Updated save-flow report and persistence coverage; no runtime validation.
+
+
+## Zeroed SRAM checksum determination
+
+Resolved the all-zero erased-slot checksum: `$80:90FC` starts its 16-bit word sum at `$6502` and adds bytes `$700000 + slot*$0800 + $0004..$07FE` as little-endian words. After clearing, all added words and stored checksum bytes `$0002..$0003` are zero, so every slot produces `$6502` versus `$0000`. The validator therefore takes its mismatch/clear branch for slots 3..0; each gets header `$F0`, and its four rotate inputs yield invalid mask `$0F`. Added `tools/save_zero_sram_checksum_test.c`; a fresh decomp static-library build succeeded and all 30 archived C harnesses passed, including 4 zero-slot cases. This validates source routines with synthetic SRAM, not original-ROM runtime or host-file persistence. Updated save-flow report, README and coverage.
