@@ -77,3 +77,16 @@ Descriptor index 63 has a separate path after that scan. Its map byte is `$089D`
 The active actor ID/state arrays are separately declared with 40 entries (`WRAM_ACTOR_ID_COUNT` and `WRAM_ACTOR_STATE_COUNT`), matching other 0–39 actor scans. The inspected install paths contain no explicit `$A7 < 40` guard before passing destination slots to actor-restore/setup children. The source can therefore emit up to 63 ordinary map-matching descriptors, then potentially the reserved `$FD` actor at the next slot if its separate map check matches. That is a source-level capacity mismatch; whether authored map payloads approach or exceed 40, and whether descriptor 63 is populated for a given map, cannot be checked from the available source because the relevant bank-$87 data is absent. This does not establish that any real scene overflows.
 
 **Classification:** confirmed: 63 ordinary descriptor positions are considered, descriptor 63 follows a separate `$FD` reserved-actor path, active arrays have 40 slots, and neither install path has a visible destination bound. Unknown: the story identity of `$FD`, the reserved record's population by map, maximum per-map matching count, and whether authored maps stay below the active limit.
+
+
+## Follow-slot bytes are action-history state, not extra members
+
+The five bytes at `$7E:09A1..$09A5` do not hold five additional party IDs. The source-wide direct-use map shows three behaviors:
+
+- `Lufia2ActorClearSlotLinks` at `$83:CB65` writes `$FF` to all five bytes. Party actor rebuild also initializes the indexed entry to `$FF` while it scans the five scene-ID positions.
+- In `CommitActorTileStep` at `$83:D9C6`, a step enters the trail-update branch only when the actor's `$7E:070A` byte equals `3` and bit 0 of `$7E:09A6` is clear. It copies trail indexes `3..0` into `4..1`, then writes `WRAM_UNK_7FE466[actor_slot] | $80` to trail index 0.
+- The `$7E:7FE466` per-actor latch is written with actor primary-action bytes in `Lufia2ActorPrimaryActionCore`, `PrimaryInstallSecondary`, and `PrimaryTargetAndSecondary`. Primary script opcodes `$19` and `$1F` inspect the sign bit of trail slot 0; opcode `$19` can use an indexed trail byte as an action input after its `$09A6` gate.
+
+So the source confirms a five-entry, newest-first history of marked action values used by actor-script logic. It is not a five-member party capacity and does not by itself identify which scene ID or NPC owns each trail entry. Exact action meanings, the high-bit marker's full lifetime, and original per-map actor inputs remain separate questions.
+
+**Evidence class:** array extent, initialization, shift direction, writer expression, and observed script consumers are source-confirmed; user-facing meaning is intentionally not inferred.
