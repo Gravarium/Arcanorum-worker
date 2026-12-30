@@ -42,6 +42,10 @@ The host renderer first rejects `g_ram[0x05ac] == 0` as the overworld. For other
 
 The checked-in directory has keys 1–74 and 85–236, with no key 0. Consequently runtime map ID 1 cannot match an authored L2RD directory row; runtime ID 2 queries key 1, and runtime ID 237 queries key 236. Higher runtime IDs can still be within the byte range but have no matching metadata row. This is a confirmed host lookup/key relationship and metadata boundary, not evidence that the first room is missing or that the renderer is defective: the intended ID convention and retail map-to-runtime-ID mapping have not been independently checked against the exact USA ROM. `src/lufia2_map_names.c` separately documents its ROM name-table convention as entry `N+1` naming map `N`; do not infer L2RD human map names from that separate table without ROM-backed cross-reference.
 
+## Upstream room-coverage note version drift
+
+The pinned root's `ENHANCEMENTS.md` still describes an L2RD format-version-5 inventory with 76 authored maps and says map `0x0D` (Foomy Woods) is the sole missing ID in `0x01..0x4A`. The checked-in asset is instead v6 and validates as 98 records. Its directory contains key `0x0D` (CSV row: 32×40 cells, kind 0, paint band 8, codec 0, no sparse paint records). Therefore the v5 note's missing-map statement does not describe the current checked-in v6 metadata. This is a confirmed version/documentation mismatch. It is consistent with the older omission having since been filled, but the key-to-retail-location pairing is not independently verified against the exact USA ROM, so the v6 record is not named Foomy Woods here as a fresh ROM finding.
+
 ## Reproduction
 
 From the checkout:

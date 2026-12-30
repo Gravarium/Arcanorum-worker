@@ -36,6 +36,10 @@ Added `--details` to `l2rooms_inventory.py` and generated `research/l2rooms-v6-m
 
 Traced the host renderer from `g_ram[$05AC]` to `Lufia2RoomDataFindMap`: ID 0 exits as overworld; otherwise the call key is the byte value `runtime_id - 1`, and the L2RD directory compares that key exactly. The metadata inventory has no key 0 and contains keys 1–74 and 85–236, so the exact host lookup range is now documented. This establishes code and asset behavior only; it does not identify retail maps or establish a defect. The ROM name-table source has a distinct documented entry `N+1` → map `N` convention and is not sufficient to label L2RD records. See the [world-map/resource report](research/world-map-resource-and-room-data-inventory.md) and coverage ledger.
 
+## L2RD coverage note version drift
+
+Compared the pinned `ENHANCEMENTS.md` text (v5, 76 maps, key `0x0D` named as missing Foomy Woods) with the actual checked-in L2RD v6 inventory (98 records; key `0x0D` is present as a 32×40 no-paint record). Updated the world-map report and ledgers to distinguish the stale v5 prose from current v6 asset facts. This does not independently verify the retail map identity of the row because the exact ROM is unavailable.
+
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
 ## Archive location check
