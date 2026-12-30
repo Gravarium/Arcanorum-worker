@@ -255,6 +255,45 @@ static int RunLivingMaskCase(uint8_t incoming_mask, uint16_t table_base,
     return ok;
 }
 
+static int RunF450MaskCase(uint8_t mask, uint8_t initial, uint8_t expected) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x50u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x50u, 0xbe68u);
+    Write(&bus, 0x7e0a5du, mask);
+    Write(&bus, 0x7ff450u, initial);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read(&bus, 0x7ff450u) == expected &&
+        Read16(&bus, 0x7e00bbu) == 0x8002u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM F450_MASK failed: gate=$%02X initial=$%02X final=$%02X expected=$%02X cursor=$%04X\n",
+            mask, initial, Read(&bus, 0x7ff450u), expected,
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -320,12 +359,14 @@ int main(void) {
         passed += (unsigned)RunLivingMaskCase(0xb9u, 0x0a6eu,
             enemy_pointers, enemy_statuses, 6u, 0xb1u);
     }
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 3u) {
+    passed += (unsigned)RunF450MaskCase(0x5fu, 0xa5u, 0x4fu);
+    passed += (unsigned)RunF450MaskCase(0x80u, 0x35u, 0x35u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 5u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 3u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 5u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, living-mask, and result-flag paths)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, and result flags)\n",
            passed);
     return 0;
 }

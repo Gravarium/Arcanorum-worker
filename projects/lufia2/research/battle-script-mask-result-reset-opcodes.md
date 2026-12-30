@@ -46,3 +46,7 @@ The VM harness runs the real `$85:B452` interpreter with `$51` twice and `$52` o
 | `$52` | either | `$0085` |
 
 All three streams have no operand and resume at the following end opcode. This confirms the branch and OR behavior in source with synthetic state; it does not identify downstream consumers or the player-facing meaning of bits `$02/$04`.
+
+## Synthetic `$50` mask cases
+
+The VM harness also exercises `$50` with both sign branches of `$0A5D`. With mask `$5F` (sign clear) and initial `$F450=$A5`, the source formula gives `($A5 | $EF) & $5F = $4F`. With mask `$80` (sign set) and initial `$F450=$35`, the handler leaves `$F450` unchanged. Both opcodes consume no operand and return through the following `$00`. This confirms the source arithmetic and sign gate with synthetic bytes; it does not identify which authored mask values occur or what each mask represents.
