@@ -94,6 +94,8 @@ The battle queue's randomized priority determines when an enemy is scheduled. At
 
 The target-action source-pointer audit also bounds `$85:CE21` as the direct recovered-C caller of `$85:CE6F`: it does not assign DP `$B5..$B7`, so the 136-byte action source remains inherited/unknown at that boundary. The separate 12-byte action and turn copies through `$B8` and `$B5` do not establish its producer. See [target-action report](research/battle-target-action-hp-mp-and-status.md).
 
+The battle-script VM's direct `$7F:F454/$7F:F456` action-request writers are now fully enumerated within `battle_script.c`: 14 opcodes write action codes, with each argument path and write width recorded. This does not establish which opcode streams occur in original battle scripts or cover indirect writers outside that file. See [action-request report](research/battle-script-action-requests.md).
+
 ## Latest bounded field audit
 
 The new trigger/condition report records source-defined interaction point-record structure, the selector-byte-to-event-start path, position-event selector entry, a distinct rectangle-search helper, and event conditions over leader positions, map cells and object lists. This improves the field trigger execution model but does not close the data side: exact ROM point/event/scene records, their loaders, concrete NPC and map joins, full operands and reachability still require data evidence. No ROM-byte read, build, test, or runtime work occurred in this pass.

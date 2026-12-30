@@ -18,7 +18,30 @@ The script interpreter names two fields at $7F:F454 and $7F:F456 as `BATTLE_ACTI
 - The summon-enemy opcode checks graphics capacity. On the available path it writes code 7 and the requested enemy byte as the argument; on the unavailable path it writes code 2.
 - A queue-action helper writes its requested action number and a byte argument, then publishes the resulting condition.
 
-These are selected concrete producers only. They are not an exhaustive mapping from every script opcode to all action IDs or battle work fields.
+The examples above were an initial selection; the direct action-code/action-argument writers in this interpreter are now exhaustively listed below. This inventory does not include unrelated battle work fields.
+
+## Direct action-request writer census
+
+A source-wide search of `battle/battle_script.c` for writes to `$7F:F454` (`BATTLE_ACTION_CODE`) and `$7F:F456` (`BATTLE_ACTION_ARGUMENT`), joined to the opcode-handler table in the [opcode-table report](battle-opcode-table-listing-and-handler-join.md), gives the following direct writer set. “Unchanged” means this handler has no write to that field in the traced branch; it may retain an earlier request value.
+
+| Script opcode | Action code written | Argument effect | Branch/width detail |
+| --- | --- | --- | --- |
+| `$21` | `5` | no direct write | Movement setup also writes `$F45A/$F45C/$F462/$F464` and reads a value plus byte from the script stream. |
+| `$22` | `10` | no direct write | Movement-by-stats setup writes motion fields and uses script/stat values. |
+| `$28` | `1` | writes zero | Both fields are written as 16-bit words. |
+| `$29` | `4` | no direct write | One-byte action-code write. |
+| `$2A` | `6` | no direct write | One-byte action-code write. |
+| `$2B` | `3` | writes a 16-bit script word | Code is written as a byte; the argument as a word. |
+| `$2C` | `18` if usable, otherwise `2` | writes the spell ID in either branch | Code and argument are written as words; usability also changes the condition field. |
+| `$2D` | `7` if enemy capacity is available, otherwise `2` | available branch writes the requested enemy byte as a word; unavailable branch leaves the argument untouched | The capacity child sets the branch; condition is updated in either branch. |
+| `$2E` | `13` | no direct write | One-byte action-code write. |
+| `$37` | `1` | writes the current direct-page A value as a word | The opcode then runs its jump-back/movement logic; the argument is not fetched here as a script operand. |
+| `$3E` | `11` | writes one script byte | Both writes are byte-width. |
+| `$41` | `12` | no direct write | One-byte action-code write. |
+| `$53` | `9` | writes one script byte as a word | Shared queue-action handler. |
+| `$54` | `25` | writes one script byte as a word | Shared queue-action handler. |
+
+This closes the direct VM-writer census for the two named fields in this source file: 14 opcodes write the action code; the listed subset writes an argument as shown. It does not prove which opcodes occur in authored enemy, Capsule, or item scripts, whether indirect code writes exist outside this interpreter, or how every action handler constructs its downstream 136-byte target record. No ROM bytes or runtime were used.
 
 ## Confirmed flow boundary
 

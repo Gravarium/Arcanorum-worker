@@ -1428,3 +1428,7 @@ Joined the enemy queue's randomized-priority pass, `$81:B1C9` per-battler script
 ## Battle target-action source-pointer boundary
 
 Bound the direct recovered-C caller of `$85:CE6F` to `$85:CE21` and checked that caller's setup writes: it clears result records and sets work flags but does not assign DP `$B5..$B7`. Distinguished that inherited 136-byte source pointer from the 12-byte `$B8` action-record copy and the 12-byte `$B5` turn-record copy. Updated the target-action report and coverage; pointer ownership, actual data, and the action-to-record join remain unknown. Source/listing audit only; documentation-only, no test run.
+
+## Battle VM action-request writer census
+
+Searched all direct writes to `$7F:F454/$7F:F456` in pinned `battle_script.c` and joined them to the USA opcode/handler table. Fourteen script opcodes directly write action codes; the report records code, argument write/no-write, branch conditions, and byte/word width, including stale-argument paths. Authored occurrence and indirect/external writers remain outside this source census. Updated action-request report and coverage. Documentation-only; no test run.
