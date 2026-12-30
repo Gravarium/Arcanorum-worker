@@ -795,3 +795,6 @@ The special encounter harness now invokes the real `$81:FBC6` and `$81:FB8E` sou
 
 
 Extended the same synthetic special-row harness through `BattleApplyScenario`: row selector 2 applies the mapped fixed party layout, and selector 3 writes the encounter flag. The special row's other synthetic selector values remain fixture choices. All 38 harnesses pass.
+
+
+Added `tools/field_battle_return_test.c` for `$83:83EB`. Twenty-two assertions exercise result-0 returns for ordinary sources and `$FF`, including that `$FF` skips the actor-contact rescan but still starts event-list entry 6 with X=0/Y=$0C. Result-1 tests cover the `$F0` Cave defeat route and the ordinary `$83:ACEF` handoff. The bus simulates fade completion by clearing the flag on read; it does not test NMI cadence or visual behavior. The aggregate runner now passes 39 C harnesses.

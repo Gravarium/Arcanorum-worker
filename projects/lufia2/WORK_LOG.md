@@ -1666,3 +1666,7 @@ Replaced the special encounter test's fixed dimension child return with calls to
 ## Special-row scenario consumer test
 
 Extended the special encounter harness through the actual `BattleApplyScenario` consumer. A synthetic row selector 2 validates the fixed slots, pointer assignments and saved-member fields; selector 3 validates the encounter-flag write. The harness is now 19 checks and calls actual lookup and scenario routines. All 38 strict-warning harnesses pass. These bytes are fixtures, not a claim about retail scenario IDs. Updated the battle report, coverage and project state.
+
+## Field battle return transition harness
+
+Added `tools/field_battle_return_test.c` around `$83:83EB`. Its child recorder checks return-call ordering for result 0, verifies non-`$FF` sources rescan actor contact while source `$FF` skips that child, and confirms all result-0 cases proceed to `$80:E722` with event-list selector `$000C` (entry 6). Result 1 checks the `$F0` Ancient Cave defeat child and normal-map `$83:ACEF` handoff. A synthetic bus clears the fade flag on read to model asynchronous completion; no timing, visual or ROM parity claim. Twenty-two assertions pass; all 39 aggregate C harnesses pass. Updated README, battle report, coverage and project state.
