@@ -18,7 +18,13 @@ This report maps the source-backed spell paths that are currently visible in the
 - Menu preparation scans all 36 slots. For each non-`$FF` spell it reads record byte `$08`, tests bit `$40`, and places the ID into one of two temporary groups. This confirms a two-group partition by that bit, not the human-facing names of those groups.
 - Spell-list selection and spell-record selection are separate work bytes (`$0A03` and `$0A0B`). The source keeps both during use; treating them as interchangeable would lose a real distinction.
 
-The menu sort at `$82:B3AD` makes that grouping an in-place stable partition of the 36-byte array addressed through DP `$2A`: it scans slots from index 0 upward, skips `$FF`, saves each ID, temporarily writes `$FF` into that slot, reads the spell's byte `$08` through `$81:F404`, and appends the ID to one of two scratch arrays according to bit `$40`. After the scan it copies the first group and then the second group back into the array addressed by DP `$2A`. The relative order within each group follows the original scan order; this helper does not compare names, costs, or spell IDs, and does not deduplicate entries. It therefore changes the pointed-to list order rather than only producing a separate display list. The routine's caller-populated DP `$2A` and all paths that invoke this sorter remain separate questions, so this does not establish that every saved member list is sorted on every open.
+The menu sort at `$82:B3AD` makes that grouping an in-place stable partition of the 36-byte array addressed through DP `$2A`: it scans slots from index 0 upward, skips `$FF`, saves each ID, temporarily writes `$FF` into that slot, reads the spell's byte `$08` through `$81:F404`, and appends the ID to one of two scratch arrays according to bit `$40`. After the scan it copies the first group and then the second group back into the array addressed by DP `$2A`. The relative order within each group follows the original scan order; this helper does not compare names, costs, or spell IDs, and does not deduplicate entries. It therefore changes the pointed-to list order rather than only producing a separate display list.
+
+## Selected-member pointer path
+
+The list-input handler routes its internal states 9 and 5 to `$82:B60A`; that handler proceeds only for spell-list mode 2 and a party count greater than one. It advances/wraps `WRAM_MENU_SPELL_MEMBER`, skips member entries whose character-record byte `+$0F` has bit `$04` set, and publishes the selected member index to `WRAM_MENU_LIST_INDEX`. It then reads a byte from `$8E:D8BB` indexed by that list index into `WRAM_MENU_SPELL_LIST_ID` and calls `$82:B5ED` (`Lufia2MenuPrepareSpellMember`).
+
+`$82:B5ED` copies `WRAM_MENU_SPELL_MEMBER` to DP `$22` and calls `$82:9971` (`Lufia2PartySelectActiveEquipmentMember`). `$82:9971` doubles DP `$22`, reads the corresponding 16-bit entry from `WRAM_MENU_PARTY_CHARACTER_OFFSET`, and stores that member-record offset into DP `$2A`. `$82:B5ED` reads MP from member offset `+$13`, then adds `$96` to DP `$2A`. On this path, DP `$2A` therefore addresses the selected member's 36-byte learned-spell array, and a later `$82:B3AD` invocation partitions that member record in place. The complete first-open initialization path and proof that every sorter entry begins with this setup are not established in the current source trace.
 
 ### Distinct event-grant and shop-storage paths
 
@@ -64,8 +70,10 @@ The battle-script spell-action handler reads a spell ID operand, obtains the cos
 - `lib/lufia2-decomp/src/item/item_records.c`
 - `lib/lufia2-decomp/src/item/menu_application.c`
 - `lib/lufia2-decomp/src/menu/menu_list_actions.c`
+- `lib/lufia2-decomp/src/menu/menu_list_controls.c`
 - `lib/lufia2-decomp/src/menu/menu_list_sort.c`
 - `lib/lufia2-decomp/src/menu/menu_screen.c`
+- `lib/lufia2-decomp/src/party/party_refresh.c`
 - `lib/lufia2-decomp/src/menu/menu_shop_spell.c`
 - `lib/lufia2-decomp/src/party/capsule_abilities.c` (shared learn-selected-spell routine)
 - `lib/lufia2-decomp/src/battle/battle_script.c`
