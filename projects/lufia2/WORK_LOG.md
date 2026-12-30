@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$3F` index boundaries
+
+Expanded the actual-VM capsule-ability jump fixtures from indices 2/3 to 0, 1, 2, 3, 8, 9, and 255 with synthetic ability mask `$05`. Only indices 1 and 3 branch; both cursor outcomes are checked. The edge fixtures confirm the 8-bit mask arithmetic, not authored script values or retail capsule data. The battle VM harness passes 148 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke.
+
 ## 2026-12-30 — Battle opcode `$3D` child boundaries
 
 Added the three actual-VM `$3D` boundary cases: without a child callback, execution hands off at `$85:B470` before consuming the effect byte; child unwind returns at `$85:BD57` after consuming it; and a child returning with M16 hands off at `$85:BD5B`. Together with the synthetic child-return success case, the battle VM harness passes 143 scenarios. The aggregate runner passes 51 C harnesses plus resource smoke. These fixtures establish wrapper control flow only; native effect rendering and retail effect IDs remain unverified.
