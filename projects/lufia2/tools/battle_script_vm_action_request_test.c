@@ -294,6 +294,57 @@ static int RunF450MaskCase(uint8_t mask, uint8_t initial, uint8_t expected) {
     return ok;
 }
 
+static int RunAverageActorStatCase(uint8_t battler_mask, uint16_t first,
+                                   uint16_t second, uint16_t expected,
+                                   int expect_handoff) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x4eu);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u); /* global destination selector */
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0x07u); /* stat-offset table index */
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x4eu, 0xb81cu);
+    Write(&bus, 0x7ff44eu, battler_mask);
+    Write16(&bus, 0x7e0a13u, 0u); /* zero context selects $0A80 bases */
+    Write16(&bus, 0x7e0a80u, 0x1000u);
+    Write16(&bus, 0x7e0a82u, 0x1100u);
+    Write16(&bus, 0x859e47u + 2u * 7u, 0x0020u);
+    Write16(&bus, 0x7e1020u, first);
+    Write16(&bus, 0x7e1120u, second);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = expect_handoff
+        ? result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+          result.pc == 0x85c23eu && cpu.resume_pc == 0x85c23eu &&
+          Read16(&bus, 0x7e00bbu) == 0x8003u &&
+          Read(&bus, 0x7e00bdu) == 0x96u
+        : result.flow == LUFIA2_EXECUTION_RETURNED &&
+          result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
+          Read16(&bus, 0x7e00bbu) == 0x8004u &&
+          Read(&bus, 0x7e00bdu) == 0x96u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM AVERAGE_ACTOR_STAT failed: flow=%u pc=$%06X resume=$%06X value=$%04X cursor=$%04X expected=$%04X\n",
+            result.flow, result.pc, cpu.resume_pc, Read16(&bus, 0x7ff40eu),
+            Read16(&bus, 0x7e00bbu), expected);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -361,12 +412,14 @@ int main(void) {
     }
     passed += (unsigned)RunF450MaskCase(0x5fu, 0xa5u, 0x4fu);
     passed += (unsigned)RunF450MaskCase(0x80u, 0x35u, 0x35u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 5u) {
+    passed += (unsigned)RunAverageActorStatCase(0x01u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x00u, 10u, 11u, 0u, 1);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 7u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 5u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 7u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, and result flags)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, and group-stat average)\n",
            passed);
     return 0;
 }

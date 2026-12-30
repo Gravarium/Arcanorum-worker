@@ -29,9 +29,13 @@ This report extends the partial fixed-layout map with variable operations, group
 | `$13` | `AVERAGE_TARGET_STAT` | 2 | Destination variable selector, then stat-offset byte. Computes the target-side group result and writes through the first selector. |
 | `$14` | `WRITE_TARGET_STAT` | 2 | First selector supplies the value read; second byte selects the target stat offset. The group helper applies the value to the target mask. |
 | `$15` | `AVERAGE_LOCAL_STAT` | 2 | Destination selector, then stat-offset byte. Local target choice comes from `$0A52`, not another script operand. |
-| `$4E` | `AVERAGE_ACTOR_STAT` | 2 | Destination selector, then stat-offset byte; resolves the actor-side group and writes the result. |
+| `$4E` | `AVERAGE_ACTOR_STAT` | 2 | Destination selector, then stat-offset-table index; resolves selected actor-side slots and writes the arithmetic mean through the destination selector. |
 
 The two operands are read before the group calculation. If the selected group count is zero, the helper returns a handoff at `$85:C23E` or `$85:C28E`; the cursor has already consumed both script operands. That source-level exit is distinct from an authored battle result.
+
+For `$4E`, the dispatch target is `$85:B81C`. The handler reads the stat-offset selector through `$85:9E47`, takes the actor-side byte from `$7F:F44E`, and visits the six low mask bits. Each set bit is resolved by the battle script slot selector against the zero-context (`$0A80`) or active-context (`$0A64`) base table. It adds the selected unsigned 16-bit stat to a 24-bit scratch sum and increments an 8-bit member count. A one-member group copies the low word directly; a larger group supplies count and the 24-bit sum to the shared divide helper, then writes the quotient through the first operand's variable selector. No rounding adjustment is visible in this path. A zero-member group hands off at `$85:C23E` after consuming both operands.
+
+The VM harness now has a `$4E` single-member case and an empty-group handoff case. The single-member case exercises a synthetic table entry and writes its 16-bit value through global selector 0. A two-member exploratory fixture reached sum `$0015` and count 2 for values 10 and 11, but its division result did not match the expected mean; this is not counted as a passing case. The divide helper's call-state fixture is therefore still open, and multi-member `$4E` behavior is source-traced but not runtime-validated by this harness.
 
 ## Party-byte operations
 
