@@ -217,6 +217,25 @@ int main(void) {
     }
     if (bus.bytes[0x11a4u] != 0xa5u) return fail("selected form isolation", 0u, bus.bytes[0x11a4u], 0xa5u);
     ++checks;
+    /* A special-form state keeps bit $08; the refresh routine indexes it raw. */
+    const unsigned special_state_id = 4u;
+    const uint8_t special_state = 0x09u;
+    const uint8_t special_state_type = 0xb9u;
+    bus.bytes[0x11a3u] = (uint8_t)special_state_id;
+    bus.bytes[0x11bbu + special_state_id] = special_state;
+    bus.bytes[0x8ee485u + special_state] = special_state_type;
+    Lufia2ExecutionResult special_state_refresh =
+        Lufia2CapsuleRefreshSelectedForm(&memory, &cpu);
+    if (special_state_refresh.flow != LUFIA2_EXECUTION_RETURNED)
+        return fail("special-state form refresh flow", special_state_id,
+                    special_state_refresh.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11a6u + special_state_id] != special_state_type)
+        return fail("special-state raw table index", special_state_id,
+                    bus.bytes[0x11a6u + special_state_id], special_state_type);
+    if (bus.bytes[0x11a4u] != 0xa5u)
+        return fail("special-state selected form isolation", special_state_id,
+                    bus.bytes[0x11a4u], 0xa5u);
+    checks += 3u;
     for (unsigned feed_id = 0u; feed_id < 7u; ++feed_id) {
         const unsigned meter = 0x11c2u + feed_id;
         bus.bytes[0x11a3u] = (uint8_t)feed_id;

@@ -100,6 +100,23 @@ A follow-up through the setup writers confirms the seven-slot use of the `$8E:E4
 
 This confirms the form-state array, mapped-form array, initial-level lookup, and selected-form value are distinct fields. The special-form path writes `WRAM_CAPSULE_SELECTED_FORM` (a menu/work value), while the per-ID mapping reads `WRAM_CAPSULE_FORM_STATES`; they must not be collapsed into one form ID without tracing the caller. The source does not validate the full form-state index before table access, so the five bytes before `$8E:E48A` are not, by themselves, proof of every reachable index or a complete form catalogue. The seven-byte initial-level shape is supported by both the selected-ID lookup and the next named table base at `$8E:E4CB`; values remain unavailable.
 
+### Form-state writer census and raw-index boundary
+
+The seven bytes at `$7E:11BB..$7E:11C1` have several source-confirmed writers with different effects:
+
+| Source path | Write behavior | Evidence boundary |
+| --- | --- | --- |
+| `$82:E7AA` (`Lufia2CapsuleOpenSelection`) | Writes `1` at the selected Capsule ID. | New-selection path; the selected ID comes from the menu-selection scratch byte. |
+| `$82:C2FD` (`Lufia2CapsuleReset`) | For each ID, maps zero to zero and any nonzero byte to `1`, then refreshes form/stat state. | This clears any higher bits for all seven entries; it is a normalization path, not a byte-for-byte reset. |
+| `$82:C352` (`Lufia2CapsuleSetAll`) | Writes zero to all seven bytes before setting selected ID/form work fields and refreshing. | Does not establish which later operation makes a Capsule present. |
+| `$82:CC58` (`Lufia2CapsuleApplySpecialFood`) | On a successful evolution, ORs `$08` into the selected ID's state byte; on successful reversion, ANDs the byte with `$07`. | This preserves the low three bits while setting/clearing bit `$08`; it does not write the mapped-form array directly. |
+
+The readers `$82:C515` (`Lufia2CapsuleSetForms`) and `$82:C53A` (`Lufia2CapsuleRefreshSelectedForm`) use a nonzero state byte directly as the index into `$8E:E485`; neither masks it to three bits first. Therefore, the confirmed new-selection state `1`, after a successful evolution, becomes state `9` and the refresh reader addresses `$8E:E48E`. `$8E:E48A` is the next named table base, `ROM_CAPSULE_FOOD_VALUES`. That adjacency makes the raw index boundary concrete, but does not prove a malformed access: tables could intentionally share/overlap data, and the original bytes and complete call sequence are unavailable. The player-facing form and the intended table meaning at `$E48E` remain unknown.
+
+A source-wide search of named `$11BB`/`WRAM_CAPSULE_FORM_STATES` references found these direct writer sites. This census does not exclude save restoration or other generic WRAM-copy paths that address the bytes without the symbol name.
+
+**Confirmed:** writer operations, their order, and raw byte indexing are source-derived; a synthetic reader fixture below verifies the index-9 address behavior. **Unknown:** the original value at `$8E:E48E`, whether this overlap is intentional, all reachable state-byte values outside the traced paths, and visible form behavior after evolution/reversion. No ROM or runtime comparison was used.
+
 ## Synthetic feed-classification checks
 
 The archived [capsule resume harness](../tools/capsule_resume_test.c) now adds focused checks for the `$82:C647` food classifier and `$82:C492` food-meter pointer helper. On a synthetic memory bus it checks seven selected IDs map to `$7E:11C2 + ID`, item ID `$35` takes the special-food carry branch, the configured synthetic per-ID reversion item takes the special branch, and a different synthetic item takes the ordinary-food branch. The whole harness compiles with warnings-as-errors and passes 198 checks after a fresh standalone decomp build. This does not validate any original table values or the full food-tier/particle/evolution sequence, and does not use a ROM.
@@ -107,9 +124,9 @@ The archived [capsule resume harness](../tools/capsule_resume_test.c) now adds f
 
 ## Synthetic form-state mapping check
 
-The same harness now exercises `Lufia2CapsuleRefreshSelectedForm` for seven selected IDs using synthetic form-state/table bytes. It verifies the per-ID source field is used as the table index, the mapped value lands in the matching per-ID form byte, and the separate selected/menu form value is not overwritten. The cases are controlled fixtures; they do not establish original form-state values or table contents.
+The same harness exercises `Lufia2CapsuleRefreshSelectedForm` for seven selected IDs using synthetic form-state/table bytes. A new state-`$09` fixture confirms the routine uses that byte directly as the index, reads the synthetic byte at `$8E:E48E`, and writes the result to the selected ID's mapped-form slot while leaving the selected/menu field alone. These controlled fixtures establish the source arithmetic only; they do not establish original form-state values or table contents.
 
-The harness also calls `Lufia2CapsuleApplyFoodUnit` with a synthetic child dispatcher. It checks that odd particle-count values apply one staged unit and even values leave the meter/amount untouched, across all seven selected IDs; that a meter at `$1F` increments to `$20`; and that a meter already at `$20` does not rise while the staged amount still decreases. The full harness passes 241 checks with strict compiler warnings. These tests cover the unit helper only, not the integrated menu, amount table, or visual animation flow.
+The harness also calls `Lufia2CapsuleApplyFoodUnit` with a synthetic child dispatcher. It checks that odd particle-count values apply one staged unit and even values leave the meter/amount untouched, across all seven selected IDs; that a meter at `$1F` increments to `$20`; and that a meter already at `$20` does not rise while the staged amount still decreases. The full harness passes 244 checks with strict compiler warnings. These tests cover the unit helper only, not the integrated menu, amount table, or visual animation flow.
 
 ## Feed-item to meter and form-check sequence
 
