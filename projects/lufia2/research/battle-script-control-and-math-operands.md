@@ -57,6 +57,8 @@ Actual-VM `$15` now exercises both `$0A:52` branches. With `$0A:52=0`, mask `$01
 
 Actual-VM `$16–$18` cases verify 16-bit in-place `AND`, `OR`, and `XOR`: `$F0F0 & $0FF0 = $00F0`, `$F0F0 | $0FF0 = $FFF0`, and `$AAAA ^ $0F0F = $A5A5`. The XOR right operand is read through the tagged-variable encoding. All cases write back through the same selected variable and verify cursor/CPU restoration. These checks cover representative values only; exhaustive truth-table testing and authored script reachability are not claimed.
 
+Actual-VM `$19–$1B` cases verify nine unary inputs. `$19` ABS preserves positive `$1234`, maps `$FFFE→$0002`, and leaves `$8000` unchanged because its 16-bit negation wraps. `$1A` NEGATE maps `1→$FFFF` and `$FFFF→1`, with `$8000` wrapping to itself. `$1B` SIGN maps zero to zero, positive `$7FFF` to 1, and negative `$8000` to `$FFFF`. Each opcode reads and writes one selected global variable, consumes the one-byte selector, and returns with expected CPU state. These fixtures establish the tested 16-bit edge behavior, not all local-variable contexts or authored operands.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
