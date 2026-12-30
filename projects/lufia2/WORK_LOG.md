@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Capsule ability group extraction
+
+Added actual-VM `$40` checks for every one-hot packed source bit 0–15 across forms 1–6. Outputs match the recovered three-bit group slice; `$FFFF` at forms 6, 7, and 255 yields `$01`, `$00`, `$00`. These validate source arithmetic with synthetic words, not retail flags or reachable form range. The battle VM harness passes 498 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke.
+
 ## 2026-12-30 — Populated battle popup filters
 
 Added actual-VM popup-slot cases with type `$03`: explicit mode `$01` is accepted and increments `$7E:4F0A`; fixed mode `$04` rejects it and leaves the count at zero. Both check cursor and CPU restoration. The battle VM harness passes 399 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. Other type/mode combinations and visible popup output remain unverified.

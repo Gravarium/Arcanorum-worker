@@ -1679,6 +1679,19 @@ int main(void) {
     passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
     passed += (unsigned)RunPopupSlotFilter(1u, 0x03u, 1u);
     passed += (unsigned)RunPopupSlotFilter(4u, 0x03u, 0u);
+    for (unsigned form = 1u; form <= 6u; ++form) {
+        for (unsigned bit = 0u; bit < 16u; ++bit) {
+            const uint16_t packed = (uint16_t)(1u << bit);
+            const unsigned shift = 3u * (form - 1u);
+            const uint16_t expected = shift < 16u
+                ? (uint16_t)((packed >> shift) & 7u) : 0u;
+            passed += (unsigned)RunCapsuleAbilities(
+                (uint8_t)form, packed, expected);
+        }
+    }
+    passed += (unsigned)RunCapsuleAbilities(6u, 0xffffu, 0x0001u);
+    passed += (unsigned)RunCapsuleAbilities(7u, 0xffffu, 0x0000u);
+    passed += (unsigned)RunCapsuleAbilities(255u, 0xffffu, 0x0000u);
     for (unsigned ability_index = 0u; ability_index <= 255u; ++ability_index) {
         const uint8_t mask = ability_index == 0u ? 0x80u
             : ability_index <= 8u ? (uint8_t)(1u << (ability_index - 1u))
@@ -1760,9 +1773,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 361u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 460u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 361u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 460u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

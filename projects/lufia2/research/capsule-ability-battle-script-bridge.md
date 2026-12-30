@@ -22,6 +22,8 @@ The saved learned-skill word per Capsule is at `$7E:11CA + 2*selectedID`. `party
 
 The helper does not read the ROM availability mask or the ability-name record. It returns saved learned bits. Separately, `CapsuleSkillMask` and `Lufia2CapsuleBuildAbilityMask` select a form-dependent availability mask from `$8E:D8C3`; `Lufia2CapsuleReadAbilityByte` combines that mask with the Capsule record's skill slots, and `Lufia2CapsuleUnlockAbility` adds a bit to the same learned-flags word. Availability, learned state, and ability-record text are separate stages.
 
+Synthetic actual-VM fixtures exhaust each of the 16 source-word one-hot bits across forms 1–6. The extracted result matches `(word >> (3 * (form - 1))) & 7` for those cases. With word `$FFFF`, form 6 returns `$01`, while forms 7 and 255 return zero after the 16-bit shifts. This validates the recovered slice arithmetic for the tested width/form space, not the retail learned word or whether forms 7/255 are reachable. The existing form-zero fixture returns zero from `$FFFF` after the source's 16-bit decrement loop.
+
 ## Battle opcode behavior
 
 - `$40 CAPSULE_ABILITIES` computes the three learned bits for the selected ID/form and writes the result through its one-byte battle-script variable selector.
