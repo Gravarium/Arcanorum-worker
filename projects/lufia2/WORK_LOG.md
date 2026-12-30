@@ -1388,3 +1388,7 @@ Extended the equipment modifier harness with `$82:F76B/$82:F7B4/$82:F7FD` prepar
 ## Unequip transfer fixture
 
 Added `tools/inventory_equipment_unequip_test.c` against the pinned `$82:F8DC` source routine. Synthetic cases check insertion into an empty entry, incrementing an existing quantity-4 stack, rejecting a matching stack at 99, and rejecting a full 96-entry inventory. The failure cases preserve records and skip the empty-slot scan where appropriate. The harness now passes 14 checks, and the full strict-warning runner passes all 33 C harnesses. These are source-only synthetic cases; authored tables, original ROM behavior, and equip/replace/swap transactions remain open.
+
+## Empty-slot equipment equip fixture
+
+Added `tools/inventory_equipment_equip_test.c` for `$82:F925` with the actual `$82:FAD0` quantity-subtract helper dispatched as a synthetic child. Six checks cover masked item ID assignment, decrementing a quantity-three stack, and clearing the inventory slot after equipping the final unit. The full strict-warning runner passes all 34 C harnesses. This does not cover occupied-target replacement/swap or authored item records.

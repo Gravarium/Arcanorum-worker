@@ -65,6 +65,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Party equipment modifier synthetic test](tools/party_equipment_modifier_test.c)
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Equipment unequip synthetic harness](tools/inventory_equipment_unequip_test.c)
+- [Equipment equip synthetic harness](tools/inventory_equipment_equip_test.c)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item record flag consumers](research/item-record-flag-consumers.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
@@ -460,7 +461,7 @@ build/lufia2-party-stat-growth-limits-test
 
 ## Reproducible equipment modifier arithmetic checks
 
-`tools/party_equipment_modifier_test.c` uses synthetic member/item records and a child fixture to check all seven independent 16-bit accumulator sums, per-word wraparound, width-state handoff, and the complete six-slot rebuild loop. Its 64 checks passed as part of the full 33-harness run. It also checks preview prepare/add/subtract without mutating equipped modifiers. `tools/inventory_equipment_unequip_test.c` adds 14 source-only checks across empty-slot insertion, existing-stack merge, the 99-unit stack limit, and a full 96-slot inventory. Neither fixture uses original item data; equip, replace, and swap transaction fixtures remain open.
+`tools/party_equipment_modifier_test.c` uses synthetic member/item records and a child fixture to check all seven independent 16-bit accumulator sums, per-word wraparound, width-state handoff, and the complete six-slot rebuild loop. Its 64 checks passed as part of the full 34-harness run. It also checks preview prepare/add/subtract without mutating equipped modifiers. `tools/inventory_equipment_unequip_test.c` adds 14 source-only checks across empty-slot insertion, existing-stack merge, the 99-unit stack limit, and a full 96-slot inventory. `tools/inventory_equipment_equip_test.c` checks six source-only conditions for equipping from a stack and consuming the last item. Neither fixture uses original item data; replacement and swap transaction fixtures remain open.
 
 From the archive checkout root after initializing submodules:
 
