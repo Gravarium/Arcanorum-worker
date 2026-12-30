@@ -38,6 +38,12 @@ class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
             ["00 C2", "00 5A", "00 A7", "00 A9", "00 A7", "00 A9",
              "00 00", "00 80", "80 FE", "00 A9"],
         )
+        self.assertEqual(
+            [row["opcodes"] for row in inventory["unjoined_targets"]],
+            [[0x24, 0x25, 0x26], [0x29, 0x2A, 0x2B], [0x32],
+             list(range(0x35, 0x36)) + list(range(0x40, 0x50)), [0x58],
+             [0x86], [0x8A], [0x8B], [0x8C, 0x8D], [0x92, 0x93]],
+        )
 
 
 if __name__ == "__main__":

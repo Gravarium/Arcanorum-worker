@@ -1747,3 +1747,5 @@ Correction to the preceding note: checking the assembled USA listing directly sh
 
 
 Rechecked the generated program manifest alongside the assembler output: it labels the nine `$00` entrypoints `brk_at`/`structural_poison` and the `$81:A1CA` self-branch as a one-instruction native node. This records the current generated build's treatment of the listing; it does not establish what values occur in authored effect streams. The inventory output now reports both data-run classification and assembled entry bytes.
+
+Mapped the ten unjoined handler destinations back to their table IDs: `$24–$26`, `$29–$2B`, `$32`, `$35` and `$40–$4F`, `$58`, `$86`, `$8A`, `$8B`, `$8C–$8D`, and `$92–$93`. Added the mapping to the report and regression coverage. These are table routes only; authored-stream use is still unverified.

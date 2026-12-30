@@ -143,6 +143,8 @@ def collect(source_root: Path) -> dict:
         "unjoined_targets": [
             {
                 "target": row["target"],
+                "opcodes": [entry["opcode"] for entry in rows
+                            if entry["target"] == row["target"]],
                 "listing_entry_bytes": row["listing_entry_bytes"],
                 "game_data_run": row["game_data_run"],
             }
@@ -177,7 +179,8 @@ def main() -> int:
             details = ", ".join(
                 f"{row['target']} ({row['game_data_run']['kind_name']} run "
                 f"{row['game_data_run']['index']}, listing bytes "
-                f"{row['listing_entry_bytes']})"
+                f"{row['listing_entry_bytes']}, opcodes "
+                f"{','.join(f'{opcode:02X}' for opcode in row['opcodes'])})"
                 for row in data["unjoined_targets"]
             )
             print("unjoined targets: " + details)
