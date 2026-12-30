@@ -63,3 +63,17 @@ I reran the search against the whole materialized checkout at root commit `8c0c3
 This confirms the previous bounded project-text result and improves the search scope; it does not search strings encoded inside the US ROM or prove that no script refers to Arek under numeric IDs. `Lufia2IntroNmi` at `$80:92A4` still only establishes the known title-logo state handlers in its reconstructed C path. Unknown state-table targets hand off to the original execution path, so this function cannot rule out narrative content elsewhere.
 
 **Evidence class:** confirmed lexical results in the pinned checkout; original-ROM scene/trigger conclusion remains unknown. **Validation:** source inspection and exact whole-word text search only; no ROM/runtime check.
+
+## Follow-up: raw ASCII scan of opaque project assets
+
+Added `tools/scan_arek_binary_assets.py` to make the binary-side lexical check repeatable. It scans selected opaque asset formats under the pinned upstream checkout (`.bps`, `.ips`, `.bin`, `.png`, `.bmp`, `.raw`, `.dat`, `.sfc`, `.smc`, `.spc`) for raw case-insensitive ASCII fragments `arek`, `arec`, and `daos`, skipping `.git` and `build` directories. The current checkout contains 22 such files (3,506,133 bytes); the scan found zero raw-term-hit files.
+
+This is only a byte-string inventory. It does not decode BPS source/target ROMs, compressions, encoded Japanese text, or pixels, and cannot identify unnamed character artwork. It adds no evidence for or against numeric trigger IDs or a hidden narrative scene. No original ROM is present in the scanned upstream subtree.
+
+Reproduce from the archive root:
+
+```sh
+python3 projects/lufia2/tools/scan_arek_binary_assets.py
+```
+
+**Evidence class:** confirmed raw ASCII absence in the selected checked-in opaque files only. **Validation:** tool run against the pinned checkout; no ROM/runtime check.
