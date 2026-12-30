@@ -75,11 +75,11 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 
 ## Synthetic arithmetic fixture
 
-[`tools/party_equipment_modifier_test.c`](../tools/party_equipment_modifier_test.c) calls the source-level `Lufia2PartyAccumulateEquipmentModifiers` helper with synthetic party/item records. Its 18 checks cover seven independent 16-bit sums, wraparound without carry leaking into the next modifier, and the 8-bit-accumulator boundary handoff without a write. The full harness runner compiled and passed all 32 C harnesses with `-std=c11 -Wall -Wextra -Wpedantic -Werror`. This validates the selected arithmetic helper and fixture only; it does not exercise item loading, six-slot rebuild, equip/replace/unequip transactions, original values, or ROM/runtime behavior.
+[`tools/party_equipment_modifier_test.c`](../tools/party_equipment_modifier_test.c) calls both `Lufia2PartyAccumulateEquipmentModifiers` and `Lufia2PartyRebuildEquipmentModifiers` with synthetic party/item records and a fixture child dispatcher. Its 33 checks cover seven independent 16-bit sums, wraparound without carry leaking into the next modifier, the width-boundary handoff without a write, and the six-slot rebuild: ascending slot order, empty-slot skips, 9-bit item-ID masking, item-record child loads, and the final seven accumulated words. The full harness runner compiled and passed all 32 C harnesses with `-std=c11 -Wall -Wextra -Wpedantic -Werror`. This validates source-defined rebuild flow with synthetic item values; it does not test the original item loader/table, equip/replace/unequip transactions, original values, or ROM/runtime behavior.
 
 ## Open work
 
 1. Confirm semantic names for the seven item-record word ordinals against a complete record schema and original data; the direct readers and derived-output join are source-mapped above.
 2. Audit indirect/computed equipment-slot writes and computed/table-driven calls to `$82:F846` / `$82:994E`; the explicit direct source call edges are inventoried in the transfer-path report.
-3. Extend synthetic coverage to item loading, empty and occupied slots in the six-slot rebuild, and comparison add/subtract; the direct accumulator sum/wrap and width boundary now have fixtures.
+3. Add comparison-preview add/subtract fixtures and, where a lawful fixture is available, extend into equip/replace/unequip transaction paths; synthetic six-slot item-load/rebuild and direct accumulator arithmetic now have coverage.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.

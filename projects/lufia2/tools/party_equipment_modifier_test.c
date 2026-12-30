@@ -9,13 +9,22 @@ enum {
     WRAM = 0x7e0000u,
     MEMBER_RECORD = WRAM + 0x1000u,
     ITEM_RECORD = WRAM + 0x0b77u,
+    ITEM_ID_ADDRESS = WRAM + 0x0a06u,
     DP_EQUIPMENT_MEMBER = 0x2au,
+    EQUIPMENT_SLOTS = 0x66u,
     MEMBER_MODIFIERS = 0x86u,
     ITEM_MODIFIERS = 0x1eu,
     MODIFIER_COUNT = 7u
 };
 
 typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct RebuildFixture {
+    TestBus *bus;
+    const Lufia2Memory *memory;
+    uint16_t item_modifiers[512][MODIFIER_COUNT];
+    uint16_t loaded_ids[6];
+    unsigned loaded_count;
+} RebuildFixture;
 
 static uint32_t canonical_address(uint32_t address) {
     const uint8_t bank = (uint8_t)(address >> 16);
@@ -44,6 +53,46 @@ static void write_u16(TestBus *bus, uint32_t address, uint16_t value) {
 static uint16_t read_u16(const TestBus *bus, uint32_t address) {
     return (uint16_t)(bus->bytes[canonical_address(address)] |
         ((uint16_t)bus->bytes[canonical_address(address + 1u)] << 8));
+}
+
+static uint8_t rebuild_child(void *context, Lufia2CpuState *cpu,
+                             uint32_t target, uint32_t site, uint8_t frame) {
+    RebuildFixture *fixture = context;
+    Lufia2ExecutionResult result;
+    cpu->program_bank = (uint8_t)(target >> 16);
+    switch (target) {
+    case 0x82f6a4u:
+        result = Lufia2PartyClearSecondaryModifiers(fixture->memory, cpu);
+        break;
+    case 0x82f703u:
+        result = Lufia2PartySelectEquipmentSlot(fixture->memory, cpu);
+        break;
+    case 0x82f710u:
+        result = Lufia2PartyLoadEquipmentItem(
+            fixture->memory, cpu, rebuild_child, fixture);
+        break;
+    case 0x82f722u:
+        result = Lufia2PartyAccumulateEquipmentModifiers(fixture->memory, cpu);
+        break;
+    case 0x81f1c5u: {
+        const uint16_t id = (uint16_t)(read_u16(fixture->bus, ITEM_ID_ADDRESS) & 0x01ffu);
+        if (fixture->loaded_count >= 6u || frame != 3u)
+            return 0u;
+        fixture->loaded_ids[fixture->loaded_count++] = id;
+        for (unsigned i = 0u; i < MODIFIER_COUNT; ++i)
+            write_u16(fixture->bus, ITEM_RECORD + ITEM_MODIFIERS + 2u * i,
+                      fixture->item_modifiers[id][i]);
+        result = (Lufia2ExecutionResult){LUFIA2_EXECUTION_RETURNED, 0x81f1c8u, 0u};
+        break;
+    }
+    default:
+        return 0u;
+    }
+    if (result.flow != LUFIA2_EXECUTION_RETURNED)
+        return 0u;
+    cpu->stack = (uint16_t)(cpu->stack + frame);
+    cpu->program_bank = (uint8_t)(site >> 16);
+    return 1u;
 }
 
 static void init_cpu(Lufia2CpuState *cpu, TestBus *bus) {
@@ -121,6 +170,43 @@ int main(void) {
     if (read_u16(&bus, MEMBER_RECORD + MEMBER_MODIFIERS) != 0x1234u)
         return fail("handoff did not write", 0u,
             read_u16(&bus, MEMBER_RECORD + MEMBER_MODIFIERS), 0x1234u);
+    checks += 2u;
+
+    init_cpu(&cpu, &bus);
+    RebuildFixture rebuild = {.bus = &bus, .memory = &memory};
+    const uint16_t equipped_ids[6] = {5u, 0u, 9u, 5u, 0x0207u, 0u};
+    for (unsigned slot = 0u; slot < 6u; ++slot)
+        write_u16(&bus, MEMBER_RECORD + EQUIPMENT_SLOTS + 2u * slot,
+                  equipped_ids[slot]);
+    for (unsigned id = 0u; id < 512u; ++id)
+        for (unsigned i = 0u; i < MODIFIER_COUNT; ++i)
+            rebuild.item_modifiers[id][i] = (uint16_t)(id + 3u * i);
+    result = Lufia2PartyRebuildEquipmentModifiers(
+        &memory, &cpu, rebuild_child, &rebuild);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f863u)
+        return fail("six-slot rebuild flow", 0u, result.pc, 0x82f863u);
+    ++checks;
+    if (rebuild.loaded_count != 4u)
+        return fail("nonempty item loads", 0u, rebuild.loaded_count, 4u);
+    ++checks;
+    const uint16_t expected_ids[4] = {5u, 9u, 5u, 7u};
+    for (unsigned i = 0u; i < 4u; ++i) {
+        if (rebuild.loaded_ids[i] != expected_ids[i])
+            return fail("slot order or item mask", i,
+                rebuild.loaded_ids[i], expected_ids[i]);
+        ++checks;
+    }
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i) {
+        const uint16_t expected_sum = (uint16_t)(2u * (5u + 3u * i) +
+            (9u + 3u * i) + (7u + 3u * i));
+        const uint16_t got = read_u16(
+            &bus, MEMBER_RECORD + MEMBER_MODIFIERS + 2u * i);
+        if (got != expected_sum)
+            return fail("six-slot modifier sum", i, got, expected_sum);
+        ++checks;
+    }
+    if (cpu.stack != 0x1ff0u || cpu.program_bank != 0x82u)
+        return fail("rebuild CPU return", 0u, cpu.stack, 0x1ff0u);
     checks += 2u;
 
     printf("party equipment modifier test: %u checks passed\n", checks);

@@ -1376,3 +1376,7 @@ Extended the direct refresh caller inventory to include default-record initializ
 ## Equipment modifier arithmetic harness
 
 Added `tools/party_equipment_modifier_test.c` for the source-defined seven-word accumulator helper. All 18 synthetic checks pass for normal per-word sums, independent 16-bit wrap, and boundary handoff without writes. The shared runner compiled/passed all 32 C harnesses with strict warnings as errors. No ROM or runtime data was used; six-slot rebuild and transaction fixtures remain open.
+
+## Six-slot equipment rebuild fixture
+
+Extended the same harness with child dispatch for clear modifiers, select/load slot, synthetic item-record load, and accumulation. It now checks slot-order item IDs, empty-slot skips, nine-bit ID masking, the six-slot loop, seven output sums and state return. All 33 harness checks pass; all 32 C harnesses pass. Updated README, coverage, state and report. Original item-table values and transaction behavior remain unverified.
