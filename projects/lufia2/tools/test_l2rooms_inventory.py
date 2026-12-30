@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import pathlib
+import csv
 import struct
 import tempfile
 import unittest
@@ -61,6 +62,24 @@ class L2RoomsInventoryTests(unittest.TestCase):
         self.assertTrue(result["payload_crc32_valid"])
         self.assertFalse(result["rom_file_was_checked"])
 
+    def test_details_preserve_map_directory_metadata(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "fixture.l2rooms"
+            path.write_bytes(make_asset())
+            result = inventory.inspect(path, include_details=True)
+        self.assertEqual(result["map_details"], [{
+            "map_id": 0x1234,
+            "width": 8,
+            "height": 8,
+            "kind": 1,
+            "paint_band": 8,
+            "codec": 0,
+            "paint_record_count": 0,
+            "payload_size": 64,
+            "bg1_void_mode": 0,
+            "bg2_void_mode": 0,
+        }])
+
     def test_valid_codec2_minimum_decoded_size(self):
         result = self.inspect_bytes(
             make_asset(codec=2, count=1, encoded_size=1, decoded_size=5)
@@ -80,6 +99,18 @@ class L2RoomsInventoryTests(unittest.TestCase):
     def test_compressed_decoded_size_range_enforced(self):
         with self.assertRaisesRegex(ValueError, "decoded paint size"):
             self.inspect_bytes(make_asset(codec=2, count=1, encoded_size=1, decoded_size=8))
+
+    def test_checked_in_metadata_csv_matches_asset_details(self):
+        project = pathlib.Path(__file__).resolve().parents[1]
+        asset = project / "upstream/Lufia2SNESRecomp/assets/widescreen/lufia2.l2rooms"
+        csv_path = project / "research/l2rooms-v6-map-records.csv"
+        expected = inventory.inspect(asset, include_details=True)["map_details"]
+        with csv_path.open(encoding="utf-8", newline="") as source:
+            actual = [
+                {key: int(value) for key, value in row.items()}
+                for row in csv.DictReader(source)
+            ]
+        self.assertEqual(actual, expected)
 
 
 if __name__ == "__main__":

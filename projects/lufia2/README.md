@@ -38,6 +38,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
 - [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
+- [L2RD v6 per-map metadata inventory](research/l2rooms-v6-map-records.csv)
 - [World-map movement and vehicle state](research/world-map-vehicle-movement.md)
 - [World-map encounter selection and battle handoff](research/world-map-encounter-selection.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)

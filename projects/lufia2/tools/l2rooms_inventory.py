@@ -24,7 +24,7 @@ def u32(data: bytes, offset: int) -> int:
     return struct.unpack_from("<I", data, offset)[0]
 
 
-def inspect(path: pathlib.Path) -> dict[str, object]:
+def inspect(path: pathlib.Path, *, include_details: bool = False) -> dict[str, object]:
     data = path.read_bytes()
     if len(data) < HEADER_SIZE or data[:4] != b"L2RD":
         raise ValueError("not an L2RD file or truncated header")
@@ -53,6 +53,7 @@ def inspect(path: pathlib.Path) -> dict[str, object]:
     maps_with_paints = 0
     paint_records = 0
     payload_bytes = 0
+    map_details: list[dict[str, int]] = []
 
     for index in range(map_count):
         entry = directory_offset + index * DIRECTORY_SIZE
@@ -93,10 +94,23 @@ def inspect(path: pathlib.Path) -> dict[str, object]:
         maps_with_paints += count > 0
         paint_records += count
         payload_bytes += payload_size
+        if include_details:
+            map_details.append({
+                "map_id": map_id,
+                "width": width,
+                "height": height,
+                "kind": kind,
+                "paint_band": band,
+                "codec": codec,
+                "paint_record_count": count,
+                "payload_size": payload_size,
+                "bg1_void_mode": u16(payload, 20),
+                "bg2_void_mode": u16(payload, 28),
+            })
 
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate map IDs in directory")
-    return {
+    result: dict[str, object] = {
         "path": str(path),
         "asset_sha256": hashlib.sha256(data).hexdigest(),
         "embedded_rom_sha256_reference": expected_rom_sha,
@@ -114,14 +128,21 @@ def inspect(path: pathlib.Path) -> dict[str, object]:
         "payload_bytes": payload_bytes,
         "payload_crc32_valid": True,
     }
+    if include_details:
+        result["map_details"] = map_details
+    return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("asset", type=pathlib.Path, help="path to assets/widescreen/lufia2.l2rooms")
+    parser.add_argument(
+        "--details", action="store_true",
+        help="include each host-side map metadata record in the JSON output",
+    )
     args = parser.parse_args()
     try:
-        result = inspect(args.asset)
+        result = inspect(args.asset, include_details=args.details)
     except (OSError, ValueError, struct.error) as error:
         print(f"l2rooms_inventory: {error}", file=sys.stderr)
         return 2

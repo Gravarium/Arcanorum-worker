@@ -198,6 +198,8 @@ The host settings report includes the `snesrecomp` parser at revision `678b0656d
 
 Added regression coverage for the field-event route inventory. The test verifies all 162 enum handler names appear across the main, actor/object, condition, compare, and cell-operation routes; verifies per-route counts `57/71/17/12/9`; and checks that the only multi-route names are the four script-cost-prefixed actor/object handlers. The full Python inventory suite passed 12 tests. This is a source inventory check, not a byte-level `$80:E5A4` ROM table or authored-script reachability test.
 
+Extended the L2RD v6 inventory CLI with `--details` and captured all 98 metadata rows in `research/l2rooms-v6-map-records.csv`. Each row includes the host metadata's map ID, dimensions, kind, paint band, codec, patch count, payload size, and BG1/BG2 void-mode codes. The CSV is explicitly not an original-ROM map catalog; a regression test re-derives and compares it against the checked-in asset. All 14 Python inventory tests passed.
+
 
 ## INI write-side follow-up
 

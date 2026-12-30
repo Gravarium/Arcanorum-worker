@@ -32,7 +32,7 @@ A reproducible inventory with `tools/l2rooms_inventory.py` found:
 - All 98 entries use an 8-cell paint band. 17 maps have sparse paint records (2,706 records total); 81 map payloads use codec 0 and 17 use codec 2.
 - Asset SHA-256: `e670e56c7403da2d89221a925150cd097090ce9dbd204b3dc0d724ba4652cac3`.
 - The file's internal CRC32 validates. Its header embeds intended ROM SHA-256 `7c34ecb16c10f551120ed7b86cfbc947042f479b52ee74bb3c40e92fdd192b3a`. This is metadata inside the asset, not a hash computed from a ROM present in this workspace; the ROM itself was not checked.
-- The parser uses a 64-byte header and 48-byte directory entries. Each selected payload is MAP6, with layer fill modes, extension/repeat settings, and sparse paint data. The renderer accepts only defined block/sentinel values and checks patch blocks against the loaded runtime map's block count.
+- The parser uses a 64-byte header and 48-byte directory entries. Each selected payload is MAP6, with layer fill modes, extension/repeat settings, and sparse paint data. The renderer accepts only defined block/sentinel values and checks patch blocks against the loaded runtime map's block count. The reproducible per-record listing is in [`l2rooms-v6-map-records.csv`](l2rooms-v6-map-records.csv); it records ID, dimensions, kind, band, codec, paint count, payload size, and the two void-mode bytes. Those are metadata properties, not original-ROM map geometry or map names.
 
 The second asset `assets/widescreen/lufia2.l2mp` is a sparse margin-art pack. Its loader selects an intro asset or battle-scene asset ID and composites that art around captured frames; it is not map geometry or map content.
 
@@ -44,7 +44,7 @@ From the checkout:
 python3 projects/lufia2/tools/l2rooms_inventory.py assets/widescreen/lufia2.l2rooms
 ```
 
-The tool checks the L2RD v6 header, directory and payload ranges, MAP6 payload headers, CRC32, record uniqueness, and paint-size bounds, then prints a JSON inventory. It explicitly emits `rom_file_was_checked: false`.
+The tool checks the L2RD v6 header, directory and payload ranges, MAP6 payload headers, CRC32, record uniqueness, and paint-size bounds, then prints a JSON inventory. Add `--details` to include all per-record metadata; the CSV above is derived from that option. It explicitly emits `rom_file_was_checked: false`.
 
 ## Limits and next evidence
 
