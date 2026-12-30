@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exhaustive Ancient Cave mean arithmetic
+
+Extended the Cave RNG harness across all 65,025 pairs of reachable scaled outputs 0–254. At bound `$FF`, random bytes 1–255 realize those outputs; the mean helper matches `((first + second) mod 256) >> 1` for every pair and advances the RNG index twice. The complete Cave helper harness passes 130,568 checks; aggregate runner passes 51 C harnesses plus resource smoke. The test verifies helper arithmetic, not authored generator sequences.
+
 ## 2026-12-30 — Exhaustive Ancient Cave RNG scaling
 
 Extended the Cave random helper harness across every byte bound and draw byte (65,536 pairs). The result always matches the Mode 7 high-byte product `floor(bound * draw / 256)` and advances the table index once. Together with index, mean-wrap, and entry-context cases, the harness passes 65,543 checks; all 51 aggregate C harnesses pass. The synthetic test does not establish generator draw sequences or original-table distributions.

@@ -93,7 +93,7 @@ No table contents or generated map was reconstructed in this pass because the ex
 
 ## Ancient Cave random helper harness
 
-The harness calls the exported Cave random-below, random-index, and random-mean helpers over a synthetic bus. The bus emulates only the Mode 7 multiply result and supplies controlled bytes from the RNG table. It exhausts all 65,536 `(bound, random-byte)` pairs and confirms `floor(bound * random_byte / 256)` plus exactly one RNG-index advance for every pair. Other checks confirm random-index doubling as 8-bit `$FE->$FC` with X16 output, two draws and byte-wrapped mean `$FE+$FE -> $FC >> 1 = $7E`, and the invalid entry-bank handoff at `$83:9E1B`; total harness count is 65,543. This verifies helper arithmetic and call context, not Cave floor generation, real RNG tables, authored items, or original-ROM output.
+The harness calls the exported Cave random-below, random-index, and random-mean helpers over a synthetic bus. The bus emulates only the Mode 7 multiply result and supplies controlled bytes from the RNG table. It exhausts all 65,536 `(bound, random-byte)` pairs and confirms `floor(bound * random_byte / 256)` plus exactly one RNG-index advance for every pair. It also exhausts all 65,025 pairs of reachable scaled bytes 0–254 through the mean helper at bound `$FF`; every result equals `((first + second) mod 256) >> 1`, including all wrapped sums, and advances the RNG index twice. Other checks confirm random-index doubling as 8-bit `$FE->$FC` with X16 output and invalid entry-bank handoff at `$83:9E1B`; total harness count is 130,568. This verifies helper arithmetic and call context, not Cave floor generation, real RNG tables, authored items, or original-ROM output.
 
 ## Entry snapshot and exit restore contract
 

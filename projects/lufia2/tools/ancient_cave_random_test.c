@@ -122,6 +122,33 @@ int main(void) {
     }
     checks += 2u;
 
+    for (unsigned first = 0u; first <= 254u; ++first) {
+        for (unsigned second = 0u; second <= 254u; ++second) {
+            init_cpu(&cpu);
+            cpu.accumulator = 255u;
+            bus.m7a = 0u;
+            bus.m7b = 0u;
+            bus.m7a_high_next = false;
+            /* With bound $FF, draw s+1 scales to every reachable byte s (0..$FE). */
+            bus.bytes[RANDOM_TABLE + 1u] = (uint8_t)(first + 1u);
+            bus.bytes[RANDOM_TABLE + 2u] = (uint8_t)(second + 1u);
+            bus.bytes[RANDOM_INDEX] = 0u;
+            const uint8_t expected = (uint8_t)(first + second) >> 1;
+            const Lufia2ExecutionResult mean =
+                Lufia2CaveDrawRandomMean(&memory, &cpu);
+            if (mean.flow != LUFIA2_EXECUTION_RETURNED ||
+                (uint8_t)cpu.accumulator != expected ||
+                bus.bytes[RANDOM_INDEX] != 2u) {
+                fprintf(stderr,
+                        "scaled-byte mean exhaustive mismatch: first=%u second=%u got=$%02x expected=$%02x index=$%02x\n",
+                        first, second, (unsigned)(uint8_t)cpu.accumulator,
+                        expected, (unsigned)bus.bytes[RANDOM_INDEX]);
+                return 1;
+            }
+            checks++;
+        }
+    }
+
     init_cpu(&cpu);
     cpu.accumulator = 255u;
     bus.bytes[RANDOM_TABLE + 1u] = 255u;
