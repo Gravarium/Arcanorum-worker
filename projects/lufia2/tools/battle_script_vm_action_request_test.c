@@ -929,6 +929,45 @@ static int RunCompareJump(uint8_t opcode, uint16_t left, uint16_t right,
     return ok;
 }
 
+static int RunRandomJump(uint8_t threshold, uint8_t random_byte, int taken) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x05u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, threshold);
+    Write16(&bus, SCRIPT_ADDRESS + 2u, 0x0010u);
+    Write(&bus, SCRIPT_ADDRESS + 4u, 0x00u);
+    Write(&bus, SCRIPT_ADDRESS + 0x10u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x05u, 0xb582u);
+    Write(&bus, 0x7e0559u, 0u); /* next random byte will be index 1 */
+    Write(&bus, 0x7e0522u, random_byte);
+    const uint8_t scaled = (uint8_t)(((uint16_t)0xffu * random_byte) >> 8);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const uint16_t expected_cursor = taken ? 0x8011u : 0x8005u;
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read(&bus, 0x7e0559u) == 1u &&
+        Read16(&bus, 0x7e00bbu) == expected_cursor &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u &&
+        ((scaled < threshold) == (taken != 0));
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM RANDOM_JUMP failed: threshold=%u random=%u scaled=%u taken=%d cursor=$%04X expected=$%04X\n",
+            threshold, random_byte, scaled, taken,
+            Read16(&bus, 0x7e00bbu), expected_cursor);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
     Write(bus, 0x7e11a4u, form);
@@ -1123,12 +1162,16 @@ int main(void) {
     passed += (unsigned)RunCompareJump(0x0au, 0xfffeu, 0xffffu, 0, 1);
     passed += (unsigned)RunCompareJump(0x0bu, 0xffffu, 0xffffu, 1, 1);
     passed += (unsigned)RunCompareJump(0x0bu, 1u, 0xffffu, 0, 1);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 51u) {
+    passed += (unsigned)RunRandomJump(0u, 0u, 0);
+    passed += (unsigned)RunRandomJump(128u, 0u, 1);
+    passed += (unsigned)RunRandomJump(128u, 255u, 0);
+    passed += (unsigned)RunRandomJump(255u, 255u, 1);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 55u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 51u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 55u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition and signed/equality jumps, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/signed/equality and random jumps, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }

@@ -32,6 +32,8 @@ Actual-VM cases also cover both polarities of `$06` (`JUMP_IF_EQUAL`) and `$07` 
 
 Signed cases now exercise `$08–$0B` as well. Fixtures cover positive greater/less, equal exclusions/inclusions, and comparisons across `$7FFF/$8000` plus negative values `$FFFF/$FFFE`. Since encoded value bit 15 marks a variable, negative right operands are supplied through global variable 0 and the left operand through global variable 1; this keeps the comparison words' encoding valid while exercising signed N/V behavior. All cases verify taken/fallthrough cursor and CPU state. This remains source execution on synthetic data, not authored battle scripts.
 
+`$05` (`RANDOM_JUMP`) now has actual-VM fixtures at thresholds 0, 128, and 255. It reads one threshold byte, calls the shared random-scale helper with bound 255, and branches when the scaled byte is strictly below the threshold; otherwise it consumes the relative word and falls through. With one seeded random-table byte, the fixtures check scaled value 0 and 254, the threshold extremes, random-index increment, and taken/fallthrough cursors. The test validates deterministic seeded input to the live RNG implementation; it does not validate game seeding or authored threshold values.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
