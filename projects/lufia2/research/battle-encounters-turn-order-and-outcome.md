@@ -67,7 +67,7 @@ Row offset `$17` writes `$11DE`. In battle, nonzero gates the special-party grid
 ### Action-type dispatch
 
 - `Lufia2BattleDispatchAction` at $81:A832 requires M=8, X=16, decimal mode off, direct page zero, program bank $81, data bank $97, and a valid stack range. It calls the target-mask preparation routine, writes the result back to staged action data, then checks the actor's status against the no-turn mask before dispatch.
-- The dispatcher masks staged action type with $1F, doubles it, and reads a 16-bit handler address from the pointer table at $81:A867. The source maps these handler entry points:
+- The dispatcher masks staged action type with $1F, doubles it, and reads a 16-bit handler address from the pointer table at $81:A867. The complete 32-row USA-listing table is extracted and joined to 18 unique function names in [the action-type dispatch report](battle-action-type-dispatch-table.md); all 32 table entries are named. The source handler entry points are:
 
 | Entry | Source handler |
 | --- | --- |
