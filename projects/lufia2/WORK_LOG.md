@@ -1139,3 +1139,7 @@ Followed the `$81:EC56` default-record initialization entry into `InitializeReco
 ## Packed-counter fresh PC start boundary
 
 Joined the counter report to the existing pinned-PC startup evidence in the save/SRAM report: `SnesInit` takes a hard-reset path that zeros the full `$20000`-byte WRAM, which includes `$7F:F080`. Thus the counter region starts zero on that fresh PC cold-start path, even though the game's default-record buffer clear does not touch it. Host console reset follows the snapshot restore path instead. Original-hardware power-on contents and all writes before a new-game save remain unverified. No test or ROM/runtime check was added.
+
+## Capsule-feed counter increment gate
+
+Refined the non-shop counter writer at `$82:C6D0`: after the selected stack removal at `$82:FAD0` and the `$82:C647` carry branch, the caller tests loaded item-field bit `$8000`; only the clear-bit route increments the selected item counter by one before continuing into food-tier selection. Updated the packed-counter report with the call ordering and explicit unknown semantic label/reason. This is a source-level branch trace; no gameplay table values, test, ROM or runtime comparison were added.
