@@ -86,6 +86,12 @@ The generic action-record loader at `$85:CDE5` (`Lufia2BattleLoadActionRecord`) 
 
 `tools/battle_action_record_parameter_copy_test.c` exercises the extracted `$85:CDE5` byte-copy span in chunks of 5, 5, and 2 bytes, matching the helper's bounded step size. With a synthetic DP `$B8` pointer to `$7F:F44E`, it checks all 12 copied bytes, including offsets `+8/+9`, cursor advancement, return boundary, and the byte after the record. The test verifies the copy contract only. It does not seed `$85:9EEC` from retail data, establish the caller's DP `$B8` initialization, or prove that this selected record is the one used by a reachable Capsule turn.
 
+### Selected-turn follow-up is a separate Capsule actor route
+
+The selected-turn branch at `$81:A79A` writes action type `$0F`, which the `$81:A867` table maps to `Lufia2BattleFollowupAction` at `$81:AF37`. That follow-up routine checks actor marker `$10` (the Capsule marker). For that marker it bypasses the party-weapon record read and transfers the 16-bit direct-page register D to the parameter at `$F456` with `TDC`; it then writes action type `1` (`BATTLE_ACTION_ATTACK`) and returns to `$81:A832` for dispatch. `FollowupContext` requires D=`$0000`, and each follow-up child return is checked for direct page still zero, so this modeled branch writes parameter `$0000`. This is a source-visible Capsule-actor special case, but it produces the ordinary Attack action type. It is not the Capsule action handler, which is selected by action types `$0B` and `$1B` in the action-type table.
+
+This narrows the producer question: a selected-turn Capsule actor has a distinct follow-up Attack parameter path with source parameter zero, while the producer/record values for the separate `$0B/$1B` CapsuleAction handler remain unestablished. Whether the selected-turn bit reaches this actor in authored play, and any retail table/record values, remain unknown.
+
 - **Confirmed:** the handler input location, 16-bit parameter width, doubled lookup index, table base, low/high-byte split, effect-ID destination, and common action-runner call are source-defined. Generic action-record loading copies 12 bytes from the selected source record.
 - **Unknown:** which table rows are used by Capsule actions, who writes the reachable Capsule action-record parameter in original encounters, the values and meanings in `$97:F63B`, and complete target/effect semantics. The action table bytes are outside the currently available evidence; no ROM/runtime check was made.
 
