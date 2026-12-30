@@ -1,0 +1,62 @@
+import hashlib
+import unittest
+
+from rom_map_event_index import (
+    ROM_BYTES,
+    extract,
+    lorom_offset,
+    map_row,
+    normalize_rom,
+)
+
+
+def put8(rom: bytearray, bank: int, address: int, value: int) -> None:
+    rom[lorom_offset(bank, address, len(rom))] = value
+
+
+def put16(rom: bytearray, bank: int, address: int, value: int) -> None:
+    put8(rom, bank, address, value & 0xFF)
+    put8(rom, bank, address + 1, value >> 8)
+
+
+class RomMapEventIndexTests(unittest.TestCase):
+    def test_lorom_offsets_for_event_and_header_tables(self):
+        self.assertEqual(lorom_offset(0x8F, 0x8000), 0x078000)
+        self.assertEqual(lorom_offset(0xCF, 0xFCBC), 0x27FCBC)
+
+    def test_extracts_independent_map_event_and_resource_domains(self):
+        rom = bytearray(ROM_BYTES)
+        map_id = 0x4D
+        event_entry = 0x8000 + map_id * 3
+        put16(rom, 0x8F, event_entry, 0x1234)
+        put8(rom, 0x8F, event_entry + 2, 2)
+        put16(rom, 0x91, 0xB8B5 + map_id * 2, 0x4567)
+
+        header_entry = 0xFCBC + map_id * 3
+        put16(rom, 0xCF, header_entry, 0xABCD)
+        put8(rom, 0xCF, header_entry + 2, 0x96)
+        put8(rom, 0xCF, 0xF90E + map_id, 1)
+        put16(rom, 0xCF, 0xF9FE + map_id * 2, 1)
+
+        row = map_row(bytes(rom), map_id)
+        self.assertEqual(row["event_base"], {"bank": 0x91, "address": 0x9234})
+        self.assertEqual(row["map_parameter"], 0x4567)
+        self.assertEqual(row["header_pointer"], 0xABCD)
+        self.assertEqual(row["header_bank"], 0x96)
+        self.assertEqual(row["primary_resource_id"], 0x126)
+        self.assertEqual(row["second_resource_id"], 0x163)
+
+    def test_missing_event_base_sentinel_and_header_normalization(self):
+        rom = bytearray(ROM_BYTES)
+        map_id = 0x22
+        put16(rom, 0x8F, 0x8000 + map_id * 3, 0xFFFF)
+        self.assertIsNone(map_row(bytes(rom), map_id)["event_base"])
+
+        normalized, header = normalize_rom(b"H" * 0x200 + bytes(rom))
+        self.assertEqual(header, 0x200)
+        self.assertEqual(len(normalized), ROM_BYTES)
+        self.assertEqual(hashlib.sha256(normalized).digest(), hashlib.sha256(rom).digest())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,6 +26,8 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field event object-region and object-area opcode family](research/event-object-region-area-opcode-family.md)
 - [Arek appearance and hidden-trigger evidence check](research/arek-appearance-and-hidden-trigger-evidence.md)
 - [Arek/Daos raw ASCII asset scanner](tools/scan_arek_binary_assets.py)
+- [ROM map/event crosswalk extractor](tools/rom_map_event_index.py): reads source-defined per-map table rows when the matching ROM is available; synthetic tests are in [test_rom_map_event_index.py](tools/test_rom_map_event_index.py).
+- [ROM map/event extractor method and limits](research/rom-map-event-index-extractor.md)
 - [Poker hand evaluation](research/poker-hand-evaluation-source-map.md)
 - [Card-table rounds and payouts](research/card-table-round-and-payout-source-map.md)
 - [Board-game session and payouts](research/board-game-session-and-payout-source-map.md)
