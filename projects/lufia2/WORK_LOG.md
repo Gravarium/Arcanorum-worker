@@ -1560,3 +1560,8 @@ Followed SRAM bits `$02/$03` through title selection into `$7E:1559` and into `L
 ## Save-window style-table listing gap
 
 Checked the USA listing around `Lufia2SavePrepareSlotDisplay`: it contains the indexed read `LDA $82EFAF,X` and then resumes at `org $82EFB5`, leaving `$82:EF AF..EF B4` unrepresented. The mapped caller makes X the two-bit value times two and applies no range clamp. The six-byte gap could hold three words, but no bytes are supplied, and value 3 would read from `$82:EF B5`; authored value reachability and actual table data remain unknown. Updated the save report, state, and coverage with the gap and hypothesis separated.
+
+
+## First-run INI template and reset scope
+
+Re-read `EnsureDefaultConfig` / `EnsureDefaultPlatformConfig` and documented their exact compiled first-run values by section. Existing files return before open/write, so this path is creation-on-absence, not an in-program settings reset. Confirmed the template's default `Reset = Ctrl+r` is the console snapshot reset, which preserves SRAM and does not rewrite either INI. Replaced the stale “Next verification” note after verifying that parser, migration, write-side, and reset traces are already recorded below/in the linked save report. Remaining limits are actual-user-file behavior and fault-injection. Updated host report, project state, and coverage; no files outside the project archive were touched and no runtime test was run.

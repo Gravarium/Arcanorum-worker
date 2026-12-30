@@ -10,6 +10,23 @@ Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, es
 - `EnsureDefaultConfig` creates `config.ini` only when it is absent. `EnsureDefaultPlatformConfig` similarly creates `platform.ini` only when absent, with `[Video] VSync = 1`. The inspected host path has no command that deletes or rewrites either entire file to factory defaults on request.
 - The default `[KeyMap] Reset = Ctrl+r` binding is a console reset command, not a settings reset.
 
+## Exact first-run INI template
+
+`EnsureDefaultConfig` returns immediately when `config.ini` already exists. If it is absent, it writes this compiled template (comments and section formatting are omitted; grouped keys follow the source order):
+
+| Section | Key | First-run value |
+| --- | --- | --- |
+| General | `SkipLauncher`, `DisplayPerfInTitle`, `DisableFrameDelay` | `0`, `0`, `0` |
+| Graphics | `WindowScale`, `Fullscreen`, `IgnoreAspectRatio`, `DisplayAspect`, `OutputMethod`, `LinearFiltering`, `Shader` | `3`, `0`, `0`, `4:3`, `OpenGL`, `0`, empty |
+| Graphics | `VisualPreset`, `HDMode7`, `HDMode7Filter`, `HDMode7Perspective`, `HideBottomScanline`, `MotionInterpolation` | `CleanHD`, `2x`, `Off`, `On`, `On`, `Off` |
+| Graphics | `PresentRate`, `PresentRateHz`, `NewRenderer`, `NoSpriteLimits`, `Widescreen` | `Guest`, `0`, `0`, `0`, `1` |
+| Sound | `EnableAudio`, `AudioFreq`, `AudioChannels`, `AudioSamples` | `1`, `32040`, `2`, `512` |
+| Lufia2Features | `FixSoundMenu`, `AchievementKey` | `1`, `F10` |
+| GamepadMap | `EnableGamepad1`, `EnableGamepad2`, `GamepadDeadzone` | `true`, `false`, `10000` |
+| KeyMap | `Reset`, `Fullscreen`, `Pause`, `PauseDimmed`, `Turbo`, `DisplayPerf`, `ToggleRenderer`, `SaveStateMenu`, `Rewind` | `Ctrl+r`, `Alt+Return`, `Shift+p`, `p`, `Tab`, `f`, `r`, `F11`, `F12` |
+
+Other listed key-map actions are empty by default (`Load`, `Save`, `ToggleWidescreen`, `WindowBigger`, `WindowSmaller`, `VolumeUp`, `VolumeDown`); gamepad buttons are stored separately in `keybinds.ini`. `EnsureDefaultPlatformConfig` likewise leaves an existing `platform.ini` alone and creates only `[Video] VSync = 1` when absent. Several Lufia feature keys are omitted from the template and use the explicit reader fallbacks described below: language uses the language selector's default; Frue enable and Foomy default off; achievement sound defaults on; visibility uses its local fallback. Thus removing either INI while the application is closed and then starting it recreates the absent-file template, but the source does not expose a live whole-file reset action.
+
 ## Launcher Restore Defaults availability
 
 The pinned launcher UI does include a **Restore Defaults** button and confirmation modal. The button is shown only when `launcher_model_can_restore_defaults` is true; the model sets that flag only if `RecompLauncherCGameInfo.default_settings` is non-null.
@@ -38,9 +55,9 @@ When the core state generation changes, `ObserveStateGeneration` invalidates der
 
 Do not equate the host's Ctrl+R console reset with clearing game saves or restoring launcher settings. The source documents the config-file recreation-on-absence path; no active INI reset command is defined for this Lufia host.
 
-## Next verification
+## Remaining host-config verification
 
-Next, map the exact SRAM migration/save/load paths and parser fallback behavior. Runtime checks still require an authorized ROM/save fixture.
+The generic parser, Lufia-specific read fallbacks, key-scoped write behavior, reset callback, SRAM migration, and shutdown write path are now traced in the sections below and the linked save report. Still unverified are write/snapshot fault-injection outcomes, behavior against an actual user `config.ini`/`platform.ini`, and full file-path behavior under alternate launch options. These checks do not require a game ROM; no live settings files or fault-injection fixtures were present in this workspace.
 
 
 ## Lufia-specific INI read and fallback behavior
