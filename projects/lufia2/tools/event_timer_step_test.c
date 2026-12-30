@@ -69,6 +69,28 @@ int main(void) {
     result = Lufia2FieldEventTimerStep(&memory, &cpu, 0x80cbf9u);
     if (!expect_pc("find slot 1", result, 0x80cc09u)) return 1;
     checks += 4u;
+
+    /* Exhaust the first timer byte and its decrement/due/disarm behavior. */
+    for (unsigned value = 0u; value <= 255u; ++value) {
+        memset(bus.bytes + 0x7fd18cu, 0, 8u);
+        init_cpu(&cpu);
+        bus.bytes[0x7fd18cu] = (uint8_t)value;
+        result = Lufia2FieldEventTimerStep(&memory, &cpu, 0x80cbaeu);
+        const uint8_t expected_timer = (value & 0x80u)
+            ? (uint8_t)(value - 1u) : (uint8_t)value;
+        const uint32_t expected_pc = value == 0x81u
+            ? 0x80cbccu : 0x80cbbdu;
+        if (!expect_pc("exhaustive timer byte", result, expected_pc)) return 1;
+        if (bus.bytes[0x7fd18cu] != expected_timer ||
+            bus.bytes[0x7fd18du] != 0u) {
+            fprintf(stderr,
+                    "timer byte $%02X: slot0=$%02X expected=$%02X slot1=$%02X\n",
+                    value, bus.bytes[0x7fd18cu], expected_timer,
+                    bus.bytes[0x7fd18du]);
+            return 1;
+        }
+        ++checks;
+    }
     printf("event timer step checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;

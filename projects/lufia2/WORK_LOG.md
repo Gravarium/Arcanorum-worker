@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exhaust event timer byte transitions
+
+Extended `event_timer_step_test.c` over every 8-bit initial timer value for slot 0. Only `$81` reaches the due handoff after becoming `$80`; other armed bytes decrement, `$80` disarms to `$7F`, and unarmed bytes remain unchanged. The timer-step harness now passes 268 checks; the aggregate runner passes 51 C harnesses plus resource smoke. This verifies the reconstructed step contract on synthetic memory, not map-script reachability or real-time cadence.
+
 ## 2026-12-30 — Exhaust event point-index byte arithmetic
 
 Extended the `$9D/$9E` actual-interpreter harness across all 256 third-operand byte values in both copy directions, using the `$FB` value passthrough. This covers all 256 calculated 8-bit point indexes under `($FB-$E0 + addend) mod 256`; the harness now passes 516 checks. Aggregate runner passes 51 C harnesses plus resource smoke. Computed indexes outside the declared 64-entry point tables are synthetic address checks only; original script usage and runtime memory safety remain unknown.
