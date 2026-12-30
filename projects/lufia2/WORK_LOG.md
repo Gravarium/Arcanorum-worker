@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$24`
+
+Added actual-VM `$24` coverage with a synthetic selector row mapping selector 0 to record offset `$40`. The script's `$1234` word and `$A5` byte land at `$7F:F48E/$7F:F490`, with all four operand bytes consumed. The fixture explicitly does not claim that the offset or selector is present in retail data. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 124 scenarios. No original ROM/runtime was used.
+
 ## 2026-12-30 — Battle opcode `$23`
 
 Added an actual-VM `$23` step-setup case using operand `$1234`. It confirms `$F462=$EDCC` by 16-bit negation, `$F45A/$F464=$20`, two operand bytes consumed, and no write to the pre-seeded action code or `$F45C`. The source's final load of A=`$0005` is therefore kept distinct from a stored action code. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 123 scenarios. No original ROM/runtime was used.

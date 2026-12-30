@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-This report traces source-visible effects and operand lengths for movement/action-state opcodes `$21`–`$23`, `$37`, `$3C`, and `$57`. Evidence is the pinned `battle_script.c` and the listing in the source basis. It records storage effects and arithmetic sequence without assigning unverified presentation meanings. No ROM-backed script sample or runtime comparison was available.
+This report traces source-visible effects and operand lengths for movement/action-state opcodes `$21`–`$24`, `$37`, `$3C`, and `$57`. Evidence is the pinned `battle_script.c` and the listing in the source basis. It records storage effects and arithmetic sequence without assigning unverified presentation meanings. No ROM-backed script sample or runtime comparison was available.
 
 ## Operand and effect map
 
@@ -11,6 +11,7 @@ This report traces source-visible effects and operand lengths for movement/actio
 | `$21` | `MOVE_SETUP` | 5 | Reads a 16-bit record value to `$F45C`, sets `$F45A=$20` and action code `$05`, resolves a 16-bit script value and stores its modular two's-complement at `$F462`, sets `$F464=$20`, then consumes one final byte. |
 | `$22` | `MOVE_BY_STATS` | 5 | Reads a word, an encoded 16-bit value, then one byte. Writes the word to `$F45C`, sets `$F45A=$01DC` and action code `$0A`, adds the encoded value to stat indices `$08` and `$11`, stores the two's-complement of the sum in `$F462`, and sets `$F464=$20`. The final byte is consumed after these stores and has no subsequent C-side state write in this handler. |
 | `$23` | `STEP_SETUP` | 2 | Reads a 16-bit word to X, stores its modular two's-complement at `$F462`, sets `$F464=$20` and `$F45A=$20`, then loads A with `$0005` without writing the action-code field in this handler. |
+| `$24` | `RECORD_WORD_BYTE` | 4 | Reads a byte selector, indexes the word-offset table at `$85:9F04`, resolves a 16-bit script value into the selected record word, then reads one byte and stores it at the following record offset. |
 | `$37` | `JUMP_BACK` | 0 | Sets action code `$01`, action argument `$0000`, and `$F464=$40`. If `$F462` is zero, it sums stats `$04` and `$0D` plus the 16-bit value at `$F4CA`, stores the two's-complement result in `$F462`, then returns. |
 | `$3C` | `EXTEND_JUMP` | 0 | Reads stat `$08`. If `$F462` is nonzero, adds that stat to the magnitude represented by `$F462`, preserving its sign, and writes the updated value back. No script operand is read. |
 | `$57` | `SCALE_ACTION` | 3 | Reads a 16-bit action-bias word and one byte. The byte is always consumed: on the matching-actor path it becomes `WRAM_PARTY_STAT_MEMBER_INDEX`; otherwise the handler's fallback path consumes it. |
@@ -24,6 +25,10 @@ The synthetic interpreter harness exercises `$21` with word `$FFFF`, literal `$7
 ## `$23` actual-VM case
 
 The synthetic `$23` fixture supplies `$1234` and confirms `$F462=$EDCC`, `$F45A=$20`, `$F464=$20`, and a two-byte cursor advance. The pre-seeded action code `$A5A5` and `$F45C` remain unchanged. The source loads A with `$0005` after writing the setup fields but does not store it to the action-code address on this path; the test makes that distinction observable. This is source execution with synthetic state, not evidence about authored use or presentation behavior.
+
+## `$24` actual-VM case
+
+The harness seeds selector 0's word-offset entry to synthetic record offset `$40`; the script then supplies value `$1234` and byte `$A5`. The actual VM writes `$1234` at `$7F:F48E..F48F` and `$A5` at `$7F:F490`, consumes all four operand bytes, and preserves action code/argument and unrelated tested fields. The offset is deliberately synthetic and does not claim a retail table value or authored selector. This case validates the selector-to-offset-to-word/byte write sequence only.
 
 ## `$57` scaling path
 
