@@ -107,3 +107,12 @@ On 2026-12-29, a fresh shallow clone of this archive was checked out with `--rec
 ## Workspace checkout boundary
 
 The authoritative, durable project area is `Arcanorum-worker/projects/lufia2/`. Its initialized `upstream/Lufia2SNESRecomp` submodule is the source checkout used for this archive. In the workspace checked on 2026-12-30, a second checkout also exists at `/workspace/Lufia2SNESRecomp`; its root commit is the same `8c0c315d036ce38f48c18c1c766c78c7082e180b`, and its tracked worktree is clean. That separate checkout is only a local build/work cache, not a second archive or the destination for new reports. Keep future Lufia-specific research, scripts, patches, progress records, and source references under `projects/lufia2/`; build outputs remain reproducible caches and are not source records.
+
+## Refreshed source harness validation (2026-12-30)
+
+From the archived submodule, configured and built the static library with:
+
+    cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+    cmake --build build/lufia2-decomp --parallel 2 --target lufia2_decomp
+
+The build succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` then compiled and passed all 35 C harnesses with `-std=c11 -Wall -Wextra -Wpedantic -Werror`. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passed all 23 Python tests. `ctest --test-dir build/audit-linux-runtime-gl --output-on-failure` exited successfully and reported no registered tests. These source-level/synthetic checks do not use ROM data and do not establish gameplay parity.

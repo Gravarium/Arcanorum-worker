@@ -1574,3 +1574,7 @@ Compared the generic runner `ParseConfigFile(filename)` comment with Lufia's act
 ## Event opcode table evidence boundary recheck
 
 Rechecked the 17 event handler constants without byte-ID comments against the pinned USA assembly listing and the complete decomp metadata/docs/source tree. `recomp/program/usa.asm:8066` contains the indirect `JMP ($E5A4,X)` instruction, while the source computes `opcode * 2` and reads the indexed 16-bit handler from bank `$80`; neither the listing nor the checked-in source tree provides the raw table payload. Updated [the bounded event report](research/event-opcode-unannotated-handler-routing.md) with the exact source/listing locations and reproducible searches. The handler addresses/routes remain confirmed source facts; all 17 script byte IDs and authored reachability remain unknown. No ROM bytes or runtime data were read.
+
+## Refreshed archive harness validation
+
+On 2026-12-30, configured and built `lufia2_decomp` from the archived submodule, compiled and passed all 35 strict-warning C synthetic harnesses, and passed all 23 Python utility tests. CTest exited successfully but reported no registered tests. Build artifacts remain in ignored workspace build directories. This confirms the current source/tool baseline only; no ROM or gameplay runtime was exercised. Exact commands and limits are in [SOURCE_BASIS.md](SOURCE_BASIS.md).
