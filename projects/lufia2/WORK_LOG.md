@@ -1686,3 +1686,7 @@ Extended `field_event_start_list_test.c` with a later available slot whose timer
 ## Event opcode-63 full-slot ordering
 
 Added `tools/event_active_slot_start_end_test.c` to execute actual `$80:CC42` event dispatch for opcode `$63` with all eight event timers marked active. The handler attempts a new event start before disarming its current slot. With current slot 0, the event's new pointer is stored in slot 0 and its timer is then cleared; with current slot 3, slot 0 remains armed and slot 3 is cleared. Ten checks pass. This confirms source ordering under synthetic occupancy only; authored opcode occurrence and ordinary-play reachability remain open. The aggregate runner passes 41 C harnesses. Updated README, event VM report, coverage and project state.
+
+## Full event timer tick dispatch harness
+
+Added `tools/event_timer_tick_dispatch_test.c` to exercise the full `Lufia2FieldEventTimerTick` path with two controlled due slots. The scripts and bank-$90 pointers are synthetic; both scripts contain only opcode `$00` mapped to the source `$80:CC42` end handler. A recording 24-bit bus verifies the order slot 0 `$81→$80`, slot 0 end `$80→$00`, then the corresponding two writes for slot 1. The call returns at `$80:CC25`, both slots are disarmed, and stack state is restored. Ten assertions pass. This proves same-tick multi-slot execution for this source fixture, not authored ROM reachability or frame cadence. Updated the event VM report, README and coverage index.

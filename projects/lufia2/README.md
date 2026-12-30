@@ -260,6 +260,17 @@ build/lufia2-event-timer-step-test
 
 The local run passed all 12 checks. It is separate from CTest, which registers no tests in the existing root build.
 
+## Reproducible full event timer tick check
+
+`tools/event_timer_tick_dispatch_test.c` calls the full `Lufia2FieldEventTimerTick` implementation with two synthetic `$81` timers and two synthetic one-byte end scripts. Its recording bus checks the exact within-tick timer write order, both script-end disarms, the returned PC, and stack restoration (ten assertions). It demonstrates the two-slot same-tick path in the current source model; it does not identify authored scripts or verify original-ROM frame cadence.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/event_timer_tick_dispatch_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-event-timer-tick-test
+build/lufia2-event-timer-tick-test
+```
+
+The current run passed all ten checks.
+
 ## Reproducible object-bit pool boundary checks
 
 `tools/object_bit_pool_boundary_test.c` calls the pinned exported object-bit set/test/clear and animation-reset helpers on a synthetic 24-bit memory bus. It verifies ID 71 maps to bit 7 of the ninth saved byte, ID 72 addresses the following byte, and reset writes bytes 0–7 from D's low byte while preserving byte 8. The ID 72 case documents the helper's unchecked address calculation; it is not evidence that an authored game event uses that ID or that the resulting adjacent byte is valid game state.

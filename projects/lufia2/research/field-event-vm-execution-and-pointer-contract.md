@@ -185,6 +185,10 @@ The extracted body has explicit handoff boundaries: decimal mode at a due timer 
 
 A small synthetic-bus harness now exercises the extracted stepping API `Lufia2FieldEventTimerStep`. It passes 12 checks for the byte transitions `$81 → $80` (due handoff), `$80 → $7F` (disarm), `$82 → $81` (countdown), two-slot continuation boundaries, and the reverse armed-slot scan. The harness and reproduction command are in [the archive README](../README.md) and [tools/event_timer_step_test.c](../tools/event_timer_step_test.c). This does not execute a resumed script or establish ROM frame cadence; it verifies the extracted step/control contract on synthetic memory only.
 
+## Full-tick multi-slot dispatch harness
+
+`tools/event_timer_tick_dispatch_test.c` calls `Lufia2FieldEventTimerTick` with two synthetic armed slots (`$81`), each pointing to a one-byte `$00` end script in bank `$90`. The opcode table maps `$00` to the source handler `$80:CC42`. A recording memory bus verifies the order of writes within the same full tick: slot 0 decrements to `$80`, slot 0's script ends and clears its timer, then slot 1 decrements and ends. The timer tick returns at `$80:CC25`, both timers are clear, and the emulated stack is restored. Ten assertions pass. This demonstrates that two due slots can actually resume in one call through the current source implementation; the scripts and pointers are synthetic and do not establish authored ROM usage or frame cadence.
+
 ## Point-offset opcodes `$83/$84`
 
 The shared handler at `$80:DAE5` reads the next script byte as a point selector, computes an 8-bit `selector - $E0` index, then reads the following byte as an offset. Opcode `$83` adds that byte to the X coordinate at `$7F:D1A3 + X` and writes the result at `$7F:D223 + X`; `$84` does the same from the Y array `$7F:D1E3` into `$7F:D263`. The handler explicitly clears carry before the 8-bit `ADC`, so the addition wraps modulo 256 and its result is written to the staging arrays; it does not write back to the source point arrays. No bounds check appears in this handler.

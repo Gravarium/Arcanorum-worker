@@ -810,3 +810,7 @@ The field event-start harness now tests allocator boundaries as well as pointer 
 
 
 Added `tools/event_active_slot_start_end_test.c`, which runs the real event script dispatcher on synthetic opcode `$63` with all eight timer slots armed. It confirms the nested start runs before current-slot end: the new event is staged in slot 0, then the current slot is disarmed; when current slot is 0, the new pointer remains but its armed timer is cleared. Ten assertions pass. This is a source behavior under controlled state; actual script bytes and all-eight reachability remain unknown. Aggregate C harnesses: 41 pass.
+
+## Current continuation: event timer full-tick dispatch
+
+Added [`event_timer_tick_dispatch_test.c`](tools/event_timer_tick_dispatch_test.c) under the Lufia II project archive. It invokes the actual `Lufia2FieldEventTimerTick` source path with two synthetic `$81` timers and two synthetic `$00` end scripts. Its recording bus confirms sequential same-tick behavior and timer writes: slot 0 decrement/end, then slot 1 decrement/end. Ten assertions pass. The run is source/harness evidence only; no commercial ROM or runtime capture was used, and authored slot occupancy/frame cadence remain unknown. The aggregate runner currently includes 41 C harnesses plus the resource codec smoke executable.
