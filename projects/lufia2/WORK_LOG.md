@@ -908,3 +908,7 @@ Joined the pinned source path from `$82:C683` item handling through food tier se
 ## Capsule food-unit synthetic validation
 
 Extended `tools/capsule_resume_test.c` with a synthetic child dispatcher for `$82:C492` and a no-op success child for the follow-up refresh call. Direct tests of `$82:CBAF` cover all seven selected IDs, odd/even particle counters, meter saturation at `$20`, and the `$1F` increment boundary. The strict C11 warnings-as-errors build against libraries from the separate workspace checkout at the exact pinned root revision passed; the harness reports 241 checks. Updated the README, coverage ledger, project state, and Capsule report. The integrated feeding/menu/animation flow, original table values, and ROM behavior remain untested.
+
+## Packed inventory consumption synthetic harness
+
+Added a 24-bit synthetic-bus harness for `Lufia2InventoryConsumeMenuItem` and its `$81:F15B` / `$81:F114` child chain. A strict C11 warnings-as-errors compile against the pinned decomp build cache passed; 17 assertions cover reverse scan precedence among duplicate stacks, one-unit partial decrement and depletion, no-match behavior, direct bulk subtraction, and stack restoration. Updated the item-use report, README, coverage ledger, and project state. The test does not execute target selection/item application or compare against a ROM.

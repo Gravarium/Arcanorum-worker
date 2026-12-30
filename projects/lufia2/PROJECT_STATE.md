@@ -521,3 +521,7 @@ The source call sequence from item selection through ordinary tier handling, foo
 ## Capsule food-unit synthetic validation
 
 Extended the archived capsule harness with a synthetic child dispatcher for `$82:C492` and `$82:D150`, then directly exercised `Lufia2CapsuleApplyFoodUnit`. A strict `-Wall -Wextra -Wpedantic -Werror` compile against the pinned-source build cache succeeded; all 241 checks passed. New assertions cover all seven ID-to-meter offsets, odd/even particle-counter behavior, `$1F→$20` increment, and no increase above `$20` while staged amount drains. This is a unit-level synthetic test, not the integrated menu/animation path or a ROM runtime check.
+
+## Packed inventory consumption synthetic validation
+
+Added `tools/item_inventory_consume_test.c` for the item-menu one-unit marker, the 96-slot reverse scan, and the packed quantity removal helper. The strict C11 warnings-as-errors build passed and the synthetic harness passed 17 checks: highest matching slot selection, duplicate stack preservation, decrement and exact depletion, no-match preservation, bulk partial/exact removal, and caller stack restoration. This does not execute item target/application or use original item data. See the reproduction command in [README.md](README.md) and limits in [the item-use report](research/item-use-and-consumption-flow.md).

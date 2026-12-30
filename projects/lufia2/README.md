@@ -122,6 +122,17 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-resume-test
 ```
 
+## Reproducible packed-inventory consumption checks
+
+`tools/item_inventory_consume_test.c` drives the menu one-item consumer through synthetic child dispatch into the requested-item scan and slot-removal helper. Its 17 checks cover last-matching-slot selection in a 96-slot inventory, duplicate stack preservation, partial decrement, exact depletion, no-match behavior, bulk removal, and stack restoration. It uses synthetic item IDs and packed quantities and does not execute item application/target selection or compare with a ROM.
+
+From the archive checkout root, after initializing the source submodule and building the decomp library as above:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_inventory_consume_test.c build/lufia2-capsule-tests/liblufia2_decomp.a build/lufia2-capsule-tests/liblufia2_resource_format.a -o build/lufia2-item-inventory-consume-test
+build/lufia2-item-inventory-consume-test
+```
+
 
 ## Reproducible battle action-record pointer checks
 

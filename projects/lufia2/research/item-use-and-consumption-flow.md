@@ -47,6 +47,10 @@ This establishes the source ordering: application occurs before the one-unit inv
 - The slot-removal routine subtracts that quantity. If a remainder remains, it writes the updated quantity with the same item ID; otherwise it clears the entry.
 - Since the menu consumer sets the one-unit marker, this path consumes one matching item per accepted target iteration. The exact behavior for duplicate stacks follows the reverse scan: the last matching entry encountered by that scan is selected.
 
+## Synthetic packed-inventory checks
+
+`tools/item_inventory_consume_test.c` uses a synthetic 24-bit bus and invokes the menu consumer through synthetic child dispatch to `$81:F15B` and `$81:F114`. Seventeen checks cover reverse selection among duplicate stacks, one-unit partial decrement and exact depletion, preservation of other matching stacks, no-match inventory preservation, explicit bulk partial subtraction, bulk exact-clear, and caller stack restoration. It was compiled with C11 warnings-as-errors against the pinned decomp static libraries and passed locally. Packed values use fixture item IDs/quantities; this is not original inventory data, not a full menu/target/application run, and not ROM/runtime parity evidence.
+
 ## Limits and open questions
 
 - Zero-effect direct-use behavior routes to `$82:AE6F`; the complete helper semantics and whether all such effects consume an item are not described here.
