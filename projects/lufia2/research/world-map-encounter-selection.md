@@ -31,7 +31,11 @@ After choosing a group it reads the current tile's world-map class through `$86:
 
 When `$7E:09E1` is nonzero, the code uses special encounter selection instead of region weights. A nonzero lock byte at `$7E:09E0` rejects. Unless previous count is `$FF`, it resets current count to zero and draws with bound 100. `$80:8299` returns the high byte of the SNES 8×8 product `random_byte × bound`, so the result is 0–99. The 8-bit compare uses decimal 40 (`$28`): results `$28..$63` are rejected, and `$00..$27` are accepted (40 possible scaled output values). Since the helper scales one uniform byte as `floor(random × 100 / 256)`, the accepted raw random-byte values are 0–102, giving `103/256` of byte inputs, not exactly 40%. A previous `$FF` skips this gate.
 
-It then draws with bound 6 and derives a table index from party level at `$7E:0BBB`: `level - 30`, clamp underflow to 0, cap values at 18, shift right once, then add the random value 0–5. It reads one group byte at `$7E:9DC7 + index` and stages encounter kind 3. Exact group-table values and story meaning of the special-encounter state remain unknown.
+### Shared vehicle-state aliases
+
+The gate's `$7E:09E1` and `$7E:09E0` addresses overlap the world-map movement routine's `WORLD_VEHICLE_ACTIVE` and `WORLD_VEHICLE_KIND` fields. The vehicle activation path `$86:A1C5` writes `$FF` to `$09E1`, then reads `$09E0` as an index into the song table at `$86:A410`; the restore path `$86:A1EC` clears `$09E1`. The encounter path therefore uses live state that is also read and written by vehicle code, rather than a separately allocated encounter flag/lock pair. This supports a state-dependent encounter branch associated with the same world-map mode, but does not identify which authored mode or vehicle the ROM data assigns. `$09E0`'s role as a nonzero encounter lock is a local branch meaning; elsewhere it is an index, so the exact value and cross-phase lifetime remain open.
+
+The branch then draws with bound 6 and derives a table index from party level at `$7E:0BBB`: `level - 30`, clamp underflow to 0, cap values at 18, shift right once, then add the random value 0–5. It reads one group byte at `$7E:9DC7 + index` and stages encounter kind 3. Exact group-table values and story meaning of the selected group remain unknown.
 
 ## Battle transition and restore
 

@@ -1279,3 +1279,8 @@ Consolidated the distinct reset effects into a comparison table in `research/hos
 ## World-map special encounter threshold notation correction
 
 Rechecked `$80:8299` in `system/random.c`: the helper multiplies its 8-bit bound by the next random byte through `$4202/$4203` and returns the product high byte, yielding 0–bound−1. `ChooseSpecialEncounter` compares this 0–99 value with decimal immediate 40 (`$28`). The gate rejects `$28..$63` and accepts `$00..$27`. Because the scaled output is `floor(byte × 100 / 256)`, accepted raw byte values are 0–102 (103/256 inputs), not exactly 40%. Corrected the report's prior `$40..$63` range, which mixed decimal and hexadecimal notation, and made the actual raw-byte probability explicit. This is pinned-source arithmetic only; no ROM/runtime test. Updated coverage and project state.
+
+
+## World-map encounter and vehicle-state alias
+
+Joined the special encounter selector to the movement/vehicle state consumers for `$7E:09E0/$09E1`. `$86:A1C5` sets `$09E1=$FF` on vehicle activation and uses `$09E0` as the `$86:A410` song-table index; `$86:A1EC` clears `$09E1` on restore. The special encounter path reads `$09E1` as its branch condition and `$09E0` as a rejection lock. Added a cross-reference to the vehicle report and documented the shared-state interpretation while leaving the exact authored vehicle/mode and group-table meaning unresolved. Source-only trace; no ROM/runtime validation.

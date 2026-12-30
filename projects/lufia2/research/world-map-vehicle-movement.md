@@ -22,7 +22,7 @@ The normal accept helper updates the active world object’s `OBJECT_MOVING` byt
 
 `$86:A1EC` restores the player object selector and copies X, Y, and pose from the return-object record at `WORLD_MAP_OBJECT_TABLE + $1D`; it rebuilds animation through its child calls, clears `$7E:09E1` and world move phase, and selects song 0. In world-scene input handling, `EnterVehicleBody` and `LeaveVehicleBody` initiate animated transitions and update target-state/resource fields; they are separate from the per-step class gate.
 
-The names used by `world_map_player.c` are context-specific aliases: `WORLD_VEHICLE_KIND = $7E:09E0` and `WORLD_VEHICLE_ACTIVE = $7E:09E1`. `world_scene.c` names the same addresses `WORLD_TARGET_STATE` and `WORLD_TARGET_PENDING`. Treat them as shared WRAM whose meaning depends on the current world-scene phase, not as permanent independent vehicle fields. The byte at `$7E:057C` and song-table payload values remain unnamed/unread in this report.
+The names used by `world_map_player.c` are context-specific aliases: `WORLD_VEHICLE_KIND = $7E:09E0` and `WORLD_VEHICLE_ACTIVE = $7E:09E1`. `world_scene.c` names the same addresses `WORLD_TARGET_STATE` and `WORLD_TARGET_PENDING`. The world encounter selector also reads `$09E1` as its special-selection condition and `$09E0` as a rejection lock. Treat these addresses as shared WRAM whose meaning depends on the current world-scene phase, not as permanently dedicated vehicle or encounter fields. The encounter/vehicle cross-reference is detailed in [world-map encounter selection](world-map-encounter-selection.md#shared-vehicle-state-aliases). The byte at `$7E:057C` and song-table payload values remain unnamed/unread in this report.
 
 ## Evidence limits
 
