@@ -920,3 +920,7 @@ Added `tools/save_record_checksum_tail_test.c` against the extracted `$85:DE6C` 
 ## Music sample cache harness
 
 Added `tools/music_sample_cache_test.c` for the extracted cache helpers in `src/system/music.c`. On a synthetic 24-bit bus it checks all 32 `$FF` clear writes, preservation of bytes on each side, descending duplicate selection, slot-zero matching, the `$FFFF` no-match sentinel, and equality against `$FF`. Strict C11 warnings-as-errors compilation and execution passed: 39 checks. Updated the audio report, README, coverage ledger and project state. The cache helper test does not use ROM sample data or exercise SPC/audio output.
+
+## Sound command input-boundary inventory
+
+Searched the pinned decompilation's C sources and public headers for `Lufia2SendSoundCommand`, `Lufia2SendImmediateSound`, and the world/battle wrappers. Recorded four distinct shared-command input contracts in the audio report: field event stream byte behind the map-flag gate, text stream byte routed through that same gate, battle effect byte through DP `$C3..$C5` with pointer increment, and world-map wrapper's incoming A value. The battle and world exported wrappers have definitions/declarations but no direct C caller found in the search; this does not exclude indirect dispatch or assembly/runtime references. No semantic names were assigned to the command bytes. Updated coverage and project state; this was static source inspection only.

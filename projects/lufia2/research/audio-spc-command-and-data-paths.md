@@ -54,3 +54,16 @@ This is control-flow and source-data-contract evidence only. No ROM-backed song/
 When the sample-list pass finds a resource value in the lookup table, `Lufia2MusicFindSample` scans cache slots from 31 down to 0. A match therefore selects the highest-numbered matching slot, which is the latest occurrence if insertion has proceeded from low to high slots. A miss returns slot `$FFFF` and retains the final slot-0 value in its result. The caller interprets the helper's `found` result as the zero flag and its miss as negative, then inserts the uncached value at the count index. This report does not establish exact source lookup values or prove any particular sample reaches the `$FF` edge case.
 
 `tools/music_sample_cache_test.c` uses synthetic cache data to test all 32 clear writes and surrounding-byte preservation, duplicate preference, slot-zero lookup, miss wrap, and comparison with `$FF`. Strict C11 warnings-as-errors build and execution passed 39 checks. The test verifies helper behavior only; it is not ROM/audio validation.
+
+## Sound command producer and entry-point inventory
+
+The shared `$80:953B` command helper has several distinct source-level inputs. A whole-source search of the pinned decompilation finds these paths:
+
+| Entry path | Input to `$80:953B` | Additional behavior | Evidence boundary |
+| --- | --- | --- | --- |
+| Field event immediate-sound handler `$80:D2BB` | One byte read from the event stream by `$80:E8B9` | `Lufia2SendImmediateSound` suppresses dispatch when map-flags bit `$02` is set; after a dispatched request it clears `$7E:17AC` | The enum value is a handler address, not a decoded script opcode ID. Details are in the [field sound report](event-immediate-sound-command-path.md). |
+| Text system command `$80:B8BD` | One byte read from the text stream at `$80:B8BF` | Routes through `$84:8775`; it calls the immediate-sound gate, so the same map-flags behavior applies | The command handler address and operand source are known; text contents and audible ID meanings are not. |
+| Battle effect wrapper `$81:9E13` | Byte loaded through the 24-bit pointer in direct-page `$C3..$C5` | Preserves Y across the child call, then increments the DP pointer by one in 16-bit mode | No direct C caller of this public wrapper was found in the pinned source search; actual script/runtime reachability is open. |
+| World-map wrapper `$86:D378` | Existing A value at wrapper entry | Calls `$80:953B` and checks the world-scene state on return; it does not fetch or rewrite a byte itself | No direct C caller of this public wrapper was found in the pinned source search; actual script/runtime reachability is open. |
+
+The shared command routine accepts only A values below `$8F`; accepted values go to `$2140`, followed by mode 4 on `$2142/$2143` and the reply wait. This joins several producer contracts to the same hardware boundary without assigning a semantic name to any byte or implying the wrappers are all used in authored game data. The search covered C source and public headers at the pinned revisions. It cannot rule out indirect dispatch, assembly-only callers, or runtime table references. No ROM-backed script or SPC run was available.
