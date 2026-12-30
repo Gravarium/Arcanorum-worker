@@ -14,7 +14,13 @@ Relevant source:
 
 `Lufia2PartyNewRecord` uses character ID `$09F2` to index the bank-$96 word table at `$96:85C0` with `2 * ID`, then adds `$85C0` to the stored word to form the source record pointer in bank `$96`. The destination is the record pointer already installed in direct page `$B2` (a long-indirect pointer in bank `$7E`). The routine writes the ID byte from `$09F2` to destination offset `$50`.
 
+`Lufia2CharacterSpritePointer` at `$81:FCE2` implements the same lookup with explicit register-width behavior: it masks A to `$00FF` in 16-bit mode, doubles it, reads a 16-bit word from bank `$96:$85C0+2*ID`, then clears carry and adds `$85C0` in 16-bit A before returning the resolved offset in X. For the full byte input domain, the table-byte address offset is `0..$01FE` (256 two-byte index positions); no local maximum-ID, table-length, or pointer-range check is present. The helper restores Y and DBR and returns with M=8/X=16. The backing layout places `$96:85C0` in `tables.dat` run 1220, but its actual relative words are unavailable. This source contract does not prove that all 256 IDs are valid character records.
+
 The same table shape is used by `Lufia2CharacterSpritePointer` and the battle sprite helpers. The encounter loader loops enemy keys in `$1345..$134A`, skips `$FF`, sets `$09F2`, installs the slot's destination record pointer in `$B2`, then calls `$81:FC0B`. Thus this record parser serves newly created party records and battle enemy records; the exact per-ID source records remain absent.
+
+## Synthetic pointer arithmetic check
+
+`tools/bank96_character_pointer_test.c` calls the actual `$81:FCE2` implementation for every byte ID `$00..$FF` using synthetic relative-pointer words. It checks the doubled table index, 16-bit base addition (including a synthetic wrapping case), return PC, Y/DBR/stack preservation, and returned width state: 1,792 assertions pass. This validates the recovered helper against controlled memory only; it does not establish any authored pointer-table values, valid character-ID set, or bank-$96 script reachability. The aggregate command is `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py`.
 
 ## Fixed source reads observed in `$81:FC0B`
 

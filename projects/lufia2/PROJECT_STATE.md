@@ -837,8 +837,12 @@ Added [`party_menu_membership_capacity_test.c`](tools/party_menu_membership_capa
 
 Added [`capsule_stat_growth_test.c`](tools/capsule_stat_growth_test.c): 9,504 assertions pass across 2,376 synthetic combinations. Source arithmetic is now explicit: rate index `stat*8 + floor(counter/16)`, compare that group with the selected form, apply 0/1/2 right shifts, accumulate in 16 bits, then shift the sum right four. Expanded [`capsule_experience_threshold_test.c`](tools/capsule_experience_threshold_test.c) to 258 passing synthetic checks: 16 levels under two fixture factors, 20 experience-range cases, and four level-up branch cases. It covers the 24-bit threshold accumulator, Mode 7 multiplier recurrence, wrap-before-cap behavior, direct cap at level 98+, the context-dependent `$113E/$1141` fields, level-up comparison/carry paths, and saved-state writes. Original factor/stat table values and retail thresholds remain unknown. Aggregate count is 44 C harnesses plus the resource-codec smoke executable.
 
-Latest workspace recheck: `tools/run_synthetic_c_harnesses.py` passed all 44 C harnesses plus the resource-codec smoke executable (45 total), and `cmake --build build/audit-linux-runtime-gl --parallel 3` completed. This remains an incremental build and synthetic source validation; the clean-configure prerequisites and original-ROM runtime checks are still open.
+Previous workspace recheck: `tools/run_synthetic_c_harnesses.py` passed all 44 C harnesses plus the resource-codec smoke executable (45 total), and `cmake --build build/audit-linux-runtime-gl --parallel 3` completed. This remains an incremental build and synthetic source validation; the clean-configure prerequisites and original-ROM runtime checks are still open.
 
 ## Enemy script table data boundary
 
 `$96:85C0` resolves to image offset `$0B05C0`, packed game-data run 1220 (`tables`, `[0x0A8000,0x0B8000)`). The code-only USA listing's zero bytes at that address are placeholders, not evidence that the bank-$96 character/script pointer table is empty. Exported `gamedata/tables.dat` and the exact ROM are absent, so entries and script content remain open. The reusable `gamedata_run_inventory.py --address 96:85c0` lookup and the battle report record this boundary.
+
+## Bank-$96 character pointer arithmetic
+
+`$81:FCE2` masks the byte ID in 16-bit A, doubles it to a 0..`$01FE` table byte offset, reads a 16-bit bank-$96 relative word, and adds `$85C0` with 16-bit arithmetic. It has no local table/ID/pointer bound check and restores Y/DBR; the actual relative words remain unavailable. New `bank96_character_pointer_test.c` checks the actual helper for all 256 synthetic IDs and register/stack state (1,792 assertions); it does not validate authored data.
