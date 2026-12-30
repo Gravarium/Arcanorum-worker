@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Trace stopped world-map arrival
+
+Added the arrival report and `tools/world_map_stopped_arrival_test.c` for the real `$86:9AB8` stopped-arrival path. Seven synthetic cases pass: mode/state/coordinate gates, success flag and DP writes, carry/return path, and boundary stops. The aggregate runner passes 58 strict-warning C harnesses plus resource smoke (59 C programs total). The paired moving-arrival entry, authored motion values and real-time cadence remain unverified; no ROM/runtime data was used.
+
 ## 2026-12-30 — Trace the world-map tile-class lookup
 
 Added `tools/world_map_tile_class_lookup_test.c` for the real `$86:9A71` implementation. Eight synthetic cases pass across all four target X/Y parity offsets in primary and secondary lists, confirming 16-bit block-index shift/add, sign-based list selection, tile-ID `5*n+1` class-record indexing and `$F0` mask, plus DBR and stack restoration. The aggregate runner passes 57 strict-warning C harnesses plus resource smoke (58 C programs total). The chosen words, tile IDs and class bytes are synthetic; no authored tables, terrain semantics, ROM bytes or gameplay runtime were verified.
