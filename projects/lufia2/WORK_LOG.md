@@ -1,8 +1,8 @@
 # Work log
 
-## 2026-12-30 — Exercise unsigned battle division by zero
+## 2026-12-30 — Exercise battle division by zero
 
-Added an actual-VM `$55` zero-divisor case with dividend 1. Under the synthetic bus's `$4206=0` behavior (quotient `$FFFF`, remainder=dividend), the 24/8 helper's two-stage conversion stores `$FEFF`. Updated the scenario-count guard so the new case must pass, not just print a failure. The VM harness passes 755 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. This is not a physical-SNES or ROM test.
+Added actual-VM zero-divisor cases for unsigned `$55` with dividend 1 and signed `$10` with positive dividend 20. Under the synthetic bus's `$4206=0` behavior (quotient `$FFFF`, remainder=dividend), the 24/8 helper's two-stage conversion stores `$FEFF` in both fixtures. Updated the scenario-count guard so new cases must pass, not just print a failure. The VM harness passes 756 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. This is not a physical-SNES or ROM test.
 
 ## 2026-12-30 — Record the runtime reset write set
 
