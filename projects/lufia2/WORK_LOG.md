@@ -1555,3 +1555,8 @@ Completed a direct-constant-address census for `$70:0000`: normal save-selection
 ## `$1559` title-to-field lifetime
 
 Followed SRAM bits `$02/$03` through title selection into `$7E:1559` and into `Lufia2SavePrepareSlotDisplay`: title mode `$1558=0` sets the initial cursor row to value+1 and indexes the save-window-style table by value*2. Followed the selected new-session path through `StartSessionMap` → `$83:85DC` (`Lufia2FieldReloadMap`) → `$83:A76D` (`Lufia2FieldRebuildSceneActors`); the rebuild visits all 32 slots and `PrepareSceneObject` writes `$FF` to `$1559+X` unconditionally. The stored title value therefore serves the save UI and is overwritten in slot 0 before the field loop on this path. Added the call/order trace and limits to save report, coverage, and project state. No ROM/runtime validation; style-table contents remain unavailable.
+
+
+## Save-window style-table listing gap
+
+Checked the USA listing around `Lufia2SavePrepareSlotDisplay`: it contains the indexed read `LDA $82EFAF,X` and then resumes at `org $82EFB5`, leaving `$82:EF AF..EF B4` unrepresented. The mapped caller makes X the two-bit value times two and applies no range clamp. The six-byte gap could hold three words, but no bytes are supplied, and value 3 would read from `$82:EF B5`; authored value reachability and actual table data remain unknown. Updated the save report, state, and coverage with the gap and hypothesis separated.
