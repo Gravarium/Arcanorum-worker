@@ -413,7 +413,7 @@ The source CTest configuration registers no decomp test because its `resource-cl
 
 ## Music resource path
 
-The [audio report](research/audio-spc-command-and-data-paths.md) now traces text song de-duplication, the `$80:941A` loader, `$3253` header check, header `+1A` branch, fixed/dynamic sample-list passes, 32-entry cache, header upload and mode `$12` handoff. The distinct prepare and play wrappers issue modes 7 and 2 after successful loading. Song/sample IDs, table bytes, SPC timing and PCM equivalence remain unknown.
+The [audio report](research/audio-spc-command-and-data-paths.md) now traces text song de-duplication, the `$80:941A` loader, `$3253` header check, header `+1A` branch, fixed/dynamic sample-list passes, 32-entry cache, header upload and mode `$12` handoff. The distinct prepare and play wrappers issue modes 7 and 2 after successful loading. A strict C11 synthetic test passes 39 checks for the 32-slot cache clear/reverse lookup helpers, including the `$FFFF` miss sentinel; authored sample values and PCM parity remain unverified. Song/sample IDs, table bytes, SPC timing and PCM equivalence remain unknown.
 
 ## Arek evidence check and archive location
 

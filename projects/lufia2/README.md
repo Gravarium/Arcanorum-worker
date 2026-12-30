@@ -353,3 +353,16 @@ cmake --build build/lufia2-save-checksum-tests --parallel 2 --target lufia2_deco
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/save_record_checksum_tail_test.c build/lufia2-save-checksum-tests/liblufia2_decomp.a build/lufia2-save-checksum-tests/liblufia2_resource_format.a -o build/lufia2-save-record-checksum-tail-test
 build/lufia2-save-record-checksum-tail-test
 ```
+
+## Reproducible music sample-cache checks
+
+`tools/music_sample_cache_test.c` verifies the 32-slot cache clear and descending lookup with synthetic bytes. The 39 checks cover all cache slots, boundary preservation, highest-slot duplicate selection, slot zero, miss wrap to `$FFFF`, and `$FF` equality. It does not test real sample IDs, the SPC driver, or audio output.
+
+From the archive checkout root after initializing submodules:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-music-cache-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-music-cache-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/music_sample_cache_test.c build/lufia2-music-cache-tests/liblufia2_decomp.a -o build/lufia2-music-sample-cache-test
+build/lufia2-music-sample-cache-test
+```

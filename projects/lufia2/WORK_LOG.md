@@ -916,3 +916,7 @@ Added a 24-bit synthetic-bus harness for `Lufia2InventoryConsumeMenuItem` and it
 ## Save checksum trailing-span harness
 
 Added `tools/save_record_checksum_tail_test.c` against the extracted `$85:DE6C` checksum routine. With a synthetic 24-bit bus and length `$0435`, the test toggles all 36 bytes at offsets `$0411..$0434` one by one and verifies every change affects the checksum. It also checks A, X, Y, DBR and stack preservation. Strict C11 warnings-as-errors build and execution passed: 41 checks. This establishes checksum coverage only; it does not reveal who writes the bytes or their intended meaning. The durable reproducer and commands are in [README](README.md#save-checksum-coverage-of-the-trailing-span).
+
+## Music sample cache harness
+
+Added `tools/music_sample_cache_test.c` for the extracted cache helpers in `src/system/music.c`. On a synthetic 24-bit bus it checks all 32 `$FF` clear writes, preservation of bytes on each side, descending duplicate selection, slot-zero matching, the `$FFFF` no-match sentinel, and equality against `$FF`. Strict C11 warnings-as-errors compilation and execution passed: 39 checks. Updated the audio report, README, coverage ledger and project state. The cache helper test does not use ROM sample data or exercise SPC/audio output.

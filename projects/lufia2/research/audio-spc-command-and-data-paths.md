@@ -46,3 +46,11 @@ The pinned host source traces the music path beyond the generic port protocol:
 - The song transfer then stages a source pointer at `$7E:2020` and destination `$4400`, sends the resource header through `$80:9911`, issues driver mode `$12`, and stores the APU port reply. `Lufia2PlaySong` later issues mode 2 only after successful loader return.
 
 This is control-flow and source-data-contract evidence only. No ROM-backed song/sample list, SPC execution, handshake timing, or PCM output was validated.
+
+## Sample cache clear and reverse lookup
+
+`src/system/music.c` keeps a 32-byte cache at WRAM `$7E:2000`. In the normal 8-bit-A/16-bit-X path, `MusicClearSampleCache` starts at slot 31 and `Lufia2MusicClearSampleSlots` writes `$FF` down through slot 0; the decrement wraps to `$FFFF`, which ends the loop. The DP sample count is separately cleared to zero.
+
+When the sample-list pass finds a resource value in the lookup table, `Lufia2MusicFindSample` scans cache slots from 31 down to 0. A match therefore selects the highest-numbered matching slot, which is the latest occurrence if insertion has proceeded from low to high slots. A miss returns slot `$FFFF` and retains the final slot-0 value in its result. The caller interprets the helper's `found` result as the zero flag and its miss as negative, then inserts the uncached value at the count index. This report does not establish exact source lookup values or prove any particular sample reaches the `$FF` edge case.
+
+`tools/music_sample_cache_test.c` uses synthetic cache data to test all 32 clear writes and surrounding-byte preservation, duplicate preference, slot-zero lookup, miss wrap, and comparison with `$FF`. Strict C11 warnings-as-errors build and execution passed 39 checks. The test verifies helper behavior only; it is not ROM/audio validation.
