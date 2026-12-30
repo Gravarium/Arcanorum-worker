@@ -501,6 +501,46 @@ static int RunSetTimer(uint16_t ticks) {
     return ok;
 }
 
+static int RunScaleActionSentinel(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x57u);
+    Write16(&bus, SCRIPT_ADDRESS + 1u, 0x0123u); /* action bias */
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x77u); /* trailing selector byte */
+    Write(&bus, SCRIPT_ADDRESS + 4u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x57u, 0xbef5u);
+    Write(&bus, 0x7ff44eu, 0x80u); /* negative actor marker skips scaling */
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e09fcu) == 0x0123u &&
+        Read16(&bus, 0x7e00bbu) == 0x8005u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM SCALE_ACTION sentinel failed: flow=%u pc=$%06X bias=$%04X cursor=$%04X\n",
+            result.flow, result.pc, Read16(&bus, 0x7e09fcu),
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -575,12 +615,13 @@ int main(void) {
     passed += (unsigned)RunUnsignedDivideCase(65535u, 1u, 65535u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
     passed += (unsigned)RunSetTimer(0x1234u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 12u) {
+    passed += (unsigned)RunScaleActionSentinel();
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 13u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 12u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 13u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, and timer)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, and scale-action skip)\n",
            passed);
     return 0;
 }
