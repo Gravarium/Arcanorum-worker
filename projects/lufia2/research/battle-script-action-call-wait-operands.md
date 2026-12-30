@@ -58,6 +58,20 @@ The same harness runs `$4A` with repeat byte `1` and byte `0`. A child callback 
 
 The VM harness runs `$4B` with no operand and checks that the popup routine receives fixed mode `$04`; it runs `$4C` with one operand byte `$02` and checks that exact mode reaches the popup routine. The first stream ends at `$96:8002`, the second at `$96:8003`, confirming the distinct instruction lengths. The 11 popup slots are zero-filled, so this checks dispatch, mode, cursor, and return-state behavior without exercising slot selection, record building, or visible popup output.
 
+## Source-derived slot acceptance matrix
+
+`Lufia2BattlePopups` scans eleven `$1E`-byte records from `$7F:F60C`; each row's byte `+0` is passed to `ShowsSlot(type, mode)`. The exact predicate in the pinned source is:
+
+| Slot byte `+0` | Accepted popup modes |
+| --- | --- |
+| `$80` | Any byte mode except `$01` and `$02` |
+| `$04` | Any byte mode except `$01`, `$02`, and `$03` |
+| `$03` | `$01` only |
+| `$02` | `$02` only |
+| Other values | Never |
+
+Consequently, `$4B`'s fixed mode `$04` selects only slot types `$80` and `$04`; `$4C` can select type `$03` with mode `$01`, type `$02` with mode `$02`, or type `$80/$04` under the remaining modes allowed above. For each accepted row, the code increments `$7E:4F0A` and advances the popup-output cursor by `$0B`; it then interprets row bytes `+2/+4` and constructs a record at `$7E:4F0B`. This table is an exact source predicate, not a catalog of authored slot records. Current harness cases leave slots empty, so this matrix has not been exercised against populated rows or checked against the commercial ROM.
+
 ## Synthetic `RETURN` cursor trace
 
 The aggregate harness now exercises opcode `$43` through the real `$85:B452` interpreter. The fixture starts the script at `$96:8000`, provides saved caller cursor `$96:8002` and saved script base `$96:8000` in the `$0A45..$0A4A` caller fields, places `$43` at `$8000`, a skipped byte at `$8001`, and `$00` at `$8002`. The return handler restores the caller cursor, cursor bank, script base, and script bank; the VM then reads the parent `$00` end instruction and returns with the cursor at `$8003`. Stack, DBR, and width restoration are checked as well.
