@@ -1506,3 +1506,7 @@ Cross-referenced `$85:93B7` into the pinned main-loop, turn execution, and actio
 ## Battle finished-bit propagation
 
 Resolved the `$80` control-byte operation in `$85:93B7`: `OpTestBits(..., set=1)` is TSB, so it sets `BATTLE_CONTROL_FINISHED`. Joined that write to `BattleRunFrame`, which clears mode bits `$01/$02` while finished and returns `BATTLE_FRAME_FINISHED` after frame/turn processing; `BattleFinishMainLoop`'s result-zero continuation is also recorded. Corrected the earlier wording that described `$80` as a test. Result labels and downstream child behavior remain unknown. Source-only trace, no ROM/runtime test.
+
+## Battle result-zero follow-through
+
+Followed the `$81:88F4` result-byte branch through `BattleFinishMainLoop`, the optional transition `$85:E7BC`, and `$81:D9E1`. Result 0 enters the reward/report routine, which performs party and Capsule experience, gold and item-reward processing; nonzero skips that routine. The transition is gated by its enable byte. This aligns result 0 with the source's no-enemy-remaining branch but does not assign localized win/loss labels or close exceptional routes. Updated the battle report and coverage. Source-only trace, no ROM/runtime check.

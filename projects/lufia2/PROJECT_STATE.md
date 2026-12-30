@@ -736,3 +736,5 @@ The shared outcome predicate `$85:93B7` is now joined to its three recovered cal
 
 
 The latest battle follow-up resolves the finish flag: `$85:93B7` sets `$80` in the battle-control byte via TSB. The main frame clears mode flags `$01/$02` while finished and exits after turn-processing; result-0 has a separate finalizer path. Result labels and child presentation semantics remain unverified.
+
+A further result-path join shows result 0 enters the optional battle transition and `$81:D9E1` reward/report routine (party/Capsule experience, gold, item reward and a battle counter); nonzero skips that finalizer route. This supports the no-enemies result branch's reward continuation without claiming every exceptional exit or localized text meaning.
