@@ -1412,3 +1412,7 @@ Rechecked the 233-byte `$FF` fill against `src/menu/menu_main_dispatch.c` and th
 ## Packed-counter direct-address search bound
 
 Repeated a symbol/literal search across the pinned decomp source and checked the USA listing. Seven source files contain the named/literal address, with the direct readers/writers and save-restore selector all accounted for in the report. Save-pack reaches the region through its save-buffer enum and shared copy helper; the USA listing contains seven explicit `$7FF080,X` instructions. This is a bounded census of named/literal accesses, not a proof against computed pointers, generic copies, or LLE paths; documentation-only, no test run.
+
+## Capsule-feed counter gate join
+
+Joined the `$82:C647` carry result to its exact branches: it is clear for item `$35` and a match in the selected Capsule's reversion-food table, and set otherwise. Only the carry-set route reaches the 16-bit item-record `$8000` test; its bit `$80` at record offset `+$0E` gates only the packed-count increment, since both outcomes continue into food-tier selection. A targeted source search found no other explicit consumer of item-record byte `+$0E`. Updated the Capsule feeding, item-record, item-flag, and packed-counter reports. Table meaning remains unknown; documentation-only, no test run.

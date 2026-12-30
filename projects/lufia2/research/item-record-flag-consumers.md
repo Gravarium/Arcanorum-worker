@@ -15,6 +15,10 @@ This report follows direct reads of the first item-record flag byte in the pinne
 
 The offsets are caller-contextual: `$0B84` is the first decoded item-record byte, while the same WRAM offset `WRAM_RECORD_BUFFER + $0D` is also used as spell MP cost in spell routines. An address match alone does not mean those spell reads are item flags. In particular, `menu_application.c` and `menu_special_effects.c` use the shared buffer offset for spell records.
 
+## Adjacent item-record byte `$0E`
+
+The Capsule-feed routine `$82:C683` also reads a 16-bit word from `WRAM_RECORD_BUFFER + $0D` and tests `$8000`, thereby testing bit `$80` in adjacent byte `+$0E`. This read occurs only after `$82:C647` classifies the item on its carry-set route: a set bit skips the increment of the saved packed-item counter, while a clear bit adds one; both routes continue into food-tier selection. A targeted search of the pinned decomp source found no other explicit consumer of `WRAM_RECORD_BUFFER + $0E`. The source establishes this one branch effect, not a global flag name or item category. See the [Capsule feeding report](capsule-monster-data-growth-and-feeding.md) for the classifier and call order.
+
 ## Source path details
 
 - The discard routine `$82:FC1F` checks `$0B84 & $20` before calling `$82:FAF4` and `$82:FC97`, then clears the selected packed inventory word with 16-bit `STZ`. The shop sell routine `$82:DEA4` loads the selected item's record and routes out before the transaction when `$0B84 & $20` is nonzero. The 19-check harness at [`tools/item_inventory_discard_test.c`](../tools/item_inventory_discard_test.c) executes allowed and protected discard cases. The separate 8-check [`shop sell lock harness`](../tools/item_shop_sell_lock_test.c) executes the protected and empty-slot sell refusal paths; no allowed sale is simulated.
