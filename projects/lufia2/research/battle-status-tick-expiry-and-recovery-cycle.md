@@ -41,7 +41,7 @@ This path only establishes the timer field and flag operation. It does not ident
 
 ## Recovery scan
 
-The recovery scan uses the same actor masks and excludes missing and downed records. It has three listed status masks: `$20`, `$10`, and `$08`. For each mask that passes its current accumulator test, the helper calls `$80:8299` with limit 7 and compares the scaled result with 4. On equality, it clears that status bit from the actor record and emits the corresponding status name and phrase indices 1, 3, or 5. Each qualifying branch has its own random call.
+The recovery scan uses the same actor masks and excludes missing and downed records. It has three listed status masks: `$20`, `$10`, and `$08`. For each mask that passes its current accumulator test, the helper calls `$80:8299` with limit 7 and compares the scaled result with 4. On equality, it clears that status bit from the actor record and emits the corresponding status name and phrase indices 1, 3, or 5. Each qualifying branch has its own random call. Under the byte mapping `floor(7*r/256)`, exactly 36 of the 256 possible raw byte inputs yield result 4; this is a quantization count, not proof of the game RNG stream's long-run distribution. The exhaustive synthetic helper test asserts this count.
 
 A register-flow detail limits the simple interpretation: after the first recovery roll, later `BIT` instructions operate on the accumulator returned by the random/message child sequence unless an intervening path reloads the actor status. The source comment explicitly preserves those child-returned A values. Thus this report records the literal sequence and does not summarize the three masks as three independent rolls over a freshly reloaded status byte.
 

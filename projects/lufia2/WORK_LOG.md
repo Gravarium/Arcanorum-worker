@@ -1321,3 +1321,8 @@ Resolved a specific consequence of the register-flow caveat in the status recove
 ## Party derived-stat consumer labels
 
 Joined the derived-stat outputs to named consumers. `party_records.c` calls record offsets `$25/$27` maximum HP/MP and copies them into current HP/MP `$11/$13` on restore paths; `menu_field_dispatch.c` independently uses `$25` in current-versus-maximum HP summary thresholds. Added those two confirmed labels to the base/derived report and coverage. Other derived outputs remain offset-only. Documentation-only; no new test run.
+
+
+## Battle recovery roll quantization
+
+Extended the exhaustive `$80:8299` synthetic test with the battle recovery predicate: for bound 7, exactly 36 of 256 input bytes produce output 4. The test still passes all 65,280 output cases and now asserts both this count and the world special-encounter 103/256 count. Added the quantization result to the recovery and RNG reports, with a clear limit that raw-input counts do not establish the RNG table's long-run distribution.

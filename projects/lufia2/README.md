@@ -494,7 +494,7 @@ build/ancient-cave-rng-test
 
 ## Reproducible scaled random-byte checks
 
-`tools/random_scale_exhaustive_test.c` calls the pinned `$80:8299` implementation for every bound 1–255 and every possible input random byte 0–255 (65,280 combinations). A synthetic bus models the SNES 8×8 multiplier's high-byte result and verifies the returned value equals `floor(bound × byte / 256)`, the RNG index advances once, and the helper restores stack and M/X width state. It also checks that bound 100 with threshold 40 accepts exactly 103 of 256 raw input bytes. This verifies the decomp routine under the test bus; it does not verify SNES multiplier timing or the retail ROM RNG sequence.
+`tools/random_scale_exhaustive_test.c` calls the pinned `$80:8299` implementation for every bound 1–255 and every possible input random byte 0–255 (65,280 combinations). A synthetic bus models the SNES 8×8 multiplier's high-byte result and verifies the returned value equals `floor(bound × byte / 256)`, the RNG index advances once, and the helper restores stack and M/X width state. It also checks that bound 100 with threshold 40 accepts 103 of 256 raw input bytes and bound 7 yields the battle recovery result 4 for 36 of 256 bytes. This verifies the decomp routine under the test bus; it does not verify SNES multiplier timing or the retail ROM RNG sequence.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/random_scale_exhaustive_test.c build/lufia2-ancient-cave-rng/liblufia2_decomp.a build/lufia2-ancient-cave-rng/liblufia2_resource_format.a -o build/lufia2-random-scale-exhaustive-test

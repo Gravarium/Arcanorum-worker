@@ -50,6 +50,7 @@ int main(void) {
     Lufia2CpuState cpu;
     unsigned checks = 0u;
     unsigned special_encounter_accepts = 0u;
+    unsigned status_recovery_accepts = 0u;
 
     bus.bytes = (uint8_t *)calloc(BUS_SIZE, 1u);
     if (!bus.bytes) return 2;
@@ -64,6 +65,8 @@ int main(void) {
             const uint8_t expected = (uint8_t)((bound * random_byte) >> 8);
             if (bound == 100u && expected < 40u)
                 special_encounter_accepts++;
+            if (bound == 7u && expected == 4u)
+                status_recovery_accepts++;
             if ((uint8_t)cpu.accumulator != expected ||
                 bus.bytes[WRAM_RANDOM_INDEX] != 1u || cpu.stack != 0x1ff0u ||
                 !cpu.accumulator_is_8_bit || cpu.index_is_8_bit) {
@@ -87,9 +90,15 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
+    if (status_recovery_accepts != 36u) {
+        fprintf(stderr, "bound-7 / result-4 accepts %u bytes, expected 36\n",
+                status_recovery_accepts);
+        free(bus.bytes);
+        return 1;
+    }
 
-    printf("random scale exhaustive checks: %u passed; special gate accepts %u/256\n",
-           checks, special_encounter_accepts);
+    printf("random scale exhaustive checks: %u passed; bound-100 gate %u/256; bound-7 cure %u/256\n",
+           checks, special_encounter_accepts, status_recovery_accepts);
     free(bus.bytes);
     return 0;
 }
