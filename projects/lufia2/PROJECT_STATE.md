@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Added `battle_capsule_action_pipeline_test.c` for `$81:AD3B`. Four synthetic lookup high bytes (`$00/$01/$72/$F0`) pass through the real Capsule pointer helper, indexed-message loader and relative-script runner; the test checks effect mapping, pointer+2/bank, message copy and CPU/stack state. `$81:B057` is stubbed at the child boundary. The aggregate runner now passes 71 strict-warning C harnesses plus resource smoke (72 C programs total). No authored Capsule data or ROM was used.
 - Extended `battle_enemy_script_route_test.c` with direct `$81:FAC9` cases. Seven route cases now pass, including base+Y pointer setup with bank retention, 16-bit wrap (`$FFFE + 3` → `$0001`), and Y=`0` leaving the seeded cursor untouched without calling `$85:B452`. Synthetic script pointers only.
 - Confirmed Capsule script and display storage are disjoint: `$0A42/$0A44` hold the relative-script pointer/bank for `$81:FAC9`, while `$1266/$1269` hold the message count/text populated by `$85:95C6`. The display loader does not clobber the relative-script pointer; Y=`2` starts the relative script at pointer + 2. Static source analysis only.
 - Added `battle_indexed_message_test.c` for `$85:95C6`: all 78 accepted indices copy a synthetic terminated string, set the count and restore tested CPU state; all 178 rejected indices hand off without modifying message bytes/count. The aggregate runner now passes 70 strict-warning C harnesses plus resource smoke (71 C programs total). No ROM text/table values were used.

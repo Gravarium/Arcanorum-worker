@@ -72,6 +72,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [NMI pad-repeat source harness](tools/nmi_pad_repeat_test.c)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Enemy battler-script route synthetic harness](tools/battle_enemy_script_route_test.c)
+- [Capsule battle action pipeline harness](tools/battle_capsule_action_pipeline_test.c)
 - [Field encounter selection synthetic harness](tools/field_encounter_selection_test.c)
 - [Field battle return synthetic harness](tools/field_battle_return_test.c)
 - [Field event start-list synthetic harness](tools/field_event_start_list_test.c)
@@ -389,6 +390,8 @@ The strict local C11 run passed 225 checks.
 `tools/battle_action_record_parameter_copy_test.c` exercises the generic `$85:CDE5` action-record copy span in 5+5+2-byte steps with a synthetic DP `$B8` destination. It checks all 12 destination bytes, including parameter offsets `+8/+9`, cursor/return boundary, and the untouched byte after the record. It does not establish retail record contents, table pointer values, or Capsule-action reachability.
 
 `tools/battle_capsule_followup_parameter_test.c` calls `$81:AF37` with synthetic children for a Capsule marker and a party marker. It checks that the Capsule follow-up writes parameter zero, the party branch masks a synthetic weapon word to `$01FF`, both choose Attack type `1`, and the handler reaches `$81:A832` with stack/DBR/D restored. It does not establish authored Capsule-turn reachability.
+
+`tools/battle_capsule_action_pipeline_test.c` calls `$81:AD3B` with synthetic bank-$97 Capsule offset/lookup words, a synthetic bank-$A5 message pointer and string, and child callbacks through `$85:95C6` and `$81:FAC9`; the final `$81:B057` action runner is stubbed. Four cases check lookup high bytes `$00/$01/$72/$F0` and effect IDs `$FF/$01/$72/$F0`, plus message copy, relative script pointer+2/bank, stack/DBR/D widths and call order. These fixtures verify the source pipeline only; they do not supply authored Capsule table rows, execute the action/effect engine, or validate ROM behavior.
 
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 

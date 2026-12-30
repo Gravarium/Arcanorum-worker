@@ -2114,3 +2114,6 @@ Joined `$81:AD3B`, `$85:95C6` and `$81:FAC9` WRAM accesses. The Capsule handler 
 # 2026-12-30 — Relative battle-script cursor checks
 
 Extended `battle_enemy_script_route_test.c` with direct `$81:FAC9` fixtures. Seven grouped checks now cover base+Y cursor setup, bank retention, 16-bit addition wrap, and the zero-offset early return without VM dispatch. The focused strict C11 run passed all seven; authored pointer data and script contents remain untested. Updated README, coverage and current state.
+# 2026-12-30 — Capsule action pipeline harness
+
+Added `battle_capsule_action_pipeline_test.c` to call `$81:AD3B` with synthetic banked lookup/message fixtures and real child routines for `$81:F476`, `$85:95C6`, and `$81:FAC9`. Four high-byte cases verify `$00→$FF` and nonzero preservation, the indexed message, pointer+2/bank cursor and call-state restoration. The final `$81:B057` action runner is stubbed. Focused four-case test passed; aggregate runner passes 71 C harnesses plus resource smoke (72 programs). No ROM or authored data was used.
