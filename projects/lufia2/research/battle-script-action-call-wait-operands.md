@@ -44,8 +44,14 @@ The `$47` row's 16-bit `BattleScriptValue` is written to the wait counter, then 
 
 The aggregate harness now exercises opcode `$43` through the real `$85:B452` interpreter. The fixture starts the script at `$96:8000`, provides saved caller cursor `$96:8002` and saved script base `$96:8000` in the `$0A45..$0A4A` caller fields, places `$43` at `$8000`, a skipped byte at `$8001`, and `$00` at `$8002`. The return handler restores the caller cursor, cursor bank, script base, and script bank; the VM then reads the parent `$00` end instruction and returns with the cursor at `$8003`. Stack, DBR, and width restoration are checked as well.
 
-This verifies the return handler with explicitly seeded caller-save state. It does not execute opcode `$42`'s table-based caller-save producer or validate `$96:FADD` table contents; concrete sub-script call records and authored return usage remain open.
+This verifies the return handler with explicitly seeded caller-save state. That direct fixture does not exercise opcode `$42`'s table-based producer; the integrated synthetic route below covers one controlled table value. Retail `$96:FADD` contents, concrete sub-script call records, and authored return usage remain open.
+
+## Synthetic `CALL` → `RETURN` trace
+
+The VM harness also executes `$42` through `$43` using a controlled bank-$96 lookup row. The parent stream at `$96:8000` contains `$42`, little-endian index `1`, then `$00`. The fixture places `$8623` at `$96:FADF` (`$96:FADD + 2`), so the handler's 16-bit addition with `$FADD` wraps to target `$96:8100`, where the synthetic child stream contains `$43`. CALL saves parent base `$8000`, bank `$96`, and post-operand cursor `$8003`; RETURN restores them, the parent `$00` is consumed, and the final cursor is `$8004`. The harness checks the saved caller fields and processor/stack restoration.
+
+This verifies the source handler composition and cursor behavior for one synthetic table value. It does not establish retail `$96:FADD` contents, whether index `1` is authored, or any real child-script target.
 
 ## Limits
 
-This closes the listed byte layouts, not the semantics of every child routine or the validity of call-table entries. The `$96:FADD` table contents, concrete script values, exact-ROM verification, and other remaining opcode families are open.
+This closes the listed byte layouts and one synthetic call/return route, not the semantics of every child routine or the validity of call-table entries. The `$96:FADD` table contents, concrete script values, exact-ROM verification, and other remaining opcode families are open.

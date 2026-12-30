@@ -2,7 +2,7 @@
 
 ## Latest bounded work
 
-- Consolidated the current battle-VM continuation in this archive: the real `$85:B452` interpreter now has a synthetic `$43` return-cursor case in addition to the 17 action-writer cases. The fixture verifies restored cursor/bank/base from seeded caller-save fields; it does not exercise `$42`'s call-table producer or authored call records. The pinned clone, reports, harnesses, and progress notes all live under `projects/lufia2/` as the durable project home.
+- Consolidated the current battle-VM continuation in this archive: the real `$85:B452` interpreter now has 17 action-writer cases, a seeded-state `$43` return case, and an integrated synthetic `$42`→`$43` call/return route. The route checks the `$96:FADD` lookup arithmetic, post-operand caller cursor, and restored cursor/base/banks; authored call records and retail table contents remain unknown. The pinned clone, reports, harnesses, and progress notes all live under `projects/lufia2/` as the durable project home.
 - Fresh workspace recheck: the aggregate runner now passes 50 C harnesses plus resource smoke (51 executables). The previous workspace refresh rebuilt the configured `build/audit-linux-runtime-gl` tree, identified `Lufia2Recomp` as an x86-64 ELF with no missing shared libraries, and passed all 41 archive Python tests. The VM cases are synthetic source-helper coverage; this is not a clean configure or original-ROM/runtime validation.
 
 - Corrected the primary field-resource index from the earlier mistaken `map_id * 2 + $3F` to the source-backed `map_id * 3 + $3F`. Event bases use a different three-byte table at `$8F:8000`; the two identifier domains must remain separate.

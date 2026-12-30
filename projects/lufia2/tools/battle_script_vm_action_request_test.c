@@ -110,6 +110,11 @@ static int RunCase(const Case *test) {
     Write16(&bus, 0x7ff462u, test->initial_f462);
     Write16(&bus, ACTION_CODE, 0xa5a5u);
     Write16(&bus, ACTION_ARGUMENT, 0xbbbbu);
+    if (test->opcode == 0x42u) {
+        /* $96:FADD + $8623 wraps to the synthetic $96:8100 sub-script. */
+        Write16(&bus, 0x96fadfu, 0x8623u); /* table index 1 */
+        Write(&bus, 0x968100u, 0x43u);
+    }
 
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, Child, &child);
@@ -123,6 +128,11 @@ static int RunCase(const Case *test) {
         Read16(&bus, 0x7ff464u) == test->expected_f464 &&
         Read16(&bus, 0x7e00bbu) == test->expected_cursor &&
         Read(&bus, 0x7e00bdu) == 0x96u &&
+        (test->opcode != 0x42u ||
+         (Read16(&bus, 0x7e0a45u) == 0x8000u &&
+          Read(&bus, 0x7e0a47u) == 0x96u &&
+          Read16(&bus, 0x7e0a48u) == 0x8003u &&
+          Read(&bus, 0x7e0a4au) == 0x96u)) &&
         child.calls == (test->opcode == 0x2du ? 1u : 0u) &&
         ((test->opcode != 0x2du && test->opcode != 0x2cu) ||
          Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
@@ -169,6 +179,8 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0x0000u},
         {0x43u, {0x00u}, 1u, 0xbdb2u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x42u, {0x01u, 0x00u}, 2u, 0xbd77u, 0xa5a5u, 0xbbbbu, 0x8004u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
@@ -180,7 +192,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]));
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action writers and return path)\n",
+    printf("battle VM synthetic checks: %u passed (action writers and call/return paths)\n",
            passed);
     return 0;
 }
