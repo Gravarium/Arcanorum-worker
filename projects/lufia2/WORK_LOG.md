@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Refresh project build and Python tools
+
+The cached desktop build completed with `cmake --build build/audit-linux-runtime-gl --parallel 3`. Python unittest discovery passed all 41 tool tests. The aggregate runner now labels 50 C test harnesses separately from the one resource-codec smoke program (51 total executables). These checks validate the available build and analysis utilities, not ROM runtime behavior.
+
 ## 2026-12-30 — Exercise all due event timers in one tick
 
 Expanded the timer tick integration harness from two to eight synthetic `$81` slots, each with a bank-$90 end script. The bus captures all 16 timer writes in ascending slot order, verifies every timer clears, and checks return PC and stack restoration. Six grouped assertions pass; the full aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). This is synthetic script/runtime-source evidence, not authored ROM scheduling or frame-cadence validation.
