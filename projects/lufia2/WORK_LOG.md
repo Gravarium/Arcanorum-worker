@@ -1004,3 +1004,5 @@ Correction to the preceding entry: `$80:905F` is `Lufia2SaveTestFileHighFlags`, 
 ## Main RNG direct-call inventory
 
 Searched the pinned decompilation source for direct calls to `Lufia2RandomScale` and its `Lufia2CallRandomScale/Byte` wrappers. Recorded 12 direct scale-helper sites and 10 wrapper sites with source locations and observed caller roles in the RNG report. Clarified that this does not count native child-target edges such as literal `$80:8299`, so it is not an exhaustive runtime call graph or semantic draw count. No tests or ROM runtime trace were involved.
+
+Follow-up lexical scan found 87 matching source lines containing exact `$80:8299` literal references in 34 pinned C/header files. Recorded the reproducible query, called out that references include adapters and comparisons rather than only call edges, and added card games, poker, and board-game paths to the RNG consumer-family inventory. Dynamic site arguments and branch-dependent actual draws remain unresolved; no runtime call count is claimed.
