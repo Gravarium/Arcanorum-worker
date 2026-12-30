@@ -817,7 +817,7 @@ Added [`event_timer_tick_dispatch_test.c`](tools/event_timer_tick_dispatch_test.
 
 ## Workspace verification (2026-12-30)
 
-- Aggregate synthetic C runner: 41 `*_test.c` harnesses plus `resource_codec_smoke.c` all pass.
+- Aggregate synthetic C runner: 42 `*_test.c` harnesses plus `resource_codec_smoke.c` all pass.
 - Python tool suite: 31 tests pass.
 - Fresh full PC-project configure in `/tmp/lufia2-pc-build` completed native static analysis and emitted/reused all nine banks (34 roots, 1,543 exact AOT variants, 9 LLE variants), then stopped because the host is missing OpenGL development headers/libraries. `CMakeLists.txt` forces `SNESRECOMP_PLATFORM_ENABLE_OPENGL=ON`; SDL console mode does not remove that renderer dependency. The fresh configure was blocked, but the already configured `build/audit-linux-runtime-gl` tree was incrementally rebuilt successfully: `Lufia2Recomp` is an x86-64 ELF and `ldd` reported no missing libraries. This is an incremental build of an existing configured tree, not a clean configure in the current container.
 
