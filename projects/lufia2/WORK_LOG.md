@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exercise world-map movement gates
+
+Added `tools/world_map_move_gate_test.c`, which calls the actual `$86:98DB` east-step and source move-check path for eight synthetic cases. The full aggregate runner passes 56 strict-warning C harnesses plus resource smoke (57 C programs total). The cases confirm the `$30/$40` comparisons and gated acceptance paths, nonzero vehicle-kind bypass, the `$31` helper/restore call boundary, movement byte, carry, target X, and stack. The fake arrival helper skips tile lookup; `$86:A1EC` is stub-returned, so table bytes, terrain semantics, and restore internals are not tested. No ROM data or gameplay runtime was used.
+
 ## 2026-12-30 — Re-run archived source harnesses
 
 From the canonical archive root, `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passed all 55 strict-warning C harnesses plus the resource-codec smoke program (56 C programs total). The battle VM fixture now reports 756 synthetic scenarios and the Ancient Cave RNG helper 130,568 checks. These execute the pinned source with synthetic inputs; they do not validate retail ROM data or gameplay parity.

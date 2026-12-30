@@ -16,6 +16,10 @@ The move check first calls `$86:9AB8` (stopped-arrival check). If that child rep
 
 The normal accept helper updates the active world object’s `OBJECT_MOVING` byte to 1 and clears carry. Rejection sets carry. These are control-flow facts only; no source evidence here names classes `$30` or `$40` as land, water, or a particular vehicle restriction.
 
+## Synthetic source-execution check
+
+`tools/world_map_move_gate_test.c` calls the actual `$86:98DB` east-step and shared move-check implementation with a synthetic bus. Eight cases exercise inactive class `$20`, the `$30` special gate closed/open, active nonzero kind at `$3F`, active zero-kind `$30`, the `$40` special gate closed/open, and the active zero-kind `$31` helper/restore call path. The fake `$86:9AB8` child returns carry set so the code skips `$86:9A71`; class bytes are seeded directly in DP `$54`. The harness checks the stepped X word, returned carry/PC, object-moving byte, call count, and stack restoration. In the `$31` case the child stub returns from `$86:A1EC`; it does not execute or verify that routine's internal restoration. The values are synthetic branch inputs, not extracted world-map class-table bytes or terrain labels.
+
 ## Vehicle activation and restoration
 
 `$86:A1C5` (activate) reads the active object pointer, writes `$FFFF` to that object's Y field, sets the active-object selector to 1, clears the vehicle scene phase, sets `$7E:09E1` to `$FF`, indexes song data at `$86:A410` with the byte at `$7E:09E0`, and passes the selected song to `$86:D35D`.
