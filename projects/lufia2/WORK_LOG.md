@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Trace world-map vehicle restoration
+
+Added `tools/world_map_vehicle_restore_test.c` for `$86:A1EC`. Two synthetic source-execution cases verify restoring the active player selector, copying saved X/Y/pose from the return-object record, child-call order and animation input, clearing vehicle-active and move-phase bytes, zero-A sound reset, return PC, and CPU state. The aggregate runner passes 62 strict-warning C harnesses plus resource smoke (63 C programs total). Child internals, authored object records, vehicle song/animation data, and retail runtime behavior remain unverified. All material is stored under the Lufia archive; the pinned upstream clone remains unchanged.
+
 ## 2026-12-30 — Trace vehicle activation
 
 Added `world_map_vehicle_activation_test.c` for `$86:A1C5`. Two synthetic kind/song cases execute the real activation body and check the active-object Y field, selector, phase and active flag, byte-indexed song lookup, child order, and register widths. The test exposed the 65816 `SEP #$10` effect: Y becomes `$00FF` after its earlier `$FFFF` load. The full runner passes 61 C harnesses plus resource smoke (62 programs total). No authored song table, ROM runtime, or actual vehicle transition was tested.
