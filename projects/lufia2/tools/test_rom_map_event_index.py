@@ -57,6 +57,16 @@ class RomMapEventIndexTests(unittest.TestCase):
         self.assertEqual(len(normalized), ROM_BYTES)
         self.assertEqual(hashlib.sha256(normalized).digest(), hashlib.sha256(rom).digest())
 
+    def test_second_section_flag_index_wraps_in_eight_bit_source_path(self):
+        rom = bytearray(ROM_BYTES)
+        # Source performs 8-bit ASL/TAX, so IDs $80 and $00 use the same flags row.
+        put8(rom, 0xCF, 0xF90E + 0x80, 1)
+        put16(rom, 0xCF, 0xF9FE, 1)
+        row = map_row(bytes(rom), 0x80)
+        self.assertEqual(row["second_section_flag_index"], 0)
+        self.assertEqual(row["second_section_flags"], 1)
+        self.assertEqual(row["second_resource_id"], 0x163)
+
 
 if __name__ == "__main__":
     unittest.main()

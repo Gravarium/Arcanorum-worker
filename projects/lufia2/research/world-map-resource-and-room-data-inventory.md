@@ -18,7 +18,7 @@ This report separates original SNES resource/transition logic visible in the pin
 
 ### Field map resource transition
 
-- `field_map_install.c` computes a primary resource ID from the 8-bit map ID as `map_id * 2 + $3F`, loads the first section to `$7F:0000`, and reads map-specific section flags. Where the source flag mask indicates another section, it loads a second resource at base offset `+$162` to the recorded second-section destination.
+- `field_map_install.c` computes a primary resource ID from the 8-bit map ID as `map_id * 3 + $3F`, loads the first section to `$7F:0000`, and reads map-specific section flags. Where the source flag mask indicates another section, it loads a second resource at base offset `+$162` to the recorded second-section destination. The doubled index used for the optional section flags is formed with 8-bit `ASL`/`TAX`, so it wraps modulo 256 for map IDs `$80`–`$FF`; this is source behavior, not a claim about whether those map IDs are valid or reachable.
 - `field_area_transition.c` takes destination coordinates and parameters from an indexed transition record: offsets `+5`, `+6`, and `+7` feed parameters/X/Y, while `+8` optionally overrides the destination map. The routine sets transition/reload flags and chooses additional handling from the low parameter nibble. This maps the record consumer and transition dispatch, not every record value or every downstream transition branch.
 
 ## Host-side `lufia2.l2rooms` metadata

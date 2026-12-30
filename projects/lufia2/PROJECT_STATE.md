@@ -4,7 +4,7 @@
 
 - Corrected the primary field-resource index from the earlier mistaken `map_id * 2 + $3F` to the source-backed `map_id * 3 + $3F`. Event bases use a different three-byte table at `$8F:8000`; the two identifier domains must remain separate.
 - Added `tools/rom_map_event_index.py`, which extracts map parameter, event base, header pointer, primary resource and optional second-section fields from a 2.5 MiB LoROM image, with optional 512-byte copier-header handling and an SHA-256 comparison to the asset's intended reference. The exact ROM is still absent under `/workspace`, so no retail rows were extracted.
-- Added three synthetic tests for address conversion, independent table domains, the `$FFFF` event sentinel and copier-header normalization. Full archive Python suite: 34/34 passed. These tests validate parser mechanics only, not retail data.
+- The optional second-section flags lookup uses 8-bit `ASL`/`TAX`, so its table index is `(map_id * 2) & $FF`; the extractor now preserves this wrap for IDs `$80`–`$FF`. Four synthetic tests cover address conversion, independent table domains, the `$FFFF` event sentinel, copier-header normalization and the wrap. Full archive Python suite: 35/35 passed. These tests validate parser mechanics only, not retail data.
 
 Updated 2026-12-30. This is a source audit and reconstruction archive, not a claim that Lufia II has been fully decompiled or that a 1:1 PC port is complete.
 

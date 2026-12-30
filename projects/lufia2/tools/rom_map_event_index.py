@@ -68,7 +68,10 @@ def map_row(rom: bytes, map_id: int) -> dict[str, Any]:
     header_bank = read8(rom, 0xCF, header_entry + 2)
 
     section_gate = read8(rom, 0xCF, 0xF90E + map_id)
-    section_flags = read16(rom, 0xCF, 0xF9FE + map_id * 2) if section_gate else 0
+    # The source executes ASL and TAX while both A and X are 8-bit here.
+    # Thus the second-section flag-table index wraps at 0x100 for map IDs >= 0x80.
+    section_flag_index = (map_id * 2) & 0xFF
+    section_flags = read16(rom, 0xCF, 0xF9FE + section_flag_index) if section_gate else 0
     second_resource = None
     if section_flags & 0x0F:
         second_resource = 0x0162 + section_flags
@@ -85,6 +88,7 @@ def map_row(rom: bytes, map_id: int) -> dict[str, Any]:
         "header_bank": header_bank,
         "primary_resource_id": map_id * 3 + 0x3F,
         "second_section_gate": section_gate,
+        "second_section_flag_index": section_flag_index if section_gate else None,
         "second_section_flags": section_flags,
         "second_resource_id": second_resource,
     }
