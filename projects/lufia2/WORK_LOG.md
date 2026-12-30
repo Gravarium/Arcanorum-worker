@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Re-run archived source harnesses
+
+From the canonical archive root, `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passed all 55 strict-warning C harnesses plus the resource-codec smoke program (56 C programs total). The battle VM fixture now reports 756 synthetic scenarios and the Ancient Cave RNG helper 130,568 checks. These execute the pinned source with synthetic inputs; they do not validate retail ROM data or gameplay parity.
+
 ## 2026-12-30 — Reconcile archive handover with current contents
 
 Rechecked the user-requested project boundary in `/workspace/Arcanorum-worker`: `projects/lufia2/` is the canonical archive, the upstream source is preserved as the recursive submodule pinned at `8c0c315d036ce38f48c18c1c766c78c7082e180b`, and the repository remote is `Gravarium/Arcanorum-worker`. The live archive contains 99 research files and 77 tool/test/utility files. Updated `HANDOVER.md` to reflect those counts and current aggregate verification totals (55 strict-warning C harnesses plus resource smoke); the previous counts are retained in earlier historical work-log entries. No source or ROM data was moved or copied.
