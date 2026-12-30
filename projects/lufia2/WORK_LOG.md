@@ -1048,3 +1048,8 @@ Resolved the five-byte follow-slot capacity ambiguity. `$7E:09A1..$09A5` is clea
 Traced the adjacent `$7E:09A6` bit gate. The text-state helper named `SetActorControl` sets bit 0 when its operand is zero and clears it for nonzero input; actor-step code shifts/updates the follow-slot history only while this bit is clear. Field presentation reset and field reload both clear the byte. Added this limited control-flow meaning and kept its script byte ID/player-facing label open.
 
 Pinned down the text-side boundary for that gate: `SetActorControl` is the internal `$80:ADEC` handler, dispatched through the text-state command family, and consumes one byte from the current script at continuation `$80:ADEE`. The handler table is indexed from `$80:CA14`, but its data row is absent from the source listing, so the actual script byte and authored-script reachability remain unknown. Explicitly separated this handler from the unrelated `$B5` text opcode.
+
+
+## Battle effect VM dispatch and yield
+
+Mapped the top-level battle effect VM dispatch boundary: script family 30×`$2C`, actor family 64×`$2D`, shared DP `$C3..$C5` stream pointer, opcode-byte ×2 handler lookup at `$81:8C5C`, known native command families, child-executor fallback, and yield pointer/timer persistence. The USA listing has indirect calls through `$8C5C` but no usable table entries there, so exact effect byte IDs and authored stream reachability remain unknown. Added the focused report, README index, and coverage entry; no runtime or ROM fixture was used.
