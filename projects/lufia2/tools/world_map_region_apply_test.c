@@ -23,14 +23,21 @@ enum {
     ACTIVE_OBJECT = 0x8611e7u,
     TILE_X = 0x8611f2u,
     TILE_Y = 0x8611f4u,
-    PLAYER_OBJECT = 0x0300u,
+    PLAYER_OBJECT_ID = 2u,
+    PLAYER_OBJECT = 0x1469u + PLAYER_OBJECT_ID * 0x1du,
     OBJECT_POSE = 0x0fu,
     FIELD_MAP_ID = 0x0005acu,
     FIELD_DESTINATION_X = 0x8605b0u,
     FIELD_DESTINATION_PARAMETERS = 0x8605b2u,
     LAST_REGION_TILE = 0x8609e6u
 };
-typedef struct Bus { uint8_t *bytes; unsigned frame_reads; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    unsigned frame_reads;
+    uint8_t multiplier_a;
+    uint8_t multiplier_b;
+    uint16_t product;
+} Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
     unsigned calls;
@@ -43,10 +50,19 @@ static uint8_t Read(void *context, uint32_t address) {
     address &= 0x00ffffffu;
     if (address == 0x0040u && (bus->frame_reads++ & 1u))
         ++bus->bytes[address];
+    if ((uint16_t)address == 0x4216u) return (uint8_t)bus->product;
+    if ((uint16_t)address == 0x4217u) return (uint8_t)(bus->product >> 8);
     return bus->bytes[address];
 }
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    if ((uint16_t)address == 0x4202u) bus->multiplier_a = value;
+    else if ((uint16_t)address == 0x4203u) {
+        bus->multiplier_b = value;
+        bus->product = (uint16_t)(bus->multiplier_a * bus->multiplier_b);
+    }
+    bus->bytes[address] = value;
 }
 static void Set16(Bus *bus, uint32_t address, uint16_t value) {
     bus->bytes[address] = (uint8_t)value;
@@ -81,7 +97,9 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         if (found.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
     } else if (site == 0x869e81u && target == 0x86e709u) {
         if (target != 0x86e709u || site != 0x869e81u) child->bad = 1u;
-        cpu->x = PLAYER_OBJECT;
+        nested = Lufia2WorldMapIndexObjectRecord(child->memory, cpu);
+        if (nested.flow != LUFIA2_EXECUTION_RETURNED || cpu->x != PLAYER_OBJECT)
+            child->bad = 1u;
     } else if (site == 0x869ec9u && target == 0x86d37du) {
         if (child->transition_calls != 0u) child->bad = 1u;
         ++child->transition_calls;
@@ -122,7 +140,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 int main(void) {
-    Bus bus = {calloc(BUS_SIZE, 1u), 0u};
+    Bus bus = {calloc(BUS_SIZE, 1u), 0u, 0u, 0u, 0u};
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Set16(&bus, RESOURCE_OFFSET, 0u);
@@ -140,7 +158,7 @@ int main(void) {
     bus.bytes[TARGET_PENDING] = 0u;
     bus.bytes[CURRENT_REGION] = 1u;
     bus.bytes[MOVE_PHASE] = 0x77u;
-    bus.bytes[ACTIVE_OBJECT] = 0u;
+    bus.bytes[ACTIVE_OBJECT] = PLAYER_OBJECT_ID;
     Set16(&bus, TILE_X, 11u);
     Set16(&bus, TILE_Y, 21u);
     bus.bytes[PLAYER_OBJECT + OBJECT_POSE] = 2u;
