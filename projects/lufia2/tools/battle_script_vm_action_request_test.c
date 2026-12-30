@@ -705,6 +705,91 @@ static int RunSimpleStateOpcode(uint8_t opcode, uint8_t operand,
     return ok;
 }
 
+static int RunLeaderId(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x1cu); Write(&bus, SCRIPT_ADDRESS + 1u, 0u);
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x1cu, 0xb8ebu);
+    Write16(&bus, 0x7e11e8u, 0x0027u);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == 0x0027u &&
+        Read16(&bus, 0x7e00bbu) == 0x8003u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu;
+    if (!ok) fprintf(stderr, "battle VM LEADER_ID failed\n");
+    free(bus.bytes);
+    return ok;
+}
+
+static int RunSideLeader(uint8_t actor_marker, uint8_t context,
+                         uint16_t source_address, uint8_t expected) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x30u); Write(&bus, SCRIPT_ADDRESS + 1u, 0u);
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x30u, 0xbb7eu);
+    Write(&bus, 0x7ff44eu, actor_marker);
+    Write(&bus, 0x7e0a13u, context);
+    Write(&bus, 0x7e0000u + source_address, expected);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
+        Read16(&bus, 0x7e00bbu) == 0x8003u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu;
+    if (!ok) fprintf(stderr, "battle VM SIDE_LEADER failed\n");
+    free(bus.bytes);
+    return ok;
+}
+
+static int RunPartyFlagCount(uint8_t battler_b, uint8_t expected) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    static const uint16_t pointers[5] = {0x1700u, 0x1760u, 0u, 0x1820u, 0x1880u};
+    static const uint8_t statuses[5] = {0x04u, 0u, 0u, 0x04u, 0u};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x2fu); Write(&bus, SCRIPT_ADDRESS + 1u, 0u);
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x2fu, 0xbb4fu);
+    Write(&bus, 0x7ff450u, battler_b);
+    for (uint8_t index = 0u; index < 5u; ++index) {
+        Write16(&bus, 0x7e0a64u + 2u * index, pointers[index]);
+        if (pointers[index] != 0u)
+            Write(&bus, 0x7e0000u + pointers[index] + 0x0fu, statuses[index]);
+    }
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
+        Read16(&bus, 0x7e00bbu) == 0x8003u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu;
+    if (!ok) fprintf(stderr, "battle VM PARTY_FLAG_COUNT failed\n");
+    free(bus.bytes);
+    return ok;
+}
+
 static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
     Write(bus, 0x7e11a4u, form);
@@ -873,12 +958,17 @@ int main(void) {
     passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
     passed += (unsigned)RunCapsuleAbilityJump(3u, 1);
     passed += (unsigned)RunCapsuleAbilityJump(2u, 0);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 25u) {
+    passed += (unsigned)RunLeaderId();
+    passed += (unsigned)RunSideLeader(0x80u, 0u, 0x15feu, 0x07u);
+    passed += (unsigned)RunSideLeader(0x01u, 0u, 0x0a7au, 0x03u);
+    passed += (unsigned)RunPartyFlagCount(0x80u, 0u);
+    passed += (unsigned)RunPartyFlagCount(0x00u, 2u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 30u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 25u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 30u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, capsule abilities, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, capsule abilities, and state bytes)\n",
            passed);
     return 0;
 }
