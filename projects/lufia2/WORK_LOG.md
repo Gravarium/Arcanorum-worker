@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$3D` child boundaries
+
+Added the three actual-VM `$3D` boundary cases: without a child callback, execution hands off at `$85:B470` before consuming the effect byte; child unwind returns at `$85:BD57` after consuming it; and a child returning with M16 hands off at `$85:BD5B`. Together with the synthetic child-return success case, the battle VM harness passes 143 scenarios. The aggregate runner passes 51 C harnesses plus resource smoke. These fixtures establish wrapper control flow only; native effect rendering and retail effect IDs remain unverified.
+
 ## 2026-12-30 — Battle opcode `$3D`
 
 Added actual-VM PLAY_EFFECT coverage with synthetic effect byte `$2A`; the callback receives child `$81:895E` and a three-byte frame, simulates RTL, and the parent reaches the following end opcode at cursor `$8003`. Caller CPU state is restored. Updated the action/call/wait report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 140 scenarios. Rendered effect behavior and retail effect IDs remain unverified.

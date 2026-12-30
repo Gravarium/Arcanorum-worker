@@ -113,8 +113,11 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (frame_size != 3u) return 0u;
     if (target == 0x81895eu) {
         ++child->calls;
+        if (child->unavailable == 1u) return 0u; /* child unwind */
         cpu->carry = 0u;
         SimulateRtlFrame(child->memory, cpu);
+        if (child->unavailable == 2u)
+            cpu->accumulator_is_8_bit = 0u; /* native post-child handoff */
         return 1u;
     }
     if (target == 0x858a2fu || target == 0x85ec81u) {
@@ -239,6 +242,50 @@ static int RunCase(const Case *test) {
                 child.calls, Read16(&bus, 0x7ff42eu),
                 test->expected_condition, cpu.carry);
     }
+    free(bus.bytes);
+    return ok;
+}
+
+static int RunPlayEffectBoundary(uint8_t mode) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    ChildState child = {&memory, mode, 0u};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x3du);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x2au);
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x3du, 0xbd54u);
+
+    const Lufia2ExecutionResult result = Lufia2BattleScriptWithChildren(
+        &memory, &cpu, mode == 0u ? NULL : Child,
+        mode == 0u ? NULL : &child);
+    uint32_t expected_pc = 0x85b470u;
+    uint16_t expected_cursor = 0x8001u;
+    uint8_t expected_flow = LUFIA2_EXECUTION_BOUNDARY;
+    if (mode == 1u) {
+        expected_pc = 0x85bd57u;
+        expected_cursor = 0x8002u;
+        expected_flow = LUFIA2_EXECUTION_CHILD_UNWOUND;
+    } else if (mode == 2u) {
+        expected_pc = 0x85bd5bu;
+        expected_cursor = 0x8002u;
+    }
+    const int ok = result.flow == expected_flow && result.pc == expected_pc &&
+        (mode != 0u || cpu.resume_pc == expected_pc) &&
+        (mode != 2u || (cpu.resume_pc == expected_pc &&
+                        !cpu.accumulator_is_8_bit)) &&
+        Read16(&bus, 0x7e00bbu) == expected_cursor &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.program_bank == 0x85u;
+    if (!ok) fprintf(stderr,
+        "battle VM PLAY_EFFECT boundary mode=%u failed: flow=%u pc=$%06X resume=$%06X cursor=$%04X expected=$%04X\n",
+        mode, result.flow, result.pc, cpu.resume_pc,
+        Read16(&bus, 0x7e00bbu), expected_cursor);
     free(bus.bytes);
     return ok;
 }
@@ -1548,6 +1595,9 @@ int main(void) {
     for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
         passed += (unsigned)RunCase(&cases[index]);
     passed += (unsigned)RunWaitCounterHandoff();
+    passed += (unsigned)RunPlayEffectBoundary(0u); /* no child callback */
+    passed += (unsigned)RunPlayEffectBoundary(1u); /* child unwinds */
+    passed += (unsigned)RunPlayEffectBoundary(2u); /* width handoff */
     {
         static const uint16_t party_pointers[5] = {
             0x1000u, 0x1020u, 0u, 0x1060u, 0x1080u};
@@ -1662,9 +1712,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 102u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 105u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 102u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 105u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
