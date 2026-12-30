@@ -143,6 +143,9 @@ static int RunCase(const Case *test) {
         child.calls == (test->opcode == 0x2du ? 1u :
             test->opcode == 0x4au ?
                 (test->operand[0] == 0u ? 512u : 2u * test->operand[0]) : 0u) &&
+        ((test->opcode != 0x4bu && test->opcode != 0x4cu) ||
+         Read(&bus, 0x00000011u) ==
+            (test->opcode == 0x4bu ? 4u : test->operand[0])) &&
         ((test->opcode != 0x2du && test->opcode != 0x2cu) ||
          Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
         cpu.stack == 0x1ff0u &&
@@ -233,6 +236,10 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x4au, {0u}, 1u, 0xbe2bu, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x4bu, {0u}, 0u, 0xbe43u, 0xa5a5u, 0xbbbbu, 0x8002u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x4cu, {0x02u}, 1u, 0xbe4cu, 0xa5a5u, 0xbbbbu, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
@@ -245,7 +252,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]) + 1u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, and repeat paths)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, and popup paths)\n",
            passed);
     return 0;
 }

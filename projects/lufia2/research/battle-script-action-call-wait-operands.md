@@ -54,6 +54,10 @@ The new [message wait tick harness](../tools/battle_message_wait_tick_test.c) ca
 
 The same harness runs `$4A` with repeat byte `1` and byte `0`. A child callback accepts the source's two child destinations (`$85:8A2F` and `$85:EC81`) and simulates each pushed RTL frame. Count `1` makes one pair (2 callbacks); count `0` underflows after the mandatory first pair and loops until it reaches zero (256 pairs, 512 callbacks). Both cases resume the script after the one-byte operand and finish at the following end opcode. This verifies the recovered loop's byte-width/decrement boundary with synthetic child returns; real effect behavior and authored counts remain untested.
 
+## Synthetic popup-mode cases
+
+The VM harness runs `$4B` with no operand and checks that the popup routine receives fixed mode `$04`; it runs `$4C` with one operand byte `$02` and checks that exact mode reaches the popup routine. The first stream ends at `$96:8002`, the second at `$96:8003`, confirming the distinct instruction lengths. The 11 popup slots are zero-filled, so this checks dispatch, mode, cursor, and return-state behavior without exercising slot selection, record building, or visible popup output.
+
 ## Synthetic `RETURN` cursor trace
 
 The aggregate harness now exercises opcode `$43` through the real `$85:B452` interpreter. The fixture starts the script at `$96:8000`, provides saved caller cursor `$96:8002` and saved script base `$96:8000` in the `$0A45..$0A4A` caller fields, places `$43` at `$8000`, a skipped byte at `$8001`, and `$00` at `$8002`. The return handler restores the caller cursor, cursor bank, script base, and script bank; the VM then reads the parent `$00` end instruction and returns with the cursor at `$8003`. Stack, DBR, and width restoration are checked as well.
