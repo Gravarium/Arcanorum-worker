@@ -15,6 +15,16 @@ Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, in
 - Stat growth is table-driven from `$A6:F420`. It accumulates per-level/form rates for six displayed stats and divides the accumulated value by 16 before combining it with the record's base stat bytes. The base/growth field offsets are explicit in `capsule_stat_growth.c`.
 - Ability availability is generated from ROM masks at `$8E:D8C3` by form; a learned-bit field is kept per capsule. Learning uses the original RNG child and surrounding caller conditions. Do not convert the named constant `LEARN_ODDS = 8` into an asserted user-facing probability without validating the exact RNG comparison and caller context.
 
+### Post-battle random skill learning
+
+The source caller is `ResultAwardCapsuleExperience` in `battle_results.c`, reached once after the Capsule experience/level-up loop completes. It skips `$82:CD1F` when `$7E:0A7F` has its negative bit set or the selected Capsule battler has `BATTLE_STATUS_DOWNED`. For an eligible Capsule it invokes `Lufia2CapsuleTryLearn` once, independent of how many level-up iterations just ran. A carry-clear result takes the skill-message path; carry set skips that message.
+
+`Lufia2CapsuleTryLearn` first scales one generator byte by 8 and continues only for result 0. Since the scaler is `floor(8*r/256)`, exactly 32 of the 256 possible input bytes take that branch. Only then it scales a second byte by 3 to select slot 0, 1, or 2. The multiply-high buckets contain 86, 85, and 85 input byte values respectively; no rejection loop follows. Thus a failed first roll consumes one main-RNG byte, while a passing first roll consumes two.
+
+The chosen slot is not automatically learned. `CapsuleLearn` derives the selected slot's form mask from `$8E:D8C3`, checks it against the per-Capsule learned flags at `$7E:11CA + 2*ID`, rejects a bit already set, then reads the record's post-learning skill byte at record offset `$12` and rejects zero. Only a nonzero candidate that passes the mask and learned-state checks has the corresponding mask ORed into saved flags and returns carry clear. The selected ability tables and flags are ROM-data inputs, so the exact success chance for a given Capsule/form cannot be computed here; even the first-stage 1/8 is the exact byte-bucket ratio, not a measured runtime frequency.
+
+**Evidence class:** caller gate, RNG operands/order, slot-bucket counts, and learned-bit update are confirmed in the pinned source; authored table entries and runtime distributions are unknown. No ROM or runtime trace was used.
+
 ## Feeding and form transitions
 
 Food classification and display read item IDs and table-driven food values. The code has dedicated evolution-food, reversion-food, and reversion-form tables at `$8E:E49A`, `$8E:E4A8`, and `$8E:E4B6`. A special item ID `$35` has its own branch. The special-form logic checks the selected capsule, current form flag, matching table entry, then updates the selected/stored form and refreshes the menu scene. Inventory changes and menu redraws are original child calls and remain explicit.
