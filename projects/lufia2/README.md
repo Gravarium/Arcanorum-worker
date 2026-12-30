@@ -66,6 +66,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle script variable and group operands](research/battle-script-variable-group-operands.md)
 - [Battle script action, call, and wait operands](research/battle-script-action-call-wait-operands.md)
 - [Battle status-message opcode and loader](research/battle-status-message-opcode-loader.md)
+- [Battle status-message loader synthetic test](tools/battle_status_message_loader_test.c)
 - [Battle script selection and record operands](research/battle-script-selection-record-operands.md)
 - [Battle script movement and scaling opcodes](research/battle-script-movement-and-scaling-opcodes.md)
 - [Battle script mask, result, and reset opcodes](research/battle-script-mask-result-reset-opcodes.md)
@@ -308,3 +309,19 @@ The local strict C11 run passed all four checks.
 ## Platform smoke-test finding
 
 The CTest gap is partly structural: the decomp CMake file gates its only test on an absent resource CLI test script, and platform CMake references five test sources missing from the pinned submodule. Direct compilation and execution of present runtime-policy and ROM-verification smokes passed. The original Mode 7 smoke failed because its fixtures left OBJ capacities unset, retained OBJ-only subscreen state while passing no OBJ frame, and checked native window positions on a widened canvas. A temporary copy with these test-fixture corrections passed; the unapplied patch is [here](patches/snesrecomp-platform-mode7-smoke-fixture.patch). No pinned source file or game behavior was changed.
+
+
+## Reproducible battle status-message loader checks
+
+`tools/battle_status_message_loader_test.c` directly calls the extracted status-message loader on a synthetic 24-bit bus with low-WRAM bank mirrors. Three checks cover selector zero (initial two-byte buffer store and skipped table load), selector 1 (one-based table entry and exact 37-byte payload copy), and selector `$0100` (upper selector byte affects the 16-bit table index). Table words and payload bytes are synthetic fixtures; this does not establish original message data or execute the static battle-script opcode.
+
+From the archive checkout root:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-status-loader-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-status-loader-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/battle_status_message_loader_test.c build/lufia2-status-loader-tests/liblufia2_decomp.a -o build/lufia2-status-message-loader-test
+build/lufia2-status-message-loader-test
+```
+
+The fresh static-library build succeeded and all three synthetic checks passed.

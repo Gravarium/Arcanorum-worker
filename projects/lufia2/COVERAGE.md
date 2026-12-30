@@ -110,6 +110,8 @@ Status marker lifecycle: status-message flow synchronizes the five marker record
 
 Battle status-message opcode `$1E`: table/listing join identifies the handler at `$85:B90B`; the source reads one script byte into `$7F:F458`, but the loader indexes its pointer table using a 16-bit word from `$7F:F458-$F459`, initially stores that word in the text wait buffer at `$1269`, copies one palette byte plus 37 payload bytes when nonzero, and the opcode sets a 120-frame wait. Clear opcode `$1D` and post-action opcode `$01` clear a containing area; save/restore copies both bytes. The exact predecessor on each authored script path, pointer/data values and message rendering remain unresolved. See [status-message opcode report](research/battle-status-message-opcode-loader.md).
 
+The synthetic status-loader harness passes three cases for zero behavior, pointer index and payload length, including a nonzero upper selector byte. It validates the extracted loader against synthetic table/payload fixtures only; it is not ROM data or a battle playback test.
+
 
 Battle formation reorder: the source swap path exchanges two party IDs, battler pointers and full four-byte marker records together; Capsule slot 4 is not included in party picks. This preserves status marker/actor association at source level. Runtime visual parity remains unverified.
 

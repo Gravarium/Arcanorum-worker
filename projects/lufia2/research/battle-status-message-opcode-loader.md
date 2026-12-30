@@ -24,3 +24,5 @@ These are real clear/copy producers, but they do not prove which one precedes ev
 ## Reproduction
 
 Inspect `src/battle/battle_script.c` around `BattleOpStatusMessage`, `src/battle/battle_action_message.c` around `Lufia2BattleLoadStatusMessage`, `src/system/wram.h`, and [the opcode-table join](battle-opcode-table-listing-and-handler-join.md) at the exact revisions in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is a source contract only; no code or game behavior was modified.
+
+The synthetic harness [battle_status_message_loader_test.c](../tools/battle_status_message_loader_test.c) calls the exported loader directly on a 24-bit memory bus that models low-WRAM mirrors from banks `$80-$BF`. Three cases check zero selector behavior, the one-based pointer-table index and exact 37-byte payload copy, and a nonzero high selector byte selecting the corresponding synthetic table word. Fixture pointers/payloads are artificial and do not establish original table contents, opcode-to-message data, authored high-byte values, or visible text.
