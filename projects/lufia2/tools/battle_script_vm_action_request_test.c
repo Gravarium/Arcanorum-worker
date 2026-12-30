@@ -176,6 +176,8 @@ static int RunCase(const Case *test) {
     Write16(&bus, ACTION_ARGUMENT, 0xbbbbu);
     if (test->opcode == 0x24u || test->opcode == 0x25u)
         Write16(&bus, 0x859f04u, 0x0040u); /* synthetic word-field offset */
+    if (test->opcode == 0x26u || test->opcode == 0x27u)
+        Write16(&bus, 0x859f0fu, 0x0040u); /* synthetic byte-field offset */
     if (test->opcode == 0x42u) {
         /* $96:FADD + $8623 wraps to the synthetic $96:8100 sub-script. */
         Write16(&bus, 0x96fadfu, 0x8623u); /* table index 1 */
@@ -214,6 +216,9 @@ static int RunCase(const Case *test) {
          (Read16(&bus, 0x7ff48eu) == 0u &&
           Read16(&bus, 0x7ff490u) == 0u &&
           Read16(&bus, 0x7ff492u) == 0x00a5u)) &&
+        ((test->opcode != 0x26u && test->opcode != 0x27u) ||
+         (Read(&bus, 0x7ff48eu) == (test->opcode == 0x27u ? 0x5au : 0u) &&
+          Read(&bus, 0x7ff490u) == (test->opcode == 0x26u ? 0x5au : 0u))) &&
         ((test->opcode != 0x2du && test->opcode != 0x2cu) ||
          Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
         cpu.stack == 0x1ff0u &&
@@ -1401,6 +1406,10 @@ int main(void) {
         {0x24u, {0x00u, 0x34u, 0x12u, 0xa5u}, 4u, 0xb9dau,
          0xa5a5u, 0xbbbbu, 0x8006u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x25u, {0x00u, 0xa5u}, 2u, 0xba02u,
+         0xa5a5u, 0xbbbbu, 0x8004u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x26u, {0x00u, 0x5au}, 2u, 0xba28u,
+         0xa5a5u, 0xbbbbu, 0x8004u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x27u, {0x00u, 0x5au}, 2u, 0xba47u,
          0xa5a5u, 0xbbbbu, 0x8004u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x37u, {0u}, 0u, 0xbcedu, 0x0001u, 0x0000u, 0x8002u,
          0x3333u, 0u, 0u, 0x3333u, 0x0040u, 0u, 0u},

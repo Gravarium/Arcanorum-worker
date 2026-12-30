@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcodes `$26/$27`
+
+Added actual-VM tests for both byte-record writers with a synthetic byte-offset row `$00 → $40`. `$27` writes operand `$5A` at `$7F:F48E`; `$26` adds 2 and writes it at `$7F:F490`. Both consume two operand bytes and leave the neighboring byte unchanged. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 127 scenarios. The synthetic row does not establish retail offsets or authored selectors; no original ROM/runtime was used.
+
 ## 2026-12-30 — Battle opcode `$25`
 
 Added actual-VM `$25` coverage with synthetic selector row `$00 → $40` and CPU D register zero. The opcode consumes two operand bytes, stores zero at `$7F:F490`, writes `$00A5` at `$7F:F492`, and preserves `$F48E`. Only the zero-DP fixture is asserted; nonzero D behavior and retail selector rows remain open. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 125 scenarios. No original ROM/runtime was used.
