@@ -2096,3 +2096,6 @@ Joined CapsuleAction types `$0B/$1B` to the exhaustive direct battle-VM action-r
 # 2026-12-30 — Capsule lookup output consumers
 
 Followed the `$97:F63B` lookup pair after `$81:AD3B`: the low byte enters the 78-entry `$85:95C6` indexed-message loader, which copies selected text to `$7E:1269`; the high-byte-derived action-effect value is stored at `$1262` and later routed through `$81:B057`/`$81:B139`. `$81:FAC9` uses message pointer/bank fields as the relative-script base. Updated the Capsule report, coverage and project state. The missing table entries, message text, effect meanings and authored/runtime outcomes remain unresolved; no ROM or runtime test was possible.
+# 2026-12-30 — Capsule effect-stream boundary
+
+Traced the Capsule effect ID through `$81:B057` and `$81:895E`: the `$72` ID takes a distinct presentation path; other IDs reach the normal effect sequence, where `$FF` pauses and other values invoke the bank-$95 effect-stream table lookup at `$95:8000 + 2*ID`. Recorded that pointer-table values and effect streams are unavailable. Updated Capsule report, coverage and project state. Static source only; no ROM/runtime validation.

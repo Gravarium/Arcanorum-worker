@@ -94,6 +94,12 @@ The returned word is consumed in two byte lanes. Its low byte is passed to `$85:
 
 The handler stores its transformed high byte at `$1262` (the shared action-effect ID field), then invokes `$81:FAC9` with Y=`2` and enters `$81:B057` (`Lufia2BattleRunActorAction`). The relative-script runner uses the message-name pointer/bank fields as a base for its battle-script cursor. The action presentation path later treats effect ID `$72` as a special route; other IDs enter the normal action-effect routine, where `$FF` takes the pause path and other values are passed to the effect child `$81:895E`. The source establishes these branches but not the visual meaning of effect IDs, nor the authored Capsule table pairs. The effect table and ROM/runtime behavior remain unavailable.
 
+### Effect-stream boundary
+
+`$81:895E` is `Lufia2BattlePlayEffect`. On entry it obtains the effect byte from its pushed argument, reads a word from the effect-stream pointer table at `$95:8000 + 2*ID`, sets the stream bank to `$95`, and starts the shared battle effect engine. The engine executes script/actor slots until the frame routine reports completion or its bounded frame loop hands off. The source constant and pointer arithmetic are known; the table words and effect-stream payloads are not present in the workspace.
+
+The caller has an additional `$72` branch: `Lufia2BattleRunActionPresentation` sends effect ID `$72` directly to `$81:895E`, then checks the special-result field and follows a distinct result/presentation path. For IDs other than `$72`, it enters `$81:B139`; that path uses a common `$9A` effect when target count is nonzero, then either invokes `$81:895E` with the stored ID or takes the `$FF` pause path. This establishes routing, not that any particular Capsule action produces `$72`, `$FF`, or another ID. The handler's high-byte mapping and authored lookup rows remain unknown.
+
 ### Action-record copy boundary
 
 The generic action-record loader at `$85:CDE5` (`Lufia2BattleLoadActionRecord`) first invokes the `$85:CCCE` action-work setup, then calls `$85:CDFA` to select a record pointer. `$85:CDFA` uses its input mask through the first set bit and reads a word from `$85:9EEC + 2*slot`; the source handler preserves the optional high-bit base adjustment in this calculation. The action loader then copies 12 bytes from `$7F:0000 + X` to the 24-bit destination pointer supplied in DP `$B8`, advancing X and Y one byte per iteration. The copied parameter field is destination offset `+8`, so if the destination is `$7F:F44E`, it lands at `$7F:F456`.
