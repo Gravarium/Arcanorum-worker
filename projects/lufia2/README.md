@@ -49,6 +49,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field player input to movement](research/field-player-input-to-movement.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Field encounter selection synthetic harness](tools/field_encounter_selection_test.c)
+- [Special encounter row synthetic harness](tools/battle_special_encounter_test.c)
 - [Battle HP-change integer path](research/battle-hp-change-integer-path.md)
 - [Battle MP, attribute, and resource application](research/battle-mp-attribute-resource-application.md)
 - [Battle target action: HP, MP, attributes, and status](research/battle-target-action-hp-mp-and-status.md)

@@ -33,6 +33,8 @@ For the normal battle-load caller, X is zero when the generator returns. `StoreG
 
 Only source byte `$FF` takes the special path in `$81:81E6`; zero uses an existing field record, and values `$01..$FE` generate a record before loading it. The special path uses `$7F:F8A4` (`FIELD_CONTACT_RESOURCE`) to read a word from `$97:C53D + 2*resource_id` and use the result as an offset back into the same bank-$97 table. From that row it reads six enemy-group bytes at offsets `$00..$05`, then six X/Y pairs at `$06..$11`; `$12` is skipped. It reads a 16-bit experience value at `$13..$14`, 16-bit gold at `$15..$16`, then three bytes at `$17..$19` into special-party/effect, special-encounter, and battle-control state. A non-`$FF` group key triggers dimension loading and increments the active count; empty `$FF` group slots do not. Exact pointer words and row bytes are unavailable, so these offsets and destination names do not identify authored encounter names or meanings of all three trailing controls.
 
+`tools/battle_special_encounter_test.c` exercises this branch with a synthetic pointer and row. It checks the six keys, interleaved X/Y source pairs, zeroed group flags, active counts, 16-bit rewards, three trailing bytes, the `$FF` result marker, the background byte, and child-call counts (16 assertions). The fixture's chosen keys, coordinates, rewards, dimensions, and control bytes are test inputs, not claims about any original encounter. This confirms the pinned routine's data flow under the harness child contract; it does not verify actual bank-$97 table values or game-time dimensions.
+
 ### Turn queue
 
 - Enemy queueing scans six enemy record pointers. A non-null record is queued only when its status has no bits in `BATTLE_STATUS_NO_TURN_MASK` ($2C).

@@ -1650,3 +1650,7 @@ Extended the battle encounter trace from dispatch into record selection and cons
 ## Field encounter selector fixture
 
 Added `tools/field_encounter_selection_test.c` around the source-defined `$81:8351` selector. The synthetic bus models the low-WRAM and I/O mirrors plus the multiplier registers. Twenty-two checks cover a normal map's pointer-base-plus-slot lookup, Ancient Cave's direct `$7F:F966` table, slots 3 and 31, the slot-times-10 product passed as X, child bank/index/frame, caller-state restoration, and rejection of slot `$20`. The complete strict-warning C runner passes all 37 C harnesses. Updated README, coverage, and project state. The table bytes are controlled fixtures; no ROM/runtime claim is made.
+
+## Special battle encounter synthetic row test
+
+Added `tools/battle_special_encounter_test.c` for the `$81:81E6` source-`$FF` route. A controlled `$97:C53D` pointer and row check the six group keys, interleaved coordinate pairs, `$FF` skips, count writes, 16-bit rewards, trailing bytes, battle background/result, child-call counts, and caller state. Sixteen checks pass. The aggregate strict-warning runner now passes 38 C harnesses. Fixture bytes are synthetic and do not identify authored encounters; native values, data-table meanings, and runtime parity remain open. Updated the battle report, coverage, README, and project state.
