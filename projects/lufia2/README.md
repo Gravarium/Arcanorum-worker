@@ -128,6 +128,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Battle action-message resource expansion](research/battle-action-message-resource-expansion.md)
 - [Battle action-message parser and formatter synthetic test](tools/battle_action_message_parser_test.c)
 - [Battle status-message loader synthetic test](tools/battle_status_message_loader_test.c)
+- [Indexed battle message loader synthetic test](tools/battle_indexed_message_test.c)
 - [Battle script selection and record operands](research/battle-script-selection-record-operands.md)
 - [Battle script movement and scaling opcodes](research/battle-script-movement-and-scaling-opcodes.md)
 - [Battle script mask, result, and reset opcodes](research/battle-script-mask-result-reset-opcodes.md)
@@ -470,6 +471,19 @@ build/lufia2-status-message-loader-test
 ```
 
 The fresh static-library build succeeded and all three synthetic checks passed.
+
+## Reproducible indexed battle-message loader checks
+
+`tools/battle_indexed_message_test.c` calls `$85:95C6` with a synthetic 24-bit bus. Its 256 checks exercise all valid indices `0..77` and every rejected byte index `78..255`. Valid fixtures verify pointer-word lookup, terminated-string copy, message count, register/stack/DBR restoration, and the low-WRAM `$A5` bank mirror writes; rejected fixtures verify the handoff and that message buffer/count remain unchanged. The fixture observes absolute stores through DB `$A5`. Table words and strings are synthetic, so this does not establish retail message values or Capsule action reachability.
+
+From the archive checkout root, after building the pinned decomp libraries:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/battle_indexed_message_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/battle-indexed-message-test
+build/battle-indexed-message-test
+```
+
+The strict C11 run passed all 256 synthetic checks.
 
 ## Save checksum coverage of the trailing span
 

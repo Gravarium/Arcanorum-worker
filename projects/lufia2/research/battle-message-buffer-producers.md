@@ -17,6 +17,8 @@ The battle renderer at `$85:95FE` calls `$81:E73B`, which reads a NUL-terminated
 
 The action-message resource parser at `$85:C4F1` is a distinct pipeline: it expands a selected message resource into `$7F:F000`. Its source does not establish that it feeds `$1269` or the `$47` display opcode; keep those paths separate unless a caller/data join is proven.
 
+`tools/battle_indexed_message_test.c` exercises `$85:95C6` with synthetic pointer words and strings. It passes 256 checks across all accepted byte indices `0..77` and rejected indices `78..255`, including returned CPU state and the no-write rejection path. This validates the extracted loader against synthetic bus data only; original pointer words and text bytes remain unavailable.
+
 ## Non-text reuse
 
 `$1269` is not permanently a string buffer. `battle_followup.c` reuses the same bytes as enemy-sort keys, and `battle_actions.c`/`battle_script.c` clear the first byte as part of other state transitions. Field code also uses the shared `WRAM_TEXT_WAIT_ACTOR` alias for actor-wait state. Interpret its contents only within a traced producer/consumer interval.

@@ -2105,3 +2105,6 @@ Verified the `$81:895E` effect-stream table index operations: the stacked effect
 # 2026-12-30 — Capsule effect high-byte conversion
 
 Cross-checked the high-byte branch after `$8595C6` against assembled USA listing bytes at `$81:AD70`. Zero maps to `$FF`; nonzero is preserved. The `$F0` load at `$81:AD77` is unreachable from these branches. Updated the Capsule report and current state; whether the dead instruction reflects intended behavior or a decomp artifact is open. No ROM/runtime validation.
+# 2026-12-30 — Indexed battle-message loader
+
+Added `battle_indexed_message_test.c` for `$85:95C6`. The synthetic fixture exercises all 78 accepted byte indices and all 178 rejected indices, checking pointer selection, terminated copy, count, state restoration, and rejection without buffer writes. The focused run passed 256 checks; the aggregate runner passed 70 strict-warning C harnesses plus resource smoke (71 programs). Updated the message-buffer report, README, coverage, handover and project state. Synthetic data only; no retail message text or ROM was used.
