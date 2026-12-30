@@ -392,3 +392,16 @@ cmake --build build/lufia2-party-growth-tests --parallel 2 --target lufia2_decom
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_stat_growth_limits_test.c build/lufia2-party-growth-tests/liblufia2_decomp.a -o build/lufia2-party-stat-growth-limits-test
 build/lufia2-party-stat-growth-limits-test
 ```
+
+## Reproducible party level-up check transitions
+
+`tools/party_level_up_check_test.c` executes the reconstructed level-up checker with synthetic bank-$85 member pointers and WRAM values. Its 24 checks cover stale threshold cache (result 2), experience just below cap (result 0), exact cap at level `$62` (increment/cache refresh/result 1), and exact cap at level `$63` (no increment/result 0), plus threshold output and state restoration. It does not validate original growth tables or title/gameplay data.
+
+From the archive checkout root after initializing submodules:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-party-level-check-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-party-level-check-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_level_up_check_test.c build/lufia2-party-level-check-tests/liblufia2_decomp.a -o build/lufia2-party-level-up-check-test
+build/lufia2-party-level-up-check-test
+```
