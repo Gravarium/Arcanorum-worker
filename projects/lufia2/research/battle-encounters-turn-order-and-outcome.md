@@ -108,6 +108,14 @@ Source tracing of `battle_turn_order.c`, `battle_turn_queue.c`, and `battle_turn
 
 This confirms the ordering and stable-tie rule from implementation source. It does not confirm actual ROM priorities, random draw sequences for a battle, D-register caller state at every priority call, or the complete queue full case. No ROM-backed battle or runtime replay was run.
 
+### Priority range and exact RNG draw budget
+
+`Lufia2BattleRandomizeTurnPriority` stores the already-added 16-bit priority `P` at direct page `$4E` and the byte spread `$0D` at `$50`, then calls the 16×8 helper. That helper writes the 24-bit product to `$51..$53`; the routine reads `$52..$53` as `H = floor(P * 13 / 256)`. Its subsequent `INC A; CMP #2; ADC #0` yields `R = 1` when `H=0`, otherwise `R = H+2`. This is the unsigned range passed to both random-fraction calls. The staged sum `base + bonus` is already a 16-bit addition, so any wrap occurs before this range calculation.
+
+Each `$85:DCEA` random-fraction invocation makes exactly three scaled-generator calls, with bounds `$80`, `$80`, and `$04`. It builds two bytes from the first two 7-bit results plus the two low bits of the third result, then multiplies the caller's 16-bit range by that 16-bit fraction through the SNES multiply helper. Thus each eligible enemy or capsule normally consumes six main-generator draws for priority jitter (two fractions × three draws); the two native-call handoffs must return normally for all six to be reached. The two scaled outputs are summed, then applied as `P - R + draw1 + draw2` with 16-bit carry/borrow checks. The underflow branch loads D (direct-page register), while the overflow branch loads `$FFFF`; the normal caller's D state is part of the clamp result and is not established by this helper's entry guard.
+
+**Evidence class:** arithmetic and draw count confirmed in pinned source; exact `P`, authored priority data, normal battle caller D state at every entry, and original-ROM draw sequence remain unverified. No new runtime or ROM fixture was used.
+
 
 ## Queue capacity and removal contract
 
