@@ -845,7 +845,7 @@ Added `tools/bank96_character_record_selector_test.c`, which calls the actual `$
 
 ## Spell menu stable partition
 
-Added `tools/spell_menu_stable_partition_test.c` around the actual `Lufia2MenuSortSpells` routine. A synthetic 36-slot list with four spell IDs, a hole, and remaining `$FF` entries is partitioned by a fixture spell-record flag; original order is preserved inside both groups. The test verifies all 36 output slots, four spell-record child calls, four other child calls, return PC and restored CPU context (40 assertions). Aggregate runner now passes 47 C harnesses plus resource smoke (48 executables). Fixture flags are invented test inputs, not retail spell data or a claim about group labels.
+Added `tools/spell_menu_stable_partition_test.c` around the actual spell-member preparation, member-pointer resolver and `Lufia2MenuSortSpells` routine. A synthetic member slot confirms DP `$2A` resolves to the selected record base plus `$96`, and the member MP byte is published. A synthetic 36-slot list with four spell IDs, a hole and remaining `$FF` entries is then stably partitioned by fixture record flags. All 44 assertions pass, including every output slot, child calls, return PCs and CPU context. Aggregate runner passes 47 C harnesses plus resource smoke (48 executables). Fixture flags are invented test inputs, not retail spell data or a claim about group labels.
 
 ## Enemy script table data boundary
 
