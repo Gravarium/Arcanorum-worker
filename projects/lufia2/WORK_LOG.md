@@ -1565,3 +1565,8 @@ Checked the USA listing around `Lufia2SavePrepareSlotDisplay`: it contains the i
 ## First-run INI template and reset scope
 
 Re-read `EnsureDefaultConfig` / `EnsureDefaultPlatformConfig` and documented their exact compiled first-run values by section. Existing files return before open/write, so this path is creation-on-absence, not an in-program settings reset. Confirmed the template's default `Reset = Ctrl+r` is the console snapshot reset, which preserves SRAM and does not rewrite either INI. Replaced the stale “Next verification” note after verifying that parser, migration, write-side, and reset traces are already recorded below/in the linked save report. Remaining limits are actual-user-file behavior and fault-injection. Updated host report, project state, and coverage; no files outside the project archive were touched and no runtime test was run.
+
+
+## Lufia CLI config-path boundary
+
+Compared the generic runner `ParseConfigFile(filename)` comment with Lufia's actual `src/main.c` path. Lufia calls `ParseConfigFile("config.ini")` and its own argument loop only handles `--launcher`, help, and one non-switch positional ROM path; it does not forward `--config` or supply an alternate filename to local readers. A separated `--config other.ini` leaves `other.ini` as the positional ROM candidate, while `--config=other.ini` is skipped and the default config remains selected. Corrected the generic-parser report boundary and coverage; no CLI runtime test or config file fixture was present.
