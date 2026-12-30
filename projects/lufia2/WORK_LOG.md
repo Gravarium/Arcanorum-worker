@@ -1284,3 +1284,8 @@ Rechecked `$80:8299` in `system/random.c`: the helper multiplies its 8-bit bound
 ## World-map encounter and vehicle-state alias
 
 Joined the special encounter selector to the movement/vehicle state consumers for `$7E:09E0/$09E1`. `$86:A1C5` sets `$09E1=$FF` on vehicle activation and uses `$09E0` as the `$86:A410` song-table index; `$86:A1EC` clears `$09E1` on restore. The special encounter path reads `$09E1` as its branch condition and `$09E0` as a rejection lock. Added a cross-reference to the vehicle report and documented the shared-state interpretation while leaving the exact authored vehicle/mode and group-table meaning unresolved. Source-only trace; no ROM/runtime validation.
+
+
+## Special encounter table index bounds
+
+Expanded the source-derived arithmetic for the `$7E:9DC7` special group table. The level subtraction/clamps produce base indices 0–9, with base 0 for level bytes 0–31, bases 1–8 for two-level bands 32–47, and base 9 for 48–255. The bound-6 random call adds 0–5, so only bytes `$9DC7..$9DD5` (indices 0–14) can be selected. Kept the authored values and the semantic identity of `$0BBB` open. Updated the encounter report, coverage, and state. No runtime test or ROM data was available.
