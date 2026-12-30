@@ -1,0 +1,29 @@
+# Battle-effect opcode table from the USA listing
+
+## Table and dispatch path
+
+The battle-effect engine has separate script-slot and actor-slot command loops. `EffectPrepareCommand` reads a command byte from the current 24-bit stream cursor, advances the cursor, doubles the byte in 16-bit A, and moves the result to X. The script path masks A to `$00FF` before doubling; the actor path starts from its slot-derived low-byte state. Both paths use `JSR ($8C5C,X)` in bank `$81`, so the indexed word table at `$81:8C5C` has 256 candidate opcode entries. The command engine's dispatch helper reads the selected little-endian word and treats it as a bank-$81 target.
+
+The checked-in USA assembly listing includes the table bytes. `tools/battle_effect_opcode_table_inventory.py` assembles that listing using the pinned `scripts/program_listing.py`, reads all 256 table words, and joins destination addresses to `lib/lufia2-decomp/metadata/functions.toml`. Current results:
+
+- 256 opcode entries and 136 distinct destinations.
+- 99 entries point to `$81:8C5A`; its assembled listing bytes are `$80 $FE`, a self-branch (`BRA` with relative operand `$FE`), so these entries enter the same fallback loop.
+- 157 entries point elsewhere. They cover 135 distinct non-fallback destinations; 125 join to named function metadata and 10 do not.
+- Opcode `$70` targets `$81:9E13`, `Lufia2BattleEffectSendSoundCommand`.
+
+## `$70` sound command contract
+
+The command loop consumes the opcode byte before dispatch. At `$81:9E13`, the sound handler reads the next byte through the effect stream pointer in direct page `$C3..$C5`, calls `$80:953B`, preserves Y across that child, increments the 24-bit stream pointer by one, and returns at `$81:9E21`. Therefore a command byte `$70` consumes a following sound-value byte. The shared sender writes values below `$8F` to `$2140` and requests driver mode 4 on `$2142/$2143`; values `$8F..$FF` bypass that port send. Pointer advancement still happens after the wrapper call.
+
+This establishes a listing-derived dispatch ID and the handler's source-level operand contract. It does not show that any authored effect stream contains `$70`, identify which sound values occur, or verify the table against a separately mounted retail ROM. The 10 destinations without function metadata are retained as unjoined target addresses; the zero-filled portions of the generated code-only image do not justify classifying them as BRK handlers.
+
+## Reproduce
+
+From the archive root:
+
+```sh
+python3 projects/lufia2/tools/battle_effect_opcode_table_inventory.py
+python3 -m unittest discover -s projects/lufia2/tools -p 'test_battle_effect_opcode_table_inventory.py' -v
+```
+
+The fixture test verifies little-endian LoROM table extraction; the listing test checks the 256-row count, fallback count, unique-target count, and `$70` → `$81:9E13` function join.

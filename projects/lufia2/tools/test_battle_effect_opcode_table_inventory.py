@@ -1,0 +1,30 @@
+import unittest
+from pathlib import Path
+
+from battle_effect_opcode_table_inventory import collect, extract_words, lorom_offset
+
+
+class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
+    def test_lorom_table_word_extraction(self):
+        image = bytearray(0x280000)
+        start = lorom_offset(0x81, 0x8C5C)
+        image[start:start + 6] = bytes((0x5B, 0x91, 0x13, 0x9E, 0x5A, 0x8C))
+        self.assertEqual(extract_words(bytes(image), count=3),
+                         [0x915B, 0x9E13, 0x8C5A])
+
+    def test_usa_table_joins_sound_opcode(self):
+        root = Path(__file__).resolve().parents[1] / "upstream/Lufia2SNESRecomp"
+        inventory = collect(root)
+        self.assertEqual(inventory["entry_count"], 256)
+        self.assertEqual(inventory["unique_targets"], 136)
+        self.assertEqual(inventory["default_entry_count"], 99)
+        self.assertEqual(inventory["default_handler_bytes"], "80 FE")
+        sound = inventory["rows"][0x70]
+        self.assertEqual(sound["target"], "81:9E13")
+        self.assertEqual(sound["function_names"], ["Lufia2BattleEffectSendSoundCommand"])
+        self.assertTrue(all(row["default_handler"] for row in inventory["rows"]
+                            if row["target"] == "81:8C5A"))
+
+
+if __name__ == "__main__":
+    unittest.main()

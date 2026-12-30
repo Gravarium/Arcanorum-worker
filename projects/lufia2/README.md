@@ -18,6 +18,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md)
 - [Battle sprite OAM construction](research/battle-sprite-oam-construction.md)
 - [Battle effect VM dispatch and yield](research/battle-effect-vm-dispatch-and-yield.md)
+- [Battle-effect opcode table from the USA listing](research/battle-effect-opcode-table-listing-and-handler-join.md) and [inventory tool](tools/battle_effect_opcode_table_inventory.py)
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md)
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md)
 - [World-map sound-wrapper callsite inventory](tools/world_sound_wrapper_callsites.py) (synthetic scanner test: [test_world_sound_wrapper_callsites.py](tools/test_world_sound_wrapper_callsites.py))
