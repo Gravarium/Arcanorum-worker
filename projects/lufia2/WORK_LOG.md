@@ -8,6 +8,10 @@ Extended `research/world-map-region-transition.md` through the caller and adjace
 
 Resolved the generic consumer path in more detail: when reload bit 4 is clear and `$05AC < 2`, `PrepareSessionMap` calls `EnterWorldMap`, which calls `$86:919E`. That setup routine consumes `$05B0` and `$05B1` separately as inputs to `$86:91FE` for world position X/Y and reads `$05B2` to select the initial player-pose value. Updated the region-transition report, coverage ledger, and project state. The live region-update path still returns to its active world-frame loop; no source evidence yet proves that it triggers this entry setup again. No authored records or retail runtime were used.
 
+## World-map destination cell-center conversion
+
+Added `tools/world_map_cell_center_test.c` for the real `$86:91FE` routine. All 256 byte inputs satisfy `Y = input * 16 + 8`, with the expected return PC and M/X width state; decimal mode produces the source boundary handoff. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). Extended the region transition report with this converter and linked the test in the coverage description. Synthetic execution; no authored destination values or ROM runtime.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.

@@ -54,6 +54,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [World-map region transition](research/world-map-region-transition.md)
 - [World-map region-search harness](tools/world_map_region_search_test.c)
 - [World-map region-application harness](tools/world_map_region_apply_test.c)
+- [World-map destination cell-center harness](tools/world_map_cell_center_test.c)
 - [World-map move-gate source harness](tools/world_map_move_gate_test.c)
 - [World-map vehicle activation harness](tools/world_map_vehicle_activation_test.c)
 - [World-map tile-class lookup harness](tools/world_map_tile_class_lookup_test.c)
