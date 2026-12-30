@@ -267,6 +267,8 @@ Traced the battle finalization call into `$81:B5C4`, its enabled sprite groups a
 
 Follow-up joined one animation producer to that renderer path: the effect actor slots share the `$7E:54B7` base and `$2D` stride, and a slot's nonnegative motion-target byte selects another slot whose position/velocity words are added into the current slot's X/Y positions. The actor-slot frame pass advances timers and command streams, then the effect frame requests sprite rebuilding. Recorded this narrow path while leaving exact authored stream use and frame cadence open.
 
+Bounded the effect-frame orchestration around that update: initialization clears each actor slot's active byte, and the outer effect loop processes script slots, actor slots, then upload/render changes in that order. The frame counter advances after those steps; active-count zero exits, and a 4096-iteration limit hands back at `$81:8A76`. Added this source order to the sprite report without assigning actual frame timing or data-dependent stream behavior.
+
 
 ## Enemy formation reorder and target identity
 
