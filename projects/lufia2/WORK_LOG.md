@@ -1,5 +1,9 @@
 # Work log
 
+## Bank-$96 character selector parser and archive placement
+
+Continued the Lufia work inside the canonical Arcanorum archive, alongside the pinned `upstream/Lufia2SNESRecomp` source checkout. Added `bank96_character_record_selector_test.c` to call the actual `$81:FC0B` constructor with synthetic records; it checks the skipped selector-5 payload, selector 6/7/8 writes at `$48/$4A/$4C`, ID/name copies and CPU return/DBR/stack state. Updated the record-loader report, coverage ledger, project state and README index. A first fixture pass exposed an addressing detail: the routine has DBR `$96` when it reads absolute `$09F2`, so this test seeds `$96:09F2`; callers' apparent WRAM staging still needs raw listing/ROM confirmation. Aggregate strict-warning runner passed all 46 C harnesses plus resource smoke (47 executables). This is synthetic source verification; no ROM bytes or gameplay runtime were used.
+
 ## Spell-menu grouping and list mutation
 
 Traced `Lufia2MenuSortSpells` at `$82:B3AD` beyond the existing two-group note. It scans the 36-byte array through DP `$2A`, temporarily clears occupied bytes to `$FF`, resolves each record through `$81:F404`, tests byte `$08` mask `$40`, appends the ID to one of two scratch groups, then copies group 1 followed by group 2 back to the source array. This is a stable in-place partition in original order within each group, not a name/cost sort; the helper does not deduplicate. The caller binding for DP `$2A` and whether every member-list caller uses this path remain open. Updated the spell report and coverage. No ROM data was needed; no test was added for this documentation-only trace.

@@ -18,9 +18,15 @@ Relevant source:
 
 The same table shape is used by `Lufia2CharacterSpritePointer` and the battle sprite helpers. The encounter loader loops enemy keys in `$1345..$134A`, skips `$FF`, sets `$09F2`, installs the slot's destination record pointer in `$B2`, then calls `$81:FC0B`. Thus this record parser serves newly created party records and battle enemy records; the exact per-ID source records remain absent.
 
+### Data-bank context of the `$09F2` read
+
+In the pinned implementation, `$81:FC0B` saves the incoming DBR and sets DBR to `$96` before `LoadAAbsolute8(..., $09F2, 0)`. Under the modeled 65816 absolute-address rule, that instruction reads `$96:09F2`, not `$7E:09F2`. The synthetic parser fixture seeds `$96:09F2` so it follows the actual modeled instruction sequence. This is not reconciled here with the encounter caller's apparent `$09F2` WRAM staging; confirm against the raw USA listing and a retail ROM before treating `$09F2` as a WRAM ID at this call boundary. The source-level parser test therefore validates its implemented bus accesses, while the intended runtime relationship remains an open question.
+
 ## Synthetic pointer arithmetic check
 
 `tools/bank96_character_pointer_test.c` calls the actual `$81:FCE2` implementation for every byte ID `$00..$FF` using synthetic relative-pointer words. It checks the doubled table index, 16-bit base addition (including a synthetic wrapping case), return PC, Y/DBR/stack preservation, and returned width state: 1,792 assertions pass. This validates the recovered helper against controlled memory only; it does not establish any authored pointer-table values, valid character-ID set, or bank-$96 script reachability. The aggregate command is `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py`.
+
+`tools/bank96_character_record_selector_test.c` calls the actual `$81:FC0B` constructor against synthetic record bytes and checks the selector loop, fixed name copy, ID destination, return address, DBR and stack. Selector 5 consumes a `$BEEF` payload without copying it; selectors 6, 7 and 8 write `$1122`, `$3456` and `$789A` to destination words `$48`, `$4A` and `$4C`. Its table/index and payload bytes are fixture values, and the DBR `$96` address observation above is deliberately left unresolved against caller/ROM behavior.
 
 ## Fixed source reads observed in `$81:FC0B`
 
@@ -35,7 +41,7 @@ The source pointer in X advances as bytes or words are consumed. The fixed reads
 | `$19..$1C` | `$7E/$80/$82/$84` | Reads four bytes; each byte is doubled and stored as a 16-bit word. |
 | `$21` onward | Dynamic destination offsets | Begins the selector/payload sequence described below. |
 
-Source bytes `$0D`, `$0F..$10`, and `$1D..$20` are not consumed by these fixed operations. That is a source-offset observation only; it does not establish that the bytes are reserved or unused by other code.
+Source bytes `$0D`, `$0F..$10`, and `$1D..$20` are not consumed by these fixed operations. The selector loop starts at `$21`. That is a source-offset observation only; it does not establish that the skipped bytes are reserved or unused by other code.
 
 After the fixed copies, the routine also copies existing destination words from `$25` and `$27` to `$11/$51` and `$13/$53`, respectively, then calls the derived-stat routine. These are destination-record initialization steps, not additional bank-$96 reads.
 
@@ -56,3 +62,7 @@ Enemy initialization uses this same constructor. The enemy script dispatch reads
 **Confirmed from pinned source:** bank-$96 pointer-table lookup; destination record pointer contract; ID copy to `$50`; fixed read/write offsets above; zero-terminated selector/payload loop; selector-to-destination arithmetic; and use of selector 7 to populate the word at `$4A` for the enemy script path.
 
 **Unresolved:** pointer table values; character IDs and records; name encoding; meanings of most fixed fields and selectors; selector-list lengths; actual selector-7 payloads; script bytes and conditions; and exact-ROM/runtime correspondence. No ROM file or game run was available for this trace.
+
+## Synthetic selector/parser check
+
+`tools/bank96_character_record_selector_test.c` calls the actual `$81:FC0B` constructor with synthetic bank-$96 bytes. It places a skipped selector 5 followed by selectors 6, 7 and 8, then terminates the list. The harness checks the three resulting destination words, that selector 5 does not write, the stored ID, copied name bytes, return address, DBR and stack. This specifically validates the source-level selector loop with controlled fixtures; it does not establish that any such sequence or payload occurs in an authored record. The selector list begins at `$21`: the byte-to-word copy runs from destination `$7E` through `$84`, ending with X at `$1D`, and the four explicit X increments advance to `$21`.
