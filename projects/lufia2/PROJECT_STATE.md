@@ -50,6 +50,8 @@ It is not a recovered original C source tree. SNES behavior comes from 65816 cod
 ## Current blockers to stronger completeness claims
 
 1. The exact US ROM is absent from the present workspace, so ROM hash, raw asset extraction, and ROM-to-source comparisons cannot be independently repeated here.
+
+Latest fresh host configure (2026-12-30): from the archived submodule, SDL headless configuration completed and the native analyzer processed 34 CFG roots / 1,552 variants / 100,980 edges; the emitter published 1,543 exact AOT variants and 9 LLE variants. CMake stopped at the pinned platform's required OpenGL development dependency (`lib/snesrecomp-platform/CMakeLists.txt:180`). No full host executable or runtime test was produced. The prior `build/linux` incremental cache is absent in this task workspace. Exact command and required missing components are in [SOURCE_BASIS.md](SOURCE_BASIS.md).
 2. Runtime behavior is only covered where tests/replays and fixtures exist. Prior notes are not a substitute for re-running those artifacts.
 3. Full map/event, dialogue, battle, item, save, RNG, sound, and graphics coverage is not yet demonstrated. Capsule, Ancient Cave, and movement/collision are partially mapped but lack complete catalogs and independent ROM runtime validation. Use [COVERAGE.md](COVERAGE.md) as the conservative ledger.
 4. Some paths depend on live PPU/APU state, caller context, or unavailable asset payloads. Keep these classified as unknown until evidence closes the gap.

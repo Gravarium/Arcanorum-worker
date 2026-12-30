@@ -1154,3 +1154,7 @@ Compared both `CAPSULE_ITEM_FIELDS` reads inside `$82:C683`: the earlier 8-bit `
 ## ID-zero packed-counter asymmetry check
 
 Source tracing of `$82:FD15` shows it calls `$82:FC97` for all six equipment slots without skipping ID zero. `$82:F721` identifies zero as an empty-slot result. The increment helper updates the low nibble for ID zero, while `$82:FC7D` returns zero for ID zero without reading storage and `$82:E433` therefore does not list it. Added a synthetic assertion for the direct ID-zero write/read behavior; rebuilt the decomp library, compiled with strict C11 warnings-as-errors, and ran the harness successfully with 17 checks. This is helper/source behavior only, not a confirmed gameplay bug or original-ROM runtime result.
+
+## Fresh full-host configure retry
+
+The current task workspace did not have the earlier `build/linux` cache, so retried a fresh headless configure from the pinned upstream submodule with `cmake -S . -B build/audit-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_UNIX_CONSOLE_BUILD=ON`. The native CFG analyzer completed 34 roots, 1,552 exact variants and 100,980 edges (1,521 AOT-eligible, 31 LLE-only); the emitter published nine banks with 1,543 exact AOT variants and 9 LLE variants. SDL selected dummy/offscreen video. Configure then failed at `lib/snesrecomp-platform/CMakeLists.txt:180` because OpenGL development headers and the `OPENGL_opengl`/`OPENGL_glx` libraries are absent. No host executable or test run resulted. Updated source basis, project state and coverage; no pinned source changes were made.
