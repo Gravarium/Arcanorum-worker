@@ -1087,3 +1087,5 @@ Correction/extension to the item-action conclusion: although the `$82:B14B` tabl
 Return-path check: after `$82:E8B2`, `$82:E80C` tests the selected-item high-byte bit and play-time flag, then returns; it does not directly retry `$82:F9F2`. `$82:B1CE` is a possible later add route, but the selected-ID identity after an indirect discard remains unresolved. Updated the report/state summary to state this boundary precisely.
 
 Traced the `$82:8069` child called before the DP `$31` copy: it fills the menu tile grid and does not write `$31`. A neighboring Capsule-selection caller also invokes it, then consumes DP `$31` as the selected Capsule ID. Recorded this as cross-context selection-scratch evidence only; it does not prove the item reward path's `$31` producer or selected value. Updated the report and status ledger.
+
+Cross-searched DP `$31` consumers/producers: the checked source uses it for a save-member list result, a selection-kind byte, and a Capsule ID in different caller contexts. Added this alias boundary so the item reward copy to `$7E:1562` is not assigned a global semantic label.
