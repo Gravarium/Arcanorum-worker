@@ -1249,3 +1249,8 @@ Closed the recovered source-level spell-list initial pointer setup: `$82:B370` c
 ## Spell sorter indirect CONFIG caller
 
 A complete caller check found a non-spell indirect route to `$82:B3AD`. The pinned upstream `RECOMP_FEATURES.md` and USA assembly document the CONFIG menu MUSIC-left table overlap at `$82:BF51`, which resolves to `$82:B3AD` instead of `$82:BFAD`. The recomp feature corrects that target when enabled; with the feature disabled the bad dispatch remains. The ordinary spell-list entry binds DP `$2A` through `$82:B5ED`, but its value at the malformed CONFIG route is unknown. Updated the spell report and coverage so the pointer guarantee is scoped only to the normal list route. No test was run; runtime outcome remains unverified.
+
+
+## CONFIG dispatch DP `$2A` inheritance
+
+Traced the option screen at `$82:BF13` and inline dispatch at `$82:803D`. Row handlers use `$82:BF4F`/`$82:BF5B`; dispatcher scratch is DP `$5D`, `$5F`, and `$60`. These recovered local routines do not initialize DP `$2A` before dispatch, so the malformed call to `$82:B3AD` inherits it. Its value from the complete options-entry caller chain is still unknown; no exact overwrite/corruption range is asserted. Also recorded that the upstream note's `$82:BF3F` CONFIG address is distinct from `$81:BF3F` battle-item handler. Corrected stale wording in spell report and documented the new trace. No test or ROM/runtime check was available.
