@@ -26,7 +26,7 @@ The USA listing and pinned implementation set DBR to `$96` before the absolute `
 
 `tools/bank96_character_pointer_test.c` calls the actual `$81:FCE2` implementation for every byte ID `$00..$FF` using synthetic relative-pointer words. It checks the doubled table index, 16-bit base addition (including a synthetic wrapping case), return PC, Y/DBR/stack preservation, and returned width state: 1,792 assertions pass. This validates the recovered helper against controlled memory only; it does not establish any authored pointer-table values, valid character-ID set, or bank-$96 script reachability. The aggregate command is `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py`.
 
-`tools/bank96_character_record_selector_test.c` calls the actual `$81:FC0B` constructor against synthetic record bytes and checks the selector loop, fixed name copy, ID destination, return address, DBR and stack. Selector 5 consumes a `$BEEF` payload without copying it; selectors 6, 7 and 8 write `$1122`, `$3456` and `$789A` to destination words `$48`, `$4A` and `$4C`. Its bus fixture aliases bank `$96` low WRAM at `$09F2` to canonical `$7E:09F2`; table/index and payload bytes are fixture values.
+`tools/bank96_character_record_selector_test.c` calls the actual `$81:FC0B` constructor against synthetic record bytes and checks the selector loop, fixed name copy, ID destination, return address, DBR and stack. Selector 5 consumes a `$BEEF` payload without copying it; selectors 6, 7 and 8 write `$1122`, `$3456` and `$789A` at `$48/$4A/$4C`. High selectors 133/134/255 check `$0146/$49/$013B`, including the carry-through-width-change edge. Its bus fixture aliases bank `$96` low WRAM at `$09F2` to canonical `$7E:09F2`; table/index and payload bytes are fixture values.
 
 ## Fixed source reads observed in `$81:FC0B`
 
@@ -53,7 +53,7 @@ Starting at source offset `$21`, the routine reads selector bytes until it encou
 $48 + 2 * (s - 6)
 ```
 
-Therefore selector 6 writes destination word `$48`, selector 7 writes destination word `$4A`, selector 8 writes `$4C`, and so on. The source loop has no local record-length bound; the terminator byte and available payload must come from the bank-$96 record data.
+Selectors 6, 7 and 8 write destination words `$48`, `$4A` and `$4C`. There is a significant high-selector detail: `SBC #$06` and `ASL A` run with 8-bit A; `REP #$20` then widens A without clearing carry, and `ADC #$0048` consumes the carry left by `ASL`. For selector `s`, let `n=(s-6) mod 256`; the destination is `$48 + ((2*n) mod 256) + (n >> 7)`. Thus selector 133 writes `$0146`, selector 134 writes `$49`, and selector 255 writes `$013B`. This is the exact source-model arithmetic, not evidence that these high selectors appear in authored records. The source loop has no local record-length bound; the terminator byte and available payload must come from the bank-$96 record data.
 
 Enemy initialization uses this same constructor. The enemy script dispatch reads destination word `$4A` as a relative script offset, so a selector-7 entry is the source-level producer for that field when present. The selector byte, payload values, presence per enemy, and bytes of the referenced script are data-dependent and not recoverable from this source trace alone.
 

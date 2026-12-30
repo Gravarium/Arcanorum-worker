@@ -68,10 +68,16 @@ int main(void) {
     Write16(&bus, cursor, 0xbeefu); cursor += 2u;
     bus.bytes[cursor++] = 6u;       /* destination $48 */
     Write16(&bus, cursor, 0x1122u); cursor += 2u;
+    bus.bytes[cursor++] = 134u;     /* ASL carry survives REP into ADC */
+    Write16(&bus, cursor, 0xbcdeu); cursor += 2u;
     bus.bytes[cursor++] = 7u;       /* enemy script offset: destination $4A */
     Write16(&bus, cursor, 0x3456u); cursor += 2u;
     bus.bytes[cursor++] = 8u;       /* destination $4C */
     Write16(&bus, cursor, 0x789au); cursor += 2u;
+    bus.bytes[cursor++] = 133u;     /* 8-bit result $7F << 1 => $FE */
+    Write16(&bus, cursor, 0xabcdu); cursor += 2u;
+    bus.bytes[cursor++] = 255u;     /* wrapped ASL result plus carry => $013B */
+    Write16(&bus, cursor, 0xcdefu); cursor += 2u;
     bus.bytes[cursor] = 0u;
 
     cpu.program_bank = 0x81u;
@@ -92,14 +98,20 @@ int main(void) {
         return 1;
     }
     ++checks;
-    if (Read16(&bus, DESTINATION + 0x48u) != 0x1122u)
-        return fail("selector 6", Read16(&bus, DESTINATION + 0x48u), 0x1122u);
+    if (Read16(&bus, DESTINATION + 0x48u) != 0xde22u)
+        return fail("selector 6 plus selector 134 carry", Read16(&bus, DESTINATION + 0x48u), 0xde22u);
     ++checks;
     if (Read16(&bus, DESTINATION + 0x4au) != 0x3456u)
         return fail("selector 7", Read16(&bus, DESTINATION + 0x4au), 0x3456u);
     ++checks;
     if (Read16(&bus, DESTINATION + 0x4cu) != 0x789au)
         return fail("selector 8", Read16(&bus, DESTINATION + 0x4cu), 0x789au);
+    ++checks;
+    if (Read16(&bus, DESTINATION + 0x146u) != 0xabcdu)
+        return fail("selector 133", Read16(&bus, DESTINATION + 0x146u), 0xabcdu);
+    ++checks;
+    if (Read16(&bus, DESTINATION + 0x13bu) != 0xcdefu)
+        return fail("selector 255 wrap/carry", Read16(&bus, DESTINATION + 0x13bu), 0xcdefu);
     ++checks;
     if (bus.bytes[DESTINATION + 0x50u] != source_id)
         return fail("stored character key", bus.bytes[DESTINATION + 0x50u], source_id);
