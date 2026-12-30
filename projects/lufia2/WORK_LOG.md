@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle party-byte opcodes `$44–$46`
+
+Added actual-VM cases for party-byte write/read and both `$46` outcomes. With synthetic `$97:FE26[0]=1`, selected actor marker 0, and record offset 4, `$44` writes `$A5` at `$7E:14F0`; `$45` reads it into global variable 0; `$46` branches by `$0010` when the byte is zero and falls through when nonzero, consuming the branch word either way. Updated the variable/group report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 136 scenarios. Retail lookup values and invalid-marker handoff remain open.
+
 ## 2026-12-30 — Battle opcode `$3C`
 
 Added four actual-VM `$3C` cases using synthetic stat `$08=7`: zero stays zero; positive `$0010` grows to `$0017`; negative `$FFF0` grows by magnitude and restores sign as `$FFE9`; minimum word `$8000` becomes `$7FF9` under 16-bit modular arithmetic. The handler consumes no script operand. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 132 scenarios. No original ROM/runtime was used.
