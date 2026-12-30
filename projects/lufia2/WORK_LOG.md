@@ -1,5 +1,9 @@
 # Work log
 
+## Spawned battle-effect script slot allocation
+
+Traced `Lufia2BattleEffectSpawnScript` from its ascending 30-slot active-byte scan through parent-parameter copy, staged stream pointer/position, zero velocity, active/timer/reload-delay initialization and `$7E:1BEC` increment. When all slots are occupied, the routine hands off at `$81:8FC2` without changing the count. Added `battle_effect_script_spawn_test.c` for a synthetic first-free slot and full-pool case. The combined aggregate now passes 73 strict-warning C harnesses plus resource smoke (74 programs). No authored pointer/data values or runtime path are claimed.
+
 ## Battle effect root lifetime and END handler
 
 Traced `$81:895E` effect initialization through `$95:8000` pointer selection into root slot `$7E:4F8F`, including root timer/delay initialization, initial active-script count, and clearing the other script/actor active bytes. Followed spawned-script count increments and `$81:915B` END behavior: with DP zero it clears the current slot and decrements `$7E:1BEC`, with no zero-count check in the source routine. Added a two-case harness; it confirms `1→0` and synthetic `0→$FF`. Also recorded the 65,536-command and 4,096-frame caps as C implementation guard limits, not verified original-game limits. The full aggregate passes 72 harnesses plus resource smoke. No ROM payload/runtime was available.
