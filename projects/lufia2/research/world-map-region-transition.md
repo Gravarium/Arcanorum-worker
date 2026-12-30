@@ -28,6 +28,14 @@ The current region ID at `$09ED` has two source-defined cases. If its negative f
 
 These are control-flow and field-transfer facts. The class table bytes, authored region records, destination meanings, and caller/runtime conditions are not validated against a retail ROM here. The names “current region” and “class” follow source identifiers; the parameter prefix behavior does not identify player-facing labels.
 
+## Caller and downstream field handoff
+
+The mapped caller is `RunWorldMapFrames` (`$86:925C`), which reaches `$86:9E4F` only when both world-position low nibbles equal `$08`. In that same centered-tile block it then calls `$86:9C71` and `$86:9ADB`; the region routine is therefore part of per-frame world-map processing, not itself a direct call to `PrepareSessionMap`.
+
+The region routine's three final children are `$86:D37D`, `$86:D397`, and `$86:D32D`. The source wrappers resolve them to fade start, fade wait, and world display/scene reset. After those return, `$86:9E4F` restores saved stack, DBR, and status and returns to the caller. The surrounding frame loop then continues its world-map child sequence. No call edge from this routine to `$83:ACB7` (`Lufia2FieldBeginSessionSetup`) or `$83:B18E` (`PrepareSessionMap`) appears in the mapped body/caller chain.
+
+This establishes that `$05AC/$05B0/$05B2` are staged by the world region routine, but the inspected body alone does not establish when the field loader consumes them. The generic session loader has a distinct setup contract: `PrepareSessionMap` branches using `$05AC` plus reload flags; `InstallSessionPosition` interprets `$05B0` through `$80:C05C` on some flag paths or copies destination coordinates directly on another; `StartSessionMap` takes facing from the high nibble of `$05B2`. That is a consumer map, not proof that the region routine immediately enters this loader. The linkage from centered world-region updates to a later field-session entry, the authored reload-flag writer for that route, and actual map/coordinate payloads remain open pending caller/dispatch or runtime evidence.
+
 ## Synthetic source-execution checks
 
 `tools/world_map_region_gate_test.c` calls the actual `$86:9E4F` body for two isolated early branches. One checks pending `$01` plus state `$02` returns before invoking the region-search child and leaves the region ID and move phase untouched. The other gives the search child carry set and checks `$09ED` is cleared while move phase remains unchanged. Both verify return PC and stack/DBR context.
