@@ -22,7 +22,7 @@ This report maps `Lufia2PartyBaseStats` and `Lufia2PartyDerivedStats` in `lib/lu
 | 2 | `$55` | `$2D` | Unknown |
 | 3 | `$57` | `$2F` | Unknown |
 | 4 | `$59` | `$31` | Unknown |
-| 5 | `$5B` | `$33` | Unknown; capped at 199 |
+| 5 | `$5B` | `$33` | Agility; capped at 199 |
 | 6 | `$5D` | `$35` | Unknown |
 
 The later derived fields `$29` and `$2B` are composed from other totals and addends/overrides; they are not direct members of this seven-value growth row.
@@ -47,7 +47,7 @@ It then computes:
 - output $29 = last computed sum (the $2D inputs) + word at $86, unless nonzero override word at $78 replaces the result;
 - output $2B = floor(($2F + $2D) / 2) + word at $88, unless nonzero override word at $7A replaces the result.
 
-The named consumers in `party_records.c` identify `$25` as maximum HP and `$27` as maximum MP; the same routine copies them into current HP `$11` and current MP `$13` on its restore paths. `menu_field_dispatch.c` also compares current HP against `$25` for its character-summary state. These cross-consumers confirm only those two labels. The other derived outputs and their input/modifier words remain identified by offsets; this source pass does not assign attack, defense, speed, or magic labels to them.
+The named consumers in `party_records.c` identify `$25` as maximum HP and `$27` as maximum MP; the same routine copies them into current HP `$11` and current MP `$13` on its restore paths. `menu_field_dispatch.c` also compares current HP against `$25` for its character-summary state. These cross-consumers confirm maximum HP and maximum MP. `menu_target_eligibility.c` explicitly names `$33` `TARGET_AGILITY` and applies a 199 threshold, matching the cap in `stats.c`. The other derived outputs and their input/modifier words remain identified by offsets; this source pass does not assign names to `$2D`, `$2F`, `$31`, `$35`, `$29`, or `$2B`.
 
 ## Member initialization and current HP/MP
 

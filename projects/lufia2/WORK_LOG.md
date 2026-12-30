@@ -1331,3 +1331,8 @@ Extended the exhaustive `$80:8299` synthetic test with the battle recovery predi
 ## Party base-growth output mapping
 
 Joined `MemberFinish`'s seven stored base accumulators with the `kStatTotals` consumers. Accumulator order maps `$51,$53,$55,$57,$59,$5B,$5D` to derived output offsets `$25,$27,$2D,$2F,$31,$33,$35`. Maximum HP/MP are confirmed for the first two; `$33` is clamped at 199; the remaining semantic labels stay unknown. Documented the mapping in the party-stat report, project state, and coverage. Source-only documentation update; no test run.
+
+
+## Agility output field cross-consumer
+
+A source search in `battle/menu_target_eligibility.c` found `TARGET_AGILITY = $33`; its menu-effect eligibility loop applies a 199 threshold to that field, matching the derived-stat cap in `party/stats.c`. Updated the base-growth/output mapping to label `$33` as Agility. No semantic names were inferred for `$2D/$2F/$31/$35/$29/$2B`. Documentation-only; no test run.
