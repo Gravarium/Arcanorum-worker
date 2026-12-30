@@ -1538,4 +1538,4 @@ Joined the startup clear, title/field save-menu writers, field-session checks, a
 
 ## `$0B51` alternate-scene consumer context
 
-Followed the alternate-display consumer of `$0B51` to its caller: text-scene routing enters `$8E:B2EE` from `$80:BACE / `$80:BAD1``, and the display routine updates SRAM `$70:0000` before loading its display resource. Mask `$02` gates the update; bit 0 chooses the source-level flag swap between `$04` and `$08`. Labels and full flag semantics remain unknown. Extended the save/session cross-system census; source-only, no ROM/runtime check.
+Followed the alternate-display consumer of `$0B51` to its caller: the `RunAlternateScene` call at `$80:BACE` and text-command case `$80:BAC9` / child call site `$80:BAD1` both reach `$8E:B2EE`, and the display routine updates SRAM `$70:0000` before loading its display resource. Mask `$02` gates the update; bit 0 chooses the source-level flag swap between `$04` and `$08`. Labels and full flag semantics remain unknown. Extended the save/session cross-system census; source-only, no ROM/runtime check.
