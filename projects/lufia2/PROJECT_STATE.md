@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Traced field event handlers `$B6/$B7` through leader slot-0 state and map-occupancy helpers. The new report records the exact bit-0 writes, sprite/state gate, temporary actor-slot selection, and source evidence limits; no authored dispatch-table bytes or gameplay data were available, so this is static source analysis without a new runtime test.
 - Added `battle_turn_queue_removal_test.c` for the real queue invalidation/removal functions. Synthetic cases cover first/middle/last compaction, zeroing the final occupied slot, an unchanged miss, and duplicate actor invalidation to `$FF`; five grouped checks pass. The aggregate runner passes 52 C harnesses plus resource smoke (53 programs total). No native turn execution or ROM queue data was used.
 - Added `battle_turn_queue_capacity_test.c`, executing the real turn-queue insertion wrapper for eleven synthetic actors. It checks descending 16-bit priorities, stable ties, caller DB/stack restoration, and the zero actor at slot 11 after the eleventh insertion; 23 checks pass. This tests the inferred normal insertion maximum, not collection callers, ROM priorities, RNG, or a twelfth/corrupt entry.
 - Refreshed the cached desktop build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it completed successfully. Python tool tests pass 41/41, and the aggregate runner reports 52 C test harnesses plus the resource-codec smoke program (53 total C programs). These are build/tool checks only; no ROM gameplay runtime was exercised.

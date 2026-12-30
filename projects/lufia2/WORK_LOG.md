@@ -1955,3 +1955,8 @@ Added `tools/battle_turn_queue_capacity_test.c` to call the real `Lufia2BattleIn
 ## Battle turn queue removal and invalidation
 
 Added `tools/battle_turn_queue_removal_test.c` to execute `Lufia2BattleRemoveTurnQueueActor` and `Lufia2BattleInvalidateTurnQueueActor`. Synthetic tests remove the first, middle, and last of four entries, verify record compaction and final-slot zeroing, verify a missing actor leaves all records unchanged, and verify duplicate matching actor markers become `$FF` while other entries and the terminator remain in place. Five grouped checks pass. The aggregate runner passes 52 C harnesses plus resource smoke (53 programs). Fixtures use controlled bank-$85 WRAM aliases and do not establish native turn execution, retail actor markers, or gameplay queue data.
+
+
+## Field event leader occupancy handler trace
+
+Added `research/event-leader-map-occupancy-toggle.md`. Traced numeric handlers `$B6/$B7` from native handler constants through event-slot save/restore, temporary actor-slot-zero selection, state byte `$7E:0622`, and actor tile cell-index/occupancy helpers. The source distinguishes first attribute byte bit `$01` from a conditional second-byte write, gated by the actor long-state field and sprite IDs `$71..$73`. Updated the README and coverage ledger. Static source analysis only; original `$80:E5A4` table words, authored script/map reachability, concrete values and visible behavior remain open. No runtime test was added because the ROM data needed to establish authored reachability is absent.
