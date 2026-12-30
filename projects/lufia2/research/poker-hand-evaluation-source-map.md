@@ -27,6 +27,21 @@ A bounded follow-up in `poker_decisions.c` connects the evaluator output to the 
 
 These routines connect hand ordering to fold/call/raise state changes. They do not prove exact probabilities or stable AI personality descriptions: random outcomes depend on the shared global RNG and prior calls, while the source table records and complete runtime sequence are unavailable.
 
+### Shared RNG bounds and conditional call sites
+
+The six literal native random-service call sites in `poker_decisions.c` are not unconditional and do not all use the same bound:
+
+| Native call site | Input bound in A | Source condition / use |
+| --- | --- | --- |
+| `$84:BDF9` | Low byte produced by taking the selected rank field's low byte, exchanging accumulator bytes, then doing three 16-bit right rotates | Reached only when the matched opponent's rank-order index is nonzero and the selected rank field's high byte is nonzero; the scaled result participates in the early budget comparison. This transformed value is left as arithmetic, not assigned a gameplay probability label. |
+| `$84:BE32` | Current opponent profile value at `OPPONENT_VALUES` | `EstimateOpponentBudget`, in the raised-state branch of `Lufia2PokerChooseOpponentAction`. |
+| `$84:BE60` | 100 | Nested under the raised-state budget check when that comparison is negative; its result is added into the comparison value. |
+| `$84:BE83` | Current opponent profile value at `OPPONENT_VALUES` | Fallback choice branch, skipped when current round stake equals 99. |
+| `$84:BF88` | 100 | Inside the not-yet-matching stake branch, only when the selected opponent rank's low byte is zero. |
+| `$84:BFAB` | Current opponent profile value at `OPPONENT_VALUES` | `EstimateOpponentBudget` fallback when the prior stake-match check has not already succeeded. |
+
+The profile initializer stages values 50, 40, and 30 for the three opponent slots; which value reaches a call depends on the selected slot/profile state. Each target `$80:8299` consumes one main-table byte even when the scaled result is zero. A call to `EstimateOpponentBudget` has one such draw; the choose-action route can also combine a rank-derived draw and a later profile or bound-100 draw depending on branches. The match-stake route can perform the bound-100 check and then the profile-bound estimate. These are source-level path bounds, not replayed probabilities or full-session draw totals. The resulting opponent decision remains coupled to all earlier uses of the shared generator.
+
 ## Evidence boundaries
 
 - Internal class/row codes are machine values. Assigning labels such as pair, full house, or straight flush to every code needs a complete data/score-table cross-check and/or verified game references.
