@@ -171,7 +171,7 @@ int main(void) {
 
     for (unsigned index = 0u; index < 256u; ++index)
         bus.bytes[PACKED_COUNT_BASE + index] = 0u;
-    bus.bytes[PACKED_COUNT_BASE] = 0x30u; /* item 1: count 3 */
+    bus.bytes[PACKED_COUNT_BASE] = 0x35u; /* item 0: hidden count 5; item 1: count 3 */
     bus.bytes[PACKED_COUNT_BASE + 2u] = 0xc0u; /* item 5: count 12 */
     bus.bytes[PACKED_COUNT_BASE + 255u] = 0x02u; /* item 510: count 2 */
     if (ReadCount(&memory, &cpu, 1u, 3u))
