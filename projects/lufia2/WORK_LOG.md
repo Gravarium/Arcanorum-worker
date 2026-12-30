@@ -1,8 +1,12 @@
 # Work log
 
+## Archive location and current checkpoint
+
+All durable Lufia II findings and artifacts are under `projects/lufia2/` in `Gravarium/Arcanorum-worker`; `upstream/Lufia2SNESRecomp` is the pinned source submodule, and `SOURCE_BASIS.md` records its provenance and exact revisions. At the checkpoint `274dc2f35f3edbc44083514be6769531ca2d69b3`, the archive contains 93 research files and 70 tool/test/utility files. The exact commercial ROM is not stored here or mounted in this workspace. The handover and coverage index distinguish implemented/source-backed findings from synthetic tests, hypotheses, and ROM/runtime gaps.
+
 ## Workspace build and archive verification
 
-Rechecked the existing `build/audit-linux-runtime-gl` tree: `cmake --build ... --parallel 3` completed successfully, and `Lufia2Recomp` remains an x86-64 ELF with no missing shared-library dependencies. The archive runner passed 47 `*_test.c` C harnesses plus `resource_codec_smoke.c` (48 executables total), and `python3 -m unittest discover -s tools -p 'test_*.py'` passed all 41 Python tests. This confirms the configured cached host build and source-level helper/tool suites; it is not a clean configure, ROM-backed test, or gameplay parity check.
+Rechecked the existing `build/audit-linux-runtime-gl` tree: `cmake --build ... --parallel 3` completed successfully, and `Lufia2Recomp` remains an x86-64 ELF with no missing shared-library dependencies. The archive runner passed 48 `*_test.c` C harnesses plus `resource_codec_smoke.c` (49 executables total), and `python3 -m unittest discover -s tools -p 'test_*.py'` passed all 41 Python tests. This confirms the configured cached host build and source-level helper/tool suites; it is not a clean configure, ROM-backed test, or gameplay parity check.
 
 Added `tools/battle_enemy_script_route_test.c` to bridge battler/configured script offsets into the VM. It invokes actual `$81:B1C9`, `$81:B1A3`, `$81:C5CF`, `$81:FCE2`, and `$81:FAC9` helpers through a child callback. Four cases confirm battler `$4A=$4567` resolves to `$96:EB27`, battler zero selects `$85:EF20`, configured `$0102` plus `$A000` selects `$96:A102`, and configured zero selects `$85:EF20`. All reach the VM and restore caller state; aggregate strict-warning runner passes 48 C harnesses plus resource smoke. Fixture values validate wiring only; authored enemy records, data scripts, and choice semantics remain unresolved.
 
