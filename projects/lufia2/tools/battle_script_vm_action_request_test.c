@@ -463,6 +463,44 @@ static int RunUnsignedDivideCase(uint16_t initial, uint16_t divisor,
     return ok;
 }
 
+static int RunSetTimer(uint16_t ticks) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x56u);
+    Write16(&bus, SCRIPT_ADDRESS + 1u, ticks);
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x56u, 0xbe22u);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e1264u) == ticks &&
+        Read16(&bus, 0x7e00bbu) == 0x8004u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM SET_TIMER failed: flow=%u pc=$%06X ticks=$%04X expected=$%04X cursor=$%04X\n",
+            result.flow, result.pc, Read16(&bus, 0x7e1264u), ticks,
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -536,12 +574,13 @@ int main(void) {
     passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 1u, 65535u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 11u) {
+    passed += (unsigned)RunSetTimer(0x1234u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 12u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 11u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 12u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, and unsigned divide)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, and timer)\n",
            passed);
     return 0;
 }

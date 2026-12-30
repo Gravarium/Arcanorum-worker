@@ -26,6 +26,8 @@ For `$55` (`UNSIGNED_DIVIDE`, `$85:B71D`), the first byte selects the in-place v
 
 The actual-VM fixture passes `$14 / $03 = $06`, `$FFFF / $01 = $FFFF`, and `$FFFF / $FF = $0101`. The harness models divider MMIO and verifies the result write and cursor after the following `$00`. Division by a zero divisor is not covered; its exact behavior through the source helper and SNES registers needs a dedicated hardware-semantics fixture.
 
+For `$56` (`SET_TIMER`, `$85:BE22`), `BattleScriptValue` consumes a tagged 16-bit immediate or variable value and writes the full word to `$7E:1264`, the counter polled by `$49` (`WAIT_COUNTER`). The actual-VM fixture writes `$1234` and checks two operand bytes, counter value, following end-opcode consumption, and restored CPU state. Counter ticking is covered separately by the wait-tick harness; this test does not model elapsed time.
+
 ## Group-stat operations
 
 | Opcode ID(s) | Handler family | Bytes after opcode | Source-derived layout and boundary |
