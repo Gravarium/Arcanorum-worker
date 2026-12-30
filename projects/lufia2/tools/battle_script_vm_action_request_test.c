@@ -887,6 +887,43 @@ static int RunF42EBranch(uint16_t condition, int taken) {
     return ok;
 }
 
+static int RunEqualityJump(uint8_t opcode, uint16_t left, uint16_t right,
+                           int taken) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, opcode);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0u); /* global variable 0 */
+    Write16(&bus, SCRIPT_ADDRESS + 2u, right);
+    Write16(&bus, SCRIPT_ADDRESS + 4u, 0x0010u);
+    Write(&bus, SCRIPT_ADDRESS + 6u, 0x00u);
+    Write(&bus, SCRIPT_ADDRESS + 0x10u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * opcode,
+        opcode == 0x06u ? 0xb598u : 0xb5adu);
+    Write16(&bus, 0x7ff40eu, left);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const uint16_t expected_cursor = taken ? 0x8011u : 0x8007u;
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e00bbu) == expected_cursor &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM equality jump $%02X failed: left=$%04X right=$%04X taken=%d cursor=$%04X expected=$%04X\n",
+            opcode, left, right, taken, Read16(&bus, 0x7e00bbu), expected_cursor);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
     Write(bus, 0x7e11a4u, form);
@@ -1067,12 +1104,16 @@ int main(void) {
     passed += (unsigned)RunSelectBattlers(0xbeefu, 1);
     passed += (unsigned)RunF42EBranch(0u, 0);
     passed += (unsigned)RunF42EBranch(1u, 1);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 37u) {
+    passed += (unsigned)RunEqualityJump(0x06u, 5u, 5u, 1);
+    passed += (unsigned)RunEqualityJump(0x06u, 5u, 6u, 0);
+    passed += (unsigned)RunEqualityJump(0x07u, 5u, 5u, 0);
+    passed += (unsigned)RunEqualityJump(0x07u, 5u, 6u, 1);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 41u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 37u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 41u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition jump, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition and equality jumps, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }

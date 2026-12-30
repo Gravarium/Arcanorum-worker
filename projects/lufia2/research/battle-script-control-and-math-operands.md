@@ -28,6 +28,8 @@ For conditional comparison handlers, the final two bytes are always consumed: th
 
 The actual VM harness now covers `$04` with both `$F42E=0` and `$F42E=1`. In each case its word operand is consumed; the zero case continues to the next opcode, while the nonzero case branches relative to `$0A42`. These use synthetic script bytes and do not establish authored condition values or targets.
 
+Actual-VM cases also cover both polarities of `$06` (`JUMP_IF_EQUAL`) and `$07` (`JUMP_IF_NOT_EQUAL`) with variable 0 against literal 5/6. Equal inputs take `$06` and fall through `$07`; unequal inputs fall through `$06` and take `$07`. All cases consume the selector, encoded value word, and branch word, then verify the taken target or next opcode cursor. This validates only these equality variants, not the signed comparison family `$08–$0B` or ROM-authored operands.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
