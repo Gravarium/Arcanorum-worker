@@ -6,6 +6,12 @@ This is a bounded static map of the card-table round and payout implementation i
 
 Inspected source files:
 
+- `src/menu/card_table_initialization.c`
+- `src/menu/card_table_mode.c`
+- `src/menu/card_table_round.c`
+- `src/menu/card_table_symbols.c`
+- `src/menu/card_table_sessions.c`
+- `src/menu/card_table_line_selection.c`
 - `src/menu/card_table_outcome.c`
 - `src/menu/card_table_regular_outcome.c`
 - `src/menu/card_table_alternate_outcome.c`
@@ -15,6 +21,28 @@ Inspected source files:
 The source implements 65816-style operations over explicit CPU state and WRAM aliases. Names in the C reconstruction are descriptive bindings; this report does not treat them as original symbol names or prove the complete original ROM behavior. Source basis and pins are recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md). No commercial ROM or runtime trace was available for this pass.
 
 ## Confirmed source facts
+
+### Shared RNG bounds and call gating
+
+The inspected `$80:8299` card-table call sites consume the same main RNG as field, battle and other menus. Their source-level A inputs differ:
+
+| Source call path | A bound at call | Gate / effect |
+| --- | --- | --- |
+| Table-speed initialization, three `calls[reel]` entries | 21 at each of three loop iterations | Runs while initializing all three reel speeds; each result is increased by 5 and stored. |
+| Random-mode selection | 5 | Only when `TABLE_OPTION` is nonzero; result is compared to mode thresholds. |
+| Jackpot-mode roll | Byte read from `$84:F2F0 + 2*pendingMode` | The mode-indexed ROM odds byte is the bound; the raw table values are not in this report. A nonzero result exits the check before the separate selection-chance roll. |
+| Jackpot/bonus selection-chance helper | `4 - OUTCOME_SELECTION`, using 16-bit SBC with carry set | Called after the corresponding mode roll returns zero. The exact result range depends on the selection state. |
+| Bonus-mode roll | Byte read from `$84:F2FC + 2*pendingMode` | Mode-indexed ROM odds byte; values remain data-dependent. A zero result continues to the separate selection-chance helper. |
+| Round transition | 6 | The returned value is increased by 4 and stored as a countdown. |
+| Round symbol scan | 12 | Entered only when symbol-limit state is not 7; a nonzero result enables the later scan. |
+| Special-round draw | 4 | Produces the special symbol value through a separate helper. |
+| Regular-outcome setup | 6 | A is loaded with 12, then rotated right once with carry cleared before the random call; the result is increased by 4 for countdown. |
+| Alternate-column slowdown | 5 per loop pass | Repeated until the produced amount/control path leaves the loop; exact repeat count is state-dependent. |
+| Symbol attempt selection | Current `SYMBOL_ATTEMPTS` byte | Passed directly; the selected symbol candidate is adjusted by this result. The attempt byte's complete producer/range is not joined here. |
+| Session command path | 10 | Called only after `TABLE_SELECTION` is nonzero; the doubled result feeds a later cursor/index calculation. |
+| `Lufia2CardTableReadCommand` | Caller-provided A on entry | The function passes incoming A directly to `$80:8299`; all caller paths and the resulting range have not been joined in this report. |
+
+These are source operands and gates, not probabilities: the multiply-high scaler consumes one byte for each executed call. ROM odds bytes, complete selector states, and full-session draw totals still need data and caller traces.
 
 ### Shared outcome state and entry contracts
 
