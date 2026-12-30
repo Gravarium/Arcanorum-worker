@@ -940,3 +940,7 @@ Added `tools/party_stat_growth_limits_test.c`. Source review corrected the prior
 ## Party level-up threshold and cache harness
 
 Added `tools/party_level_up_check_test.c` and a synthetic bus that maps `$80..$BF:$0000..$1FFF` to WRAM, allowing the actual level-up and threshold routines to run against a synthetic member-table pointer. Four scenarios validate stale cached threshold → result 2; one experience below cap → result 0; exact cap at `$62` → level `$63`, cache refresh and result 1; and exact cap at `$63` → result 0. Each checks cap calculation plus stack/DB restoration. Strict C11 warnings-as-errors run passed 24 checks. Updated the party report, README, coverage and project state. The fixtures do not validate original member tables or player-visible runtime.
+
+## Party level-up battle-result caller join
+
+Searched the pinned decompilation for the level-apply entry and joined its explicit battle-results caller at `$81:DB3B`. `ResultAwardPartyMemberExperience` repeats the call for a member until carry clears; each successful level iteration requests sound `$44`, displays the level-up line, then scans `$0A38..$0A3E` and presents each nonzero gain before retrying. The seven-byte scan therefore consumes the growth outputs and zeroed slot documented in the prior work unit. The source also exposes a separate Capsule display mode that skips index 1. Added this caller/consumer path and its evidence limits to party progression docs; no ROM/runtime validation.
