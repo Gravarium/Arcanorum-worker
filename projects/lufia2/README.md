@@ -17,7 +17,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md)
 - [Battle sprite OAM construction](research/battle-sprite-oam-construction.md)
-- [Battle effect VM dispatch and yield](research/battle-effect-vm-dispatch-and-yield.md)
+- [Battle effect VM dispatch and yield](research/battle-effect-vm-dispatch-and-yield.md), including root stream startup, script lifetime counter and END-handler boundary test
 - [Battle-effect opcode table from the USA listing](research/battle-effect-opcode-table-listing-and-handler-join.md) and [inventory tool](tools/battle_effect_opcode_table_inventory.py)
 - [Battle action-type table](research/battle-action-type-dispatch-table.md), [inventory tool](tools/battle_action_dispatch_table.py), and [table tests](tools/test_battle_action_dispatch_table.py)
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md)
@@ -624,7 +624,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 71 `*_test.c` harnesses and the resource-codec smoke program passed (72 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 72 `*_test.c` harnesses and the resource-codec smoke program passed (73 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
@@ -653,4 +653,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 258 assertions. The latest aggregate runner passes 71 C test harnesses plus the resource-codec smoke executable (72 executables total).
+The current run passed all 258 assertions. The latest aggregate runner passes 72 C test harnesses plus the resource-codec smoke executable (73 executables total).

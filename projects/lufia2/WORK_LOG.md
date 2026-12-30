@@ -1,5 +1,9 @@
 # Work log
 
+## Battle effect root lifetime and END handler
+
+Traced `$81:895E` effect initialization through `$95:8000` pointer selection into root slot `$7E:4F8F`, including root timer/delay initialization, initial active-script count, and clearing the other script/actor active bytes. Followed spawned-script count increments and `$81:915B` END behavior: with DP zero it clears the current slot and decrements `$7E:1BEC`, with no zero-count check in the source routine. Added a two-case harness; it confirms `1→0` and synthetic `0→$FF`. Also recorded the 65,536-command and 4,096-frame caps as C implementation guard limits, not verified original-game limits. The full aggregate passes 72 harnesses plus resource smoke. No ROM payload/runtime was available.
+
 ## Aggregate synthetic harness recheck
 
 Re-ran `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` against the current pinned decomp libraries. All 71 strict-warning C harnesses and the resource-codec smoke executable passed (72 programs total). Updated the README's stale latest-run counts and the project-state checkpoint. These are synthetic source-execution checks; no retail ROM/data or gameplay runtime was involved.
