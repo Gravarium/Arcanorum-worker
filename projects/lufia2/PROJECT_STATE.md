@@ -2,6 +2,8 @@
 
 ## Latest bounded work
 
+- Fresh workspace recheck: `cmake --build build/audit-linux-runtime-gl --parallel 3` completed, `Lufia2Recomp` is an x86-64 ELF with no missing shared libraries, the aggregate runner passed 47 C harnesses plus resource smoke, and all 41 archive Python tests passed. This is a refresh/check of the configured host build, not a clean configure or original-ROM/runtime validation.
+
 - Corrected the primary field-resource index from the earlier mistaken `map_id * 2 + $3F` to the source-backed `map_id * 3 + $3F`. Event bases use a different three-byte table at `$8F:8000`; the two identifier domains must remain separate.
 - Added `tools/rom_map_event_index.py`, which extracts map parameter, event base, header pointer, primary resource and optional second-section fields from a 2.5 MiB LoROM image, with optional 512-byte copier-header handling and an SHA-256 comparison to the asset's intended reference. The exact ROM is still absent under `/workspace`, so no retail rows were extracted.
 - The optional second-section flags lookup uses 8-bit `ASL`/`TAX`, so its table index is `(map_id * 2) & $FF`; the extractor now preserves this wrap for IDs `$80`–`$FF`. Four synthetic tests cover address conversion, independent table domains, the `$FFFF` event sentinel, copier-header normalization and the wrap. The archive suite passed 35/35 before the audio callsite scanner was added; these tests validate parser mechanics only, not retail data.

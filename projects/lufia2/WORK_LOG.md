@@ -1,5 +1,9 @@
 # Work log
 
+## Workspace build and archive verification
+
+Rechecked the existing `build/audit-linux-runtime-gl` tree: `cmake --build ... --parallel 3` completed successfully, and `Lufia2Recomp` remains an x86-64 ELF with no missing shared-library dependencies. The archive runner passed 47 `*_test.c` C harnesses plus `resource_codec_smoke.c` (48 executables total), and `python3 -m unittest discover -s tools -p 'test_*.py'` passed all 41 Python tests. This confirms the configured cached host build and source-level helper/tool suites; it is not a clean configure, ROM-backed test, or gameplay parity check.
+
 ## Bank-$96 character selector parser and archive placement
 
 Continued the Lufia work inside the canonical Arcanorum archive, alongside the pinned `upstream/Lufia2SNESRecomp` source checkout. Added `bank96_character_record_selector_test.c` to call the actual `$81:FC0B` constructor with synthetic records; it checks the skipped selector-5 payload, selector 6/7/8 writes at `$48/$4A/$4C`, ID/name copies and CPU return/DBR/stack state. Updated the record-loader report, coverage ledger, project state and README index. The routine reads absolute `$09F2` with DBR `$96`; the pinned memory map confirms `$96:09F2` aliases low WRAM `$7E:09F2`, matching the caller's staged ID. The test models that alias. Aggregate strict-warning runner passed all 46 C harnesses plus resource smoke (47 executables). This is synthetic source verification; no ROM bytes or gameplay runtime were used.
