@@ -111,6 +111,12 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     ChildState *child = context;
     (void)site;
     if (frame_size != 3u) return 0u;
+    if (target == 0x81895eu) {
+        ++child->calls;
+        cpu->carry = 0u;
+        SimulateRtlFrame(child->memory, cpu);
+        return 1u;
+    }
     if (target == 0x858a2fu || target == 0x85ec81u) {
         ++child->calls;
         cpu->carry = 0u;
@@ -201,7 +207,7 @@ static int RunCase(const Case *test) {
           Read(&bus, 0x7e0a47u) == 0x96u &&
           Read16(&bus, 0x7e0a48u) == 0x8003u &&
           Read(&bus, 0x7e0a4au) == 0x96u)) &&
-        child.calls == (test->opcode == 0x2du ? 1u :
+        child.calls == (test->opcode == 0x2du || test->opcode == 0x3du ? 1u :
             test->opcode == 0x4au ?
                 (test->operand[0] == 0u ? 512u : 2u * test->operand[0]) : 0u) &&
         ((test->opcode != 0x4bu && test->opcode != 0x4cu) ||
@@ -1473,6 +1479,7 @@ int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x3du, {0x2au}, 1u, 0xbd54u, 0xa5a5u, 0xbbbbu, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x3eu, {0x7au}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x53u, {0x4cu}, 1u, 0xbebfu, 0x0009u, 0x004cu, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x54u, {0xa2u}, 1u, 0xbedau, 0x0019u, 0x00a2u, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},

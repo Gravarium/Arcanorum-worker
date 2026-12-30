@@ -29,6 +29,10 @@ This report maps script-byte consumption for selected action, child-call, messag
 
 The child addresses in this table describe calls made by the recovered C helper. A child suspension is an execution boundary, not extra operand consumption by the parent opcode.
 
+## Synthetic `$3D` effect-call case
+
+The actual VM test supplies effect byte `$2A`, then a child callback accepts target `$81:895E` with a three-byte pushed frame and simulates its RTL return. The VM consumes exactly one operand byte and reaches the following `$00` end opcode (final cursor `$8003`); caller stack, PBR/DBR, and M/X widths are restored. This verifies the parent-to-child call contract with synthetic ID `$2A`, not the effect's rendered behavior, asset lookup, or retail effect IDs. No child callback and child-unwind outcomes remain as recorded in [the handoff report](battle-script-internal-handoff-boundaries.md).
+
 The `$1E` row has a further width boundary: its byte is stored at battle action-work offset `$0A`, while the status-message loader reads the two-byte word at that offset before pointer lookup. See the [status-message opcode report](battle-status-message-opcode-loader.md); the high-byte producer and authored table values remain open.
 
 The `$47` row's 16-bit `BattleScriptValue` is written to the wait counter, then `$85:95FE` enters the message renderer. It is not an immediate message ID; see the [display-message renderer report](battle-display-message-opcode-and-renderer.md) for the native child boundaries and render/clear branches.

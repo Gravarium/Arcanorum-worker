@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$3D`
+
+Added actual-VM PLAY_EFFECT coverage with synthetic effect byte `$2A`; the callback receives child `$81:895E` and a three-byte frame, simulates RTL, and the parent reaches the following end opcode at cursor `$8003`. Caller CPU state is restored. Updated the action/call/wait report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 140 scenarios. Rendered effect behavior and retail effect IDs remain unverified.
+
 ## 2026-12-30 — Party-byte invalid-marker handoffs
 
 Added `$44–$46` invalid-marker fixtures with Battler B marker `$80`. Each reaches `$85:C0D8`: `$44/$45` consume both operands first (cursor `$8003`), while `$46` stops after its offset byte (cursor `$8002`) and leaves the branch word unread. At the boundary, PBR is `$85`, DBR is `$85`, and the script bank remains `$96`. Updated the variable/group report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 139 scenarios. No original ROM/runtime was used.
