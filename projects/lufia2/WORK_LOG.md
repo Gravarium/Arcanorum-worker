@@ -1497,3 +1497,7 @@ Joined `$80:90C9` save callers in the USA listing and pinned source. The field-d
 ## Save-menu parent boundary
 
 Followed the ordinary menu save caller through `$82:E95D` → `$82:EAF4` → `$82:EB61`. These three wrappers and `$80:90C9` impose M/X entry conditions but make no local D assignment. The initial D and state after nested children remain uncontracted; no D=0 conclusion was added. This tightens the evidence boundary only; source-only documentation, no runtime test.
+
+## Battle outcome call contexts
+
+Cross-referenced `$85:93B7` into the pinned main-loop, turn execution, and action-presentation callers. It runs at loop entry, after a prepared turn action (carry stops queue consumption), and at one presentation checkpoint (carry hands off to result setup). Documented that carry-clear means both sides retain a non-null record without status bit `$04`; carry-set writes result 0 for no eligible enemy or result 1 for no eligible party and clears party statuses. Updated the battle report and coverage. Meaning of the control-bit `$80` test, other exit causes, and result labels remain unknown. Source-only trace; no ROM/runtime validation.
