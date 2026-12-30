@@ -115,6 +115,10 @@ static int RunCase(const Case *test) {
     Write16(&bus, HANDLER_TABLE + 2u * 0x43u, 0xbdb2u);
     Write16(&bus, HANDLER_TABLE + 2u * test->opcode, test->handler);
     Write16(&bus, 0x7ff462u, test->initial_f462);
+    Write16(&bus, 0x7ff45au,
+        test->opcode == 0x51u ? test->expected_f45a : 0u);
+    Write16(&bus, 0x7ff4d0u,
+        test->opcode == 0x51u || test->opcode == 0x52u ? 0x0081u : 0u);
     Write16(&bus, ACTION_CODE, 0xa5a5u);
     Write16(&bus, ACTION_ARGUMENT, 0xbbbbu);
     if (test->opcode == 0x42u) {
@@ -146,6 +150,8 @@ static int RunCase(const Case *test) {
         ((test->opcode != 0x4bu && test->opcode != 0x4cu) ||
          Read(&bus, 0x00000011u) ==
             (test->opcode == 0x4bu ? 4u : test->operand[0])) &&
+        ((test->opcode != 0x51u && test->opcode != 0x52u) ||
+         Read16(&bus, 0x7ff4d0u) == test->expected_condition) &&
         ((test->opcode != 0x2du && test->opcode != 0x2cu) ||
          Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
         cpu.stack == 0x1ff0u &&
@@ -288,6 +294,12 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x4cu, {0x02u}, 1u, 0xbe4cu, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x51u, {0u}, 0u, 0xbe7du, 0xa5a5u, 0xbbbbu, 0x8002u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0x0083u},
+        {0x51u, {0u}, 0u, 0xbe7du, 0xa5a5u, 0xbbbbu, 0x8002u,
+         0u, 1u, 0u, 0u, 0u, 0u, 0x0081u},
+        {0x52u, {0u}, 0u, 0xbe96u, 0xa5a5u, 0xbbbbu, 0x8002u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0x0085u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
@@ -313,7 +325,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]) + 3u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, and living-mask paths)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, living-mask, and result-flag paths)\n",
            passed);
     return 0;
 }

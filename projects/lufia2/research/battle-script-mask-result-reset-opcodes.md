@@ -34,3 +34,15 @@ These handlers are state-driven: none of their values come from an operand after
 - `$5B` clears only when the active direct-page register is zero. The normal VM context establishes that expectation, but other entry conditions need a CPU-state audit.
 - `END_FF` returns from the VM; `WAIT_COUNTER` and helper handoffs remain separate control paths documented elsewhere.
 - No authored battle scripts or raw ROM bytes were used to validate reachability or field values.
+
+## Synthetic `$51/$52` flag cases
+
+The VM harness runs the real `$85:B452` interpreter with `$51` twice and `$52` once. The result word is `$7F:F4D0` (`WRAM_BATTLE_ACTION_WORK + $82`); each fixture starts from `$0081`, preserving unrelated bits:
+
+| Opcode | `$F45A` bit 0 | Result word after dispatch |
+| --- | ---: | ---: |
+| `$51` | clear | `$0083` |
+| `$51` | set | `$0081` (no flag change) |
+| `$52` | either | `$0085` |
+
+All three streams have no operand and resume at the following end opcode. This confirms the branch and OR behavior in source with synthetic state; it does not identify downstream consumers or the player-facing meaning of bits `$02/$04`.
