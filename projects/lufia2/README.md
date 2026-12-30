@@ -66,6 +66,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Equipment unequip synthetic harness](tools/inventory_equipment_unequip_test.c)
 - [Equipment equip synthetic harness](tools/inventory_equipment_equip_test.c)
+- [Clear equipment synthetic harness](tools/party_clear_equipment_test.c)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item record flag consumers](research/item-record-flag-consumers.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
@@ -461,7 +462,7 @@ build/lufia2-party-stat-growth-limits-test
 
 ## Reproducible equipment modifier arithmetic checks
 
-`tools/party_equipment_modifier_test.c` uses synthetic member/item records and a child fixture to check all seven independent 16-bit accumulator sums, per-word wraparound, width-state handoff, and the complete six-slot rebuild loop. Its 64 checks passed as part of the full 34-harness run. It also checks preview prepare/add/subtract without mutating equipped modifiers. `tools/inventory_equipment_unequip_test.c` adds 14 source-only checks across empty-slot insertion, existing-stack merge, the 99-unit stack limit, and a full 96-slot inventory. `tools/inventory_equipment_equip_test.c` checks 30 source-only conditions across `$82:F925` and `$82:F97D`, including stack decrement/removal, old-item merge/free-slot return/direct swap, shop replacement with and without capacity, and failure preservation. Neither fixture uses original item data; other caller paths remain open.
+`tools/party_equipment_modifier_test.c` uses synthetic member/item records and a child fixture to check all seven independent 16-bit accumulator sums, per-word wraparound, width-state handoff, and the complete six-slot rebuild loop. Its 64 checks pass as part of the full 35-harness run. It also checks preview prepare/add/subtract without mutating equipped modifiers. `tools/inventory_equipment_unequip_test.c` adds 14 source-only checks across empty-slot insertion, existing-stack merge, the 99-unit stack limit, and a full 96-slot inventory. `tools/inventory_equipment_equip_test.c` checks 30 source-only conditions across `$82:F925` and `$82:F97D`, including stack decrement/removal, old-item merge, free-slot return/direct swap, shop replacement with and without capacity, and failure preservation. `tools/party_clear_equipment_test.c` adds 12 synthetic checks for clearing all six slots and incrementing packed counters, including empty slots. Original item tables and runtime cases remain untested.
 
 From the archive checkout root after initializing submodules:
 

@@ -48,6 +48,8 @@ A source-wide search for the record slot base `$66` found these additional consu
 - Battle party attack setup reads the first equipment word at party-record offset `$66`, masks its low nine-bit item ID, and uses the loaded item record to decide whether targeting is needed. It also copies the word into the battle action parameter. This is a read/use path; it does not mutate the equipment slot.
 - The other direct in-place clearing writers found with the slot-base scan are `$82:BC46` for discard-selected-slot and `$82:FD15` for clearing all six slots; both are already described above. Their item return path increments the separate packed four-bit counter rather than the ordinary inventory stack.
 
+The synthetic [clear-equipment harness](../tools/party_clear_equipment_test.c) executes `$82:FD15` and the real packed-count helper against six known slot words. Its 12 assertions check all slot clears and the resulting nibble bytes, including increments for ID-zero empty slots. This confirms the implementation's observable write pattern only; it does not assign a player-facing meaning to the ID-zero nibble.
+
 This is a constant/implementation-name census over the pinned C source, not a proof against computed pointers, LLE writes, assembly-side aliases, or data-driven indirect callers.
 
 ## Item class and member eligibility
