@@ -700,3 +700,8 @@ The `$82:E4D5` shop-party renderer reads seven 16-bit member-record values begin
 ## Ancient Cave RNG counter reset boundary
 
 The Cave floor prelude reads DP `$40`; the normal NMI path increments it and alternate-display routines reset it. Battle entry calls `ClearBattleWorkArea`, which writes `STZ DP+$40`; this aliases the named NMI counter only when D=0. The battle helper does not establish that register locally, so the possible effect on Cave's 1–32 prelude draws is conditional. Updated the Ancient Cave report and coverage; no transition runtime state was inferred.
+
+
+## Battle caller direct-page join
+
+Joined `Lufia2WorldMapCheckEncounter` through `RunWorldEncounter` to battle entry `$81:8821`. Its entry guard requires D=0, but it invokes `$86:9DD6` and `$86:D32D` first; the `SceneChild` wrapper does not recheck D, so the final battle-call D value depends on those children preserving it. The field caller is `$83:8474`; that wrapper also does not locally assert D=0. The DP+$40 reset is confirmed at battle entry only when D=0; whether the Ancient Cave field-battle path resets the NMI counter remains unresolved. Updated the Cave report and coverage with this boundary.

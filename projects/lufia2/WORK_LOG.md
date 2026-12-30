@@ -1464,3 +1464,8 @@ Crossed `capsule_stat_callers.c`, `capsule_stat_growth.c`, WRAM offsets, and `pa
 ## Ancient Cave RNG counter reset boundary
 
 Searched the named NMI frame-counter consumers and writes. The main NMI restore increments DP `$40`; alternate-display fade/strip phases reset it; battle entry's `ClearBattleWorkArea` also writes `STZ DP+$40`. That is the same NMI byte only when D=0, which is not established by that helper itself. Added this conditional reset boundary to the Cave floor-entry RNG report, coverage, and project state; no ROM/runtime state was inferred. Documentation-only; no tests run.
+
+
+## Battle caller direct-page join
+
+Joined world-map encounter dispatch to battle entry `$81:8821`: `Lufia2WorldMapCheckEncounter` requires `cpu->direct_page == 0`, and `RunWorldEncounter` calls the battle entry at `$86:9D9A`. Two children run first; `SceneChild` does not recheck D, so the final direct-page value is conditional on child preservation and the reset is not promoted to a confirmed end-to-end register fact. The separate field caller at `$83:8474` likewise has no local D assertion. Updated the Ancient Cave report, coverage, and state to keep both call-boundary limits explicit. Documentation-only; no tests run.
