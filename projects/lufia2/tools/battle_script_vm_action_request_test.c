@@ -705,13 +705,14 @@ static int RunSimpleStateOpcode(uint8_t opcode, uint8_t operand,
     return ok;
 }
 
-static void SeedCapsuleAbilityFixture(Bus *bus) {
+static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
-    Write(bus, 0x7e11a4u, 2u); /* form 2 selects bits 3..5 */
-    Write16(bus, 0x7e11ccu, 0x002du); /* packed abilities -> mask $05 */
+    Write(bus, 0x7e11a4u, form);
+    Write16(bus, 0x7e11ccu, packed);
 }
 
-static void InitCapsuleVm(Bus *bus, Lufia2CpuState *cpu, uint8_t opcode) {
+static void InitCapsuleVm(Bus *bus, Lufia2CpuState *cpu, uint8_t opcode,
+                          uint8_t form, uint16_t packed) {
     cpu->program_bank = 0x85u;
     cpu->data_bank = 0x7eu;
     cpu->stack = 0x1ff0u;
@@ -724,15 +725,15 @@ static void InitCapsuleVm(Bus *bus, Lufia2CpuState *cpu, uint8_t opcode) {
     Write16(bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
     Write16(bus, HANDLER_TABLE + 2u * opcode,
         opcode == 0x3fu ? 0xb652u : 0xb8f7u);
-    SeedCapsuleAbilityFixture(bus);
+    SeedCapsuleAbilityFixture(bus, form, packed);
 }
 
-static int RunCapsuleAbilities(void) {
+static int RunCapsuleAbilities(uint8_t form, uint16_t packed, uint16_t expected) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    InitCapsuleVm(&bus, &cpu, 0x40u);
+    InitCapsuleVm(&bus, &cpu, 0x40u, form, packed);
     Write(&bus, SCRIPT_ADDRESS, 0x40u);
     Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u); /* destination selector */
     Write(&bus, SCRIPT_ADDRESS + 2u, 0x00u); /* end */
@@ -740,7 +741,7 @@ static int RunCapsuleAbilities(void) {
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == 0x0005u &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
         Read16(&bus, 0x7e00bbu) == 0x8003u &&
         Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
@@ -760,7 +761,7 @@ static int RunCapsuleAbilityJump(uint8_t ability_index, int taken) {
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    InitCapsuleVm(&bus, &cpu, 0x3fu);
+    InitCapsuleVm(&bus, &cpu, 0x3fu, 2u, 0x002du);
     Write(&bus, SCRIPT_ADDRESS, 0x3fu);
     Write(&bus, SCRIPT_ADDRESS + 1u, ability_index);
     Write16(&bus, SCRIPT_ADDRESS + 2u, 0x0010u);
@@ -868,12 +869,13 @@ int main(void) {
     passed += (unsigned)RunSimpleStateOpcode(0x5au, 0x7du, 0x7e1262u, 0x7du);
     passed += (unsigned)RunSimpleStateOpcode(0x5bu, 0u, 0x7ff8a5u, 0u);
     passed += (unsigned)RunSimpleStateOpcode(0x5cu, 0u, 0x7ffab6u, 0xffu);
-    passed += (unsigned)RunCapsuleAbilities();
+    passed += (unsigned)RunCapsuleAbilities(2u, 0x002du, 0x0005u);
+    passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
     passed += (unsigned)RunCapsuleAbilityJump(3u, 1);
     passed += (unsigned)RunCapsuleAbilityJump(2u, 0);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 24u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 25u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 24u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 25u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, capsule abilities, and state bytes)\n",
