@@ -472,9 +472,20 @@ build/lufia2-status-message-loader-test
 
 The fresh static-library build succeeded and all three synthetic checks passed.
 
+## Reproducible relative battle-script pointer checks
+
+The existing `tools/battle_enemy_script_route_test.c` now includes three direct `$81:FAC9` cases in addition to its enemy/configured routes. They verify base+Y cursor setup with bank preservation, 16-bit pointer wrap (`$FFFE + 3 = $0001`), and Y=`0` returning without invoking `$85:B452` or changing the seeded cursor. All seven grouped source-level route checks passed; the fixtures do not use authored script pointers or ROM data.
+
+From the archive checkout root:
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src projects/lufia2/tools/battle_enemy_script_route_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/battle-enemy-script-route-test
+build/battle-enemy-script-route-test
+```
+
 ## Reproducible indexed battle-message loader checks
 
-`tools/battle_indexed_message_test.c` calls `$85:95C6` with a synthetic 24-bit bus. Its 256 checks exercise all valid indices `0..77` and every rejected byte index `78..255`. Valid fixtures verify pointer-word lookup, terminated-string copy, message count, register/stack/DBR restoration, and the low-WRAM `$A5` bank mirror writes; rejected fixtures verify the handoff and that message buffer/count remain unchanged. The fixture observes absolute stores through DB `$A5`. Table words and strings are synthetic, so this does not establish retail message values or Capsule action reachability.
+`tools/battle_indexed_message_test.c` calls `$85:95C6` with a synthetic 24-bit bus. Its 256 checks exercise all valid indices `0..77` and every rejected byte index `78..255`. Valid fixtures verify pointer-word lookup, terminated-string copy, message count, register/stack/DBR restoration, and message writes through caller DB `$A5`; rejected fixtures verify the handoff and that message buffer/count remain unchanged. Table words and strings are synthetic, so this does not establish retail message values or Capsule action reachability.
 
 From the archive checkout root, after building the pinned decomp libraries:
 

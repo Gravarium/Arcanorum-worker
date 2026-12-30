@@ -146,6 +146,54 @@ static int RunConfiguredCase(uint16_t script_offset, uint16_t base,
     return ok;
 }
 
+static int RunRelativeScriptCase(uint16_t base, uint8_t bank, uint16_t offset,
+                                 uint16_t expected_pointer, unsigned expected_calls) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u};
+
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator = 0xa55au;
+    cpu.x = 0x1357u;
+    cpu.y = offset;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.carry = 1u;
+    cpu.overflow = 1u;
+    Write16(&bus, 0x7e0a42u, base);
+    Write(&bus, 0x7e0a44u, bank);
+    Write16(&bus, 0x0000bbu, 0xdeadu);
+    Write(&bus, 0x0000bdu, 0x77u);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleRunRelativeScript(&memory, &cpu, Child, &child);
+    const uint16_t expected_cursor = offset ? expected_pointer : 0xdeadu;
+    const uint8_t expected_cursor_bank = offset ? bank : 0x77u;
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81faf4u && child.vm_calls == expected_calls &&
+        (!expected_calls || (child.vm_pointer == expected_pointer &&
+                            child.vm_bank == bank)) &&
+        Read16(&bus, 0x0000bbu) == expected_cursor &&
+        Read(&bus, 0x0000bdu) == expected_cursor_bank &&
+        cpu.program_bank == 0x81u && cpu.data_bank == 0x97u &&
+        cpu.stack == 0x1ff0u && cpu.accumulator == 0xa55au &&
+        cpu.x == 0x1357u && cpu.y == offset &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u &&
+        cpu.carry == 1u && cpu.overflow == 1u;
+    if (!ok) {
+        fprintf(stderr, "relative script base=$%04X bank=$%02X Y=$%04X result=%u/$%06X calls=%u cursor=$%04X/$%02X expected=$%04X/$%02X\n",
+                base, bank, offset, result.flow, result.pc, child.vm_calls,
+                Read16(&bus, 0x0000bbu), Read(&bus, 0x0000bdu),
+                expected_cursor, expected_cursor_bank);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     unsigned checks = 0u;
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u);
@@ -154,8 +202,14 @@ int main(void) {
                                           0xa102u, 0x96u);
     checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
                                           0xef20u, 0x85u);
-    if (checks != 4u) {
-        fprintf(stderr, "battle script route cases: %u/4 passed\n", checks);
+    checks += (unsigned)RunRelativeScriptCase(0x4567u, 0x96u, 2u,
+                                              0x4569u, 1u);
+    checks += (unsigned)RunRelativeScriptCase(0xfffeu, 0x96u, 3u,
+                                              0x0001u, 1u);
+    checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
+                                              0xa000u, 0u);
+    if (checks != 7u) {
+        fprintf(stderr, "battle script route cases: %u/7 passed\n", checks);
         return 1;
     }
     printf("battle script route checks: %u passed\n", checks);

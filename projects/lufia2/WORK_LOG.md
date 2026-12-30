@@ -2111,3 +2111,6 @@ Added `battle_indexed_message_test.c` for `$85:95C6`. The synthetic fixture exer
 # 2026-12-30 — Capsule script/text storage separation
 
 Joined `$81:AD3B`, `$85:95C6` and `$81:FAC9` WRAM accesses. The Capsule handler stores relative-script pointer/bank at `$0A42/$0A44`; the indexed-message loader writes count/text at `$1266/$1269` and leaves the script fields untouched. Y=`2` then offsets the relative script cursor from the separate pointer. Updated the Capsule report and current state. Source-only; no authored pointer data or runtime was used.
+# 2026-12-30 — Relative battle-script cursor checks
+
+Extended `battle_enemy_script_route_test.c` with direct `$81:FAC9` fixtures. Seven grouped checks now cover base+Y cursor setup, bank retention, 16-bit addition wrap, and the zero-offset early return without VM dispatch. The focused strict C11 run passed all seven; authored pointer data and script contents remain untested. Updated README, coverage and current state.
