@@ -33,6 +33,7 @@ typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
     unsigned calls;
+    unsigned transition_calls;
     uint8_t bad;
 } ChildState;
 static uint8_t Read(void *context, uint32_t address) {
@@ -65,22 +66,42 @@ static void SetRecord(Bus *bus, uint16_t base, uint8_t id, uint8_t min_x,
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildState *child = context;
+    Lufia2ExecutionResult nested = {LUFIA2_EXECUTION_RETURNED, 0u, 0u};
     if (frame_size != 2u) child->bad = 1u;
-    if (child->calls == 0u) {
+    if (site == 0x869e65u && target == 0x869eddu) {
         if (target != 0x869eddu || site != 0x869e65u) child->bad = 1u;
         const Lufia2ExecutionResult found = Lufia2WorldMapRegionSearch(
             child->memory, cpu);
         if (found.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
-    } else if (child->calls == 1u) {
+    } else if (site == 0x869e81u && target == 0x86e709u) {
         if (target != 0x86e709u || site != 0x869e81u) child->bad = 1u;
         cpu->x = PLAYER_OBJECT;
+    } else if (site == 0x869ec9u && target == 0x86d37du) {
+        if (child->transition_calls != 0u) child->bad = 1u;
+        ++child->transition_calls;
+        nested = Lufia2WorldMapStartFadeOut(child->memory, cpu);
+    } else if (site == 0x869eccu && target == 0x86d397u) {
+        if (child->transition_calls != 1u) child->bad = 1u;
+        ++child->transition_calls;
+        nested = Lufia2WorldMapWaitFade(child->memory, cpu, Child, child);
+    } else if (site == 0x869ecfu && target == 0x86d32du) {
+        if (child->transition_calls != 2u) child->bad = 1u;
+        ++child->transition_calls;
+        nested = Lufia2WorldMapResetDisplayState(
+            child->memory, cpu, Child, child);
+    } else if (site == 0x86d39cu && target == 0x86973eu) {
+        Write((void *)child->memory->context, 0x860581u, 0u);
+    } else if ((site == 0x86d39fu && target == 0x86974fu) ||
+               (site == 0x86d32du && target == 0x86a2c6u)) {
+        if (site == 0x86d32du) {
+            nested = Lufia2WorldMapReadSecondObjectTarget(child->memory, cpu);
+        }
+    } else if (site == 0x86d33du && target == 0x86d3a5u) {
+        nested = Lufia2WorldMapBlankDisplay(child->memory, cpu);
     } else {
-        static const uint32_t targets[3] = {0x86d37du, 0x86d397u, 0x86d32du};
-        static const uint32_t sites[3] = {0x869ec9u, 0x869eccu, 0x869ecfu};
-        const unsigned transition_call = child->calls - 2u;
-        if (transition_call >= 3u || target != targets[transition_call] ||
-            site != sites[transition_call]) child->bad = 1u;
+        child->bad = 1u;
     }
+    if (nested.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
     ++child->calls;
     cpu->accumulator_is_8_bit = 1u;
     cpu->index_is_8_bit = 0u;
@@ -115,7 +136,7 @@ int main(void) {
     Set16(&bus, REGION_SAVED_STACK, 0x1ff0u);
     bus.bytes[0x1ff1u] = 0x86u;
     bus.bytes[0x1ff2u] = 0x20u;
-    ChildState child = {&memory, 0u, 0u};
+    ChildState child = {&memory, 0u, 0u, 0u};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x86u;
     cpu.data_bank = 0x86u;
@@ -125,7 +146,8 @@ int main(void) {
     const Lufia2ExecutionResult result = Lufia2WorldMapApplyRegionRecord(
         &memory, &cpu, Child, &child);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x869ed8u && child.calls == 5u && !child.bad &&
+        result.pc == 0x869ed8u && child.calls == 9u &&
+        child.transition_calls == 3u && !child.bad &&
         bus.bytes[FIELD_MAP_ID] == 0x56u &&
         Get16(&bus, FIELD_DESTINATION_X) == 0x1234u &&
         bus.bytes[FIELD_DESTINATION_PARAMETERS] == 0x0bu &&
