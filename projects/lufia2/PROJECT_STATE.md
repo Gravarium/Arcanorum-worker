@@ -786,3 +786,6 @@ The Capsule battle trace now separates queue scheduling from parameter loading: 
 
 
 The `$FF` special battle encounter loader now has `tools/battle_special_encounter_test.c`: 16 synthetic checks cover the table-pointer/row reads, interleaved X/Y bytes, `$FF` group skips, enemy counts, EXP/gold, trailing control bytes, background, child calls, and caller stack/DB restoration. The strict-warning aggregate runner passes 38 C harnesses. This validates the source routine against controlled inputs only; bank-$97 authored row data, actual dimension child behavior, and ROM/runtime parity remain open. Project files and the pinned clone remain under `projects/lufia2/` in this workspace repository.
+
+
+Followed the `$FF` row's three control bytes beyond loading. Setup call order confirms row `$18` reaches `BattleApplyScenario` as values 1/2/3 (two party layouts and an encounter flag); `$19` feeds battle mode/finished bits; `$17` gates special-party palette/grid and conditional-sound behavior. Documented context-dependent WRAM aliases and preserved the distinction between source consumers and unavailable authored row values. No runtime or ROM data was used.

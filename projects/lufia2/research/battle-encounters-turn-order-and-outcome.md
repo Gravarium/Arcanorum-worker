@@ -35,6 +35,12 @@ Only source byte `$FF` takes the special path in `$81:81E6`; zero uses an existi
 
 `tools/battle_special_encounter_test.c` exercises this branch with a synthetic pointer and row. It checks the six keys, interleaved X/Y source pairs, zeroed group flags, active counts, 16-bit rewards, three trailing bytes, the `$FF` result marker, the background byte, and child-call counts (16 assertions). The fixture's chosen keys, coordinates, rewards, dimensions, and control bytes are test inputs, not claims about any original encounter. This confirms the pinned routine's data flow under the harness child contract; it does not verify actual bank-$97 table values or game-time dimensions.
 
+#### Special-row control-byte consumers
+
+The battle-setup order gives more context for the three trailing bytes. `BattleSetup` runs `BattlePrepareOpening`, copies the party, initializes records (including the `$81:81E6` encounter loader), and then calls `BattleApplyScenario`. That latter routine reads `$11E0`, the byte written from row offset `$18`: value 3 sets the battle encounter flag, value 2 installs one fixed party layout, value 1 installs another, and other values take no mapped scenario branch. This is a source-derived consumer contract; actual row values and which branch each authored encounter selects remain unknown. `$11E0` is also reused as the alternate-world-scene cancellation latch in a separate world-map context, so that name is not a permanent global meaning.
+
+Row offset `$17` writes `$11DE`. In battle, nonzero gates the special-party grid setup, an enemy-palette path, and a conditional effect-sound child; the frame-preview path also writes this same byte based on enemy height. These are context-dependent consumers of one byte and do not establish the row's user-facing label. Row offset `$19` writes battle control `$11E7`; its named consumers use bits `$01` and `$02` for loop modes and `$80` for the finished state. The encounter-loader write happens after `BattlePrepareOpening` sets initial control flags, so this special-row byte is the value subsequently read by battle flow. Both fields have other cross-system aliases outside battle (`$11DE` scene view/variant and `$11E7` world active object); callers and phase order determine which interpretation applies.
+
 ### Turn queue
 
 - Enemy queueing scans six enemy record pointers. A non-null record is queued only when its status has no bits in `BATTLE_STATUS_NO_TURN_MASK` ($2C).

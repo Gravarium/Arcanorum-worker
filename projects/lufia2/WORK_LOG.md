@@ -1654,3 +1654,7 @@ Added `tools/field_encounter_selection_test.c` around the source-defined `$81:83
 ## Special battle encounter synthetic row test
 
 Added `tools/battle_special_encounter_test.c` for the `$81:81E6` source-`$FF` route. A controlled `$97:C53D` pointer and row check the six group keys, interleaved coordinate pairs, `$FF` skips, count writes, 16-bit rewards, trailing bytes, battle background/result, child-call counts, and caller state. Sixteen checks pass. The aggregate strict-warning runner now passes 38 C harnesses. Fixture bytes are synthetic and do not identify authored encounters; native values, data-table meanings, and runtime parity remain open. Updated the battle report, coverage, README, and project state.
+
+## Special encounter control-byte consumer follow-up
+
+Followed `$11DE/$11E0/$11E7` from the row loader through setup and battle loop consumers. Setup ordering shows `$11E0` is read by `BattleApplyScenario` after encounter loading: values 1 and 2 apply fixed party layouts; 3 sets an encounter flag. `$11E7` is read as battle mode/finished bits, while `$11DE` nonzero affects special-party presentation/effect-sound paths. Added context-alias caveats for world scene/player uses. Authored bytes and runtime-selected branches remain unknown. Updated battle report, coverage, and project state; this source-only pass needed no test changes.
