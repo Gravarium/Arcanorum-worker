@@ -1,4 +1,4 @@
-# Battle script action, call, and wait operands
+# Battle script action, call, wait, and repeat operands
 
 ## Scope and evidence
 
@@ -43,6 +43,10 @@ The `$47` row's 16-bit `BattleScriptValue` is written to the wait counter, then 
 ## Synthetic `WAIT_COUNTER` paths
 
 The VM harness runs `$49` with the zero-initialized wait counter at `$7E:1264`; the VM consumes the opcode, falls through, and reaches the following `$00` end instruction. A second fixture sets `$7E:1264` to `1` and verifies `LUFIA2_EXECUTION_BOUNDARY`, result/resume PC `$85:BE1A`, the script cursor still at `$96:8001`, and the counter unchanged. The nonzero path is a handoff to the native polling continuation; the harness does not execute that continuation or decrement the counter.
+
+## Synthetic `REPEAT_FRAMES` boundary cases
+
+The same harness runs `$4A` with repeat byte `1` and byte `0`. A child callback accepts the source's two child destinations (`$85:8A2F` and `$85:EC81`) and simulates each pushed RTL frame. Count `1` makes one pair (2 callbacks); count `0` underflows after the mandatory first pair and loops until it reaches zero (256 pairs, 512 callbacks). Both cases resume the script after the one-byte operand and finish at the following end opcode. This verifies the recovered loop's byte-width/decrement boundary with synthetic child returns; real effect behavior and authored counts remain untested.
 
 ## Synthetic `RETURN` cursor trace
 

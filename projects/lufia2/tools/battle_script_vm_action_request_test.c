@@ -57,7 +57,14 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildState *child = context;
     (void)site;
-    if (target != 0x85e0e4u || frame_size != 3u) return 0u;
+    if (frame_size != 3u) return 0u;
+    if (target == 0x858a2fu || target == 0x85ec81u) {
+        ++child->calls;
+        cpu->carry = 0u;
+        SimulateRtlFrame(child->memory, cpu);
+        return 1u;
+    }
+    if (target != 0x85e0e4u) return 0u;
     ++child->calls;
     cpu->carry = child->unavailable;
     SimulateRtlFrame(child->memory, cpu);
@@ -133,7 +140,9 @@ static int RunCase(const Case *test) {
           Read(&bus, 0x7e0a47u) == 0x96u &&
           Read16(&bus, 0x7e0a48u) == 0x8003u &&
           Read(&bus, 0x7e0a4au) == 0x96u)) &&
-        child.calls == (test->opcode == 0x2du ? 1u : 0u) &&
+        child.calls == (test->opcode == 0x2du ? 1u :
+            test->opcode == 0x4au ?
+                (test->operand[0] == 0u ? 512u : 2u * test->operand[0]) : 0u) &&
         ((test->opcode != 0x2du && test->opcode != 0x2cu) ||
          Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
         cpu.stack == 0x1ff0u &&
@@ -220,6 +229,10 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x49u, {0u}, 0u, 0xbe1au, 0xa5a5u, 0xbbbbu, 0x8002u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x4au, {1u}, 1u, 0xbe2bu, 0xa5a5u, 0xbbbbu, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x4au, {0u}, 1u, 0xbe2bu, 0xa5a5u, 0xbbbbu, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
@@ -232,7 +245,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]) + 1u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, and wait paths)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, and repeat paths)\n",
            passed);
     return 0;
 }
