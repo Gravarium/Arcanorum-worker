@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Trace vehicle activation
+
+Added `world_map_vehicle_activation_test.c` for `$86:A1C5`. Two synthetic kind/song cases execute the real activation body and check the active-object Y field, selector, phase and active flag, byte-indexed song lookup, child order, and register widths. The test exposed the 65816 `SEP #$10` effect: Y becomes `$00FF` after its earlier `$FFFF` load. The full runner passes 61 C harnesses plus resource smoke (62 programs total). No authored song table, ROM runtime, or actual vehicle transition was tested.
+
 ## 2026-12-30 — Trace motion summing and tile-position saves
 
 Added `world_map_motion_state_test.c` for `$86:994C` and `$86:9A44`. Five synthetic byte triples verify the 16-bit sum and carry over the two words beginning at `$1244/$1245`; their overlap at `$1245` means they are not independent operands. A tile-position case verifies copies `$11F2→$11F6` and `$11F4→$11F7`. All 60 C harnesses plus resource smoke pass (61 programs total). The discarded `$16CF` read, a scene caller for each helper, and all open semantic/runtime limits are documented; no ROM data was used.

@@ -52,6 +52,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [L2RD v6 per-map metadata inventory](research/l2rooms-v6-map-records.csv)
 - [World-map movement and vehicle state](research/world-map-vehicle-movement.md)
 - [World-map move-gate source harness](tools/world_map_move_gate_test.c)
+- [World-map vehicle activation harness](tools/world_map_vehicle_activation_test.c)
 - [World-map tile-class lookup harness](tools/world_map_tile_class_lookup_test.c)
 - [World-map motion arrival checks](research/world-map-arrival-and-motion.md)
 - [World-map arrival harness](tools/world_map_arrival_test.c)
