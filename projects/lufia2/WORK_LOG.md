@@ -1706,3 +1706,7 @@ Added `tools/party_menu_membership_capacity_test.c` around the source implementa
 ## Capsule growth arithmetic harness
 
 Added `tools/capsule_stat_growth_test.c` for `$82:D31C`. Source tracing shows each counter uses `counter >> 4` as its growth-table group and compares that group with the selected form before applying zero, one, or two sequential right shifts to the byte rate. The routine accumulates in a 16-bit direct-page sum and stores the result after four right shifts. A synthetic reference model checks six stat rows × four forms × levels 1–99; all 9,504 assertions across 2,376 combinations pass. This does not supply original rates or establish the authored growth curves. Updated the Capsule report, README, coverage index, and project state.
+
+## Capsule experience-threshold harness
+
+Added `tools/capsule_experience_threshold_test.c` for `$82:D1B0/$82:D166`. A synthetic 24-bit bus models the Mode 7 multiplier registers and compares the source routines against a width-aware recurrence at 16 selected levels under two fixture factors. All 128 assertions pass, including the direct 98+ cap and an extreme synthetic factor case where the 24-bit accumulator wraps before the source cap comparison. The original factor table is unavailable, so no retail threshold or reachable-wrap claim is made. Updated the Capsule report, README, coverage, and project state. The aggregate strict-warning runner passes 44 C harnesses plus the resource-codec smoke program.
