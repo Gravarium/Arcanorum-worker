@@ -36,6 +36,12 @@ A reproducible inventory with `tools/l2rooms_inventory.py` found:
 
 The second asset `assets/widescreen/lufia2.l2mp` is a sparse margin-art pack. Its loader selects an intro asset or battle-scene asset ID and composites that art around captured frames; it is not map geometry or map content.
 
+## Runtime map ID to L2RD key
+
+The host renderer first rejects `g_ram[0x05ac] == 0` as the overworld. For other values it subtracts one from the byte and passes the result to `Lufia2RoomDataFindMap`. The L2RD directory comparison is exact (`Read16(entry) == map_id`); it does not add another bias. Thus runtime map ID `n` queries L2RD key `n-1` for `1 <= n <= 255`. The subtraction cannot wrap on this path because zero returned earlier.
+
+The checked-in directory has keys 1–74 and 85–236, with no key 0. Consequently runtime map ID 1 cannot match an authored L2RD directory row; runtime ID 2 queries key 1, and runtime ID 237 queries key 236. Higher runtime IDs can still be within the byte range but have no matching metadata row. This is a confirmed host lookup/key relationship and metadata boundary, not evidence that the first room is missing or that the renderer is defective: the intended ID convention and retail map-to-runtime-ID mapping have not been independently checked against the exact USA ROM. `src/lufia2_map_names.c` separately documents its ROM name-table convention as entry `N+1` naming map `N`; do not infer L2RD human map names from that separate table without ROM-backed cross-reference.
+
 ## Reproduction
 
 From the checkout:

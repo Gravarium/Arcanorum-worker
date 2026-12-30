@@ -32,6 +32,10 @@ Refactored the route inventory tool to expose a reusable source-root collector a
 
 Added `--details` to `l2rooms_inventory.py` and generated `research/l2rooms-v6-map-records.csv` from the checked-in L2RD v6 asset. It lists all 98 unique host-side records with dimensions, kind, paint band, codec, patch count, payload size, and both void-mode codes; totals remain 2,706 paint records, 81 codec-0 and 17 codec-2 rows. Added a consistency test that re-parses the asset and matches every CSV field. All 14 Python inventory tests passed. This remains widescreen metadata, not original SNES map data or map naming evidence.
 
+## Runtime map ID to L2RD lookup
+
+Traced the host renderer from `g_ram[$05AC]` to `Lufia2RoomDataFindMap`: ID 0 exits as overworld; otherwise the call key is the byte value `runtime_id - 1`, and the L2RD directory compares that key exactly. The metadata inventory has no key 0 and contains keys 1–74 and 85–236, so the exact host lookup range is now documented. This establishes code and asset behavior only; it does not identify retail maps or establish a defect. The ROM name-table source has a distinct documented entry `N+1` → map `N` convention and is not sufficient to label L2RD records. See the [world-map/resource report](research/world-map-resource-and-room-data-inventory.md) and coverage ledger.
+
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
 ## Archive location check
