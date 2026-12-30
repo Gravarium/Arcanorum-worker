@@ -85,6 +85,10 @@ static int RunCase(const Case *test) {
     for (uint8_t index = 0u; index < test->operand_bytes; ++index)
         Write(&bus, SCRIPT_ADDRESS + 1u + index, test->operand[index]);
     Write(&bus, SCRIPT_ADDRESS + 1u + test->operand_bytes, 0x00u);
+    Write16(&bus, 0x95fa5bu + 2u * 0x2au, 0x0100u);
+    Write(&bus, 0x95fb67u, 4u); /* synthetic spell record byte +$0C */
+    Write16(&bus, 0x859e47u + 2u * 1u, 0x0108u);
+    Write16(&bus, 0x7e0108u, 3u); /* synthetic actor MP below cost */
     Write16(&bus, 0x859e47u + 2u * 4u, 0x0104u);
     Write16(&bus, 0x859e47u + 2u * 8u, 0x0100u);
     Write16(&bus, 0x859e47u + 2u * 13u, 0x0106u);
@@ -113,7 +117,7 @@ static int RunCase(const Case *test) {
         Read16(&bus, 0x7e00bbu) == test->expected_cursor &&
         Read(&bus, 0x7e00bdu) == 0x96u &&
         child.calls == (test->opcode == 0x2du ? 1u : 0u) &&
-        (test->opcode != 0x2du ||
+        ((test->opcode != 0x2du && test->opcode != 0x2cu) ||
          Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
         cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
@@ -152,6 +156,8 @@ int main(void) {
          0x000au, 0xbbbbu, 0x8007u, 0u, 0x01dcu, 0x0102u, 0xffebu, 0x0020u, 0u, 0u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0x0007u, 0x002cu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0002u, 0x002au, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0x0002u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
