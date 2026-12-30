@@ -202,6 +202,8 @@ Extended the L2RD v6 inventory CLI with `--details` and captured all 98 metadata
 
 Added a synthetic Ancient Cave random-helper test against the pinned decomp library. Seven checks cover Mode 7 scale (`$FF*$FF -> $FE`), the random-index helper's 8-bit doubling/wrap into X16 (`$FE -> $FC`), the wrapped two-draw mean (`$FE+$FE -> $FC >> 1 = $7E`), two RNG-index increments, and the wrong-bank handoff. This exercises the extracted helpers with a minimal synthetic register model, not the complete floor generator or ROM RNG state.
 
+Traced Ancient Cave entry/exit snapshot mechanics through the same five-byte descriptor table at `$84:$8B20`: destination word, bank byte, length word, terminated by `$FFFF`. Entry streams selected source ranges into `$7F:B000` through `$2180`; exit replays those packed bytes to each descriptor destination. The named backup count is 1,931, but the loops are table-terminated and do not enforce it. The exact table rows and copied-byte sum remain unverified without ROM data. The separate saved-item list begins at `$7F:BF00`.
+
 
 ## INI write-side follow-up
 
