@@ -182,6 +182,8 @@ The request handoff is now bounded to VM opcode `$01` → `$81:A832`: it preserv
 
 Party staging confirms compatible record layouts: staged type `+$04` and parameter `+$06` are copied to selected-record offsets `+6/+8`, matching dispatcher work fields `$F454/$F456`; the long-pointer connection remains open. Party type codes are `1,2,3,4,8` (plus selected-turn `$0F`); these constants do not reveal the missing `$81:A867` table words. See [action requests](research/battle-script-action-requests.md).
 
+Selected-party turn handling at `$81:A79A` overwrites `$F454` with `$0F` when status bit `$10` is set and skips the normal `$85:CDD0` route before dispatch. The `$0F` table entry and full route meaning remain unknown, so menu action types are not equated with table indices by inference.
+
 Capsule feeding follow-up: `$82:C683` now traces the selected inventory record, special-form gate, quantity subtraction, ordinary food-tier comparison, amount table use, and per-Capsule food-unit buffer/meter. The special branch consumes its item only after a form-table match; the ordinary branch reaches `$82:FAD0` before the food classifier. Table bytes and menu/particle caller ordering remain unknown. See the [capsule data and feeding report](research/capsule-monster-data-growth-and-feeding.md); source/listing only, no ROM runtime.
 
 

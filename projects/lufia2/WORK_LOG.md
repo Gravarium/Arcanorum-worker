@@ -1440,3 +1440,7 @@ Joined script opcode `$01` at `$85:B53D` to `$81:A832`: the dispatcher saves the
 ## Party action-type producer cross-check
 
 Joined `battle_party_commands.c`, `battle_party_actions.c`, the WRAM record layout, and dispatcher offsets. Party action type/parameter staging at `$1B83/$1B85` is copied into selected action-record offsets `+6/+8`, which match dispatcher work fields `$F454/$F456`; the long-pointer destination connection remains unverified. Recorded source-defined party type values and parameter construction for attack, spell, item, IP, and defend, separately from menu command IDs and unknown `$81:A867` pointer-table values. Updated action-request report and coverage; documentation-only, no test run.
+
+## Selected-party turn dispatch override
+
+Followed the `$81:A79A` branch for `BATTLE_STATUS_TURN_SELECTED` (`$10`): it writes action type `$0F`, sets `route=false` (skipping `$85:CDD0`), leaves the previously cleared `$0A5B` target-request gate clear, and proceeds to `$81:A832`. This prevents equating party menu action constants with the later dispatch-table index. The `$81:A867` entry at index `$0F` and complete route semantics remain unverified. Updated action-request report and coverage; documentation-only, no test run.

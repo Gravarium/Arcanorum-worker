@@ -100,6 +100,8 @@ The consumer boundary is also mapped: opcode `$01` calls `$81:A832`, which saves
 
 Party action staging independently confirms that type/parameter fields at `$1B83/$1B85` copy to selected-record offsets `+6/+8`, matching dispatcher field offsets `$F454/$F456`. The exact long-pointer initialization connecting that selected record to dispatcher work remains unverified. Source-defined party type codes are mapped, but they do not supply the missing `$81:A867` table words. See [action-request report](research/battle-script-action-requests.md).
 
+At `$81:A79A`, a party actor with status bit `$10` is explicitly assigned dispatch type `$0F` and skips the normal action-record reload before `$81:A832`. The meaning of table index `$0F` remains open; this confirms that party menu action constants alone cannot reconstruct the dispatch table. See [action-request report](research/battle-script-action-requests.md).
+
 ## Latest bounded field audit
 
 The new trigger/condition report records source-defined interaction point-record structure, the selector-byte-to-event-start path, position-event selector entry, a distinct rectangle-search helper, and event conditions over leader positions, map cells and object lists. This improves the field trigger execution model but does not close the data side: exact ROM point/event/scene records, their loaders, concrete NPC and map joins, full operands and reachability still require data evidence. No ROM-byte read, build, test, or runtime work occurred in this pass.
