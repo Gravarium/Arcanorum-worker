@@ -2093,3 +2093,6 @@ Followed the dispatch table's `$0B/$1B` entries into `$81:AD3B`. Both IDs call t
 # 2026-12-30 — CapsuleAction producer census
 
 Joined CapsuleAction types `$0B/$1B` to the exhaustive direct battle-VM action-request writer census. Opcode `$3E` is a confirmed `$0B` producer and writes its argument from one script byte. The direct VM census has no `$1B` writer; the generic 12-byte action-record copy can carry the type/parameter fields, but its selected data is unavailable. Updated the Capsule report, request-writer report, coverage ledger and project state. Static source only; authored script occurrence and ROM runtime remain unknown.
+# 2026-12-30 — Capsule lookup output consumers
+
+Followed the `$97:F63B` lookup pair after `$81:AD3B`: the low byte enters the 78-entry `$85:95C6` indexed-message loader, which copies selected text to `$7E:1269`; the high-byte-derived action-effect value is stored at `$1262` and later routed through `$81:B057`/`$81:B139`. `$81:FAC9` uses message pointer/bank fields as the relative-script base. Updated the Capsule report, coverage and project state. The missing table entries, message text, effect meanings and authored/runtime outcomes remain unresolved; no ROM or runtime test was possible.
