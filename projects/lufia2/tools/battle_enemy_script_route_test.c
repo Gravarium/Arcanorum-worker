@@ -109,14 +109,55 @@ static int RunCase(uint16_t script_offset, uint16_t expected_pointer,
     return ok;
 }
 
+static int RunConfiguredCase(uint16_t script_offset, uint16_t base,
+                             uint8_t bank, uint16_t expected_pointer,
+                             uint8_t expected_bank) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u};
+
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x7e1124u, base);
+    Write(&bus, 0x7e1126u, bank);
+    Write16(&bus, 0x7e1129u, script_offset);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleRunConfiguredScript(&memory, &cpu, Child, &child);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81b1c8u && child.target_lookups == 0u &&
+        child.character_lookups == 0u && child.vm_calls == 1u &&
+        child.vm_pointer == expected_pointer && child.vm_bank == expected_bank &&
+        Read16(&bus, 0x7e0a42u) == (script_offset ? base : 0u) &&
+        Read(&bus, 0x7e0a44u) == expected_bank && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x81u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr, "configured script offset=$%04X result=%u/$%06X vm=%u ptr=$%04X/$%02X expected=$%04X/$%02X\n",
+                script_offset, result.flow, result.pc, child.vm_calls,
+                child.vm_pointer, child.vm_bank, expected_pointer, expected_bank);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     unsigned checks = 0u;
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u);
     checks += (unsigned)RunCase(0u, 0xef20u, 0x85u, 0u);
-    if (checks != 2u) {
-        fprintf(stderr, "battle enemy script routes: %u/2 passed\n", checks);
+    checks += (unsigned)RunConfiguredCase(0x0102u, 0xa000u, 0x96u,
+                                          0xa102u, 0x96u);
+    checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
+                                          0xef20u, 0x85u);
+    if (checks != 4u) {
+        fprintf(stderr, "battle script route cases: %u/4 passed\n", checks);
         return 1;
     }
-    printf("battle enemy script route checks: %u passed\n", checks);
+    printf("battle script route checks: %u passed\n", checks);
     return 0;
 }

@@ -851,7 +851,7 @@ Added `tools/spell_menu_stable_partition_test.c` around the actual spell-member 
 
 ## Enemy battler-script route
 
-Added `tools/battle_enemy_script_route_test.c` around `$81:B1C9`. It invokes the actual battler-pointer lookup `$81:C5CF`, character pointer helper `$81:FCE2`, and relative-script adapter `$81:FAC9`. Synthetic `$4A=$4567` and character key `$37` resolve to VM pointer `$96:EB27`; zero `$4A` bypasses character resolution and selects `$85:EF20`. Both cases pass with the expected return and CPU state. This is a controlled source-call-chain check, not an authored enemy AI/record/script result. Aggregate suite now has 48 C harnesses plus resource smoke.
+Added `tools/battle_enemy_script_route_test.c` around `$81:B1C9` and `$81:B1A3`. It invokes actual battler-pointer lookup `$81:C5CF`, character pointer helper `$81:FCE2`, and relative-script adapter `$81:FAC9`. Synthetic battler offset `$4567` plus character key `$37` resolves to VM pointer `$96:EB27`; zero battler offset selects `$85:EF20`. Configured offset `$0102` plus base `$A000` selects `$96:A102`; configured zero selects `$85:EF20`. All four cases pass with expected return and CPU state. This is a controlled source-call-chain check, not an authored enemy AI/record/script result. Aggregate suite has 48 C harnesses plus resource smoke.
 
 ## Enemy script table data boundary
 
