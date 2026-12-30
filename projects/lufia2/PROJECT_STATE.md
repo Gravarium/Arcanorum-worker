@@ -747,3 +747,6 @@ Battle reward scaling is now stated as an exact source condition: low mask `$03`
 
 
 Correction: the four empty-slot values `$00..$03` all clear resume bit `$80`, but they do not all clear destination mask `$02`. Indices 0/1 route to map `$03`; indices 2/3 route to `$68`. This is source-confirmed; map names and the rationale remain open.
+
+
+The corrected startup destinations map to existing host L2RD metadata rows through the renderer's `runtime ID - 1` lookup: runtime `$03` → key `$02` (48×50, 16 paint records), and runtime `$68` → key `$67` (50×50, 45 paint records). This does not establish original map names, retail correspondence, or full room contents.

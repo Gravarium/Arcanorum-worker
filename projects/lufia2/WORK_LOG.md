@@ -1525,3 +1525,8 @@ Replaced the vague “battle-state bit” note with the exact source predicate i
 ## Corrected empty-slot destination split
 
 Rechecked `$83:AD80` against the four-slot index domain and found the previous note incorrectly treated `$02` as clear for all values `$00..$03`. The exact test is mask `$02`: indices `$00/$01` select map `$03`; `$02/$03` select map `$68`; both share parameter 2 and destination-X selector 3. Corrected the save/session and startup reports plus coverage. The map names and reason for the split remain unknown. Source-only correction; no ROM/runtime validation.
+
+
+## Empty-slot destination to L2RD metadata join
+
+Cross-joined the corrected source routes with the host runtime-ID conversion (`key = runtime ID - 1`). Runtime maps `$03` and `$68` select L2RD keys `$02` and `$67`; both rows exist, with dimensions 48×50 / 16 patches and 50×50 / 45 patches. This is metadata inventory only, not a ROM map identity or complete map reconstruction. Added the join to the world/map report and coverage. No ROM/runtime validation.

@@ -75,3 +75,6 @@ The archive is in `Gravarium/Arcanorum-worker`, branch `codex/lufia2-battle-opco
 
 
 Latest session-path correction: empty-slot values 0/1 route to map `$03`, while 2/3 route to `$68` via mask `$02`; earlier notes that sent all four values to map 3 were corrected. The map names and reason remain unknown.
+
+
+The two corrected empty-slot destinations cross-reference existing L2RD keys (`$03` → `$02`, `$68` → `$67`); their metadata dimensions/paint counts are logged in the world/map report. This confirms asset rows only, not retail map identity or complete map contents.
