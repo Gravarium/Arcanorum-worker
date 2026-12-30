@@ -47,9 +47,28 @@ This finding is source-confirmed for the two recovered file routines. The pinned
 
 Save-menu reachability is now joined for preview construction. `Lufia2SaveBuildMenuSlots` calls the slot builder four times in order. Each slot builder calls `$80:905F` (`Lufia2SaveTestFileHighFlags`), which checks the raw SRAM header and does not decode a file. Carry set selects the `$7E:0000` preview pointer; carry clear calls `$80:914B` exactly once to decode that slot for preview fields. Normal construction therefore performs zero to four 2,044-draw seed/reseed passes. Its final PRNG state is the post-read state of the highest-index slot whose raw high flags are zero; if there is no such slot, preview construction leaves RNG state unchanged. `$80:9073` is the separate `Lufia2SaveCheckGameFile`, whose `$80:907F` child does decode before checking the decoded header, but `$82:F22B` does not call it. `Lufia2SaveOpenMenu` and `Lufia2SaveRunSelection` both call the four-slot builder. This is a source-level side effect; exact SRAM seed bytes and exact post-menu table contents remain unavailable.
 
+## Direct C-source RNG helper inventory
+
+A pinned-source search for direct C calls to `Lufia2RandomScale` finds these 12 call sites. Line numbers refer to the exact submodule revision in `SOURCE_BASIS.md`:
+
+| Source location | Enclosing helper / observed role |
+| --- | --- |
+| `party/capsule.c:805` | `RandomBelow`, used by Capsule skill learning |
+| `text/text_actor_visibility.c:49` | child bridge for native `$80:8299` |
+| `battle/battle_script.c:447` | battle random-fraction construction |
+| `battle/battle_script.c:1064` | selection-row shuffle choice |
+| `battle/battle_script.c:1236` | battler-selection operation |
+| `battle/battle_script.c:1675` | random-jump operation |
+| `battle/battle_target_resolution.c:63` | target-mask resolution |
+| `field/field_effects.c:676` | screen-effect child bridge for `$80:8299` |
+| `field/field_area_spawn.c:24,29` | randomized cell and pixel coordinate components |
+| `world/world_map.c:1074,1081` | world sprite-chain variation |
+
+The source also has 10 direct calls to the C wrappers `Lufia2CallRandomScale` / `Lufia2CallRandomByte`: seven in `actor/actor_primary.c`, one in `actor/object_vm.c`, and two cave call paths (`cave/ancient_cave.c`, `cave/cave_random.c`). The wrappers model native calls and are not an independent RNG. Separately, many source functions pass literal child target `$80:8299` into call adapters; these indirect/native edges are not counted in the 12 direct C calls above. Therefore this inventory is reproducible and complete only for lexical direct calls to the two C helpers, not a complete native call graph or a semantic count of draws. The exact native-target references can be enumerated with `rg -n '0x808299u'` under the pinned `src` tree, but each result still needs caller-specific branch and operand analysis.
+
 ## Evidence classification and remaining gaps
 
-- **Confirmed in pinned source:** table size and addresses; seed-fill and refill loops; byte index rollover; multiplier-based scaling; boot seed constant on one guarded path; caller families; file save/load cipher reseeding, seed scaling, and 2,044-byte stream consumption; separate battle-drift register.
+- **Confirmed in pinned source:** table size and addresses; seed-fill and refill loops; byte index rollover; multiplier-based scaling; boot seed constant on one guarded path; subsystem caller families; the 12 direct C `Lufia2RandomScale` calls and 10 wrapper calls listed above; file save/load cipher reseeding, seed scaling, and 2,044-byte stream consumption; separate battle-drift register.
 - **Not independently confirmed in this workspace:** exact seeded output sequence for a supplied input, boot coverage across variants, exact random consumer operand tables, distribution effects at every caller, and any indirect/native PRNG-state mutation outside the traced call paths. Historical upstream save/load comparisons are recorded above but were not rerun here.
 - **Still open:** exhaustive semantic caller inventory for every branch in battle scripts and field effects; exact game-facing names for random outcomes; deterministic fixtures from the original ROM; comparison of an emulator trace against source execution.
 

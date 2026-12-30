@@ -1000,3 +1000,7 @@ Revisited the RNG/save boundary and corrected the earlier “separate cipher sta
 ## Save-menu preview calls into the RNG
 
 Correction to the preceding entry: `$80:905F` is `Lufia2SaveTestFileHighFlags`, a raw SRAM-header probe; the decoder-validating `Lufia2SaveCheckGameFile` is `$80:9073` and is not called by `$82:F22B`. The four-row builder therefore performs zero to four reads, one only for each slot whose raw header high nibble is zero. Its final RNG state comes from the highest-index decoded slot, or is unchanged when no slot is decoded. Updated the save-menu and RNG reports and coverage accordingly. No original-ROM runtime check was performed.
+
+## Main RNG direct-call inventory
+
+Searched the pinned decompilation source for direct calls to `Lufia2RandomScale` and its `Lufia2CallRandomScale/Byte` wrappers. Recorded 12 direct scale-helper sites and 10 wrapper sites with source locations and observed caller roles in the RNG report. Clarified that this does not count native child-target edges such as literal `$80:8299`, so it is not an exhaustive runtime call graph or semantic draw count. No tests or ROM runtime trace were involved.
