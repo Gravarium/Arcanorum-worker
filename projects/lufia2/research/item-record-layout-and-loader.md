@@ -13,6 +13,7 @@ This report documents the source-level item record reader and the field offsets 
 - `lib/lufia2-decomp/src/battle/battle_command_lists.c`
 - `lib/lufia2-decomp/src/battle/battle_action_handlers.c`
 - `lib/lufia2-decomp/src/battle/battle_special_actions.c`
+- `lib/lufia2-decomp/src/menu/menu_description.c`
 
 No ROM-backed extraction was available for this pass; all facts below describe the pinned decoder and consumers.
 
@@ -46,6 +47,9 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 | `+$0x1E` through `+$0x2B` | Seven consecutive 16-bit values feed party equipment modifier accumulation and equipment comparison. | Their semantic stat labels and actual item values remain open. |
 | `+$0x1C` | Battle item and equipment script setup loads this value as a relative offset from the item record pointer in bank $96; the battle-item path selects a fallback script when it is zero. | The menu item-use path uses a separate field at `+$0x16`; opcode meanings remain open. |
 | `+$0x30` | Battle item action reads this byte after loading an item and routes its adjusted value into the battle effect state; an alternate attack route reads and shifts the same byte before effect playback. | The byte's table values and concrete effect/animation mapping are unavailable. |
+| `+$0x34` | The menu description loader reads this 16-bit word from an item record as its secondary-description ID. A nonzero value is used to select a six-byte secondary record through bank-$84 table `$84:8F10`. | The table entries and resulting authored description text are unavailable. This slot is within the loader's clear span. |
+
+A source-wide `WRAM_RECORD_BUFFER` reference census found no named fixed-offset item consumer beyond `+$34`; the dynamic battle-IP name read is limited to six words (`+$00..+$0A`), and the equipment modifier loop is bounded at `+$1E..+$2B`. No checked named decomp C path addresses optional slots 16–31 (`+$36..+$54`). This does not exclude computed pointer flows without an explicit buffer reference, unfinished code, native listing-only paths, or unknown runtime reachability.
 
 The item name and decoded fields share a scratch region in WRAM but use separate base offsets: the name starts at $0B77, and decoded fields start at $0B84. Do not treat the scratch buffer as a permanent per-item object.
 
@@ -61,7 +65,7 @@ The source does not name these fields' visual roles, and this pass does not deco
 
 ## Safe conclusions versus unknowns
 
-**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, that absent optional slots 16–31 retain prior buffer values across loader calls, the listed field consumers, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item/attack handler reads of `+$16`, `+$18`, `+$1A`, and `+$30`.
+**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, that absent optional slots 16–31 retain prior buffer values across loader calls, the listed field consumers including the `+$34` secondary-description selector, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item/attack handler reads of `+$16`, `+$18`, `+$1A`, and `+$30`.
 
 **Unknown:** exact commercial table bytes, every field's meaning, all flag bit semantics, whether optional-word omissions have defined defaults in every consumer, and original-runtime parity.
 
@@ -71,4 +75,4 @@ The source does not name these fields' visual roles, and this pass does not deco
 
 1. Trace remaining consumers of record offsets and consolidate uses without assigning guessed field names.
 2. Recover exact item record values only from an available lawful ROM/fixture and record its hash and extraction procedure.
-3. Join consumers of upper optional slots to their mask-bit gates and determine whether any path can observe a stale inactive value.
+3. Cross-check this source-only upper-slot consumer boundary against native listing references and the exact US image when available.
