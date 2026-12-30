@@ -1392,3 +1392,7 @@ Added `tools/inventory_equipment_unequip_test.c` against the pinned `$82:F8DC` s
 ## Empty-slot equipment equip fixture
 
 Added `tools/inventory_equipment_equip_test.c` for `$82:F925` and `$82:F97D`, dispatching the actual `$82:FAD0`, `$82:FAF4`, `$82:FAA0`, `$82:FB94`, and `$82:F9B6` helper implementations as synthetic children. Thirty checks cover ordinary equip, old-item stack merge, free-slot return, direct swap at full inventory, shop replacement into empty/existing/free/full cases, and preservation on capacity failures. The full strict-warning runner passes all 34 C harnesses. Other computed callers and authored item records remain open.
+
+## Equipment record cross-system census
+
+Searched the pinned decomp source for the party-record equipment base `$66`. Added the Cave entry blue-item carry mutation, party save pack/unpack byte span, and battle attack consumer to the transfer report. The Cave helper scans six equipment entries for each of four active party IDs; a table match appends the packed item to the Cave carry list and replaces the record word with `$0200 | (ID & $01FF)` before the subsequent snapshot. The serialized save loop spans `$66..$85`, so only `$66..$71` is identified here as the six equipment words. Documentation-only; no test run. Computed/LLE writers and exact ROM-backed cases remain open.

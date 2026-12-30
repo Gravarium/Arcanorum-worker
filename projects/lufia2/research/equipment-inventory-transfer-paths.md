@@ -39,6 +39,17 @@ A scoped source search found the explicit `$82:F846` and `$82:994E` call targets
 
 These edges establish refresh timing after the mapped user-facing mutations and whole-party refreshes at the named shop/restore boundaries. They do not prove that no other code mutates equipment through indirect or computed writes. There are no runtime traces here to confirm visible menu behavior.
 
+## Equipment record cross-system references
+
+A source-wide search for the record slot base `$66` found these additional consumers and mutation paths outside the transfer module:
+
+- The Ancient Cave entry routine `$84:878A` calls `CarryEquippedBlueItems` before saving its selected state ranges. That helper loops over four active party IDs and six two-byte equipment entries per resolved party record. For each item ID found in the Cave's blue-item table at `$94:EEA0`, it appends the packed item to the Cave carry list and stores `$0200 | (item_id & $01FF)` back into that record position. This is an entry-time special-item transformation and should not be conflated with ordinary equip or unequip transactions. Its full lifecycle is documented in [Ancient Cave generation and state](ancient-cave-generator-and-state.md).
+- Party save packing and unpacking copy party-record bytes from offset `$66` up to (but not including) `$86` in two-byte steps. This serialized span includes the six equipment words at `$66..$71` as well as intervening record words; the source loop does not label every word in the whole span as equipment.
+- Battle party attack setup reads the first equipment word at party-record offset `$66`, masks its low nine-bit item ID, and uses the loaded item record to decide whether targeting is needed. It also copies the word into the battle action parameter. This is a read/use path; it does not mutate the equipment slot.
+- The other direct in-place clearing writers found with the slot-base scan are `$82:BC46` for discard-selected-slot and `$82:FD15` for clearing all six slots; both are already described above. Their item return path increments the separate packed four-bit counter rather than the ordinary inventory stack.
+
+This is a constant/implementation-name census over the pinned C source, not a proof against computed pointers, LLE writes, assembly-side aliases, or data-driven indirect callers.
+
 ## Item class and member eligibility
 
 - The item loader helper at `$81:F1AB` reads item-record word 7 and places it at `WRAM_RECORD_BUFFER + $14`. Its two bytes are used by equipment selection: the low byte at `+$14` is read by `$82:F6F2`; the high byte at `+$15` is the item/member compatibility mask.
