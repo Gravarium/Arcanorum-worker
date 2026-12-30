@@ -22,6 +22,8 @@ These paths establish a concrete use: the nibble count is persisted and particip
 
 The same increment helper is also reached from the inventory discard, equipment-slot removal/clear, and a gated Capsule-feed path. Those callers mutate the count used by the shop reader. This report does not infer a player-facing reason for each mutation. New-game/default initialization and the meaning of the `$82:A4BE` `$FF` fill over `$7F:F080..$7F:F168` are not closed; those operations may reuse the buffer in distinct states.
 
+The default-record routine `$81:EC56` gives one useful boundary: `InitializeRecordBuffers` configures the WRAM data port at `$7E:09F0`, then issues `$7E8` zero writes, covering `$7E:09F0..$7E:11D7` (exclusive end `$7E:11D8`). That source-visible loop does not reach `$7F:F080`. This proves only that the default-record buffer clear itself does not initialize the packed counters; it does not rule out an earlier system-wide WRAM clear, a caller-side clear, save restoration, or a phase-specific buffer write.
+
 Save routines copy the first 256 bytes (`$7F:F080..$7F:F17F`), covering all 512 item IDs. A 347-byte menu snapshot shares the same base but its full lifetime/alias semantics are separate from the save payload. The counter helper saturates increments at 15; saturation can make the shop stock count stop increasing beyond that value.
 
 ## Synthetic validation
