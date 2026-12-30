@@ -2102,3 +2102,6 @@ Traced the Capsule effect ID through `$81:B057` and `$81:895E`: the `$72` ID tak
 # 2026-12-30 — Effect ID index width
 
 Verified the `$81:895E` effect-stream table index operations: the stacked effect byte is zero-extended, shifted left in 16-bit A, and used as a word offset into `$95:8000`; no additional bound check appears in the source path. Documented the 256 byte-addressable IDs and the missing pointer/stream payloads. Updated Capsule report, coverage and project state; no ROM/runtime validation.
+# 2026-12-30 — Capsule effect high-byte conversion
+
+Cross-checked the high-byte branch after `$8595C6` against assembled USA listing bytes at `$81:AD70`. Zero maps to `$FF`; nonzero is preserved. The `$F0` load at `$81:AD77` is unreachable from these branches. Updated the Capsule report and current state; whether the dead instruction reflects intended behavior or a decomp artifact is open. No ROM/runtime validation.
