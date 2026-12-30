@@ -48,6 +48,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field movement and collision](research/field-movement-and-collision.md)
 - [Field player input to movement](research/field-player-input-to-movement.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
+- [Field encounter selection synthetic harness](tools/field_encounter_selection_test.c)
 - [Battle HP-change integer path](research/battle-hp-change-integer-path.md)
 - [Battle MP, attribute, and resource application](research/battle-mp-attribute-resource-application.md)
 - [Battle target action: HP, MP, attributes, and status](research/battle-target-action-hp-mp-and-status.md)
@@ -531,7 +532,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 36 `*_test.c` harnesses and the resource-codec smoke program passed (37 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 37 `*_test.c` harnesses and the resource-codec smoke program passed (38 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
