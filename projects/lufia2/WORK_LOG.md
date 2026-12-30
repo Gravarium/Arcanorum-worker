@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Trace motion summing and tile-position saves
+
+Added `world_map_motion_state_test.c` for `$86:994C` and `$86:9A44`. Five synthetic byte triples verify the 16-bit sum and carry over the two words beginning at `$1244/$1245`; their overlap at `$1245` means they are not independent operands. A tile-position case verifies copies `$11F2→$11F6` and `$11F4→$11F7`. All 60 C harnesses plus resource smoke pass (61 programs total). The discarded `$16CF` read, a scene caller for each helper, and all open semantic/runtime limits are documented; no ROM data was used.
+
 ## 2026-12-30 — Trace the world-map motion record loader
 
 Added `world_map_motion_records_test.c` and a source report for `$86:9470`. Two synthetic fixtures pass through the real five-record loop and validate the ten motion pointer/value words, DP loop endpoints, register transfer, and optional seven-word copy/mirror path. The source's terminal `PLX` transfers the input Y value into X; a nonzero value supplies the base for the optional copies, while Y remains the last loaded record pointer. All 59 C harnesses plus resource smoke pass (60 programs total). Caller table meanings, authored records, ROM bytes, and gameplay cadence remain open.

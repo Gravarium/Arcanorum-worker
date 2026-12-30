@@ -57,6 +57,8 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [World-map arrival harness](tools/world_map_arrival_test.c)
 - [World-map motion record loader](research/world-map-motion-records.md)
 - [World-map motion record harness](tools/world_map_motion_records_test.c)
+- [World-map motion-state helpers](research/world-map-motion-state.md)
+- [World-map motion-state harness](tools/world_map_motion_state_test.c)
 - [World-map encounter selection and battle handoff](research/world-map-encounter-selection.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
