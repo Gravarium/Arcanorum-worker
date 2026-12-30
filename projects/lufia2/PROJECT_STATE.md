@@ -807,3 +807,6 @@ The field battle-return harness now calls the actual `Lufia2FieldStartEvent` rou
 
 
 The field event-start harness now tests allocator boundaries as well as pointer lookup: nonzero timer `$7F` is treated as free by the sign-bit gate, and an all-eight-armed fixture wraps to slot 0 and writes a new event there. Ten checks pass. Source behavior is confirmed; whether all slots can be armed in ordinary play and the consequences of replacing slot 0 remain open. Aggregate: 40 C harnesses pass.
+
+
+Added `tools/event_active_slot_start_end_test.c`, which runs the real event script dispatcher on synthetic opcode `$63` with all eight timer slots armed. It confirms the nested start runs before current-slot end: the new event is staged in slot 0, then the current slot is disarmed; when current slot is 0, the new pointer remains but its armed timer is cleared. Ten assertions pass. This is a source behavior under controlled state; actual script bytes and all-eight reachability remain unknown. Aggregate C harnesses: 41 pass.

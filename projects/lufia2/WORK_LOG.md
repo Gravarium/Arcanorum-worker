@@ -1682,3 +1682,7 @@ Added `tools/field_event_start_list_test.c` for `$80:E722`/`Lufia2FieldStartEven
 ## Event-slot allocator boundary
 
 Extended `field_event_start_list_test.c` with a later available slot whose timer byte is nonzero but bit 7 clear, and with all eight timer bytes armed. The routine selects the first nonnegative timer; after slot 7 it resets X to 0 and allocates there rather than returning a full-capacity error. Ten harness checks pass. This is confirmed source behavior under synthetic slot states; reachability and overwrite consequences remain open. Updated the event VM report, coverage and project state. The aggregate runner remains at 40 passing harnesses.
+
+## Event opcode-63 full-slot ordering
+
+Added `tools/event_active_slot_start_end_test.c` to execute actual `$80:CC42` event dispatch for opcode `$63` with all eight event timers marked active. The handler attempts a new event start before disarming its current slot. With current slot 0, the event's new pointer is stored in slot 0 and its timer is then cleared; with current slot 3, slot 0 remains armed and slot 3 is cleared. Ten checks pass. This confirms source ordering under synthetic occupancy only; authored opcode occurrence and ordinary-play reachability remain open. The aggregate runner passes 41 C harnesses. Updated README, event VM report, coverage and project state.
