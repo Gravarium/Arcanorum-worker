@@ -33,6 +33,14 @@ Other menu code uses this same WRAM byte as a menu/scene mode or copies a menu s
 
 **Evidence class:** writers and consumers are source-confirmed; the normal battle-state value domain beyond the explicit `$FF` and `7` paths, and its behavior through every save/menu transition, remain open.
 
+### Successful learn result and message handoff
+
+On carry-clear return from `$82:CD1F`, `ResultAwardCapsuleExperience` passes returned A to child `$85:95C6` before displaying the result line. That child is `Lufia2BattleLoadIndexedMessage`: it treats A as an index, requires A `< 78`, doubles it to read a word from bank `$A5` at `$DF00 + 2*A`, then copies the pointed-to zero-terminated bytes from that same bank table into the battle text buffer and sets message count to 1. The caller then sets text bank `$7E` and runs result string `$F1CD` through the battle result line/wait path.
+
+This connects the learned skill ID to a bank-$A5 indexed message-name lookup and to a separate bank-$7E result phrase. The skill-name table bytes and `$F1CD` text payload are absent from this code-only listing, so their rendered names and phrase cannot be recovered from this pass. `CapsuleLearn` only checks the record skill byte for nonzero before returning success; it does not enforce the message loader's `<78` bound. Therefore valid original skill IDs must satisfy that bound for this caller to complete normally, but the table invariant is not proven without the ROM data.
+
+**Evidence class:** A-to-indexed-message control flow and the `$DF00`/78-entry lookup contract are confirmed in source; exact skill IDs, names, and result text remain unknown.
+
 ## Feeding and form transitions
 
 Food classification and display read item IDs and table-driven food values. The code has dedicated evolution-food, reversion-food, and reversion-form tables at `$8E:E49A`, `$8E:E4A8`, and `$8E:E4B6`. A special item ID `$35` has its own branch. The special-form logic checks the selected capsule, current form flag, matching table entry, then updates the selected/stored form and refreshes the menu scene. Inventory changes and menu redraws are original child calls and remain explicit.
