@@ -1424,3 +1424,7 @@ Mapped direct reset/toggle sites and reader effects for `$7E:057C`. The source-n
 ## Enemy action decision pipeline boundary
 
 Joined the enemy queue's randomized-priority pass, `$81:B1C9` per-battler script entry, bank-$96 selector-7 record offset/fallback `$85:EF20`, `$85:B452` VM, and the script VM's `$7F:F454/$7F:F456` action-request writers. This distinguishes scheduling from action choice and locates a data-driven script-to-action path without claiming the absent script/table contents or a complete AI policy. Updated the battle report and coverage; the `$7F:F5A6` enemy-row producer gap remains separate. Documentation-only; no test run.
+
+## Battle target-action source-pointer boundary
+
+Bound the direct recovered-C caller of `$85:CE6F` to `$85:CE21` and checked that caller's setup writes: it clears result records and sets work flags but does not assign DP `$B5..$B7`. Distinguished that inherited 136-byte source pointer from the 12-byte `$B8` action-record copy and the 12-byte `$B5` turn-record copy. Updated the target-action report and coverage; pointer ownership, actual data, and the action-to-record join remain unknown. Source/listing audit only; documentation-only, no test run.

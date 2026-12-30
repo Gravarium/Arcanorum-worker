@@ -249,7 +249,7 @@ Regression record: the local synthetic battle/Capsule fixture sweep passed 268 c
 The synthetic multi-target fixture now also checks one action-record status-chance word at offset +120: 99 divides to 49 for two selected targets and the result is copied to the working action. This validates the source scaling loop only, not a real chance value or rolled outcome. The multi-target harness now passes 11 checks.
 
 
-Action record provenance remains partial: `$85:CDFA` slot selection and party staging writes are mapped, but the original `$85:9EEC` pointer values and complete join to the 136-byte source-action pointer remain unknown.
+Action record provenance remains partial: `$85:CDFA` slot selection and party staging writes are mapped, but the original `$85:9EEC` pointer values and complete join to the 136-byte source-action pointer remain unknown. The direct recovered-C caller `$85:CE21` of `$85:CE6F` does not assign DP `$B5..$B7`; the separate 12-byte `$B8` action-record copy and `$B5` turn-record copy do not establish that source pointer's producer. See the [target-action report](research/battle-target-action-hp-mp-and-status.md).
 
 
 Status chance provenance boundary: confirmed the two `$110/$114` work-field overrides for negative HP changes and the target-count division of the full eight-chance-word range. Source action-pointer setup and complete authored-value provenance remain open; see [target-action report](research/battle-target-action-hp-mp-and-status.md).
