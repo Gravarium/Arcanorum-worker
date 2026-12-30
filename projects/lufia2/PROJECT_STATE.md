@@ -2,7 +2,7 @@
 
 ## Latest bounded work
 
-- Fresh workspace recheck: `cmake --build build/audit-linux-runtime-gl --parallel 3` completed, `Lufia2Recomp` is an x86-64 ELF with no missing shared libraries, the aggregate runner passed 47 C harnesses plus resource smoke, and all 41 archive Python tests passed. This is a refresh/check of the configured host build, not a clean configure or original-ROM/runtime validation.
+- Fresh workspace recheck: `cmake --build build/audit-linux-runtime-gl --parallel 3` completed, `Lufia2Recomp` is an x86-64 ELF with no missing shared libraries, the aggregate runner passed 48 C harnesses plus resource smoke, and all 41 archive Python tests passed. This is a refresh/check of the configured host build, not a clean configure or original-ROM/runtime validation.
 
 - Corrected the primary field-resource index from the earlier mistaken `map_id * 2 + $3F` to the source-backed `map_id * 3 + $3F`. Event bases use a different three-byte table at `$8F:8000`; the two identifier domains must remain separate.
 - Added `tools/rom_map_event_index.py`, which extracts map parameter, event base, header pointer, primary resource and optional second-section fields from a 2.5 MiB LoROM image, with optional 512-byte copier-header handling and an SHA-256 comparison to the asset's intended reference. The exact ROM is still absent under `/workspace`, so no retail rows were extracted.
@@ -848,6 +848,10 @@ Added `tools/bank96_character_record_selector_test.c`, which calls the actual `$
 ## Spell menu stable partition
 
 Added `tools/spell_menu_stable_partition_test.c` around the actual spell-member preparation, member-pointer resolver and `Lufia2MenuSortSpells` routine. A synthetic member slot confirms DP `$2A` resolves to the selected record base plus `$96`, and the member MP byte is published. A synthetic 36-slot list with four spell IDs, a hole and remaining `$FF` entries is then stably partitioned by fixture record flags. All 44 assertions pass, including every output slot, child calls, return PCs and CPU context. Aggregate runner passes 47 C harnesses plus resource smoke (48 executables). Fixture flags are invented test inputs, not retail spell data or a claim about group labels.
+
+## Enemy battler-script route
+
+Added `tools/battle_enemy_script_route_test.c` around `$81:B1C9`. It invokes the actual battler-pointer lookup `$81:C5CF`, character pointer helper `$81:FCE2`, and relative-script adapter `$81:FAC9`. Synthetic `$4A=$4567` and character key `$37` resolve to VM pointer `$96:EB27`; zero `$4A` bypasses character resolution and selects `$85:EF20`. Both cases pass with the expected return and CPU state. This is a controlled source-call-chain check, not an authored enemy AI/record/script result. Aggregate suite now has 48 C harnesses plus resource smoke.
 
 ## Enemy script table data boundary
 
