@@ -72,6 +72,8 @@ The `$3F` mask starts at `$01`; the handler decrements the immediate byte and sh
 
 Actual-VM fixtures seed selected Capsule ID 1, form 2, and packed ability word `$002D` at `$11CC`; the helper shifts by three bits and returns `$05`. `$40` writes that mask to global variable 0. `$3F` with ability index 3 tests bit `$04` and takes its relative branch; index 2 tests absent bit `$02`, consumes its word, and falls through. A form-0 fixture with `$FFFF` packed flags also returns zero, exercising the helper's 16-bit decrement wrap to its terminating zero after 65,535 shifts. These tests use synthetic Capsule data; retail packed flags and authored use remain unverified.
 
+Additional `$40` actual-VM fixtures test each one-hot source bit 0–15 against forms 1–6. The output matches `(packed >> (3 * (form - 1))) & 7`, including the final one-bit group at form 6. With `$FFFF`, form 6 returns `$01`; forms 7 and 255 return zero after the repeated three-bit shifts. This exhausts the packed-word bit positions for the tested positive forms; it does not establish retail flag values or reachable forms.
+
 ## Limits
 
 This closes operand length for the handlers listed above, not their complete game semantics. Table values, authored script occurrences, ROM-backed script samples, and all other battle opcode families remain open. No raw ROM or runtime comparison was performed.
