@@ -6,6 +6,8 @@
 
 - Compared live region application against `$83:8000` field-loop dispatch. A map/transition action requires field-flags/reload conditions; `$86:9E4F`'s mapped stores do not set those fields and the mapped return continues world-frame processing. Documented that a direct reload trigger is unsupported by this path while indirect child/later caller linkage remains open.
 
+- Identified field-side event writers for the same dispatch gate: `EVENT_OP_86` sets field-flags `$80` and reload-flags `$08`, `EVENT_OP_A2` sets field-flags `$20`, and the area-transition handler sets field-flags `$80`. No call from world `$86:9E4F` into those event paths was found; authored linkage remains open.
+
 - Extended the world-region report through its actual caller: `$86:9E4F` is called at centered world-map tile positions, followed by `$86:9C71/$86:9ADB`; its fade/reset children return to the world frame loop. Compared staged `$05AC/$05B0/$05B2` against the generic session-loader consumer and documented that their immediate linkage is not established by this call chain. No authored transition data or ROM/runtime trace was available.
 
 - Confirmed the setup consumer for staged world-map destination bytes: `$83:B18E` branches to `EnterWorldMap` for `$05AC < 2` with reload bit 4 clear, `$83:B21C` calls `$86:919E`, and that routine reads `$05B0/$05B1` through `$86:91FE` into world X/Y, then uses `$05B2` in player-pose selection. This is entry-time consumption, not proof that a live `$86:9E4F` region update re-enters the loader; that control-flow connection remains unresolved.

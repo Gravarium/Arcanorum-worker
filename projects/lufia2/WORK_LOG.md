@@ -16,6 +16,8 @@ Added `tools/world_map_cell_center_test.c` for the real `$86:91FE` routine. All 
 
 Compared `$86:9E4F` stores and return path to `Lufia2FieldPrepareFrame` (`$83:8000`). The field dispatcher requires field-flags/reload conditions to select transition or map-change actions; the region routine does not set those fields in its mapped body and returns through the world frame loop after fade/reset. Recorded this as evidence against a direct reload from the inspected path, not proof against indirect child effects or a later external caller. Updated region report, coverage ledger and project state. Static source only.
 
+Followed known field-side writers for the same dispatcher gate: event VM `EVENT_OP_86` sets field flags `$80` and reload flags `$08`; `EVENT_OP_A2` sets field flags `$20`; event `ApplyAreaTransition` also sets field-flags `$80` and stages reload flags. Added these distinctions and the missing world-to-event link to the region report. Static call/source analysis; no authored event reachability was established.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.
