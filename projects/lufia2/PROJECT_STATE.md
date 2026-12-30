@@ -841,7 +841,7 @@ Previous workspace recheck: `tools/run_synthetic_c_harnesses.py` passed all 44 C
 
 ## Bank-$96 character record selector parser
 
-Added `tools/bank96_character_record_selector_test.c`, which calls the actual `$81:FC0B` constructor against synthetic bank-$96 records. It verifies selector 5 consumes but does not copy its `$BEEF` payload, selectors 6/7/8 write destination words `$48/$4A/$4C`, the character ID and name copy, and return/DBR/stack state. The aggregate runner passes 46 C harnesses plus resource smoke (47 executables). This exposed an addressing detail that stays open: after the routine loads DBR `$96`, its absolute read at `$09F2` is modeled as `$96:09F2`; the fixture seeds that address, while whether this matches intended runtime data flow needs listing/ROM/caller confirmation. No authored record bytes or ROM runtime were used.
+Added `tools/bank96_character_record_selector_test.c`, which calls the actual `$81:FC0B` constructor against synthetic bank-$96 records. It verifies selector 5 consumes but does not copy its `$BEEF` payload, selectors 6/7/8 write destination words `$48/$4A/$4C`, the character ID and name copy, and return/DBR/stack state. The aggregate runner passes 46 C harnesses plus resource smoke (47 executables). The fixture models `$96:09F2` as the low-WRAM mirror `$7E:09F2`, resolving the apparent caller/DBR mismatch from the USA listing plus the pinned SNES memory map. No authored record bytes or ROM runtime were used.
 
 ## Enemy script table data boundary
 

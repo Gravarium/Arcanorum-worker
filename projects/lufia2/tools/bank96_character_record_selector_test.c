@@ -12,11 +12,18 @@ enum {
 };
 
 typedef struct TestBus { uint8_t *bytes; } TestBus;
+static uint32_t CanonicalAddress(uint32_t address) {
+    const uint8_t bank = (uint8_t)(address >> 16);
+    const uint16_t offset = (uint16_t)address;
+    if (bank >= 0x80u && bank <= 0xbfu && offset < 0x2000u)
+        return 0x7e0000u | offset;
+    return address & 0x00ffffffu;
+}
 static uint8_t Read(void *context, uint32_t address) {
-    return ((TestBus *)context)->bytes[address & 0x00ffffffu];
+    return ((TestBus *)context)->bytes[CanonicalAddress(address)];
 }
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((TestBus *)context)->bytes[address & 0x00ffffffu] = value;
+    ((TestBus *)context)->bytes[CanonicalAddress(address)] = value;
 }
 static void Write16(TestBus *bus, uint32_t address, uint16_t value) {
     bus->bytes[address & 0x00ffffffu] = (uint8_t)value;
@@ -73,8 +80,8 @@ int main(void) {
     cpu.stack = initial_stack;
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
-    /* The source helper reads absolute $09F2 while DBR is bank $96. */
-    bus.bytes[0x9609f2u] = source_id;
+    /* $96:09F2 aliases low WRAM $7E:09F2 on the SNES bus. */
+    bus.bytes[0x7e09f2u] = source_id;
     Write16(&bus, 0x00b2u, (uint16_t)DESTINATION);
 
     const Lufia2ExecutionResult result = Lufia2PartyNewRecord(&memory, &cpu);

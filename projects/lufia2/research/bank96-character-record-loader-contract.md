@@ -20,13 +20,13 @@ The same table shape is used by `Lufia2CharacterSpritePointer` and the battle sp
 
 ### Data-bank context of the `$09F2` read
 
-In the pinned implementation, `$81:FC0B` saves the incoming DBR and sets DBR to `$96` before `LoadAAbsolute8(..., $09F2, 0)`. Under the modeled 65816 absolute-address rule, that instruction reads `$96:09F2`, not `$7E:09F2`. The synthetic parser fixture seeds `$96:09F2` so it follows the actual modeled instruction sequence. This is not reconciled here with the encounter caller's apparent `$09F2` WRAM staging; confirm against the raw USA listing and a retail ROM before treating `$09F2` as a WRAM ID at this call boundary. The source-level parser test therefore validates its implemented bus accesses, while the intended runtime relationship remains an open question.
+The USA listing and pinned implementation set DBR to `$96` before the absolute `LDA $09F2`. That bus address is `$96:09F2`, which aliases low WRAM `$7E:09F2` because banks `$80-$BF` mirror `$7E:0000-$7E:1FFF`; the encounter caller stages the ID at `$09F2`. The selector harness models this alias explicitly and seeds canonical `$7E:09F2`. This resolves the apparent caller/DBR mismatch from source plus the pinned SNES memory map. It still does not verify a retail-ROM run or the actual authored record bytes.
 
 ## Synthetic pointer arithmetic check
 
 `tools/bank96_character_pointer_test.c` calls the actual `$81:FCE2` implementation for every byte ID `$00..$FF` using synthetic relative-pointer words. It checks the doubled table index, 16-bit base addition (including a synthetic wrapping case), return PC, Y/DBR/stack preservation, and returned width state: 1,792 assertions pass. This validates the recovered helper against controlled memory only; it does not establish any authored pointer-table values, valid character-ID set, or bank-$96 script reachability. The aggregate command is `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py`.
 
-`tools/bank96_character_record_selector_test.c` calls the actual `$81:FC0B` constructor against synthetic record bytes and checks the selector loop, fixed name copy, ID destination, return address, DBR and stack. Selector 5 consumes a `$BEEF` payload without copying it; selectors 6, 7 and 8 write `$1122`, `$3456` and `$789A` to destination words `$48`, `$4A` and `$4C`. Its table/index and payload bytes are fixture values, and the DBR `$96` address observation above is deliberately left unresolved against caller/ROM behavior.
+`tools/bank96_character_record_selector_test.c` calls the actual `$81:FC0B` constructor against synthetic record bytes and checks the selector loop, fixed name copy, ID destination, return address, DBR and stack. Selector 5 consumes a `$BEEF` payload without copying it; selectors 6, 7 and 8 write `$1122`, `$3456` and `$789A` to destination words `$48`, `$4A` and `$4C`. Its bus fixture aliases bank `$96` low WRAM at `$09F2` to canonical `$7E:09F2`; table/index and payload bytes are fixture values.
 
 ## Fixed source reads observed in `$81:FC0B`
 

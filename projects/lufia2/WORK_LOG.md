@@ -2,7 +2,7 @@
 
 ## Bank-$96 character selector parser and archive placement
 
-Continued the Lufia work inside the canonical Arcanorum archive, alongside the pinned `upstream/Lufia2SNESRecomp` source checkout. Added `bank96_character_record_selector_test.c` to call the actual `$81:FC0B` constructor with synthetic records; it checks the skipped selector-5 payload, selector 6/7/8 writes at `$48/$4A/$4C`, ID/name copies and CPU return/DBR/stack state. Updated the record-loader report, coverage ledger, project state and README index. A first fixture pass exposed an addressing detail: the routine has DBR `$96` when it reads absolute `$09F2`, so this test seeds `$96:09F2`; callers' apparent WRAM staging still needs raw listing/ROM confirmation. Aggregate strict-warning runner passed all 46 C harnesses plus resource smoke (47 executables). This is synthetic source verification; no ROM bytes or gameplay runtime were used.
+Continued the Lufia work inside the canonical Arcanorum archive, alongside the pinned `upstream/Lufia2SNESRecomp` source checkout. Added `bank96_character_record_selector_test.c` to call the actual `$81:FC0B` constructor with synthetic records; it checks the skipped selector-5 payload, selector 6/7/8 writes at `$48/$4A/$4C`, ID/name copies and CPU return/DBR/stack state. Updated the record-loader report, coverage ledger, project state and README index. The routine reads absolute `$09F2` with DBR `$96`; the pinned memory map confirms `$96:09F2` aliases low WRAM `$7E:09F2`, matching the caller's staged ID. The test models that alias. Aggregate strict-warning runner passed all 46 C harnesses plus resource smoke (47 executables). This is synthetic source verification; no ROM bytes or gameplay runtime were used.
 
 ## Spell-menu grouping and list mutation
 
