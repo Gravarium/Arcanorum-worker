@@ -84,6 +84,12 @@ For the two four-field high-pair bytes at member-relative `$3A` and `$3B`, the p
 
 The `$3C` status/high-pair byte similarly combines source offsets `$81,$83,$85` into bits 7..2. Its bottom two bits are exactly `((status & $04) >> 1) | (status & $01)` for the status byte at `$0F`: the LSR result carries status bit 2 to packed bit 1, and its carry adds status bit 0 to packed bit 0. The unpacker maps those two bits back to status bits 2 and 0 and extracts the other fields from their high-pair slices. This trace does not establish what the remaining status bits mean or whether another save path preserves them.
 
+### Direct-page entry proof boundary
+
+The packed party routine's `TDC` input makes the caller's live D register relevant. The source metadata for `$80:90C9` (`Lufia2SaveGameFile`), `$85:C954` (`Lufia2SavePackState`), and `$85:CA22` (`Lufia2SavePackPartyRecord`) records M/X widths but no direct-page entry contract. Their inspected bodies do not assign D before the nested pack calls. The restore wrappers `$80:9099` and `$85:C60E` likewise expose no metadata D contract or local D initialization before `$85:C754`.
+
+The USA listing and pinned source identify two save-file callers: the ordinary save-menu path reaches `$80:90C9` from `$82:EB61`; the field-diagnostics menu reaches it from `$85:83CA`. The diagnostics handler requires D=0 on entry and checks D=0 after each child call, so its save call is reached with D=0. This proves one diagnostic caller context only. The ordinary menu route's parent entry D and state after its child calls are not established by the current metadata/call trace. The corresponding normal load route to `$85:C60E` is also not bounded to D=0 here. Therefore the exact codec behavior for ordinary menu saves/loads remains conditional on their live D; the diagnostic route alone cannot supply that value.
+
 ### Synthetic checksum coverage of the trailing 36 bytes
 
 `tools/save_record_checksum_tail_test.c` invokes the extracted `$85:DE6C` helper with a `$0435` length on a synthetic 24-bit bus. Starting from a zeroed payload, it sets each byte at offsets `$0411..$0434` individually and requires the result to differ from baseline. All 36 bytes affect the checksum. Five additional checks confirm the routine preserves A, X, Y, DBR and stack in this fixture; 41 checks pass under strict C11 warnings-as-errors compilation.

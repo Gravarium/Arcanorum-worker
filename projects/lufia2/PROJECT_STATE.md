@@ -722,3 +722,8 @@ Traced the seven pack/unpack calls to exact output ranges. Each writes/reads `$3
 ## Save codec bit mapping
 
 The save report now gives the exact 4-to-3 six-bit group formula/inverse, identifies the three stat lanes and their TDC-sourced eighth input, and maps the seven equipment bits plus high-pair/status slices. Algebra checks passed for the six-bit group domain, status byte, in-range two-bit pairs and equipment masks. These checks do not prove authored value ranges or the caller's live D; semantic labels and the 36-byte payload gap remain open.
+
+
+## Save codec caller D
+
+The field-diagnostics save call at `$85:83CA` has D=0, established by the menu entry guard and per-child return checks. The ordinary menu save caller at `$82:EB61` and the normal load path have no D contract in the inspected metadata; save/restore wrappers do not assign D locally. The codec's live-D behavior is therefore caller-dependent until the normal menu path is traced farther.

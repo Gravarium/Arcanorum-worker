@@ -1489,3 +1489,7 @@ Followed `$85:CA22` pack and `$85:C754` unpack X movement. Each of seven party r
 ## Save codec bit-lane mapping
 
 Derived the exact four-to-three-byte six-bit group equations and inverse, the three transposed stat bit lanes, the seven equipment-bit positions, high-pair slices and status bits 0/2 from the paired pack/unpack source. One algebra check found and corrected the status byte's LSR carry contribution; follow-up checks pass for all 16,777,216 six-bit group tuples, 256 status bytes, 256 valid two-bit high-pair tuples, and 128 equipment-bit masks. These are mathematical checks of the documented transform, not executions against ROM bytes or the decomp routines. The eighth TDC-derived lane bit, direct-page call value, and high-pair source range assumptions remain open.
+
+## Save codec direct-page callers
+
+Joined `$80:90C9` save callers in the USA listing and pinned source. The field-diagnostics route at `$85:83CA` is reached with D=0 because its entry and each service-call return check D; the ordinary save-menu caller at `$82:EB61` has no entry-D contract in the inspected metadata/call trace. Pack and restore wrappers declare M/X widths only and do not initialize D locally. Updated the save report and persistence coverage; the normal menu save/load D value remains unresolved, and the diagnostic D=0 result is caller-specific. Documentation-only; no ROM/runtime test.
