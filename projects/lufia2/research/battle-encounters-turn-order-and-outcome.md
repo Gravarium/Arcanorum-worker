@@ -17,9 +17,21 @@ Pinned source revisions are listed in [SOURCE_BASIS.md](../SOURCE_BASIS.md). Thi
 ### Encounter generation and loading
 
 - `Lufia2BattleGenerateEncounterRecord` is represented at $81:839F and requires 8-bit accumulator, 16-bit index, decimal mode off, direct page zero, and a bounded stack range before taking its native path. Otherwise it hands execution back to the generic executor.
-- It reads four words from the encounter table at $81:BE93 using an index derived from a field byte, clears four working words, then selects/expands encounter groups and enemy entries through helper calls. Random child calls are routed to $80:8299. The generated structure is copied to the field encounter write area.
+- With DB set to `$97`, it reads four words from the encounter table at `$97:BE93` using an index derived from a field byte, clears four working words, then selects/expands encounter groups and enemy entries through helper calls. Random child calls are routed to `$80:8299`. The generated structure is copied to the field encounter write area.
 - The source declares a six-enemy bound and an encounter-width limit of $19. The helper adds an enemy only when adding that enemy's group width remains below the limit; the count and selected group slots are separately maintained.
 - `Lufia2BattleLoadEncounter` at $81:81E6 first calls setup at $85:DE8E and copies the field battle-style byte to the battle-background field. It branches on the field battle-source byte: a source value that increments to zero takes the special-encounter loader; other nonzero sources perform an additional encounter-generation call before the field loader; zero calls the field loader directly.
+
+#### Field encounter selection and generated ten-byte record
+
+`Lufia2FieldGenerateEncounter` at `$81:8351` accepts an encounter slot in `$00..$1F`. It programs the SNES multiplier with that slot and 10; the product at `$4216` becomes an X offset into a 10-byte field encounter record. For map `$F0`, the encounter class byte is read directly from `$7F:F966 + slot`. On other maps, the current map ID indexes a 16-bit entry at `$97:B9AC + 2*map_id`; the slot byte is added to that returned base, and the final class byte is read from `$97:B9AC + base + slot`. The table values are absent, so the returned byte remains an unlabelled encounter-table index.
+
+`Lufia2BattleGenerateEncounterRecord` at `$81:839F` uses that byte to read four 16-bit words from `$97:BE93 + 8*encounter_index` into direct-page scratch `$22..$29`. It clears four scratch words, selects and shuffles candidate groups, expands them to at most six enemy keys, and uses an 8-bit width sum with carry-in set, accepting only when compare against `$19` leaves carry clear. It then selects per-group flags and shuffles the resulting enemy list. RNG comes through child `$80:8299`; table words and helper-driven concrete selections are unavailable.
+
+For the normal battle-load caller, X is zero when the generator returns. `StoreGeneratedEncounter` addresses record 0 at `$7F:F756`, writes the six enemy keys into offsets `$00..$05`, the packed group-flag byte into `$06`, and zeroes `$07..$09`. The six keys are stored in reverse index order so the final record is in ascending scratch-list order. `LoadFieldEncounter` then reads the six keys, loads byte `$06` into its group-flag scratch, recomputes active enemy count from non-`$FF` keys, and resolves widths/heights. This is the generated-record contract, not the layout of every authored ten-byte field record.
+
+#### Special encounter row reads
+
+Only source byte `$FF` takes the special path in `$81:81E6`; zero uses an existing field record, and values `$01..$FE` generate a record before loading it. The special path uses `$7F:F8A4` (`FIELD_CONTACT_RESOURCE`) to read a word from `$97:C53D + 2*resource_id` and use the result as an offset back into the same bank-$97 table. From that row it reads six enemy-group bytes at offsets `$00..$05`, then six X/Y pairs at `$06..$11`; `$12` is skipped. It reads a 16-bit experience value at `$13..$14`, 16-bit gold at `$15..$16`, then three bytes at `$17..$19` into special-party/effect, special-encounter, and battle-control state. A non-`$FF` group key triggers dimension loading and increments the active count; empty `$FF` group slots do not. Exact pointer words and row bytes are unavailable, so these offsets and destination names do not identify authored encounter names or meanings of all three trailing controls.
 
 ### Turn queue
 
