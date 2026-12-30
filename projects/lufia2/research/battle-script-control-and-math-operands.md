@@ -26,6 +26,8 @@ This is a source-derived operand-width map for the listed control, arithmetic, a
 
 For conditional comparison handlers, the final two bytes are always consumed: the taken branch interprets them as a relative target from `$0A42`, and the untaken branch discards the word and continues. Thus instruction width does not vary with the comparison result. `BattleScriptValue` always consumes a word whether it resolves as a literal or reads a variable.
 
+The actual VM harness now covers `$04` with both `$F42E=0` and `$F42E=1`. In each case its word operand is consumed; the zero case continues to the next opcode, while the nonzero case branches relative to `$0A42`. These use synthetic script bytes and do not establish authored condition values or targets.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).

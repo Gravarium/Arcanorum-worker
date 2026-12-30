@@ -853,6 +853,40 @@ static int RunSelectBattlers(uint16_t choice, int handoff) {
     return ok;
 }
 
+static int RunF42EBranch(uint16_t condition, int taken) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x04u);
+    Write16(&bus, SCRIPT_ADDRESS + 1u, 0x0010u);
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write(&bus, SCRIPT_ADDRESS + 0x10u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x04u, 0xb560u);
+    Write16(&bus, 0x7ff42eu, condition);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const uint16_t expected_cursor = taken ? 0x8011u : 0x8004u;
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e00bbu) == expected_cursor &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM JUMP_IF_F42E failed: condition=$%04X taken=%d flow=%u pc=$%06X cursor=$%04X expected=$%04X\n",
+            condition, taken, result.flow, result.pc,
+            Read16(&bus, 0x7e00bbu), expected_cursor);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
     Write(bus, 0x7e11a4u, form);
@@ -1031,12 +1065,14 @@ int main(void) {
     passed += (unsigned)RunSet0A62IfCondition(1u, 0x34u, 0x12u, 0x1234u);
     passed += (unsigned)RunSelectBattlers(0xbbcau, 0);
     passed += (unsigned)RunSelectBattlers(0xbeefu, 1);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 35u) {
+    passed += (unsigned)RunF42EBranch(0u, 0);
+    passed += (unsigned)RunF42EBranch(1u, 1);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 37u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 35u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 37u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition jump, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }
