@@ -1493,3 +1493,7 @@ Derived the exact four-to-three-byte six-bit group equations and inverse, the th
 ## Save codec direct-page callers
 
 Joined `$80:90C9` save callers in the USA listing and pinned source. The field-diagnostics route at `$85:83CA` is reached with D=0 because its entry and each service-call return check D; the ordinary save-menu caller at `$82:EB61` has no entry-D contract in the inspected metadata/call trace. Pack and restore wrappers declare M/X widths only and do not initialize D locally. Updated the save report and persistence coverage; the normal menu save/load D value remains unresolved, and the diagnostic D=0 result is caller-specific. Documentation-only; no ROM/runtime test.
+
+## Save-menu parent boundary
+
+Followed the ordinary menu save caller through `$82:E95D` → `$82:EAF4` → `$82:EB61`. These three wrappers and `$80:90C9` impose M/X entry conditions but make no local D assignment. The initial D and state after nested children remain uncontracted; no D=0 conclusion was added. This tightens the evidence boundary only; source-only documentation, no runtime test.

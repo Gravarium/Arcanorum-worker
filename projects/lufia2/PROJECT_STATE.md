@@ -727,3 +727,5 @@ The save report now gives the exact 4-to-3 six-bit group formula/inverse, identi
 ## Save codec caller D
 
 The field-diagnostics save call at `$85:83CA` has D=0, established by the menu entry guard and per-child return checks. The ordinary menu save caller at `$82:EB61` and the normal load path have no D contract in the inspected metadata; save/restore wrappers do not assign D locally. The codec's live-D behavior is therefore caller-dependent until the normal menu path is traced farther.
+
+The ordinary save chain is now bounded through `$82:E95D` → `$82:EAF4` → `$82:EB61`; these parents only declare M/X conditions, and the nested children leave the caller's exact D unestablished. Do not treat this as proof of D=0.
