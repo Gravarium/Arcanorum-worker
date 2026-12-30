@@ -81,6 +81,10 @@ static int RunCase(const Case *test) {
     Write(&bus, 0x0000bdu, 0x96u);
     Write16(&bus, 0x7e0a42u, 0x8000u);
     Write(&bus, 0x7e0a44u, 0x96u);
+    Write16(&bus, 0x7e0a45u, 0x8000u);
+    Write(&bus, 0x7e0a47u, 0x96u);
+    Write16(&bus, 0x7e0a48u, 0x8002u);
+    Write(&bus, 0x7e0a4au, 0x96u);
     Write(&bus, SCRIPT_ADDRESS, test->opcode);
     for (uint8_t index = 0u; index < test->operand_bytes; ++index)
         Write(&bus, SCRIPT_ADDRESS + 1u + index, test->operand[index]);
@@ -101,6 +105,7 @@ static int RunCase(const Case *test) {
     Write16(&bus, 0x7e0106u, 9u);
     Write16(&bus, 0x7ff4cau, 2u);
     Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x43u, 0xbdb2u);
     Write16(&bus, HANDLER_TABLE + 2u * test->opcode, test->handler);
     Write16(&bus, 0x7ff462u, test->initial_f462);
     Write16(&bus, ACTION_CODE, 0xa5a5u);
@@ -162,6 +167,8 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0x0002u},
         {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0012u, 0x002au, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0x0000u},
+        {0x43u, {0x00u}, 1u, 0xbdb2u, 0xa5a5u, 0xbbbbu, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
@@ -173,7 +180,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]));
         return 1;
     }
-    printf("battle VM action-request checks: %u passed (direct, queue, movement/stat opcodes)\n",
+    printf("battle VM synthetic checks: %u passed (action writers and return path)\n",
            passed);
     return 0;
 }

@@ -29,7 +29,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 
 The [battle script route harness](tools/battle_enemy_script_route_test.c) adds four source-level cases: a nonzero battler record offset reaches a synthetic bank-$96 VM address; zero takes `$85:EF20`; a configured offset is added to its banked base; and a zero configured offset takes the same fallback. It does not validate authored enemy data or AI behavior.
 
-The [VM-to-action request harness](tools/battle_script_vm_action_request_test.c) calls the real `$85:B452` interpreter with seventeen synthetic streams, covering `$21/$22/$28/$29/$2A/$2B/$2C/$2D/$2E/$37/$3E/$41/$53/$54`. It verifies word and byte operand consumption, corresponding action-code/argument writes to `$7F:F454/$7F:F456`, movement fields and two-stat sums, preserved fields on code-only opcodes, both `$37` branches, both `$2D` capacity outcomes, and both `$2C` spell-usability branches using synthetic spell records and stats. These are controlled source-level paths; authored script occurrence, the retail handler table, and downstream action execution remain unknown.
+The [VM synthetic harness](tools/battle_script_vm_action_request_test.c) calls the real `$85:B452` interpreter with eighteen streams: seventeen action-writer cases covering `$21/$22/$28/$29/$2A/$2B/$2C/$2D/$2E/$37/$3E/$41/$53/$54`, plus a `$43` return-cursor case. It verifies operand consumption, action-code/argument and movement-field writes, both `$37` branches, both `$2D` capacity outcomes, both `$2C` spell-usability branches, and return of the cursor/bank/base to caller-saved state. All fixtures are synthetic; authored occurrence, the retail handler table, and downstream action execution remain unknown.
 
 ## Evidence categories
 
