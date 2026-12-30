@@ -18,6 +18,9 @@ class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
         self.assertEqual(inventory["entry_count"], 256)
         self.assertEqual(inventory["unique_targets"], 136)
         self.assertEqual(inventory["default_entry_count"], 99)
+        self.assertEqual(inventory["named_unique_targets"], 125)
+        self.assertEqual(inventory["unique_listing_brk_targets"], 9)
+        self.assertEqual(inventory["unique_listing_self_branch_targets"], 2)
         self.assertEqual(inventory["default_handler_bytes"], "80 FE")
         sound = inventory["rows"][0x70]
         self.assertEqual(sound["target"], "81:9E13")

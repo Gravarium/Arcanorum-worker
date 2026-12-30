@@ -10,6 +10,7 @@ The checked-in USA assembly listing includes the table bytes. `tools/battle_effe
 - 99 entries point to `$81:8C5A`; its assembled listing bytes are `$80 $FE`, a self-branch (`BRA` with relative operand `$FE`), so these entries enter the same fallback loop.
 - 157 entries point elsewhere. They cover 135 distinct non-fallback destinations; 125 join to named function metadata and 10 do not.
 - Opcode `$70` targets `$81:9E13`, `Lufia2BattleEffectSendSoundCommand`.
+- Across the 136 unique destinations, the assembled listing begins 9 at `$00` (`BRK`), 2 at `$80 $FE` (`BRA -2` self-branch: the default `$81:8C5A` and `$81:A1CA`), and the remaining 125 join to named function metadata. This classifies the checked-in listing bytes only; it is not an independent ROM-byte comparison.
 
 ## `$70` sound command contract
 

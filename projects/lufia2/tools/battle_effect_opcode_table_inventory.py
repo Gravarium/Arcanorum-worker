@@ -127,6 +127,7 @@ def collect(source_root: Path) -> dict:
             "game_data_run": find_run(runs, target_offset),
         })
     unique = set(words)
+    unique_rows = {row["target"]: row for row in rows}
     unjoined = sorted(target for target in unique
                       if target != DEFAULT_HANDLER and target not in names)
     unjoined_rows = [next(row for row in rows
@@ -139,6 +140,14 @@ def collect(source_root: Path) -> dict:
         "default_handler": f"{TABLE_BANK:02X}:{DEFAULT_HANDLER:04X}",
         "default_handler_bytes": fallback_bytes.hex(" ").upper(),
         "default_entry_count": sum(target == DEFAULT_HANDLER for target in words),
+        "unique_listing_brk_targets": sum(
+            row["listing_entry_bytes"].startswith("00")
+            for row in unique_rows.values()
+        ),
+        "unique_listing_self_branch_targets": sum(
+            row["listing_entry_bytes"] == "80 FE"
+            for row in unique_rows.values()
+        ),
         "named_unique_targets": sum(target in names for target in unique),
         "unjoined_targets": [
             {
@@ -171,6 +180,9 @@ def main() -> int:
               f"{data['unique_targets']} unique targets, "
               f"{data['default_entry_count']} fallback-loop entries, "
               f"{data['named_unique_targets']} unique metadata joins")
+        print(f"assembled listing target starts: "
+              f"{data['unique_listing_brk_targets']} BRK, "
+              f"{data['unique_listing_self_branch_targets']} BRA -2 self-branches")
         for row in data["rows"]:
             if row["opcode"] == 0x70:
                 names = ", ".join(row["function_names"]) or "unjoined target"
