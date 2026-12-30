@@ -4,6 +4,10 @@
 
 Extended the archive inventory parser to decode and validate each MAP6 layer's void-fill mode, source cell or explicit block, plus the two extension bytes and repeat byte. Expanded the 98-row CSV to 19 fields and added synthetic checks for fill decoding, invalid source coordinates, out-of-range block IDs, invalid mode, and repeat bits. The v6 record key `0x0D` is 32×40 with no sparse paint records, but both layers use source-cell fill from `(0,0)`; therefore it is not an absent room entry or a no-op record. Its identity as the Foomy Woods referred to by stale v5 prose remains unverified against the exact USA ROM. All 19 Python inventory tests pass.
 
+## L2RD renderer setting distribution
+
+Cross-checked the 98-row fill/extend/repeat inventory against `Lufia2MapVoidMode`, `LUFIA2_ROOM_EXTEND_*`, `RepeatSteps`, `RepeatAxis`, and `ResolveWideCell`. BG1 fill is source-cell on 97 maps and transparent on 1; BG2 is source-cell on 96 and transparent on 2; no explicit-block fill occurs. Both layers use fill extension on 65 and map extension on 33, with no visible-extent mode. Directional repeats are 1/2/3 steps in counts left 87/9/2, right 86/10/2, up 85/2/11, down 87/1/10; no field encodes 4. Added the source behavior and these asset-only counts to the world-map report. The implemented block-fill and visible-extent branches are not exercised by the checked-in v6 data.
+
 ## Aggregate synthetic C harness runner
 
 Added `tools/run_synthetic_c_harnesses.py` to compile each `tools/*_test.c` and `resource_codec_smoke.c` with `-std=c11 -Wall -Wextra -Wpedantic -Werror`, both public/private decomp headers, and the built decomp/resource-format libraries. Against the fresh `build/lufia2-ancient-cave-rng` library it passed all 29 C harnesses; the 14 Python inventory tests also passed. CTest remains empty, and none of these synthetic checks establishes ROM runtime parity. Added the reproduction commands and current result to README, state, and coverage.
