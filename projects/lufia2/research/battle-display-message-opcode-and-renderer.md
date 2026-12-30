@@ -10,10 +10,16 @@ This traces the table-identified `$47` handler `$85:BE06` through `Lufia2BattleD
 
 ## Renderer control flow
 
-`Lufia2BattleDisplayMessage` saves DB/status/A/X/Y, marks `$1268` as 1, and invokes native child `$81:E73B`. After that child returns, it checks direct-page `$22`:
+`Lufia2BattleDisplayMessage` saves DB/status/A/X/Y, marks `$1268` as 1, and invokes `$81:E73B`. The pinned semantic source implements that child as `Lufia2BattleRenderMessage`:
+
+- It initializes the SNES VRAM write address at `$3800` and writes the initial tile data through `$2118/$2119` (`WMDATA`).
+- It calls `$85:9A7D` to trim/count the NUL-terminated text at `$1269`; the resulting byte count is returned through direct-page `$22`.
+- It walks the encoded bytes at `$1269`. Bytes below `$10` take a control/payload path; other bytes go through glyph child `$81:EA35`. The control format is constrained by the header comment: `$01..$0F` have one payload byte. Exact visible glyphs and rendered pixels are not established by this source trace.
+
+After `$81:E73B` returns, `$85:95FE` checks direct-page `$22`:
 
 - If `$22` is zero, it runs `MessageClear` and returns to `$85:969B`.
-- Otherwise it sets render work words `$1250=$0303` and `$1252=$0000`, then calls native child `$81:E792`.
+- Otherwise it sets render work words `$1250=$0303` and `$1252=$0000`, then calls `$81:E792`. The semantic implementation identifies it as `Lufia2BattleLoadMessageGraphics`: it sets the decompression destination to `$7E:3000` and resource ID `$023F`, then calls the shared resource decompressor `$80:8E9D`.
 - It reads the wait counter. If its sign bit is set, the routine replaces the counter with `$0078` (120); otherwise it preserves the value written by the opcode.
 - It calls `$85:ECDB` twice. After each call, it writes a three-word descriptor at returned `Y+$1A91`, `Y+$1A93`, and `Y+$1A8F`: first `($3800,$5800,$0800)`, then `($3000,$5F80,$0100)`. It then calls the frame-input child and cleanup `$85:AADC` before restoring saved renderer registers.
 
@@ -21,8 +27,8 @@ This traces the table-identified `$47` handler `$85:BE06` through `Lufia2BattleD
 
 ## Message-data boundary
 
-The opcode's 16-bit operand controls waiting and does not identify the text. The renderer's first two native child boundaries (`$81:E73B`, `$81:E792`) are not expanded into original message-table or text-record values by this trace. The source separately exposes `Lufia2BattleExpandActionMessage` and a battle message-resource parser, but this path inspection does not establish a data-backed caller chain from this opcode to a particular message resource. Do not equate opcode operand values with message IDs or infer message contents.
+The opcode's 16-bit operand controls waiting and does not identify the text. The renderer source establishes that its text input is the NUL-terminated buffer at `$1269`, while its graphics input is fixed resource `$023F`. The authored data that populated `$1269`, exact message text, and runtime glyph/tile output are not verified here. `Lufia2BattleExpandActionMessage` at `$85:C4F1` separately expands a battle action message ID through its resource table and dictionaries; this report does not establish that `$47` invokes that action-message pipeline. Do not equate opcode operand values with message IDs or infer message contents.
 
 ## Reproduction
 
-Inspect `src/battle/battle_script.c` around `BattleScriptValue`/`BattleOpDisplayMessage`, `src/battle/battle_message_display.c`, and `src/battle/battle_message_parser.c`; compare handler ID `$47` in [the table/listing join](battle-opcode-table-listing-and-handler-join.md). All source revision pins are in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level analysis only; no gameplay code was changed.
+Inspect `src/battle/battle_script.c` around `BattleScriptValue`/`BattleOpDisplayMessage`, `src/battle/battle_message_display.c`, and `src/battle/battle_message_render.c`; compare handler ID `$47` in [the table/listing join](battle-opcode-table-listing-and-handler-join.md). All source revision pins are in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level analysis only; no gameplay code was changed.
