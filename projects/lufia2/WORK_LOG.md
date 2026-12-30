@@ -988,3 +988,7 @@ Traced primary-script opcode `$11` through `$83:D0AA`: it takes a script radius 
 ## Ancient Cave floor-entry caller boundary
 
 Joined the `$83:9E31` floor generator to its recovered direct caller in `LoadSessionMap` at `$83:B26D`. The call is in destination map `$F0` setup after a nonzero transition-source test and a zero `$7F:E696` gate; the branch sets map-flag bit 0 first. It does not write DP `$40` locally, so the generator's `(DP[$40] & $1F) + 1` RNG prelude remains 1–32 draws with the incoming count unresolved. Documented that this is a recovered-source caller boundary, not a complete native/indirect call graph. No ROM or runtime register capture was available.
+
+## Ancient Cave RNG prelude source clarified
+
+Resolved the meaning of the generator's DP `$40` input: `system/wram.h` defines offset `$40` as `DP_NMI_FRAME_COUNTER` for the D=0 field loop, and `system/nmi.c` increments it at NMI return. The floor prelude therefore draws `(NMI frame counter & $1F) + 1` bytes, 1–32 total, independent of floor depth; session/NMI timing sets the current count. Alternate-display code has separate counter-reset stores, so a monotonic lifetime is not assumed. Updated the Ancient Cave report; exact transition-time counter and full timing remain unverified without a runtime capture.
