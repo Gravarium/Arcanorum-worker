@@ -12,7 +12,7 @@ Its pinned submodules are:
 | lib/lufia2-decomp | [Cellenseres/Lufia2Decomp](https://github.com/Cellenseres/Lufia2Decomp) | 91041650eadc44c80801a24eca026ecf43689590 |
 | lib/snesrecomp-platform | [Cellenseres/snesrecomp-platform](https://github.com/Cellenseres/snesrecomp-platform) | 25dc98101fa9fdc1aead9c8c0c75c154cf1958b6 |
 
-These are the code and data definitions that the reports in this folder examine. The source checkout is not copied into this archive; this folder preserves the source identity, research, work record, and reproducible checkout instructions. The archive now contains a Git submodule pointer at `projects/lufia2/upstream/Lufia2SNESRecomp`, pinned to the same root commit. Running `git submodule update --init --recursive` from the archive checkout materializes that upstream source and its pinned direct submodules there, with attribution and license files intact. Upstream names, attribution, and licenses must remain attached to any reuse. The decompilation is reconstructed semantic 65816 code and data, not a restored original source tree.
+These are the code and data definitions that the reports in this folder examine. This project area contains the pinned upstream checkout as the Git submodule `upstream/Lufia2SNESRecomp`, along with the derived research, work record, tools, patches, and reproducible checkout instructions. Running `git submodule update --init --recursive` from the archive checkout materializes the upstream source and its pinned direct submodules there, with attribution and license files intact. Upstream names, attribution, and licenses must remain attached to any reuse. The decompilation is reconstructed semantic 65816 code and data, not a restored original source tree.
 
 ## Recreate the pinned checkout
 
@@ -26,7 +26,7 @@ The expected submodule revisions are listed above. Record any intentional update
 
 ## Workspace evidence
 
-The analyzed local workspace was /workspace/Lufia2SNESRecomp. Its Git remote was https://github.com/Cellenseres/Lufia2SNESRecomp.git, its root HEAD was 8c0c315d036ce38f48c18c1c766c78c7082e180b, and its submodule status matched the revisions above.
+The authoritative local source copy is `projects/lufia2/upstream/Lufia2SNESRecomp` inside this archive. Its remote is https://github.com/Cellenseres/Lufia2SNESRecomp.git, root HEAD is `8c0c315d036ce38f48c18c1c766c78c7082e180b`, and recursive submodule status matches the revisions above. A separate `/workspace/Lufia2SNESRecomp` workspace checkout was also checked: it has the same root commit and no tracked changes. Treat that extra checkout and generated build directories as disposable caches; the archive submodule and adjacent project files are the record of work.
 
 ## ROM and asset availability
 

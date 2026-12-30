@@ -2,6 +2,8 @@
 
 This folder is the durable project hub for the Lufia II SNES work: source provenance, the exact cloned technical basis, completed bounded investigations, validation limits, and open coverage. It is separate from the CMS.
 
+All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufia2SNESRecomp`, and derived reports, tools, test sources, patches, and progress notes sit beside it. The separate workspace checkout is only a same-revision cache. See [the handover](HANDOVER.md) for the consolidation check and [the source basis](SOURCE_BASIS.md) for exact revisions and build evidence.
+
 ## Start here
 
 - [Project handover](HANDOVER.md): one-page orientation to the archive, exact cloned basis, existing findings, and limits.

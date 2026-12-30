@@ -1,5 +1,9 @@
 # Work log
 
+## Archive consolidation and current source location
+
+Confirmed that `projects/lufia2/` contains the complete durable Lufia work product and that `upstream/Lufia2SNESRecomp` is the canonical pinned clone (root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`, with the pinned decomp and platform submodules initialized). The separate `/workspace/Lufia2SNESRecomp` checkout is the same commit with no tracked edits; it is a cache, not a second archive. Updated the README and source-basis wording to make this boundary explicit. Removed an untracked Python bytecode cache; no source or analysis artifacts were removed.
+
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
 ## Archive location check
