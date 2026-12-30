@@ -385,6 +385,8 @@ The strict local C11 run passed 225 checks.
 
 `tools/capsule_action_pointer_test.c` calls the source-extracted `Lufia2CapsuleActionRecordPointer` against a synthetic 24-bit bus. Six fixtures check parameter doubling as a 16-bit value (including wrap at `$8000/$FFFF`), table-word fetch across the `$97→$98` bank boundary, and 16-bit base-plus-offset result arithmetic. The synthetic words are test fixtures and do not claim original action-table values or Capsule-action reachability.
 
+`tools/battle_action_record_parameter_copy_test.c` exercises the generic `$85:CDE5` action-record copy span in 5+5+2-byte steps with a synthetic DP `$B8` destination. It checks all 12 destination bytes, including parameter offsets `+8/+9`, cursor/return boundary, and the untouched byte after the record. It does not establish retail record contents, table pointer values, or Capsule-action reachability.
+
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 
 ```sh
@@ -592,7 +594,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 50 `*_test.c` harnesses and the resource-codec smoke program passed (51 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 68 `*_test.c` harnesses and the resource-codec smoke program passed (69 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF

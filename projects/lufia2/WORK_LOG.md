@@ -36,6 +36,10 @@ Enumerated direct `$09EA` writes and reads in the pinned world source modules. D
 
 A follow-up search across the entire pinned decompilation source tree found no `$09EA` users outside the already listed world modules and WRAM definition. Cross-checked the USA listing occurrences against the bank `$86` setup/consumer routines. The listing is not a mounted-ROM comparison; indirect writes and retail runtime behavior remain unverified.
 
+## Capsule action-record parameter copy
+
+Traced the generic `$85:CDE5` action-record loader's 12-byte copy through DP `$B8`: `$85:CDFA` selects a source-record offset from `$85:9EEC`, and the copied action work places record byte `+8` at `$7F:F456`, the Capsule handler's 16-bit parameter. Added `battle_action_record_parameter_copy_test.c` to run the extracted copy spans as 5+5+2 synthetic bytes and verify all destination bytes, both parameter bytes, cursor/return boundary, and an untouched trailing byte. The full aggregate runner passes 68 strict-warning C harnesses plus resource-codec smoke (69 programs total). The test does not identify a retail record, the real DP `$B8` setup, the `$85:9EEC` contents, or Capsule-turn reachability.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.
