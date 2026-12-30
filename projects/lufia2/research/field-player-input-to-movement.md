@@ -45,3 +45,15 @@ rg -n 'ReadPad\(|Lufia2FieldTakeButtons|Lufia2FieldReadPlayerDirection|Lufia2Pla
 ```
 
 No new runtime fixture was run for this report. Existing synthetic tests do not establish original input-table values or map-specific behavior.
+
+## A/L actor-probe and interaction join
+
+Following the A/L branch through `field_talk.c`, `field_actor_probe.c`, and `field_interaction.c` closes the source-level actor-target path:
+
+1. `$83:BA06` starts from the leader's tile X/Y, probes its tile height through `$83:F988`, reads facing, and dispatches through the ROM direction table at `$83:BA54`. Direction handlers adjust DP probe X/Y (`$8F/$91`) and use map attributes `$01`, `$10`, and `$20` to decide whether to test an extra cell or reject the probe. A final blocked-bit check gates the actor scan. Actual table entries and map attributes are not available here, so no direction-to-cell list or reachability claim is made.
+2. `$83:BAC2` scans actor slots from index 8 through the 40-slot actor table. Slots with actor-state bit `$04` set are skipped. A candidate must match probe Y and the horizontal predicate: exact actor tile X, with an additional actor-X-plus-one comparison when `$7F:E216 >= 2`. The matching slot index is returned through direct-page scratch and carry. This is a geometric source predicate, not proof that all candidate actors are NPCs.
+3. For an eligible target, `$83:BB08` saves the actor slot and copies the actor ID into `$7E:09AB` and `$7E:09AC` (`WRAM_FIELD_INTERACTION_ACTOR_ID` and facing-actor ID). It invokes `$80:BFE7`, which uses scene-record group offset X=6 and writes the result to `$7E:09B7`; `$FFFF` rejects the interaction. The same routine rejects actor-state bit `$80`, otherwise sets bit 0, updates facing toward the leader, calls the group-facing helper, prepares field text-control state, and selects an interaction variant. Variant selection derives `(actor field $7E:1291 >> 5) + $45` when the actor-ID finder succeeds. None of these steps by itself proves that text is rendered: `field_event_control.c` installs the text pointer only in a separate event-control request path.
+
+The controller's ordering has a concrete consequence: when `$83:BA06` returns a target, it calls `$83:BB08` and marks the input handled immediately. The later `$8E:C05F` object-reward path is therefore reached only when the actor probe did not return a target. This is source control flow, not a claim about a particular map or visible result. The map-specific Scene selector and its X=6 result contract are separately documented in `field-dialogue-text-vm-and-cursor.md`.
+
+**Unknown:** contents of `$83:BA54`, concrete map attribute bytes, exact semantics of actor-state bits `$04/$80/$01`, actor record IDs and corresponding Scene rows, whether the selected variant starts a script in every caller context, and whether a target produces dialogue, an item, or another interaction. No ROM/runtime validation was performed.
