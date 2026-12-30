@@ -24,6 +24,17 @@ def u32(data: bytes, offset: int) -> int:
     return struct.unpack_from("<I", data, offset)[0]
 
 
+def read_void(payload: bytes, offset: int, width: int, height: int, map_id: int) -> dict[str, int]:
+    mode, x, y, block = struct.unpack_from("<HHHH", payload, offset)
+    if mode > 2:
+        raise ValueError(f"map {map_id} has invalid void mode {mode}")
+    if mode == 1 and (x >= width or y >= height):
+        raise ValueError(f"map {map_id} source-cell void is outside the map")
+    if mode == 2 and block > 0x3FF:
+        raise ValueError(f"map {map_id} void block is out of range")
+    return {"mode": mode, "x": x, "y": y, "block": block}
+
+
 def inspect(path: pathlib.Path, *, include_details: bool = False) -> dict[str, object]:
     data = path.read_bytes()
     if len(data) < HEADER_SIZE or data[:4] != b"L2RD":
@@ -68,6 +79,10 @@ def inspect(path: pathlib.Path, *, include_details: bool = False) -> dict[str, o
         payload = data[payload_offset : payload_offset + payload_size]
         if payload[:4] != b"MAP6" or u32(payload, 4) != payload_size or u16(payload, 8) < 64:
             raise ValueError(f"map {map_id} has an invalid MAP6 header")
+        bg1_void = read_void(payload, 20, width, height, map_id)
+        bg2_void = read_void(payload, 28, width, height, map_id)
+        if payload[61] > 2 or payload[62] > 2 or (payload[63] & (payload[63] >> 1) & 0x55):
+            raise ValueError(f"map {map_id} has invalid extension/repeat settings")
         band = u16(payload, 18)
         patch_offset, count = struct.unpack_from("<II", payload, 36)
         extra_offset, extra_size = struct.unpack_from("<II", payload, 44)
@@ -104,8 +119,17 @@ def inspect(path: pathlib.Path, *, include_details: bool = False) -> dict[str, o
                 "codec": codec,
                 "paint_record_count": count,
                 "payload_size": payload_size,
-                "bg1_void_mode": u16(payload, 20),
-                "bg2_void_mode": u16(payload, 28),
+                "bg1_void_mode": bg1_void["mode"],
+                "bg1_void_x": bg1_void["x"],
+                "bg1_void_y": bg1_void["y"],
+                "bg1_void_block": bg1_void["block"],
+                "bg2_void_mode": bg2_void["mode"],
+                "bg2_void_x": bg2_void["x"],
+                "bg2_void_y": bg2_void["y"],
+                "bg2_void_block": bg2_void["block"],
+                "bg1_extend": payload[61],
+                "bg2_extend": payload[62],
+                "repeat": payload[63],
             })
 
     if len(set(ids)) != len(ids):
