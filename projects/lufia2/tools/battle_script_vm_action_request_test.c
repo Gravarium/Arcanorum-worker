@@ -91,6 +91,8 @@ int main(void) {
         {0x28u, {0u, 0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u},
         {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u},
         {0x3eu, {0x7au, 0u}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u},
+        {0x53u, {0x4cu, 0u}, 1u, 0xbebfu, 0x0009u, 0x004cu, 0x8003u},
+        {0x54u, {0xa2u, 0u}, 1u, 0xbedau, 0x0019u, 0x00a2u, 0x8003u},
     };
     unsigned passed = 0u;
     for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
@@ -100,7 +102,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]));
         return 1;
     }
-    printf("battle VM action-request checks: %u passed ($28 word writes, $2B word operand, $3E byte operand)\n",
+    printf("battle VM action-request checks: %u passed ($28/$2B/$3E/$53/$54)\n",
            passed);
     return 0;
 }
