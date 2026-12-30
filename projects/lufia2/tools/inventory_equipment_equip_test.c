@@ -224,6 +224,45 @@ int main(void) {
         return fail("direct swap route", fixture.swap_calls +
             fixture.empty_search_calls, 1u);
     ++checks;
+
+    init_cpu(&cpu, &bus, inventory_x, slot_y);
+    fixture = (EquipFixture){
+        .bus = &bus, .memory = &memory, .old_stack_x = 40u,
+        .merge_old_stack = 1u
+    };
+    const uint32_t limited_old_stack = INVENTORY_BASE + fixture.old_stack_x;
+    write_u16(&bus, slot, 7u);
+    write_u16(&bus, limited_old_stack, 0xc607u);
+    write_u16(&bus, entry, 0x0605u);
+    result = Lufia2InventoryEquipItem(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f97cu ||
+        !cpu.carry)
+        return fail("old-stack limit failure", result.pc, 0x82f97cu);
+    ++checks;
+    if (read_u16(&bus, slot) != 7u || read_u16(&bus, limited_old_stack) != 0xc607u ||
+        read_u16(&bus, entry) != 0x0605u)
+        return fail("old-stack limit preserves records", read_u16(&bus, slot), 7u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, inventory_x, slot_y);
+    fixture = (EquipFixture){.bus = &bus, .memory = &memory};
+    for (uint16_t i = 0u; i < 96u; ++i)
+        write_u16(&bus, INVENTORY_BASE + 2u * i, 0x0201u);
+    write_u16(&bus, slot, 7u);
+    write_u16(&bus, entry, 0x0605u);
+    write_u16(&bus, MENU_QUANTITY, 96u);
+    result = Lufia2InventoryEquipItem(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f97cu ||
+        !cpu.carry)
+        return fail("full-inventory replacement failure", result.pc, 0x82f97cu);
+    ++checks;
+    if (read_u16(&bus, slot) != 7u || read_u16(&bus, entry) != 0x0605u)
+        return fail("full-inventory replacement preserves records",
+            read_u16(&bus, slot), 7u);
+    ++checks;
+    if (fixture.empty_search_calls != 1u)
+        return fail("full-inventory empty search", fixture.empty_search_calls, 1u);
+    ++checks;
     printf("equip checks=%u\n", checks);
     free(bus.bytes);
     return 0;
