@@ -8,6 +8,15 @@ enum { BUS_SIZE = 1 << 24, SCRIPT_ADDRESS = 0x968000u,
        HANDLER_TABLE = 0x85b483u, ACTION_CODE = 0x7ff454u,
        ACTION_ARGUMENT = 0x7ff456u };
 typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Case {
+    uint8_t opcode;
+    uint8_t operand[2];
+    uint8_t operand_bytes;
+    uint16_t handler;
+    uint16_t expected_code;
+    uint16_t expected_argument;
+    uint16_t expected_cursor;
+} Case;
 
 static uint32_t CanonicalAddress(uint32_t address) {
     const uint8_t bank = (uint8_t)(address >> 16);
@@ -32,9 +41,9 @@ static uint16_t Read16(Bus *bus, uint32_t address) {
         ((uint16_t)Read(bus, address + 1u) << 8));
 }
 
-int main(void) {
+static int RunCase(const Case *test) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
-    if (!bus.bytes) return 1;
+    if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x85u;
@@ -48,30 +57,50 @@ int main(void) {
     Write(&bus, 0x0000bdu, 0x96u);
     Write16(&bus, 0x7e0a42u, 0x8000u);
     Write(&bus, 0x7e0a44u, 0x96u);
-    Write(&bus, SCRIPT_ADDRESS, 0x28u); /* action code 1, argument 0 */
-    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u); /* end */
+    Write(&bus, SCRIPT_ADDRESS, test->opcode);
+    for (uint8_t index = 0u; index < test->operand_bytes; ++index)
+        Write(&bus, SCRIPT_ADDRESS + 1u + index, test->operand[index]);
+    Write(&bus, SCRIPT_ADDRESS + 1u + test->operand_bytes, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
-    Write16(&bus, HANDLER_TABLE + 2u * 0x28u, 0xba64u); /* opcode $28 */
-    Write16(&bus, ACTION_CODE, 0xaaaau);
+    Write16(&bus, HANDLER_TABLE + 2u * test->opcode, test->handler);
+    Write16(&bus, ACTION_CODE, 0xa5a5u);
     Write16(&bus, ACTION_ARGUMENT, 0xbbbbu);
 
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x85b482u && Read16(&bus, ACTION_CODE) == 1u &&
-        Read16(&bus, ACTION_ARGUMENT) == 0u && Read(&bus, 0x7e0a5bu) == 0u &&
-        Read16(&bus, 0x7e00bbu) == 0x8002u && Read(&bus, 0x7e00bdu) == 0x96u &&
-        cpu.stack == 0x1ff0u && cpu.program_bank == 0x85u &&
-        cpu.data_bank == 0x7eu && cpu.accumulator_is_8_bit == 1u &&
-        cpu.index_is_8_bit == 0u;
+        result.pc == 0x85b482u && Read16(&bus, ACTION_CODE) == test->expected_code &&
+        Read16(&bus, ACTION_ARGUMENT) == test->expected_argument &&
+        Read(&bus, 0x7e0a5bu) == 0u &&
+        Read16(&bus, 0x7e00bbu) == test->expected_cursor &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
     if (!ok) {
-        fprintf(stderr, "battle VM action request failed: flow=%u pc=$%06X action=$%04X arg=$%04X cursor=$%04X/$%02X stack=$%04X\n",
-                result.flow, result.pc, Read16(&bus, ACTION_CODE),
+        fprintf(stderr, "battle VM opcode $%02X failed: flow=%u pc=$%06X action=$%04X arg=$%04X cursor=$%04X/$%02X stack=$%04X\n",
+                test->opcode, result.flow, result.pc, Read16(&bus, ACTION_CODE),
                 Read16(&bus, ACTION_ARGUMENT), Read16(&bus, 0x7e00bbu),
                 Read(&bus, 0x7e00bdu), cpu.stack);
-    } else {
-        puts("battle VM action request: opcode $28 reached action code 1 / argument 0 and returned cleanly");
     }
     free(bus.bytes);
-    return ok ? 0 : 1;
+    return ok;
+}
+
+int main(void) {
+    static const Case cases[] = {
+        {0x28u, {0u, 0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u},
+        {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u},
+        {0x3eu, {0x7au, 0u}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u},
+    };
+    unsigned passed = 0u;
+    for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
+        passed += (unsigned)RunCase(&cases[index]);
+    if (passed != sizeof(cases) / sizeof(cases[0])) {
+        fprintf(stderr, "battle VM action-request checks: %u/%zu passed\n",
+                passed, sizeof(cases) / sizeof(cases[0]));
+        return 1;
+    }
+    printf("battle VM action-request checks: %u passed ($28 word writes, $2B word operand, $3E byte operand)\n",
+           passed);
+    return 0;
 }

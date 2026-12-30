@@ -29,7 +29,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 
 The [battle script route harness](tools/battle_enemy_script_route_test.c) adds four source-level cases: a nonzero battler record offset reaches a synthetic bank-$96 VM address; zero takes `$85:EF20`; a configured offset is added to its banked base; and a zero configured offset takes the same fallback. It does not validate authored enemy data or AI behavior.
 
-The [VM-to-action request harness](tools/battle_script_vm_action_request_test.c) calls the real `$85:B452` interpreter with synthetic `$28,$00` stream bytes and two synthetic dispatch entries. It verifies opcode `$28` writes action code `1` and argument `0` to `$7F:F454/$7F:F456`, then the end opcode returns with stack, DBR, and width state restored. This is one controlled source-level instruction path; authored script occurrence, the retail handler table, and downstream action execution remain unknown.
+The [VM-to-action request harness](tools/battle_script_vm_action_request_test.c) calls the real `$85:B452` interpreter with synthetic `$28`, `$2B`, and `$3E` streams and dispatch entries. It verifies word and byte operand consumption, corresponding action-code/argument writes to `$7F:F454/$7F:F456`, and clean end returns with stack, DBR, and width state restored. These are controlled source-level paths; authored script occurrence, the retail handler table, and downstream action execution remain unknown.
 
 ## Evidence categories
 
