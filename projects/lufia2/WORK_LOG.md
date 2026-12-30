@@ -4,6 +4,10 @@
 
 Confirmed that `projects/lufia2/` contains the complete durable Lufia work product and that `upstream/Lufia2SNESRecomp` is the canonical pinned clone (root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`, with the pinned decomp and platform submodules initialized). The separate `/workspace/Lufia2SNESRecomp` checkout is the same commit with no tracked edits; it is a cache, not a second archive. Updated the README and source-basis wording to make this boundary explicit. Removed an untracked Python bytecode cache; no source or analysis artifacts were removed.
 
+## Headless config-parser smoke follow-up
+
+Resolved the apparent `[Lufia2Features]` parser discrepancy by checking the Lufia-generated `mmx_config.c`: `cmake/Lufia2ConfigOverlay.cmake` adds that section as host-owned, so startup emits no invalid-section warning and Lufia's later local read still consumes its keys. The generated default `config.ini` does produce five generic “Can't parse” warnings for `HDMode7Filter`, `HideBottomScanline`, `MotionInterpolation`, `PresentRate`, and `PresentRateHz`; the local `LoadVisualConfig` reads them afterward. Recorded the source/runtime distinction in the host-settings report, coverage ledger, and project state. The SDL dummy driver still cannot create the OpenGL window, and no ROM/gameplay/reset run occurred.
+
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
 ## Archive location check

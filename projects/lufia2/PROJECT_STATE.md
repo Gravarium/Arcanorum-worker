@@ -194,7 +194,7 @@ Local Lufia INI readers' case handling, comment trimming, first-key behavior, bo
 
 ## Generic host INI parser boundary
 
-The host settings report now includes the `snesrecomp` parser implementation pinned at revision `678b0656de909ffb9b762ff32dabc9e13425c811`. The generic parser and Lufia's later local settings reader are separate passes over the same file: the former ignores `[Lufia2Features]`, seeds and applies recognized host values in order, and continues after malformed entries; the latter handles Lufia's feature keys with its own first-match fallback behavior. No runtime config fixture or ROM was used. Continue next with another bounded, source-backed subsystem; runtime and original-ROM validation remain open.
+The host settings report includes the `snesrecomp` parser at revision `678b0656de909ffb9b762ff32dabc9e13425c811` and Lufia's generated config overlay. The generic parser accepts `[Lufia2Features]` as a host-owned section through that overlay, then ignores its values; Lufia's later local reader consumes them. A headless startup confirmed this section is not warned as invalid. Five graphics keys still trigger generic “Can't parse” diagnostics because only three game-owned keys are whitelisted there; the later local visual reader consumes the five warned keys. The dummy video driver could not create the OpenGL window, and no ROM/runtime reset was exercised.
 
 
 ## INI write-side follow-up

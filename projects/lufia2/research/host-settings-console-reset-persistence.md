@@ -52,16 +52,16 @@ The local visual defaults/invalid-value outcomes are: output Vulkan off unless a
 
 ## Generic launcher parser boundary
 
-The previously unresolved parser behavior is now source-mapped in the pinned `snesrecomp` dependency at `runner/src/desktop/mmx_config.c` and `runner/src/util.c` (revision `678b0656de909ffb9b762ff32dabc9e13425c811`). This parser runs before Lufia's local `LoadVisualConfig` and feature reads.
+The parser behavior is source-mapped in the pinned `snesrecomp` dependency at `runner/src/desktop/mmx_config.c` and `runner/src/util.c` (revision `678b0656de909ffb9b762ff32dabc9e13425c811`), plus the root project's generated overlay in `cmake/Lufia2ConfigOverlay.cmake`. This parser runs before Lufia's local `LoadVisualConfig` and feature reads.
 
 - `ParseConfigFile` seeds host defaults first, then reads `config.ini` (or the explicit `--config` path); the source comment says the old `config.user.ini` layer is gone. It does not search alternate filenames.
-- The generic parser recognizes `[Video]` and `[Emulation]` as host-owned sections, but not `[Lufia2Features]`. That section therefore emits an “Invalid .ini section” diagnostic and its entries are ignored by this parser. Lufia's later local readers still open the same file and process those feature keys.
+- The pinned dependency parser by itself recognizes `[Video]` and `[Emulation]` as host-owned sections, but not `[Lufia2Features]`. The Lufia CMake overlay patches the generated parser to accept `[Lufia2Features]` as host-owned, so the built Lufia executable does not emit an invalid-section warning for it; the generic pass ignores its values and Lufia's later local readers process them.
 - Readable files are parsed line by line. A malformed key/value or an invalid value logs an error and parsing continues; the file-level call still reports success. Missing/unreadable files warn but retain the seeded host defaults. Thus a partly malformed existing file is neither wholesale-reset nor wholly rejected.
 - `!include` is resolved relative to the including file, parsed immediately in place, and limited to nesting depth 10. Consequently, later valid assignments overwrite earlier ones, including assignments from an include when the parent file has a later duplicate key. Unknown/invalid sections do not contribute values.
 - The generic boolean parser accepts exactly case-insensitive `0/1`, `false/true`, `no/yes`, and `off/on`; trailing characters make the value invalid. Invalid booleans leave the pre-seeded or previously assigned value intact. This differs from Lufia's local boolean reader, which accepts only `1/true/on` and `0/false/off` and returns the Lufia caller's explicit fallback on an invalid literal.
 - These are distinct readers of the same file: the generic host parser applies recognized host keys in file order; the Lufia reader later searches for the first matching local key. Do not treat duplicate-key precedence as uniform across the entire INI schema.
 
-**Evidence class:** confirmed from pinned source. No build, test, emulator session, ROM read, or live config fixture was used in this pass.
+**Evidence class:** source behavior is confirmed at the pinned revisions. A headless host startup also confirmed that `[Lufia2Features]` is accepted without an invalid-section diagnostic. Its generated default config produced five generic-parser warnings for `HDMode7Filter`, `HideBottomScanline`, `MotionInterpolation`, `PresentRate`, and `PresentRateHz`: the overlay only whitelists `VisualPreset`, `HDMode7`, and `HDMode7Perspective` in the generic `[Graphics]` parser, while Lufia's subsequent local reader consumes all five warned keys. The UI could not create an OpenGL window under SDL's dummy video driver, no ROM was mounted, and no gameplay/reset behavior was exercised.
 
 
 ## INI write-side behavior and limits
