@@ -1534,3 +1534,8 @@ Cross-joined the corrected source routes with the host runtime-ID conversion (`k
 ## `$7E:0B51` cross-system census
 
 Joined the startup clear, title/field save-menu writers, field-session checks, alternate-display SRAM-flag consumer and battle reward gate. On the direct title empty-slot path, the stored slot index routes 0/1 to map `$03`, 2/3 to `$68`, and values 1–3 also satisfy the later EXP/gold scaling predicate. This is a dataflow fact, not a named game mode; the low-byte meaning and all indirect/runtime writes remain open. Added the census to save/session coverage and cross-linked existing battle/world findings. Source-only; no ROM/runtime check.
+
+
+## `$0B51` alternate-scene consumer context
+
+Followed the alternate-display consumer of `$0B51` to its caller: text-scene routing enters `$8E:B2EE` from `$80:BAAC`, and the display routine updates SRAM `$70:0000` before loading its display resource. Mask `$02` gates the update; bit 0 chooses the source-level flag swap between `$04` and `$08`. Labels and full flag semantics remain unknown. Extended the save/session cross-system census; source-only, no ROM/runtime check.

@@ -752,3 +752,6 @@ Correction: the four empty-slot values `$00..$03` all clear resume bit `$80`, bu
 The corrected startup destinations map to existing host L2RD metadata rows through the renderer's `runtime ID - 1` lookup: runtime `$03` → key `$02` (48×50, 16 paint records), and runtime `$68` → key `$67` (50×50, 45 paint records). This does not establish original map names, retail correspondence, or full room contents.
 
 A cross-system census of `$7E:0B51` now links cold startup clear, title/field save-menu writes, session routing, alternate-display SRAM flags, and battle reward scaling. On the direct title empty-slot path, selected index 0/1 routes to map `$03`, 2/3 to `$68`, and indices 1–3 pass the reward scaler gate. This relationship is source-derived; it does not establish a named mode or eliminate computed/indirect writes.
+
+
+The `$0B51` cross-system census now also traces its alternate-scene consumer: `$80:BAAC` reaches `$8E:B2EE`, whose entry conditionally updates SRAM `$70:0000` using `$0B51` mask `$02` and low bit 0. Visible labels and complete SRAM flag semantics remain unknown.
