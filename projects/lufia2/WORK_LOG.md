@@ -1638,3 +1638,7 @@ Extended the loader fixture with a dense 32-word load followed by a zero-mask re
 ## Upper item-slot consumer boundary
 
 Completed a source-wide `WRAM_RECORD_BUFFER` consumer census for the stale upper-slot question. The highest fixed item consumer found in checked decomp C is `+$34` in `menu_description.c`, where the word becomes a secondary-description ID used through bank-$84 table `$84:8F10`; this is optional slot 15 and lies within the clear span. Other dynamic accesses are bounded to the item name or six battle-IP words, and the equipment modifier loop stays below `+$2C`. No checked decomp C consumer reads optional slots 16–31 (`+$36..+$54`), so the retained bytes have no named consumer in this source checkout. Updated the item report, coverage, and project state. Native-listing-only paths and runtime reachability remain open; no ROM data was used.
+
+## Item icon field cross-consumer
+
+Cross-checked the root port's name-rendering code in addition to the battle item-list path. `MenuItemName` at `$80:8B73` loads `$0B87`, named `ITEM_ICON`, and writes it to the low byte of an output tile; this is item record `+$10`, which `$81:BF3F` also forwards to the battle PPU stream before the item name. Updated the item-record report, coverage, and project state. The source supports an icon/tile role, while authored icon IDs and original graphics remain unavailable; no ROM data was used.
