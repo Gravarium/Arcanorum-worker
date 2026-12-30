@@ -1522,6 +1522,47 @@ static int RunCapsuleAbilityJump(uint8_t ability_index, int taken) {
     return ok;
 }
 
+static int RunPopupSlotFilter(uint8_t mode, uint8_t slot_type,
+                              uint8_t expected_count) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    const uint8_t opcode = mode == 4u ? 0x4bu : 0x4cu;
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, opcode);
+    if (opcode == 0x4cu) Write(&bus, SCRIPT_ADDRESS + 1u, mode);
+    Write(&bus, SCRIPT_ADDRESS + (opcode == 0x4cu ? 2u : 1u), 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * opcode,
+            opcode == 0x4bu ? 0xbe43u : 0xbe4cu);
+    Write(&bus, 0x7ff60cu, slot_type);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u &&
+        Read(&bus, 0x7e4f0au) == expected_count &&
+        Read16(&bus, 0x7e00bbu) == (opcode == 0x4bu ? 0x8002u : 0x8003u) &&
+        cpu.stack == 0x1ff0u && cpu.program_bank == 0x85u &&
+        cpu.data_bank == 0x7eu && cpu.accumulator_is_8_bit == 1u &&
+        cpu.index_is_8_bit == 0u;
+    if (!ok) fprintf(stderr,
+        "battle VM popup slot filter failed: mode=%u type=$%02X count=%u expected=%u flow=%u pc=$%06X cursor=$%04X\n",
+        mode, slot_type, Read(&bus, 0x7e4f0au), expected_count,
+        result.flow, result.pc, Read16(&bus, 0x7e00bbu));
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -1636,6 +1677,8 @@ int main(void) {
     passed += (unsigned)RunSimpleStateOpcode(0x5cu, 0u, 0x7ffab6u, 0xffu);
     passed += (unsigned)RunCapsuleAbilities(2u, 0x002du, 0x0005u);
     passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
+    passed += (unsigned)RunPopupSlotFilter(1u, 0x03u, 1u);
+    passed += (unsigned)RunPopupSlotFilter(4u, 0x03u, 0u);
     for (unsigned ability_index = 0u; ability_index <= 255u; ++ability_index) {
         const uint8_t mask = ability_index == 0u ? 0x80u
             : ability_index <= 8u ? (uint8_t)(1u << (ability_index - 1u))
@@ -1717,9 +1760,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 359u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 361u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 359u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 361u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

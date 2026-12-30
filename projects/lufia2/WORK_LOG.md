@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Populated battle popup filters
+
+Added actual-VM popup-slot cases with type `$03`: explicit mode `$01` is accepted and increments `$7E:4F0A`; fixed mode `$04` rejects it and leaves the count at zero. Both check cursor and CPU restoration. The battle VM harness passes 399 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. Other type/mode combinations and visible popup output remain unverified.
+
 ## 2026-12-30 — Exhaustive battle opcode `$3F`
 
 Extended `$3F` capsule-ability jump coverage across every operand byte (0–255) with synthetic ability mask `$05`. Only indices 1 and 3 branch; zero yields `$80`, indices 1–8 produce one-hot masks, and 9–255 shift out. Taken and fallthrough cursor positions are checked. The battle VM harness passes 397 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. Authored script operands and capsule records remain unverified.

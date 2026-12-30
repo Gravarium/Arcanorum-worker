@@ -64,6 +64,8 @@ The same harness runs `$4A` with repeat byte `1` and byte `0`. A child callback 
 
 The VM harness runs `$4B` with no operand and checks that the popup routine receives fixed mode `$04`; it runs `$4C` with one operand byte `$02` and checks that exact mode reaches the popup routine. The first stream ends at `$96:8002`, the second at `$96:8003`, confirming the distinct instruction lengths. The 11 popup slots are zero-filled, so this checks dispatch, mode, cursor, and return-state behavior without exercising slot selection, record building, or visible popup output.
 
+Two additional VM fixtures populate the first slot's type byte. With type `$03`, `$4C` mode `$01` passes the predicate and increments the output count at `$7E:4F0A` to 1; `$4B`'s fixed mode `$04` rejects the same type and leaves the count at 0. Both preserve the expected parent cursor and CPU state. This confirms one accepted and one rejected populated-slot route, not every row/mode combination or visible popup pixels.
+
 ## Synthetic `$3F` capsule-ability index boundaries
 
 Opcode `$3F` reads one operand byte as a decrement count. Its source initializes an 8-bit mask to `$01`, decrements the operand until zero, and shifts the mask left once after each nonzero decrement. The resulting mask is ANDed with the selected capsule's ability mask; a nonzero result takes the relative branch, while zero consumes the two-byte branch displacement and falls through. Actual-VM fixtures exhaust all 256 operand bytes against synthetic ability mask `$05`: indices 1 and 3 take the branch, index 0 yields `$80`, indices 1–8 produce the corresponding one-hot mask, and indices 9–255 yield zero because the byte shifts out. Both taken and fallthrough cursor positions are checked. This establishes recovered byte arithmetic and branch cursor for the synthetic mask; authored operands, capsule data, and commercial-ROM behavior remain unverified.
@@ -80,7 +82,7 @@ Opcode `$3F` reads one operand byte as a decrement count. Its source initializes
 | `$02` | `$02` only |
 | Other values | Never |
 
-Consequently, `$4B`'s fixed mode `$04` selects only slot types `$80` and `$04`; `$4C` can select type `$03` with mode `$01`, type `$02` with mode `$02`, or type `$80/$04` under the remaining modes allowed above. For each accepted row, the code increments `$7E:4F0A` and advances the popup-output cursor by `$0B`; it then interprets row bytes `+2/+4` and constructs a record at `$7E:4F0B`. This table is an exact source predicate, not a catalog of authored slot records. Current harness cases leave slots empty, so this matrix has not been exercised against populated rows or checked against the commercial ROM.
+Consequently, `$4B`'s fixed mode `$04` selects only slot types `$80` and `$04`; `$4C` can select type `$03` with mode `$01`, type `$02` with mode `$02`, or type `$80/$04` under the remaining modes allowed above. For each accepted row, the code increments `$7E:4F0A` and advances the popup-output cursor by `$0B`; it then interprets row bytes `+2/+4` and constructs a record at `$7E:4F0B`. The fixtures cover type `$03` at modes `$01/$04` only. Other table cells, authored slot records, and visible popup output remain unverified against the commercial ROM.
 
 ## Synthetic `RETURN` cursor trace
 
