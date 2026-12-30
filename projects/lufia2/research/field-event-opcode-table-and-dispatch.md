@@ -32,6 +32,12 @@ The actor dispatcher sends `$97..$9A` (`STEP_ACTOR_DOWN/LEFT/UP/RIGHT`) to `Even
 
 This event handler does not itself call the directional field-collision helper or the object-push destination checker. It stages a one-cell coordinate change and restarts the actor primary script; whether the ensuing actor-script path performs additional collision/occupancy work must be answered from that script and its runtime state. No authored event script bytes were inspected, so opcode reachability and real operand values are unknown.
 
+## Actor-to-point movement opcodes
+
+The actor dispatcher sends `$AF..$B2` (`MOVE_ACTOR_AF/B0/B1/B2`) to `EventOpMoveActor`; the source enum calls this family “send actor n to a target.” `EventActorDirection` supplies paired bytes: `$04/$00`, `$00/$01`, `$02/$02`, and `$06/$03`. `EventActorTarget` consumes a point operand through `Lufia2EventArea`, copies its coordinates to DP probe bytes, and passes the low paired byte to `Lufia2ActorMovementStep`. That helper only adjusts the probe X or Y by one tile using its direction table; it is not itself a collision check. The resulting probe coordinates are written to the selected event point's X/Y arrays.
+
+The opcode then reads a value operand into `DP_ACTOR_SLOT`, rebuilds that actor's record offsets, invokes `Lufia2EventActorAction` with action byte `$74 +` the high paired byte, consumes one raw byte into `WRAM_UNK_7FE4DE`, and sets actor flag bit `$10`. This identifies the source-level target-point update, actor action dispatch, and walk-counter increment input. It does not establish how the action script follows the point over later frames, the semantics of flag bit `$10`, or authored opcode/operand values in the USA ROM.
+
 ## Limits and next checks
 
 - The exact 256 little-endian words at `$80:E5A4`, including duplicate aliases and bank assumptions, remain unverified against the US ROM.

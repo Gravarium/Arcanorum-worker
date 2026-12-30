@@ -960,3 +960,7 @@ Followed the event push handler's second byte through DP `$22` to the shared pus
 ## Listed-actor event step path
 
 Traced event IDs `$97..$9A` through `EventOpStepActor`. One raw operand is biased by `$4F` and resolved by `Lufia2EventFindActorId`; the selected actor's tile coordinates are copied to probe bytes, adjusted by one cardinal cell, and staged in actor claimed-coordinate arrays. The handler sets `$7E:070A=$20`, clears actor-state bit 0, zeros the primary timer, and reloads the actor primary script. It has no direct call to the regular directional collision helper or push validator, so collision behavior after this boundary remains open. Updated the event-dispatch and movement reports. No ROM/script data or runtime case was used.
+
+## Actor-to-point movement opcode path
+
+Traced event IDs `$AF..$B2` through `EventOpMoveActor` and `EventActorTarget`. The target operand resolves through `Lufia2EventArea`; `Lufia2ActorMovementStep` advances only the probe coordinate by one table-selected tile, then the updated coordinates are written to an event point. The handler reads an actor-slot value, invokes its primary action with `$74 +` the direction-family byte, writes a raw operand to `$7F:E4DE`, and sets actor flag bit `$10`. Recorded the call chain and the fact that the one-tile probe step is not itself a collision test; the actor's subsequent script behavior and ROM-authored values remain open.
