@@ -814,3 +814,9 @@ Added `tools/event_active_slot_start_end_test.c`, which runs the real event scri
 ## Current continuation: event timer full-tick dispatch
 
 Added [`event_timer_tick_dispatch_test.c`](tools/event_timer_tick_dispatch_test.c) under the Lufia II project archive. It invokes the actual `Lufia2FieldEventTimerTick` source path with two synthetic `$81` timers and two synthetic `$00` end scripts. Its recording bus confirms sequential same-tick behavior and timer writes: slot 0 decrement/end, then slot 1 decrement/end. Ten assertions pass. The run is source/harness evidence only; no commercial ROM or runtime capture was used, and authored slot occupancy/frame cadence remain unknown. The aggregate runner currently includes 41 C harnesses plus the resource codec smoke executable.
+
+## Workspace verification (2026-12-30)
+
+- Aggregate synthetic C runner: 41 `*_test.c` harnesses plus `resource_codec_smoke.c` all pass.
+- Python tool suite: 31 tests pass.
+- Fresh full PC-project configure in `/tmp/lufia2-pc-build` completed native static analysis and emitted/reused all nine banks (34 roots, 1,543 exact AOT variants, 9 LLE variants), then stopped because the host is missing OpenGL development headers/libraries. `CMakeLists.txt` forces `SNESRECOMP_PLATFORM_ENABLE_OPENGL=ON`; SDL console mode does not remove that renderer dependency. The desktop executable has not been built in this environment. A prior existing `build/audit-linux` directory also lacked `build.ninja`, so it was not a usable configured build tree.
