@@ -690,3 +690,8 @@ Added a compact action matrix to the host reset report: startup reads/creates IN
 ## Party-stat display cross-check
 
 The `$82:E4D5` shop-party renderer reads seven 16-bit member-record values beginning at offset `$29` and advancing by two, covering `$29,$2B,$2D,$2F,$31,$33,$35`. This confirms all derived outputs are displayed in a shared stat row but does not identify label text or remaining stat meanings. Maximum HP, maximum MP, and Agility remain the only named outputs supported by current source consumers. See `research/party-base-and-derived-stat-calculation.md`; exact label payload and ROM/runtime confirmation remain open.
+
+
+## Capsule-to-party derived-stat join
+
+`$82:D270` points the shared stat routine at capsule work record `$7E:10DF`, clears primary modifiers `$74..$84` and secondary modifiers `$86..$92`, then `$82:D283` writes six base-plus-growth values at `$51,$55,$57,$59,$5B,$5D` and calls `$81:F4D5`. These feed shared outputs `$25,$2D,$2F,$31,$33,$35`; no write to base offset `$53` appears in this six-value loop, so Capsule `$27` remains unexplained. Updated capsule and party stat reports, coverage, and this state note; code/source table values and UI meanings remain unresolved.

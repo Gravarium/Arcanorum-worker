@@ -57,6 +57,8 @@ The equipment accumulator mapping is joined in [the equipment modifier report](p
 
 The shared member-unpack tail copies stat words and experience data, computes base stats and the experience threshold, calls the derived-stat routine, then sets current HP at record offset $11 to the value stored at $25 and current MP at $13 to the value at $27. This full-HP/MP initialization is visible in the member initialization/unpack path; it is not claimed as a side effect of every level-up.
 
+The Capsule path also calls this shared derived-stat routine using its work-record area. Its six populated base offsets and the unexplained `$53` gap are traced in [Capsule stat growth](capsule-monster-data-growth-and-feeding.md#capsule-stat-block-and-shared-party-derived-routine); this cross-system reuse does not establish a Capsule MP value or user-facing meaning for the other totals.
+
 ## Open points
 
 - Exact base-growth and initial-stat table bytes, per-character row definitions, and the semantic stat labels.

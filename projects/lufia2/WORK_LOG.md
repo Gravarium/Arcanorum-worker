@@ -1454,3 +1454,8 @@ Rechecked that the durable clone and all Lufia-specific work live under `project
 ## Party-stat display cross-check
 
 Followed the `$82:E4D5` shop-party renderer in `menu_screen.c`: for each selected party member it starts at record offset `$29` and reads seven 16-bit values in sequence through `$35`. This joins all seven derived totals to a visible numeric-stat consumer while preserving the unresolved label semantics; no unsupported Attack/Defense/etc. names were added. Updated the stat report, coverage ledger, and project state. Source-only documentation; no test run.
+
+
+## Capsule-to-party derived-stat join
+
+Crossed `capsule_stat_callers.c`, `capsule_stat_growth.c`, WRAM offsets, and `party/stats.c`. Capsule rebuild points the common routine at `$7E:10DF`, clears primary/secondary modifier fields, writes six base-plus-growth values at `$51,$55,$57,$59,$5B,$5D`, then invokes `$81:F4D5`. These feed shared derived outputs `$25,$2D,$2F,$31,$33,$35`; `$53` is not written by this six-stat builder and the value of Capsule output `$27` is left unresolved. Updated capsule and party stat reports, coverage, and project state. Documentation-only; no test run.
