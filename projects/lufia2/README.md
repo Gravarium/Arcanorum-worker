@@ -62,6 +62,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Party base and derived stat calculations](research/party-base-and-derived-stat-calculation.md)
 - [Bank-$96 character record loader contract](research/bank96-character-record-loader-contract.md)
 - [Party equipment modifier rebuild](research/party-equipment-modifier-rebuild.md)
+- [Party equipment modifier synthetic test](tools/party_equipment_modifier_test.c)
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item record flag consumers](research/item-record-flag-consumers.md)
@@ -454,6 +455,18 @@ cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lu
 cmake --build build/lufia2-party-growth-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_stat_growth_limits_test.c build/lufia2-party-growth-tests/liblufia2_decomp.a -o build/lufia2-party-stat-growth-limits-test
 build/lufia2-party-stat-growth-limits-test
+```
+
+## Reproducible equipment modifier arithmetic checks
+
+`tools/party_equipment_modifier_test.c` uses synthetic member/item records to check all seven independent 16-bit accumulator sums, per-word wraparound, and the width-state handoff. Its 18 checks passed as part of the full 32-harness run. It does not use original item data or exercise the complete six-slot item-loading transaction.
+
+From the archive checkout root after initializing submodules:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-equipment-modifier-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-equipment-modifier-tests --parallel 2
+python3 projects/lufia2/tools/run_synthetic_c_harnesses.py --library-dir build/lufia2-equipment-modifier-tests --build-dir build/lufia2-equipment-modifier-test-bins
 ```
 
 ## Reproducible party level-up check transitions

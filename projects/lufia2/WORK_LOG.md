@@ -1372,3 +1372,7 @@ Searched the pinned decomp source for direct reads of item-record modifier offse
 ## Equipment refresh lifecycle callers
 
 Extended the direct refresh caller inventory to include default-record initialization/reset, save restore, alternate selection apply, and the equipment-shop transaction, alongside direct menu mutations, active-party refresh, and shop close. Kept computed/indirect call edges explicitly open. Documentation-only; no test run.
+
+## Equipment modifier arithmetic harness
+
+Added `tools/party_equipment_modifier_test.c` for the source-defined seven-word accumulator helper. All 18 synthetic checks pass for normal per-word sums, independent 16-bit wrap, and boundary handoff without writes. The shared runner compiled/passed all 32 C harnesses with strict warnings as errors. No ROM or runtime data was used; six-slot rebuild and transaction fixtures remain open.
