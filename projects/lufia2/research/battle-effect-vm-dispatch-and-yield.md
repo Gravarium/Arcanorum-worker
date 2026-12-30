@@ -2,7 +2,7 @@
 
 ## Evidence scope
 
-This report maps the recovered dispatcher and slot lifecycle for battle effect streams. It supplements [battle sprite/OAM construction](battle-sprite-oam-construction.md), not a catalog of original visual assets or effect scripts. Sources inspected at the pins in [SOURCE_BASIS.md](../SOURCE_BASIS.md): `battle_effect_engine.c`, `battle_effect_ops.c`, `battle_effect_slots.c`, `battle_effect_actor_commands.c`, `battle_effect_script_commands.c`, and `system/wram.h`. No ROM-backed effect table, emulator trace, build, or visual test was used.
+This report maps the recovered dispatcher and slot lifecycle for battle effect streams. It supplements [battle sprite/OAM construction](battle-sprite-oam-construction.md), not a catalog of original visual assets or effect scripts. Sources inspected at the pins in [SOURCE_BASIS.md](../SOURCE_BASIS.md): `battle_effect_engine.c`, `battle_effect_ops.c`, `battle_effect_slots.c`, `battle_effect_actor_commands.c`, `battle_effect_script_commands.c`, `battle_effect_graphics.c`, `battle_frame.c`, `battle_nmi.c`, and `system/wram.h`. No ROM-backed effect table, emulator trace, build, or visual test was used.
 
 ## Two slot families and one stream cursor
 
@@ -29,6 +29,14 @@ Actor command handlers add stationary and moving actor presets: default, half-tu
 The yield handler stores the already-advanced stream pointer back at slot offset `+3`, copies the reload delay at `+2` into the frame timer at `+1`, drops the current command call frame, and returns to the effect frame loop. On subsequent passes, the slot timer is decremented; the command stream resumes when the timer reaches zero. The top-level effect loop visits script slots before actor slots, then executes upload/render changes. This establishes slot scheduling order and cursor persistence, but not a fixed visual duration without actual per-slot delay values and outer battle-loop timing.
 
 Repeat state is kept in slot offsets `+7` (count) and `+8` (target pointer). The repeat handler decrements the byte count; while the result is nonzero it restores the stream pointer from `+8`, otherwise it continues after the command. No script data was available to validate count conventions or nested-loop use.
+
+## Graphics resource command to NMI DMA
+
+The two known effect graphics targets share the same source path. Each consumes three 16-bit words from the effect stream: a resource key, a VRAM destination, and a DMA byte length. The resource key is doubled to index the pointer table at `$85:EF53`; that table supplies the compressed source pointer. The decompressor child `$80:8E9D` writes the expanded resource into `$7E:DF00`. The command then asks `$85:ECDB` for a free upload row and writes source `$DF00`, the stream-provided destination, and the stream-provided length into that row.
+
+The upload queue at `$7E:1A8F` has 16 rows of 6 bytes. `$85:ECDB` searches rows from offset 0 upward and treats a zero first word (length) as free; no free row takes the handoff path at `$85:ECEE`. During battle NMI, channel 6 walks rows in reverse order, skips zero-length rows, copies the row's length and WRAM source to DMA registers, sets source bank `$7E`, writes the destination to `VMADDL`, and starts DMA mode 1 to `$2118`. It clears the row's first word after transfer, making it reusable. This joins effect resource selection through PPU VRAM DMA at the source level; actual table keys, compressed bytes, destination interpretation, and rendered result remain ROM/data-dependent.
+
+The effect graphics helper sets decompression destination bank `$7E`; the queued DMA source is the decompression buffer, not the original compressed resource. Queue exhaustion is not handled by a local drop in the effect command: the child lookup hands execution back when all 16 rows are occupied. Runtime timing between queue creation and NMI consumption, and whether authored streams ever fill the queue, remain unverified.
 
 ## Spawn routing and open data
 

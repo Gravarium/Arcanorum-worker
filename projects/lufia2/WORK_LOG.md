@@ -1053,3 +1053,8 @@ Pinned down the text-side boundary for that gate: `SetActorControl` is the inter
 ## Battle effect VM dispatch and yield
 
 Mapped the top-level battle effect VM dispatch boundary: script family 30×`$2C`, actor family 64×`$2D`, shared DP `$C3..$C5` stream pointer, opcode-byte ×2 handler lookup at `$81:8C5C`, known native command families, child-executor fallback, and yield pointer/timer persistence. The USA listing has indirect calls through `$8C5C` but no usable table entries there, so exact effect byte IDs and authored stream reachability remain unknown. Added the focused report, README index, and coverage entry; no runtime or ROM fixture was used.
+
+
+## Battle effect graphics-to-VRAM path
+
+Joined the effect graphics helper to the battle NMI queue consumer. A stream operand group contains resource/destination/length words; the resource key indexes `$85:EF53`, decompression targets `$7E:DF00`, `$85:ECDB` allocates among 16 six-byte rows, and channel-6 NMI DMA drains nonempty rows in reverse order then clears their length. Added this boundary to the effect VM report and state/coverage. Table values, asset payloads, and authored use remain unknown; no ROM/runtime check was performed.

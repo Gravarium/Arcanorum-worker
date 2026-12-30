@@ -558,3 +558,6 @@ One animation producer is joined: effect actor slots share the `$7E:54B7`, 64×`
 
 
 Battle effect VM dispatch is now mapped at the source boundary: 30 script slots and 64 actor slots use a shared banked cursor and a doubled-byte handler lookup through `$81:8C5C`; known command families cover control, spawn/routing, and PPU/background work, with unknown handlers handed to the child executor. Yield persists pointer and timer in the slot; repeat state uses slot offsets `+7/+8`. Exact handler table bytes and authored streams remain unavailable. See the dedicated effect VM report.
+
+
+The effect graphics command is joined to NMI VRAM transfer: it reads resource/destination/length words, resolves a source pointer through `$85:EF53`, decompresses to `$7E:DF00`, and queues a 6-byte row in one of 16 slots at `$7E:1A8F`. Battle NMI drains rows in descending slot order through DMA channel 6 to `$2118`, then clears the row length. Resource table values and runtime timing remain data-dependent.
