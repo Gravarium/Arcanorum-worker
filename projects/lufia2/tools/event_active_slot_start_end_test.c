@@ -34,20 +34,20 @@ static int Run(Bus *bus,const Lufia2Memory *memory,uint8_t current_slot){
     int failures=0;
     failures|=Check(result.flow==LUFIA2_EXECUTION_RETURNED && result.pc==0x80cc49u &&
                     result.dispatches==1u,"opcode 63 ends current script");
-    failures|=Check(Read16(bus,EVENT_SLOT_POINTERS)==START_SCRIPT &&
-                    Read(bus,EVENT_SLOT_POINTERS+2u)==BANK,
-                    "new event staged in wrapped slot zero");
-    if(current_slot==0u){
-        failures|=Check(Read(bus,EVENT_SLOT_TIMERS)==0u,
-                        "slot-zero current event disarms newly staged slot zero");
-        failures|=Check(Read(bus,EVENT_SLOT_TIMERS+1u)==0x80u &&
-                        Read(bus,EVENT_SLOT_TIMERS+7u)==0x80u,
-                        "other armed slots remain armed");
-    }else{
-        failures|=Check(Read(bus,EVENT_SLOT_TIMERS)==0x81u &&
-                        Read(bus,EVENT_SLOT_TIMERS+current_slot)==0u,
-                        "wrapped slot zero remains armed and current slot ends");
+    int pointer_ok=Read16(bus,EVENT_SLOT_POINTERS)==START_SCRIPT &&
+        Read(bus,EVENT_SLOT_POINTERS+2u)==BANK;
+    int timers_ok=1;
+    for(unsigned slot=0u;slot<8u;++slot){
+        const uint8_t expected=slot==0u
+            ? (current_slot==0u ? 0u : 0x81u)
+            : (slot==current_slot ? 0u : 0x80u);
+        pointer_ok=pointer_ok && Read16(bus,EVENT_SLOT_POINTERS+3u*slot)==
+            (slot==0u ? START_SCRIPT : 0u) &&
+            Read(bus,EVENT_SLOT_POINTERS+3u*slot+2u)==(slot==0u ? BANK : 0u);
+        timers_ok=timers_ok && Read(bus,EVENT_SLOT_TIMERS+slot)==expected;
     }
+    failures|=Check(pointer_ok,"new pointer appears only in wrapped slot zero");
+    failures|=Check(timers_ok,"current slot ends after allocation for every slot");
     failures|=Check(cpu.stack==0x1ff0u && cpu.data_bank==BANK,
                     "current script state restored");
     return failures;
@@ -56,8 +56,8 @@ int main(void){
     Bus bus={calloc(BUS_SIZE,1u)};if(!bus.bytes)return 2;
     const Lufia2Memory memory={Read,Write,&bus,NULL,NULL};
     int failures=0;
-    failures|=Run(&bus,&memory,0u);
-    failures|=Run(&bus,&memory,3u);
-    if(!failures)puts("event active-slot start/end checks: 10 passed");
+    for(uint8_t slot=0u;slot<8u;++slot)
+        failures|=Run(&bus,&memory,slot);
+    if(!failures)puts("event active-slot start/end checks: 32 passed (8 current-slot positions)");
     free(bus.bytes);return failures?1:0;
 }

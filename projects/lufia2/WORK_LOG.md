@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Cover all current slots for event opcode `$63`
+
+Expanded the active-slot start/end harness from two current-slot examples to all eight positions. With all eight timers armed, opcode `$63` always stages the new event in wrapped slot 0 before `EventOpEnd` clears the original current slot. The test checks the complete timer array and pointer table for each case and passes 32 grouped assertions; aggregate runner passes 51 C harnesses plus resource smoke. Event data remains synthetic and authored reachability is unknown.
+
 ## 2026-12-30 — Cover all event allocator slots
 
 Extended the `$80:E722` event-start harness with one first-free case at each slot index 0–7. Every earlier slot is armed; the selected slot is `$7F`; the harness verifies allocation publication, key and context copy, and preservation of earlier timers. The start-list harness passes 18 checks; the aggregate runner passes 51 C harnesses plus resource smoke. The event lists are synthetic, so campaign event records and ordinary slot occupancy remain open.
