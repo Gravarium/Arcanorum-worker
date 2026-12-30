@@ -1391,4 +1391,4 @@ Added `tools/inventory_equipment_unequip_test.c` against the pinned `$82:F8DC` s
 
 ## Empty-slot equipment equip fixture
 
-Added `tools/inventory_equipment_equip_test.c` for `$82:F925` with the actual `$82:FAD0`, `$82:FAF4`, and `$82:FAA0` helpers dispatched as synthetic children. Nine checks cover masked item ID assignment, decrementing a quantity-three stack, clearing the final unit, and returning old equipment to an existing stack before assigning the selected item. The full strict-warning runner passes all 34 C harnesses. Replace-with-free-slot/swap and authored item records remain open.
+Added `tools/inventory_equipment_equip_test.c` for `$82:F925` with the actual `$82:FAD0`, `$82:FAF4`, `$82:FAA0`, `$82:FB94`, and `$82:F9B6` helpers dispatched as synthetic children. Fifteen checks cover masked ID assignment, selected-stack decrement/removal, merging old equipment into an existing stack, returning it to the first free entry, and direct swap when the selected item is quantity one and the inventory is full. The full strict-warning runner passes all 34 C harnesses. Quantity-limit failure, other callers, and authored item records remain open.

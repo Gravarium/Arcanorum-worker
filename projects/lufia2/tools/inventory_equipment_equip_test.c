@@ -10,7 +10,8 @@ enum {
     EQUIPMENT_BASE = WRAM + 0x1000u,
     EQUIPMENT_SLOT_OFFSET = 0x66u,
     EQUIPMENT_POINTER_DP = 0x2au,
-    INVENTORY_BASE = WRAM + 0x0a8du
+    INVENTORY_BASE = WRAM + 0x0a8du,
+    MENU_QUANTITY = WRAM + 0x09cdu
 };
 
 typedef struct TestBus { uint8_t *bytes; } TestBus;
@@ -18,9 +19,12 @@ typedef struct EquipFixture {
     TestBus *bus;
     const Lufia2Memory *memory;
     uint16_t old_stack_x;
+    uint16_t empty_inventory_x;
     uint8_t merge_old_stack;
     unsigned subtract_calls;
     unsigned merge_calls;
+    unsigned empty_search_calls;
+    unsigned swap_calls;
 } EquipFixture;
 
 static uint32_t canonical_address(uint32_t address) {
@@ -56,9 +60,13 @@ static uint8_t equip_child(void *context, Lufia2CpuState *cpu,
                            uint32_t target, uint32_t site, uint8_t frame) {
     EquipFixture *fixture = context;
     Lufia2ExecutionResult result;
-    if (target == 0x82fb1fu && frame == 3u && fixture->merge_old_stack) {
-        cpu->x = fixture->old_stack_x;
-        cpu->carry = 0u;
+    if (target == 0x82fb1fu && frame == 3u) {
+        if (fixture->merge_old_stack) {
+            cpu->x = fixture->old_stack_x;
+            cpu->carry = 0u;
+        } else {
+            cpu->carry = 1u;
+        }
         cpu->stack = (uint16_t)(cpu->stack + frame);
         cpu->program_bank = (uint8_t)(site >> 16);
         ++fixture->merge_calls;
@@ -66,6 +74,14 @@ static uint8_t equip_child(void *context, Lufia2CpuState *cpu,
     }
     if (target == 0x82faf4u && frame == 2u) {
         result = Lufia2InventorySlotAtQuantityLimit(fixture->memory, cpu);
+    } else if (target == 0x82fb94u && frame == 2u) {
+        result = Lufia2InventoryFindEmptySlot(fixture->memory, cpu);
+        if (result.flow == LUFIA2_EXECUTION_RETURNED)
+            ++fixture->empty_search_calls;
+    } else if (target == 0x82f9b6u && frame == 2u) {
+        result = Lufia2InventorySwapEquipmentSlot(fixture->memory, cpu);
+        if (result.flow == LUFIA2_EXECUTION_RETURNED)
+            ++fixture->swap_calls;
     } else if (target == 0x82faa0u && frame == 2u) {
         result = Lufia2InventoryIncreaseSlotQuantity(fixture->memory, cpu);
         if (result.flow == LUFIA2_EXECUTION_RETURNED)
@@ -163,6 +179,50 @@ int main(void) {
     if (fixture.merge_calls != 2u || fixture.subtract_calls != 1u)
         return fail("replace helper calls", fixture.merge_calls +
             fixture.subtract_calls, 3u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, inventory_x, slot_y);
+    fixture = (EquipFixture){
+        .bus = &bus, .memory = &memory, .empty_inventory_x = 54u
+    };
+    for (uint16_t i = 0u; i < 96u; ++i)
+        write_u16(&bus, INVENTORY_BASE + 2u * i, 0x0201u);
+    write_u16(&bus, slot, 7u);
+    write_u16(&bus, entry, 0x0605u);
+    write_u16(&bus, INVENTORY_BASE + fixture.empty_inventory_x, 0u);
+    result = Lufia2InventoryEquipItem(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f97au ||
+        cpu.carry)
+        return fail("free-slot replacement flow", result.pc, 0x82f97au);
+    ++checks;
+    if (read_u16(&bus, slot) != 5u ||
+        read_u16(&bus, INVENTORY_BASE + fixture.empty_inventory_x) != 0x0207u ||
+        read_u16(&bus, entry) != 0x0405u)
+        return fail("free-slot replacement transfer", read_u16(
+            &bus, INVENTORY_BASE + fixture.empty_inventory_x), 0x0207u);
+    ++checks;
+    if (fixture.empty_search_calls != 1u)
+        return fail("free-slot search call", fixture.empty_search_calls, 1u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, inventory_x, slot_y);
+    fixture = (EquipFixture){.bus = &bus, .memory = &memory};
+    for (uint16_t i = 0u; i < 96u; ++i)
+        write_u16(&bus, INVENTORY_BASE + 2u * i, 0x0201u);
+    write_u16(&bus, slot, 7u);
+    write_u16(&bus, entry, 0x0205u);
+    write_u16(&bus, MENU_QUANTITY, 96u);
+    result = Lufia2InventoryEquipItem(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f97au ||
+        cpu.carry)
+        return fail("full-inventory swap flow", result.pc, 0x82f97au);
+    ++checks;
+    if (read_u16(&bus, slot) != 5u || read_u16(&bus, entry) != 0x0207u)
+        return fail("full-inventory swap transfer", read_u16(&bus, entry), 0x0207u);
+    ++checks;
+    if (fixture.swap_calls != 1u || fixture.empty_search_calls != 0u)
+        return fail("direct swap route", fixture.swap_calls +
+            fixture.empty_search_calls, 1u);
     ++checks;
     printf("equip checks=%u\n", checks);
     free(bus.bytes);
