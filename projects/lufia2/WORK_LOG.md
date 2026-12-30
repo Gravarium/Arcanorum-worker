@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$3C`
+
+Added four actual-VM `$3C` cases using synthetic stat `$08=7`: zero stays zero; positive `$0010` grows to `$0017`; negative `$FFF0` grows by magnitude and restores sign as `$FFE9`; minimum word `$8000` becomes `$7FF9` under 16-bit modular arithmetic. The handler consumes no script operand. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 132 scenarios. No original ROM/runtime was used.
+
 ## 2026-12-30 — Side-leader context branch
 
 Reviewed the existing `$2F/$30` VM fixtures and found `$30`'s nonzero-context branch was described but not exercised. Added marker `$01`, context 1, and a synthetic `$7E:153C` value `$09`; the handler publishes that byte through the requested selector. Existing negative-marker `$15FE` and zero-context `$0A7A` cases remain. Updated the variable/group report, coverage, handover and current state. Aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 128 scenarios. This verifies branch plumbing with synthetic values only.

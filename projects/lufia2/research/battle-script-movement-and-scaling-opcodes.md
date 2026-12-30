@@ -41,6 +41,10 @@ The harness uses the same synthetic selector-to-offset row `$00 → $40` and sup
 
 Both cases seed selector 0 in the separate byte-offset table at `$85:9F0F` with synthetic offset `$40`, and supply `$5A`. Each consumes two operand bytes. `$27` writes `$5A` at `$7F:F48E`; `$26` adds 2 and writes `$5A` at `$7F:F490`. The neighboring byte remains zero in each fixture. The table offset is synthetic, and authored selectors/retail offset values are not established.
 
+## `$3C` actual-VM boundary cases
+
+The harness seeds stat `$08` to synthetic value 7. With `$F462=0`, the opcode leaves it zero; with `$0010`, it writes `$0017`; with `$FFF0`, it writes `$FFE9`, adding to the magnitude and restoring the negative sign; with `$8000`, it writes `$7FF9` under 16-bit modular arithmetic. `$3C` consumes no script operand, and all four cases keep the cursor at the first byte after the opcode. These confirm the source arithmetic for this synthetic stat value, not authored values or presentation behavior.
+
 ## `$57` scaling path
 
 The handler stores the first word in `WRAM_BATTLE_ACTION_BIAS`. It proceeds into the scaling body only when the first battler marker is not negative (bit 7 clear), and only when the resolved actor record's masked `$6E` value equals that bias. On the matching path, the third script byte is stored as the member-index multiplier.

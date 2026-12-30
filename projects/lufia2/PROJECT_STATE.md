@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Added four actual-VM `$3C` EXTEND_JUMP cases with synthetic stat `$08=7`: zero is unchanged, positive `$0010→$0017`, negative `$FFF0→$FFE9`, and `$8000→$7FF9` under 16-bit modular arithmetic. It consumes no operand bytes. Battle VM harness passes 132 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
 - Closed the missing `$30` nonzero-context branch: marker `$01` and context 1 select `$7E:153C` and publish synthetic result `$09`. Together with existing negative-marker and zero-context cases, all three source branches have VM coverage. Battle VM harness passes 128 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
 - Continued battle-script byte-write coverage through `$27`: `$26/$27` use a synthetic byte-offset table row `$00 → $40`; both consume selector plus byte, and `$26` stores `$5A` at `$F490` while `$27` stores it at `$F48E`. Neighbor bytes stay unchanged in both fixtures. Retail table rows and authored selectors remain open. Battle VM harness passes 127 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
 - Continued battle-script record-write coverage through `$25`: with synthetic selector offset `$40` and CPU D register zero, `$25` consumes two bytes, writes zero at `$F490`, and zero-extends operand `$A5` to `$00A5` at `$F492`; `$F48E` remains unchanged. Nonzero D and retail selector rows are open. Battle VM harness passes 125 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
