@@ -10,12 +10,17 @@ enum { BUS_SIZE = 1 << 24, SCRIPT_ADDRESS = 0x968000u,
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct Case {
     uint8_t opcode;
-    uint8_t operand[2];
+    uint8_t operand[5];
     uint8_t operand_bytes;
     uint16_t handler;
     uint16_t expected_code;
     uint16_t expected_argument;
     uint16_t expected_cursor;
+    uint16_t initial_f462;
+    uint16_t expected_f45a;
+    uint16_t expected_f45c;
+    uint16_t expected_f462;
+    uint16_t expected_f464;
 } Case;
 
 static uint32_t CanonicalAddress(uint32_t address) {
@@ -63,6 +68,7 @@ static int RunCase(const Case *test) {
     Write(&bus, SCRIPT_ADDRESS + 1u + test->operand_bytes, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
     Write16(&bus, HANDLER_TABLE + 2u * test->opcode, test->handler);
+    Write16(&bus, 0x7ff462u, test->initial_f462);
     Write16(&bus, ACTION_CODE, 0xa5a5u);
     Write16(&bus, ACTION_ARGUMENT, 0xbbbbu);
 
@@ -72,6 +78,10 @@ static int RunCase(const Case *test) {
         result.pc == 0x85b482u && Read16(&bus, ACTION_CODE) == test->expected_code &&
         Read16(&bus, ACTION_ARGUMENT) == test->expected_argument &&
         Read(&bus, 0x7e0a5bu) == 0u &&
+        Read16(&bus, 0x7ff45au) == test->expected_f45a &&
+        Read16(&bus, 0x7ff45cu) == test->expected_f45c &&
+        Read16(&bus, 0x7ff462u) == test->expected_f462 &&
+        Read16(&bus, 0x7ff464u) == test->expected_f464 &&
         Read16(&bus, 0x7e00bbu) == test->expected_cursor &&
         Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
@@ -88,15 +98,19 @@ static int RunCase(const Case *test) {
 
 int main(void) {
     static const Case cases[] = {
-        {0x28u, {0u, 0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u},
-        {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u},
-        {0x3eu, {0x7au, 0u}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u},
-        {0x53u, {0x4cu, 0u}, 1u, 0xbebfu, 0x0009u, 0x004cu, 0x8003u},
-        {0x54u, {0xa2u, 0u}, 1u, 0xbedau, 0x0019u, 0x00a2u, 0x8003u},
-        {0x29u, {0u, 0u}, 0u, 0xba81u, 0xa504u, 0xbbbbu, 0x8002u},
-        {0x2au, {0u, 0u}, 0u, 0xba8au, 0xa506u, 0xbbbbu, 0x8002u},
-        {0x2eu, {0u, 0u}, 0u, 0xbb46u, 0xa50du, 0xbbbbu, 0x8002u},
-        {0x41u, {0u, 0u}, 0u, 0xbd6eu, 0xa50cu, 0xbbbbu, 0x8002u},
+        {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u},
+        {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u, 0u, 0u, 0u, 0u, 0u},
+        {0x3eu, {0x7au}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u, 0u, 0u, 0u, 0u, 0u},
+        {0x53u, {0x4cu}, 1u, 0xbebfu, 0x0009u, 0x004cu, 0x8003u, 0u, 0u, 0u, 0u, 0u},
+        {0x54u, {0xa2u}, 1u, 0xbedau, 0x0019u, 0x00a2u, 0x8003u, 0u, 0u, 0u, 0u, 0u},
+        {0x29u, {0u}, 0u, 0xba81u, 0xa504u, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
+        {0x2au, {0u}, 0u, 0xba8au, 0xa506u, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
+        {0x2eu, {0u}, 0u, 0xbb46u, 0xa50du, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
+        {0x41u, {0u}, 0u, 0xbd6eu, 0xa50cu, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
+        {0x21u, {0x02u, 0x01u, 0x33u, 0x00u, 0x07u}, 5u, 0xb93du,
+         0x0005u, 0xbbbbu, 0x8007u, 0u, 0x0020u, 0x0102u, 0xffcdu, 0x0020u},
+        {0x37u, {0u}, 0u, 0xbcedu, 0x0001u, 0x0000u, 0x8002u,
+         0x3333u, 0u, 0u, 0x3333u, 0x0040u},
     };
     unsigned passed = 0u;
     for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
@@ -106,7 +120,7 @@ int main(void) {
                 passed, sizeof(cases) / sizeof(cases[0]));
         return 1;
     }
-    printf("battle VM action-request checks: %u passed ($28/$2B/$3E/$53/$54/$29/$2A/$2E/$41)\n",
+    printf("battle VM action-request checks: %u passed (direct, queue, movement opcodes)\n",
            passed);
     return 0;
 }
