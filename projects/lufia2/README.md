@@ -36,6 +36,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Capsule monster data, growth, and feeding](research/capsule-monster-data-growth-and-feeding.md)
 - [Capsule ability flags and battle-script bridge](research/capsule-ability-battle-script-bridge.md)
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
+- [Ancient Cave random helper synthetic test](tools/ancient_cave_random_test.c)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
 - [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
 - [L2RD v6 per-map metadata inventory](research/l2rooms-v6-map-records.csv)
@@ -462,4 +463,15 @@ cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lu
 cmake --build build/lufia2-field-actor-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/field_actor_capacity_alias_test.c build/lufia2-field-actor-tests/liblufia2_decomp.a -o build/lufia2-field-actor-capacity-alias-test
 build/lufia2-field-actor-capacity-alias-test
+```
+
+## Reproducible Ancient Cave random helper checks
+
+`tools/ancient_cave_random_test.c` uses a synthetic 24-bit bus with controlled RNG table bytes and a minimal Mode 7 multiplier. Its seven checks cover the scaled-byte product, 8-bit doubled-index wrap into X16, wrapped two-draw mean, RNG index advancement, and invalid-bank handoff. It does not execute the full floor generator or compare generated output to a ROM.
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-ancient-cave-rng -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-ancient-cave-rng --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/ancient_cave_random_test.c build/lufia2-ancient-cave-rng/liblufia2_decomp.a build/lufia2-ancient-cave-rng/liblufia2_resource_format.a -o build/ancient-cave-rng-test
+build/ancient-cave-rng-test
 ```

@@ -200,6 +200,8 @@ Added regression coverage for the field-event route inventory. The test verifies
 
 Extended the L2RD v6 inventory CLI with `--details` and captured all 98 metadata rows in `research/l2rooms-v6-map-records.csv`. Each row includes the host metadata's map ID, dimensions, kind, paint band, codec, patch count, payload size, and BG1/BG2 void-mode codes. The CSV is explicitly not an original-ROM map catalog; a regression test re-derives and compares it against the checked-in asset. All 14 Python inventory tests passed.
 
+Added a synthetic Ancient Cave random-helper test against the pinned decomp library. Seven checks cover Mode 7 scale (`$FF*$FF -> $FE`), the random-index helper's 8-bit doubling/wrap into X16 (`$FE -> $FC`), the wrapped two-draw mean (`$FE+$FE -> $FC >> 1 = $7E`), two RNG-index increments, and the wrong-bank handoff. This exercises the extracted helpers with a minimal synthetic register model, not the complete floor generator or ROM RNG state.
+
 
 ## INI write-side follow-up
 

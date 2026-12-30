@@ -1,5 +1,9 @@
 # Work log
 
+## Ancient Cave random helper arithmetic check
+
+Built the pinned `lufia2_decomp` library from a fresh `build/lufia2-ancient-cave-rng` configure and added `tools/ancient_cave_random_test.c`. A synthetic bus emulates the Mode 7 multiplier and seeds controlled random-table bytes. Seven checks passed: scaled `$FF*$FF` gives `$FE`; the random-index helper shifts `$FE` in 8-bit A to `$FC` and transfers that zero-extended value into X16; two `$FE` scaled draws wrap their sum to `$FC` before halving to `$7E`; the random index advances by the expected number of draws; and a wrong-bank call hands off at `$83:9E1B`. Updated the Ancient Cave report, project state, coverage, and README. No ROM or full floor-generation path was run.
+
 ## Archive consolidation and current source location
 
 Confirmed that `projects/lufia2/` contains the complete durable Lufia work product and that `upstream/Lufia2SNESRecomp` is the canonical pinned clone (root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`, with the pinned decomp and platform submodules initialized). The separate `/workspace/Lufia2SNESRecomp` checkout is the same commit with no tracked edits; it is a cache, not a second archive. Updated the README and source-basis wording to make this boundary explicit. Removed an untracked Python bytecode cache; no source or analysis artifacts were removed.

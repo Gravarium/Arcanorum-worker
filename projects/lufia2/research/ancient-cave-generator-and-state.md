@@ -73,7 +73,7 @@ For each of the eight 16-bit chest words, the code draws a raw 8-bit random byte
 
 The routine uses `CMP` plus carry branches, so thresholds are inclusive at their named byte values. List A/B membership remains dynamic: the generator scans item records, requires the field-usable bit, excludes either exclusion flag, and applies the current floor price cap before appending IDs to the corresponding list. The tables and actual item names/values remain ROM data, not recoverable from these constants alone.
 
-The scaled random-below helper is the Mode 7 multiply result `floor(r*n/256)` for a byte `r` and limit `n`, under the generator's verified D=0 context. The random-index helper doubles that index for a 16-bit table entry. The mean helper averages two scaled draws using an 8-bit add followed by a right shift. Its byte wrap must be retained for general limits; the currently identified room-size and common-item limits do not reach the 8-bit sum overflow.
+The scaled random-below helper is the Mode 7 multiply result `floor(r*n/256)` for a byte `r` and limit `n`, under the generator's verified D=0 context. The random-index helper doubles the scaled result with an 8-bit `ASL A` before `TAX`; with X16, the byte result is zero-extended into X, so a scaled value `$80..$FF` wraps to `$00..$FE` in steps of two. Known fixed table limits are 9, 31, and 41; the list-selection limit is derived from the low byte of a dynamic list-end pointer, and the original table data is needed to establish whether its scaled result can reach `$80`. The mean helper averages two scaled draws using an 8-bit add followed by a right shift. Its byte wrap must be retained for general limits; the currently identified room-size and common-item limits do not reach the 8-bit sum overflow.
 
 ### Special chest gates
 
@@ -90,6 +90,10 @@ At floor value `$63` (99), the top-level generator returns early after setting f
 ## Evidence limit
 
 No table contents or generated map was reconstructed in this pass because the exact ROM is not mounted in the current workspace. No seed-by-seed ROM comparison or RNG distribution measurement was performed. The threshold table is based on pinned source control flow and constants only.
+
+## Ancient Cave random helper harness
+
+Added [`tools/ancient_cave_random_test.c`](../tools/ancient_cave_random_test.c), which calls the exported Cave random-below, random-index, and random-mean helpers over a synthetic bus. The bus emulates only the Mode 7 multiply result and supplies chosen bytes from the RNG table. Seven checks confirm `$FF*$FF` scaling to `$FE`, random-index doubling as 8-bit `$FE->$FC` with X16 output, two draws and byte-wrapped mean `$FE+$FE -> $FC >> 1 = $7E`, and the invalid entry-bank handoff at `$83:9E1B`. This verifies helper arithmetic and call context, not Cave floor generation, real RNG tables, authored items, or original-ROM output.
 
 ## Floor-entry RNG prelude and generation phase order
 
