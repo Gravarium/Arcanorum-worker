@@ -16,7 +16,7 @@ Source: `lib/lufia2-decomp/src/system/random.c`, WRAM definitions in `system/wra
 
 ### Boot seed evidence
 
-In `system/boot.c`, the boot path guarded by the matching sound signature stores constant `$96` to `WRAM_RANDOM_SEED_WORK`, then calls the seed routine at `$80:82E7`. The source shows a fixed seed on that path. This does not establish that every boot variant or later mode always reaches the same branch; no other direct call to `Lufia2SeedRandom` appears in the source search performed for this report.
+In `system/boot.c`, the boot path guarded by the matching sound signature stores constant `$96` to `WRAM_RANDOM_SEED_WORK`, then calls the seed routine at `$80:82E7`. The source shows a fixed seed on that path. This does not establish that every boot variant reaches that branch. The save-file reader and writer also call `$80:82E7` with their record seed byte before the encrypted payload transform, as described below.
 
 ## Consumers of the main table
 
@@ -37,14 +37,18 @@ These caller groups identify where the sequence advances. They do not prove the 
 
 `battle_drift.c` contains a separate 88-bit shift register beginning at `$122F`. Its routine shifts the register one bit, feeding the outgoing bit back at the far end, and returns a byte. The file uses this path for battle-party sprite drift/shake offsets. This storage and routine are separate from the 55-byte main random table. The mapped consumer is visual drift; this report does not treat it as the game's general combat RNG.
 
-## Save-file encryption seed is separate
+## Save-file encryption shares and reseeds the main generator
 
-`system/save.c` also writes a byte to `WRAM_RANDOM_SEED_WORK` while reading or writing a selected SRAM file. That value participates in the save-file byte-stream transform. It is not evidence that the game PRNG table is reseeded at save/load; the main generator table/index and the save cipher's work byte are distinct state paths despite sharing the named work address at different call times.
+The save cipher is not an independent random stream. `Lufia2ReadGameFile` (`$80:914B`) reads the file's seed byte at offset 1 into `WRAM_RANDOM_SEED_WORK`, calls `Lufia2SeedRandom` (`$80:82E7`), then calls the main scaled routine `Lufia2RandomScale` (`$80:8299`) once for each payload byte at offsets `$0004..$07FF`, with A=`$FF` before each call. Its 16-bit Y cursor starts at 4 and stops at `$0800`, so that pass consumes exactly 2,044 bytes from the main table. The scaled output is then used in the inverse byte transform, and the decrypted payload is staged at `$7F:0000`.
+
+`Lufia2WriteGameFile` (`$80:9184`) first calls `Lufia2RandomScale` with A=`$70` (the value remains from the save-file bank setup), stores the scaled result in the file seed byte at offset 1 and in `WRAM_RANDOM_SEED_WORK`, calls the same `Lufia2SeedRandom`, then calls `Lufia2RandomScale` with A=`$FF` for the 2,044 payload bytes at offsets `$0004..$07FF`. Therefore save and load both reseed and advance the shared 55-byte table/index; a save additionally consumes one main-table byte before reseeding, with the stored seed constrained by multiply-high scaling to `$00..$6F`. Each payload transform consumes one table byte and uses its scaled result. The resulting post-save/load random state is part of the save/load execution order, not a separate cipher-only state. File checksum work occurs outside this byte loop and does not add a main-table draw in these traced paths.
+
+This finding is source-confirmed for the two recovered file routines. It does not establish every higher-level save-menu path reaches each routine, whether host savestates restore the PRNG separately, or parity with an original ROM trace.
 
 ## Evidence classification and remaining gaps
 
-- **Confirmed in pinned source:** table size and addresses; seed-fill and refill loops; byte index rollover; multiplier-based scaling; boot seed constant on one guarded path; caller families; separate battle-drift register.
-- **Not confirmed against original ROM/runtime:** actual seeded output sequence, boot coverage across variants, exact random consumer operand tables, distribution effects at every caller, and whether save/load or gameplay initialization modifies PRNG state through any indirect/native path not found by the call-site search.
+- **Confirmed in pinned source:** table size and addresses; seed-fill and refill loops; byte index rollover; multiplier-based scaling; boot seed constant on one guarded path; caller families; file save/load cipher reseeding, seed scaling, and 2,044-byte stream consumption; separate battle-drift register.
+- **Not confirmed against original ROM/runtime:** actual seeded output sequence, boot coverage across variants, exact random consumer operand tables, distribution effects at every caller, and any indirect/native PRNG-state mutation outside the traced call paths.
 - **Still open:** exhaustive semantic caller inventory for every branch in battle scripts and field effects; exact game-facing names for random outcomes; deterministic fixtures from the original ROM; comparison of an emulator trace against source execution.
 
 ## Sources

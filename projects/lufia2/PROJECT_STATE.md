@@ -512,7 +512,7 @@ The host reset path is now followed through its caller and pinned runner callbac
 
 ## Ancient Cave RNG sequence follow-up
 
-The `$83:9E31` generator entry consumes 1–32 main-RNG bytes from `(DP $40 & $1F)+1` before checking the floor-99 special route; that special route therefore advances RNG before leaving for map `$F1`. Ordinary floor generation then follows a fixed phase order from grid clearing and item/chest setup through room linking, object placement, tile/decoration application, and finish. Internal branches and child calls still make total draws data- and state-dependent. DP `$40`'s producer and child-side RNG effects remain open. See [the Ancient Cave report](research/ancient-cave-generator-and-state.md). No ROM or runtime generator fixture was available.
+The `$83:9E31` generator entry consumes 1–32 main-RNG bytes from `(DP $40 & $1F)+1` before checking the floor-99 special route; DP `$40` is the D=0 field-loop NMI frame counter, so the exact prelude length depends on that counter's low five bits, not the cave floor. The floor-99 route therefore advances RNG before leaving for map `$F1`. Ordinary floor generation then follows a fixed phase order from grid clearing and item/chest setup through room linking, object placement, tile/decoration application, and finish. Internal branches and child calls still make total draws data- and state-dependent. Exact transition-time counter and child-side RNG effects remain open. See [the Ancient Cave report](research/ancient-cave-generator-and-state.md). No ROM or runtime generator fixture was available.
 
 ## Capsule feeding continuation follow-up
 
@@ -525,3 +525,7 @@ Extended the archived capsule harness with a synthetic child dispatcher for `$82
 ## Packed inventory consumption synthetic validation
 
 Added `tools/item_inventory_consume_test.c` for the item-menu one-unit marker, the 96-slot reverse scan, and the packed quantity removal helper. The strict C11 warnings-as-errors build passed and the synthetic harness passed 17 checks: highest matching slot selection, duplicate stack preservation, decrement and exact depletion, no-match preservation, bulk partial/exact removal, and caller stack restoration. This does not execute item target/application or use original item data. See the reproduction command in [README.md](README.md) and limits in [the item-use report](research/item-use-and-consumption-flow.md).
+
+## Save-file cipher and main RNG state
+
+Corrected the RNG/save boundary finding. Both file transform routines call `$80:8299`, the main scaled RNG: reading takes the seed from offset 1, reseeds via `$80:82E7`, then scales one table byte with bound `$FF` for each of the 2,044 payload bytes at offsets `$0004..$07FF`; writing scales one current table byte with bound `$70` for its seed (`$00..$6F`), reseeds, then scales another 2,044 draws with bound `$FF`. Save/load therefore changes the gameplay PRNG state. Updated the dedicated RNG report and save coverage; exact player-path reachability and original-ROM sequence parity remain open.
