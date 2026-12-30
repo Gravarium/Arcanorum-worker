@@ -1965,3 +1965,8 @@ Added `research/event-leader-map-occupancy-toggle.md`. Traced numeric handlers `
 ## Synthetic execution for leader occupancy handlers
 
 Added `tools/event_leader_occupancy_test.c`, directly invoking the source `EVENT_OP_B6/$B7` handler constants and supplying controlled actor coordinates plus a synthetic `$4216` multiplier result for one map-cell index. Five grouped cases confirm state-bit `$02` set/clear, unconditional first-attribute bit changes, second-attribute clears/sets under the long-state threshold, sprite `$71..$73` exclusion, unrelated-bit preservation, and restoration of the running event slot. The full aggregate runner passes 53 C harnesses plus resource smoke (54 programs total). The fixture bypasses the missing ROM dispatch table and does not establish authored script/map use or retail map bytes.
+
+
+## NMI pad repeat transition harness
+
+Added `tools/nmi_pad_repeat_test.c` for the real `Lufia2NmiReadPadStep`. Five cases cover a changed pad word, a held word whose countdown remains nonzero, a held word at expiry, a release transition, and pad index 2. They check held/previous/pending words, unsigned compare carry, `$0010` initial and `$0004` repeat reloads, and return boundary. The full aggregate runner passes 54 C harnesses plus resource smoke (55 programs). All controller data and repeat masks are synthetic; the harness does not assign player-facing meanings or confirm later pending-word consumers.
