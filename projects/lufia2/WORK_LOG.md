@@ -1614,3 +1614,7 @@ Joined `$81:890A` turn consumption to `$85:CDAA` turn-record load, `$81:A79A` ac
 ## Full host build and harness recheck
 
 Refreshed the cached full host executable with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `file` reports an x86-64 ELF, and `ldd` found no missing libraries. The aggregate strict-warning runner passed all 35 C harnesses, including 244 Capsule resume checks; Python unittest discovery passed all 31 tests. CTest exited 0 with no registered tests. A fresh ordinary configure failed on SDL's missing X11/Wayland development dependencies; the SDL console-mode retry got past that but failed at the pinned root's forced OpenGL target because development headers/link-time libraries are absent. The successfully refreshed cache was configured earlier with explicit installed versioned OpenGL runtime-library hints. Updated `SOURCE_BASIS.md` and the test/build coverage row. These builds and synthetic tests do not use the ROM or validate gameplay parity.
+
+## Battle item-list raw record consumers
+
+Confirmed the `$81:BF3F` battle item-command builder loads records through `$81:F1C5`, then emits raw record bytes `+$10` before the name and `+$0F` after quantity/unit output to `$2118` (`SNES_WMDATA`); byte `+$0D` supplies a high-bit gate for the first stream byte. Updated the item-record report, coverage, and project state. The PPU stream's visual interpretation and field semantics remain unknown because the authored item bytes and decoded tilemap are unavailable. Documentation-only; no tests or runtime were run.

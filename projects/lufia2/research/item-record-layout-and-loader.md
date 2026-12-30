@@ -29,7 +29,8 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 | --- | --- | --- |
 | `+$0D` | Item flags: bit `$20` blocks inventory discard and shop sale, and the Capsule-feed routine uses the same 8-bit mask as an early feed rejection gate; pending-item use tests bit `$40` or `$01` depending on context; shop paths test bit `$02`; `$82:F893` tests bit `$08` for an equipped item's record. | These are raw consumer gates, not a complete bit schema; see the [flag consumer report](item-record-flag-consumers.md). Complete meanings and interactions remain open. |
 | `+$0E` | `$82:C683` reads a 16-bit word beginning at `+$0D` and tests `$8000`, which is bit 7 of this adjacent byte, only after `$82:C647` returns carry set. | A set bit skips the Capsule-feed packed-count increment; a clear bit performs it. The item still continues through food-tier selection either way. The bit's semantic label is unknown, and the checked native source has no other explicit consumer of this byte. |
-| `+$0F` | Pending-item code tests zero/nonzero before following an item effect path. | The effect-code meaning and all consumers remain open. |
+| `+$0F` | Pending-item code tests zero/nonzero before following an item effect path; `$81:BF3F`'s battle item-list builder also forwards this byte to `$2118` (`SNES_WMDATA`) near the end of each nonempty entry. | The effect-code meaning remains open; list emission is a raw-byte consumer, not a decoded label. |
+| `+$10` | `$81:BF3F`'s battle item-list builder forwards this byte to `$2118` before writing the 12-byte name. | The list-stream position is confirmed; field meaning and rendering interpretation remain unknown. |
 | `+$0x12` | Shop preparation reads a 16-bit value and passes it to the price calculation helper. | The unit/formula and whether every item uses this field the same way are unconfirmed. |
 | `+$0x14` | Low byte of item record word 7; equipment-kind routine shifts its mask until the first set bit and returns that bit index. | Concrete equipment-class names require table data. |
 | `+$0x15` | High byte of item record word 7; ANDed with a member mask for equipment eligibility and shop preview. | Character-bit meanings require table data. |
@@ -39,9 +40,15 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 
 The item name and decoded fields share a scratch region in WRAM but use separate base offsets: the name starts at $0B77, and decoded fields start at $0B84. Do not treat the scratch buffer as a permanent per-item object.
 
+### Battle command-list raw field consumers
+
+`Lufia2BattleItemCommands` (`$81:BF3F`) loads each eligible item through `$81:F1C5`, then emits a record through the PPU data port. In addition to its name, item ID, and quantity-derived characters, it sends record byte `+$10` to `$2118` before the name bytes and byte `+$0F` after the quantity/unit bytes. The earlier byte `+$0D` contributes a separate high-bit gate to the first stream byte. This closes two raw consumer sites for the first-nine-byte area copied to `$0B84..$0B8C`.
+
+The source does not name these fields' visual roles, and this pass does not decode the resulting tilemap stream or inspect item table values. Classify them only as bytes consumed in the battle command-list output path; no item category, icon, effect, or equipment name is inferred from the write order.
+
 ## Safe conclusions versus unknowns
 
-**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, and the listed field consumers.
+**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, the listed field consumers, and the battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`.
 
 **Unknown:** exact commercial table bytes, every field's meaning, all flag bit semantics, whether optional-word omissions have defined defaults in every consumer, and original-runtime parity.
 
