@@ -1326,3 +1326,8 @@ Joined the derived-stat outputs to named consumers. `party_records.c` calls reco
 ## Battle recovery roll quantization
 
 Extended the exhaustive `$80:8299` synthetic test with the battle recovery predicate: for bound 7, exactly 36 of 256 input bytes produce output 4. The test still passes all 65,280 output cases and now asserts both this count and the world special-encounter 103/256 count. Added the quantization result to the recovery and RNG reports, with a clear limit that raw-input counts do not establish the RNG table's long-run distribution.
+
+
+## Party base-growth output mapping
+
+Joined `MemberFinish`'s seven stored base accumulators with the `kStatTotals` consumers. Accumulator order maps `$51,$53,$55,$57,$59,$5B,$5D` to derived output offsets `$25,$27,$2D,$2F,$31,$33,$35`. Maximum HP/MP are confirmed for the first two; `$33` is clamped at 199; the remaining semantic labels stay unknown. Documented the mapping in the party-stat report, project state, and coverage. Source-only documentation update; no test run.

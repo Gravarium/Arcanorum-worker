@@ -11,6 +11,22 @@ This report maps `Lufia2PartyBaseStats` and `Lufia2PartyDerivedStats` in `lib/lu
 - Each accumulated value is shifted right by four bits. The routine then adds seven initial base-stat bytes selected from the member's base-value table row. The initial table is stepped by two bytes per stat, so the raw seven bytes are not represented as a dense seven-byte row in this implementation.
 - Accumulators are 16-bit; byte additions propagate carry into the high byte. The code explicitly preserves decimal-mode behavior in the additions. The actual row values are table data and remain unknown without extracting the original bytes.
 
+## Base-growth accumulator to record mapping
+
+`MemberFinish` stores the seven calculated 16-bit base-growth accumulators in this order at record offsets `$51,$53,$55,$57,$59,$5B,$5D`. `kStatTotals` consumes those base offsets in the same order and writes the derived outputs below. This joins each growth accumulator to its destination without assigning unsupported names to the remaining values.
+
+| Base accumulator | Stored base offset | Derived output offset | Confirmed label |
+| --- | --- | --- | --- |
+| 0 | `$51` | `$25` | Maximum HP |
+| 1 | `$53` | `$27` | Maximum MP |
+| 2 | `$55` | `$2D` | Unknown |
+| 3 | `$57` | `$2F` | Unknown |
+| 4 | `$59` | `$31` | Unknown |
+| 5 | `$5B` | `$33` | Unknown; capped at 199 |
+| 6 | `$5D` | `$35` | Unknown |
+
+The later derived fields `$29` and `$2B` are composed from other totals and addends/overrides; they are not direct members of this seven-value growth row.
+
 ## Derived totals
 
 The derived routine reads base/modifier words from the selected member record and writes the outputs below:
