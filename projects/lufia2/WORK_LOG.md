@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$23`
+
+Added an actual-VM `$23` step-setup case using operand `$1234`. It confirms `$F462=$EDCC` by 16-bit negation, `$F45A/$F464=$20`, two operand bytes consumed, and no write to the pre-seeded action code or `$F45C`. The source's final load of A=`$0005` is therefore kept distinct from a stored action code. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 123 scenarios. No original ROM/runtime was used.
+
 ## 2026-12-30 — Archive consolidation and battle opcode `$21`
 
 Rechecked the archive boundary requested by the user: `projects/lufia2/` is the authoritative project area in `Gravarium/Arcanorum-worker`; it contains the source/provenance records, 98 research files, 72 tool files, and the initialized recursive upstream submodule pinned at `8c0c315d036ce38f48c18c1c766c78c7082e180b`. The separate `/workspace/Lufia2SNESRecomp` checkout is at that same root revision and clean, so it remains only a local build cache. Updated the movement report to include `$21` and added a real-VM synthetic boundary fixture: word `$FFFF`, value `$7FFF`, trailing byte `$FF`; confirmed `$F45C=$FFFF`, `$F462=$8001`, `$F45A/$F464=$20`, action `$05`, and the expected cursor after five operand bytes. Aggregate strict-warning runner passed all 51 C harnesses plus resource smoke; battle VM total is 122 scenarios. No ROM-backed script or gameplay runtime was used.
