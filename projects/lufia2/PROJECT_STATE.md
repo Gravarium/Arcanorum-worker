@@ -695,3 +695,8 @@ The `$82:E4D5` shop-party renderer reads seven 16-bit member-record values begin
 ## Capsule-to-party derived-stat join
 
 `$82:D270` points the shared stat routine at capsule work record `$7E:10DF`, clears primary modifiers `$74..$84` and secondary modifiers `$86..$92`, then `$82:D283` writes six base-plus-growth values at `$51,$55,$57,$59,$5B,$5D` and calls `$81:F4D5`. These feed shared outputs `$25,$2D,$2F,$31,$33,$35`; no write to base offset `$53` appears in this six-value loop, so Capsule `$27` remains unexplained. Updated capsule and party stat reports, coverage, and this state note; code/source table values and UI meanings remain unresolved.
+
+
+## Ancient Cave RNG counter reset boundary
+
+The Cave floor prelude reads DP `$40`; the normal NMI path increments it and alternate-display routines reset it. Battle entry calls `ClearBattleWorkArea`, which writes `STZ DP+$40`; this aliases the named NMI counter only when D=0. The battle helper does not establish that register locally, so the possible effect on Cave's 1–32 prelude draws is conditional. Updated the Ancient Cave report and coverage; no transition runtime state was inferred.
