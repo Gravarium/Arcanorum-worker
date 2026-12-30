@@ -47,6 +47,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Menu party membership and record refresh](research/menu-party-membership-and-record-refresh.md)
 - [Party level thresholds and stat growth](research/party-level-thresholds-and-stat-growth.md)
 - [Party base and derived stat calculations](research/party-base-and-derived-stat-calculation.md)
+- [Bank-$96 character record loader contract](research/bank96-character-record-loader-contract.md)
 - [Party equipment modifier rebuild](research/party-equipment-modifier-rebuild.md)
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)

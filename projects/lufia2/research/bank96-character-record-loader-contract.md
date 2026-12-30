@@ -1,0 +1,52 @@
+# Bank-$96 character record loader contract
+
+## Scope and evidence
+
+This report follows `$81:FC0B` (`Lufia2PartyNewRecord`) and the pointer lookup it shares with battle character helpers. It records source-byte and destination-record offsets derived from the instruction-order model in the pinned decompilation. It does not recover bank-$96 payload bytes, table row contents, or original-ROM runtime behavior.
+
+Relevant source:
+
+- `upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/party/level_up.c`
+- `upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/battle/battle_character.c`
+- `upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/battle/battle_setup_internal.c`
+
+## Pointer resolution and destination
+
+`Lufia2PartyNewRecord` uses character ID `$09F2` to index the bank-$96 word table at `$96:85C0` with `2 * ID`, then adds `$85C0` to the stored word to form the source record pointer in bank `$96`. The destination is the record pointer already installed in direct page `$B2` (a long-indirect pointer in bank `$7E`). The routine writes the ID byte from `$09F2` to destination offset `$50`.
+
+The same table shape is used by `Lufia2CharacterSpritePointer` and the battle sprite helpers. The encounter loader loops enemy keys in `$1345..$134A`, skips `$FF`, sets `$09F2`, installs the slot's destination record pointer in `$B2`, then calls `$81:FC0B`. Thus this record parser serves newly created party records and battle enemy records; the exact per-ID source records remain absent.
+
+## Fixed source reads observed in `$81:FC0B`
+
+The source pointer in X advances as bytes or words are consumed. The fixed reads below are the offsets relative to the resolved bank-$96 record pointer; the destination offsets are relative to the record at `[$B2]`.
+
+| Source offset(s) | Destination offset(s) | Operation established by the routine |
+| --- | --- | --- |
+| `$00..$0C` | `$00..$0C` | Copies 13 consecutive bytes. The local source comment calls this the name field; its exact encoding is not established here. |
+| `$0E` | `$0E` | Copies one byte. |
+| `$11..$14` | `$25..$28` | Copies two consecutive little-endian words. |
+| `$15..$18` | `$78..$7B` | Copies two consecutive little-endian words. |
+| `$19..$1C` | `$7E/$80/$82/$84` | Reads four bytes; each byte is doubled and stored as a 16-bit word. |
+| `$21` onward | Dynamic destination offsets | Begins the selector/payload sequence described below. |
+
+Source bytes `$0D`, `$0F..$10`, and `$1D..$20` are not consumed by these fixed operations. That is a source-offset observation only; it does not establish that the bytes are reserved or unused by other code.
+
+After the fixed copies, the routine also copies existing destination words from `$25` and `$27` to `$11/$51` and `$13/$53`, respectively, then calls the derived-stat routine. These are destination-record initialization steps, not additional bank-$96 reads.
+
+## Variable selector entries
+
+Starting at source offset `$21`, the routine reads selector bytes until it encounters zero. Each nonzero selector consumes a following 16-bit little-endian payload. Selectors below 6 skip their payload without writing it. For selector `s >= 6`, the destination offset is:
+
+```text
+$48 + 2 * (s - 6)
+```
+
+Therefore selector 6 writes destination word `$48`, selector 7 writes destination word `$4A`, selector 8 writes `$4C`, and so on. The source loop has no local record-length bound; the terminator byte and available payload must come from the bank-$96 record data.
+
+Enemy initialization uses this same constructor. The enemy script dispatch reads destination word `$4A` as a relative script offset, so a selector-7 entry is the source-level producer for that field when present. The selector byte, payload values, presence per enemy, and bytes of the referenced script are data-dependent and not recoverable from this source trace alone.
+
+## Confirmed and unresolved
+
+**Confirmed from pinned source:** bank-$96 pointer-table lookup; destination record pointer contract; ID copy to `$50`; fixed read/write offsets above; zero-terminated selector/payload loop; selector-to-destination arithmetic; and use of selector 7 to populate the word at `$4A` for the enemy script path.
+
+**Unresolved:** pointer table values; character IDs and records; name encoding; meanings of most fixed fields and selectors; selector-list lengths; actual selector-7 payloads; script bytes and conditions; and exact-ROM/runtime correspondence. No ROM file or game run was available for this trace.

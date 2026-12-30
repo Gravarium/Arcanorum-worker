@@ -483,3 +483,7 @@ The [actor map-record/save lifetime report](research/field-actor-map-record-and-
 The party-status detail path also reads the `$85:9EEC` pointer table used by `$85:CDFA`: the status panel resolves a `$7F:0000` slot and reads its byte `+6` for the icon tile lookup, while action-record loaders copy 12 bytes from the selected slot. This source cross-reference is recorded in the [battle report](research/battle-encounters-turn-order-and-outcome.md). Table contents, exact selector domain, and complete enemy AI selection remain unresolved.
 
 Follow-up narrowed the staging-producer gap: `$85:92D8` (`Lufia2BattlePublishPartyAction`) calls `$85:CDFA` with a staged party actor marker and writes four 16-bit fields at selected-slot offsets `0, 2, 6, 8`. This confirms a party-side producer only. The bit-7 enemy-slot producer and population of the six `$7F:F5A6` enemy action rows remain unknown.
+
+## Bank-$96 character record parser
+
+The new [record-loader report](research/bank96-character-record-loader-contract.md) traces `$81:FC0B` from the `$96:85C0` pointer table through fixed source reads and destination offsets, then the zero-terminated selector/payload list. Enemy creation invokes this same constructor; selector 7 writes the record word at `$4A` used as a relative battler-script offset. Character records, selector values, payloads, and full field meanings remain data-dependent.
