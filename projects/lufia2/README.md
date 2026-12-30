@@ -97,6 +97,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Event opcode handler-family routing](research/event-opcode-handler-family-routing.md)
 - [Event opcode route inventory tool](tools/event_opcode_route_inventory.py)
 - [Event opcode route inventory regression tests](tools/test_event_opcode_route_inventory.py)
+- [Aggregate synthetic C harness runner](tools/run_synthetic_c_harnesses.py)
 - [Field event opcode table lookup and dispatch](research/field-event-opcode-table-and-dispatch.md)
 - [Event opcode inventory tool](tools/event_opcode_inventory.py)
 - [Field trigger to event slot path](research/field-trigger-to-event-slot-path.md)
@@ -474,4 +475,15 @@ cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lu
 cmake --build build/lufia2-ancient-cave-rng --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/ancient_cave_random_test.c build/lufia2-ancient-cave-rng/liblufia2_decomp.a build/lufia2-ancient-cave-rng/liblufia2_resource_format.a -o build/ancient-cave-rng-test
 build/ancient-cave-rng-test
+```
+
+## Reproducible aggregate C harness run
+
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In this workspace all 29 C harnesses passed. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-decomp --parallel 2 --target lufia2_decomp
+python3 projects/lufia2/tools/run_synthetic_c_harnesses.py
+python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v
 ```

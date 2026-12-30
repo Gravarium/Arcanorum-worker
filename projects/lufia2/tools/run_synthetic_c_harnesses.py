@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Compile and run the archived synthetic C harnesses against lufia2_decomp."""
+
+from __future__ import annotations
+
+import argparse
+import shlex
+import subprocess
+from pathlib import Path
+
+
+def run(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, cwd=cwd, text=True, capture_output=True)
+
+
+def main() -> int:
+    archive = Path(__file__).resolve().parents[1]
+    repo = archive.parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cc", default="cc", help="C compiler executable")
+    parser.add_argument(
+        "--library-dir", type=Path, default=repo / "build/lufia2-decomp",
+        help="directory containing liblufia2_decomp.a and liblufia2_resource_format.a",
+    )
+    parser.add_argument(
+        "--build-dir", type=Path, default=repo / "build/lufia2-synthetic-harnesses",
+        help="directory for temporary harness executables",
+    )
+    args = parser.parse_args()
+    library_dir = args.library_dir.resolve()
+    build_dir = args.build_dir.resolve()
+    include = archive / "upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include"
+    private_include = archive / "upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src"
+    library = library_dir / "liblufia2_decomp.a"
+    resource_library = library_dir / "liblufia2_resource_format.a"
+    if not library.is_file() or not resource_library.is_file():
+        parser.error(
+            f"missing decomp libraries in {library_dir}; configure/build lufia2_decomp first"
+        )
+    build_dir.mkdir(parents=True, exist_ok=True)
+    sources = sorted((archive / "tools").glob("*_test.c"))
+    sources.append(archive / "tools/resource_codec_smoke.c")
+    failures: list[str] = []
+
+    for source in sources:
+        executable = build_dir / source.stem
+        compile_command = [
+            *shlex.split(args.cc), "-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+            f"-I{include}", f"-I{private_include}", str(source), str(library),
+            str(resource_library), "-o", str(executable),
+        ]
+        compiled = run(compile_command, repo)
+        if compiled.returncode:
+            failures.append(f"{source.name}: compile failed\n{compiled.stdout}{compiled.stderr}")
+            continue
+        result = run([str(executable)], repo)
+        if result.returncode:
+            failures.append(f"{source.name}: run failed\n{result.stdout}{result.stderr}")
+            continue
+        detail = (result.stdout + result.stderr).strip().replace("\n", " | ")
+        print(f"PASS {source.name}" + (f": {detail}" if detail else ""))
+
+    if failures:
+        print(f"failed C harnesses: {len(failures)}")
+        for failure in failures:
+            print(failure)
+        return 1
+    print(f"C harnesses passed: {len(sources)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
