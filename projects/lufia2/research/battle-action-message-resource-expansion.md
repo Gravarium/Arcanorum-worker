@@ -1,0 +1,40 @@
+# Battle action-message resource expansion
+
+## Scope and evidence
+
+This report follows the source-defined action-message path around `$85:9906` and the table/dictionary parser at `$85:C4F1`. Evidence is the pinned `Lufia2Decomp` source plus its checked-in `DECOMP_STATUS.md`; this workspace has no mounted commercial ROM, and this report does not verify authored text bytes or gameplay output. The `$47 DISPLAY_MESSAGE` handler is a separate wait-counter path; no call from that opcode to this parser is established here.
+
+## Caller and ID selection
+
+`Lufia2BattleShowActionMessage` at `$85:9906` chooses whether and how to populate `WRAM_BATTLE_ACTION_MESSAGE_ID` (`$0A11`). Its `ActionMessageName` helper branches on the current action-record kind. The source includes item/record-name, spell-name, and IP-name cases, with values drawn from the effect-graphics buffer or record tables; the complete upstream function index and individual helper boundaries are in the pinned source. When a name is available, `$85:9906` calls `$85:C4F1`, then child `$81:E7A5`, and proceeds through tile-row clear, window draw, and frame wait. `$81:E7A5` remains an opaque child in this trace.
+
+## Resource table and dictionary expansion
+
+At `$85:C4F1`, the parser reads the 16-bit action-message ID at `$0A11`. It applies the source's threshold/remap (`ID >= $0300` subtracts `$00D0` with carry set), doubles the resulting index, and reads an entry from the long-address table rooted at `$97:8000`. It expands the encoded stream into `$7F:F000` and restores the inherited register/status frame on return.
+
+The source names two dictionary bases: short dictionary `$9E:DDCC` and long dictionary `$8E:EA00`. The byte parser distinguishes these cases:
+
+- `$00` terminates the stream.
+- `$0A` is copied as a literal line break.
+- `$01..$09` and `$10..$1F` use different dictionary lookup paths.
+- Bytes `$20..$7F` are retained as literal bytes.
+- Bytes `$80..$FF` select the short-dictionary path.
+
+The dictionary and resource bytes themselves are unavailable in this workspace, so this is a format/control-flow description, not a reconstruction of message contents. Dictionary entries are copied until NUL by the source helper; pointer and malformed-resource edge cases are not promoted to original game behavior.
+
+## Formatting helper and limits
+
+`Lufia2BattleFormatResourceMessage` at `$85:C5B5` reads an expanded stream through Y and emits bytes into the same `$7F:F000` buffer through X. It tracks `$09F2` (the battle message window-column byte): `$0A` line breaks pad the current line to 18 columns, and NUL pads the final line to 36 columns before terminating the output. Bytes below `$10` other than newline are consumed with one following payload byte; bytes at or above `$10` are copied directly. The implementation includes synthetic limits for parser/format loops, but those guards are reconstruction safety boundaries and do not establish original behavior for unterminated ROM data.
+
+The checked-in upstream `DECOMP_STATUS.md` reports 15,520 original-ROM/ABI cases for the C4F1 parser, including 970 bounded original IDs and all six command classes, plus broader action-message composition checks. These are upstream-recorded verification metrics, not tests rerun in this workspace and not evidence that the original ROM is currently mounted here.
+
+## Open joins
+
+- Exact table values, dictionary contents, and resulting authored battle strings.
+- The recovered semantics and data effects of `$81:E7A5` in the `$85:9906` caller.
+- Whether any authored script path invokes the resource parser from a `$47` display opcode; the current trace shows no such join.
+- Runtime text, tile and timing parity against the USA ROM.
+
+## Reproduction
+
+Inspect `src/battle/battle_action_message.c` (`Lufia2BattleShowActionMessage` and `ActionMessageName`) and `src/battle/battle_message_parser.c` (`Lufia2BattleExpandActionMessage`, `MessageExpandCommand`, and `Lufia2BattleFormatResourceMessage`). The exact source pins are recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is documentation-only; no gameplay code or test source was changed.

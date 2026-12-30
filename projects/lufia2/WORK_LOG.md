@@ -870,3 +870,7 @@ Followed the table-confirmed `$1E` handler `$85:B90B` from its one-byte script r
 ## Battle display-message opcode and renderer
 
 Traced table-confirmed opcode `$47` from its 16-bit `BattleScriptValue` operand into the battle wait counter and `$85:95FE`. Follow-up source search mapped `$81:E73B` to the `$1269` encoded-text loop, `$85:9A7D` measurement, and `$81:EA35` glyph child; `$81:E792` loads resource `$023F` into `$7E:3000` via the shared decompressor. Preserved the wait-vs-message-ID distinction and left the authored `$1269` producer, original text bytes and runtime tile output open. The outer renderer's 120-frame signed fallback, descriptor writes, frame-input and cleanup remain documented. Cross-linked operand, coverage and index.
+
+## Battle action-message resource expansion
+
+Mapped `$85:9906` action-message ID selection into `$85:C4F1`: the `$97:8000` resource table, action-ID remap, short/long dictionary branches, literal/newline/terminator classes, and `$7F:F000` expansion buffer. Documented `$85:C5B5` 18/36-column formatting and the caller's opaque `$81:E7A5` child. Upstream `DECOMP_STATUS.md` records parser test metrics; they were not rerun here. Original table/dictionary bytes, exact strings, and a `$47`-to-parser join remain unverified. Added [the action-message report](research/battle-action-message-resource-expansion.md) and index/coverage links.

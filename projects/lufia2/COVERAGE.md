@@ -114,6 +114,8 @@ The synthetic status-loader harness passes three cases for zero behavior, pointe
 
 Battle `$47 DISPLAY_MESSAGE`: source confirms its 16-bit `BattleScriptValue` operand becomes the wait counter before calling `$85:95FE`; it is not a message ID. `$81:E73B` is mapped through text buffer `$1269`, the measure/trim child, byte/control handling and glyph child; `$81:E792` decodes resource `$023F` to `$7E:3000`. The outer routine applies sign-bit wait fallback to 120, calls `$85:ECDB` twice with descriptor writes, then frame input and cleanup. Authored data populating `$1269`, exact text and runtime rendering remain open. See [display-message renderer report](research/battle-display-message-opcode-and-renderer.md).
 
+Battle action-message resource expansion: `$85:9906` selects an action message ID and calls `$85:C4F1`, whose source resolves the `$97:8000` table and expands dictionary commands from `$8E:EA00`/`$9E:DDCC` into `$7F:F000`. The `$85:C5B5` formatter applies newline/final-line padding using an 18/36-column contract. Table bytes, dictionary contents, `$81:E7A5` and runtime display remain open. See [action-message parser report](research/battle-action-message-resource-expansion.md).
+
 
 Battle formation reorder: the source swap path exchanges two party IDs, battler pointers and full four-byte marker records together; Capsule slot 4 is not included in party picks. This preserves status marker/actor association at source level. Runtime visual parity remains unverified.
 
