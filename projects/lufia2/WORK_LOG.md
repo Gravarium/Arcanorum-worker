@@ -884,3 +884,7 @@ Searched the complete pinned source/listing for the battle text buffer at `$7E:1
 ## Validation availability check
 
 Rebuilt the separate workspace checkout at the identical pinned root commit with `cmake --build build/linux --parallel 2` (exit 0). `ctest --test-dir build/linux --output-on-failure` reports no registered tests. Ran the archive utility suite: all 9 Python tests pass for opcode-table and L2RD inventory tools. No local C4F1/action-message parser fixture was found, so these checks do not validate native message parsing or ROM behavior; the upstream `DECOMP_STATUS.md` metrics remain separately attributed.
+
+## Battle action-message parser synthetic test
+
+Added `tools/battle_action_message_parser_test.c` using the pinned `Lufia2Decomp` library and a 24-bit synthetic bus. The two cases passed: literal/newline/NUL expansion and the `$0300` action-ID remap to doubled table index `$0460`. Assertions cover the exact output, terminator/sentinel boundary, and CPU register, data-bank and stack restoration. This does not cover dictionary entries, the formatter, original ROM data or display output. The earlier test-availability entry records the state before this harness was added.

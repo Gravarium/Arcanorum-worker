@@ -34,6 +34,22 @@ The action-message caller at `$85:9906` calls `$81:E7A5`. A search of the pinned
 
 It is plausible that `$81:E7A5` is a one-byte prelude/alternate entry into the rectangle-clear body, but the available source does not prove that relationship. The exact instruction at `$81:E7A5` and the call's starting register/stack contract cannot be checked without the matching ROM bytes. Keep the child classified as unresolved; do not silently relabel its target `$81:E7A6`.
 
+## Local synthetic check
+
+`tools/battle_action_message_parser_test.c` links the pinned decomp library to a synthetic 24-bit bus and exercises `$85:C4F1` with two invented fixture resources: (1) literal bytes including newline and NUL, and (2) action ID `$0300`, which should remap to table index `$0230` before the doubled table lookup. Both checks passed. The harness verifies output bytes, terminator boundary, stack/data-bank/register restoration, and that a sentinel after the terminator is not overwritten. It does not test short/long dictionary expansion, formatter `$85:C5B5`, original table entries, authored text, or rendered output.
+
+Reproduce after building the pinned decomp library (set `DECOMP_BUILD` to that build's `linux` directory):
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic \
+  -I projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include \
+  projects/lufia2/tools/battle_action_message_parser_test.c \
+  "$DECOMP_BUILD/_deps/lufia2-decomp/liblufia2_decomp.a" \
+  "$DECOMP_BUILD/_deps/lufia2-decomp/liblufia2_resource_format.a" \
+  -o /tmp/lufia2-battle-action-message-parser-test
+/tmp/lufia2-battle-action-message-parser-test
+```
+
 ## Open joins
 
 - Exact table values, dictionary contents, and resulting authored battle strings.
