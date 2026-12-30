@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Trace the world-map motion record loader
+
+Added `world_map_motion_records_test.c` and a source report for `$86:9470`. Two synthetic fixtures pass through the real five-record loop and validate the ten motion pointer/value words, DP loop endpoints, register transfer, and optional seven-word copy/mirror path. The source's terminal `PLX` transfers the input Y value into X; a nonzero value supplies the base for the optional copies, while Y remains the last loaded record pointer. All 59 C harnesses plus resource smoke pass (60 programs total). Caller table meanings, authored records, ROM bytes, and gameplay cadence remain open.
+
 ## 2026-12-30 — Exhaust the moving-arrival mode byte
 
 Extended `world_map_arrival_test.c` across all 256 possible mode bytes for `$86:9AB1`, with state clear and matching target coordinates. The real source subtracts 2 in M=8; only `$02` then reaches arrival success, while every other byte takes no-arrival. The complete aggregate runner passes 58 strict-warning C harnesses plus resource smoke (59 programs total). This is exhaustive source arithmetic on synthetic input, not evidence that retail gameplay uses a particular mode byte.
