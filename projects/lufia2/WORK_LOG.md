@@ -1,8 +1,12 @@
 # Work log
 
+## 2026-12-30 — Archive consolidation and battle opcode `$21`
+
+Rechecked the archive boundary requested by the user: `projects/lufia2/` is the authoritative project area in `Gravarium/Arcanorum-worker`; it contains the source/provenance records, 98 research files, 72 tool files, and the initialized recursive upstream submodule pinned at `8c0c315d036ce38f48c18c1c766c78c7082e180b`. The separate `/workspace/Lufia2SNESRecomp` checkout is at that same root revision and clean, so it remains only a local build cache. Updated the movement report to include `$21` and added a real-VM synthetic boundary fixture: word `$FFFF`, value `$7FFF`, trailing byte `$FF`; confirmed `$F45C=$FFFF`, `$F462=$8001`, `$F45A/$F464=$20`, action `$05`, and the expected cursor after five operand bytes. Aggregate strict-warning runner passed all 51 C harnesses plus resource smoke; battle VM total is 122 scenarios. No ROM-backed script or gameplay runtime was used.
+
 ## Archive location and current checkpoint
 
-All durable Lufia II findings and artifacts are under `projects/lufia2/` in `Gravarium/Arcanorum-worker`; `upstream/Lufia2SNESRecomp` is the pinned source submodule, and `SOURCE_BASIS.md` records its provenance and exact revisions. The archive contains 94 research files and 71 tool/test/utility files. The exact commercial ROM is not stored here or mounted in this workspace. The handover and coverage index distinguish implemented/source-backed findings from synthetic tests, hypotheses, and ROM/runtime gaps.
+All durable Lufia II findings and artifacts are under `projects/lufia2/` in `Gravarium/Arcanorum-worker`; `upstream/Lufia2SNESRecomp` is the pinned source submodule, and `SOURCE_BASIS.md` records its provenance and exact revisions. The archive currently contains 98 research files and 72 tool/test/utility files. The exact commercial ROM is not stored here or mounted in this workspace. The handover and coverage index distinguish implemented/source-backed findings from synthetic tests, hypotheses, and ROM/runtime gaps.
 
 ## Workspace build and archive verification
 
