@@ -1636,13 +1636,13 @@ int main(void) {
     passed += (unsigned)RunSimpleStateOpcode(0x5cu, 0u, 0x7ffab6u, 0xffu);
     passed += (unsigned)RunCapsuleAbilities(2u, 0x002du, 0x0005u);
     passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
-    passed += (unsigned)RunCapsuleAbilityJump(0u, 0);
-    passed += (unsigned)RunCapsuleAbilityJump(1u, 1);
-    passed += (unsigned)RunCapsuleAbilityJump(2u, 0);
-    passed += (unsigned)RunCapsuleAbilityJump(3u, 1);
-    passed += (unsigned)RunCapsuleAbilityJump(8u, 0);
-    passed += (unsigned)RunCapsuleAbilityJump(9u, 0);
-    passed += (unsigned)RunCapsuleAbilityJump(255u, 0);
+    for (unsigned ability_index = 0u; ability_index <= 255u; ++ability_index) {
+        const uint8_t mask = ability_index == 0u ? 0x80u
+            : ability_index <= 8u ? (uint8_t)(1u << (ability_index - 1u))
+            : 0u;
+        passed += (unsigned)RunCapsuleAbilityJump(
+            (uint8_t)ability_index, (mask & 0x05u) != 0u);
+    }
     passed += (unsigned)RunLeaderId(0x0027u);
     passed += (unsigned)RunLeaderId(0x0000u);
     passed += (unsigned)RunLeaderId(0xffffu);
@@ -1717,9 +1717,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 110u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 359u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 110u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 359u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

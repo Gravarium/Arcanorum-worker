@@ -1,8 +1,8 @@
 # Work log
 
-## 2026-12-30 — Battle opcode `$3F` index boundaries
+## 2026-12-30 — Exhaustive battle opcode `$3F`
 
-Expanded the actual-VM capsule-ability jump fixtures from indices 2/3 to 0, 1, 2, 3, 8, 9, and 255 with synthetic ability mask `$05`. Only indices 1 and 3 branch; both cursor outcomes are checked. The edge fixtures confirm the 8-bit mask arithmetic, not authored script values or retail capsule data. The battle VM harness passes 148 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke.
+Extended `$3F` capsule-ability jump coverage across every operand byte (0–255) with synthetic ability mask `$05`. Only indices 1 and 3 branch; zero yields `$80`, indices 1–8 produce one-hot masks, and 9–255 shift out. Taken and fallthrough cursor positions are checked. The battle VM harness passes 397 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. Authored script operands and capsule records remain unverified.
 
 ## 2026-12-30 — Battle opcode `$3D` child boundaries
 
