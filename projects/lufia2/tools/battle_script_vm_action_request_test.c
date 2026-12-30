@@ -7,7 +7,13 @@
 enum { BUS_SIZE = 1 << 24, SCRIPT_ADDRESS = 0x968000u,
        HANDLER_TABLE = 0x85b483u, ACTION_CODE = 0x7ff454u,
        ACTION_ARGUMENT = 0x7ff456u };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    uint16_t dividend;
+    uint8_t divisor;
+    uint16_t quotient;
+    uint16_t remainder;
+} Bus;
 typedef struct Case {
     uint8_t opcode;
     uint8_t operand[5];
@@ -39,10 +45,44 @@ static uint32_t CanonicalAddress(uint32_t address) {
     return address & 0x00ffffffu;
 }
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[CanonicalAddress(address)];
+    Bus *bus = context;
+    const uint8_t bank = (uint8_t)(address >> 16);
+    const uint16_t offset = (uint16_t)address;
+    const uint8_t mirrored = bank < 0x40u ||
+        (bank >= 0x80u && bank <= 0xbfu);
+    switch (mirrored ? offset : 0xffffu) {
+    case 0x4214u: return (uint8_t)bus->quotient;
+    case 0x4215u: return (uint8_t)(bus->quotient >> 8);
+    case 0x4216u: return (uint8_t)bus->remainder;
+    case 0x4217u: return (uint8_t)(bus->remainder >> 8);
+    default: return bus->bytes[CanonicalAddress(address)];
+    }
 }
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[CanonicalAddress(address)] = value;
+    Bus *bus = context;
+    const uint8_t bank = (uint8_t)(address >> 16);
+    const uint16_t offset = (uint16_t)address;
+    const uint8_t mirrored = bank < 0x40u ||
+        (bank >= 0x80u && bank <= 0xbfu);
+    switch (mirrored ? offset : 0xffffu) {
+    case 0x4204u:
+        bus->dividend = (uint16_t)((bus->dividend & 0xff00u) | value);
+        break;
+    case 0x4205u:
+        bus->dividend = (uint16_t)((bus->dividend & 0x00ffu) |
+                                   ((uint16_t)value << 8));
+        break;
+    case 0x4206u:
+        bus->divisor = value;
+        bus->quotient = value == 0u ? 0xffffu :
+            (uint16_t)(bus->dividend / value);
+        bus->remainder = value == 0u ? bus->dividend :
+            (uint16_t)(bus->dividend % value);
+        break;
+    default:
+        bus->bytes[CanonicalAddress(address)] = value;
+        break;
+    }
 }
 static void Write16(Bus *bus, uint32_t address, uint16_t value) {
     Write(bus, address, (uint8_t)value);
@@ -72,7 +112,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 }
 
 static int RunCase(const Case *test) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
@@ -171,7 +211,7 @@ static int RunCase(const Case *test) {
 }
 
 static int RunWaitCounterHandoff(void) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
@@ -211,7 +251,7 @@ static int RunLivingMaskCase(uint8_t incoming_mask, uint16_t table_base,
                              const uint16_t *record_pointers,
                              const uint8_t *statuses, size_t count,
                              uint8_t expected_mask) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
@@ -256,7 +296,7 @@ static int RunLivingMaskCase(uint8_t incoming_mask, uint16_t table_base,
 }
 
 static int RunF450MaskCase(uint8_t mask, uint8_t initial, uint8_t expected) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
@@ -297,7 +337,7 @@ static int RunF450MaskCase(uint8_t mask, uint8_t initial, uint8_t expected) {
 static int RunAverageActorStatCase(uint8_t battler_mask, uint16_t first,
                                    uint16_t second, uint16_t expected,
                                    int expect_handoff) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
@@ -412,7 +452,7 @@ int main(void) {
     }
     passed += (unsigned)RunF450MaskCase(0x5fu, 0xa5u, 0x4fu);
     passed += (unsigned)RunF450MaskCase(0x80u, 0x35u, 0x35u);
-    passed += (unsigned)RunAverageActorStatCase(0x01u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x03u, 10u, 11u, 10u, 0);
     passed += (unsigned)RunAverageActorStatCase(0x00u, 10u, 11u, 0u, 1);
     if (passed != sizeof(cases) / sizeof(cases[0]) + 7u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
