@@ -45,6 +45,8 @@ The recovery scan uses the same actor masks and excludes missing and downed reco
 
 A register-flow detail limits the simple interpretation: after the first recovery roll, later `BIT` instructions operate on the accumulator returned by the random/message child sequence unless an intervening path reloads the actor status. The source comment explicitly preserves those child-returned A values. Thus this report records the literal sequence and does not summarize the three masks as three independent rolls over a freshly reloaded status byte.
 
+The `$20`-present, roll-not-equal-to-4 case has a concrete consequence: `$80:8299` leaves its bound-7 result 0–6 in A, and the `continue` proceeds to the `$10` test. Both `A & $10` and `A & $08` are zero for every value 0–6, so the `$10` and `$08` recovery branches then skip without their own rolls. If `$20` was absent initially, A remains the selected actor's status byte from `BattlePrepareStatusTarget`, so the next mask tests do read that byte. If the `$20` roll succeeds, the message/name children run before the next mask test; their final A value remains the deciding state, and its exact returned value is not established here.
+
 ## Open points
 
 - Plain-language names and authored data for tick bit `$01`, timed bit `$80`, and recovery masks `$20/$10/$08` are not established by this source path.

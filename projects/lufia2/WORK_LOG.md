@@ -1311,3 +1311,8 @@ The byte read by special encounter selection at `$7E:0BBB` is named `WORLD_PARTY
 ## Text opcode consumer semantics for `$0BBB` copy
 
 Expanded the second consumer path: `$80:B909` (`START_SCRIPTED_BATTLE`) copies `$0BBB` into `$7F:D4F7`; text opcode byte `$CC` dispatches to `$80:B69F`. The handler checks that `$0B62` is zero, compares `$7F:D4F7` with the byte at `$0B62+X`, and stores the candidate at `$0B62` when the unsigned comparison carries. Added this to the text-VM report and corrected the encounter cross-reference. The selector/index meaning, data producer, and authored script reachability remain unknown. Source-only; no runtime test.
+
+
+## Recovery scan low-byte branch consequence
+
+Resolved a specific consequence of the register-flow caveat in the status recovery report. After a present `$20` mask receives a bound-7 roll that is not 4, the loop's `continue` retains A in 0–6. The next `BIT #$10` and `BIT #$08` both test zero for that entire range and skip; those later status masks receive no roll on this route. If `$20` is absent, the selected actor's status byte remains in A for the next mask; if `$20` is cured, the message children determine the later A value, which is still unknown. Source arithmetic/flags only; no runtime validation.
