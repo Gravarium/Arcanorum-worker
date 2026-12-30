@@ -12,6 +12,8 @@ Inspected source files:
 - `src/menu/card_table_symbols.c`
 - `src/menu/card_table_sessions.c`
 - `src/menu/card_table_line_selection.c`
+- `src/menu/card_table_attributes.c`
+- `src/menu/card_table_frame.c`
 - `src/menu/card_table_outcome.c`
 - `src/menu/card_table_regular_outcome.c`
 - `src/menu/card_table_alternate_outcome.c`
@@ -40,9 +42,19 @@ The inspected `$80:8299` card-table call sites consume the same main RNG as fiel
 | Alternate-column slowdown | 5 per loop pass | Repeated until the produced amount/control path leaves the loop; exact repeat count is state-dependent. |
 | Symbol attempt selection | Current `SYMBOL_ATTEMPTS` byte | Passed directly; the selected symbol candidate is adjusted by this result. The attempt byte's complete producer/range is not joined here. |
 | Session command path | 10 | Called only after `TABLE_SELECTION` is nonzero; the doubled result feeds a later cursor/index calculation. |
-| `Lufia2CardTableReadCommand` | Caller-provided A on entry | The function passes incoming A directly to `$80:8299`; all caller paths and the resulting range have not been joined in this report. |
+| `Lufia2CardTableReadCommand` | A left by the immediate preceding helper | Five direct callers are now joined below. No caller explicitly loads one common bound at the call instruction. |
 
 These are source operands and gates, not probabilities: the multiply-high scaler consumes one byte for each executed call. ROM odds bytes, complete selector states, and full-session draw totals still need data and caller traces.
+
+#### Incoming A to `Lufia2CardTableReadCommand`
+
+A source-wide search finds five direct callers: `$84:E221`, `$84:E1AC`, `$84:F660`, `$84:F6D2`, and `$84:DE71`.
+
+- `$84:E221`, `$84:F660`, and `$84:F6D2` call `$84:F0D4` immediately before `$84:DC55`. `$84:F0D4` decrements its accent timer; if it reaches zero, the helper rebuilds accent attributes and returns with A=30 after resetting that timer. If the timer remains nonzero, it returns without replacing A. Thus the bound at `$84:DC55` is 30 on the timer-expired branch and otherwise is the inherited A value.
+- `$84:E1AC` calls `$84:F0D4`, then `$84:F09C`, then `$84:DC55`. `$84:F09C` similarly returns with A=30 when its line timer expires and otherwise leaves A unchanged. The final bound is therefore 30 if that last helper takes its expiry path; otherwise it is the A passed through the preceding helper/caller state.
+- `$84:DE71` calls `$84:E9B1` (`Lufia2CardTableWaitFrame`) before `$84:DC55`. That frame helper invokes additional child services and does not provide a fixed A bound in this source map. The input bound remains dependent on its caller and child-return state.
+
+The immediate callers and helper paths are source-confirmed; no single fixed bound can be claimed for `$84:DC55`. The line-selection loop then tests the returned random byte against command values and branches to cancel/continue/selection paths. This does not establish that the random result itself is a user input. Exact incoming A in the non-expiry branches needs a wider native register/dataflow trace or runtime capture.
 
 ### Shared outcome state and entry contracts
 
