@@ -24,6 +24,15 @@ class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
         self.assertEqual(sound["function_names"], ["Lufia2BattleEffectSendSoundCommand"])
         self.assertTrue(all(row["default_handler"] for row in inventory["rows"]
                             if row["target"] == "81:8C5A"))
+        self.assertEqual(
+            {row["game_data_run"]["kind_name"]
+             for row in inventory["unjoined_targets"]},
+            {"code-omitted"},
+        )
+        self.assertEqual(
+            [row["game_data_run"]["index"] for row in inventory["unjoined_targets"]],
+            [220] * 9 + [222],
+        )
 
 
 if __name__ == "__main__":

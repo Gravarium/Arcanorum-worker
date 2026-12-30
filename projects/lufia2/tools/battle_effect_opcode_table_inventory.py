@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import tomllib
 
@@ -14,6 +15,15 @@ TABLE_BANK = 0x81
 TABLE_ADDRESS = 0x8C5C
 TABLE_COUNT = 0x100
 DEFAULT_HANDLER = 0x8C5A
+RUN_KIND_NAMES = {
+    0: "code-omitted",
+    1: "text",
+    2: "font",
+    3: "graphics",
+    4: "music",
+    5: "maps",
+    6: "tables",
+}
 
 
 def lorom_offset(bank: int, address: int) -> int:
@@ -60,23 +70,67 @@ def function_names(source_root: Path) -> dict[int, list[str]]:
     return names
 
 
+def game_data_runs(source_root: Path) -> list[tuple[int, int, int, int]]:
+    path = source_root / "src/lufia2_game_data_layout.h"
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r"kGameDataRuns\[\]\s*=\s*\{(.*?)\};", text, re.S)
+    size_match = re.search(
+        r"LUFIA2_GAME_DATA_IMAGE_SIZE\s*=\s*(0x[0-9a-fA-F]+|\d+)", text
+    )
+    if not match or not size_match:
+        raise ValueError("could not find kGameDataRuns in game-data layout")
+    packed = [int(value) for value in re.findall(r"\b\d+\b", match.group(1))]
+    runs = []
+    offset = 0
+    for index, value in enumerate(packed):
+        length, kind = value >> 3, value & 7
+        if not length or kind not in RUN_KIND_NAMES:
+            raise ValueError(f"invalid game-data run {index}: {value}")
+        runs.append((index, offset, offset + length, kind))
+        offset += length
+    expected_size = int(size_match.group(1), 0)
+    if offset != expected_size:
+        raise ValueError(f"game-data runs cover {offset:#x}, expected {expected_size:#x}")
+    return runs
+
+
+def find_run(runs: list[tuple[int, int, int, int]], offset: int) -> dict:
+    for index, start, end, kind in runs:
+        if start <= offset < end:
+            return {
+                "index": index,
+                "start": start,
+                "end": end,
+                "kind": kind,
+                "kind_name": RUN_KIND_NAMES[kind],
+                "offset_in_run": offset - start,
+            }
+    raise ValueError(f"ROM image offset {offset:#x} is outside game-data runs")
+
+
 def collect(source_root: Path) -> dict:
     image = assemble_listing(source_root)
     words = extract_words(image)
     fallback_offset = lorom_offset(TABLE_BANK, DEFAULT_HANDLER)
     fallback_bytes = image[fallback_offset:fallback_offset + 2]
     names = function_names(source_root)
+    runs = game_data_runs(source_root)
     rows = []
     for opcode, target in enumerate(words):
+        target_offset = lorom_offset(TABLE_BANK, target)
         rows.append({
             "opcode": opcode,
             "target": f"{TABLE_BANK:02X}:{target:04X}",
             "function_names": names.get(target, []),
             "default_handler": target == DEFAULT_HANDLER,
+            "game_data_run": find_run(runs, target_offset),
         })
     unique = set(words)
     unjoined = sorted(target for target in unique
                       if target != DEFAULT_HANDLER and target not in names)
+    unjoined_rows = [next(row for row in rows
+                          if row["target"] == f"{TABLE_BANK:02X}:{target:04X}")
+                     for target in unjoined]
     return {
         "table": f"{TABLE_BANK:02X}:{TABLE_ADDRESS:04X}",
         "entry_count": len(rows),
@@ -85,7 +139,10 @@ def collect(source_root: Path) -> dict:
         "default_handler_bytes": fallback_bytes.hex(" ").upper(),
         "default_entry_count": sum(target == DEFAULT_HANDLER for target in words),
         "named_unique_targets": sum(target in names for target in unique),
-        "unjoined_targets": [f"{TABLE_BANK:02X}:{target:04X}" for target in unjoined],
+        "unjoined_targets": [
+            {"target": row["target"], "game_data_run": row["game_data_run"]}
+            for row in unjoined_rows
+        ],
         "rows": rows,
     }
 
@@ -112,7 +169,12 @@ def main() -> int:
                 names = ", ".join(row["function_names"]) or "unjoined target"
                 print(f"  ${row['opcode']:02X} -> ${row['target']}  {names}")
         if data["unjoined_targets"]:
-            print("unjoined targets: " + ", ".join(data["unjoined_targets"]))
+            details = ", ".join(
+                f"{row['target']} ({row['game_data_run']['kind_name']} run "
+                f"{row['game_data_run']['index']})"
+                for row in data["unjoined_targets"]
+            )
+            print("unjoined targets: " + details)
     return 0
 
 
