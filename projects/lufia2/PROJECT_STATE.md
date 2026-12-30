@@ -481,3 +481,5 @@ The [actor map-record/save lifetime report](research/field-actor-map-record-and-
 ## Battle pointer-table cross-consumer
 
 The party-status detail path also reads the `$85:9EEC` pointer table used by `$85:CDFA`: the status panel resolves a `$7F:0000` slot and reads its byte `+6` for the icon tile lookup, while action-record loaders copy 12 bytes from the selected slot. This source cross-reference is recorded in the [battle report](research/battle-encounters-turn-order-and-outcome.md). Table contents, exact selector domain, and complete enemy AI selection remain unresolved.
+
+Follow-up narrowed the staging-producer gap: `$85:92D8` (`Lufia2BattlePublishPartyAction`) calls `$85:CDFA` with a staged party actor marker and writes four 16-bit fields at selected-slot offsets `0, 2, 6, 8`. This confirms a party-side producer only. The bit-7 enemy-slot producer and population of the six `$7F:F5A6` enemy action rows remain unknown.
