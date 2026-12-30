@@ -25,6 +25,8 @@ static uint8_t capsule_child(void *context, Lufia2CpuState *cpu,
     CapsuleChildContext *child = context;
     Lufia2ExecutionResult result;
     switch (target) {
+    case 0x82c492u: result = Lufia2CapsuleGetFoodMeterAddress(child->memory, cpu); break;
+    case 0x82d150u: return 1u;
     case 0x82ccfeu: result = Lufia2CapsuleBuildAbilityMask(child->memory, cpu); break;
     case 0x82c4a2u: result = Lufia2CapsuleSelectAbilityFlags(child->memory, cpu); break;
     case 0x82c38bu: result = Lufia2CapsuleResolveRecord(child->memory, cpu, NULL, NULL); break;
@@ -215,6 +217,44 @@ int main(void) {
     }
     if (bus.bytes[0x11a4u] != 0xa5u) return fail("selected form isolation", 0u, bus.bytes[0x11a4u], 0xa5u);
     ++checks;
+    for (unsigned feed_id = 0u; feed_id < 7u; ++feed_id) {
+        const unsigned meter = 0x11c2u + feed_id;
+        bus.bytes[0x11a3u] = (uint8_t)feed_id;
+        bus.bytes[0x0004u] = 1u;
+        bus.bytes[0x154fu] = 1u;
+        bus.bytes[meter] = 0u;
+        Lufia2ExecutionResult applied = Lufia2CapsuleApplyFoodUnit(
+            &memory, &cpu, capsule_child, &child_context);
+        if (applied.flow != LUFIA2_EXECUTION_RETURNED) return fail("food-unit flow", feed_id, applied.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[meter] != 1u) return fail("food-unit meter increment", feed_id, bus.bytes[meter], 1u);
+        if (bus.bytes[0x154fu] != 0u) return fail("food-unit amount decrement", feed_id, bus.bytes[0x154fu], 0u);
+        checks += 3u;
+    }
+    bus.bytes[0x11a3u] = 2u;
+    bus.bytes[0x0004u] = 2u;
+    bus.bytes[0x154fu] = 2u;
+    bus.bytes[0x11c4u] = 7u;
+    Lufia2ExecutionResult even_particle = Lufia2CapsuleApplyFoodUnit(
+        &memory, &cpu, capsule_child, &child_context);
+    if (even_particle.flow != LUFIA2_EXECUTION_RETURNED) return fail("even-particle flow", 2u, even_particle.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11c4u] != 7u || bus.bytes[0x154fu] != 2u) return fail("even-particle no-op", 2u, bus.bytes[0x11c4u], 7u);
+    checks += 2u;
+    bus.bytes[0x0004u] = 3u;
+    bus.bytes[0x11c4u] = 0x20u;
+    Lufia2ExecutionResult capped_meter = Lufia2CapsuleApplyFoodUnit(
+        &memory, &cpu, capsule_child, &child_context);
+    if (capped_meter.flow != LUFIA2_EXECUTION_RETURNED) return fail("capped-meter flow", 2u, capped_meter.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11c4u] != 0x20u) return fail("capped-meter saturation", 2u, bus.bytes[0x11c4u], 0x20u);
+    if (bus.bytes[0x154fu] != 1u) return fail("capped-meter drains amount", 2u, bus.bytes[0x154fu], 1u);
+    checks += 3u;
+    bus.bytes[0x0004u] = 1u;
+    bus.bytes[0x154fu] = 1u;
+    bus.bytes[0x11c4u] = 0x1fu;
+    Lufia2ExecutionResult reaches_cap = Lufia2CapsuleApplyFoodUnit(
+        &memory, &cpu, capsule_child, &child_context);
+    if (reaches_cap.flow != LUFIA2_EXECUTION_RETURNED) return fail("reach-cap flow", 2u, reaches_cap.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11c4u] != 0x20u) return fail("reach-cap increment", 2u, bus.bytes[0x11c4u], 0x20u);
+    checks += 2u;
     printf("capsule resume harness: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;

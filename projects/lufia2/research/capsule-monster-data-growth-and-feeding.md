@@ -77,6 +77,8 @@ The archived [capsule resume harness](../tools/capsule_resume_test.c) now adds f
 
 The same harness now exercises `Lufia2CapsuleRefreshSelectedForm` for seven selected IDs using synthetic form-state/table bytes. It verifies the per-ID source field is used as the table index, the mapped value lands in the matching per-ID form byte, and the separate selected/menu form value is not overwritten. The cases are controlled fixtures; they do not establish original form-state values or table contents.
 
+The harness also calls `Lufia2CapsuleApplyFoodUnit` with a synthetic child dispatcher. It checks that odd particle-count values apply one staged unit and even values leave the meter/amount untouched, across all seven selected IDs; that a meter at `$1F` increments to `$20`; and that a meter already at `$20` does not rise while the staged amount still decreases. The full harness passes 241 checks with strict compiler warnings. These tests cover the unit helper only, not the integrated menu, amount table, or visual animation flow.
+
 ## Feed-item to meter and form-check sequence
 
 The source-defined ordinary feeding continuation is now joined across `$82:C683`, `$82:CBD2`, and `$82:CB10`:

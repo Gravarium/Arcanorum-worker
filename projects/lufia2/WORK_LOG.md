@@ -904,3 +904,7 @@ Traced the `$83:9E31` entry before and through `Lufia2CaveBuildFloor`. DP `$40` 
 ## Capsule feed-item to form-check sequence
 
 Joined the pinned source path from `$82:C683` item handling through food tier selection, `$82:CBD2` description, `$82:CB10` particle animation, `$82:C492` meter pointer, and the `$20` threshold/form branch. Documented distinct ordinary and special-form item-removal points, the table-derived amount index, particle count `min(4*amount+4,$20)`, odd-counter unit application, meter saturation, and the exact post-animation form check order. Existing ROM table values and user-visible frame timing remain open; no new tests, ROM, or runtime session were used. Updated the Capsule report and project state.
+
+## Capsule food-unit synthetic validation
+
+Extended `tools/capsule_resume_test.c` with a synthetic child dispatcher for `$82:C492` and a no-op success child for the follow-up refresh call. Direct tests of `$82:CBAF` cover all seven selected IDs, odd/even particle counters, meter saturation at `$20`, and the `$1F` increment boundary. The strict C11 warnings-as-errors build against libraries from the separate workspace checkout at the exact pinned root revision passed; the harness reports 241 checks. Updated the README, coverage ledger, project state, and Capsule report. The integrated feeding/menu/animation flow, original table values, and ROM behavior remain untested.

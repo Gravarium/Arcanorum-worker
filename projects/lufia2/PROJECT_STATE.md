@@ -517,3 +517,7 @@ The `$83:9E31` generator entry consumes 1–32 main-RNG bytes from `(DP $40 & $1
 ## Capsule feeding continuation follow-up
 
 The source call sequence from item selection through ordinary tier handling, food description, particle application, selected meter check, and possible form advancement is now joined. Ordinary-route item removal precedes classification/tier handling; accepted food reaches `$82:CBD2` and `$82:CB10`, particle updates cap the meter at `$20`, and the form path is taken only after the caller reads exact `$20`. Successful special-form food uses a separate eligibility/table path and removes the item only after a match. Data tables and rendered/runtime timing remain open. See the feeding continuation subsection in [the Capsule report](research/capsule-monster-data-growth-and-feeding.md). No new ROM/runtime test was run.
+
+## Capsule food-unit synthetic validation
+
+Extended the archived capsule harness with a synthetic child dispatcher for `$82:C492` and `$82:D150`, then directly exercised `Lufia2CapsuleApplyFoodUnit`. A strict `-Wall -Wextra -Wpedantic -Werror` compile against the pinned-source build cache succeeded; all 241 checks passed. New assertions cover all seven ID-to-meter offsets, odd/even particle-counter behavior, `$1F→$20` increment, and no increase above `$20` while staged amount drains. This is a unit-level synthetic test, not the integrated menu/animation path or a ROM runtime check.
