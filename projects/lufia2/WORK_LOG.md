@@ -1259,3 +1259,8 @@ Traced the option screen at `$82:BF13` and inline dispatch at `$82:803D`. Row ha
 ## CONFIG sound-setting command path
 
 Joined the corrected option target `$82:BFAD` to the SPC port request. `ChangeOption` toggles bit 0 at `$7E:0B54`, calls `$80:9623` with that byte, and `Lufia2SoundDriverWrite0D` writes the value to `$2140`, sends mode `$0D` to `$2142/$2143`, then waits via `$80:9A0A`. The exact setting label/audible interpretation and SPC response timing remain open. Updated audio report and coverage; no ROM/runtime check or extra test.
+
+
+## Save erase then checksum-validation path
+
+Corrected the `$80:9037` label: it is the four-slot save validator, called immediately after the erase branch writes zero across 8 KiB of memory-mapped SRAM. It visits slots 3, 2, 1, 0; a checksum mismatch routes through `$80:911C` (`Lufia2ClearGameFile`) and writes empty header `$F0` at that slot's first byte. The validator records one carry-derived bit per processed slot. Exact checksum outcomes for all-zero contents and host persistence remain unverified. Updated save-flow report, coverage, and project state; no ROM/runtime test.

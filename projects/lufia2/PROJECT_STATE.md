@@ -641,3 +641,8 @@ Traced the malformed CONFIG path into `$82:B3AD`. `$82:BF13` (`Lufia2MenuRunOpti
 ## CONFIG sound setting to SPC port request
 
 Traced the correct `$82:BFAD` CONFIG sound target alongside the misdispatch. It toggles bit 0 of `$7E:0B54`, passes the new byte to `$80:9623` (`Lufia2SoundDriverWrite0D`), writes that byte to `$2140`, publishes mode `$0D` to `$2142/$2143`, then waits through `$80:9A0A` before options refresh. Exact audible meaning, original-ROM interaction, and SPC timing remain unverified. Updated audio report and coverage. Source-only trace; no additional test was needed.
+
+
+## Erase path validation service correction
+
+Corrected the save erase report: `$80:9037` is `Lufia2ValidateSaveFiles`, not a host SRAM-write service. After `$82:EE28` zeroes `$700000..$701FFF`, the validator checks four files from slot 3 down to slot 0. It calls `$80:90E5` for each checksum; on mismatch it calls `$80:911C`, which clears the work buffer and writes `$F0` to that slot's first SRAM byte. Its direct-page invalid-file byte is updated by one rotate per slot. The exact all-zero checksum results are not inferred. Updated save-flow report and persistence coverage; no runtime validation.

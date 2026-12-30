@@ -50,9 +50,9 @@ The separate slot-action path checks whether the selected slot is present. One b
 
 ### Erase path
 
-`Lufia2SaveRunEraseSelection` builds a two-choice confirmation display, initializes list selection to zero, and polls the menu input loop. Input code 3 leaves the prompt; code 2 advances the confirmation selection. When the current list index is nonzero, the routine leaves the erase path. When it is zero, the routine increments the confirmation selection; after the second qualifying selection it zeroes the entire `$700000..$701FFF` range (8 KiB), calls the SRAM service at `$80:9037`, clears two input-mask words to `$8080`, waits, then returns to the menu.
+`Lufia2SaveRunEraseSelection` builds a two-choice confirmation display, initializes list selection to zero, and polls the menu input loop. Input code 3 leaves the prompt; code 2 advances the confirmation selection. When the current list index is nonzero, the routine leaves the erase path. When it is zero, the routine increments the confirmation selection; after the second qualifying selection it zeroes the entire `$700000..$701FFF` range (8 KiB), calls `$80:9037` (`Lufia2ValidateSaveFiles`), clears two input-mask words to `$8080`, waits, then returns to the menu.
 
-This establishes that the source's confirmed erase branch clears the full 8 KiB SRAM window, not only one 2 KiB slot. It does not establish the visible prompt wording, which confirmation row corresponds to a displayed label, or behavior if the host SRAM service fails.
+`Lufia2ValidateSaveFiles` sets the selected-file index to 3 and checks slots in descending order through 0. For each slot it calls `$80:90E5` (`Lufia2ValidateSaveFileChecksum`); on checksum mismatch (carry set), it calls `$80:911C` (`Lufia2ClearGameFile`), which clears the save work buffer and writes empty-header byte `$F0` at that slot's first SRAM byte. The validator rotates one invalid/valid carry bit into its direct-page invalid-file byte after each slot. This means the confirmed erase sequence is “zero 8 KiB → checksum-validate four slots → mark each mismatching slot with `$F0`,” not a call to a host SRAM-write API. Whether an all-zero erased record mismatches for every slot depends on the traced decoder/checksum input and is not asserted here. The exact menu prompt wording, label-to-row mapping, and persistence of these memory-mapped SRAM writes to a host file remain separate questions.
 
 ### Load caller and record decode
 
@@ -97,7 +97,7 @@ These source links explain more of the call sequence, but the remaining helper t
 
 - Internal menu input codes are not player-facing labels.
 - Text pointers, exact YES/NO row labels, slot-empty wording, and confirmation prompt text are not recovered in this report.
-- Full call graph and file-specific behavior behind all child boundaries (`$82:EFC5`, SRAM service routines, load callbacks, and name-entry effects) require separate traces.
+- Full call graph and file-specific behavior behind all child boundaries (`$82:EFC5`, host SRAM persistence, load callbacks, and name-entry effects) require separate traces.
 - Save/load behavior against a real SRAM fixture, interrupted writes, and host I/O failure injection were not tested.
 - This report does not validate title selection, continue/new-game reset behavior, or every load-slot path against original ROM data.
 
