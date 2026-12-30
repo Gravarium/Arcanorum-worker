@@ -74,6 +74,8 @@ Actual-VM fixtures seed selected Capsule ID 1, form 2, and packed ability word `
 
 Additional `$40` actual-VM fixtures test each one-hot source bit 0–15 against forms 1–6. The output matches `(packed >> (3 * (form - 1))) & 7`, including the final one-bit group at form 6. With `$FFFF`, form 6 returns `$01`; forms 7 and 255 return zero after the repeated three-bit shifts. This exhausts the packed-word bit positions for the tested positive forms; it does not establish retail flag values or reachable forms.
 
+The one-byte `$40` output selector also uses the shared variable writer. With bit 7 clear, selector `$7F` writes word `$0005` to the last global variable at `$7F:F50C`. With bit 7 set, selector `$80` writes to the selected local base `$BE` plus offset 0 at `$7E:0115`; selector `$FF` uses the other local base `$C1` and local index `$7F`, writing at `$7E:0313`. Fixtures distinguish battle script context `$0A13` (used to build the local bases) from local-base choice `$0A52`. These seeded table/base routes verify selector arithmetic and writes only; actual battler-local base contents and authored selectors remain open.
+
 ## Limits
 
 This closes operand length for the handlers listed above, not their complete game semantics. Table values, authored script occurrences, ROM-backed script samples, and all other battle opcode families remain open. No raw ROM or runtime comparison was performed.

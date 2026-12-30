@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Capsule ability variable selectors
+
+Added actual-VM `$40` writer cases for global selector `$7F` and local selectors `$80/$FF`. They write `$0005` to `$7F:F50C` and seeded destinations `$7E:0115/$7E:0313`. Fixtures seed script context `$0A13` separately from local-base choice `$0A52`, confirming the two source roles. The battle VM harness passes 501 scenarios; aggregate runner passes 51 C harnesses plus resource smoke. Retail actor bases and selector occurrences remain unverified.
+
 ## 2026-12-30 — Capsule ability group extraction
 
 Added actual-VM `$40` checks for every one-hot packed source bit 0–15 across forms 1–6. Outputs match the recovered three-bit group slice; `$FFFF` at forms 6, 7, and 255 yields `$01`, `$00`, `$00`. These validate source arithmetic with synthetic words, not retail flags or reachable form range. The battle VM harness passes 498 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke.
