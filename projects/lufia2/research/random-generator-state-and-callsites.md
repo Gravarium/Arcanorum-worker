@@ -13,7 +13,7 @@ Source: `lib/lufia2-decomp/src/system/random.c`, WRAM definitions in `system/wra
 - A draw increments the byte index. If it reaches 55, one refill occurs and index becomes 0. The output is the table byte at that index. Thus the first draw after seed initialization triggers another refill because initialization leaves index 54.
 - The scaled-byte routine writes the low byte of A to SNES `$4202`, gets the next table byte, writes it to `$4203`, and returns the product's high byte from `$4217`. For a bound (n), the observed operation is `floor(n * random_byte / 256)`; it consumes one draw and yields 0 through (n-1) for (1 leq n leq 255). Since 256 is not generally divisible by n, this multiply-high mapping can have small bucket-count differences.
 - The byte and scaled routines preserve status, X, Y, and DBR through their stack path and execute in 8-bit accumulator/index mode internally. This width handling is part of the call contract.
-- `tools/random_scale_exhaustive_test.c` drives the pinned `$80:8299` helper for every bound 1–255 and input byte 0–255. All 65,280 synthetic cases matched `floor(bound × byte / 256)`, advanced the index once, and restored the stack and width state. The test models the multiplier high byte and does not check hardware timing or the original ROM stream.
+- `tools/random_scale_exhaustive_test.c` drives the pinned `$80:8299` helper for every bound 1–255 and input byte 0–255. All 65,280 synthetic cases matched `floor(bound × byte / 256)`, advanced the index once, and restored the stack and width state; the bound-100 / output-below-40 predicate accepted 103 of 256 raw bytes. The test models the multiplier high byte and does not check hardware timing or the original ROM stream.
 
 ### Boot seed evidence
 

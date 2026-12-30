@@ -49,6 +49,7 @@ int main(void) {
     Lufia2Memory memory;
     Lufia2CpuState cpu;
     unsigned checks = 0u;
+    unsigned special_encounter_accepts = 0u;
 
     bus.bytes = (uint8_t *)calloc(BUS_SIZE, 1u);
     if (!bus.bytes) return 2;
@@ -61,6 +62,8 @@ int main(void) {
             bus.bytes[WRAM_RANDOM_INDEX] = 0u;
             Lufia2RandomScale(&memory, &cpu);
             const uint8_t expected = (uint8_t)((bound * random_byte) >> 8);
+            if (bound == 100u && expected < 40u)
+                special_encounter_accepts++;
             if ((uint8_t)cpu.accumulator != expected ||
                 bus.bytes[WRAM_RANDOM_INDEX] != 1u || cpu.stack != 0x1ff0u ||
                 !cpu.accumulator_is_8_bit || cpu.index_is_8_bit) {
@@ -78,7 +81,15 @@ int main(void) {
         }
     }
 
-    printf("random scale exhaustive checks: %u passed\n", checks);
+    if (special_encounter_accepts != 103u) {
+        fprintf(stderr, "bound-100 / threshold-40 accepts %u bytes, expected 103\n",
+                special_encounter_accepts);
+        free(bus.bytes);
+        return 1;
+    }
+
+    printf("random scale exhaustive checks: %u passed; special gate accepts %u/256\n",
+           checks, special_encounter_accepts);
     free(bus.bytes);
     return 0;
 }

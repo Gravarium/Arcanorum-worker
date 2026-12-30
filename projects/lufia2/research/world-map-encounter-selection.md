@@ -29,7 +29,7 @@ After choosing a group it reads the current tile's world-map class through `$86:
 
 ## Special encounter branch
 
-When `$7E:09E1` is nonzero, the code uses special encounter selection instead of region weights. A nonzero lock byte at `$7E:09E0` rejects. Unless previous count is `$FF`, it resets current count to zero and draws with bound 100. `$80:8299` returns the high byte of the SNES 8×8 product `random_byte × bound`, so the result is 0–99. The 8-bit compare uses decimal 40 (`$28`): results `$28..$63` are rejected, and `$00..$27` are accepted (40 possible scaled output values). Since the helper scales one uniform byte as `floor(random × 100 / 256)`, the accepted raw random-byte values are 0–102, giving `103/256` of byte inputs, not exactly 40%. A previous `$FF` skips this gate.
+When `$7E:09E1` is nonzero, the code uses special encounter selection instead of region weights. A nonzero lock byte at `$7E:09E0` rejects. Unless previous count is `$FF`, it resets current count to zero and draws with bound 100. `$80:8299` returns the high byte of the SNES 8×8 product `random_byte × bound`, so the result is 0–99. The 8-bit compare uses decimal 40 (`$28`): results `$28..$63` are rejected, and `$00..$27` are accepted (40 possible scaled output values). Since the helper scales one uniform byte as `floor(random × 100 / 256)`, the accepted raw random-byte values are 0–102, giving `103/256` of byte inputs, not exactly 40%. The synthetic exhaustive check in [`random_scale_exhaustive_test.c`](../tools/random_scale_exhaustive_test.c) confirms that the bound-100/threshold-40 combination accepts 103 of all 256 raw byte values. A previous `$FF` skips this gate.
 
 ### Shared vehicle-state aliases
 
