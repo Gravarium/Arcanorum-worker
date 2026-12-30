@@ -187,7 +187,7 @@ A synthetic-bus harness exercises the extracted stepping API `Lufia2FieldEventTi
 
 ## Full-tick multi-slot dispatch harness
 
-`tools/event_timer_tick_dispatch_test.c` calls `Lufia2FieldEventTimerTick` with two synthetic armed slots (`$81`), each pointing to a one-byte `$00` end script in bank `$90`. The opcode table maps `$00` to the source handler `$80:CC42`. A recording memory bus verifies the order of writes within the same full tick: slot 0 decrements to `$80`, slot 0's script ends and clears its timer, then slot 1 decrements and ends. The timer tick returns at `$80:CC25`, both timers are clear, and the emulated stack is restored. Ten assertions pass. This demonstrates that two due slots can actually resume in one call through the current source implementation; the scripts and pointers are synthetic and do not establish authored ROM usage or frame cadence.
+`tools/event_timer_tick_dispatch_test.c` calls `Lufia2FieldEventTimerTick` with all eight synthetic armed slots (`$81`), each pointing to a one-byte `$00` end script in bank `$90`. The opcode table maps `$00` to the source handler `$80:CC42`. A recording memory bus verifies 16 timer writes in ascending slot order: each slot decrements to `$80`, its script runs and clears the timer, then the next slot resumes in that same tick. The timer tick returns at `$80:CC25`, all eight timers are clear, and the emulated stack is restored. Six grouped assertions pass. This demonstrates that all eight due slots can resume in one call through the current source implementation; the scripts and pointers are synthetic and do not establish authored ROM usage or frame cadence.
 
 ## Point-offset opcodes `$83/$84`
 

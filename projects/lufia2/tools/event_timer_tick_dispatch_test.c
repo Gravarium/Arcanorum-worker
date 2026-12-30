@@ -9,14 +9,12 @@ enum {
     SLOT_POINTERS = 0x7fd134u,
     SLOT_TIMERS = 0x7fd18cu,
     OPCODE_TABLE = 0x80e5a4u,
-    SCRIPT_0 = 0x908000u,
-    SCRIPT_1 = 0x908100u
 };
 
 typedef struct Bus {
     uint8_t *bytes;
-    uint32_t timer_writes[16];
-    uint8_t timer_values[16];
+    uint32_t timer_writes[64];
+    uint8_t timer_values[64];
     unsigned timer_write_count;
 } Bus;
 
@@ -29,11 +27,12 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     Bus *bus = context;
     address &= 0x00ffffffu;
     bus->bytes[address] = value;
-    if (address >= SLOT_TIMERS && address < SLOT_TIMERS + 8u &&
-        bus->timer_write_count < 16u) {
+    if (address >= SLOT_TIMERS && address < SLOT_TIMERS + 8u) {
         const unsigned at = bus->timer_write_count++;
-        bus->timer_writes[at] = address;
-        bus->timer_values[at] = value;
+        if (at < 64u) {
+            bus->timer_writes[at] = address;
+            bus->timer_values[at] = value;
+        }
     }
 }
 
@@ -59,34 +58,39 @@ int main(void) {
     cpu.program_bank = 0x80u;
     cpu.accumulator_is_8_bit = 1u;
 
-    /* Two synthetic slot scripts each execute opcode $00 (end). */
+    /* All eight synthetic slot scripts each execute opcode $00 (end). */
     Write16(&bus, OPCODE_TABLE, 0xcc42u);
-    Write(&bus, SCRIPT_0, 0x00u);
-    Write(&bus, SCRIPT_1, 0x00u);
-    Write16(&bus, SLOT_POINTERS, 0x8000u);
-    Write(&bus, SLOT_POINTERS + 2u, 0x90u);
-    Write16(&bus, SLOT_POINTERS + 3u, 0x8100u);
-    Write(&bus, SLOT_POINTERS + 5u, 0x90u);
-    Write(&bus, SLOT_TIMERS, 0x81u);
-    Write(&bus, SLOT_TIMERS + 1u, 0x81u);
+    for (unsigned slot = 0u; slot < 8u; ++slot) {
+        const uint16_t script = (uint16_t)(0x8000u + 0x100u * slot);
+        const uint32_t script_address = 0x900000u | script;
+        Write(&bus, script_address, 0x00u);
+        Write16(&bus, SLOT_POINTERS + 3u * slot, script);
+        Write(&bus, SLOT_POINTERS + 3u * slot + 2u, 0x90u);
+        Write(&bus, SLOT_TIMERS + slot, 0x81u);
+    }
     bus.timer_write_count = 0u;
 
     const Lufia2ExecutionResult result = Lufia2FieldEventTimerTick(&memory, &cpu);
     int failures = 0;
     failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED, "tick returns normally");
     failures |= Check(result.pc == 0x80cc25u, "tick returns at $80:CC25");
-    failures |= Check(bus.bytes[SLOT_TIMERS] == 0u, "slot 0 script ends");
-    failures |= Check(bus.bytes[SLOT_TIMERS + 1u] == 0u, "slot 1 script ends");
-    failures |= Check(bus.timer_write_count == 4u, "exactly four timer writes");
-    failures |= Check(bus.timer_writes[0] == SLOT_TIMERS && bus.timer_values[0] == 0x80u,
-                      "slot 0 decrements first");
-    failures |= Check(bus.timer_writes[1] == SLOT_TIMERS && bus.timer_values[1] == 0u,
-                      "slot 0 ends before slot 1 resumes");
-    failures |= Check(bus.timer_writes[2] == SLOT_TIMERS + 1u && bus.timer_values[2] == 0x80u,
-                      "slot 1 decrements second");
-    failures |= Check(bus.timer_writes[3] == SLOT_TIMERS + 1u && bus.timer_values[3] == 0u,
-                      "slot 1 ends in the same tick");
-    failures |= Check(cpu.stack == 0x1ff0u, "stack restored after both scripts");
+    int timers_clear = 1;
+    for (unsigned slot = 0u; slot < 8u; ++slot)
+        timers_clear = timers_clear && bus.bytes[SLOT_TIMERS + slot] == 0u;
+    failures |= Check(timers_clear, "all eight scripts end and disarm");
+    failures |= Check(bus.timer_write_count == 16u, "exactly sixteen timer writes");
+    int writes_ordered = bus.timer_write_count == 16u;
+    for (unsigned slot = 0u; slot < 8u; ++slot) {
+        const unsigned at = 2u * slot;
+        writes_ordered = writes_ordered &&
+            bus.timer_writes[at] == SLOT_TIMERS + slot &&
+            bus.timer_values[at] == 0x80u &&
+            bus.timer_writes[at + 1u] == SLOT_TIMERS + slot &&
+            bus.timer_values[at + 1u] == 0u;
+    }
+    failures |= Check(writes_ordered,
+                      "each slot decrements and ends before the next resumes");
+    failures |= Check(cpu.stack == 0x1ff0u, "stack restored after all scripts");
     if (failures) {
         fprintf(stderr, "tick result flow=%u pc=%06x dispatches=%u writes=%u\n",
                 (unsigned)result.flow, (unsigned)result.pc,
@@ -94,7 +98,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("event timer tick dispatch checks: 10 passed");
+    puts("event timer tick dispatch checks: 6 passed (all eight due slots)");
     free(bus.bytes);
     return 0;
 }

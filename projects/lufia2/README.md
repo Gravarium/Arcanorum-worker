@@ -276,14 +276,14 @@ The local run passed all 2,060 checks. It is separate from CTest, which register
 
 ## Reproducible full event timer tick check
 
-`tools/event_timer_tick_dispatch_test.c` calls the full `Lufia2FieldEventTimerTick` implementation with two synthetic `$81` timers and two synthetic one-byte end scripts. Its recording bus checks the exact within-tick timer write order, both script-end disarms, the returned PC, and stack restoration (ten assertions). It demonstrates the two-slot same-tick path in the current source model; it does not identify authored scripts or verify original-ROM frame cadence.
+`tools/event_timer_tick_dispatch_test.c` calls the full `Lufia2FieldEventTimerTick` implementation with all eight timers set to synthetic `$81` and one-byte end scripts in each slot. Its recording bus checks the 16 timer writes in ascending slot order, all eight script-end disarms, the returned PC, and stack restoration (six grouped assertions). It demonstrates the full eight-slot same-tick path in the current source model; it does not identify authored scripts or verify original-ROM frame cadence.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/event_timer_tick_dispatch_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-event-timer-tick-test
 build/lufia2-event-timer-tick-test
 ```
 
-The current run passed all ten checks.
+The current run passed all six grouped checks.
 
 ## Reproducible four-slot party membership checks
 
@@ -572,7 +572,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 48 `*_test.c` harnesses and the resource-codec smoke program passed (49 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 50 `*_test.c` harnesses and the resource-codec smoke program passed (51 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
@@ -601,4 +601,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 258 assertions. The latest aggregate runner passes 49 C harnesses plus the resource-codec smoke executable (50 executables total).
+The current run passed all 258 assertions. The latest aggregate runner passes 50 C test harnesses plus the resource-codec smoke executable (51 executables total).

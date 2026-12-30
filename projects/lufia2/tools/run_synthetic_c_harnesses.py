@@ -65,7 +65,7 @@ def main() -> int:
         for failure in failures:
             print(failure)
         return 1
-    print(f"C harnesses passed: {len(sources)}")
+    print(f"C test harnesses passed: {len(sources) - 1}; resource-codec smoke passed: 1; total C programs: {len(sources)}")
     return 0
 
 

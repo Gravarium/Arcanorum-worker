@@ -1,24 +1,28 @@
 # Work log
 
+## 2026-12-30 — Exercise all due event timers in one tick
+
+Expanded the timer tick integration harness from two to eight synthetic `$81` slots, each with a bank-$90 end script. The bus captures all 16 timer writes in ascending slot order, verifies every timer clears, and checks return PC and stack restoration. Six grouped assertions pass; the full aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). This is synthetic script/runtime-source evidence, not authored ROM scheduling or frame-cadence validation.
+
 ## 2026-12-30 — Cover all current slots for event opcode `$63`
 
-Expanded the active-slot start/end harness from two current-slot examples to all eight positions. With all eight timers armed, opcode `$63` always stages the new event in wrapped slot 0 before `EventOpEnd` clears the original current slot. The test checks the complete timer array and pointer table for each case and passes 32 grouped assertions; aggregate runner passes 51 C harnesses plus resource smoke. Event data remains synthetic and authored reachability is unknown.
+Expanded the active-slot start/end harness from two current-slot examples to all eight positions. With all eight timers armed, opcode `$63` always stages the new event in wrapped slot 0 before `EventOpEnd` clears the original current slot. The test checks the complete timer array and pointer table for each case and passes 32 grouped assertions; aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). Event data remains synthetic and authored reachability is unknown.
 
 ## 2026-12-30 — Cover all event allocator slots
 
-Extended the `$80:E722` event-start harness with one first-free case at each slot index 0–7. Every earlier slot is armed; the selected slot is `$7F`; the harness verifies allocation publication, key and context copy, and preservation of earlier timers. The start-list harness passes 18 checks; the aggregate runner passes 51 C harnesses plus resource smoke. The event lists are synthetic, so campaign event records and ordinary slot occupancy remain open.
+Extended the `$80:E722` event-start harness with one first-free case at each slot index 0–7. Every earlier slot is armed; the selected slot is `$7F`; the harness verifies allocation publication, key and context copy, and preservation of earlier timers. The start-list harness passes 18 checks; the aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). The event lists are synthetic, so campaign event records and ordinary slot occupancy remain open.
 
 ## 2026-12-30 — Exhaust event timer byte transitions
 
-Extended `event_timer_step_test.c` over every 8-bit initial timer value at all eight timer-slot positions (2,048 cases). Only `$81` reaches the due handoff after becoming `$80`; other armed bytes decrement, `$80` disarms to `$7F`, and unarmed bytes remain unchanged. The timer-step harness now passes 2,060 checks; the aggregate runner passes 51 C harnesses plus resource smoke. This verifies the reconstructed step contract on synthetic memory, not map-script reachability or real-time cadence.
+Extended `event_timer_step_test.c` over every 8-bit initial timer value at all eight timer-slot positions (2,048 cases). Only `$81` reaches the due handoff after becoming `$80`; other armed bytes decrement, `$80` disarms to `$7F`, and unarmed bytes remain unchanged. The timer-step harness now passes 2,060 checks; the aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). This verifies the reconstructed step contract on synthetic memory, not map-script reachability or real-time cadence.
 
 ## 2026-12-30 — Exhaust event point-index byte arithmetic
 
-Extended the `$9D/$9E` actual-interpreter harness across all 256 third-operand byte values in both copy directions, using the `$FB` value passthrough. This covers all 256 calculated 8-bit point indexes under `($FB-$E0 + addend) mod 256`; the harness now passes 516 checks. Aggregate runner passes 51 C harnesses plus resource smoke. Computed indexes outside the declared 64-entry point tables are synthetic address checks only; original script usage and runtime memory safety remain unknown.
+Extended the `$9D/$9E` actual-interpreter harness across all 256 third-operand byte values in both copy directions, using the `$FB` value passthrough. This covers all 256 calculated 8-bit point indexes under `($FB-$E0 + addend) mod 256`; the harness now passes 516 checks. Aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). Computed indexes outside the declared 64-entry point tables are synthetic address checks only; original script usage and runtime memory safety remain unknown.
 
 ## 2026-12-30 — Exercise battle division by zero
 
-Added actual-VM zero-divisor cases for unsigned `$55` with dividend 1 and signed `$10` with positive dividend 20. Inspected the pinned `snesrecomp` `runner/src/snes/snes.c` handler: `$4206=0` sets the quotient to `$FFFF` and the remainder to the dividend, confirming the fixture's model. The game's two-stage 24/8 helper stores `$FEFF` in both fixtures. Updated the scenario-count guard so new cases must pass, not just print a failure. The VM harness passes 756 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. No physical SNES or ROM test was performed.
+Added actual-VM zero-divisor cases for unsigned `$55` with dividend 1 and signed `$10` with positive dividend 20. Inspected the pinned `snesrecomp` `runner/src/snes/snes.c` handler: `$4206=0` sets the quotient to `$FFFF` and the remainder to the dividend, confirming the fixture's model. The game's two-stage 24/8 helper stores `$FEFF` in both fixtures. Updated the scenario-count guard so new cases must pass, not just print a failure. The VM harness passes 756 scenarios; the aggregate runner passes 50 C test harnesses plus resource smoke (51 programs total). No physical SNES or ROM test was performed.
 
 ## 2026-12-30 — Record the runtime reset write set
 
