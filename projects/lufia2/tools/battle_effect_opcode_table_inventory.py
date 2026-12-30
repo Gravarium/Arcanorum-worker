@@ -121,6 +121,7 @@ def collect(source_root: Path) -> dict:
         rows.append({
             "opcode": opcode,
             "target": f"{TABLE_BANK:02X}:{target:04X}",
+            "listing_entry_bytes": image[target_offset:target_offset + 2].hex(" ").upper(),
             "function_names": names.get(target, []),
             "default_handler": target == DEFAULT_HANDLER,
             "game_data_run": find_run(runs, target_offset),
@@ -140,7 +141,11 @@ def collect(source_root: Path) -> dict:
         "default_entry_count": sum(target == DEFAULT_HANDLER for target in words),
         "named_unique_targets": sum(target in names for target in unique),
         "unjoined_targets": [
-            {"target": row["target"], "game_data_run": row["game_data_run"]}
+            {
+                "target": row["target"],
+                "listing_entry_bytes": row["listing_entry_bytes"],
+                "game_data_run": row["game_data_run"],
+            }
             for row in unjoined_rows
         ],
         "rows": rows,
@@ -171,7 +176,8 @@ def main() -> int:
         if data["unjoined_targets"]:
             details = ", ".join(
                 f"{row['target']} ({row['game_data_run']['kind_name']} run "
-                f"{row['game_data_run']['index']})"
+                f"{row['game_data_run']['index']}, listing bytes "
+                f"{row['listing_entry_bytes']})"
                 for row in data["unjoined_targets"]
             )
             print("unjoined targets: " + details)

@@ -33,6 +33,11 @@ class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
             [row["game_data_run"]["index"] for row in inventory["unjoined_targets"]],
             [220] * 9 + [222],
         )
+        self.assertEqual(
+            [row["listing_entry_bytes"] for row in inventory["unjoined_targets"]],
+            ["00 C2", "00 5A", "00 A7", "00 A9", "00 A7", "00 A9",
+             "00 00", "00 80", "80 FE", "00 A9"],
+        )
 
 
 if __name__ == "__main__":
