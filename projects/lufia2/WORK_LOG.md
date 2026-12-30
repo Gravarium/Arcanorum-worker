@@ -956,3 +956,7 @@ Followed event opcode IDs `$5A..$5D` through `field_event_actors.c` and `field_e
 ## Push operand consumer trace
 
 Followed the event push handler's second byte through DP `$22` to the shared push routine's write to actor field `$7F:E4DE`, then to `actor_secondary.c` at `$83:DC78`. There it is added to the actor's walk-counter byte before progress checks. Updated the event and movement reports with this concrete consumer and retained a neutral field name. No authored byte values or runtime movement timing were validated.
+
+## Listed-actor event step path
+
+Traced event IDs `$97..$9A` through `EventOpStepActor`. One raw operand is biased by `$4F` and resolved by `Lufia2EventFindActorId`; the selected actor's tile coordinates are copied to probe bytes, adjusted by one cardinal cell, and staged in actor claimed-coordinate arrays. The handler sets `$7E:070A=$20`, clears actor-state bit 0, zeros the primary timer, and reloads the actor primary script. It has no direct call to the regular directional collision helper or push validator, so collision behavior after this boundary remains open. Updated the event-dispatch and movement reports. No ROM/script data or runtime case was used.
