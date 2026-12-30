@@ -201,6 +201,54 @@ static int RunWaitCounterHandoff(void) {
     return ok;
 }
 
+static int RunLivingMaskCase(uint8_t incoming_mask, uint16_t table_base,
+                             const uint16_t *record_pointers,
+                             const uint8_t *statuses, size_t count,
+                             uint8_t expected_mask) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x4du);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x4du, 0xbe56u);
+    Write(&bus, 0x7ff450u, incoming_mask);
+    for (size_t index = 0u; index < count; ++index) {
+        Write16(&bus, 0x7e0000u + table_base + 2u * (uint32_t)index,
+                record_pointers[index]);
+        if (record_pointers[index] != 0u)
+            Write(&bus, 0x7e0000u + record_pointers[index] + 0x0fu,
+                  statuses[index]);
+    }
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read(&bus, 0x7ff450u) == expected_mask &&
+        Read16(&bus, 0x7e00bbu) == 0x8002u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM LIVING_MASK failed: flow=%u pc=$%06X mask=$%02X expected=$%02X cursor=$%04X\n",
+            result.flow, result.pc, Read(&bus, 0x7ff450u), expected_mask,
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -247,12 +295,25 @@ int main(void) {
     for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
         passed += (unsigned)RunCase(&cases[index]);
     passed += (unsigned)RunWaitCounterHandoff();
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 1u) {
+    {
+        static const uint16_t party_pointers[5] = {
+            0x1000u, 0x1020u, 0u, 0x1060u, 0x1080u};
+        static const uint8_t party_statuses[5] = {0u, 0x04u, 0u, 0u, 0x04u};
+        static const uint16_t enemy_pointers[6] = {
+            0x1100u, 0x1120u, 0x1140u, 0u, 0x1180u, 0x11a0u};
+        static const uint8_t enemy_statuses[6] = {
+            0u, 0x04u, 0u, 0u, 0u, 0u};
+        passed += (unsigned)RunLivingMaskCase(0x1fu, 0x0a64u,
+            party_pointers, party_statuses, 5u, 0x09u);
+        passed += (unsigned)RunLivingMaskCase(0xb9u, 0x0a6eu,
+            enemy_pointers, enemy_statuses, 6u, 0xb1u);
+    }
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 3u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 1u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 3u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, and popup paths)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, and living-mask paths)\n",
            passed);
     return 0;
 }
