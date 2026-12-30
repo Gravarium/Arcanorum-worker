@@ -566,3 +566,14 @@ cmake --build build/lufia2-decomp --parallel 2 --target lufia2_decomp
 python3 projects/lufia2/tools/run_synthetic_c_harnesses.py
 python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v
 ```
+
+## Reproducible Capsule growth arithmetic checks
+
+`tools/capsule_stat_growth_test.c` calls the actual `$82:D31C` growth accumulator with a synthetic rate table. It compares all six stat rows, four form values, and levels 1–99 against the source-derived 16-bit reference formula, including the 16-level table groups and form-dependent shifts. It passes 9,504 assertions across 2,376 combinations. Table rates are synthetic; this does not establish the original Capsule stat curves.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/capsule_stat_growth_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-capsule-growth-test
+build/lufia2-capsule-growth-test
+```
+
+The current run passed all 9,504 assertions.

@@ -21,6 +21,14 @@ Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, in
 
 From the shared stat formula, those six populated base offsets feed derived outputs `$25,$2D,$2F,$31,$33,$35`, with the corresponding cleared modifier fields. This is a source-level code reuse and layout join. The capsule builder does not populate record offset `$53` in this six-value loop, so `$27` (the party maximum-MP output) is not explained by this path; do not infer its value or a Capsule MP mechanic. The source also computes `$29/$2B` from other totals and modifier words as part of the shared routine, but the Capsule UI meaning of those outputs is not established here. Exact growth/base bytes remain unavailable without the original ROM.
 
+### Growth-rate grouping and integer order
+
+`Lufia2CapsuleAccumulateStatGrowth` (`$82:D31C`) starts with the requested stat row multiplied by 8 and iterates growth counters from 1 through `level - 1`. For each counter, the table index is `stat * 8 + floor(counter / 16)`. It loads one byte from `$A6:F420 + index`, then compares the group number (not the raw counter) with the selected form: groups below the form keep the full byte; a matching group is shifted right once; a later group is shifted right twice, one bit at a time. Each scaled byte is added to a 16-bit sum. The stored growth contribution is the final 16-bit sum shifted right four bits.
+
+For the source caller's six stat rows, forms 1–4, and the level range 1–99, the largest used index is 46 (`stat 5`, counter 98, group 6). The row stride of eight means 48 bytes are structurally addressed by the six-row layout, while element 7 of each row is not reached for levels capped at 99. The routine itself does not clamp its stat or form inputs; these caller/value limits must not be generalized to arbitrary direct entry state. Exact table byte values and their authored curve remain unavailable.
+
+`tools/capsule_stat_growth_test.c` compares the actual routine against this byte/word reference model for all 6 stat rows × 4 forms × 99 levels (2,376 synthetic combinations; 9,504 assertions including return/width/stack checks). It covers the zero-growth level-1 case and the 15/16, 31/32, and upper-level group transitions through level 99 with deterministic synthetic rates. This validates the extracted arithmetic and source call contract, not original growth values or gameplay progression.
+
 ### Post-battle random skill learning
 
 The source caller is `ResultAwardCapsuleExperience` in `battle_results.c`, reached once after the Capsule experience/level-up loop completes. It skips `$82:CD1F` when `$7E:0A7F` has its negative bit set or the selected Capsule battler has `BATTLE_STATUS_DOWNED`. For an eligible Capsule it invokes `Lufia2CapsuleTryLearn` once, independent of how many level-up iterations just ran. A carry-clear result takes the skill-message path; carry set skips that message.

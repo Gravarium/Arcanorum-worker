@@ -1702,3 +1702,7 @@ After finding the preconfigured `build/audit-linux-runtime-gl` tree in the archi
 ## Menu party capacity and mutation harness
 
 Added `tools/party_menu_membership_capacity_test.c` around the source implementations of `Lufia2PartyAddMenuMember`, `Lufia2PartyRemoveMenuMember`, and `Lufia2PartyPointers`. Its 27 assertions verify four successful inserts and record-pointer lookups, duplicate and fifth-member rejection, middle removal with compaction/pointer rebuild, and the routine's final-member guard (the sole remaining ID/count/pointer stay unchanged on rejection). All fixture IDs and pointer-table values are synthetic. Updated the membership report, README, coverage index, and project state.
+
+## Capsule growth arithmetic harness
+
+Added `tools/capsule_stat_growth_test.c` for `$82:D31C`. Source tracing shows each counter uses `counter >> 4` as its growth-table group and compares that group with the selected form before applying zero, one, or two sequential right shifts to the byte rate. The routine accumulates in a 16-bit direct-page sum and stores the result after four right shifts. A synthetic reference model checks six stat rows × four forms × levels 1–99; all 9,504 assertions across 2,376 combinations pass. This does not supply original rates or establish the authored growth curves. Updated the Capsule report, README, coverage index, and project state.
