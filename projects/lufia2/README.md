@@ -90,6 +90,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Shop sale lock synthetic harness](tools/item_shop_sell_lock_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
+- [Spell menu stable-partition synthetic harness](tools/spell_menu_stable_partition_test.c)
 - [Battle script opcode and handler ledger](research/battle-script-opcode-ledger.md)
 - [Battle opcode table and handler join](research/battle-opcode-table-listing-and-handler-join.md)
 - [Battle script internal handoff boundaries](research/battle-script-internal-handoff-boundaries.md)
@@ -566,7 +567,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 46 `*_test.c` harnesses and the resource-codec smoke program passed (47 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 47 `*_test.c` harnesses and the resource-codec smoke program passed (48 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
@@ -595,4 +596,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 258 assertions. The latest aggregate runner passes 46 C harnesses plus the resource-codec smoke executable.
+The current run passed all 258 assertions. The latest aggregate runner passes 47 C harnesses plus the resource-codec smoke executable.
