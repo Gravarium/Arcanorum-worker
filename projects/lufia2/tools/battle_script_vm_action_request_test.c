@@ -987,6 +987,41 @@ static int RunPartyByteOpcode(uint8_t opcode, uint8_t operand0,
     return ok;
 }
 
+static int RunPartyByteInvalidMarker(uint8_t opcode, uint16_t expected_cursor) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, opcode);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x04u);
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0xa5u);
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * opcode,
+        opcode == 0x44u ? 0xbdcbu : opcode == 0x45u ? 0xbddau : 0xbdf3u);
+    Write(&bus, 0x7e0a52u, 0u); /* choose Battler A */
+    Write(&bus, 0x7ff450u, 0x80u); /* selected Battler B invalid-marker bit */
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        result.pc == 0x85c0d8u && cpu.resume_pc == 0x85c0d8u &&
+        Read16(&bus, 0x7e00bbu) == expected_cursor &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.program_bank == 0x85u &&
+        cpu.data_bank == 0x85u;
+    if (!ok) fprintf(stderr,
+        "battle VM party-byte invalid-marker opcode $%02X failed: flow=%u pc=$%06X resume=$%06X cursor=$%04X expected=$%04X bank=$%02X PB/DB=$%02X/$%02X\n",
+        opcode, result.flow, result.pc, cpu.resume_pc,
+        Read16(&bus, 0x7e00bbu), expected_cursor, Read(&bus, 0x7e00bdu),
+        cpu.program_bank, cpu.data_bank);
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunPartyFlagCount(uint8_t battler_b, uint8_t expected) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     static const uint16_t pointers[5] = {0x1700u, 0x1760u, 0u, 0x1820u, 0x1880u};
@@ -1563,6 +1598,9 @@ int main(void) {
     passed += (unsigned)RunPartyByteOpcode(0x45u, 0u, 4u, 0u, 0xa5u, 0x8004u);
     passed += (unsigned)RunPartyByteOpcode(0x46u, 4u, 0x10u, 0u, 0u, 0x8011u);
     passed += (unsigned)RunPartyByteOpcode(0x46u, 4u, 0x10u, 0u, 0xa5u, 0x8005u);
+    passed += (unsigned)RunPartyByteInvalidMarker(0x44u, 0x8003u);
+    passed += (unsigned)RunPartyByteInvalidMarker(0x45u, 0x8003u);
+    passed += (unsigned)RunPartyByteInvalidMarker(0x46u, 0x8002u);
     passed += (unsigned)RunSet0A62IfCondition(0u, 0x34u, 0x12u, 0x5a5au);
     passed += (unsigned)RunSet0A62IfCondition(1u, 0x34u, 0x12u, 0x1234u);
     passed += (unsigned)RunSelectBattlers(0xbbcau, 0);
@@ -1617,9 +1655,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 99u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 102u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 99u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 102u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Party-byte invalid-marker handoffs
+
+Added `$44–$46` invalid-marker fixtures with Battler B marker `$80`. Each reaches `$85:C0D8`: `$44/$45` consume both operands first (cursor `$8003`), while `$46` stops after its offset byte (cursor `$8002`) and leaves the branch word unread. At the boundary, PBR is `$85`, DBR is `$85`, and the script bank remains `$96`. Updated the variable/group report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 139 scenarios. No original ROM/runtime was used.
+
 ## 2026-12-30 — Battle party-byte opcodes `$44–$46`
 
 Added actual-VM cases for party-byte write/read and both `$46` outcomes. With synthetic `$97:FE26[0]=1`, selected actor marker 0, and record offset 4, `$44` writes `$A5` at `$7E:14F0`; `$45` reads it into global variable 0; `$46` branches by `$0010` when the byte is zero and falls through when nonzero, consuming the branch word either way. Updated the variable/group report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 136 scenarios. Retail lookup values and invalid-marker handoff remain open.

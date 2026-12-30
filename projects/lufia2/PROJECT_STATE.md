@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Added invalid-marker handoff cases for `$44–$46`: all reach `$85:C0D8`; `$44/$45` consume both bytes first (cursor `$8003`), while `$46` hands off after only its offset byte (cursor `$8002`), leaving the branch word unread. Script bank `$96` is retained and DBR is `$85` at the boundary. Battle VM harness passes 139 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
 - Added four actual-VM `$44–$46` party-byte cases using synthetic lookup `$97:FE26[0]=1`, selected actor marker 0, and record offset 4. `$44` writes `$A5` at `$7E:14F0`; `$45` reads it into global variable 0; `$46` takes the relative `$0010` branch for zero and falls through when nonzero, consuming the branch word either way. Battle VM harness passes 136 scenarios; aggregate runner passes 51 C harnesses plus resource smoke. Invalid-marker handoff and retail data remain open.
 - Added four actual-VM `$3C` EXTEND_JUMP cases with synthetic stat `$08=7`: zero is unchanged, positive `$0010→$0017`, negative `$FFF0→$FFE9`, and `$8000→$7FF9` under 16-bit modular arithmetic. It consumes no operand bytes. Battle VM harness passes 132 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
 - Closed the missing `$30` nonzero-context branch: marker `$01` and context 1 select `$7E:153C` and publish synthetic result `$09`. Together with existing negative-marker and zero-context cases, all three source branches have VM coverage. Battle VM harness passes 128 scenarios; aggregate runner passes 51 C harnesses plus resource smoke.
