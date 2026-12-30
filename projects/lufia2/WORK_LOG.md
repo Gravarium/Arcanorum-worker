@@ -1356,3 +1356,7 @@ Rechecked `/workspace` for `.sfc` and `.smc` files: none are mounted in this wor
 ## Packed item counter fill boundary
 
 Traced the `$82:A4BE` main-menu dispatcher branch to numeric list index 6 and bounded its `$FF` write to exactly 233 bytes (`$7F:F080..$7F:F168`). Compared it with the 256-byte save counter span and the 347-byte menu snapshot alias. The UI label and purpose remain unknown. Updated both counter lifecycle reports; documentation-only, no test run.
+
+## Packed counter storage access ledger
+
+Consolidated direct access directions for gameplay nibble operations, shop reads, 256-byte save pack/restore, 347-byte menu snapshot, 233-byte menu fill, default-record clear boundary, and PC cold-start/reset. The address is phase-reused across distinct meanings. Updated the packed-count report; source inventory only, no test run.

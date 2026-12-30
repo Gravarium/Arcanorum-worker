@@ -32,6 +32,23 @@ The broader pinned PC startup path is separately documented in [save/SRAM state 
 
 Save routines copy the first 256 bytes (`$7F:F080..$7F:F17F`), covering all 512 item IDs. A 347-byte menu snapshot shares the same base but its full lifetime/alias semantics are separate from the save payload. The counter helper saturates increments at 15; saturation can make the shop stock count stop increasing beyond that value.
 
+## Direct storage access ledger
+
+The source-level reads/writes located for this region are:
+
+| Path | Direction and byte span | Confirmed operation |
+| --- | --- | --- |
+| `$82:FCED/$82:FC97/$82:FCC7` | Read-modify-write one byte at `$7F:F080 + (item_id >> 1)` | Select low/high nibble by item-ID parity; increment saturates at 15, decrement has no internal floor check. |
+| `$82:FC7D`, `$82:E433` | Read selected nibble / scan IDs 0–511 | Return one count, or build the nonzero owned-item list. ID zero is specially hidden by the reader. |
+| Save-pack copy (`save_state_pack.c`; partial-copy resume site `$85:C998`) | Read `$7F:F080..$7F:F17F` and copy 256 bytes to the save record buffer | Uses Y=`$FF` and copies through the inclusive endpoint; this is the persisted counter span. |
+| Save-restore copy (`save_state_restore.c`; partial-copy resume site `$85:C67B`) | Copy 256 save-record bytes back to `$7F:F080..$7F:F17F` | Restores the full 512-ID nibble domain. |
+| `$82:F660` menu-context snapshot/restore | Copy 347 bytes between `$7F:F080..$7F:F1DA` and `$7E:A498..$7E:A5F2` | Broader temporary buffer span; not the save-counter schema. |
+| `$82:A4BE` main-menu dispatcher, list index 6 | Write `$FF` to `$7F:F080..$7F:F168` (233 bytes) | Does not cover the final 23 bytes of the save span. The menu label/purpose is unknown. |
+| `$81:EC56` default-record initialization | No overlap with `$7F:F080` | Its `$7E:09F0..$7E:11D7` WRAM-port clear is a separate region. |
+| Pinned PC `SnesInit` cold start | Zero the emulated 128 KiB WRAM | Includes this address on fresh host startup. Console reset instead restores the captured first-frame snapshot and then restores SRAM. |
+
+This is an inventory of explicit source references and declared spans, not proof against computed writes or indirect table-driven accesses. The region is reused across native item-count, save, and menu-buffer phases.
+
 ## Synthetic validation
 
 [`tools/item_packed_count_test.c`](../tools/item_packed_count_test.c) now drives the increment/decrement helpers, the direct `$82:FC7D` reader, and `$82:E433` owned-item list builder using synthetic memory. Its 17 checks cover nibble selection, neighbor preservation, saturation/clamping, maximum item ID, zero amount, ID-zero write/read asymmetry and list omission despite a nonzero stored nibble, subtraction and underflow behavior, a direct read, sparse list inclusion, `(count << 9) | id` packing, termination, emitted-entry count, and stack restoration. This verifies the pinned decomp path on fixtures; it does not validate original shop data, the full shop control loop, or game runtime.
