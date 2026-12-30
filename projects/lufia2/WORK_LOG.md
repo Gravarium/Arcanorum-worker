@@ -8,7 +8,7 @@ Then added `world_map_region_search_test.c` and traced the actual `$86:9EDD` imp
 
 Extended the region work with `world_map_region_apply_test.c`, chaining the real search into `$86:9E4F` over synthetic resource and record bytes. It checks the found-region path through map ID, destination word, `$F0` parameter/class combination, tile-byte pair, phase clear, child order, and saved stack/DBR/status restore. All 65 strict-warning C harnesses plus resource smoke pass (66 programs total). Transition children remain stubbed, and no authored region or ROM runtime data was used.
 
-Replaced the three region-transition child stubs in `world_map_region_apply_test.c` with actual start-fade, wait-fade, and reset-display APIs; the latter also dispatches the real second-object target reader and blank-display routine. Only the two per-frame fade-service children are simulated, with the first completing the fade. The aggregate runner still passes all 65 C harnesses plus resource smoke (66 programs total). Retail fade cadence and region data remain unverified.
+Replaced the three region-transition child stubs in `world_map_region_apply_test.c` with actual start-fade, wait-fade, and reset-display APIs; the latter also dispatches the real second-object target reader and blank-display routine. The actual disable-display and frame-wait children now run too; synthetic memory read behavior advances NMI counter `$0040` and clears fade control to model completion of one frame. `$86:E709` still receives a fixture object pointer. The aggregate runner passes all 65 C harnesses plus resource smoke (66 programs total). Retail NMI timing and region data remain unverified.
 
 ## 2026-12-30 — Trace world-map vehicle restoration
 

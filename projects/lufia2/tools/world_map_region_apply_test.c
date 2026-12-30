@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/system.h"
 #include "lufia2/world_map.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -29,15 +30,20 @@ enum {
     FIELD_DESTINATION_PARAMETERS = 0x8605b2u,
     LAST_REGION_TILE = 0x8609e6u
 };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus { uint8_t *bytes; unsigned frame_reads; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
     unsigned calls;
     unsigned transition_calls;
     uint8_t bad;
+    uint8_t saw_disable;
 } ChildState;
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[address & 0x00ffffffu];
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    if (address == 0x0040u && (bus->frame_reads++ & 1u))
+        ++bus->bytes[address];
+    return bus->bytes[address];
 }
 static void Write(void *context, uint32_t address, uint8_t value) {
     ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
@@ -90,11 +96,17 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         nested = Lufia2WorldMapResetDisplayState(
             child->memory, cpu, Child, child);
     } else if (site == 0x86d39cu && target == 0x86973eu) {
-        Write((void *)child->memory->context, 0x860581u, 0u);
+        nested = Lufia2WorldMapDisableDisplay(child->memory, cpu);
+        if (Read(child->memory->context, 0x72u) == 0x80u &&
+            Read(child->memory->context, 0x8611d9u) == 0xffu)
+            child->saw_disable = 1u;
     } else if ((site == 0x86d39fu && target == 0x86974fu) ||
                (site == 0x86d32du && target == 0x86a2c6u)) {
         if (site == 0x86d32du) {
             nested = Lufia2WorldMapReadSecondObjectTarget(child->memory, cpu);
+        } else {
+            Write(child->memory->context, 0x860581u, 0u);
+            nested = Lufia2WorldWaitForNextFrame(child->memory, cpu);
         }
     } else if (site == 0x86d33du && target == 0x86d3a5u) {
         nested = Lufia2WorldMapBlankDisplay(child->memory, cpu);
@@ -110,7 +122,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 int main(void) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {calloc(BUS_SIZE, 1u), 0u};
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Set16(&bus, RESOURCE_OFFSET, 0u);
@@ -136,7 +148,7 @@ int main(void) {
     Set16(&bus, REGION_SAVED_STACK, 0x1ff0u);
     bus.bytes[0x1ff1u] = 0x86u;
     bus.bytes[0x1ff2u] = 0x20u;
-    ChildState child = {&memory, 0u, 0u, 0u};
+    ChildState child = {&memory, 0u, 0u, 0u, 0u};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x86u;
     cpu.data_bank = 0x86u;
@@ -147,25 +159,29 @@ int main(void) {
         &memory, &cpu, Child, &child);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x869ed8u && child.calls == 9u &&
-        child.transition_calls == 3u && !child.bad &&
+        child.transition_calls == 3u && !child.bad && child.saw_disable &&
         bus.bytes[FIELD_MAP_ID] == 0x56u &&
         Get16(&bus, FIELD_DESTINATION_X) == 0x1234u &&
         bus.bytes[FIELD_DESTINATION_PARAMETERS] == 0x0bu &&
         bus.bytes[LAST_REGION_TILE] == 11u &&
         bus.bytes[LAST_REGION_TILE + 1u] == 21u &&
         bus.bytes[MOVE_PHASE] == 0u && bus.bytes[CURRENT_REGION] == 1u &&
+        bus.bytes[0x860581u] == 0u && bus.bytes[0x8611d9u] == 0xffu &&
+        bus.bytes[0x40u] == 1u &&
         bus.bytes[0x10u] == RESOURCE_BANK && cpu.data_bank == 0x86u &&
         cpu.stack == 0x1ff2u && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.decimal;
     if (!ok) fprintf(stderr,
-        "region apply: flow=%u pc=$%06X calls=%u bad=%u map=$%02X dest=$%04X param=$%02X tile=$%04X/$%04X phase=$%02X current=$%02X DPbank=$%02X DB=$%02X S=$%04X M=%u Xw=%u D=%u\n",
+        "region apply: flow=%u pc=$%06X calls=%u bad=%u map=$%02X dest=$%04X param=$%02X tile=$%04X/%04X phase=$%02X current=$%02X fade=$%02X dp72=$%02X display=$%02X frame=$%02X reads=%u DPbank=$%02X DB=$%02X S=$%04X M=%u Xw=%u D=%u\n",
         (unsigned)result.flow, (unsigned)result.pc, child.calls, child.bad,
         bus.bytes[FIELD_MAP_ID], Get16(&bus, FIELD_DESTINATION_X),
         bus.bytes[FIELD_DESTINATION_PARAMETERS],
         (uint16_t)(bus.bytes[LAST_REGION_TILE] |
             ((uint16_t)bus.bytes[LAST_REGION_TILE + 1u] << 8)),
         Get16(&bus, LAST_REGION_TILE + 2u), bus.bytes[MOVE_PHASE],
-        bus.bytes[CURRENT_REGION], bus.bytes[0x10u], cpu.data_bank, cpu.stack,
+        bus.bytes[CURRENT_REGION], bus.bytes[0x860581u], bus.bytes[0x72u],
+        bus.bytes[0x8611d9u], bus.bytes[0x40u], bus.frame_reads,
+        bus.bytes[0x10u], cpu.data_bank, cpu.stack,
         cpu.accumulator_is_8_bit, cpu.index_is_8_bit, cpu.decimal);
     free(bus.bytes);
     if (!ok) return 1;
