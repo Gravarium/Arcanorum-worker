@@ -101,6 +101,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field event VM shared budget and handoff](research/field-event-vm-shared-budget-and-handoff.md)
 - [Event opcode byte-label inventory](research/event-opcode-byte-label-inventory.md)
 - [Event opcode handler-family routing](research/event-opcode-handler-family-routing.md)
+- [Unannotated event handler targets and routes](research/event-opcode-unannotated-handler-routing.md)
 - [Event opcode route inventory tool](tools/event_opcode_route_inventory.py)
 - [Event opcode route inventory regression tests](tools/test_event_opcode_route_inventory.py)
 - [Aggregate synthetic C harness runner](tools/run_synthetic_c_harnesses.py)

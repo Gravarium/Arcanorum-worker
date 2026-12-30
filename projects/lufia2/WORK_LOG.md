@@ -1477,3 +1477,7 @@ Checked the `$83:C1B4` function metadata: it explicitly marks DP/DB dynamic and 
 ## Archive checkpoint recorded
 
 Confirmed the latest report commit `e10ffbe` exists on the remote `codex/lufia2-battle-opcode-table` branch in `Gravarium/Arcanorum-worker`, with PR #34 open. Added that location and the latest direct-page finding to `HANDOVER.md`. The durable report/tool archive and pinned upstream submodule remain under `projects/lufia2/`; no commercial ROM is present in this workspace. Documentation-only; no tests run.
+
+## Unannotated event handler targets
+
+Joined the 17 enum constants with no byte-ID comments to their pinned handler addresses and native dispatcher families. Fourteen are explicitly routed by `EventScriptOpcode` to region, area, copy-record, party-refresh, or scene-control helpers; three enter through its actor/object fallback and are selected in `Lufia2EventActorOpcode`. Added a dedicated inventory and cross-linked it in the event coverage and README. Handler target addresses do not reveal script byte IDs; the `$80:E5A4` ROM pointer payload and authored script reachability remain unknown. Source-only documentation; no test run.
