@@ -6,7 +6,9 @@
 #include <string.h>
 
 enum { BUS_SIZE = 1 << 24, SOURCE = 0x7ff8a3u, RESOURCE = 0x7ff8a4u,
-       STYLE = 0x7ff8a0u, TABLE = 0x97c53du, ROW_OFFSET = 0xd000u };
+       STYLE = 0x7ff8a0u, TABLE = 0x97c53du, ROW_OFFSET = 0xd000u,
+       CHARACTER_SPRITES = 0x9685c0u, CHARACTER_WORDS = 0x9685cfu,
+       SPRITE_COORDINATES = 0x97ca64u };
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct ChildState { const Lufia2Memory *memory; unsigned clear_calls, sprite_calls, size_calls; } ChildState;
 static uint8_t Read(void *ctx, uint32_t address) { return ((Bus *)ctx)->bytes[address & 0x00ffffffu]; }
@@ -15,12 +17,16 @@ static void Write16(Bus *bus, uint32_t address, uint16_t value) { Write(bus,addr
 static uint16_t Read16(Bus *bus, uint32_t address) { return (uint16_t)(Read(bus,address) | ((uint16_t)Read(bus,address+1u)<<8)); }
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target, uint32_t site, uint8_t frame_size) {
     ChildState *state = context;
-    if (target == 0x85de8eu && site == 0x8181e6u && frame_size == 3u) ++state->clear_calls;
-    else if (target == 0x81fbc6u && frame_size == 3u) ++state->sprite_calls;
-    else if (target == 0x81fb8eu && frame_size == 3u) {
+    if (target == 0x85de8eu && site == 0x8181e6u && frame_size == 3u) {
+        ++state->clear_calls;
+    } else if (target == 0x81fbc6u && frame_size == 3u) {
+        ++state->sprite_calls;
+        const Lufia2ExecutionResult result = Lufia2CharacterSpriteWord(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81fbdau) return 0u;
+    } else if (target == 0x81fb8eu && frame_size == 3u) {
         ++state->size_calls;
-        cpu->accumulator = 0x0503u;
-        cpu->accumulator_is_8_bit = 1u;
+        const Lufia2ExecutionResult result = Lufia2SpriteCoordinatesPacked(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81fba1u) return 0u;
     } else return 0u;
     SimulateRtlFrame(state->memory, cpu);
     return 1u;
@@ -34,6 +40,15 @@ int main(void) {
     cpu.program_bank = 0x81u; cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
     Write(&bus, SOURCE, 0xffu); Write(&bus, RESOURCE, 3u); Write(&bus, STYLE, 0x27u);
+    for (unsigned key = 0; key < 16u; ++key) {
+        const uint16_t intermediate = (uint16_t)(0x20u + key * 2u);
+        const uint16_t sprite_word = (uint16_t)(0x40u + key);
+        Write16(&bus, CHARACTER_SPRITES + 2u * key, intermediate);
+        Write16(&bus, CHARACTER_WORDS + intermediate, sprite_word);
+        const uint16_t packed_dimensions = (uint16_t)((((0x10u + key) & 0x1fu) << 8u) |
+                                                       ((0x08u + key) & 0x1fu));
+        Write16(&bus, SPRITE_COORDINATES + 2u * (sprite_word - 1u), packed_dimensions);
+    }
     Write16(&bus, TABLE + 6u, ROW_OFFSET);
     const uint32_t row = TABLE + ROW_OFFSET;
     const uint8_t keys[6] = {4u, 0xffu, 7u, 2u, 0xffu, 9u};
@@ -52,12 +67,18 @@ int main(void) {
     CHECK("y positions", Read(&bus,0x1333u)==0x11u && Read(&bus,0x1334u)==0x21u && Read(&bus,0x1335u)==0x31u && Read(&bus,0x1336u)==0x41u && Read(&bus,0x1337u)==0x51u && Read(&bus,0x1338u)==0x61u);
     for(unsigned i=0;i<6u;i++) CHECK("group flags zero", Read(&bus,0x134bu+i)==0u);
     CHECK("enemy counts", Read(&bus,0x15feu)==4u && Read(&bus,0x154eu)==4u);
+    CHECK("group dimensions", Read(&bus,0x1339u)==0x0cu && Read(&bus,0x133au)==0u &&
+          Read(&bus,0x133bu)==0x0fu && Read(&bus,0x133cu)==0x0au &&
+          Read(&bus,0x133du)==0u && Read(&bus,0x133eu)==0x11u &&
+          Read(&bus,0x133fu)==0x14u && Read(&bus,0x1340u)==0u &&
+          Read(&bus,0x1341u)==0x17u && Read(&bus,0x1342u)==0x12u &&
+          Read(&bus,0x1343u)==0u && Read(&bus,0x1344u)==0x19u);
     CHECK("experience and gold", Read16(&bus,0x1605u)==0x1234u && Read16(&bus,0x1608u)==0xabcdu);
     CHECK("special fields", Read(&bus,0x11deu)==0xa1u && Read(&bus,0x11e0u)==0xb2u && Read(&bus,0x11e7u)==0xc3u && Read(&bus,0x11ddu)==0xffu);
     CHECK("background", Read(&bus,0x11e1u)==0x27u);
     CHECK("return state", cpu.stack==0x1ff0u && cpu.data_bank==0u);
 #undef CHECK
-    if (!failures) puts("battle special encounter checks: 16 passed");
+    if (!failures) puts("battle special encounter checks: 17 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }
