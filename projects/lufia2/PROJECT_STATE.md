@@ -505,3 +505,7 @@ The new [center-layers report](research/event-center-layers-operands.md) maps th
 ## Event area-transition handler
 
 The new [area-transition report](research/event-apply-area-transition.md) maps one event key through `$7E:F006`'s 16-bit list offset into a 9-byte-stride record scan, then follows record fields `+5..+8` into destination parameters, coordinates, map override, and reload flags. Low-nibble branches 0/1/7 and their child targets are source-mapped; exact data and completion of those child continuations remain open.
+
+## Console reset follow-up
+
+The host reset path is now followed through its caller and pinned runner callback boundary. Ctrl+R loads a snapshot captured after the first guest frame, preserves current SRAM around that load, and on successful load invokes `on_state_loaded` plus host generation-based cache/rewind invalidation. It does not call the `hardware_reset` hook and does not rewrite either INI file. If snapshot load fails, the host logs and still restores SRAM; the caller does not set `g_fail`, while the runner skips the load hook and generation increment. Partial core-state effects on a malformed snapshot remain untested. See the reset/failure subsection in [the host settings report](research/host-settings-console-reset-persistence.md). No ROM or runtime reset test was used.

@@ -74,3 +74,15 @@ The Lufia launcher persists feature values via `launcher_ini_kv_write` from the 
 - `PersistInt`/`PersistText` call the Lufia helper at selected UI changes; the launcher-return path writes its feature settings when the launcher result is not `UNAVAILABLE`. GUI-unavailable fallback does not run that feature-write block.
 
 **Evidence class:** confirmed source behavior and error-reporting limits. No write fixture, fault injection, or runtime test was performed.
+
+## Reset snapshot callback and failure boundary
+
+The host baseline is captured by `KeepPowerOnState` from the first completed guest frame (`frame_counter == 0` and state generation zero), not directly from the reset vector. The source comment gives the reason: `RtlReset` needs the HLE sound player initialized, and by that first frame the guest has not yet read input or saves. The capture is `RtlSaveSnapshotToMemory` into a 1 MiB temporary allocation; a zero return discards the allocation and leaves no usable baseline.
+
+`ResetConsole` first copies the current `g_sram` bytes, then calls `RtlLoadSnapshotFromMemory` with that captured baseline, and copies the SRAM bytes back regardless of the snapshot-load result. On success, the runner stops mod audio delivery, resets widescreen OAM history, calls the game's `on_state_loaded` callback, and increments state generation. Lufia's callback is `Lufia2ApplyExecutionState`, which validates the extra Lufia state, reapplies execution/MSU/APU-clock state, and can set `g_fail` if required extension state is missing or incompatible. The desktop loop then observes the changed generation and invalidates derived presentation/game UI caches and rewind history.
+
+This snapshot-load path does **not** call the runner's `hardware_reset` callback; that callback belongs to `RtlReset`. Therefore Lufia's `Lufia2ResetRuntime` hardware-reset hook is not the reset action used by the configured Ctrl+R command. Config files are not part of this snapshot/SRAM copy path. Game SRAM is retained byte-for-byte across a successful reset.
+
+Failure boundary: if the saved snapshot cannot be loaded, `ResetConsole` only logs an error and still restores SRAM. The runner's loader may reject the header before mutation or may encounter a serialization error after beginning to load core state; in either case it does not call `on_state_loaded` or increment the state generation on failure. The host command does not itself set `g_fail` for that return value. The precise post-failure core state is therefore not guaranteed by this caller and has not been fault-injection tested. The normal in-memory baseline is expected to be valid when capture succeeded, but no corrupt-snapshot reset test was run.
+
+Evidence: Lufia `src/main.c` (`KeepPowerOnState`, `ResetConsole`, `HandleHostCommand`, `ObserveStateGeneration`), `src/lufia2_game_info.c`, and `src/lufia2_runtime.c` at the pinned root commit; runner `runner/src/common_rtl.c` at pinned `snesrecomp` revision `678b0656de909ffb9b762ff32dabc9e13425c811`. This is source tracing only; no ROM or live reset was used.
