@@ -38,15 +38,8 @@ def array_names(text: str, marker: str) -> set[str]:
     return set(EVENT_NAME.findall(body))
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--source-root", type=Path,
-        default=Path("projects/lufia2/upstream/Lufia2SNESRecomp"),
-        help="root of the pinned Lufia2SNESRecomp checkout",
-    )
-    args = parser.parse_args()
-    root = args.source_root / "lib/lufia2-decomp/src/field"
+def collect(source_root: Path) -> dict:
+    root = source_root / "lib/lufia2-decomp/src/field"
     internal = (root / "event_script_internal.h").read_text(encoding="utf-8")
     script = (root / "field_event_script.c").read_text(encoding="utf-8")
     actors = (root / "field_event_actors.c").read_text(encoding="utf-8")
@@ -63,19 +56,43 @@ def main() -> int:
         "kEventCompares table": array_names(script, "kEventCompares[12] ="),
         "kEventCellOps table": array_names(conditions, "kEventCellOps[9] ="),
     }
-    print(f"enum handler constants: {len(enum)}")
-    covered: set[str] = set()
+    routed = set().union(*groups.values())
+    memberships = {
+        name: {label for label, names in groups.items() if name in names}
+        for name in enum
+    }
+    return {
+        "enum": enum,
+        "groups": groups,
+        "routed": routed & enum,
+        "missing": enum - routed,
+        "outside_enum": routed - enum,
+        "memberships": memberships,
+        "multi_route": {name: labels for name, labels in memberships.items()
+                        if len(labels) > 1},
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--source-root", type=Path,
+        default=Path("projects/lufia2/upstream/Lufia2SNESRecomp"),
+        help="root of the pinned Lufia2SNESRecomp checkout",
+    )
+    args = parser.parse_args()
+    result = collect(args.source_root)
+    groups = result["groups"]
+    print(f"enum handler constants: {len(result['enum'])}")
     for label, names in groups.items():
-        unknown = names - enum
-        covered |= names
+        unknown = names - result["enum"]
         suffix = f"; outside enum: {', '.join(sorted(unknown))}" if unknown else ""
         print(f"{label}: {len(names)}{suffix}")
-    print(f"unique routed constants: {len(covered & enum)} / {len(enum)}")
-    missing = enum - covered
-    print(f"unrouted enum constants: {len(missing)}")
-    for name in sorted(missing):
+    print(f"unique routed constants: {len(result['routed'])} / {len(result['enum'])}")
+    print(f"unrouted enum constants: {len(result['missing'])}")
+    for name in sorted(result["missing"]):
         print(f"  {name}")
-    return 1 if missing or (covered - enum) else 0
+    return 1 if result["missing"] or result["outside_enum"] else 0
 
 
 if __name__ == "__main__":

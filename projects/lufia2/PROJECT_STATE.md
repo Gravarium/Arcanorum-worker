@@ -196,6 +196,8 @@ Local Lufia INI readers' case handling, comment trimming, first-key behavior, bo
 
 The host settings report includes the `snesrecomp` parser at revision `678b0656de909ffb9b762ff32dabc9e13425c811` and Lufia's generated config overlay. The generic parser accepts `[Lufia2Features]` as a host-owned section through that overlay, then ignores its values; Lufia's later local reader consumes them. A headless startup confirmed this section is not warned as invalid. Five graphics keys still trigger generic “Can't parse” diagnostics because only three game-owned keys are whitelisted there; the later local visual reader consumes the five warned keys. The dummy video driver could not create the OpenGL window, and no ROM/runtime reset was exercised.
 
+Added regression coverage for the field-event route inventory. The test verifies all 162 enum handler names appear across the main, actor/object, condition, compare, and cell-operation routes; verifies per-route counts `57/71/17/12/9`; and checks that the only multi-route names are the four script-cost-prefixed actor/object handlers. The full Python inventory suite passed 12 tests. This is a source inventory check, not a byte-level `$80:E5A4` ROM table or authored-script reachability test.
+
 
 ## INI write-side follow-up
 

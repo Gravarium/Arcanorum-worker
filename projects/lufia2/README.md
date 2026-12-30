@@ -94,6 +94,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Event opcode byte-label inventory](research/event-opcode-byte-label-inventory.md)
 - [Event opcode handler-family routing](research/event-opcode-handler-family-routing.md)
 - [Event opcode route inventory tool](tools/event_opcode_route_inventory.py)
+- [Event opcode route inventory regression tests](tools/test_event_opcode_route_inventory.py)
 - [Field event opcode table lookup and dispatch](research/field-event-opcode-table-and-dispatch.md)
 - [Event opcode inventory tool](tools/event_opcode_inventory.py)
 - [Field trigger to event slot path](research/field-trigger-to-event-slot-path.md)

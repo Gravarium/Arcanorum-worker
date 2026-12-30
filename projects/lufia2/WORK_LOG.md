@@ -8,6 +8,10 @@ Confirmed that `projects/lufia2/` contains the complete durable Lufia work produ
 
 Resolved the apparent `[Lufia2Features]` parser discrepancy by checking the Lufia-generated `mmx_config.c`: `cmake/Lufia2ConfigOverlay.cmake` adds that section as host-owned, so startup emits no invalid-section warning and Lufia's later local read still consumes its keys. The generated default `config.ini` does produce five generic “Can't parse” warnings for `HDMode7Filter`, `HideBottomScanline`, `MotionInterpolation`, `PresentRate`, and `PresentRateHz`; the local `LoadVisualConfig` reads them afterward. Recorded the source/runtime distinction in the host-settings report, coverage ledger, and project state. The SDL dummy driver still cannot create the OpenGL window, and no ROM/gameplay/reset run occurred.
 
+## Event opcode route inventory regression test
+
+Refactored the route inventory tool to expose a reusable source-root collector and added tests for full 162-name coverage, the five source-family counts, and the four constants intentionally referenced from both the main script and actor/object routes. The CLI still reports zero missing or out-of-enum handlers. All 12 Python inventory tests passed; the check remains limited to pinned source routing and does not establish ROM table bytes or script reachability. Linked the test from the project README.
+
 This is a record of work represented in this archive. “Mapped” means source or project documentation was inspected for a bounded path; it does not mean the entire system is complete or that original-ROM behavior has been verified.
 
 ## Archive location check
