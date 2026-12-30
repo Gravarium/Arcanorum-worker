@@ -1058,3 +1058,6 @@ Mapped the top-level battle effect VM dispatch boundary: script family 30×`$2C`
 ## Battle effect graphics-to-VRAM path
 
 Joined the effect graphics helper to the battle NMI queue consumer. A stream operand group contains resource/destination/length words; the resource key indexes `$85:EF53`, decompression targets `$7E:DF00`, `$85:ECDB` allocates among 16 six-byte rows, and channel-6 NMI DMA drains nonempty rows in reverse order then clears their length. Added this boundary to the effect VM report and state/coverage. Table values, asset payloads, and authored use remain unknown; no ROM/runtime check was performed.
+
+
+Clarified the two-level graphics lookup after following `$80:8E9D`: the effect/display table at `$85:EF53` returns a resource ID; the common decompressor then resolves that ID through the 680-entry, three-byte `$A7:8000` table to the packed stream address. The host resource extractor documents the latter table layout but contains no game resource payload. Confirmed the pinned `assets/` directory has no raw table or effect-stream dump. Updated the effect report and status to distinguish both tables.
