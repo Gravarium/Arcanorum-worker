@@ -1344,3 +1344,7 @@ Closed the equipment report's structural ordinal-to-output mapping. Item words a
 ## Equipment mutation caller closure
 
 Mapped the explicit menu callers for normal equip/replace, selected-slot unequip, unequip-all, discard, strongest-item selection, shop close, and save restore. Documented when each invokes per-member modifier rebuild plus derived stats, or all-seven-record refresh. Updated `research/equipment-inventory-transfer-paths.md`; indirect/computed writes and exact-ROM/runtime confirmation remain open. Documentation-only; no test run.
+
+## Strongest-equipment comparator details
+
+Clarified the two 16-bit comparison columns used by the reconstructed strongest-item selector (`+$00` / `+$02`), strict-greater replacement rule, and first-row tie retention. Kept score meaning and the `$82:BB66` slot-to-handler table unresolved because original data/runtime evidence is absent. Documentation-only; no test run.
