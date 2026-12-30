@@ -11,7 +11,8 @@ enum {
     EQUIPMENT_SLOT_OFFSET = 0x66u,
     EQUIPMENT_POINTER_DP = 0x2au,
     INVENTORY_BASE = WRAM + 0x0a8du,
-    MENU_QUANTITY = WRAM + 0x09cdu
+    MENU_QUANTITY = WRAM + 0x09cdu,
+    MENU_REPLACEMENT_ITEM = WRAM + 0x09cfu
 };
 
 typedef struct TestBus { uint8_t *bytes; } TestBus;
@@ -262,6 +263,80 @@ int main(void) {
     ++checks;
     if (fixture.empty_search_calls != 1u)
         return fail("full-inventory empty search", fixture.empty_search_calls, 1u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, 0u, slot_y);
+    fixture = (EquipFixture){
+        .bus = &bus, .memory = &memory, .old_stack_x = 40u,
+        .merge_old_stack = 1u
+    };
+    write_u16(&bus, slot, 7u);
+    write_u16(&bus, INVENTORY_BASE + fixture.old_stack_x, 0x0807u);
+    write_u16(&bus, MENU_REPLACEMENT_ITEM, 5u);
+    result = Lufia2InventoryReplaceEquipment(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f9b3u ||
+        cpu.carry)
+        return fail("shop replace existing stack flow", result.pc, 0x82f9b3u);
+    ++checks;
+    if (read_u16(&bus, slot) != 5u ||
+        read_u16(&bus, INVENTORY_BASE + fixture.old_stack_x) != 0x0a07u)
+        return fail("shop replace existing stack mutation", read_u16(&bus, slot), 5u);
+    ++checks;
+    if (fixture.empty_search_calls != 0u)
+        return fail("shop replace merge avoids free search", fixture.empty_search_calls, 0u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, 0u, slot_y);
+    fixture = (EquipFixture){
+        .bus = &bus, .memory = &memory, .empty_inventory_x = 54u
+    };
+    for (uint16_t i = 0u; i < 96u; ++i)
+        write_u16(&bus, INVENTORY_BASE + 2u * i, 0x0201u);
+    write_u16(&bus, slot, 9u);
+    write_u16(&bus, INVENTORY_BASE + fixture.empty_inventory_x, 0u);
+    write_u16(&bus, MENU_REPLACEMENT_ITEM, 11u);
+    write_u16(&bus, MENU_QUANTITY, 95u);
+    result = Lufia2InventoryReplaceEquipment(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f9b3u ||
+        cpu.carry)
+        return fail("shop replace free slot flow", result.pc, 0x82f9b3u);
+    ++checks;
+    if (read_u16(&bus, slot) != 11u ||
+        read_u16(&bus, INVENTORY_BASE + fixture.empty_inventory_x) != 0x0209u)
+        return fail("shop replace free slot mutation", read_u16(
+            &bus, INVENTORY_BASE + fixture.empty_inventory_x), 0x0209u);
+    ++checks;
+    if (fixture.empty_search_calls != 1u)
+        return fail("shop replace free search", fixture.empty_search_calls, 1u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, 0u, slot_y);
+    fixture = (EquipFixture){.bus = &bus, .memory = &memory};
+    for (uint16_t i = 0u; i < 96u; ++i)
+        write_u16(&bus, INVENTORY_BASE + 2u * i, 0x0201u);
+    write_u16(&bus, slot, 9u);
+    write_u16(&bus, MENU_REPLACEMENT_ITEM, 11u);
+    write_u16(&bus, MENU_QUANTITY, 96u);
+    result = Lufia2InventoryReplaceEquipment(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f9b5u ||
+        !cpu.carry)
+        return fail("shop replace full failure flow", result.pc, 0x82f9b5u);
+    ++checks;
+    if (read_u16(&bus, slot) != 9u || fixture.empty_search_calls != 0u)
+        return fail("shop replace full failure preserves slot", read_u16(&bus, slot), 9u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, 0u, slot_y);
+    fixture = (EquipFixture){.bus = &bus, .memory = &memory};
+    write_u16(&bus, slot, 0u);
+    write_u16(&bus, MENU_REPLACEMENT_ITEM, 12u);
+    result = Lufia2InventoryReplaceEquipment(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f9b3u ||
+        cpu.carry)
+        return fail("shop replace empty slot flow", result.pc, 0x82f9b3u);
+    ++checks;
+    if (read_u16(&bus, slot) != 12u)
+        return fail("shop replace empty slot mutation", read_u16(&bus, slot), 12u);
     ++checks;
     printf("equip checks=%u\n", checks);
     free(bus.bytes);
