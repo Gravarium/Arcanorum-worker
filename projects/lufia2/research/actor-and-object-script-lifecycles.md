@@ -17,7 +17,9 @@ These are source-analysis findings, not proof that every map, actor, object, dia
 
 ## Shared blocked-event slot latch
 
-Rechecked the object-VM producer and actor-primary consumer for `$7E:1724/$7E:1725`. Object opcode `$1D` (`ObjectMarkBlockedEventObject`) stores the current `DP_SLOT_WORD_OFFSET`; in this object-VM context the record-offset helper derives it as `2 * DP_ACTOR_SLOT` and zeroes its high byte. Primary blocked-event handling computes `3 *` the stored word offset and indexes the bank-$91 table at `$8F2B`, producing effective byte offset `6 * object_slot`. Object interpolation also reads this latch as an index into the 32-entry `WRAM_OBJECT_FINE_X/Y` arrays. The evidence supports a shared object-slot-offset latch, not a map object ID or authored event ID. The table's actual row schema, valid-slot range and reset/lifetime order remain open without ROM data or a full producer/consumer lifecycle trace.
+Rechecked the object-VM producer and actor-primary consumer for `$7E:1724/$7E:1725`. Object opcode `$1D` (`ObjectMarkBlockedEventObject`) stores the current `DP_SLOT_WORD_OFFSET`; in this object-VM context the record-offset helper derives it as `2 * DP_ACTOR_SLOT` and zeroes its high byte. Primary blocked-event handling computes `3 *` the stored word offset and indexes the bank-$91 table at `$8F2B`, producing effective byte offset `6 * object_slot`. Object interpolation also reads this latch as an index into the 32-entry `WRAM_OBJECT_FINE_X/Y` arrays. The evidence supports a shared object-slot-offset latch, not a map object ID or authored event ID.
+
+A source-wide direct-reference search finds the `$1D` writer and the two described consumers, but no other symbol-named writer/reset. The documented map-event reset writes bank-$7F ranges beginning at `$D104`, not `$7E:$1724`; it therefore does not directly clear this latch. This does not rule out a bulk WRAM copy/clear or a separate hardware/startup initialization path. The table's actual row schema, valid-slot range and full reset/lifetime order remain open without tracing those wider writes and without ROM/runtime evidence.
 
 ## Next verification
 
