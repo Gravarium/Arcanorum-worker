@@ -61,6 +61,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Item record flag consumers](research/item-record-flag-consumers.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
 - [Inventory discard synthetic harness](tools/item_inventory_discard_test.c)
+- [Shop sale lock synthetic harness](tools/item_shop_sell_lock_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Battle script opcode and handler ledger](research/battle-script-opcode-ledger.md)
@@ -163,6 +164,13 @@ cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lu
 cmake --build build/lufia2-item-discard-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_inventory_discard_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-inventory-discard-test
 build/lufia2-item-inventory-discard-test
+```
+
+`tools/item_shop_sell_lock_test.c` uses synthetic child dispatch to check the `$82:DEA4` shop-sell lock path. Eight checks cover the `$20` refusal route, preservation of the packed inventory slot, rejection-message child, stack restoration, and the empty-slot path. It does not simulate a completed or allowed sale.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_shop_sell_lock_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-shop-sell-lock-test
+build/lufia2-item-shop-sell-lock-test
 ```
 
 

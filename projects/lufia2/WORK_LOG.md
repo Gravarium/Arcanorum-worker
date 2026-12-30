@@ -1123,3 +1123,7 @@ Cross-checked direct consumers of the decoded item flag byte `$0B84` in item, me
 ## Shop equipment-flag follow-up
 
 Expanded the `$02` item-flag trace. `$82:DA13` uses the set branch to derive equipment class/member-mask state and count matches between the selected item ID and each active menu-party member's selected equipment slot; `$82:E522` prepares the same kind/member data before equipment preview; `$82:E02C` has a separate quantity-one branch. This establishes equipment-related behavior across those shop callers, while the complete item taxonomy and authored flag values remain unknown. Updated the flag report, state and coverage index; no test or ROM/runtime check was needed for this source-only clarification.
+
+## Shop sell-lock synthetic check
+
+Added `tools/item_shop_sell_lock_test.c` for `$82:DEA4`. Compiled against the already built pinned decomp library with C11 `-Wall -Wextra -Wpedantic -Werror`; all 8 synthetic checks passed. The protected-item route loads a synthetic item flag, returns the refusal carry, preserves the packed inventory slot, dispatches the rejection message, and restores the stack. The empty-slot route rejects without loading an item record. No allowed sale, exact ROM record, or runtime session was tested. Added exact compile/run commands and linked the harness from the archive index and coverage.
