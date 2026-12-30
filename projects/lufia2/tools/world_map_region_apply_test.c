@@ -139,38 +139,39 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     SimulateRtsFrame(child->memory, cpu);
     return 1u;
 }
-int main(void) {
-    Bus bus = {calloc(BUS_SIZE, 1u), 0u, 0u, 0u, 0u};
-    if (!bus.bytes) return 2;
-    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    Set16(&bus, RESOURCE_OFFSET, 0u);
-    Set16(&bus, RESOURCE_INDEX, 0u);
-    bus.bytes[RESOURCE_POINTER] = (uint8_t)RESOURCE_BASE;
-    bus.bytes[RESOURCE_POINTER + 1u] = (uint8_t)(RESOURCE_BASE >> 8);
-    bus.bytes[RESOURCE_POINTER + 2u] = RESOURCE_BANK;
-    Set16(&bus, ((uint32_t)RESOURCE_BANK << 16) | (RESOURCE_BASE + 6u),
+static int RunPoseCase(Bus *bus, const Lufia2Memory *memory, uint8_t pose) {
+    static const uint8_t class_by_pose[] = {0x40u, 0x20u, 0x00u, 0x60u};
+    memset(bus->bytes, 0, BUS_SIZE);
+    bus->frame_reads = 0u;
+    bus->multiplier_a = 0u;
+    bus->multiplier_b = 0u;
+    bus->product = 0u;
+    Set16(bus, RESOURCE_OFFSET, 0u);
+    Set16(bus, RESOURCE_INDEX, 0u);
+    bus->bytes[RESOURCE_POINTER] = (uint8_t)RESOURCE_BASE;
+    bus->bytes[RESOURCE_POINTER + 1u] = (uint8_t)(RESOURCE_BASE >> 8);
+    bus->bytes[RESOURCE_POINTER + 2u] = RESOURCE_BANK;
+    Set16(bus, ((uint32_t)RESOURCE_BANK << 16) | (RESOURCE_BASE + 6u),
           REGION_LIST - RESOURCE_BASE);
-    SetRecord(&bus, REGION_LIST, 2u, 10u, 20u, 12u, 25u,
+    SetRecord(bus, REGION_LIST, 2u, 10u, 20u, 12u, 25u,
               0xf3u, 0x1234u, 0x56u);
-    SetRecord(&bus, REGION_LIST + REGION_SIZE, 0x80u, 0u, 0u, 0u, 0u,
+    SetRecord(bus, REGION_LIST + REGION_SIZE, 0x80u, 0u, 0u, 0u, 0u,
               0u, 0u, 0u);
-    bus.bytes[TARGET_STATE] = 0u;
-    bus.bytes[TARGET_PENDING] = 0u;
-    bus.bytes[CURRENT_REGION] = 1u;
-    bus.bytes[MOVE_PHASE] = 0x77u;
-    bus.bytes[ACTIVE_OBJECT] = PLAYER_OBJECT_ID;
-    Set16(&bus, TILE_X, 11u);
-    Set16(&bus, TILE_Y, 21u);
-    bus.bytes[PLAYER_OBJECT + OBJECT_POSE] = 2u;
+    bus->bytes[TARGET_STATE] = 0u;
+    bus->bytes[TARGET_PENDING] = 0u;
+    bus->bytes[CURRENT_REGION] = 1u;
+    bus->bytes[MOVE_PHASE] = 0x77u;
+    bus->bytes[ACTIVE_OBJECT] = PLAYER_OBJECT_ID;
+    Set16(bus, TILE_X, 11u);
+    Set16(bus, TILE_Y, 21u);
+    bus->bytes[PLAYER_OBJECT + OBJECT_POSE] = pose;
     /* Bytes match the four-byte table at $86:9ED9 in recomp/program/usa.asm. */
-    bus.bytes[0x869ed9u] = 0x40u;
-    bus.bytes[0x869edau] = 0x20u;
-    bus.bytes[0x869edbu] = 0x00u;
-    bus.bytes[0x869edcu] = 0x60u;
-    Set16(&bus, REGION_SAVED_STACK, 0x1ff0u);
-    bus.bytes[0x1ff1u] = 0x86u;
-    bus.bytes[0x1ff2u] = 0x20u;
-    ChildState child = {&memory, 0u, 0u, 0u, 0u};
+    for (unsigned i = 0u; i < sizeof(class_by_pose); ++i)
+        bus->bytes[0x869ed9u + i] = class_by_pose[i];
+    Set16(bus, REGION_SAVED_STACK, 0x1ff0u);
+    bus->bytes[0x1ff1u] = 0x86u;
+    bus->bytes[0x1ff2u] = 0x20u;
+    ChildState child = {memory, 0u, 0u, 0u, 0u};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x86u;
     cpu.data_bank = 0x86u;
@@ -178,35 +179,42 @@ int main(void) {
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
     const Lufia2ExecutionResult result = Lufia2WorldMapApplyRegionRecord(
-        &memory, &cpu, Child, &child);
+        memory, &cpu, Child, &child);
+    const uint8_t expected_parameters = (uint8_t)(class_by_pose[pose] | 3u);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x869ed8u && child.calls == 9u &&
         child.transition_calls == 3u && !child.bad && child.saw_disable &&
-        bus.bytes[FIELD_MAP_ID] == 0x56u &&
-        Get16(&bus, FIELD_DESTINATION_X) == 0x1234u &&
-        bus.bytes[FIELD_DESTINATION_PARAMETERS] == 0x03u &&
-        bus.bytes[LAST_REGION_TILE] == 11u &&
-        bus.bytes[LAST_REGION_TILE + 1u] == 21u &&
-        bus.bytes[MOVE_PHASE] == 0u && bus.bytes[CURRENT_REGION] == 1u &&
-        bus.bytes[0x860581u] == 0u && bus.bytes[0x8611d9u] == 0xffu &&
-        bus.bytes[0x40u] == 1u &&
-        bus.bytes[0x10u] == RESOURCE_BANK && cpu.data_bank == 0x86u &&
+        bus->bytes[FIELD_MAP_ID] == 0x56u &&
+        Get16(bus, FIELD_DESTINATION_X) == 0x1234u &&
+        bus->bytes[FIELD_DESTINATION_PARAMETERS] == expected_parameters &&
+        bus->bytes[LAST_REGION_TILE] == 11u &&
+        bus->bytes[LAST_REGION_TILE + 1u] == 21u &&
+        bus->bytes[MOVE_PHASE] == 0u && bus->bytes[CURRENT_REGION] == 1u &&
+        bus->bytes[0x860581u] == 0u && bus->bytes[0x8611d9u] == 0xffu &&
+        bus->bytes[0x40u] == 1u &&
+        bus->bytes[0x10u] == RESOURCE_BANK && cpu.data_bank == 0x86u &&
         cpu.stack == 0x1ff2u && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.decimal;
     if (!ok) fprintf(stderr,
-        "region apply: flow=%u pc=$%06X calls=%u bad=%u map=$%02X dest=$%04X param=$%02X tile=$%04X/%04X phase=$%02X current=$%02X fade=$%02X dp72=$%02X display=$%02X frame=$%02X reads=%u DPbank=$%02X DB=$%02X S=$%04X M=%u Xw=%u D=%u\n",
-        (unsigned)result.flow, (unsigned)result.pc, child.calls, child.bad,
-        bus.bytes[FIELD_MAP_ID], Get16(&bus, FIELD_DESTINATION_X),
-        bus.bytes[FIELD_DESTINATION_PARAMETERS],
-        (uint16_t)(bus.bytes[LAST_REGION_TILE] |
-            ((uint16_t)bus.bytes[LAST_REGION_TILE + 1u] << 8)),
-        Get16(&bus, LAST_REGION_TILE + 2u), bus.bytes[MOVE_PHASE],
-        bus.bytes[CURRENT_REGION], bus.bytes[0x860581u], bus.bytes[0x72u],
-        bus.bytes[0x8611d9u], bus.bytes[0x40u], bus.frame_reads,
-        bus.bytes[0x10u], cpu.data_bank, cpu.stack,
-        cpu.accumulator_is_8_bit, cpu.index_is_8_bit, cpu.decimal);
+        "region apply pose %u: flow=%u pc=$%06X calls=%u bad=%u map=$%02X dest=$%04X param=$%02X expected=$%02X stack=$%04X\n",
+        pose, (unsigned)result.flow, (unsigned)result.pc, child.calls,
+        child.bad, bus->bytes[FIELD_MAP_ID], Get16(bus, FIELD_DESTINATION_X),
+        bus->bytes[FIELD_DESTINATION_PARAMETERS], expected_parameters, cpu.stack);
+    return ok;
+}
+
+int main(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u), 0u, 0u, 0u, 0u};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    unsigned checks = 0u;
+    for (uint8_t pose = 0u; pose < 4u; ++pose)
+        checks += (unsigned)RunPoseCase(&bus, &memory, pose);
     free(bus.bytes);
-    if (!ok) return 1;
-    puts("world-map region apply checks: 1 passed");
+    if (checks != 4u) {
+        fprintf(stderr, "world-map region apply checks: %u/4 passed\n", checks);
+        return 1;
+    }
+    puts("world-map region apply checks: 4 passed (all listed pose classes)");
     return 0;
 }

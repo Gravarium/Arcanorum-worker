@@ -24,7 +24,7 @@ Followed `$86:919E` through `PrepareWorldMapFrames`/`RunWorldMapFrames`: the bou
 
 ## Listed region pose-class table
 
-Read `recomp/program/usa.asm` at the code immediately after `$86:9ED8`: its `db 40 20 00 60` matches the source constant base `$86:9ED9`. Updated the report with all four listing-derived classes and adjusted `world_map_region_apply_test.c` to seed that table; the real apply/search/index/fade path now checks pose index 2 (`$00`) and parameter `$F3` → `$03`. The other three class indices are not yet exercised by the full wrapper. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). Listing evidence only; no mounted ROM comparison. Updated the coverage ledger and project state.
+Read `recomp/program/usa.asm` at the code immediately after `$86:9ED8`: its `db 40 20 00 60` matches the source constant base `$86:9ED9`. Updated the report with all four listing-derived classes and expanded `world_map_region_apply_test.c` to seed that table and run all four pose indices through the actual apply/search/index/fade path. With record parameter `$F3`, all four outputs match `$43/$23/$03/$63`. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). Listing evidence only; no mounted ROM comparison. Updated the coverage ledger and project state.
 
 ## 2026-12-30 — Trace world-map region transition gates
 
