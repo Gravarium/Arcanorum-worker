@@ -340,3 +340,16 @@ build/lufia2-status-message-loader-test
 ```
 
 The fresh static-library build succeeded and all three synthetic checks passed.
+
+## Save checksum coverage of the trailing span
+
+`tools/save_record_checksum_tail_test.c` calls the extracted `$85:DE6C` checksum routine with the declared `$0435` payload length. It toggles each byte at offsets `$0411..$0434` independently and confirms each changes the checksum, then checks that A, X, Y, DBR and the stack return to their input values. All 41 synthetic checks passed. This proves checksum coverage of the 36-byte span; it does not identify a writer, semantic meaning, or establish that a normal save initializes those bytes.
+
+From the archive checkout root, after initializing submodules:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-save-checksum-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-save-checksum-tests --parallel 2 --target lufia2_decomp lufia2_resource_format
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/save_record_checksum_tail_test.c build/lufia2-save-checksum-tests/liblufia2_decomp.a build/lufia2-save-checksum-tests/liblufia2_resource_format.a -o build/lufia2-save-record-checksum-tail-test
+build/lufia2-save-record-checksum-tail-test
+```

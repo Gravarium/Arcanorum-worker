@@ -34,6 +34,12 @@ This is a confirmed accounting discrepancy between the inspected sequential writ
 
 These routines specify the field and source-region contracts, but not every semantic label or the final output offset for each compressed party field. The seven per-party output sizes and the mapping of all packed stat/status bits still need a traced cursor ledger or a verified fixture; do not infer them from the aggregate record length. The packer calculates and stores the checksum only after these regions are written; restore later validates each party member and may call a repair/preparation child. In `$85:DE6C`, `Lufia2SaveRecordChecksum` loads the passed `$0435` length, decrements Y to `$0434`, then sums descending through index 0 before returning. Thus all 1,077 bytes are read by the checksum even though the direct serializer writes accounted for above stop at relative `$410`; the remaining 36 bytes are checksum-covered. The helper does not establish whether those bytes were intentionally reserved or retain prior buffer contents.
 
+### Synthetic checksum coverage of the trailing 36 bytes
+
+`tools/save_record_checksum_tail_test.c` invokes the extracted `$85:DE6C` helper with a `$0435` length on a synthetic 24-bit bus. Starting from a zeroed payload, it sets each byte at offsets `$0411..$0434` individually and requires the result to differ from baseline. All 36 bytes affect the checksum. Five additional checks confirm the routine preserves A, X, Y, DBR and stack in this fixture; 41 checks pass under strict C11 warnings-as-errors compilation.
+
+This verifies only that the checksum reads the span. It does not show that the normal packer writes those bytes, explain their role, or establish their values in an original save. The cursor mismatch and possible persistence from previously loaded SRAM remain as documented above.
+
 ## Save-menu preview record
 
 The save-menu decoder at `$82:F22B` first checks the save-file validity path, then reads/decrypts a valid file before creating its preview. Four preview records begin at WRAM `$7E:A5F3`, spaced by `$12` bytes. The code populates the 18-byte record as follows:
