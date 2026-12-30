@@ -29,6 +29,8 @@ This report maps script-byte consumption for selected action, child-call, messag
 
 The child addresses in this table describe calls made by the recovered C helper. A child suspension is an execution boundary, not extra operand consumption by the parent opcode.
 
+The `$1E` row has a further width boundary: its byte is stored at battle action-work offset `$0A`, while the status-message loader reads the two-byte word at that offset before pointer lookup. See the [status-message opcode report](battle-status-message-opcode-loader.md); the high-byte producer and authored table values remain open.
+
 ## Control and repeat edge behavior
 
 - `CALL` consumes its two-byte table index before saving the caller cursor. `RETURN` restores that post-operand cursor and the caller's saved jump base and banks.

@@ -108,6 +108,8 @@ Status recovery remains partial: the source maps cure-bit order ($20,$10,$08), R
 
 Status marker lifecycle: status-message flow synchronizes the five marker records, then its 45 frame-input iterations call shared upkeep that animates them. Battle results clears each marker's first byte and five sprite-state words, not all marker-record bytes or battler statuses. See the [battle report](research/battle-encounters-turn-order-and-outcome.md).
 
+Battle status-message opcode `$1E`: table/listing join identifies the handler at `$85:B90B`; the source reads one script byte into `$7F:F458`, but the loader indexes its pointer table using a 16-bit word from `$7F:F458-$F459`, initially stores that word in the text wait buffer at `$1269`, copies one palette byte plus 37 payload bytes when nonzero, and the opcode sets a 120-frame wait. The neighboring high-byte producer and exact table/data values remain unresolved. See [status-message opcode report](research/battle-status-message-opcode-loader.md).
+
 
 Battle formation reorder: the source swap path exchanges two party IDs, battler pointers and full four-byte marker records together; Capsule slot 4 is not included in party picks. This preserves status marker/actor association at source level. Runtime visual parity remains unverified.
 

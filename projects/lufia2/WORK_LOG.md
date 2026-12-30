@@ -862,3 +862,7 @@ Traced the operand routing for ten related source handler constants through the 
 ## Scene-selector direct caller audit
 
 Expanded the dialogue/scene trace after a complete source-text search found three direct callers of `Lufia2SceneScriptSelectRecord` (all use X=`6`): actor interaction, actor contact, and object-VM actor reaction. Recorded each caller's distinct no-match/match continuation and separated the player callback service dispatcher from direct search callers. Corrected the report's prior two-caller scope; no caller result proves that a found pointer always starts a visible dialog. Concrete Scene table data and runtime behavior remain unavailable.
+
+## Battle status-message opcode loader
+
+Followed the table-confirmed `$1E` handler `$85:B90B` from its one-byte script read through the `$7F:F458` action-work write, status-message pointer lookup at `$85:F2D7`, buffer copy, and 120-frame wait. Flagged that the opcode writes one byte but the loader reads a 16-bit word at offsets `$0A-$0B`; did not assume the upper byte is cleared. Added [a focused report](research/battle-status-message-opcode-loader.md) and linked it from the operand report, coverage and index. No ROM message table or runtime comparison was available.
