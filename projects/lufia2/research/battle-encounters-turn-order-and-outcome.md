@@ -234,6 +234,12 @@ The source does map the execution route after an enemy-side actor is staged. `$8
 
 This confirms a per-battler script execution path for enemy-side turns, plus a default script fallback. The meanings of these record fields beyond their observed use, the selected `$96` script bytes, script conditions, and how the battler-record script offset is authored or varies per enemy remain open without the table/data payload and runtime trace. Do not equate this route with a complete enemy AI decision model.
 
+## Decision pipeline boundary: turn queue, battler script, action request
+
+Three source layers are now distinguishable. `Lufia2BattleQueueEnemyTurns` scans the six live enemy pointers, skips actors with the no-turn status mask, and inserts a randomized priority entry; this selects when an enemy is scheduled, not the action it will perform. At execution, the enemy marker takes the `$81:B1C9` route above: a nonzero record `+$4A` selects a bank-$96 script by character key at `+$50`, while zero selects the bank-$85 fallback at `$EF20`. The relative-script adapter `$81:FAC9` enters the `$85:B452` VM at the selected banked pointer.
+
+The battle-script VM's action-request writers are separately traced in [battle script action requests](battle-script-action-requests.md): selected handlers write an action code and argument at `$7F:F454/$7F:F456`, which later battle selection/dispatch consumes. This establishes a data-driven script-to-action request architecture for the recovered source. It does not expose the per-enemy script contents, concrete `$96` record values, the fallback script bytes, or a full choice policy. The six-row `$7F:F5A6` producer gap remains separate; its known reorder/remap consumer does not establish that it is the sole action-choice path.
+
 
 ## Actor marker to battler-record resolution
 

@@ -1420,3 +1420,7 @@ Joined the `$82:C647` carry result to its exact branches: it is clear for item `
 ## Shared `$7E:057C` input gate
 
 Mapped direct reset/toggle sites and reader effects for `$7E:057C`. The source-named developer-controls toggle is driven by second-pad high bit `$20`; the gated main-menu route adds items/spells, credits gold, changes scene mode, and clears only the first 233 bytes of the packed-counter region. Capsule, field-probe, field-loop, player-controller, and world-map paths also read the byte. Added a dedicated cross-path report and links; retail input mapping and reachability remain unverified. Documentation-only; no test run.
+
+## Enemy action decision pipeline boundary
+
+Joined the enemy queue's randomized-priority pass, `$81:B1C9` per-battler script entry, bank-$96 selector-7 record offset/fallback `$85:EF20`, `$85:B452` VM, and the script VM's `$7F:F454/$7F:F456` action-request writers. This distinguishes scheduling from action choice and locates a data-driven script-to-action path without claiming the absent script/table contents or a complete AI policy. Updated the battle report and coverage; the `$7F:F5A6` enemy-row producer gap remains separate. Documentation-only; no test run.
