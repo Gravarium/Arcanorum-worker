@@ -83,6 +83,31 @@ int main(void) {
     }
     checks += 2u;
 
+    for (unsigned bound = 0u; bound <= 255u; ++bound) {
+        for (unsigned draw = 0u; draw <= 255u; ++draw) {
+            init_cpu(&cpu);
+            cpu.accumulator = (uint16_t)bound;
+            bus.m7a = 0u;
+            bus.m7b = 0u;
+            bus.m7a_high_next = false;
+            bus.bytes[RANDOM_TABLE + 1u] = (uint8_t)draw;
+            bus.bytes[RANDOM_INDEX] = 0u;
+            const uint8_t expected = (uint8_t)((bound * draw) >> 8);
+            const Lufia2ExecutionResult exhaustive =
+                Lufia2CaveDrawRandomBelow(&memory, &cpu);
+            if (exhaustive.flow != LUFIA2_EXECUTION_RETURNED ||
+                (uint8_t)cpu.accumulator != expected ||
+                bus.bytes[RANDOM_INDEX] != 1u) {
+                fprintf(stderr,
+                        "scaled byte exhaustive mismatch: bound=%u draw=%u got=$%02x expected=$%02x index=$%02x\n",
+                        bound, draw, (unsigned)(uint8_t)cpu.accumulator,
+                        expected, (unsigned)bus.bytes[RANDOM_INDEX]);
+                return 1;
+            }
+            checks++;
+        }
+    }
+
     init_cpu(&cpu);
     cpu.accumulator = 255u;
     bus.bytes[RANDOM_TABLE + 1u] = 255u;

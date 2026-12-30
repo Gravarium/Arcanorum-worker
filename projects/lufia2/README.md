@@ -552,7 +552,7 @@ build/lufia2-field-actor-capacity-alias-test
 
 ## Reproducible Ancient Cave random helper checks
 
-`tools/ancient_cave_random_test.c` uses a synthetic 24-bit bus with controlled RNG table bytes and a minimal Mode 7 multiplier. Its seven checks cover the scaled-byte product, 8-bit doubled-index wrap into X16, wrapped two-draw mean, RNG index advancement, and invalid-bank handoff. It does not execute the full floor generator or compare generated output to a ROM.
+`tools/ancient_cave_random_test.c` uses a synthetic 24-bit bus with controlled RNG table bytes and a minimal Mode 7 multiplier. It exhausts all 65,536 bound/draw-byte pairs for the scaled product and checks the doubled-index wrap into X16, wrapped two-draw mean, RNG index advancement, and invalid-bank handoff (65,543 checks total). It does not execute the full floor generator or compare generated output to a ROM.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-ancient-cave-rng -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF

@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exhaustive Ancient Cave RNG scaling
+
+Extended the Cave random helper harness across every byte bound and draw byte (65,536 pairs). The result always matches the Mode 7 high-byte product `floor(bound * draw / 256)` and advances the table index once. Together with index, mean-wrap, and entry-context cases, the harness passes 65,543 checks; all 51 aggregate C harnesses pass. The synthetic test does not establish generator draw sequences or original-table distributions.
+
 ## 2026-12-30 — Exhaustive Capsule output selectors
 
 Extended `$40` selector coverage across all 256 bytes. Selectors 0–127 write global words; 128–255 map through local `$BE/$C1` bases and low-seven-bit slot indices. Both local base tables/context paths are exercised with seeded rows. Boundary writes include `$7F→$7F:F50C`, `$80→$7E:0115`, and `$FF→$7E:0313`. The Battle VM harness passes 754 scenarios; aggregate runner passes 51 C harnesses plus resource smoke. Actual battler bases and retail selector usage remain open.
