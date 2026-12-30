@@ -22,6 +22,22 @@ This is source evidence. No ROM bytes or runtime session were available for inde
 - Equipment comparison uses a separate seven-word region at member offset `$37`. It copies current modifiers there, adds the candidate item's seven words, and can subtract those words again. This is a preview calculation path; it does not itself write the normal accumulator region at `$86`.
 - The menu-side equipment weight helper at `$82:BB6E` modifies three record-buffer words using a sum and two right shifts before equipment presentation/selection paths. This report does not infer a semantic label for those source fields.
 
+## Modifier ordinal to derived-output mapping
+
+The seven item-record words and the seven party accumulators align by ordinal. `Lufia2PartyAccumulateEquipmentModifiers` adds item-buffer words at offsets `$1E,$20,$22,$24,$26,$28,$2A` to party-record words `$86,$88,$8A,$8C,$8E,$90,$92`. Joining these destinations to `kStatTotals` in `party/stats.c` gives:
+
+| Item word ordinal | Item record offset | Party accumulator offset | Derived output consumer |
+| --- | --- | --- | --- |
+| 0 | `$1E` | `$86` | `$29` addend (then optional override at `$78`) |
+| 1 | `$20` | `$88` | `$2B` addend after averaging `$2F/$2D` (then optional override at `$7A`) |
+| 2 | `$22` | `$8A` | `$2D` |
+| 3 | `$24` | `$8C` | `$2F` |
+| 4 | `$26` | `$8E` | `$31` |
+| 5 | `$28` | `$90` | `$33` (Agility, capped at 199) |
+| 6 | `$2A` | `$92` | `$35` |
+
+This closes the structural ordinal-to-output mapping. It does not identify any item's actual values or assign user-facing meanings to `$29,$2B,$2D,$2F,$31,$35`.
+
 ## Data flow
 
 ```text

@@ -1336,3 +1336,8 @@ Joined `MemberFinish`'s seven stored base accumulators with the `kStatTotals` co
 ## Agility output field cross-consumer
 
 A source search in `battle/menu_target_eligibility.c` found `TARGET_AGILITY = $33`; its menu-effect eligibility loop applies a 199 threshold to that field, matching the derived-stat cap in `party/stats.c`. Updated the base-growth/output mapping to label `$33` as Agility. No semantic names were inferred for `$2D/$2F/$31/$35/$29/$2B`. Documentation-only; no test run.
+
+
+## Equipment modifier ordinal join
+
+Closed the equipment report's structural ordinal-to-output mapping. Item words at record offsets `$1E,$20,$22,$24,$26,$28,$2A` accumulate at member offsets `$86,$88,$8A,$8C,$8E,$90,$92`; the derived routine consumes them as `$29,$2B,$2D,$2F,$31,$33,$35`. The first two affect constructed totals with addends/overrides; ordinal 5 contributes to Agility `$33` (cap 199). Added a mapping table and cross-reference. Actual item bytes and remaining semantic labels are not available. Documentation-only; no test run.
