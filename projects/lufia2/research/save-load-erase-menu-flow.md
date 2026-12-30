@@ -291,3 +291,18 @@ The first byte at SRAM `$70:0000` has distinct source consumers and writers that
 - The alternate-display update at `$8E:B2EE` can change bits `$02/$03` of `$700000`: when `$0B51 & $02` is clear, source bit 0 chooses encoded value `$08` or `$04` while the opposite bit is cleared. Those values are therefore read back as the two-bit value placed in `$1559` on a later title selection.
 
 This confirms the byte-level persistence and the transfer into `$1559`. The field memory map records `$1559` as a 32-slot object-kind array, and `Lufia2FieldApplyObjectParameters` compares its slots against a requested kind to select parameter rows. The role of slot 0's persisted value in authored game data, the visible option behind the alternate display, and whether it survives every intervening field scene rebuild are not established. Do not equate `$04/$08` with a user-facing setting label from these source paths alone. No ROM data or runtime save cycle was available.
+
+## SRAM slot base and fixed header alias
+
+`Lufia2ResolveSaveFileAddress` at `$80:91D3` maps the incoming 8-bit file index to X by `XBA`, loading zero into the low accumulator byte, switching A to 16-bit width, and shifting left three times. With index in the high byte after `XBA`, the result is `index * $0800`. The save routines set the long-pointer bank to `$70`, so the four selected slot bases are:
+
+| File index | Long SRAM slot base |
+| ---: | --- |
+| 0 | `$70:0000` |
+| 1 | `$70:0800` |
+| 2 | `$70:1000` |
+| 3 | `$70:1800` |
+
+The bounded address arithmetic comes from `src/system/save.c`; each slot occupies `$0800` bytes and the erase path clears `$700000..$701FFF` (four slots / 8 KiB). `Lufia2ReadGameFile` resolves the selected base and reads its seed at `base+1`, payload at `base+$0004..$07FF`, then header at `base+0`. `Lufia2ClearGameFile` resolves the selected base and writes `$F0` at that base. `Lufia2SaveTestFileHighFlags` and checksum validation likewise use the resolved slot index.
+
+Some header operations are fixed-address accesses rather than selected-slot accesses. `Lufia2TitleLoadSaveSelectionBits` reads `$70:0000` directly for both the low two-bit selection value and bits `$02/$03`; it does not first resolve a selected slot. `Lufia2SaveWriteGameFile` also reads `$70:0000` directly, masks its low nibble, then stores that nibble at offset 0 of whichever slot was resolved for the write. Therefore the persistent selection/header byte at `$70:0000` is physically the first header byte of slot 0, and a write to slots 1–3 copies its low nibble into the target slot header. This is a byte/address relation, not evidence for the UI meaning of the bits or for a separate SRAM control record. Slot 0's header being both a save header and the fixed source of selection bits is confirmed by these access paths; broader authored intent remains unknown. No ROM or live SRAM fixture was available.

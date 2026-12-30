@@ -1543,3 +1543,7 @@ Followed the alternate-display consumer of `$0B51` to its caller: the `RunAltern
 ## SRAM header to object-kind slot trace
 
 Joined the alternate-display SRAM writer to title-selection and save-file consumers. Bits `$02/$03` of `$700000` are shifted/masked into `$7E:1559`; the memory map identifies `$1559` as the base of a 32-slot field object-kind array, which `$83:C6AA` scans for object parameter kind matches. Bits 0/1 are independently used as the slot index, and the save writer persists the header low nibble in save-record byte 0. This confirms data movement only; authored meaning, visible label, and survival through every scene rebuild remain open. Updated save/session coverage. Source-only, no ROM/runtime check.
+
+## SRAM slot-base and fixed-header distinction
+
+Traced `$80:91D3` through its `XBA`/16-bit shift sequence: file index 0–3 becomes X `$0000/$0800/$1000/$1800` in bank `$70`, matching the four 2-KiB records. Joined resolved-slot readers/clear/probe to fixed `$70:0000` title-selection and write-source accesses. `$70:0000` is slot 0's first header byte; writes for slots 1–3 copy its low nibble to the selected record, while clear writes `$F0` at the resolved slot base. Added the address table and caveat to the save report, project state, and coverage. Source-only; no ROM or SRAM fixture.
