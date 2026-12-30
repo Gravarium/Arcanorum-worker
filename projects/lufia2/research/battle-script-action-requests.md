@@ -43,6 +43,8 @@ A source-wide search of `battle/battle_script.c` for writes to `$7F:F454` (`BATT
 
 This closes the direct VM-writer census for the two named fields in this source file: 14 opcodes write the action code; the listed subset writes an argument as shown. It does not prove which opcodes occur in authored enemy, Capsule, or item scripts, whether indirect code writes exist outside this interpreter, or how every action handler constructs its downstream 136-byte target record. No ROM bytes or runtime were used.
 
+For CapsuleAction dispatch specifically, opcode `$3E` is the identified direct writer of type `$0B` and supplies its parameter as one script byte. The census contains no direct writer for type `$1B`; this remains possible through the generic action-record copy or another producer outside this VM's direct writer set. The copied record's authored type and parameter values are unavailable here.
+
 ## Request consumer and handoff
 
 The interpreter's `$01` handler at `$85:B53D` (`BattleOpDispatchAction`) saves script context, calls `$81:A832`, and after return clears the action-work span through `$85:CCCE`. The action-code field is therefore consumed before that cleanup.

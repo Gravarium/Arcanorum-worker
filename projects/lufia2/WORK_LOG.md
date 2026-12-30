@@ -2090,3 +2090,6 @@ Traced `Lufia2MenuButtons` at `$82:8B4B` into its callers in menu cursor and wai
 # 2026-12-30 — CapsuleAction `$0B/$1B` shared handler
 
 Followed the dispatch table's `$0B/$1B` entries into `$81:AD3B`. Both IDs call the same handler, which checks the Capsule actor marker, reads `$F456`, resolves the parameter through `$81:F476` and the omitted `$97:F63B` table, then calls the shared action runner. Added the handler-level convergence and unresolved producer distinction to the Capsule and dispatch reports and the project state. Static source/listing analysis only; no ROM or runtime test was possible.
+# 2026-12-30 — CapsuleAction producer census
+
+Joined CapsuleAction types `$0B/$1B` to the exhaustive direct battle-VM action-request writer census. Opcode `$3E` is a confirmed `$0B` producer and writes its argument from one script byte. The direct VM census has no `$1B` writer; the generic 12-byte action-record copy can carry the type/parameter fields, but its selected data is unavailable. Updated the Capsule report, request-writer report, coverage ledger and project state. Static source only; authored script occurrence and ROM runtime remain unknown.
