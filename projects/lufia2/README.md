@@ -271,6 +271,17 @@ build/lufia2-event-timer-tick-test
 
 The current run passed all ten checks.
 
+## Reproducible four-slot party membership checks
+
+`tools/party_menu_membership_capacity_test.c` drives the actual party add, remove, and pointer rebuild routines with synthetic member IDs and a synthetic record-pointer table. Its 27 checks cover four successful insertions, duplicate/full rejection, middle removal and compaction, pointer refresh, and the final-member guard. The test verifies the four-slot menu list only; it does not infer a maximum story roster or map/NPC population.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_menu_membership_capacity_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-party-membership-test
+build/lufia2-party-membership-test
+```
+
+The current run passed all 27 checks.
+
 ## Reproducible object-bit pool boundary checks
 
 `tools/object_bit_pool_boundary_test.c` calls the pinned exported object-bit set/test/clear and animation-reset helpers on a synthetic 24-bit memory bus. It verifies ID 71 maps to bit 7 of the ninth saved byte, ID 72 addresses the following byte, and reset writes bytes 0–7 from D's low byte while preserving byte 8. The ID 72 case documents the helper's unchecked address calculation; it is not evidence that an authored game event uses that ID or that the resulting adjacent byte is valid game state.

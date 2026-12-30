@@ -26,3 +26,7 @@ This report follows the four-entry menu party list through add/remove, record-po
 ## Reproduction pointers
 
 Inspect `src/party/party_records.c` functions `Lufia2PartyAddMenuMember`, `Lufia2PartyRemoveMenuMember`, `Lufia2PartyPointers`, `Lufia2PartyClearStatuses`, and the three `Lufia2PartyRestore*` entries; compare to the USA listing around `$81:F5ED`, `$81:F60B`, `$81:F78D`, and `$81:F7BD`.
+
+## Synthetic membership-capacity checks
+
+`tools/party_menu_membership_capacity_test.c` runs the actual add/remove and pointer-rebuild routines over a synthetic WRAM bus. It adds four distinct IDs and checks the four rebuilt pointers, confirms a duplicate and fifth ID return the source's distinct rejection values without changing the list, removes a middle entry and verifies compaction/pointer refresh, then confirms attempting to remove the final entry returns the empty-list result and leaves state unchanged. All 27 assertions pass. This verifies the reconstructed source paths against controlled table bytes; IDs and record offsets are synthetic and do not identify story characters or runtime roster contents.

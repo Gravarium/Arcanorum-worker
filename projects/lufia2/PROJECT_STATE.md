@@ -823,3 +823,5 @@ Added [`event_timer_tick_dispatch_test.c`](tools/event_timer_tick_dispatch_test.
 
 
 The full-project analyzer input at `/tmp/lufia2-pc-build/generated/program/usa.bin` was assembled by the pinned `scripts/program_listing.py` from `recomp/program/usa.asm`. That script explicitly leaves graphics, text, maps, and sound zero-filled, so this is a code-analysis image, not the commercial ROM or a playable game image. The analyzer completed 34 roots / 1,552 exact variants / 100,980 edges; code generation emitted nine banks (1,543 exact AOT variants and nine LLE variants). No fresh ROM hash or gameplay run was performed.
+
+Added [`party_menu_membership_capacity_test.c`](tools/party_menu_membership_capacity_test.c): 27 synthetic checks pass for four member insertions, duplicate/full rejection, middle removal and pointer rebuild, and a final-member removal guard. This directly validates the source-level menu-party capacity; the 40 field actor slots remain a different shared NPC/actor capacity.
