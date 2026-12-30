@@ -103,6 +103,14 @@ Added [`tools/ancient_cave_random_test.c`](../tools/ancient_cave_random_test.c),
 
 The exact descriptor rows, summed copied length, destination spans, and possible overlaps remain unknown because the `$84:$8B20` ROM data table is absent from the source listing and no ROM is mounted. Therefore 1,931 is a declared size/count constant, not an independently verified sum of copied bytes. Entry-time blue-item carry happens before the snapshot; normal exit collects Cave carry-items before restoring the selected backup ranges and returns the item list afterward. No test establishes whether every descriptor is valid or every exit mode reaches that sequence.
 
+## Floor-eligible item-list count narrowing
+
+`CaveCollectItems` scans `ITEM_RECORD_TABLE_BYTES = $03A4` in two-byte steps, so the source loop visits 466 item-pointer slots. Accepted IDs are appended as two-byte values; list A's end pointer begins at `$0000`, list B's at `$1000`, and each is incremented by two in a 16-bit X register and stored as a word in direct-page `$5D/$60`.
+
+The later `CaveChestFromList` path reads only the low byte of that 16-bit end pointer, shifts it right once to form an 8-bit random limit, then selects the list entry. Because both list bases are even and list A starts at low byte zero while list B starts at `$1000` (also low byte zero), the effective limit is `candidate_count mod 128`. For 1–127 candidates this is the full count. At 128 candidates the limit becomes zero and the index resolves to the first list element; at 129 it becomes one, and so on. The 16-bit append pointer itself can still address the appended entries, but the selector narrows the count before choosing.
+
+This is a confirmed arithmetic property of the source. It is not evidence that an Ancient Cave list actually contains 128 or more candidates: the exact item-record bytes and flags are unavailable, so actual list sizes and gameplay impact remain unknown. The random-index helper's 8-bit doubling does not overflow for a nonzero list limit of at most 127, since its scaled result is at most 126; the distinct count alias occurs when the low-byte-derived limit wraps.
+
 ## Floor-entry RNG prelude and generation phase order
 
 The `$83:9E31` floor entry performs a random-byte prelude before its floor-99 (`$63`) special-case check. It reads direct-page byte `$40`, masks to five bits, adds one, stores the count in DP `$54`, and calls the main random-byte routine exactly that many times while decrementing `$54`. The draw count is therefore 1–32 for any byte value in DP `$40`; the source does not establish a player-facing meaning for `$40` here. This means the floor-99 return still advances the shared 55-byte RNG table by those draws before it writes destination `($0B,$2E)`, parameters `$40`, and map `$F1`. The number cannot be fixed without the incoming DP `$40` value and the indirect state/call path that supplied it.

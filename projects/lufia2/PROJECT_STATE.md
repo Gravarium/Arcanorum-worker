@@ -204,6 +204,8 @@ Added a synthetic Ancient Cave random-helper test against the pinned decomp libr
 
 Traced Ancient Cave entry/exit snapshot mechanics through the same five-byte descriptor table at `$84:$8B20`: destination word, bank byte, length word, terminated by `$FFFF`. Entry streams selected source ranges into `$7F:B000` through `$2180`; exit replays those packed bytes to each descriptor destination. The named backup count is 1,931, but the loops are table-terminated and do not enforce it. The exact table rows and copied-byte sum remain unverified without ROM data. The separate saved-item list begins at `$7F:BF00`.
 
+The Cave item-list source path now has a precise count boundary: it scans 466 two-byte item-pointer slots, appends selected IDs with 16-bit list-end pointers, then the chest selector reads only the end pointer's low byte and divides by two. With the even list bases, the selection limit is candidate count modulo 128; the source can append beyond 127, but exact ROM item flags are needed to know if either list reaches that boundary. This is a confirmed source arithmetic fact, not a confirmed retail-game defect.
+
 Added `tools/run_synthetic_c_harnesses.py` because the pinned decomp CTest project registers no tests. Against the freshly built decomp/resource-format libraries, it compiled and ran all 28 `*_test.c` files plus `resource_codec_smoke.c`: 29 C harnesses passed. The Python inventory suite also passed all 14 tests. These are synthetic source checks only; no ROM-backed game session was available.
 
 

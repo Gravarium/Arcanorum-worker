@@ -4,6 +4,10 @@
 
 Added `tools/run_synthetic_c_harnesses.py` to compile each `tools/*_test.c` and `resource_codec_smoke.c` with `-std=c11 -Wall -Wextra -Wpedantic -Werror`, both public/private decomp headers, and the built decomp/resource-format libraries. Against the fresh `build/lufia2-ancient-cave-rng` library it passed all 29 C harnesses; the 14 Python inventory tests also passed. CTest remains empty, and none of these synthetic checks establishes ROM runtime parity. Added the reproduction commands and current result to README, state, and coverage.
 
+## Ancient Cave candidate-list selector bound
+
+Traced `CaveCollectItems` and `CaveChestFromList`: 466 two-byte item-pointer slots are examined; accepted IDs are appended at two-byte strides to 16-bit ends based at 0 and `$1000`; chest selection reads only the low end byte and shifts right once. Thus selection limit is candidate count modulo 128. This confirms the representational boundary but not whether original item-table flags produce a list at or above 128. Updated the Ancient Cave report, project state, and coverage without asserting a retail defect.
+
 ## Ancient Cave random helper arithmetic check
 
 Built the pinned `lufia2_decomp` library from a fresh `build/lufia2-ancient-cave-rng` configure and added `tools/ancient_cave_random_test.c`. A synthetic bus emulates the Mode 7 multiplier and seeds controlled random-table bytes. Seven checks passed: scaled `$FF*$FF` gives `$FE`; the random-index helper shifts `$FE` in 8-bit A to `$FC` and transfers that zero-extended value into X16; two `$FE` scaled draws wrap their sum to `$FC` before halving to `$7E`; the random index advances by the expected number of draws; and a wrong-bank call hands off at `$83:9E1B`. Updated the Ancient Cave report, project state, coverage, and README. No ROM or full floor-generation path was run.
