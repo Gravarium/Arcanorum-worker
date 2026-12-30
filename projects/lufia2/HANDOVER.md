@@ -83,3 +83,5 @@ The save/session report now includes a direct-reference census for `$7E:0B51` ac
 
 
 The `$0B51` census now includes the alternate-scene caller ``RunAlternateScene` `$80:BACE` and text-command case `$80:BAC9` / child `$80:BAD1` → `$8E:B2EE`, which conditionally updates SRAM `$70:0000` flag bits `$04/$08` before drawing the alternate display. The player-facing label remains unverified.
+
+The save/session report now joins SRAM header bits `$02/$03` to `$7E:1559` at title selection; `$1559` is the first entry of the field's 32-slot object-kind array. The byte-level transfer is confirmed, but the authored meaning and setting label remain unknown.

@@ -755,3 +755,5 @@ A cross-system census of `$7E:0B51` now links cold startup clear, title/field sa
 
 
 The `$0B51` cross-system census now also traces its alternate-scene consumer: ``RunAlternateScene` at `$80:BACE` and text-command case `$80:BAC9` / child call site `$80:BAD1` reach `$8E:B2EE`, whose entry conditionally updates SRAM `$70:0000` using `$0B51` mask `$02` and low bit 0. Visible labels and complete SRAM flag semantics remain unknown.
+
+The SRAM header trace now joins alternate-display bits `$02/$03` to title selection: those bits are shifted/masked into `$7E:1559`, the first slot of a 32-entry object-kind array later consulted by field object-parameter matching. Save writing carries the header low nibble into record byte 0 and slot selection replaces only bits 0/1. Semantic names and scene-rebuild lifetime for slot 0 remain unconfirmed.

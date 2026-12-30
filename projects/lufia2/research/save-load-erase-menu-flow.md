@@ -281,3 +281,13 @@ A whole-source direct-reference census in the pinned C decomp gives three writer
 - Battle results tests mask `$03`; any nonzero low value enters the experience/gold scaling path. The shift-and-clamp arithmetic is documented in the [enemy reward report](battle-enemy-rewards-exp-gold-and-drops.md).
 
 For the direct title empty-slot path, the same `$00..$03` value therefore selects the destination branch and is later read by battle result scaling: slot indices `$00/$01` select map `$03`; `$02/$03` select map `$68`; indices `$01..$03` satisfy the reward-scaling gate. This is a source-level dataflow implication, not a confirmed player-facing mode or balance rule. The valid-load TSB path preserves whatever low bits already exist; cold startup clears them, but field-menu and indirect/runtime mutations can make other call contexts differ. C and USA-listing searches found only these direct access sites; computed-pointer writes are not excluded. No ROM or battle runtime was used.
+
+## SRAM header low-nibble data path
+
+The first byte at SRAM `$70:0000` has distinct source consumers and writers that clarify how the alternate-display flags persist:
+
+- `Lufia2TitleLoadSaveSelectionBits` shifts right twice, masks with `$03`, and stores SRAM bits `$02..$03` as a value `$00..$03` at WRAM `$7E:1559` (the first byte of a 32-entry field object-kind array). It separately masks `$700000` with `$03` and passes that slot index to `$80:905F`.
+- `Lufia2SaveRunSlotActions` replaces only SRAM bits `$00..$01` with the selected slot index, preserving bits `$02..$07`. `Lufia2SaveWriteGameFile` copies only the header's low nibble to save-record byte 0; the high nibble is used by save-file validity/empty checks.
+- The alternate-display update at `$8E:B2EE` can change bits `$02/$03` of `$700000`: when `$0B51 & $02` is clear, source bit 0 chooses encoded value `$08` or `$04` while the opposite bit is cleared. Those values are therefore read back as the two-bit value placed in `$1559` on a later title selection.
+
+This confirms the byte-level persistence and the transfer into `$1559`. The field memory map records `$1559` as a 32-slot object-kind array, and `Lufia2FieldApplyObjectParameters` compares its slots against a requested kind to select parameter rows. The role of slot 0's persisted value in authored game data, the visible option behind the alternate display, and whether it survives every intervening field scene rebuild are not established. Do not equate `$04/$08` with a user-facing setting label from these source paths alone. No ROM data or runtime save cycle was available.
