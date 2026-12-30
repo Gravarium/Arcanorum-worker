@@ -1274,3 +1274,8 @@ Added `tools/save_zero_sram_checksum_test.c` to call the extracted `$80:90FC` ch
 ## Reset behavior action matrix
 
 Consolidated the distinct reset effects into a comparison table in `research/host-settings-console-reset-persistence.md`: startup INI/SRAM handling, unavailable launcher Restore Defaults, SRAM-preserving Ctrl+R snapshot restore, and in-game 8 KiB SRAM erase plus four-slot checksum validation. The table keeps these different scopes explicit and lists its inspected-source boundary. No code change or test; source-derived documentation only.
+
+
+## World-map special encounter threshold notation correction
+
+Rechecked `$80:8299` in `system/random.c`: the helper multiplies its 8-bit bound by the next random byte through `$4202/$4203` and returns the product high byte, yielding 0–bound−1. `ChooseSpecialEncounter` compares this 0–99 value with decimal immediate 40 (`$28`). The gate rejects `$28..$63` and accepts `$00..$27`. Because the scaled output is `floor(byte × 100 / 256)`, accepted raw byte values are 0–102 (103/256 inputs), not exactly 40%. Corrected the report's prior `$40..$63` range, which mixed decimal and hexadecimal notation, and made the actual raw-byte probability explicit. This is pinned-source arithmetic only; no ROM/runtime test. Updated coverage and project state.
