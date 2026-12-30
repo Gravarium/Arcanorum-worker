@@ -101,6 +101,20 @@ At `$82:B104`, the selector writes `$FFFF` to `$7E:09D1` (`WRAM_MENU_LIST_MODE`)
 
 **Do not conflate the two `$20` checks:** the `$82:B104` close condition calls `$81:F194`, which returns item-record byte 0, then tests bit `$20`. Cross-callers show this byte-0 bit is a restriction flag: `$82:DEA4` refuses an item sale when set, and `$82:BC46` masks it with `EQUIPMENT_DISCARD_LOCK` before allowing equipment discard. The Ancient Cave collector `$83:9034` reads the same bank `$96:$CF69` item-pointer table as `$81:F194`, follows each pointer, and names bit `$20` of record byte 0 `ITEM_FLAG_EXCLUDED`; it skips those records from both generated item lists. This supports describing byte-0 bit `$20` as an exclusion/protection flag in these source callers, without inferring an item category such as “key item.” The full-record discard helper `$82:FC1F` separately tests bit `$20` at `$7E:0B84+$0D`; its source constant is `INVENTORY_NO_DISCARD`. Both fields block destructive actions in their traced callers, but they are different record offsets. The byte-0 path's additional selector-close condition is still caller-specific. Original item values and exact player-facing descriptions remain unavailable.
 
+## First item-record byte: bounded flag ledger
+
+`$81:F194` returns byte 0 from the item record selected through `$96:$CF69`. The following are the byte-0 masks with direct source evidence; these are not a complete bitfield decode:
+
+| Mask | Source evidence | Bounded conclusion |
+|---|---|---|
+| `$02` | Ancient Cave `$83:9034`, constant `ITEM_FLAG_FIELD_USABLE` | Required for an item to enter either generated Cave item list. |
+| `$08` | Equipment check `$82:F893`, caller `$82:F8A1`, constant `EQUIPMENT_ITEM_FLAG` | Marks an item for the equipment-slot test. The source comment describes the carry result as whether the slot contains an item with record flag 8. |
+| `$20` | `$83:9034` `ITEM_FLAG_EXCLUDED`; shop `$82:DEA4`; equipment discard `$82:BC46`; item-row attribute `$82:841E` | Excluded from Cave lists, blocked from selling/discarding in those callers, and selects draw attribute `$28` in row-attribute kinds 1/2. Exact authored category and visible color/name are unknown. |
+| `$40` | `$82:841E`, row-attribute kinds other than 1/2 after `$20` is clear | Changes the draw attribute between `$24` and `$20`; no broader semantic label is established. |
+| `$01` | `$82:841E`, row-attribute kind 2 after `$20` is clear | Selects between draw attributes `$24` and `$20`; its independent meaning is unknown. |
+
+The Ancient Cave collector also tests `$20` at item-record byte 1; that is separate from the byte-0 `$20` checks above. This ledger documents source consumers, not per-item values: the pointed record bytes are absent, so no concrete item can be assigned a mask from this pass.
+
 Reproduction searches: `rg -n 'Lufia2MenuOpenItemSelection|Lufia2MenuRunSaveSelection|Lufia2MenuRunItemSelection|Lufia2MenuDispatchSaveMode' upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src`; inspect `menu_inventory_capsule_callers.c`, `menu_selection_callers.c`, `menu_dispatch_callers.c`, `title.c`, and the `$82:E8CB` region in `recomp/program/usa.asm`.
 
 ## Item-list action table
