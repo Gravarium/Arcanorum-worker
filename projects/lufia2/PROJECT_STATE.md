@@ -733,3 +733,6 @@ The ordinary save chain is now bounded through `$82:E95D` → `$82:EAF4` → `$8
 ## Latest bounded battle update
 
 The shared outcome predicate `$85:93B7` is now joined to its three recovered call contexts: loop entry, after a prepared queued action, and one action-presentation checkpoint. Carry behavior and branch-specific continuation are recorded in the battle report and coverage. This sharpens the timing of the existing result scan without assigning result names or proving every battle-end cause. It remains source-only; the uploaded ROM is not present in this workspace, and runtime parity has not been tested.
+
+
+The latest battle follow-up resolves the finish flag: `$85:93B7` sets `$80` in the battle-control byte via TSB. The main frame clears mode flags `$01/$02` while finished and exits after turn-processing; result-0 has a separate finalizer path. Result labels and child presentation semantics remain unverified.

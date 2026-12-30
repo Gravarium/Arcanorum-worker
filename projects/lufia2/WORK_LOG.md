@@ -1501,3 +1501,8 @@ Followed the ordinary menu save caller through `$82:E95D` → `$82:EAF4` → `$8
 ## Battle outcome call contexts
 
 Cross-referenced `$85:93B7` into the pinned main-loop, turn execution, and action-presentation callers. It runs at loop entry, after a prepared turn action (carry stops queue consumption), and at one presentation checkpoint (carry hands off to result setup). Documented that carry-clear means both sides retain a non-null record without status bit `$04`; carry-set writes result 0 for no eligible enemy or result 1 for no eligible party and clears party statuses. Updated the battle report and coverage. Meaning of the control-bit `$80` test, other exit causes, and result labels remain unknown. Source-only trace; no ROM/runtime validation.
+
+
+## Battle finished-bit propagation
+
+Resolved the `$80` control-byte operation in `$85:93B7`: `OpTestBits(..., set=1)` is TSB, so it sets `BATTLE_CONTROL_FINISHED`. Joined that write to `BattleRunFrame`, which clears mode bits `$01/$02` while finished and returns `BATTLE_FRAME_FINISHED` after frame/turn processing; `BattleFinishMainLoop`'s result-zero continuation is also recorded. Corrected the earlier wording that described `$80` as a test. Result labels and downstream child behavior remain unknown. Source-only trace, no ROM/runtime test.
