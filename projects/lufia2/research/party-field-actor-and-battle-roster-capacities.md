@@ -50,7 +50,7 @@ This report is source evidence only. It does not derive original character names
 
 ## Next bounded closure
 
-The source producer is now traced through text party add/remove commands and the field actor rebuild. The next closure is to map the follower trail's producer/consumer indices to actor slots, then cross-check one concrete scene only if source data values are available. Do not equate battle party capacity with field scene actor count.
+The source producer is traced through text party add/remove commands and the field actor rebuild. The five-byte trail itself is an action-history queue, not a party-ID array: a source-wide writer census below shows its action values originate from per-actor latches, while the actor slot is not retained in the queue. The remaining cross-check is a concrete scene/runtime population, which needs the missing bank-$87 records. Do not equate battle party capacity with field scene actor count.
 
 
 ## Battle target-mask pointer indexing
@@ -93,3 +93,20 @@ The five bytes at `$7E:09A1..$09A5` do not hold five additional party IDs. The s
 So the source confirms a five-entry, newest-first history of marked action values used by actor-script logic, gated by a separate control bit at `$09A6`. It is not a five-member party capacity and does not by itself identify which scene ID or NPC owns each trail entry. Exact action meanings, the high-bit marker's full lifetime, and original per-map actor inputs remain separate questions.
 
 **Evidence class:** array extent, initialization, shift direction, writer expression, and observed script consumers are source-confirmed; user-facing meaning is intentionally not inferred.
+
+
+## Source-wide per-actor action-history latch census
+
+The current source has three direct writers of the 40-byte latch at `$7F:E466 + actor_slot`:
+
+| Source path | Value written | Source fact |
+| --- | --- | --- |
+| `actor_action.c`, `$83:D350` (`Lufia2ActorPrimaryActionCore`) | A on entry | Stores the current primary-action byte for `DP_ACTOR_SLOT` before checking actor flags/state. |
+| `actor_primary.c`, `$83:C891` (`PrimaryInstallSecondary`) | One actor-script operand plus `$18`, with 8-bit carry/overflow behavior | Stores a parameter-derived value for that actor before installing the secondary script. |
+| `actor_primary.c`, `$83:D1A7` (`PrimaryTargetAndSecondary`) | Constant `$1C` | Also stores a separate operand in that actor's claimed-object-record byte and installs a secondary script. |
+
+On a committed tile-step completion, `actor_secondary.c` checks `$070A[actor_slot] == 3` and `$09A6 & 1 == 0`. Its history update shifts `$09A1..$09A4` into `$09A2..$09A5`, then stores `$7FE466[actor_slot] | $80` in `$09A1`. This ties the newly inserted action value to the actor whose tile step just committed. It does **not** copy that actor slot or its party ID into the trail, so older trail entries have no retained actor identity.
+
+`Lufia2FieldRebuildPartyActors` iterates the five scene-party positions and writes `$FF` to the corresponding follow-trail position before it looks at that position's party ID. That is reset/initialization, not assignment of a party ID into the trail. Actor primary opcodes `$19/$1F` use the trail as an action-value history; the `$19` path's lookup index comes from the current actor's claimed-object-record byte. The static code therefore distinguishes the five party-list positions from the five trail positions, even though both arrays have five positions.
+
+**Confirmed:** all three source writers and the per-slot latch index; the trail stores only the high-bit-marked action value on a gated step completion; actor identity is not stored alongside that value. **Unknown:** which actors' steps actually reach that update in authored scenes, the visible meaning of the recorded action bytes, and per-map party/NPC population. These need the missing bank-$87 records or a runtime trace.
