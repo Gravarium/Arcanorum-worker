@@ -1449,3 +1449,8 @@ Followed the `$81:A79A` branch for `BATTLE_STATUS_TURN_SELECTED` (`$10`): it wri
 ## Archive-boundary recheck
 
 Rechecked that the durable clone and all Lufia-specific work live under `projects/lufia2/` in the Walker repository. The archive tracks 88 research files, 43 tools/test sources, one unapplied patch, project index/status documents, and the `upstream/Lufia2SNESRecomp` submodule pointer; the initialized source is pinned at `8c0c315d036ce38f48c18c1c766c78c7082e180b`, with both direct submodules initialized. The separate workspace clone is the same clean revision. Compared every source file in `/workspace/scratch` with the archived tools: six exact matches, two final-blank-line-only differences, and one older `l2rooms_inventory.py`; no unique source or finding was missing. Updated the handover boundary note. Documentation-only; no tests or runtime checks.
+
+
+## Party-stat display cross-check
+
+Followed the `$82:E4D5` shop-party renderer in `menu_screen.c`: for each selected party member it starts at record offset `$29` and reads seven 16-bit values in sequence through `$35`. This joins all seven derived totals to a visible numeric-stat consumer while preserving the unresolved label semantics; no unsupported Attack/Defense/etc. names were added. Updated the stat report, coverage ledger, and project state. Source-only documentation; no test run.

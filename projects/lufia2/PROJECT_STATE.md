@@ -685,3 +685,8 @@ Resolved the all-zero erased-slot checksum: `$80:90FC` starts its 16-bit word su
 ## Reset behavior comparison
 
 Added a compact action matrix to the host reset report: startup reads/creates INIs and loads/migrates SRAM; Lufia's launcher Restore Defaults button is unavailable because its game-info has no `default_settings`; Ctrl+R restores the first-frame console snapshot while preserving SRAM; in-game Erase zeroes 8 KiB SRAM then validates all four slots and writes `$F0` empty headers. The matrix is scoped to the inspected call paths and does not treat external INI deletion as an in-app reset. Documentation-only consolidation; no test or runtime interaction.
+
+
+## Party-stat display cross-check
+
+The `$82:E4D5` shop-party renderer reads seven 16-bit member-record values beginning at offset `$29` and advancing by two, covering `$29,$2B,$2D,$2F,$31,$33,$35`. This confirms all derived outputs are displayed in a shared stat row but does not identify label text or remaining stat meanings. Maximum HP, maximum MP, and Agility remain the only named outputs supported by current source consumers. See `research/party-base-and-derived-stat-calculation.md`; exact label payload and ROM/runtime confirmation remain open.

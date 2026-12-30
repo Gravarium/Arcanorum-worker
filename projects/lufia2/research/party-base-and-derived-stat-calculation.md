@@ -49,6 +49,10 @@ It then computes:
 
 The equipment accumulator mapping is joined in [the equipment modifier report](party-equipment-modifier-rebuild.md#modifier-ordinal-to-derived-output-mapping): words `$86/$88` feed the constructed `$29/$2B` totals, while `$8A..$92` feed `$2D..$35`; the `$90` word contributes to `$33` Agility. The named consumers in `party_records.c` identify `$25` as maximum HP and `$27` as maximum MP; the same routine copies them into current HP `$11` and current MP `$13` on its restore paths. `menu_field_dispatch.c` also compares current HP against `$25` for its character-summary state. These cross-consumers confirm maximum HP and maximum MP. `menu_target_eligibility.c` explicitly names `$33` `TARGET_AGILITY` and applies a 199 threshold, matching the cap in `stats.c`. The other derived outputs and their input/modifier words remain identified by offsets; this source pass does not assign names to `$2D`, `$2F`, `$31`, `$35`, `$29`, or `$2B`.
 
+## Menu display consumer
+
+`menu_screen.c`'s `$82:E4D5` party-stat renderer starts each member's display pointer at the selected record plus `$29`. Its small-number loop reads seven 16-bit values at two-byte intervals through `$35`, so the UI consumes exactly `$29,$2B,$2D,$2F,$31,$33,$35` in that order. Before rendering, the code loads a per-party-slot word from `$82:E51A` and calls `$82:E4F9`; the role and contents of those setup paths are not identified here. This confirms that all seven outputs are intentionally grouped in a member-stat display, but does not reveal the label text or which remaining output means Attack, Defense, Intelligence, etc. The referenced source listing does not expose the pointed-to UI data, so no additional stat names can be assigned from this consumer alone.
+
 ## Member initialization and current HP/MP
 
 The shared member-unpack tail copies stat words and experience data, computes base stats and the experience threshold, calls the derived-stat routine, then sets current HP at record offset $11 to the value stored at $25 and current MP at $13 to the value at $27. This full-HP/MP initialization is visible in the member initialization/unpack path; it is not claimed as a side effect of every level-up.
@@ -57,5 +61,6 @@ The shared member-unpack tail copies stat words and experience data, computes ba
 
 - Exact base-growth and initial-stat table bytes, per-character row definitions, and the semantic stat labels.
 - Complete equipment and temporary modifier producers for record offsets $74, $7C-$92, plus override behavior at $78/$7A.
+- The status-screen text/label payload and the semantic names for the remaining displayed stat offsets are unavailable in the present source listing.
 - Decimal-mode caller contexts and whether the source ever reaches these routines with decimal mode enabled in normal gameplay.
 - Independent original-ROM and save-record fixtures were not run here.
