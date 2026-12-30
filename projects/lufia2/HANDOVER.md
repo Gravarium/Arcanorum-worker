@@ -78,3 +78,5 @@ Latest session-path correction: empty-slot values 0/1 route to map `$03`, while 
 
 
 The two corrected empty-slot destinations cross-reference existing L2RD keys (`$03` → `$02`, `$68` → `$67`); their metadata dimensions/paint counts are logged in the world/map report. This confirms asset rows only, not retail map identity or complete map contents.
+
+The save/session report now includes a direct-reference census for `$7E:0B51` across startup, title/field save menus, session routing, alternate-display SRAM flags, and battle reward scaling. Its cross-system dataflow is documented without assigning a user-facing mode name; indirect writes and runtime values remain open.

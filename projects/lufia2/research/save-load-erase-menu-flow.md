@@ -268,3 +268,16 @@ On the normal map-3 setup path, `$83:B5AD` selects the map's scene-record base/b
 
 
 The map-specific scene-record pointer table at `$87:8010` is also omitted from the checked-in USA listing (there is no bank-$87 `org` section). Thus the source can identify the map-ID index and record-search key but not the Map 3 base/bank or initial script target.
+
+## Cross-system `$7E:0B51` state byte
+
+A whole-source direct-reference census in the pinned C decomp gives three writers and three consumer families for `$7E:0B51`:
+
+- Cold guest startup clears WRAM `$0000..$1DFF` with 16-bit stores, which covers this byte before title selection.
+- The title empty-slot/name-entry branch stores the selected four-slot list index (`$00..$03`) here.
+- The field save-menu empty-slot branch clears it; the valid-slot load branch uses TSB with `$80`, setting the resume bit while preserving low bits.
+- Field session setup tests bit `$80` for resume versus new destination, then tests mask `$02` for map `$03` versus `$68` when bit `$80` is clear.
+- Alternate display's save-flag update only runs when mask `$02` is clear; it then shifts the byte and uses original bit 0 (carry) to choose between SRAM flag masks `$04` and `$08`. Those flag labels are not identified here.
+- Battle results tests mask `$03`; any nonzero low value enters the experience/gold scaling path. The shift-and-clamp arithmetic is documented in the [enemy reward report](battle-enemy-rewards-exp-gold-and-drops.md).
+
+For the direct title empty-slot path, the same `$00..$03` value therefore selects the destination branch and is later read by battle result scaling: slot indices `$00/$01` select map `$03`; `$02/$03` select map `$68`; indices `$01..$03` satisfy the reward-scaling gate. This is a source-level dataflow implication, not a confirmed player-facing mode or balance rule. The valid-load TSB path preserves whatever low bits already exist; cold startup clears them, but field-menu and indirect/runtime mutations can make other call contexts differ. C and USA-listing searches found only these direct access sites; computed-pointer writes are not excluded. No ROM or battle runtime was used.

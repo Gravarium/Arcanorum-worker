@@ -1530,3 +1530,7 @@ Rechecked `$83:AD80` against the four-slot index domain and found the previous n
 ## Empty-slot destination to L2RD metadata join
 
 Cross-joined the corrected source routes with the host runtime-ID conversion (`key = runtime ID - 1`). Runtime maps `$03` and `$68` select L2RD keys `$02` and `$67`; both rows exist, with dimensions 48×50 / 16 patches and 50×50 / 45 patches. This is metadata inventory only, not a ROM map identity or complete map reconstruction. Added the join to the world/map report and coverage. No ROM/runtime validation.
+
+## `$7E:0B51` cross-system census
+
+Joined the startup clear, title/field save-menu writers, field-session checks, alternate-display SRAM-flag consumer and battle reward gate. On the direct title empty-slot path, the stored slot index routes 0/1 to map `$03`, 2/3 to `$68`, and values 1–3 also satisfy the later EXP/gold scaling predicate. This is a dataflow fact, not a named game mode; the low-byte meaning and all indirect/runtime writes remain open. Added the census to save/session coverage and cross-linked existing battle/world findings. Source-only; no ROM/runtime check.
