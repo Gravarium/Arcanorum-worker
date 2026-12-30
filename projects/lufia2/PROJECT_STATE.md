@@ -2,6 +2,8 @@
 
 ## Latest bounded work
 
+- The checked-in USA listing shows region pose-class bytes `$40,$20,$00,$60` at `$86:9ED9`. Updated `world_map_region_apply_test.c` to seed that table and verify pose 2 combines record parameter `$F3` to `$03`; the other three pose classes remain untested through the full apply wrapper. This listing-derived table has not been compared with a mounted ROM.
+
 - Added `world_map_cell_center_test.c` for `$86:91FE`: 256 input bytes confirm `Y=(input & $FF)*16+8`, the return PC and width state; a decimal-mode case confirms handoff. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). This validates the setup coordinate conversion using synthetic inputs only.
 
 - Compared live region application against `$83:8000` field-loop dispatch. A map/transition action requires field-flags/reload conditions; `$86:9E4F`'s mapped stores do not set those fields and the mapped return continues world-frame processing. Documented that a direct reload trigger is unsupported by this path while indirect child/later caller linkage remains open.

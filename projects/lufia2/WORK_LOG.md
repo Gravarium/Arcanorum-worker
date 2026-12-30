@@ -22,6 +22,10 @@ Followed known field-side writers for the same dispatcher gate: event VM `EVENT_
 
 Followed `$86:919E` through `PrepareWorldMapFrames`/`RunWorldMapFrames`: the bounded source pass hands off at `$86:925C`, and `Lufia2WorldMapContinueSession` resumes from the same world-loop head. Thus the `$83:B220` code after `EnterWorldMap`'s `$83:B21C` call is not reached through the modeled ordinary world-session return. Recorded child-unwind and retail runtime limitations, and distinguished the port bridge's host scheduler from original-game evidence. Updated region report, coverage and project state.
 
+## Listed region pose-class table
+
+Read `recomp/program/usa.asm` at the code immediately after `$86:9ED8`: its `db 40 20 00 60` matches the source constant base `$86:9ED9`. Updated the report with all four listing-derived classes and adjusted `world_map_region_apply_test.c` to seed that table; the real apply/search/index/fade path now checks pose index 2 (`$00`) and parameter `$F3` → `$03`. The other three class indices are not yet exercised by the full wrapper. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). Listing evidence only; no mounted ROM comparison. Updated the coverage ledger and project state.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.

@@ -162,7 +162,11 @@ int main(void) {
     Set16(&bus, TILE_X, 11u);
     Set16(&bus, TILE_Y, 21u);
     bus.bytes[PLAYER_OBJECT + OBJECT_POSE] = 2u;
-    bus.bytes[0x869ed9u + 2u] = 0x08u;
+    /* Bytes match the four-byte table at $86:9ED9 in recomp/program/usa.asm. */
+    bus.bytes[0x869ed9u] = 0x40u;
+    bus.bytes[0x869edau] = 0x20u;
+    bus.bytes[0x869edbu] = 0x00u;
+    bus.bytes[0x869edcu] = 0x60u;
     Set16(&bus, REGION_SAVED_STACK, 0x1ff0u);
     bus.bytes[0x1ff1u] = 0x86u;
     bus.bytes[0x1ff2u] = 0x20u;
@@ -180,7 +184,7 @@ int main(void) {
         child.transition_calls == 3u && !child.bad && child.saw_disable &&
         bus.bytes[FIELD_MAP_ID] == 0x56u &&
         Get16(&bus, FIELD_DESTINATION_X) == 0x1234u &&
-        bus.bytes[FIELD_DESTINATION_PARAMETERS] == 0x0bu &&
+        bus.bytes[FIELD_DESTINATION_PARAMETERS] == 0x03u &&
         bus.bytes[LAST_REGION_TILE] == 11u &&
         bus.bytes[LAST_REGION_TILE + 1u] == 21u &&
         bus.bytes[MOVE_PHASE] == 0u && bus.bytes[CURRENT_REGION] == 1u &&
