@@ -27,7 +27,7 @@ After `$81:E73B` returns, `$85:95FE` checks direct-page `$22`:
 
 ## Message-data boundary
 
-The opcode's 16-bit operand controls waiting and does not identify the text. The renderer source establishes that its text input is the NUL-terminated buffer at `$1269`, while its graphics input is fixed resource `$023F`. The authored data that populated `$1269`, exact message text, and runtime glyph/tile output are not verified here. `Lufia2BattleExpandActionMessage` at `$85:C4F1` separately expands a battle action message ID through its resource table and dictionaries; this report does not establish that `$47` invokes that action-message pipeline. Do not equate opcode operand values with message IDs or infer message contents.
+The opcode's 16-bit operand controls waiting and does not identify the text. The renderer source establishes that its text input is the NUL-terminated buffer at `$1269`, while its graphics input is fixed resource `$023F`. Multiple source-mapped producers populate `$1269` for status, indexed result/special, status-table, and action-name paths; their exact table values and authored strings are unavailable. See the [buffer producer report](battle-message-buffer-producers.md). `Lufia2BattleExpandActionMessage` at `$85:C4F1` separately expands a battle action message ID through its resource table and dictionaries; this report does not establish that `$47` invokes that action-message pipeline. Do not equate opcode operand values with message IDs or infer message contents.
 
 ## Reproduction
 
