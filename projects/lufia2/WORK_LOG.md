@@ -900,3 +900,7 @@ Followed the host Ctrl+R command from `HandleHostCommand` through `ResetConsole`
 ## Ancient Cave floor-entry RNG prelude
 
 Traced the `$83:9E31` entry before and through `Lufia2CaveBuildFloor`. DP `$40` is masked to five bits and incremented to create a 1–32 draw count; that many main-RNG bytes are consumed before the floor-99 special-route check. Therefore floor 99 advances RNG before dispatching to map `$F1`. Recorded the ordinary builder's fixed phase order and the early handoff boundary before floor increment, while keeping total draws open because phases and child calls branch. Updated the Ancient Cave report and project state. Pinned-source analysis only; DP `$40` producer, original tables, ROM comparison, and deterministic runtime fixture remain unavailable.
+
+## Capsule feed-item to form-check sequence
+
+Joined the pinned source path from `$82:C683` item handling through food tier selection, `$82:CBD2` description, `$82:CB10` particle animation, `$82:C492` meter pointer, and the `$20` threshold/form branch. Documented distinct ordinary and special-form item-removal points, the table-derived amount index, particle count `min(4*amount+4,$20)`, odd-counter unit application, meter saturation, and the exact post-animation form check order. Existing ROM table values and user-visible frame timing remain open; no new tests, ROM, or runtime session were used. Updated the Capsule report and project state.

@@ -513,3 +513,7 @@ The host reset path is now followed through its caller and pinned runner callbac
 ## Ancient Cave RNG sequence follow-up
 
 The `$83:9E31` generator entry consumes 1–32 main-RNG bytes from `(DP $40 & $1F)+1` before checking the floor-99 special route; that special route therefore advances RNG before leaving for map `$F1`. Ordinary floor generation then follows a fixed phase order from grid clearing and item/chest setup through room linking, object placement, tile/decoration application, and finish. Internal branches and child calls still make total draws data- and state-dependent. DP `$40`'s producer and child-side RNG effects remain open. See [the Ancient Cave report](research/ancient-cave-generator-and-state.md). No ROM or runtime generator fixture was available.
+
+## Capsule feeding continuation follow-up
+
+The source call sequence from item selection through ordinary tier handling, food description, particle application, selected meter check, and possible form advancement is now joined. Ordinary-route item removal precedes classification/tier handling; accepted food reaches `$82:CBD2` and `$82:CB10`, particle updates cap the meter at `$20`, and the form path is taken only after the caller reads exact `$20`. Successful special-form food uses a separate eligibility/table path and removes the item only after a match. Data tables and rendered/runtime timing remain open. See the feeding continuation subsection in [the Capsule report](research/capsule-monster-data-growth-and-feeding.md). No new ROM/runtime test was run.
