@@ -979,6 +979,8 @@ Joined `ObjectMarkBlockedEventObject` (object opcode `$1D`) to the actor-primary
 
 Checked the latch's direct references and compared it with the documented map-event reset. The only symbol-named store is object opcode `$1D`; actor primary `$83:CA68` and object interpolation read the latch. The map-event reset writes bank-$7F ranges starting at `$D104`, so it does not directly clear `$7E:1724`. Kept bulk WRAM initialization/copy paths explicitly outside this negative finding; full reset lifetime remains open.
 
+Followed the boot and field-save bulk paths. `Lufia2RunBootSequence` invokes `$80:8117` first; that function clears `$7E:0000..$7E:DFFF`, including the latch. `TransferFieldSaveBlocks` does not include `$7E:1724/$7E:1725`, so the field save/restore helper does not preserve it. Documented this separately from map reset and host emulator snapshots; post-boot latch lifetime still depends on later object VM execution and uninspected bulk writes.
+
 ## Primary listed-point approach
 
 Traced primary-script opcode `$11` through `$83:D0AA`: it takes a script radius operand, builds a search box, scans the `$7E:F000` work area to `$FF`, checks candidate X/Y bounds, chooses a direction with `PrimaryApproachProbe`, and passes it to `Lufia2ActorPrimaryActionCore`. A successful action advances the script cursor by four and yields as stepped; otherwise it scans by `$04` (`$11`) or `$0F` (`$13`). Recorded the exact asymmetric X/Y bound tests and kept record schema/runtime meaning open. Updated the movement report only; no ROM table or runtime fixture was available.

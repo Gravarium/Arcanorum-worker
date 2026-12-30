@@ -21,6 +21,8 @@ Rechecked the object-VM producer and actor-primary consumer for `$7E:1724/$7E:17
 
 A source-wide direct-reference search finds the `$1D` writer and the two described consumers, but no other symbol-named writer/reset. The documented map-event reset writes bank-$7F ranges beginning at `$D104`, not `$7E:$1724`; it therefore does not directly clear this latch. This does not rule out a bulk WRAM copy/clear or a separate hardware/startup initialization path. The table's actual row schema, valid-slot range and full reset/lifetime order remain open without tracing those wider writes and without ROM/runtime evidence.
 
+The wider startup path is now bounded. `Lufia2RunBootSequence` calls `$80:8117` (`Lufia2SystemInitializeVideoMemory`) as its first child. That function sets DB to `$7E` and `ClearInitialRamRange(0,$DFF8)` writes zero to every byte `$7E:0000..$7E:DFFF` in eight-byte groups, so this boot initialization clears `$7E:1724/$7E:1725`. The map-install reset still does not clear it. Separately, `TransferFieldSaveBlocks` lists the game's field save/restore ranges; none includes `$7E:1724/$7E:1725`, so the field-state capture/restore helper does not preserve this latch. This is not a statement about emulator-wide host savestates, which capture a different state layer. After boot, map changes and ordinary file save/load, the field's next value depends on object opcode `$1D` and any unmodeled bulk writer; exact lifetime between these paths remains data/runtime dependent.
+
 ## Next verification
 
 1. Reopen the named addresses and table consumers in the pinned decompilation and record file/function references.
