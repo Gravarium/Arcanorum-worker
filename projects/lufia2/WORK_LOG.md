@@ -1147,3 +1147,7 @@ Refined the non-shop counter writer at `$82:C6D0`: after the selected stack remo
 ## Capsule-feed item-field bit location
 
 Joined the `$8000` feed gate to the item-record decoder layout: it reads a 16-bit word starting at decoded offset `+$0D`, so bit 15 is bit 7 of adjacent direct-record byte `+$0E`. Added this as a raw observed use in the item-record table and clarified it in the Capsule feeding report. The semantic name remains unknown; this does not redefine the separate byte-mask consumers at `+$0D`. Source-only; no test or ROM/runtime comparison.
+
+## Capsule-feed adjacent-byte gates
+
+Compared both `CAPSULE_ITEM_FIELDS` reads inside `$82:C683`: the earlier 8-bit `$20` test reads byte `+$0D`, while the later 16-bit `$8000` test reads the word from `+$0D` and therefore tests bit 7 of adjacent byte `+$0E`. Updated the item-record and feeding reports to show that the masks touch different byte bits and leave their meanings unresolved. Source-only trace; no test or ROM/runtime comparison.

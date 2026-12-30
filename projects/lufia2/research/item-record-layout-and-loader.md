@@ -27,7 +27,7 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 
 | Offset | Confirmed use in source | Boundary |
 | --- | --- | --- |
-| `+$0D` | Item flags: bit `$20` blocks inventory discard and shop sale; pending-item use tests bit `$40` or `$01` depending on context; shop paths test bit `$02`; `$82:F893` tests bit `$08` for an equipped item's record. | These are raw consumer gates, not a complete bit schema; see the [flag consumer report](item-record-flag-consumers.md). Complete meanings and interactions remain open. |
+| `+$0D` | Item flags: bit `$20` blocks inventory discard and shop sale, and the Capsule-feed routine uses the same 8-bit mask as an early feed rejection gate; pending-item use tests bit `$40` or `$01` depending on context; shop paths test bit `$02`; `$82:F893` tests bit `$08` for an equipped item's record. | These are raw consumer gates, not a complete bit schema; see the [flag consumer report](item-record-flag-consumers.md). Complete meanings and interactions remain open. |
 | `+$0E` | `$82:C683` reads a 16-bit word beginning at `+$0D` and tests `$8000`, which is bit 7 of this adjacent byte. | The test gates one packed-count increment in the Capsule feed path; the bit's semantic label is unknown. This does not assign meaning to other consumers or bits of `+$0E`. |
 | `+$0F` | Pending-item code tests zero/nonzero before following an item effect path. | The effect-code meaning and all consumers remain open. |
 | `+$0x12` | Shop preparation reads a 16-bit value and passes it to the price calculation helper. | The unit/formula and whether every item uses this field the same way are unconfirmed. |

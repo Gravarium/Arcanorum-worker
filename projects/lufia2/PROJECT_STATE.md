@@ -588,3 +588,6 @@ The source path for `$81:EC56` (`Lufia2InitializeDefaultRecords`) calls `Initial
 ## Capsule feed item-record bit location
 
 The `$82:C683` packed-counter gate tests `$8000` on a 16-bit word starting at decoded item-record offset `+$0D`; the tested high bit is therefore bit 7 of adjacent direct byte `+$0E`. This ties the feed condition to the loader's first-nine-direct-byte record layout but assigns no semantic label. The packed-counter, item-record, and Capsule feed reports are cross-linked through their existing index entries. Source-only trace; no ROM/runtime check.
+## Capsule-feed adjacent-byte gates
+
+The feed routine reads the item-record start at `+$0D` in two modes: an 8-bit `$20` test on byte `+$0D` and a later 16-bit `$8000` test on the word starting there, which reaches bit 7 of adjacent byte `+$0E`. These are distinct source conditions; their semantic names remain unassigned. The item-record and Capsule-feed reports now record the two-width relationship.
