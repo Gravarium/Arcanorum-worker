@@ -13,6 +13,10 @@ typedef struct Bus {
     uint8_t divisor;
     uint16_t quotient;
     uint16_t remainder;
+    uint8_t multiplicand8;
+    uint8_t multiplier8;
+    uint16_t product;
+    uint8_t multiply_active;
 } Bus;
 typedef struct Case {
     uint8_t opcode;
@@ -53,8 +57,8 @@ static uint8_t Read(void *context, uint32_t address) {
     switch (mirrored ? offset : 0xffffu) {
     case 0x4214u: return (uint8_t)bus->quotient;
     case 0x4215u: return (uint8_t)(bus->quotient >> 8);
-    case 0x4216u: return (uint8_t)bus->remainder;
-    case 0x4217u: return (uint8_t)(bus->remainder >> 8);
+    case 0x4216u: return (uint8_t)(bus->multiply_active ? bus->product : bus->remainder);
+    case 0x4217u: return (uint8_t)((bus->multiply_active ? bus->product : bus->remainder) >> 8);
     default: return bus->bytes[CanonicalAddress(address)];
     }
 }
@@ -65,6 +69,14 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     const uint8_t mirrored = bank < 0x40u ||
         (bank >= 0x80u && bank <= 0xbfu);
     switch (mirrored ? offset : 0xffffu) {
+    case 0x4202u:
+        bus->multiplicand8 = value;
+        break;
+    case 0x4203u:
+        bus->multiplier8 = value;
+        bus->product = (uint16_t)bus->multiplicand8 * value;
+        bus->multiply_active = 1u;
+        break;
     case 0x4204u:
         bus->dividend = (uint16_t)((bus->dividend & 0xff00u) | value);
         break;
@@ -74,6 +86,7 @@ static void Write(void *context, uint32_t address, uint8_t value) {
         break;
     case 0x4206u:
         bus->divisor = value;
+        bus->multiply_active = 0u;
         bus->quotient = value == 0u ? 0xffffu :
             (uint16_t)(bus->dividend / value);
         bus->remainder = value == 0u ? bus->dividend :
@@ -541,6 +554,55 @@ static int RunScaleActionSentinel(void) {
     return ok;
 }
 
+static int RunScaleActionMatched(uint16_t signed_value, uint8_t scale,
+                                 uint16_t expected_signed) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x57u);
+    Write16(&bus, SCRIPT_ADDRESS + 1u, 0x0123u); /* action bias */
+    Write(&bus, SCRIPT_ADDRESS + 3u, scale);
+    Write(&bus, SCRIPT_ADDRESS + 4u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x57u, 0xbef5u);
+    Write(&bus, 0x7ff44eu, 0x01u);
+    Write16(&bus, 0x7e0a80u, 0x1700u);
+    Write16(&bus, 0x7e176eu, 0x0123u); /* actor action matches bias */
+    Write16(&bus, 0x7ff462u, signed_value);
+    Write16(&bus, 0x7ff47eu, 400u); /* limited field one */
+    Write16(&bus, 0x7ff490u, 300u); /* limited field two */
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e09fcu) == 0x0123u &&
+        Read16(&bus, 0x7ff462u) == expected_signed &&
+        Read16(&bus, 0x7ff47eu) == 100u && Read16(&bus, 0x7ff490u) == 100u &&
+        Read16(&bus, 0x7e00bbu) == 0x8005u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM SCALE_ACTION matched failed: flow=%u pc=$%06X fields=$%04X/$%04X/$%04X cursor=$%04X\n",
+            result.flow, result.pc, Read16(&bus, 0x7ff462u),
+            Read16(&bus, 0x7ff47eu), Read16(&bus, 0x7ff490u),
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunClearModifiers(uint8_t opcode, uint16_t table, uint8_t count,
                              uint16_t handler) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
@@ -716,17 +778,19 @@ int main(void) {
     passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
     passed += (unsigned)RunSetTimer(0x1234u);
     passed += (unsigned)RunScaleActionSentinel();
+    passed += (unsigned)RunScaleActionMatched(0xe6ffu, 32u, 0xf380u);
+    passed += (unsigned)RunScaleActionMatched(0x8000u, 255u, 0x8001u);
     passed += (unsigned)RunClearModifiers(0x58u, 0x0a80u, 5u, 0xbf97u);
     passed += (unsigned)RunClearModifiers(0x59u, 0x0a6eu, 6u, 0xbf9eu);
     passed += (unsigned)RunSimpleStateOpcode(0x5au, 0x7du, 0x7e1262u, 0x7du);
     passed += (unsigned)RunSimpleStateOpcode(0x5bu, 0u, 0x7ff8a5u, 0u);
     passed += (unsigned)RunSimpleStateOpcode(0x5cu, 0u, 0x7ffab6u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 18u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 20u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 18u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 20u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action skip, modifier clears, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, and state bytes)\n",
            passed);
     return 0;
 }
