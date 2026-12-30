@@ -21,7 +21,14 @@ typedef struct Case {
     uint16_t expected_f45c;
     uint16_t expected_f462;
     uint16_t expected_f464;
+    uint8_t child_carry;
+    uint16_t expected_condition;
 } Case;
+typedef struct ChildState {
+    const Lufia2Memory *memory;
+    uint8_t unavailable;
+    unsigned calls;
+} ChildState;
 
 static uint32_t CanonicalAddress(uint32_t address) {
     const uint8_t bank = (uint8_t)(address >> 16);
@@ -46,11 +53,23 @@ static uint16_t Read16(Bus *bus, uint32_t address) {
         ((uint16_t)Read(bus, address + 1u) << 8));
 }
 
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    ChildState *child = context;
+    (void)site;
+    if (target != 0x85e0e4u || frame_size != 3u) return 0u;
+    ++child->calls;
+    cpu->carry = child->unavailable;
+    SimulateRtlFrame(child->memory, cpu);
+    return 1u;
+}
+
 static int RunCase(const Case *test) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
+    ChildState child = {&memory, test->child_carry, 0u};
     cpu.program_bank = 0x85u;
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
@@ -82,7 +101,7 @@ static int RunCase(const Case *test) {
     Write16(&bus, ACTION_ARGUMENT, 0xbbbbu);
 
     const Lufia2ExecutionResult result =
-        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+        Lufia2BattleScriptWithChildren(&memory, &cpu, Child, &child);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x85b482u && Read16(&bus, ACTION_CODE) == test->expected_code &&
         Read16(&bus, ACTION_ARGUMENT) == test->expected_argument &&
@@ -92,7 +111,11 @@ static int RunCase(const Case *test) {
         Read16(&bus, 0x7ff462u) == test->expected_f462 &&
         Read16(&bus, 0x7ff464u) == test->expected_f464 &&
         Read16(&bus, 0x7e00bbu) == test->expected_cursor &&
-        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        Read(&bus, 0x7e00bdu) == 0x96u &&
+        child.calls == (test->opcode == 0x2du ? 1u : 0u) &&
+        (test->opcode != 0x2du ||
+         Read16(&bus, 0x7ff42eu) == test->expected_condition) &&
+        cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
         cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
     if (!ok) {
@@ -100,6 +123,9 @@ static int RunCase(const Case *test) {
                 test->opcode, result.flow, result.pc, Read16(&bus, ACTION_CODE),
                 Read16(&bus, ACTION_ARGUMENT), Read16(&bus, 0x7e00bbu),
                 Read(&bus, 0x7e00bdu), cpu.stack);
+        fprintf(stderr, "child-calls=%u condition=$%04X expected=$%04X carry=%u\n",
+                child.calls, Read16(&bus, 0x7ff42eu),
+                test->expected_condition, cpu.carry);
     }
     free(bus.bytes);
     return ok;
@@ -107,23 +133,27 @@ static int RunCase(const Case *test) {
 
 int main(void) {
     static const Case cases[] = {
-        {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u},
-        {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u, 0u, 0u, 0u, 0u, 0u},
-        {0x3eu, {0x7au}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u, 0u, 0u, 0u, 0u, 0u},
-        {0x53u, {0x4cu}, 1u, 0xbebfu, 0x0009u, 0x004cu, 0x8003u, 0u, 0u, 0u, 0u, 0u},
-        {0x54u, {0xa2u}, 1u, 0xbedau, 0x0019u, 0x00a2u, 0x8003u, 0u, 0u, 0u, 0u, 0u},
-        {0x29u, {0u}, 0u, 0xba81u, 0xa504u, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
-        {0x2au, {0u}, 0u, 0xba8au, 0xa506u, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
-        {0x2eu, {0u}, 0u, 0xbb46u, 0xa50du, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
-        {0x41u, {0u}, 0u, 0xbd6eu, 0xa50cu, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u},
+        {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x2bu, {0x34u, 0x12u}, 2u, 0xba93u, 0xa503u, 0x1234u, 0x8004u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x3eu, {0x7au}, 1u, 0xbd5eu, 0xa50bu, 0xbb7au, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x53u, {0x4cu}, 1u, 0xbebfu, 0x0009u, 0x004cu, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x54u, {0xa2u}, 1u, 0xbedau, 0x0019u, 0x00a2u, 0x8003u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x29u, {0u}, 0u, 0xba81u, 0xa504u, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x2au, {0u}, 0u, 0xba8au, 0xa506u, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x2eu, {0u}, 0u, 0xbb46u, 0xa50du, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x41u, {0u}, 0u, 0xbd6eu, 0xa50cu, 0xbbbbu, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x21u, {0x02u, 0x01u, 0x33u, 0x00u, 0x07u}, 5u, 0xb93du,
-         0x0005u, 0xbbbbu, 0x8007u, 0u, 0x0020u, 0x0102u, 0xffcdu, 0x0020u},
+         0x0005u, 0xbbbbu, 0x8007u, 0u, 0x0020u, 0x0102u, 0xffcdu, 0x0020u, 0u, 0u},
         {0x37u, {0u}, 0u, 0xbcedu, 0x0001u, 0x0000u, 0x8002u,
-         0x3333u, 0u, 0u, 0x3333u, 0x0040u},
+         0x3333u, 0u, 0u, 0x3333u, 0x0040u, 0u, 0u},
         {0x37u, {0u}, 0u, 0xbcedu, 0x0001u, 0x0000u, 0x8002u,
-         0u, 0u, 0u, 0xfff0u, 0x0040u},
+         0u, 0u, 0u, 0xfff0u, 0x0040u, 0u, 0u},
         {0x22u, {0x02u, 0x01u, 0x03u, 0x00u, 0x07u}, 5u, 0xb96eu,
-         0x000au, 0xbbbbu, 0x8007u, 0u, 0x01dcu, 0x0102u, 0xffebu, 0x0020u},
+         0x000au, 0xbbbbu, 0x8007u, 0u, 0x01dcu, 0x0102u, 0xffebu, 0x0020u, 0u, 0u},
+        {0x2du, {0x2cu}, 1u, 0xbb15u, 0x0007u, 0x002cu, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
     unsigned passed = 0u;
     for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
