@@ -25,6 +25,14 @@ The chosen slot is not automatically learned. `CapsuleLearn` derives the selecte
 
 **Evidence class:** caller gate, RNG operands/order, slot-bucket counts, and learned-bit update are confirmed in the pinned source; authored table entries and runtime distributions are unknown. No ROM or runtime trace was used.
 
+### Meaning boundary for the `$0A7F` caller gate
+
+The battle setup consumer narrows this byte's role without making it a Capsule ID. `BattleFinalizeSetup` reads `$7E:0A7F`, increments it, and clears the battle Capsule pointer only when the increment wraps to zero; in this code path `$FF` is the explicit no-Capsule sentinel. `ResultAwardCapsuleExperience` later tests the same byte's sign bit and skips the Capsule reward/learning path when it is negative. The field-session setup writes value `7` when its Capsule-enable condition is set, while default-record initialization writes `$FF`; `$82:C261` also enters its Capsule-stat setup only when the value equals `7`.
+
+Other menu code uses this same WRAM byte as a menu/scene mode or copies a menu selection value into it. The source therefore shows a context-dependent shared field: battle setup treats `$FF` as no Capsule and `7` as the Capsule-enabled case, but the general-purpose meaning is not a permanent per-Capsule identity. The actual selected Capsule ID is held separately at `$7E:11A3`. Do not rename `$0A7F` globally to “Capsule present” or “Capsule ID” without including its menu aliases and transition lifetime.
+
+**Evidence class:** writers and consumers are source-confirmed; the normal battle-state value domain beyond the explicit `$FF` and `7` paths, and its behavior through every save/menu transition, remain open.
+
 ## Feeding and form transitions
 
 Food classification and display read item IDs and table-driven food values. The code has dedicated evolution-food, reversion-food, and reversion-form tables at `$8E:E49A`, `$8E:E4A8`, and `$8E:E4B6`. A special item ID `$35` has its own branch. The special-form logic checks the selected capsule, current form flag, matching table entry, then updates the selected/stored form and refreshes the menu scene. Inventory changes and menu redraws are original child calls and remain explicit.
