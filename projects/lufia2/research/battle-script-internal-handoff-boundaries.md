@@ -32,6 +32,8 @@ A handler with a C `case` is not automatically a fully native path. Some case bo
 
 `SELECT_BATTLERS` (`$32`) is a present C case with a data-dependent low-level boundary. It reads a selector word at `$85:BBB6 + 2*selector`. Implemented selector words include `$BBCA`, `$BBF8`, `$BC26`, `$BC39`, `$BC56`, `$BC66`, `$BBCD`, `$BC73`, and `$BC9C`. Other values set `resume_pc` to `$85:0000 + choice` and return false. Three implemented selector branches can also fail after 4096 unsuccessful random attempts and resume inside the selector body (`$85:BDDC`, `$85:BC80`, or `$85:BCA8`). These are source/listing facts; table words, selector data, and authored battle-script inputs were not compared with the mounted ROM because it is absent.
 
+The actual-VM fixture now checks selector index 0 with synthetic table target `$BBCA` (returns to the parent VM, which consumes the following `$00`) and an unsupported target `$BEEF` (hands off at `$85:BEEF` after consuming the selector byte). This verifies both wrapper outcomes without asserting the retail selector-table contents.
+
 ## What this closes and what remains open
 
 - The table join's “all 85 non-BRK targets have a case” count is accurate at the switch-label level.
