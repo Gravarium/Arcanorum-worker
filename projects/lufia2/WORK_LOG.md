@@ -1,5 +1,9 @@
 # Work log
 
+## Full L2RD sparse-paint validation
+
+Extended the v6 archive validator to parse every codec-0 signed-coordinate record and codec-1/2 gap-coded record, including zlib framing for codec 2. It checks in-band coordinates, strictly increasing cell positions, supported block/sentinel values, canonical gap termination, and exact decoded-stream consumption. The checked-in asset's 2,706 sparse paint records across 17 maps all validate; codec 1 is covered by synthetic fixtures because this asset currently uses codec 0 and codec 2. Added raw, gap-coded, zlib, sentinel, corrupt-value, and trailing-byte unit cases. All 23 Python inventory tests pass. This validates host metadata structure only; no retail ROM hash or map identity was checked.
+
 ## L2RD per-layer fill inventory
 
 Extended the archive inventory parser to decode and validate each MAP6 layer's void-fill mode, source cell or explicit block, plus the two extension bytes and repeat byte. Expanded the 98-row CSV to 19 fields and added synthetic checks for fill decoding, invalid source coordinates, out-of-range block IDs, invalid mode, and repeat bits. The v6 record key `0x0D` is 32×40 with no sparse paint records, but both layers use source-cell fill from `(0,0)`; therefore it is not an absent room entry or a no-op record. Its identity as the Foomy Woods referred to by stale v5 prose remains unverified against the exact USA ROM. All 19 Python inventory tests pass.

@@ -35,6 +35,70 @@ def read_void(payload: bytes, offset: int, width: int, height: int, map_id: int)
     return {"mode": mode, "x": x, "y": y, "block": block}
 
 
+def paint_value_is_valid(value: int) -> bool:
+    return value <= 0x3FF or value >= 0xFFFD
+
+
+def validate_paint_records(
+    payload: bytes, map_id: int, width: int, height: int, band: int,
+    codec: int, count: int, patch_offset: int, encoded_size: int, decoded_size: int,
+) -> None:
+    stream = payload[patch_offset : patch_offset + encoded_size]
+    if codec == 2:
+        inflater = zlib.decompressobj()
+        try:
+            decoded = inflater.decompress(stream) + inflater.flush()
+        except zlib.error as error:
+            raise ValueError(f"map {map_id} has invalid compressed paint data") from error
+        if not inflater.eof or inflater.unused_data or inflater.unconsumed_tail:
+            raise ValueError(f"map {map_id} compressed paint stream is not exact")
+        stream = decoded
+    if len(stream) != decoded_size:
+        raise ValueError(f"map {map_id} decoded paint size mismatch")
+
+    map_width = width + 2 * band
+    map_height = height + 2 * band
+    area = map_width * map_height
+    cursor = 0
+    next_position = 0
+    for _ in range(count):
+        if codec == 0:
+            if len(stream) - cursor < 8:
+                raise ValueError(f"map {map_id} truncated raw paint record")
+            px, py, bg1, bg2 = struct.unpack_from("<hhHH", stream, cursor)
+            cursor += 8
+            if not (-band <= px < width + band and -band <= py < height + band):
+                raise ValueError(f"map {map_id} raw paint coordinate is outside its band")
+            x, y = px + band, py + band
+            position = y * map_width + x
+        else:
+            gap = 0
+            shift = 0
+            while True:
+                if cursor >= len(stream) or shift > 14:
+                    raise ValueError(f"map {map_id} has an invalid paint position gap")
+                byte = stream[cursor]
+                cursor += 1
+                gap |= (byte & 0x7F) << shift
+                if not byte & 0x80:
+                    if shift and not byte:
+                        raise ValueError(f"map {map_id} has a noncanonical paint position gap")
+                    break
+                shift += 7
+            if gap >= area or next_position >= area or gap >= area - next_position:
+                raise ValueError(f"map {map_id} paint position is outside its band")
+            if len(stream) - cursor < 4:
+                raise ValueError(f"map {map_id} truncated compressed paint record")
+            position = next_position + gap
+            bg1, bg2 = struct.unpack_from("<HH", stream, cursor)
+            cursor += 4
+        if position < next_position or not paint_value_is_valid(bg1) or not paint_value_is_valid(bg2):
+            raise ValueError(f"map {map_id} has unordered or invalid paint values")
+        next_position = position + 1
+    if cursor != len(stream):
+        raise ValueError(f"map {map_id} has trailing paint bytes")
+
+
 def inspect(path: pathlib.Path, *, include_details: bool = False) -> dict[str, object]:
     data = path.read_bytes()
     if len(data) < HEADER_SIZE or data[:4] != b"L2RD":
@@ -99,6 +163,10 @@ def inspect(path: pathlib.Path, *, include_details: bool = False) -> dict[str, o
             raise ValueError(f"map {map_id} raw paint byte count is inconsistent")
         if codec != 0 and (decoded_size < count * 5 or decoded_size > count * 7):
             raise ValueError(f"map {map_id} decoded paint size is inconsistent")
+        validate_paint_records(
+            payload, map_id, width, height, band, codec, count,
+            patch_offset, encoded_size, decoded_size,
+        )
 
         ids.append(map_id)
         widths.append(width)

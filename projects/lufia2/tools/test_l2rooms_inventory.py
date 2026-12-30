@@ -14,7 +14,8 @@ import l2rooms_inventory as inventory
 
 
 def make_asset(map_ids=(0x1234,), *, codec=0, count=0, encoded_size=0, decoded_size=0,
-               bg1_void=(0, 0, 0, 0), bg2_void=(0, 0, 0, 0), extend=(0, 0), repeat=0):
+               bg1_void=(0, 0, 0, 0), bg2_void=(0, 0, 0, 0), extend=(0, 0), repeat=0,
+               paint_data=None):
     payload_size = 64 + encoded_size
     directory_offset = 64
     directory_end = directory_offset + len(map_ids) * inventory.DIRECTORY_SIZE
@@ -45,6 +46,8 @@ def make_asset(map_ids=(0x1234,), *, codec=0, count=0, encoded_size=0, decoded_s
         struct.pack_into("<II", payload, 52, encoded_size, decoded_size)
         payload[60] = codec
         payload[61:64] = bytes((*extend, repeat))
+        if paint_data is not None:
+            payload[64:64 + encoded_size] = paint_data
         data[payload_offset:payload_offset + payload_size] = payload
 
     struct.pack_into("<I", data, 56, zlib.crc32(data[64:]) & 0xFFFFFFFF)
@@ -120,9 +123,53 @@ class L2RoomsInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid void mode"):
             self.inspect_bytes(make_asset(bg1_void=(3, 0, 0, 0)))
 
+    def test_raw_paint_records_validate_signed_coordinates_and_sentinels(self):
+        records = struct.pack("<hhHH", -8, 0, 0xFFFE, 0xFFFD)
+        records += struct.pack("<hhHH", 15, 15, 0x123, 0x3FF)
+        result = self.inspect_bytes(make_asset(
+            codec=0, count=2, encoded_size=len(records), decoded_size=len(records),
+            paint_data=records,
+        ))
+        self.assertEqual(result["total_paint_records"], 2)
+
+    def test_gap_coded_paint_records_validate_sorted_positions(self):
+        records = bytes((0x00,)) + struct.pack("<HH", 0x002, 0x003)
+        records += bytes((0x02,)) + struct.pack("<HH", 0x004, 0x005)
+        result = self.inspect_bytes(make_asset(
+            codec=1, count=2, encoded_size=len(records), decoded_size=len(records),
+            paint_data=records,
+        ))
+        self.assertEqual(result["total_paint_records"], 2)
+
+    def test_zlib_gap_coded_paint_records_validate(self):
+        records = bytes((0x01,)) + struct.pack("<HH", 0x002, 0x003)
+        compressed = zlib.compress(records)
+        result = self.inspect_bytes(make_asset(
+            codec=2, count=1, encoded_size=len(compressed), decoded_size=len(records),
+            paint_data=compressed,
+        ))
+        self.assertEqual(result["total_paint_records"], 1)
+
+    def test_gap_coded_paint_rejects_bad_value_and_trailing_bytes(self):
+        invalid_value = bytes((0,)) + struct.pack("<HH", 0x1000, 0)
+        with self.assertRaisesRegex(ValueError, "invalid paint values"):
+            self.inspect_bytes(make_asset(
+                codec=1, count=1, encoded_size=len(invalid_value), decoded_size=len(invalid_value),
+                paint_data=invalid_value,
+            ))
+        trailing = bytes((0,)) + struct.pack("<HH", 0, 0) + b"x"
+        with self.assertRaisesRegex(ValueError, "trailing paint bytes"):
+            self.inspect_bytes(make_asset(
+                codec=1, count=1, encoded_size=len(trailing), decoded_size=len(trailing),
+                paint_data=trailing,
+            ))
+
     def test_valid_codec2_minimum_decoded_size(self):
+        records = bytes((0,)) + struct.pack("<HH", 0x001, 0x002)
+        compressed = zlib.compress(records)
         result = self.inspect_bytes(
-            make_asset(codec=2, count=1, encoded_size=1, decoded_size=5)
+            make_asset(codec=2, count=1, encoded_size=len(compressed), decoded_size=5,
+                       paint_data=compressed)
         )
         self.assertEqual(result["paint_codec_counts"], {2: 1})
 
