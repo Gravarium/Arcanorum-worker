@@ -705,3 +705,5 @@ The Cave floor prelude reads DP `$40`; the normal NMI path increments it and alt
 ## Battle caller direct-page join
 
 Joined both battle routes to `$81:8821`. The world-map caller enters with D=0 but runs `$86:9DD6`/`$86:D32D` through a wrapper that does not recheck D. The field-player route is `$83:C1CC` → `$83:83E0` → `$83:83EB` → `$83:845B` → `$83:8474`; those wrappers also do not establish or check D. `BattleBeginSession` clears DP+$40, but an NMI-counter reset is proven only if D=0 at the actual battle entry. No Ancient Cave field-battle reset is established. Updated the Cave report and coverage with the call paths and limits.
+
+The `$83:C1B4` function metadata explicitly labels DP/DB as dynamic and notes that its children preserve live boundaries. This rules out assuming D=0 for the player-triggered field path; it still does not provide the concrete D value for a particular encounter. The battle-start write aliases `$7E:0040` only for D=0.

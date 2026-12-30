@@ -1469,3 +1469,7 @@ Searched the named NMI frame-counter consumers and writes. The main NMI restore 
 ## Battle caller direct-page join
 
 Joined both battle routes to `$81:8821`. The world-map caller enters with D=0 but runs `$86:9DD6`/`$86:D32D` through a wrapper that does not recheck D. The field-player route is `$83:C1CC` → `$83:83E0` → `$83:83EB` → `$83:845B` → `$83:8474`; the player standard-update and field wrappers do not establish or check D. `BattleBeginSession` clears DP+$40, but an NMI-counter reset is confirmed only if D=0 at battle entry. Updated the Ancient Cave report, coverage, and state to keep this boundary explicit. Documentation-only; no tests run.
+
+## Dynamic field direct-page metadata
+
+Checked the `$83:C1B4` function metadata: it explicitly marks DP/DB dynamic and says children preserve live boundaries. Added that evidence to the field-battle/Cave RNG boundary so the field path is not described as having a default D=0. A specific battle call's D value and actual `$7E:0040` alias remain unverified. Documentation-only; no tests run.
