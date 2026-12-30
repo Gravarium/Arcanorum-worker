@@ -261,6 +261,10 @@ Ran a temporary C harness against `liblufia2_resource_format.a`; literal output,
 
 Archive index check: all 81 research reports are named in `README.md`; found one existing standalone tool, `tools/resource_codec_smoke.c`, missing from the index. Added its scope and limits to the README so all 30 tools in this project folder are discoverable there. No source behavior or test result changed.
 
+## Battle sprite/OAM construction
+
+Traced the battle finalization call into `$81:B5C4`, its enabled sprite groups and overlay path, the `$81:B705` five-byte-record to four-byte-OAM packing helper, and actor-record traversal at `$81:8E92/$81:8EEA`. Documented present/visible gating, stride `$2D`, coordinates/size bounds, tile and attribute assembly, packed high-OAM size, and the known `$15AB` kind-zero selector. Kept animation producers, source table contents, asset identity, and final PPU parity open. Added a focused report and README entry; this is source-only with no ROM, build, runtime, or visual test.
+
 
 ## Enemy formation reorder and target identity
 

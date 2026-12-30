@@ -14,6 +14,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 ## Investigation reports
 
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md)
+- [Battle sprite OAM construction](research/battle-sprite-oam-construction.md)
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md)
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md)
 - [Field event immediate sound command path](research/event-immediate-sound-command-path.md)
