@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Battle opcode `$25`
+
+Added actual-VM `$25` coverage with synthetic selector row `$00 → $40` and CPU D register zero. The opcode consumes two operand bytes, stores zero at `$7F:F490`, writes `$00A5` at `$7F:F492`, and preserves `$F48E`. Only the zero-DP fixture is asserted; nonzero D behavior and retail selector rows remain open. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 125 scenarios. No original ROM/runtime was used.
+
 ## 2026-12-30 — Battle opcode `$24`
 
 Added actual-VM `$24` coverage with a synthetic selector row mapping selector 0 to record offset `$40`. The script's `$1234` word and `$A5` byte land at `$7F:F48E/$7F:F490`, with all four operand bytes consumed. The fixture explicitly does not claim that the offset or selector is present in retail data. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 124 scenarios. No original ROM/runtime was used.
