@@ -86,7 +86,7 @@ For each next subsystem, state the exact source revision/files and evidence; cla
 
 The existing event VM report now includes an additional dispatch-budget audit: 155 unique IDs appear in opcode comments in the pinned source enum, `$80:E5A4` is indexed by `opcode*2`, and a weighted 4096 per-tick budget can hand off at `$80:CC3F`. Heavy opcode families add 63 or 255 units. This is source coverage only; full ROM table values, every operand contract, event data joins, and reachability remain open. No build, tests, emulator run, or ROM verification were done in this pass.
 
-A targeted follow-up checked the pinned USA listing and decomp metadata/docs/source for the 17 handler constants lacking byte-ID comments. The listing contains the `$80:E5A4` indirect jump but no table payload; source computes `opcode*2` and reads a 16-bit handler in bank `$80`. The 17 IDs and authored-script reachability remain unknown. See [the evidence-boundary report](research/event-opcode-unannotated-handler-routing.md); the project archive and exact source submodule remain under `projects/lufia2/`.
+A targeted follow-up checked the pinned USA listing and decomp metadata/docs/source for the 17 handler constants lacking byte-ID comments. The game-data run map places `$80:E5A4` inside `tables.dat`; its remaining table-type run has capacity for 191 word slots. Subtracting the 174 annotated IDs leaves 17 candidate IDs (`06 0B 0E 1A 1F 7A 8C–92 A8 B9 BB BE`), equal in count to unannotated handler constants. This is a structural inference only; absent pointer bytes prevent pairing candidates to handlers or proving actual table extent/reachability. See [the evidence-boundary report](research/event-opcode-unannotated-handler-routing.md) and [the candidate-span tool](tools/event_opcode_data_span.py).
 
 ## Text VM interpreter pass
 
@@ -96,7 +96,7 @@ Mapped the pinned `scripts/text_tool.py` export surface and its dependencies in 
 
 Followed the host's first-start data path through `LoadVerifiedRom` and `Lufia2GameDataExport`: the US input is size- and SHA-1-allowlisted (expected source SHA-1 recorded in the report), the image is split into six CRC-checked L2GD files, and the packed layout covers `0x2804C8` bytes with code runs omitted. Added `tools/gamedata_run_inventory.py` and regression tests; the report records per-type run and serialized-byte counts. No source-run table values or actual ROM-derived data were inferred.
 
-The new inventory validates all 1,237 packed runs sum to `0x2804C8`; its three focused parser tests pass and the full Python suite now passes 26 tests. This is a source-layout check only; it does not validate any ROM digest or exported file payload.
+The new inventory validates all 1,237 packed runs sum to `0x2804C8`; its three focused parser tests passed and the full Python suite reached 26 tests. The event-span tool then added five candidate-domain cases; the latest full Python run passes 31 tests. These are source-layout checks only; they do not validate any ROM digest or exported file payload.
 
 ## Enemy action decision pipeline boundary
 

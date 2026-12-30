@@ -30,7 +30,9 @@ The enum inventory in [the byte-label report](event-opcode-byte-label-inventory.
 
 The main ROM-side dispatcher is `JMP ($E5A4,X)` at `$80:E5A4`; the checked-in USA listing shows the instruction at `recomp/program/usa.asm:8066`, immediately after `TAX`. The source model computes the table offset as the byte opcode multiplied by two and reads a 16-bit handler from bank `$80` (`field_event_script.c`, `PrepareEventOpcode` and `EventOpcodeHandler`). This establishes the dispatch mechanism, but not the table's payload.
 
-The pinned listing has no data rows for the pointer payload at `$80:E5A4`, and the targeted metadata/docs/source search found no separate event dispatch table definition. `event_script_internal.h` supplies native handler targets and comment annotations, not the ROM table bytes. Therefore this join cannot identify the 17 missing byte IDs, establish unused IDs, or prove authored-script reachability. Existing path reports for area transition, immediate sound, center layers, and object-region operations document behavior for selected handlers independently. The 17 IDs remain unknown until the original table bytes or an independently verified table extraction becomes available.
+The pinned listing has no data rows for the pointer payload at `$80:E5A4`, and the targeted metadata/docs/source search found no separate event dispatch table definition. The separate pinned game-data layout does provide a structural boundary: using its LoROM offset formula, `$80:E5A4` maps to image offset `$0065A4`, inside type-6 (`tables.dat`) run 87, which starts at `$00659E` and ends at `$006722`. From the dispatch-table base to that run boundary is `$017E` bytes, or 191 two-byte slots. This is **inferred capacity**, not verified table extent; type 6 identifies table data generally and the raw bytes are absent.
+
+The opcode comments explicitly annotate 174 distinct IDs, all inside candidate range `$00..$BE`. Taking the 191-slot capacity as the candidate domain leaves these 17 byte IDs without comments: `$06`, `$0B`, `$0E`, `$1A`, `$1F`, `$7A`, `$8C..$92`, `$A8`, `$B9`, `$BB`, `$BE`. There are also 17 handler constants without byte annotations. The matching counts do not prove a one-to-one pairing: the raw pointer words are needed to join each candidate ID to a handler target, establish actual table extent, or prove authored-script reachability. Existing path reports for area transition, immediate sound, center layers, and object-region operations document behavior for selected handlers independently.
 
 This check is reproducible with:
 
@@ -39,7 +41,13 @@ rg -n 'E5A4|e5a4|EventScriptOpcode' projects/lufia2/upstream/Lufia2SNESRecomp/li
 rg -n 'org \$80E5|\$80:E5A4|JMP \(\$E5A4,X\)' projects/lufia2/upstream/Lufia2SNESRecomp -g '*.asm' -g '*.txt' -g '*.csv'
 ```
 
-The search locates the source dispatcher and the single listing instruction; it does not read or synthesize ROM bytes.
+The searches locate the source dispatcher and the single listing instruction; they do not read or synthesize ROM bytes. Run-table arithmetic and comment-hole listing are reproduced by:
+
+```sh
+python3 projects/lufia2/tools/event_opcode_data_span.py
+```
+
+The output deliberately labels its 17 byte values as candidates and leaves handler joins unresolved.
 
 ## Reproduce
 

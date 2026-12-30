@@ -1588,3 +1588,9 @@ Inspected the pinned text export code and its root-address JSON. The `collect(im
 Traced `LoadGameImage` through `LoadVerifiedRom`, US shrine-graphics repair, `Lufia2GameDataExport`, and the six-file reload path. Recorded supported image lengths, the source allowlisted US SHA-1 (without claiming a local digest), copier-header handling, L2GD validation rules, and exact run counts/payload/serialized sizes decoded from `kGameDataRuns`. Added a small parser and regression tests that verify packed type/length decoding, type bounds and total image length. No ROM data was present or consumed.
 
 Ran the new packed-run inventory against the pinned layout: 1,237 runs cover exactly `0x2804C8` bytes, and per-type byte totals match the report. The expanded Python suite passes all 26 tests, including the three new packed-run parser cases.
+
+## Event opcode candidate domain from packed table run
+
+Crossed the event dispatcher base `$80:E5A4` with the LoROM image-offset formula and the packed game-data run map. The address lands at image offset `$65A4` inside type-6 `tables.dat` run 87 (`$659E..$6722`); its remaining span is `$17E` bytes, 191 word slots. The 174 comment-annotated IDs leave 17 holes in the inferred `$00..$BE` domain: `$06,$0B,$0E,$1A,$1F,$7A,$8C..$92,$A8,$B9,$BB,$BE`. Their count matches the 17 handler constants without byte comments, but that does not prove which target each slot holds. Added an inventory tool plus five unit tests and updated event report/coverage. The raw pointer words and reachable authored scripts remain unverified.
+
+The expanded Python suite now passes all 31 tests, including five candidate-span parsing and bounds cases.
