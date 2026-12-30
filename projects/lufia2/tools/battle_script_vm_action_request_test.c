@@ -385,6 +385,43 @@ static int RunAverageActorStatCase(uint8_t battler_mask, uint16_t first,
     return ok;
 }
 
+static int RunEndFF(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x4fu);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x4fu, 0xb476u);
+    Write(&bus, 0x7e0a5bu, 0u);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read(&bus, 0x7e0a5bu) == 0xffu &&
+        Read16(&bus, 0x7e00bbu) == 0x8001u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM END_FF failed: flow=%u pc=$%06X result=$%02X cursor=$%04X\n",
+            result.flow, result.pc, Read(&bus, 0x7e0a5bu),
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -454,12 +491,13 @@ int main(void) {
     passed += (unsigned)RunF450MaskCase(0x80u, 0x35u, 0x35u);
     passed += (unsigned)RunAverageActorStatCase(0x03u, 10u, 11u, 10u, 0);
     passed += (unsigned)RunAverageActorStatCase(0x00u, 10u, 11u, 0u, 1);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 7u) {
+    passed += (unsigned)RunEndFF();
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 8u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 7u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 8u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, and group-stat average)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, and end marker)\n",
            passed);
     return 0;
 }
