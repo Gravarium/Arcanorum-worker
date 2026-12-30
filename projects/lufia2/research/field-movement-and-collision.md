@@ -13,7 +13,7 @@ Source inspected at root revision 8c0c315d036ce38f48c18c1c766c78c7082e180b, nota
 - The four directional collision routines probe map-cell attributes, apply direction-specific masks, and in some cases probe an additional cell or the second attribute plane when the collision span is at least two.
 - The masks are explicit in source: down checks $9B then optionally plane 1; left checks $20 and a prior-X cell with $8B; up checks $10, optional plane 1, and a prior-Y cell with $8B; right may advance X one extra cell for a span of at least two, then checks $AB. These values are bit masks, not complete semantic names for the underlying map flags.
 - Separate lower-height probes sample diagonal/down cells, compare metatile height values, and allow the original height codes 8 or 9 through specific branches. Collision and elevation checks therefore compose from cell attributes, object occupancy, probe span, and height data.
-- The generic direction-blocked helper selects a target from the original ROM direction table and reads one of two masks ($10 or $20) from the probed cell. It returns blocked state through carry. The player's action path also has explicit collision probes before claiming an actor or initiating a push.
+- The generic direction-blocked helper selects a target from the original ROM direction table and reads one of two masks ($10 or $20) from the probed cell. It returns blocked state through carry. The player's action path has separate collision/facing probes before actor or cell interaction; the traced object push is dispatched by the object VM.
 
 ## Map cell lookup
 
@@ -28,7 +28,7 @@ The coordinate math, mask checks, actor-state threshold, sprite exemptions, and 
 - This report does not yet cover all event-driven relocation, vehicle/world-map movement, object push/pull, scripted movement, or map-transition callers.
 - No live collision case was rerun against the exact ROM in this workspace.
 
-Next, trace representative normal steps, diagonal/height transitions, solid/non-solid actors, object push, and world-map/vehicle moves with original caller state and full WRAM comparison.
+Next, trace representative normal steps, diagonal/height transitions, solid/non-solid actors, and world-map/vehicle moves with original caller state and full WRAM comparison.
 
 
 ## Vehicle transition probe and callers
@@ -38,3 +38,11 @@ The pinned `$8E:BBAF` vehicle-transition routine performs a two-cell terrain-att
 Two source callers place this check in the player movement flow. `$83:BD67` calls it after the movement-region/item-region attempt at `$83:BD5E`; carry set finishes the movement action, while carry clear continues into the existing turn/block handling. `$83:C1FE` calls it from the standard player update only after the direction-blocked probe reports a blocked step; carry set consumes the step, and rejection continues with leader-position/facing checks. Thus it is a conditional fallback on blocked/region movement, not an unconditional vehicle tick.
 
 After the two-cell check, `$8E:BBAF` branches on WRAM `$7F:D0FE` (the pinned source aliases this byte as hidden-party/sprite state elsewhere). A nonzero value enters an actor restoration path and queues field actor update script `$48`. Otherwise the routine compares saved map and tile coordinates at `$7E:089D/$7E:08DD/$7E:085D` to the current map and actor tile; mismatch rejects, and a match queues update script `$49`. These source-visible conditions and script codes are recorded without assigning gameplay names to the unknown saved fields or claiming what `$48/$49` mean. No ROM/runtime case was available to validate the attribute or path semantics.
+
+## Facing-action path versus object push
+
+`Lufia2FieldHandleLeaderAction` (`$83:BE90`, `field/field_leader_interaction.c`) is the action-button path. It derives the facing cell from leader tile/facing (`$83:FB12`) and examines the facing object record. The `$20` action-button bit is checked before the later facing-cell action branch. The path separately attempts actor interaction through `$83:BA06/$83:BB08`, and for the facing cell checks leader/facing tile heights, a map-cell attribute bit, and event/interaction helpers before returning. This is evidence for how action input reaches actor or facing-cell interaction; it does not itself call `Lufia2FieldPushPendingObject`.
+
+The verified push operation is in the object-VM path instead: `ObjectChooseInteractionRecord` in `actor/object_vm.c` selects `ObjectPushInteractionRecord` when object property bits and map-header byte `+5` pass their tests. That routine finds a pending-object slot, records its slot index, copies actor direction and slot into direct page, and calls `$80:DCDA` (`Lufia2FieldPushPendingObject`). The push handler copies the pending object's coordinates into probe cells and checks the destination through `$83:C079` (`Lufia2FieldCanPushObject` / body `$83:C07B`). It only claims/updates the actor on allowed carry; the object-VM caller does not branch on a distinct success value afterward and completes through follower offsets and the interaction finish path.
+
+The checked source therefore supports an object-record-driven push mechanism and a separate player-facing action/interaction path. It does not establish that the player directly pushes an object merely by walking into it or pressing the action button. Which authored maps and records use the object push branch, and how a rejected push is presented in a live game, remain data/runtime questions. This distinction is source-derived from the pinned decompilation; no ROM-backed or live gameplay case was run.
