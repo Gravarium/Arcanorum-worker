@@ -34,6 +34,8 @@ Signed cases now exercise `$08–$0B` as well. Fixtures cover positive greater/l
 
 `$05` (`RANDOM_JUMP`) now has actual-VM fixtures at thresholds 0, 128, and 255. It reads one threshold byte, calls the shared random-scale helper with bound 255, and branches when the scaled byte is strictly below the threshold; otherwise it consumes the relative word and falls through. With one seeded random-table byte, the fixtures check scaled value 0 and 254, the threshold extremes, random-index increment, and taken/fallthrough cursors. The test validates deterministic seeded input to the live RNG implementation; it does not validate game seeding or authored threshold values.
 
+Actual-VM variable math cases cover `$0C–$0E`: `$0C` stores a literal or tagged variable word into the selected global variable; `$0D` adds an encoded operand in 16-bit A; `$0E` subtracts it in 16-bit A. Fixtures verify literal and variable reads plus wrap behavior (`$FFFF+1=$0000`, `$0000-1=$FFFF`). Script cursor and caller state are checked. This does not claim signed arithmetic for `$0D/$0E`; both handlers operate on 16-bit words.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
