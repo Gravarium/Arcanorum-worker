@@ -24,6 +24,8 @@ The same increment helper is also reached from the inventory discard, equipment-
 
 The default-record routine `$81:EC56` gives one useful boundary: `InitializeRecordBuffers` configures the WRAM data port at `$7E:09F0`, then issues `$7E8` zero writes, covering `$7E:09F0..$7E:11D7` (exclusive end `$7E:11D8`). That source-visible loop does not reach `$7F:F080`. This proves only that the default-record buffer clear itself does not initialize the packed counters; it does not rule out an earlier system-wide WRAM clear, a caller-side clear, save restoration, or a phase-specific buffer write.
 
+The broader pinned PC startup path is separately documented in [save/SRAM state separation](game-save-sram-and-state-separation.md): `SnesInit` performs a hard reset that zeroes all `$20000` emulated WRAM bytes. Because `$7F:F080` is within that WRAM, a fresh PC cold start begins with these counters zero before later gameplay writes. The host console-reset route instead restores a captured power-on snapshot and then restores SRAM, so it is a different lifecycle from a fresh `SnesInit`. This is a PC-runtime source fact; it does not establish original-hardware power-on contents or all intervening writes on a new-game path.
+
 Save routines copy the first 256 bytes (`$7F:F080..$7F:F17F`), covering all 512 item IDs. A 347-byte menu snapshot shares the same base but its full lifetime/alias semantics are separate from the save payload. The counter helper saturates increments at 15; saturation can make the shop stock count stop increasing beyond that value.
 
 ## Synthetic validation

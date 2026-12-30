@@ -1135,3 +1135,7 @@ The earlier counter audit said no gameplay reader of the decoded nibble had been
 ## Default-record clear boundary for packed item counters
 
 Followed the `$81:EC56` default-record initialization entry into `InitializeRecordBuffers`. It selects WRAM target address `$7E:09F0` and performs `$7E8` zero writes, ending at `$7E:11D8` exclusive; the loop does not touch `$7F:F080`. Updated the packed-counter report and coverage ledger to distinguish that narrow fact from whole-system cold-start behavior. No ROM bytes or runtime data were available, so global WRAM initialization and later phase-specific counter state remain open. No test was added because this pass documents a direct source range rather than changing behavior.
+
+## Packed-counter fresh PC start boundary
+
+Joined the counter report to the existing pinned-PC startup evidence in the save/SRAM report: `SnesInit` takes a hard-reset path that zeros the full `$20000`-byte WRAM, which includes `$7F:F080`. Thus the counter region starts zero on that fresh PC cold-start path, even though the game's default-record buffer clear does not touch it. Host console reset follows the snapshot restore path instead. Original-hardware power-on contents and all writes before a new-game save remain unverified. No test or ROM/runtime check was added.
