@@ -1970,3 +1970,8 @@ Added `tools/event_leader_occupancy_test.c`, directly invoking the source `EVENT
 ## NMI pad repeat transition harness
 
 Added `tools/nmi_pad_repeat_test.c` for the real `Lufia2NmiReadPadStep`. Five cases cover a changed pad word, a held word whose countdown remains nonzero, a held word at expiry, a release transition, and pad index 2. They check held/previous/pending words, unsigned compare carry, `$0010` initial and `$0004` repeat reloads, and return boundary. The full aggregate runner passes 54 C harnesses plus resource smoke (55 programs). All controller data and repeat masks are synthetic; the harness does not assign player-facing meanings or confirm later pending-word consumers.
+
+
+## Menu input bridge from NMI state
+
+Traced `Lufia2MenuButtons` at `$82:8B4B` into its callers in menu cursor and wait paths. It clears output bytes `$14AB/$14AC`, requires each mask in both pending `$4A/$4B` and held `$46/$47` words, consumes matched pending bits and writes the menu result byte. Added `tools/menu_nmi_input_bridge_test.c`; four actual-source cases pass for low/high masks, held gating, consumption, output clearing, and carry. Aggregate runner passes 55 C harnesses plus resource smoke (56 programs). Mode-specific repeat masks, button labels and live menu feel remain unverified.

@@ -151,6 +151,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Map event block and object-condition pointer](research/map-event-block-and-object-condition-pointer.md)
 - [Field condition opcode and result flow](research/field-condition-opcode-and-result-flow.md)
 - [Menu grid input, cursor, and scrolling](research/menu-grid-input-cursor-and-scroll.md)
+- [Menu-to-NMI input bridge synthetic harness](tools/menu_nmi_input_bridge_test.c)
 - [Main-menu selection and dispatch](research/main-menu-selection-and-dispatch.md)
 
 - [L2RD room inventory tool](tools/l2rooms_inventory.py)
