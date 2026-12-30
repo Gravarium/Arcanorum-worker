@@ -1485,3 +1485,7 @@ Joined the 17 enum constants with no byte-ID comments to their pinned handler ad
 ## Save party cursor ledger
 
 Followed `$85:CA22` pack and `$85:C754` unpack X movement. Each of seven party records consumes exactly `$3D` bytes, with source-group ranges from raw HP/MP/experience/equipment/saved bytes through the six-bit groups, three-byte tail, level, stat accumulators and high-pair bytes. Absolute payload-relative ranges are `$01F4..$0230`, then stride `$3D` through `$0362..$039E`; they agree with the existing 427-byte total. Updated the save report and persistence coverage. Semantic field names and the checksum-covered `$0411..$0434` gap remain open; source-only documentation, no test run.
+
+## Save codec bit-lane mapping
+
+Derived the exact four-to-three-byte six-bit group equations and inverse, the three transposed stat bit lanes, the seven equipment-bit positions, high-pair slices and status bits 0/2 from the paired pack/unpack source. One algebra check found and corrected the status byte's LSR carry contribution; follow-up checks pass for all 16,777,216 six-bit group tuples, 256 status bytes, 256 valid two-bit high-pair tuples, and 128 equipment-bit masks. These are mathematical checks of the documented transform, not executions against ROM bytes or the decomp routines. The eighth TDC-derived lane bit, direct-page call value, and high-pair source range assumptions remain open.

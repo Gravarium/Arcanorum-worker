@@ -64,6 +64,26 @@ The resulting member bases and inclusive output ranges are:
 
 This closes the per-member cursor accounting and joins all seven calls to the existing `$01F4..$039E` aggregate. It does not establish semantic names for the 36 six-bit fields or the accumulator bits, nor does it provide authored member values. The remaining `$0411..$0434` span is outside every listed per-member range and remains checksum-covered but unwritten/unread by these serializer routines.
 
+### Six-bit codec and accumulator lanes
+
+For each group of four party bytes `a0..a3` from `$96..$B9`, the packer emits three bytes `p0..p2`. The first value's six bits occupy the high two bits of each output; the other three values occupy the low six bits:
+
+```text
+p0 = ((a0 & $30) << 2) | (a1 & $3F)
+p1 = ((a0 & $0C) << 4) | (a2 & $3F)
+p2 = ((a0 & $03) << 6) | (a3 & $3F)
+```
+
+The unpacker reconstructs `a0` from `(p0 & $C0) >> 2`, `(p1 & $C0) >> 4`, and `(p2 & $C0) >> 6`, and takes `a1..a3` from each output's low six bits. It maps any decoded `$3F` to `$FF`. `OpTestBits` at the p1 merge is the source's TSB-style set operation: it ORs the shifted p1 bits into the saved p0 bits; the bit positions do not overlap. These are exact source transforms, not names for the 36 fields.
+
+The three bytes at member-relative `$36..$38` are bit lanes. Eight calls to `$85:CBD2` feed the low three bits of seven 8-bit reads from the seven words at `WRAM_PARTY_BASE_STAT_WORK` offsets `$0A1C + 2*n`, followed by the low three bits of `TDC` (the live CPU direct-page register). For input values `v0..v7`, packed lane `j` (`j=0,1,2`) contains `bit_j(v0)` in bit 7 through `bit_j(v7)` in bit 0. Restore consumes the high bit from each lane for seven 16-bit stores to party offsets `$51,$53,...,$5D`, using the live D value as the starting accumulator for each word. It shifts each lane after every consume. The eighth bit remains after those seven iterations; `$22` is then overwritten by the equipment-high-byte reconstruction, while `$23/$24` have no later read in this unpack routine. The specific entry D and intended role of the eighth TDC-derived bit are not established by this report.
+
+The member-relative `$39` byte is formed by seven `LSR`/`ROL` steps over the low bits of party offsets `$67,$69,$6B,$6D,$6F,$71,$73`, followed by `ASL`. Its output bits 7..1 therefore contain those seven source bit-0 values in the listed order; output bit 0 is zero. Restore consumes that byte in reverse offset order `$73` down to `$67`, shifting each recovered bit into a value derived from live D with `TDC`/`ROL`. This describes the source transformation; it does not assign a gameplay meaning to those odd offsets or establish D's value at the caller.
+
+For the two four-field high-pair bytes at member-relative `$3A` and `$3B`, the packer performs three `ASL A` pairs and ORs the following source byte each time. The raw expression is `(f0 << 6) | (f1 << 4) | (f2 << 2) | f3`, truncated to eight bits, for source lists `$12,$14,$26,$28` and `$75,$77,$7D,$7F`. The unpacker extracts two-bit slices in reverse field order. The packer does not mask each input before OR, so the clean two-bit interpretation requires the source values' higher bits to be zero; that value-range precondition is not proved here.
+
+The `$3C` status/high-pair byte similarly combines source offsets `$81,$83,$85` into bits 7..2. Its bottom two bits are exactly `((status & $04) >> 1) | (status & $01)` for the status byte at `$0F`: the LSR result carries status bit 2 to packed bit 1, and its carry adds status bit 0 to packed bit 0. The unpacker maps those two bits back to status bits 2 and 0 and extracts the other fields from their high-pair slices. This trace does not establish what the remaining status bits mean or whether another save path preserves them.
+
 ### Synthetic checksum coverage of the trailing 36 bytes
 
 `tools/save_record_checksum_tail_test.c` invokes the extracted `$85:DE6C` helper with a `$0435` length on a synthetic 24-bit bus. Starting from a zeroed payload, it sets each byte at offsets `$0411..$0434` individually and requires the result to differ from baseline. All 36 bytes affect the checksum. Five additional checks confirm the routine preserves A, X, Y, DBR and stack in this fixture; 41 checks pass under strict C11 warnings-as-errors compilation.

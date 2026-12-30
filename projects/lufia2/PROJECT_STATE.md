@@ -717,3 +717,8 @@ Joined all 17 `EventOpcodeHandler` constants without byte-ID comments to their p
 ## Save party output cursor
 
 Traced the seven pack/unpack calls to exact output ranges. Each writes/reads `$3D` bytes, with the first at `$01F4..$0230` and the seventh at `$0362..$039E` relative to `$7E:3BC8`. Operation/source segments are recorded in the [save report](research/game-save-sram-and-state-separation.md). This closes the party cursor arithmetic, not the semantic labels for all packed fields or the trailing `$0411..$0434` gap.
+
+
+## Save codec bit mapping
+
+The save report now gives the exact 4-to-3 six-bit group formula/inverse, identifies the three stat lanes and their TDC-sourced eighth input, and maps the seven equipment bits plus high-pair/status slices. Algebra checks passed for the six-bit group domain, status byte, in-range two-bit pairs and equipment masks. These checks do not prove authored value ranges or the caller's live D; semantic labels and the 36-byte payload gap remain open.
