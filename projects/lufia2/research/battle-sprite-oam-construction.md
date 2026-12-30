@@ -22,6 +22,12 @@ The actor-record path `$81:8E92` scans 64 records from `$7E:54B7` to `$7E:5FF7` 
 
 For accepted entries, the writer copies the tile byte at `+$27`; combines kind, palette (`+$28`) and priority (`+$2B`) into the low OAM attribute byte; and incorporates the large-sprite value into the packed high-OAM size bit. Kind zero derives a four-way selector from `$7E:15AB`. The writer advances the selected list cursor by five bytes and increments its list count. After scanning, the routine publishes three totals at `$7E:15DB` onward. The source supports these exact operations; it does not name the user-facing meaning of the kind values or identify the assets those tile indices select.
 
+## Effect actor frame and sprite-rebuild join
+
+The battle effect engine defines its actor slots as the same `$7E:54B7` base, 64-record count, and `$2D` stride. On the actor-slot pass, a nonzero active byte gates work; the slot timer is decremented and its effect command stream runs when the timer reaches zero. Before processing an actor slot, `$81:8B08` checks its motion-target byte at `+$25`. A negative value skips the link. Otherwise that byte indexes another `$2D`-stride slot; the engine adds that linked slot's X/Y velocities (`+$1B/+1D`) to its X/Y positions (`+$1F/+21`) and writes the sums into the current slot's positions. There is no local `<64` check before the indexed record read; actual operand values and reachability are unavailable, so no out-of-range use is claimed. This confirms one source-level linked-position update path with 16-bit arithmetic; it does not identify which authored effect scripts use it.
+
+After slot processing, the effect frame path rebuilds actor sprite lists through `$81:8E92` when handling upload changes, routes requested status/BG uploads, calls the sprite routine, and requests sprite rebuilding. The separate actor slot-step routine also sets `BATTLE_SPRITE_REBUILD_REQUEST` to `$FF`. Thus some battle effects feed live actor/OAM state before a rebuild request; exact frame cadence, script/table values, and visual timing remain data- and runtime-dependent.
+
 ## Separation from animation and host rendering
 
 This path assembles positions, tile indices, palette/priority attributes, size bits, and packed OAM state from live WRAM. It does not establish how the original game updates every actor tile/position field over time, the full animation frame sequences, or the graphic data behind those tile indices. The `$15AB` rotation input is one confirmed changing selector, not evidence that all animation uses that counter.
@@ -32,6 +38,6 @@ The later PPU capture/offload code snapshots the emulated PPU state and decides 
 
 - Exact source-record table contents and the sprites emitted by each fixed group remain data-dependent.
 - The complete mapping from actor kinds and list totals to final SNES OAM/PPU transfer is not joined here.
-- Animation update producers for all position/tile fields and all actor/effect frame sequences remain untraced.
+- Animation update producers for all position/tile fields and all actor/effect frame sequences remain untraced; one linked effect-slot position path is documented above.
 - ROM-backed graphics, per-line render captures, and pixel differential results are unavailable in this workspace.
 

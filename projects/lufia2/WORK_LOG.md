@@ -265,6 +265,8 @@ Archive index check: all 81 research reports are named in `README.md`; found one
 
 Traced the battle finalization call into `$81:B5C4`, its enabled sprite groups and overlay path, the `$81:B705` five-byte-record to four-byte-OAM packing helper, and actor-record traversal at `$81:8E92/$81:8EEA`. Documented present/visible gating, stride `$2D`, coordinates/size bounds, tile and attribute assembly, packed high-OAM size, and the known `$15AB` kind-zero selector. Kept animation producers, source table contents, asset identity, and final PPU parity open. Added a focused report and README entry; this is source-only with no ROM, build, runtime, or visual test.
 
+Follow-up joined one animation producer to that renderer path: the effect actor slots share the `$7E:54B7` base and `$2D` stride, and a slot's nonnegative motion-target byte selects another slot whose position/velocity words are added into the current slot's X/Y positions. The actor-slot frame pass advances timers and command streams, then the effect frame requests sprite rebuilding. Recorded this narrow path while leaving exact authored stream use and frame cadence open.
+
 
 ## Enemy formation reorder and target identity
 
