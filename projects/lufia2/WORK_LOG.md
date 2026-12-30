@@ -1950,3 +1950,8 @@ Added actual-VM `$1F/$20` fixtures. `$1F` writes little-endian `$1234` to `$F45C
 ## Battle turn queue normal-capacity check
 
 Added `tools/battle_turn_queue_capacity_test.c` to call the real `Lufia2BattleInsertTurn` wrapper eleven times with controlled staged actors and priorities. The fixture verifies descending 16-bit priority order, stable order for equal priorities, stack/DB restoration, eleven active entries and a zero actor at slot 11. All 23 checks pass. The aggregate runner passes 51 C harnesses plus resource smoke (52 programs), and the incremental desktop build succeeds. This confirms the insertion path at the inferred normal maximum only; the maximum still relies on one entry per four party, six enemy and one Capsule slots. The insertion body has no explicit twelfth-entry guard, and no ROM/RNG/collector runtime data was tested.
+
+
+## Battle turn queue removal and invalidation
+
+Added `tools/battle_turn_queue_removal_test.c` to execute `Lufia2BattleRemoveTurnQueueActor` and `Lufia2BattleInvalidateTurnQueueActor`. Synthetic tests remove the first, middle, and last of four entries, verify record compaction and final-slot zeroing, verify a missing actor leaves all records unchanged, and verify duplicate matching actor markers become `$FF` while other entries and the terminator remain in place. Five grouped checks pass. The aggregate runner passes 52 C harnesses plus resource smoke (53 programs). Fixtures use controlled bank-$85 WRAM aliases and do not establish native turn execution, retail actor markers, or gameplay queue data.

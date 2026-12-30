@@ -61,6 +61,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Event active-slot start/end synthetic harness](tools/event_active_slot_start_end_test.c)
 - [Special encounter row synthetic harness](tools/battle_special_encounter_test.c)
 - [Battle turn-queue normal-capacity synthetic harness](tools/battle_turn_queue_capacity_test.c)
+- [Battle turn-queue invalidation/removal synthetic harness](tools/battle_turn_queue_removal_test.c)
 - [Battle HP-change integer path](research/battle-hp-change-integer-path.md)
 - [Battle MP, attribute, and resource application](research/battle-mp-attribute-resource-application.md)
 - [Battle target action: HP, MP, attributes, and status](research/battle-target-action-hp-mp-and-status.md)

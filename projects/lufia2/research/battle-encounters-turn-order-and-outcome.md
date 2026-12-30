@@ -154,6 +154,8 @@ The bound above is **conditional on the ordinary one-per-slot collection**. The 
 
 The new `tools/battle_turn_queue_capacity_test.c` executes the real `Lufia2BattleInsertTurn` wrapper for eleven synthetic staged actors, including equal priorities and 16-bit edge values. It confirms descending priority order, stable arrival order for ties, caller DB/stack restoration, all eleven active entries, and a zero actor in slot 11 after the final allowed normal insertion (23 checks). This confirms the queue insertion behavior at the inferred normal capacity with controlled values. It does not execute the upstream collector call sequence, establish actual game priorities/RNG, test malformed states, or validate a twelfth insertion; the insertion body still has no explicit overflow check.
 
+The companion `tools/battle_turn_queue_removal_test.c` executes the real invalidation and removal routines with synthetic queue records. Removal tests first, middle, and last positions, compacts following actor/priority triples, clears the final occupied slot to zero, and confirms a miss leaves all four records unchanged. Invalidation marks every matching actor byte `$FF` while preserving the other actor slots and the zero terminator. All five grouped checks pass. These fixtures use a nonzero script context and controlled bank-$85 WRAM aliases; no native turn execution, retail actor markers, or gameplay queue was observed.
+
 
 ## Queue consumption and turn dispatch
 
