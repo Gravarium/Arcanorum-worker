@@ -491,3 +491,7 @@ The new [record-loader report](research/bank96-character-record-loader-contract.
 ## Event sound request bridge
 
 The new [immediate sound report](research/event-immediate-sound-command-path.md) maps the field event operand through `Lufia2SendImmediateSound`, the map-flags bit `$02` gate, command threshold `$8F`, `$2140` write, mode-4 `$2142/$2143` writes, and the `$CD/$EF` reply/clear sequence. The handler address `$80:D2BB` remains distinct from an unknown script opcode byte; event sound IDs and exact SPC output are not established.
+
+## Event party refresh handlers
+
+The new [party-refresh report](research/event-party-refresh-and-clear-mode.md) maps both handler variants through actor-slot update, sprite/OAM rebuild, and record-offset setup. The clear-mode handler clears DP `$72` bit 0 first; the sprite routine later reads that bit and can set `$72` to `$80`. The data byte's semantic name, script opcode IDs, and map-specific actor contents remain unknown.

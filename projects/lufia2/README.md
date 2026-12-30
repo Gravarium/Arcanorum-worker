@@ -69,6 +69,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle opcode table inventory tool](tools/battle_opcode_table_inventory.py)
 - [Battle opcode table inventory tests](tools/test_battle_opcode_table_inventory.py)
 - [Field event VM execution and pointer contracts](research/field-event-vm-execution-and-pointer-contract.md)
+- [Field event party refresh and clear mode](research/event-party-refresh-and-clear-mode.md)
 - [Field event VM shared budget and handoff](research/field-event-vm-shared-budget-and-handoff.md)
 - [Event opcode byte-label inventory](research/event-opcode-byte-label-inventory.md)
 - [Event opcode handler-family routing](research/event-opcode-handler-family-routing.md)
