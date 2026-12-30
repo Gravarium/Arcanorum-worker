@@ -92,6 +92,8 @@ The selected-turn branch at `$81:A79A` writes action type `$0F`, which the `$81:
 
 This narrows the producer question: a selected-turn Capsule actor has a distinct follow-up Attack parameter path with source parameter zero, while the producer/record values for the separate `$0B/$1B` CapsuleAction handler remain unestablished. Whether the selected-turn bit reaches this actor in authored play, and any retail table/record values, remain unknown.
 
+`tools/battle_capsule_followup_parameter_test.c` calls the actual `$81:AF37` routine with synthetic target-record and random children. The Capsule-marker case confirms parameter `$0000`; a party-marker case confirms the ordinary weapon-word path masks `$0234` to `$0034`. Both cases check Attack type `1`, dispatch boundary `$81:A832`, two child calls, and restored stack/DBR/D state. These fixtures verify the source branch contract, not authored turn reachability or retail battler records.
+
 - **Confirmed:** the handler input location, 16-bit parameter width, doubled lookup index, table base, low/high-byte split, effect-ID destination, and common action-runner call are source-defined. Generic action-record loading copies 12 bytes from the selected source record.
 - **Unknown:** which table rows are used by Capsule actions, who writes the reachable Capsule action-record parameter in original encounters, the values and meanings in `$97:F63B`, and complete target/effect semantics. The action table bytes are outside the currently available evidence; no ROM/runtime check was made.
 

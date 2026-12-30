@@ -61,6 +61,8 @@ One later route reinforces that distinction. In `Lufia2BattlePrepareAction` at `
 
 `Lufia2BattleFollowupAction` (`$81:AF37`) then branches on actor marker `$10`: the Capsule marker bypasses the party-weapon parameter read and transfers register D to `$F456` with `TDC`; its entry/child context checks keep D at zero, so this branch writes parameter `$0000`. It then writes action type `1` (`BATTLE_ACTION_ATTACK`) and re-enters dispatch at `$81:A832`. This is a Capsule-actor branch for a follow-up Attack; it does not select action type `$0B/$1B`, the two action-table entries for `Lufia2BattleCapsuleAction`. Authored reachability remains unknown. See the [Capsule battle report](capsule-monster-battle-link-and-turn.md).
 
+`tools/battle_capsule_followup_parameter_test.c` exercises both the Capsule-marker zero-parameter branch and a party-marker weapon parameter branch against the actual handler with synthetic children. It does not populate any retail action record or establish that a Capsule follows this route in authored battle data.
+
 ## Confirmed flow boundary
 
 The request record is read by battle action preparation/dispatch routines. The dispatcher masks action type to five bits and selects a handler from its pointer table. For a selected action, the target-preparation path then copies and updates per-target action work before calling the target-application routine. The available source establishes this chain, but does not show that the script request record itself directly contains HP change, hit chance, variance, or status chances.
