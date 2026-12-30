@@ -1,4 +1,5 @@
 #include "lufia2/session_actors.h"
+#include "lufia2/field.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,7 +13,13 @@ enum {
     ACTOR_SPRITE = 0x05d2,
     ACTOR_ID = 0x05fa,
     ACTOR_STATE = 0x0622,
-    ACTOR_STATE_OVERFLOW = 0x064a
+    ACTOR_STATE_OVERFLOW = 0x064a,
+    ACTOR_TILE_X = 0x06ba,
+    ACTOR_TILE_Y = 0x06e2,
+    ACTOR_FLAGS = 0x0736,
+    SCENE_POSITION_X = 0x120a,
+    SCENE_POSITION_Y = 0x120b,
+    DP_ACTOR_SLOT = 0x00a7
 };
 
 typedef struct Bus { uint8_t *bytes; } Bus;
@@ -67,6 +74,25 @@ int main(void) {
         return 1;
     checks += 3u;
 
+    bus.bytes[(BANK << 16) | (ACTOR_FLAGS + 40u)] = 0xacu;
+    bus.bytes[(BANK << 16) | ACTOR_STATE_OVERFLOW] = 0xffu;
+    bus.bytes[(BANK << 16) | (ACTOR_TILE_X + 40u)] = 0xacu;
+    bus.bytes[(BANK << 16) | (ACTOR_TILE_Y + 40u)] = 0xacu;
+    bus.bytes[(BANK << 16) | SCENE_POSITION_X] = 0x37u;
+    bus.bytes[(BANK << 16) | SCENE_POSITION_Y] = 0x49u;
+    bus.bytes[DP_ACTOR_SLOT] = 40u;
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = BANK;
+    cpu.accumulator_is_8_bit = 1u;
+    if (Lufia2SceneApplyActorCell(&memory, &cpu).flow != LUFIA2_EXECUTION_RETURNED ||
+        !CheckByte(&bus, "actor flags overflow destination", (BANK << 16) | (ACTOR_FLAGS + 40u), 0u) ||
+        !CheckByte(&bus, "actor state overflow destination", (BANK << 16) | ACTOR_STATE_OVERFLOW, 0xfbu) ||
+        !CheckByte(&bus, "actor tile X overflow destination", (BANK << 16) | (ACTOR_TILE_X + 40u), 0x37u) ||
+        !CheckByte(&bus, "actor tile Y overflow destination", (BANK << 16) | (ACTOR_TILE_Y + 40u), 0x49u))
+        return 1;
+    checks += 5u;
     printf("field actor capacity alias checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;
