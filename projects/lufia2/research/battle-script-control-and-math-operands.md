@@ -14,6 +14,8 @@ This is a source-derived operand-width map for the listed control, arithmetic, a
 | `$06–$0B` | equality and signed comparisons | 5 | One variable selector byte, one encoded 16-bit value (literal or variable), then one word used as the branch offset or consumed on fall-through. |
 | `$0C` | `SET` | 3 | One destination variable selector, then one encoded 16-bit value. |
 | `$0D–$0E` | `ADD`, `SUBTRACT` | 3 | One in-place variable selector, then one encoded 16-bit right operand. The 16-bit arithmetic result is written back through the same selector. |
+| `$0F` | `MULTIPLY` | 3 | One in-place variable selector, then one encoded 16-bit operand. The source routine forms a 16×16 product through the SNES 8×8 multiply registers and writes the low 16 bits back. |
+| `$10` | `DIVIDE` | 3 | One in-place variable selector, then one encoded word. The selected 16-bit numerator is treated as signed; the divisor is the operand's low byte and is treated as unsigned. Quotient truncates toward zero and is written back as a 16-bit word. |
 | `$16–$18` | `AND`, `OR`, `XOR` | 3 | One in-place variable selector, then one encoded 16-bit operand; result is written back through that selector. |
 | `$19–$1B` | `ABS`, `NEGATE`, `SIGN` | 1 | One in-place variable selector. The helper reads and writes the same variable. |
 | `$1F` | `SET_F45C` | 2 | One literal little-endian word copied to `$7F:F45C`. |
@@ -36,11 +38,14 @@ Signed cases now exercise `$08–$0B` as well. Fixtures cover positive greater/l
 
 Actual-VM variable math cases cover `$0C–$0E`: `$0C` stores a literal or tagged variable word into the selected global variable; `$0D` adds an encoded operand in 16-bit A; `$0E` subtracts it in 16-bit A. Fixtures verify literal and variable reads plus wrap behavior (`$FFFF+1=$0000`, `$0000-1=$FFFF`). Script cursor and caller state are checked. This does not claim signed arithmetic for `$0D/$0E`; both handlers operate on 16-bit words.
 
+Actual-VM `$0F/$10` fixtures now execute the multiply and signed-divide handlers. `$0F` checks `5×3=15`, low-word wrap for `$FFFF×2=$FFFE`, and a high-byte operand case `$1234×$0010=$2340`; the source's four 8×8 partial products are modeled by the synthetic SNES multiply MMIO. `$10` checks `20/3=6`, `-20/3=-6`, and the signed minimum `$8000/1=$8000`; its source converts only the numerator to magnitude and negates the quotient afterward when needed, so division truncates toward zero. In both opcodes the encoded operand is a word, but the divisor becomes its low byte. Division by zero and live ROM script operands remain untested. All six cases verify result storage, cursor advancement, and CPU-state restoration.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
 - The compare helpers use 16-bit comparison flags. `$08–$0B` implement signed relations using N/V (and Z for less-or-equal); `$06/$07` use equality and inequality.
 - `ADD` and `SUBTRACT` operate in 16-bit accumulator width. This report records source operation width and layout, not a full overflow/parity audit for each arithmetic opcode.
+- `MULTIPLY` computes a 16×16 product into a wider scratch result, then stores only the low 16-bit word. `DIVIDE` uses a 24/8 hardware-divider helper with a zero high byte; the explicit sign handling applies to the 16-bit numerator, while the divisor is the operand low byte.
 - No script data was available to confirm whether every listed operand pattern occurs in a concrete encounter.
 
 ## Remaining work

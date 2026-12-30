@@ -1006,6 +1006,42 @@ static int RunVariableMath(uint8_t opcode, uint16_t initial, uint16_t value,
     return ok;
 }
 
+static int RunVariableMultiplyDivide(uint8_t opcode, uint16_t initial,
+                                     uint16_t value, uint16_t expected) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, opcode);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0u); /* in-place variable 0 */
+    Write16(&bus, SCRIPT_ADDRESS + 2u, value);
+    Write(&bus, SCRIPT_ADDRESS + 4u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * opcode,
+            opcode == 0x0fu ? 0xb6b7u : 0xb6d2u);
+    Write16(&bus, 0x7ff40eu, initial);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
+        Read16(&bus, 0x7e00bbu) == 0x8005u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM multiply/divide $%02X failed: initial=$%04X value=$%04X result=$%04X expected=$%04X cursor=$%04X\n",
+            opcode, initial, value, Read16(&bus, 0x7ff40eu), expected,
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
     Write(bus, 0x7e11a4u, form);
@@ -1210,9 +1246,15 @@ int main(void) {
     passed += (unsigned)RunVariableMath(0x0du, 0xffffu, 1u, 0, 0u);
     passed += (unsigned)RunVariableMath(0x0eu, 5u, 3u, 1, 2u);
     passed += (unsigned)RunVariableMath(0x0eu, 0u, 1u, 0, 0xffffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 61u) {
+    passed += (unsigned)RunVariableMultiplyDivide(0x0fu, 5u, 3u, 15u);
+    passed += (unsigned)RunVariableMultiplyDivide(0x0fu, 0xffffu, 2u, 0xfffeu);
+    passed += (unsigned)RunVariableMultiplyDivide(0x0fu, 0x1234u, 0x10u, 0x2340u);
+    passed += (unsigned)RunVariableMultiplyDivide(0x10u, 20u, 3u, 6u);
+    passed += (unsigned)RunVariableMultiplyDivide(0x10u, 0xffecu, 3u, 0xfffau);
+    passed += (unsigned)RunVariableMultiplyDivide(0x10u, 0x8000u, 1u, 0x8000u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 67u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 61u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 67u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
