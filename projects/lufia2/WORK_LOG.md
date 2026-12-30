@@ -1348,3 +1348,7 @@ Mapped the explicit menu callers for normal equip/replace, selected-slot unequip
 ## Strongest-equipment comparator details
 
 Clarified the two 16-bit comparison columns used by the reconstructed strongest-item selector (`+$00` / `+$02`), strict-greater replacement rule, and first-row tie retention. Kept score meaning and the `$82:BB66` slot-to-handler table unresolved because original data/runtime evidence is absent. Documentation-only; no test run.
+
+## Canonical project and ROM availability check
+
+Rechecked `/workspace` for `.sfc` and `.smc` files: none are mounted in this workspace. Updated `SOURCE_BASIS.md` and `PROJECT_STATE.md` so the canonical destination and current equipment progress are accurate. The pinned source clone and its submodule revisions remain under `projects/lufia2/upstream/`; no source-table or runtime confirmation can be added from an unavailable ROM. Documentation-only; no test run.
