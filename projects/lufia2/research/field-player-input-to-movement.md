@@ -1,0 +1,43 @@
+# Field input to player movement
+
+## Scope and evidence
+
+This note joins the pinned source implementation in `upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/` across `core/joypad.h`, `field/field_update.c`, `field/field_player_commands.c`, `actor/player_controller.c`, `field/field_probe_collision.c`, and `actor/actor_slots.c`. Addresses below are SNES bank:address values represented in those source comments/call sites. Findings are source-level control flow only: no original ROM image or live game session was available for this pass.
+
+## Per-slot update gate and ordering
+
+The bank-$83 actor-slot traversal initializes the current slot index to zero, processes up to `ACTOR_SLOT_COUNT` (40) slots, and advances the index after each selected update. Its selector checks slot state and flags before scheduling primary and secondary update routines. For slot zero, the source chooses `$83:BBF3` in the relevant non-gated branch; the player controller implementation models the associated standard update at `$83:C1B4`. Other slot cases can route through `$83:C7F8` or `$83:D508`. This makes player control part of actor-slot traversal, rather than a free-running field input loop. The exact distinction between every slot-state bit and player-facing role remains partly undocumented.
+
+The standard player update first checks `$7E:09A8` (`WRAM_TEXT_STATE`); a negative value returns without examining player input. Otherwise the source evaluates action input before direction input. If an action path reports handled, it returns immediately. It then reads a player direction, checks whether player input is currently allowed, probes the step when needed, and either accepts an already-running step, takes a blocked-step fallback, turns at an obstacle, or starts the walk action and acknowledges the control change.
+
+## Button representation and action precedence
+
+The field joypad state is held-button words and pending-press bytes in direct page (`DP_BUTTONS_HELD`, `DP_BUTTONS_PRESSED`). The low byte maps A/X/L/R to `$80/$40/$20/$10`; the high byte maps B/Y/Select/Start/Up/Down/Left/Right to `$80/$40/$20/$10/$08/$04/$02/$01` (`core/joypad.h`). The helper called at `$83:867B` tests the A|L mask against low-byte held and pending-press state. Its implementation performs AND/BIT reads and does not itself write a clearing value, so this report does not call it a proven destructive consume operation.
+
+In `TryPlayerInteraction`, A or L is checked first. If present, the code probes an actor talk target (`$83:BA06`); on a matching actor it attempts actor interaction (`$83:BB08`) and marks the update handled on the carry path. If actor interaction does not take that path, it tries the object-reward handler (`$8E:C05F`) and returns its carry as the handled result. Only when A/L is absent does the code check a mode byte at `$7E:057C` and, when nonzero, test Select through `$83:8674`; the matching branch invokes `$83:83E0` and returns handled. Thus the source establishes action-before-direction precedence and an A/L-before-Select branch, but not the exact user-facing meaning of every mode or which map records make each result reachable.
+
+## Direction decode and step logic
+
+`Lufia2FieldReadPlayerDirection` reads direct-page byte `$47`, masks it with `$0F`, and if nonzero clears the corresponding bit in direct-page latch `$4B`. It indexes ROM table `$83:D437` with that masked value, stores the result in direct-page `$22` and `WRAM_FIELD_SELECTED_DIRECTION`, then uses the result to index `$83:C1B0` and stores a step code in direct-page `$23`. Carry reports whether a nonzero direction was selected. The actual table bytes are not present in the current archive, so this identifies the decode path but does not claim numeric direction/step mappings.
+
+After the input-allowed helper, the controller preserves a running step when that helper returns carry set. Otherwise it probes the leader position and direction-blocked path. A blocked probe tries the vehicle-transition routine `$8E:BBAF`; if that does not consume the action, the controller turns using the current direction plus `$18`, calls primary actor action `$83:D350`, then item-region handler `$8E:B63B`. For an unblocked probe, it refreshes the leader/facing step code, inspects the selected map-attribute cell, and turns if bit `$01` is set. If no turn is needed, it calls `$83:FC69` to update the probe-action state, dispatches primary actor action `$83:D350`, advances actor movement through `$83:C0FA`, and checks the field-control request bit. The push primitive and event/object VM paths are documented separately in `field-movement-and-collision.md`.
+
+The input-allowed and probe-action helpers use `$7E:057C`, direct-page `$47`, and slot/state bytes to gate a special control state. When the relevant high input bit `$80` is present, the probe-action updater stores `$10` in `$7F:E4DE`; otherwise, if that state currently equals `$10`, it replaces it with `$08`. These are exact source operations, not confirmed semantic labels for the two values.
+
+## Facts, inference, and unknowns
+
+**Confirmed from the pinned source:** actor-slot traversal has 40 slots; its traversal begins at slot index zero; text-state negative bit suppresses normal player input handling; action checks precede direction decode; A/L action probing precedes the conditional Select branch; direction decode uses `$47`, `$4B`, `$83:D437`, `$83:C1B0`, `$22`, and `$23`; movement has distinct ongoing-step, blocked/vehicle, turn, and walk-start paths.
+
+**Inference:** the slot-zero `$83:BBF3` path is the normal player-controller route because the controller code resumes at `$83:C1B4`, immediately following the slot-selection boundary. This relation is supported by neighboring source flow but remains a source-structure inference, not a ROM execution trace.
+
+**Unknown:** values of the direction tables and their complete mapping; which physical input edges set the direct-page press bytes; whether another upstream stage clears/consumes those bytes; exact labels for `$7E:057C`, `$7F:E4DE` values `$08/$10`, and the mode-specific Select behavior; authored map/actor records that reach each action branch; runtime timing, repeat behavior, and original-ROM parity.
+
+## Reproduction
+
+The source joins can be rechecked with targeted searches in the pinned source:
+
+```sh
+rg -n 'Lufia2FieldTakeButtons|Lufia2FieldReadPlayerDirection|Lufia2PlayerSlotStandardUpdate|Lufia2FieldProbeInputAllowed|Lufia2FieldUpdateProbeAction' upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src
+```
+
+No new runtime fixture was run for this report. Existing synthetic tests do not establish original input-table values or map-specific behavior.

@@ -566,3 +566,7 @@ Conditional effect sound is joined to the SPC command boundary: `$81:9F8B` consu
 
 
 Correction/extension to the effect graphics join: `$85:EF53` is the effect/display local key-to-resource-ID table, not the compressed stream pointer table. `$80:8E9D` takes that resource ID, indexes the shared 680×3-byte resource-address table at `$A7:8000`, then decompresses the located stream to `$7E:DF00`. The host extractor implements the shared-table contract but supplies no original table/payload data. Repository `assets/` has no raw effect resource table or stream dump.
+
+## Latest field-control continuation
+
+Added a source-backed join from actor-slot traversal and joypad state through the player controller's action priority, direction decode, collision/vehicle fallback, turn, and walk-start paths. The report distinguishes read-only input tests from actual consumption, and leaves table bytes, map-specific reachability, runtime timing, and ROM parity open. No original ROM/runtime fixture was used. See `research/field-player-input-to-movement.md`.

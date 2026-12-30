@@ -40,6 +40,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [World-map encounter selection and battle handoff](research/world-map-encounter-selection.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
+- [Field player input to movement](research/field-player-input-to-movement.md)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Battle HP-change integer path](research/battle-hp-change-integer-path.md)
 - [Battle MP, attribute, and resource application](research/battle-mp-attribute-resource-application.md)
