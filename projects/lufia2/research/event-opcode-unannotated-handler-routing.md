@@ -28,7 +28,18 @@ The enum inventory in [the byte-label report](event-opcode-byte-label-inventory.
 
 ## Evidence boundary
 
-The main ROM-side dispatcher is `JMP ($E5A4,X)` at `$80:E5A4`, where X is built from a script byte. The checked-in listing contains the instruction but does not provide the dispatch table's raw pointer payload as data. `event_script_internal.h` supplies native handler targets and comment annotations, not the table bytes. Therefore this join cannot identify the 17 missing byte IDs, establish unused IDs, or prove authored-script reachability. Existing path reports for area transition, immediate sound, center layers, and object-region operations document behavior for selected handlers independently.
+The main ROM-side dispatcher is `JMP ($E5A4,X)` at `$80:E5A4`; the checked-in USA listing shows the instruction at `recomp/program/usa.asm:8066`, immediately after `TAX`. The source model computes the table offset as the byte opcode multiplied by two and reads a 16-bit handler from bank `$80` (`field_event_script.c`, `PrepareEventOpcode` and `EventOpcodeHandler`). This establishes the dispatch mechanism, but not the table's payload.
+
+The pinned listing has no data rows for the pointer payload at `$80:E5A4`, and the targeted metadata/docs/source search found no separate event dispatch table definition. `event_script_internal.h` supplies native handler targets and comment annotations, not the ROM table bytes. Therefore this join cannot identify the 17 missing byte IDs, establish unused IDs, or prove authored-script reachability. Existing path reports for area transition, immediate sound, center layers, and object-region operations document behavior for selected handlers independently. The 17 IDs remain unknown until the original table bytes or an independently verified table extraction becomes available.
+
+This check is reproducible with:
+
+```sh
+rg -n 'E5A4|e5a4|EventScriptOpcode' projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/{metadata,docs,src}
+rg -n 'org \$80E5|\$80:E5A4|JMP \(\$E5A4,X\)' projects/lufia2/upstream/Lufia2SNESRecomp -g '*.asm' -g '*.txt' -g '*.csv'
+```
+
+The search locates the source dispatcher and the single listing instruction; it does not read or synthesize ROM bytes.
 
 ## Reproduce
 

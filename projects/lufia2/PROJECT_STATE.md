@@ -84,6 +84,8 @@ For each next subsystem, state the exact source revision/files and evidence; cla
 
 The existing event VM report now includes an additional dispatch-budget audit: 155 unique IDs appear in opcode comments in the pinned source enum, `$80:E5A4` is indexed by `opcode*2`, and a weighted 4096 per-tick budget can hand off at `$80:CC3F`. Heavy opcode families add 63 or 255 units. This is source coverage only; full ROM table values, every operand contract, event data joins, and reachability remain open. No build, tests, emulator run, or ROM verification were done in this pass.
 
+A targeted follow-up checked the pinned USA listing and decomp metadata/docs/source for the 17 handler constants lacking byte-ID comments. The listing contains the `$80:E5A4` indirect jump but no table payload; source computes `opcode*2` and reads a 16-bit handler in bank `$80`. The 17 IDs and authored-script reachability remain unknown. See [the evidence-boundary report](research/event-opcode-unannotated-handler-routing.md); the project archive and exact source submodule remain under `projects/lufia2/`.
+
 ## Text VM interpreter pass
 
 Expanded the dialogue report with byte-class thresholds, the `$80:CA14` indexed command dispatch, subscript/pointer-bank handling, glyph-to-VRAM upload and delay order, and choice/variable branching. Coverage is still source-only: the exact US-ROM text/command tables and concrete NPC dialogue graph were not examined. This pass used no ROM and ran no build/tests/emulator.

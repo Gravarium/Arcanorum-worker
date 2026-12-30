@@ -1570,3 +1570,7 @@ Re-read `EnsureDefaultConfig` / `EnsureDefaultPlatformConfig` and documented the
 ## Lufia CLI config-path boundary
 
 Compared the generic runner `ParseConfigFile(filename)` comment with Lufia's actual `src/main.c` path. Lufia calls `ParseConfigFile("config.ini")` and its own argument loop only handles `--launcher`, help, and one non-switch positional ROM path; it does not forward `--config` or supply an alternate filename to local readers. A separated `--config other.ini` leaves `other.ini` as the positional ROM candidate, while `--config=other.ini` is skipped and the default config remains selected. Corrected the generic-parser report boundary and coverage; no CLI runtime test or config file fixture was present.
+
+## Event opcode table evidence boundary recheck
+
+Rechecked the 17 event handler constants without byte-ID comments against the pinned USA assembly listing and the complete decomp metadata/docs/source tree. `recomp/program/usa.asm:8066` contains the indirect `JMP ($E5A4,X)` instruction, while the source computes `opcode * 2` and reads the indexed 16-bit handler from bank `$80`; neither the listing nor the checked-in source tree provides the raw table payload. Updated [the bounded event report](research/event-opcode-unannotated-handler-routing.md) with the exact source/listing locations and reproducible searches. The handler addresses/routes remain confirmed source facts; all 17 script byte IDs and authored reachability remain unknown. No ROM bytes or runtime data were read.
