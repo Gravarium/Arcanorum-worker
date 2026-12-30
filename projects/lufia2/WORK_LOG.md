@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exhaust event point-index byte arithmetic
+
+Extended the `$9D/$9E` actual-interpreter harness across all 256 third-operand byte values in both copy directions, using the `$FB` value passthrough. This covers all 256 calculated 8-bit point indexes under `($FB-$E0 + addend) mod 256`; the harness now passes 516 checks. Aggregate runner passes 51 C harnesses plus resource smoke. Computed indexes outside the declared 64-entry point tables are synthetic address checks only; original script usage and runtime memory safety remain unknown.
+
 ## 2026-12-30 — Exercise battle division by zero
 
 Added actual-VM zero-divisor cases for unsigned `$55` with dividend 1 and signed `$10` with positive dividend 20. Inspected the pinned `snesrecomp` `runner/src/snes/snes.c` handler: `$4206=0` sets the quotient to `$FFFF` and the remainder to the dividend, confirming the fixture's model. The game's two-stage 24/8 helper stores `$FEFF` in both fixtures. Updated the scenario-count guard so new cases must pass, not just print a failure. The VM harness passes 756 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. No physical SNES or ROM test was performed.

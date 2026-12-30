@@ -324,7 +324,7 @@ The local run passed all four checks.
 
 ## Reproducible point-variable opcode checks
 
-`tools/event_point_variable_test.c` runs synthetic `$9D/$9E` scripts through the reconstructed interpreter. Four cases check both copy directions with (1) `$FB` passthrough plus an offset wrapping the computed point index to 0 and (2) a global value operand `$A0` reading `$E2` from `$7F:D114`, then adding 3 to select point index 5. The first operand resolves slot-local value 2 as the variable-table index. These are fixtures only; this does not establish which operand classes original maps use or the opcodes' authored meaning.
+`tools/event_point_variable_test.c` runs synthetic `$9D/$9E` scripts through the reconstructed interpreter. Its 516 checks cover both copy directions with `$FB` passthrough plus an offset, including all 256 byte-3 values and therefore every computed 8-bit point index. Two additional paths use a global value operand `$A0` reading `$E2` from `$7F:D114`, then adding 3 to select point index 5. The first operand resolves slot-local value 2 as the variable-table index. Indexes above the declared 64-entry point tables are synthetic address checks only; original map use, bounds safety, and authored opcode meaning remain unverified.
 
 From the archive checkout root, after initializing the pinned source recursively and building `lufia2_decomp` as shown above:
 
