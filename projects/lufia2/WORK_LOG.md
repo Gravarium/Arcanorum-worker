@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Trace the world-map tile-class lookup
+
+Added `tools/world_map_tile_class_lookup_test.c` for the real `$86:9A71` implementation. Eight synthetic cases pass across all four target X/Y parity offsets in primary and secondary lists, confirming 16-bit block-index shift/add, sign-based list selection, tile-ID `5*n+1` class-record indexing and `$F0` mask, plus DBR and stack restoration. The aggregate runner passes 57 strict-warning C harnesses plus resource smoke (58 C programs total). The chosen words, tile IDs and class bytes are synthetic; no authored tables, terrain semantics, ROM bytes or gameplay runtime were verified.
+
 ## 2026-12-30 — Exercise world-map movement gates
 
 Added `tools/world_map_move_gate_test.c`, which calls the actual `$86:98DB` east-step and source move-check path for eight synthetic cases. The full aggregate runner passes 56 strict-warning C harnesses plus resource smoke (57 C programs total). The cases confirm the `$30/$40` comparisons and gated acceptance paths, nonzero vehicle-kind bypass, the `$31` helper/restore call boundary, movement byte, carry, target X, and stack. The fake arrival helper skips tile lookup; `$86:A1EC` is stub-returned, so table bytes, terrain semantics, and restore internals are not tested. No ROM data or gameplay runtime was used.

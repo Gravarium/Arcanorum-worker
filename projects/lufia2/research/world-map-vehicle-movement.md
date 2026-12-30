@@ -6,7 +6,7 @@ Source inspected at the pinned root revision `8c0c315d036ce38f48c18c1c766c78c708
 
 The four one-tile directional entries are `$86:98C6/$98CD/$98D4/$98DB`. They adjust the 16-bit target X or Y by one and stage heading values `$0000/$4000/$8000/$C000` for north/west/south/east, then call the shared move check.
 
-`$86:9A71` reads the class for the target world-map tile. It resolves the selected world-map block and the target's low X/Y bits to an intra-block offset, follows the primary or secondary tile list selected by the index sign, then reads a byte through the tile-class table pointer and masks it with `$F0`. Thus the compared value is a class nibble in the high half of a table byte, not the metatile ID itself. The actual table contents are not described by these code paths.
+`$86:9A71` reads the class for the target world-map tile. In M=16 it loads a word through the block pointer, shifts the word left three times and adds an intra-block offset made from the target coordinate low bits: X odd contributes 2; Y odd contributes 4. The resulting 16-bit index addresses either the primary or secondary tile list, selected by its sign bit. The byte found there is a tile ID; the code derives a class-record offset of `tile_id * 5 + 1`, reads that byte through the tile-class table pointer, and masks it with `$F0`. Thus the compared value is a class nibble in the high half of a table byte, not the metatile ID itself. This establishes index arithmetic and pointer use only; the actual block, tile-list and class-table contents are not described by these code paths.
 
 The move check first calls `$86:9AB8` (stopped-arrival check). If that child reports no arrival, the class check uses these branches:
 
@@ -19,6 +19,8 @@ The normal accept helper updates the active world object’s `OBJECT_MOVING` byt
 ## Synthetic source-execution check
 
 `tools/world_map_move_gate_test.c` calls the actual `$86:98DB` east-step and shared move-check implementation with a synthetic bus. Eight cases exercise inactive class `$20`, the `$30` special gate closed/open, active nonzero kind at `$3F`, active zero-kind `$30`, the `$40` special gate closed/open, and the active zero-kind `$31` helper/restore call path. The fake `$86:9AB8` child returns carry set so the code skips `$86:9A71`; class bytes are seeded directly in DP `$54`. The harness checks the stepped X word, returned carry/PC, object-moving byte, call count, and stack restoration. In the `$31` case the child stub returns from `$86:A1EC`; it does not execute or verify that routine's internal restoration. The values are synthetic branch inputs, not extracted world-map class-table bytes or terrain labels.
+
+`tools/world_map_tile_class_lookup_test.c` calls the actual `$86:9A71` reader with synthetic pointer tables. Eight cases cover all four coordinate-parity offsets in each list. Synthetic block words 2 and `$1000` produce list indices `$0010..$0016` and `$8000..$8006`, respectively, selecting primary and secondary lists by the 16-bit sign bit. Each case checks the tile-ID-to-class-record `5*n+1` lookup, `$F0` mask, returned PC, DBR restoration, and stack. This does not establish authored block words, tile IDs, class bytes, or map semantics.
 
 ## Vehicle activation and restoration
 
