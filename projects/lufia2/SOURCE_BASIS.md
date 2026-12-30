@@ -115,4 +115,6 @@ From the archived submodule, configured and built the static library with:
     cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
     cmake --build build/lufia2-decomp --parallel 2 --target lufia2_decomp
 
+Also refreshed the existing full host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`. The build completed; `file` reports `build/audit-linux-runtime-gl/Lufia2Recomp` as an x86-64 ELF, and `ldd` reported no missing shared libraries.
+
 The build succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` then compiled and passed all 35 C harnesses with `-std=c11 -Wall -Wextra -Wpedantic -Werror`. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passed all 23 Python tests. `ctest --test-dir build/audit-linux-runtime-gl --output-on-failure` exited successfully and reported no registered tests. These source-level/synthetic checks do not use ROM data and do not establish gameplay parity.
