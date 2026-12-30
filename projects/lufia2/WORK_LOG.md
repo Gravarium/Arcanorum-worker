@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exercise unsigned battle division by zero
+
+Added an actual-VM `$55` zero-divisor case with dividend 1. Under the synthetic bus's `$4206=0` behavior (quotient `$FFFF`, remainder=dividend), the 24/8 helper's two-stage conversion stores `$FEFF`. Updated the scenario-count guard so the new case must pass, not just print a failure. The VM harness passes 755 scenarios; the aggregate runner passes 51 C harnesses plus resource smoke. This is not a physical-SNES or ROM test.
+
 ## 2026-12-30 — Record the runtime reset write set
 
 Added the exact static-field write set for `Lufia2ResetRuntime` to the host settings/reset report and coverage ledger. The callback resets adapter startup/resume/counters and invalidates raster and pending extension-state flags; it leaves their backing buffers, the NMI video observer, SRAM, emulated core state, and INI files untouched. The report distinguishes this callback from the desktop Ctrl+R snapshot path and marks the result as source inspection rather than live runtime evidence. All Lufia project records and the pinned clone remain under `projects/lufia2/`.

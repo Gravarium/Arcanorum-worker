@@ -1706,6 +1706,7 @@ int main(void) {
     passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 1u, 65535u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
+    passed += (unsigned)RunUnsignedDivideCase(1u, 0u, 0xfeffu);
     passed += (unsigned)RunSetTimer(0x1234u);
     passed += (unsigned)RunScaleActionSentinel();
     passed += (unsigned)RunScaleAction(0x0123u, 0xe6ffu, 32u, 0xf380u, 1);
@@ -1822,9 +1823,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 716u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 717u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 716u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 717u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
