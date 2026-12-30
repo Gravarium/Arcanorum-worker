@@ -48,6 +48,15 @@ A fresh configure in build/audit-linux completed decomp manifest and native anal
 
 A later headless configure confirmed the dependency boundary. With SDL's console build enabled, its configured video backends were `dummy` and `offscreen`, so X11/Wayland headers were not needed for this check. A temporary, unretained root-CMake adapter disabled the platform's forced OpenGL target and let configure proceed farther; it then stopped in pinned `recomp-ui/recomp_ui.cmake`, whose launcher function unconditionally calls `recomp_resolve_gl()` / `find_package(OpenGL REQUIRED)`. The native analyzer completed again (34 roots, 1,543 exact AOT variants, 9 LLE variants), but no host executable was generated. This checkout has no `sudo` command, so the required system GL development package could not be installed. The upstream submodule was restored unchanged after the diagnostic.
 
+In the current Walker workspace, a fresh ordinary desktop configure was attempted with CMake 4.5.2, Ninja 1.13.2, and GCC 14.2.0. Native analysis completed with 34 roots, 1,552 exact variants, 100,980 edges, 1,543 exact AOT variants, and 9 LLE variants. The normal configure stopped because SDL could not find X11 or Wayland development libraries. Retrying with SDL's documented `-DSDL_UNIX_CONSOLE_BUILD=ON` option got past that check, then stopped at `find_package(OpenGL REQUIRED)` because OpenGL development headers and link-time libraries are absent. `apt-get download libgl-dev libglx-dev` could not resolve those packages because this workspace has no usable apt package index. The full desktop executable was not produced.
+
+Separately, a clean static-library configure/build succeeded with:
+
+    cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+    cmake --build build/lufia2-decomp --parallel 2 --target lufia2_decomp
+
+Against that library, all 23 checked-in C synthetic harnesses compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror` and passed, totaling 1,495 checks. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passed all 9 Python tests. These check source-defined behavior with synthetic memory/tables; they do not exercise original ROM data or game runtime. Build/test outputs were kept outside versioned project files and removed after recording this result.
+
 For an environment with the required graphics development libraries:
 
     cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
