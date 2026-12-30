@@ -88,7 +88,9 @@ static int RunCase(const Case *test) {
     Write16(&bus, 0x95fa5bu + 2u * 0x2au, 0x0100u);
     Write(&bus, 0x95fb67u, 4u); /* synthetic spell record byte +$0C */
     Write16(&bus, 0x859e47u + 2u * 1u, 0x0108u);
-    Write16(&bus, 0x7e0108u, 3u); /* synthetic actor MP below cost */
+    Write16(&bus, 0x859e47u + 2u * 20u, 0x010au);
+    Write16(&bus, 0x7e0108u, test->expected_code == 18u ? 5u : 3u);
+    Write16(&bus, 0x7e010au, 0u); /* no blocking-status bit */
     Write16(&bus, 0x859e47u + 2u * 4u, 0x0104u);
     Write16(&bus, 0x859e47u + 2u * 8u, 0x0100u);
     Write16(&bus, 0x859e47u + 2u * 13u, 0x0106u);
@@ -158,6 +160,8 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0002u, 0x002au, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0x0002u},
+        {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0012u, 0x002au, 0x8003u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0x0000u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
