@@ -28,7 +28,9 @@ For conditional comparison handlers, the final two bytes are always consumed: th
 
 The actual VM harness now covers `$04` with both `$F42E=0` and `$F42E=1`. In each case its word operand is consumed; the zero case continues to the next opcode, while the nonzero case branches relative to `$0A42`. These use synthetic script bytes and do not establish authored condition values or targets.
 
-Actual-VM cases also cover both polarities of `$06` (`JUMP_IF_EQUAL`) and `$07` (`JUMP_IF_NOT_EQUAL`) with variable 0 against literal 5/6. Equal inputs take `$06` and fall through `$07`; unequal inputs fall through `$06` and take `$07`. All cases consume the selector, encoded value word, and branch word, then verify the taken target or next opcode cursor. This validates only these equality variants, not the signed comparison family `$08–$0B` or ROM-authored operands.
+Actual-VM cases also cover both polarities of `$06` (`JUMP_IF_EQUAL`) and `$07` (`JUMP_IF_NOT_EQUAL`) with variable 0 against literal 5/6. Equal inputs take `$06` and fall through `$07`; unequal inputs fall through `$06` and take `$07`. All cases consume the selector, encoded value word, and branch word, then verify the taken target or next opcode cursor. These are source-execution cases with synthetic operands.
+
+Signed cases now exercise `$08–$0B` as well. Fixtures cover positive greater/less, equal exclusions/inclusions, and comparisons across `$7FFF/$8000` plus negative values `$FFFF/$FFFE`. Since encoded value bit 15 marks a variable, negative right operands are supplied through global variable 0 and the left operand through global variable 1; this keeps the comparison words' encoding valid while exercising signed N/V behavior. All cases verify taken/fallthrough cursor and CPU state. This remains source execution on synthetic data, not authored battle scripts.
 
 ## Bit width and arithmetic notes
 

@@ -887,8 +887,8 @@ static int RunF42EBranch(uint16_t condition, int taken) {
     return ok;
 }
 
-static int RunEqualityJump(uint8_t opcode, uint16_t left, uint16_t right,
-                           int taken) {
+static int RunCompareJump(uint8_t opcode, uint16_t left, uint16_t right,
+                          int taken, int right_is_variable) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -898,15 +898,20 @@ static int RunEqualityJump(uint8_t opcode, uint16_t left, uint16_t right,
     Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
     Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
     Write(&bus, SCRIPT_ADDRESS, opcode);
-    Write(&bus, SCRIPT_ADDRESS + 1u, 0u); /* global variable 0 */
-    Write16(&bus, SCRIPT_ADDRESS + 2u, right);
+    Write(&bus, SCRIPT_ADDRESS + 1u, right_is_variable ? 1u : 0u);
+    Write16(&bus, SCRIPT_ADDRESS + 2u, right_is_variable ? 0x8000u : right);
     Write16(&bus, SCRIPT_ADDRESS + 4u, 0x0010u);
     Write(&bus, SCRIPT_ADDRESS + 6u, 0x00u);
     Write(&bus, SCRIPT_ADDRESS + 0x10u, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u);
-    Write16(&bus, HANDLER_TABLE + 2u * opcode,
-        opcode == 0x06u ? 0xb598u : 0xb5adu);
-    Write16(&bus, 0x7ff40eu, left);
+    static const uint16_t handlers[4] = {0xb598u, 0xb5adu, 0xb5c2u, 0xb5e7u};
+    static const uint16_t inclusive_handlers[2] = {0xb60au, 0xb62du};
+    const uint16_t handler = opcode <= 0x09u
+        ? handlers[opcode - 0x06u] : inclusive_handlers[opcode - 0x0au];
+    Write16(&bus, HANDLER_TABLE + 2u * opcode, handler);
+    Write16(&bus, 0x7ff40eu, right_is_variable ? right : left);
+    if (right_is_variable)
+        Write16(&bus, 0x7ff410u, left);
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
     const uint16_t expected_cursor = taken ? 0x8011u : 0x8007u;
@@ -917,7 +922,7 @@ static int RunEqualityJump(uint8_t opcode, uint16_t left, uint16_t right,
         cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
     if (!ok) {
         fprintf(stderr,
-            "battle VM equality jump $%02X failed: left=$%04X right=$%04X taken=%d cursor=$%04X expected=$%04X\n",
+            "battle VM compare jump $%02X failed: left=$%04X right=$%04X taken=%d cursor=$%04X expected=$%04X\n",
             opcode, left, right, taken, Read16(&bus, 0x7e00bbu), expected_cursor);
     }
     free(bus.bytes);
@@ -1104,16 +1109,26 @@ int main(void) {
     passed += (unsigned)RunSelectBattlers(0xbeefu, 1);
     passed += (unsigned)RunF42EBranch(0u, 0);
     passed += (unsigned)RunF42EBranch(1u, 1);
-    passed += (unsigned)RunEqualityJump(0x06u, 5u, 5u, 1);
-    passed += (unsigned)RunEqualityJump(0x06u, 5u, 6u, 0);
-    passed += (unsigned)RunEqualityJump(0x07u, 5u, 5u, 0);
-    passed += (unsigned)RunEqualityJump(0x07u, 5u, 6u, 1);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 41u) {
+    passed += (unsigned)RunCompareJump(0x06u, 5u, 5u, 1, 0);
+    passed += (unsigned)RunCompareJump(0x06u, 5u, 6u, 0, 0);
+    passed += (unsigned)RunCompareJump(0x07u, 5u, 5u, 0, 0);
+    passed += (unsigned)RunCompareJump(0x07u, 5u, 6u, 1, 0);
+    passed += (unsigned)RunCompareJump(0x08u, 5u, 4u, 1, 0);
+    passed += (unsigned)RunCompareJump(0x08u, 5u, 5u, 0, 0);
+    passed += (unsigned)RunCompareJump(0x08u, 0x7fffu, 0x8000u, 1, 1);
+    passed += (unsigned)RunCompareJump(0x09u, 5u, 6u, 1, 0);
+    passed += (unsigned)RunCompareJump(0x09u, 5u, 5u, 0, 0);
+    passed += (unsigned)RunCompareJump(0x09u, 0x8000u, 0x7fffu, 1, 0);
+    passed += (unsigned)RunCompareJump(0x0au, 0xffffu, 0xfffeu, 1, 1);
+    passed += (unsigned)RunCompareJump(0x0au, 0xfffeu, 0xffffu, 0, 1);
+    passed += (unsigned)RunCompareJump(0x0bu, 0xffffu, 0xffffu, 1, 1);
+    passed += (unsigned)RunCompareJump(0x0bu, 1u, 0xffffu, 0, 1);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 51u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 41u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 51u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition and equality jumps, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition and signed/equality jumps, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }
