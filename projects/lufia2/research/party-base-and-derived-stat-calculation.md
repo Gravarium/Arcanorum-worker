@@ -17,8 +17,8 @@ The derived routine reads base/modifier words from the selected member record an
 
 | Output offset | Source word offsets | Rule in source |
 | --- | --- | --- |
-| $25 | $51 + $74 | 16-bit addition |
-| $27 | $53 + $76 | 16-bit addition |
+| $25 (maximum HP) | $51 + $74 | 16-bit addition |
+| $27 (maximum MP) | $53 + $76 | 16-bit addition |
 | $35 | $5D + $84 + $92 | 16-bit additions |
 | $33 | $5B + $82 + $90 | 16-bit additions, clamp any sum >=200 to 199 |
 | $31 | $59 + $80 + $8E | 16-bit additions |
@@ -31,7 +31,7 @@ It then computes:
 - output $29 = last computed sum (the $2D inputs) + word at $86, unless nonzero override word at $78 replaces the result;
 - output $2B = floor(($2F + $2D) / 2) + word at $88, unless nonzero override word at $7A replaces the result.
 
-The source names the fields by record offsets rather than semantic stat labels here, so this report does not assign names such as attack, speed, or magic to them.
+The named consumers in `party_records.c` identify `$25` as maximum HP and `$27` as maximum MP; the same routine copies them into current HP `$11` and current MP `$13` on its restore paths. `menu_field_dispatch.c` also compares current HP against `$25` for its character-summary state. These cross-consumers confirm only those two labels. The other derived outputs and their input/modifier words remain identified by offsets; this source pass does not assign attack, defense, speed, or magic labels to them.
 
 ## Member initialization and current HP/MP
 
