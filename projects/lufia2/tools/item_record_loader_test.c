@@ -138,6 +138,31 @@ int main(void) {
             return fail("sparse decoded slot", got, words[slots[i]]);
         ++checks;
     }
+
+    const uint8_t full_masks[4] = {0xffu, 0xffu, 0xffu, 0xffu};
+    reset_fixture(&bus, &cpu, full_masks, words);
+    result = Lufia2LoadItemRecord(&memory, &cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED)
+        return fail("full mask load flow", result.flow, LUFIA2_EXECUTION_RETURNED);
+    for (unsigned slot = 0; slot < 32u; ++slot) {
+        const uint16_t got = read16(&bus, ITEM_FIELDS + 9u + 2u * slot);
+        if (got != words[slot])
+            return fail("full decoded slot", got, words[slot]);
+        ++checks;
+    }
+
+    for (unsigned mask = 0; mask < 4u; ++mask)
+        bus.bytes[RECORD_ADDRESS + 9u + mask] = 0u;
+    result = Lufia2LoadItemRecord(&memory, &cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED)
+        return fail("repeat empty mask load flow", result.flow, LUFIA2_EXECUTION_RETURNED);
+    for (unsigned slot = 0; slot < 32u; ++slot) {
+        const uint16_t expected = slot < 16u ? 0u : words[slot];
+        const uint16_t got = read16(&bus, ITEM_FIELDS + 9u + 2u * slot);
+        if (got != expected)
+            return fail("repeat-load optional slot", got, expected);
+        ++checks;
+    }
     printf("item record loader test: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;

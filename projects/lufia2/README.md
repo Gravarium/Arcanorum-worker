@@ -152,7 +152,7 @@ build/lufia2-capsule-resume-test
 
 ## Synthetic item-record loader checks
 
-`tools/item_record_loader_test.c` runs the pinned `$81:F1C5` loader against synthetic banked item/name data and the SNES low-WRAM bank mirror. Its 20 checks cover the nine direct record bytes, item-name copy/termination, one active word in each of four mask bytes, sparse high/low mask bits, fixed destination slot indexing, and little-endian word order. It verifies source-defined decoding only; the records are synthetic and provide no original item values or ROM parity evidence.
+`tools/item_record_loader_test.c` runs the pinned `$81:F1C5` loader against synthetic banked item/name data and the SNES low-WRAM bank mirror. Its 84 checks cover the nine direct record bytes, item-name copy/termination, mask-group and sparse slot expansion, little-endian word order, and repeated loads. It confirms slots 0–15 are cleared between loads while inactive slots 16–31 retain previous bytes outside the clear span. It verifies source-defined decoding only; the records are synthetic and provide no original item values or ROM parity evidence.
 
 ## Reproducible packed-inventory consumption checks
 

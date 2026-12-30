@@ -16,7 +16,7 @@ This report documents the source-level item record reader and the field offsets 
 
 No ROM-backed extraction was available for this pass; all facts below describe the pinned decoder and consumers.
 
-[`tools/item_record_loader_test.c`](../tools/item_record_loader_test.c) exercises `$81:F1C5` using synthetic pointer/name/record data and an explicit low-WRAM bank mirror. Its 20 checks cover the name, direct bytes, mask-to-slot expansion, sparse positions, and little-endian word order. It does not validate authored ROM values.
+[`tools/item_record_loader_test.c`](../tools/item_record_loader_test.c) exercises `$81:F1C5` using synthetic pointer/name/record data and an explicit low-WRAM bank mirror. Its 84 checks cover the name, direct bytes, mask-to-slot expansion, sparse positions, little-endian word order, and repeated-load behavior when optional upper slots are inactive. It does not validate authored ROM values.
 
 ## Confirmed decoder structure
 
@@ -25,6 +25,7 @@ No ROM-backed extraction was available for this pass; all facts below describe t
 - Before a load, the loader clears 54 bytes from `$0B77` through `$0BAC`, covering the name and shared record buffer.
 - The first nine bytes of the item record are copied directly to the decoded field area at `$0B84`. The next four bytes are masks. Each mask controls eight 16-bit logical slots. For each bit set, one 16-bit word is consumed from the packed bank-$96 record and written to the corresponding decoded slot. The output slot offset advances by two for every mask bit whether set or clear.
 - The four masks therefore describe up to 32 optional 16-bit values. The decoder expands these values into fixed offsets rather than leaving them packed. There are no semantic labels in this decode routine.
+- The loader's preceding scratch clear spans `$0B77..$0BAC`. Optional output slots start at `$0B8D` and advance by two bytes; this clear covers slots 0–15 through `$0BAC`, but not slots 16–31 starting at `$0BAD`. A clear mask bit skips the output store, so after a prior load those upper 16 slots retain their previous bytes. The masks determine whether those slots are active; this pass does not establish whether every consumer checks the relevant bit before reading.
 
 ## Field uses established by consumers
 
@@ -60,7 +61,7 @@ The source does not name these fields' visual roles, and this pass does not deco
 
 ## Safe conclusions versus unknowns
 
-**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, the listed field consumers, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item/attack handler reads of `+$16`, `+$18`, `+$1A`, and `+$30`.
+**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, that absent optional slots 16–31 retain prior buffer values across loader calls, the listed field consumers, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item/attack handler reads of `+$16`, `+$18`, `+$1A`, and `+$30`.
 
 **Unknown:** exact commercial table bytes, every field's meaning, all flag bit semantics, whether optional-word omissions have defined defaults in every consumer, and original-runtime parity.
 
@@ -70,4 +71,4 @@ The source does not name these fields' visual roles, and this pass does not deco
 
 1. Trace remaining consumers of record offsets and consolidate uses without assigning guessed field names.
 2. Recover exact item record values only from an available lawful ROM/fixture and record its hash and extraction procedure.
-3. Add decoder fixtures for masks with all bits clear, a single set bit in each mask byte, and sparse/mixed slots; verify native 16-bit word order and buffer offsets.
+3. Join consumers of upper optional slots to their mask-bit gates and determine whether any path can observe a stale inactive value.

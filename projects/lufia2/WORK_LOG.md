@@ -1630,3 +1630,7 @@ Traced the remaining battle attack message word at item-record offset `+$1A`: `$
 ## Item record decoder fixture
 
 Added `tools/item_record_loader_test.c` against the pinned `$81:F1C5` implementation. It supplies a synthetic bank-$96 pointer/record, bank-$9E name, and the SNES `$80..$BF:$0000..$1FFF` low-WRAM mirror. Twenty checks verify name copy/termination, all nine direct bytes, one active word in each mask byte, sparse mask slots, and native little-endian word order. The first run exposed a fixture issue: the simple test bus lacked the low-WRAM mirror, so decoder stores appeared missing; the bus was corrected to model the address mirror and the full runner then passed all 36 C harnesses. Updated README, coverage, project state, and item-record report links. Fixtures are synthetic; no ROM data or runtime parity is claimed.
+
+## Item record upper-slot retained bytes
+
+Extended the loader fixture with a dense 32-word load followed by a zero-mask reload. The harness confirms the fixed clear `$0B77..$0BAC` covers optional slots 0–15 (`$0B8D..$0BAC`) but not slots 16–31 (starting `$0BAD`); because a clear mask skips stores, those upper slots retain their previous bytes. The strict-warning runner passes all 36 C harnesses; the item loader now has 84 checks. Updated the report, README, coverage, and project state. The consequence is still unknown until consumers are joined to the mask gates; no ROM data was used.
