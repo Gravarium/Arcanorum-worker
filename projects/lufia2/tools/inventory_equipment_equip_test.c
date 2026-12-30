@@ -17,7 +17,10 @@ typedef struct TestBus { uint8_t *bytes; } TestBus;
 typedef struct EquipFixture {
     TestBus *bus;
     const Lufia2Memory *memory;
+    uint16_t old_stack_x;
+    uint8_t merge_old_stack;
     unsigned subtract_calls;
+    unsigned merge_calls;
 } EquipFixture;
 
 static uint32_t canonical_address(uint32_t address) {
@@ -52,13 +55,30 @@ static void write_u16(TestBus *bus, uint32_t address, uint16_t value) {
 static uint8_t equip_child(void *context, Lufia2CpuState *cpu,
                            uint32_t target, uint32_t site, uint8_t frame) {
     EquipFixture *fixture = context;
-    if (target != 0x82fad0u || frame != 2u)
+    Lufia2ExecutionResult result;
+    if (target == 0x82fb1fu && frame == 3u && fixture->merge_old_stack) {
+        cpu->x = fixture->old_stack_x;
+        cpu->carry = 0u;
+        cpu->stack = (uint16_t)(cpu->stack + frame);
+        cpu->program_bank = (uint8_t)(site >> 16);
+        ++fixture->merge_calls;
+        return 1u;
+    }
+    if (target == 0x82faf4u && frame == 2u) {
+        result = Lufia2InventorySlotAtQuantityLimit(fixture->memory, cpu);
+    } else if (target == 0x82faa0u && frame == 2u) {
+        result = Lufia2InventoryIncreaseSlotQuantity(fixture->memory, cpu);
+        if (result.flow == LUFIA2_EXECUTION_RETURNED)
+            ++fixture->merge_calls;
+    } else if (target == 0x82fad0u && frame == 2u) {
+        result = Lufia2ItemSubtractSlotQuantity(fixture->memory, cpu);
+        if (result.flow == LUFIA2_EXECUTION_RETURNED)
+            ++fixture->subtract_calls;
+    } else {
         return 0u;
-    const Lufia2ExecutionResult result =
-        Lufia2ItemSubtractSlotQuantity(fixture->memory, cpu);
+    }
     if (result.flow != LUFIA2_EXECUTION_RETURNED)
         return 0u;
-    ++fixture->subtract_calls;
     cpu->stack = (uint16_t)(cpu->stack + frame);
     cpu->program_bank = (uint8_t)(site >> 16);
     return 1u;
@@ -120,6 +140,29 @@ int main(void) {
     ++checks;
     if (read_u16(&bus, slot) != 9u || read_u16(&bus, entry) != 0u)
         return fail("last-item transfer", read_u16(&bus, entry), 0u);
+    ++checks;
+
+    init_cpu(&cpu, &bus, inventory_x, slot_y);
+    fixture = (EquipFixture){
+        .bus = &bus, .memory = &memory, .old_stack_x = 40u,
+        .merge_old_stack = 1u
+    };
+    const uint32_t old_stack = INVENTORY_BASE + fixture.old_stack_x;
+    write_u16(&bus, slot, 7u);
+    write_u16(&bus, old_stack, 0x0807u);
+    write_u16(&bus, entry, 0x0605u);
+    result = Lufia2InventoryEquipItem(&memory, &cpu, equip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f97au ||
+        cpu.carry)
+        return fail("replace existing stack flow", result.pc, 0x82f97au);
+    ++checks;
+    if (read_u16(&bus, slot) != 5u || read_u16(&bus, old_stack) != 0x0a07u ||
+        read_u16(&bus, entry) != 0x0405u)
+        return fail("replace stack transaction", read_u16(&bus, old_stack), 0x0a07u);
+    ++checks;
+    if (fixture.merge_calls != 2u || fixture.subtract_calls != 1u)
+        return fail("replace helper calls", fixture.merge_calls +
+            fixture.subtract_calls, 3u);
     ++checks;
     printf("equip checks=%u\n", checks);
     free(bus.bytes);
