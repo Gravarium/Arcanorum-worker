@@ -848,3 +848,9 @@ Confirmed the initial scene-record payload boundary: `SCENE_RECORD_TABLE` is `$8
 Mapped the first field-loop iteration: `$83:8000` starts `RunFieldFrames(wait_first=true)`, so it waits at `$83:900C` before evaluating the controller/actor/request/reload/field flags. Documented the branch priority and the 4,096-iteration bound; the concrete first action remains data/runtime dependent.
 
 Cross-checked `InstallSessionActors` against field actor capacities: it scans descriptor indices 0–62, filters by map ID, and increments the output actor slot for every matching descriptor, while general actor arrays have 40 slots. The inspected loop has no local 40-slot bound. Logged this as a source/data capacity gap, not a confirmed overflow, because the per-map descriptor payload is unavailable.
+
+## 2026-12-30: Archive consolidation and conditional object-region handler
+
+Audited the durable project boundary: findings, tools, synthetic test sources, patch notes and the exact upstream clone pointer are under `projects/lufia2/`. The standalone workspace clone is the same pinned upstream revision with a clean tracked tree; scratch test-source copies add no unique content. Recorded this boundary in `HANDOVER.md` and `PROJECT_STATE.md` so future continuations use one archive of record.
+
+Traced `EventOpConditionalObjectRegion` at `$80:D5F2`: event byte read, `$91:B8B5` three-byte list scan from the `$7E:D1A0` offset, missing-object message path, action/region header loading, condition selector/resolver, selected-record fields, and region update call. Added [the focused report](research/event-conditional-object-region-handler.md), indexed it, and marked data-dependent values and visible effects unresolved. No ROM/runtime validation was available.

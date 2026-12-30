@@ -18,6 +18,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md)
 - [Field event immediate sound command path](research/event-immediate-sound-command-path.md)
 - [Field event area-transition handler](research/event-apply-area-transition.md)
+- [Field event conditional object-region handler](research/event-conditional-object-region-handler.md)
 - [Arek appearance and hidden-trigger evidence check](research/arek-appearance-and-hidden-trigger-evidence.md)
 - [Poker hand evaluation](research/poker-hand-evaluation-source-map.md)
 - [Card-table rounds and payouts](research/card-table-round-and-payout-source-map.md)

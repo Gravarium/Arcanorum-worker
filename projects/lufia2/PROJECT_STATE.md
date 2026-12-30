@@ -1,8 +1,10 @@
 # Project state
 
-Updated 2026-12-29. This is a source audit and reconstruction archive, not a claim that Lufia II has been fully decompiled or that a 1:1 PC port is complete.
+Updated 2026-12-30. This is a source audit and reconstruction archive, not a claim that Lufia II has been fully decompiled or that a 1:1 PC port is complete.
 
 ## What is actually in scope
+
+The authoritative home for all durable Lufia findings and work products is this `projects/lufia2/` directory. The pinned source clone is kept as `upstream/Lufia2SNESRecomp`; research, tools, tests, patches, and progress notes sit alongside it. The separate workspace clone and scratch binaries are caches, not independent project state. The latest consolidation check is recorded in [HANDOVER.md](HANDOVER.md).
 
 The checked-out project is `Cellenseres/Lufia2SNESRecomp`, a recompilation/runtime project with the standalone `Lufia2Decomp` and `snesrecomp-platform` submodules pinned in [SOURCE_BASIS.md](SOURCE_BASIS.md). It contains a large set of native semantic routines, emulator/platform code, UI and widescreen assets, and documentation. This is the cloned technical basis currently available to continue from.
 

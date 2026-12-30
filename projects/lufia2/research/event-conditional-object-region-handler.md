@@ -1,0 +1,26 @@
+# Field event conditional object-region handler
+
+## Scope and evidence
+
+This source trace follows the handler represented by `EVENT_OP_CONDITIONAL_OBJECT_REGION` in the pinned `Lufia2Decomp` checkout. The handler address is `$80:D5F2`; this is the reconstructed dispatch target, not a confirmed event-script byte value. No original ROM bytes or runtime event trace were available.
+
+## Confirmed source path
+
+1. The handler reads one event byte and saves it as the conditional object ID. The service form obtains the same byte through the event reader child.
+2. It loads a 16-bit list offset from `$7E:D1A0`, switches the data bank to `$91`, and scans from `$91:B8B5 + offset`. Each examined candidate advances Y by three bytes. The first byte is masked with `$1F` before comparing with the event operand; `$FF` terminates the search.
+3. If no matching ID is found before the terminator, it stores the requested ID at `$7E:120A` and follows the missing-object message path through `$85:8415`. The non-service path returns to the event interpreter after that message call.
+4. On a match, it stores the low-five-bit record ID in `WRAM_FIELD_SELECTED_OBJECT_RECORD_ID`, loads that record's action header (`$83:87A3`) and region header (`$83:8874`), then calls the condition selector/resolver (`$8E:C338` and `$8E:C34F`).
+5. The selected record pointer is retained in direct-page scratch. A mask from `$7E:093B` chooses which pair of 16-bit values is copied from the event-list record: offsets `+2/+4` or `+6/+8`. These become the working object Source-X and Width values. The handler also copies record byte `+1` into the object flags, calls `Lufia2FieldUpdateEventObjectRegion` at `$80:D0BA`, restores Y and DB, and returns to the next event opcode.
+
+The associated service entry `Lufia2FieldUpdateConditionalObjectRegion` invokes the same handler with a child reader. It checks the cell-probe CPU context and reports child unwinds/handoffs through the source runtime boundary; it is not a second independent opcode implementation.
+
+## Limits
+
+- The exact script byte that selects `$80:D5F2`, actual condition-list offset values, and authored three-byte list entries are data-dependent and unverified.
+- The selector/resolver names and calls are established, but the semantic meaning of each record field and the authored map-level result are not fully assigned.
+- This path updates object-region working state; it does not by itself prove a visible object change or any particular NPC/trigger behavior.
+- No ROM-backed test, event playback, or timing validation was run.
+
+## Reproduction
+
+Inspect `src/field/field_event_actors.c` around `EventOpConditionalObjectRegion` and `Lufia2FieldUpdateConditionalObjectRegion`, plus the handler constant in `src/field/event_script_internal.h`, at the exact revisions in [SOURCE_BASIS.md](../SOURCE_BASIS.md).
