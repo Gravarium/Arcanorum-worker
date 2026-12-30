@@ -554,8 +554,9 @@ static int RunScaleActionSentinel(void) {
     return ok;
 }
 
-static int RunScaleActionMatched(uint16_t signed_value, uint8_t scale,
-                                 uint16_t expected_signed) {
+static int RunScaleAction(uint16_t actor_action, uint16_t signed_value,
+                          uint8_t scale, uint16_t expected_signed,
+                          int should_match) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -577,7 +578,7 @@ static int RunScaleActionMatched(uint16_t signed_value, uint8_t scale,
     Write16(&bus, HANDLER_TABLE + 2u * 0x57u, 0xbef5u);
     Write(&bus, 0x7ff44eu, 0x01u);
     Write16(&bus, 0x7e0a80u, 0x1700u);
-    Write16(&bus, 0x7e176eu, 0x0123u); /* actor action matches bias */
+    Write16(&bus, 0x7e176eu, actor_action);
     Write16(&bus, 0x7ff462u, signed_value);
     Write16(&bus, 0x7ff47eu, 400u); /* limited field one */
     Write16(&bus, 0x7ff490u, 300u); /* limited field two */
@@ -587,7 +588,8 @@ static int RunScaleActionMatched(uint16_t signed_value, uint8_t scale,
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x85b482u && Read16(&bus, 0x7e09fcu) == 0x0123u &&
         Read16(&bus, 0x7ff462u) == expected_signed &&
-        Read16(&bus, 0x7ff47eu) == 100u && Read16(&bus, 0x7ff490u) == 100u &&
+        Read16(&bus, 0x7ff47eu) == (should_match ? 100u : 400u) &&
+        Read16(&bus, 0x7ff490u) == (should_match ? 100u : 300u) &&
         Read16(&bus, 0x7e00bbu) == 0x8005u &&
         Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
@@ -778,16 +780,17 @@ int main(void) {
     passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
     passed += (unsigned)RunSetTimer(0x1234u);
     passed += (unsigned)RunScaleActionSentinel();
-    passed += (unsigned)RunScaleActionMatched(0xe6ffu, 32u, 0xf380u);
-    passed += (unsigned)RunScaleActionMatched(0x8000u, 255u, 0x8001u);
+    passed += (unsigned)RunScaleAction(0x0123u, 0xe6ffu, 32u, 0xf380u, 1);
+    passed += (unsigned)RunScaleAction(0x0123u, 0x8000u, 255u, 0x8001u, 1);
+    passed += (unsigned)RunScaleAction(0x0124u, 0xe6ffu, 32u, 0xe6ffu, 0);
     passed += (unsigned)RunClearModifiers(0x58u, 0x0a80u, 5u, 0xbf97u);
     passed += (unsigned)RunClearModifiers(0x59u, 0x0a6eu, 6u, 0xbf9eu);
     passed += (unsigned)RunSimpleStateOpcode(0x5au, 0x7du, 0x7e1262u, 0x7du);
     passed += (unsigned)RunSimpleStateOpcode(0x5bu, 0u, 0x7ff8a5u, 0u);
     passed += (unsigned)RunSimpleStateOpcode(0x5cu, 0u, 0x7ffab6u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 20u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 21u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 20u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 21u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action, modifier clears, and state bytes)\n",
