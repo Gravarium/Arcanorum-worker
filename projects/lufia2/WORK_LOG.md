@@ -2087,3 +2087,6 @@ Added `tools/nmi_pad_repeat_test.c` for the real `Lufia2NmiReadPadStep`. Five ca
 ## Menu input bridge from NMI state
 
 Traced `Lufia2MenuButtons` at `$82:8B4B` into its callers in menu cursor and wait paths. It clears output bytes `$14AB/$14AC`, requires each mask in both pending `$4A/$4B` and held `$46/$47` words, consumes matched pending bits and writes the menu result byte. Added `tools/menu_nmi_input_bridge_test.c`; four actual-source cases pass for low/high masks, held gating, consumption, output clearing, and carry. Aggregate runner passes 55 C harnesses plus resource smoke (56 programs). Mode-specific repeat masks, button labels and live menu feel remain unverified.
+# 2026-12-30 — CapsuleAction `$0B/$1B` shared handler
+
+Followed the dispatch table's `$0B/$1B` entries into `$81:AD3B`. Both IDs call the same handler, which checks the Capsule actor marker, reads `$F456`, resolves the parameter through `$81:F476` and the omitted `$97:F63B` table, then calls the shared action runner. Added the handler-level convergence and unresolved producer distinction to the Capsule and dispatch reports and the project state. Static source/listing analysis only; no ROM or runtime test was possible.

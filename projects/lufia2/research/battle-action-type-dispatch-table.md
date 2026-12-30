@@ -42,6 +42,7 @@ The checked-in USA listing places 64 table bytes immediately after `JMP ($A867,X
 ## Source-level observations
 
 - All 32 table slots join to named functions; there are 18 unique handler addresses. Several types intentionally share a handler, and several handler families have paired entrypoints.
+- Types `$0B` and `$1B` both target `$81:AD3B` (`Lufia2BattleCapsuleAction`). The handler body does not inspect the action-type byte, so this source-level dispatch has no visible `$0B/$1B` fork; the reason for the duplicate IDs and any producer-side distinction remain unknown. See the [Capsule battle report](capsule-monster-battle-link-and-turn.md).
 - Type `$02` targets `Lufia2BattleBeginSpellAction`, while `$12` targets `Lufia2BattleSpellAction`; `$03` and `$13` similarly target the begin-item and item handlers. The C bodies confirm the begin variants perform their own parameter load before entering the shared run path, while the paired variants enter that run path directly. Keep these distinct type values and entrypoints.
 - The recovered party-command producers write types `1` (attack), `2` (spell), `3` (item), `4` (defend), and `8` (IP); the table maps them to Attack, BeginSpell, BeginItem, Defend, and IP handlers respectively. `$0F`, written by the selected-turn route, maps to `Lufia2BattleFollowupAction`.
 - `NONE=0` maps to Skip. The table masks to five bits, so any high bits in the staged action byte do not select a different row.
