@@ -495,3 +495,7 @@ The new [immediate sound report](research/event-immediate-sound-command-path.md)
 ## Event party refresh handlers
 
 The new [party-refresh report](research/event-party-refresh-and-clear-mode.md) maps both handler variants through actor-slot update, sprite/OAM rebuild, and record-offset setup. The clear-mode handler clears DP `$72` bit 0 first; the sprite routine later reads that bit and can set `$72` to `$80`. The data byte's semantic name, script opcode IDs, and map-specific actor contents remain unknown.
+
+## Event center-layers handler
+
+The new [center-layers report](research/event-center-layers-operands.md) maps the two unsigned byte operands into DP `$56/$58` cell inputs, the four-layer scroll setup, the helper's zero/scaled/default target branches, coarse-cache updates, sprite rebuild, and the named scripted-camera flag `$08`. Script byte IDs, authored operands, section tables, and rendered behavior remain unresolved.
