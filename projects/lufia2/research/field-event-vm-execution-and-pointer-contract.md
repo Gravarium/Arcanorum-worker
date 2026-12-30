@@ -103,6 +103,8 @@ Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläch
 
 These are callsite selectors only. X participates in choosing the event-list table relative to the map event base; other callers derive X/Y dynamically from object/event records. The selector numbers do not establish player-facing event names or identical script contents across maps. Source paths are `field_map_load.c`, `field_pending_initialization.c`, `field_probe_dispatchers.c`, `field_event_triggers.c`, `field_session_setup.c`, `field_menu.c`, and `field_battle_transition.c`.
 
+`tools/field_event_start_list_test.c` exercises the actual `$80:E722` entry with synthetic bytes. For X=0/Y=`$0C`, the fixture follows the event-base word to a key list, finds key 6, adds its relative script offset, and verifies the resulting `$90:$9200` script pointer/bank and slot initialization. A missing key followed by `$FF` allocates no slot. The harness also checks the event key copied into slot variables, probe X/Y context, and stack/bank restoration (8 checks). These fixture offsets and script bytes describe the parser path only, not any authored map event block.
+
 
 ## Byte-level behavior for six numeric opcode labels
 

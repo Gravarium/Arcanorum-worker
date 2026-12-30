@@ -1674,3 +1674,7 @@ Added `tools/field_battle_return_test.c` around `$83:83EB`. Its child recorder c
 ## Battle return into event-start sentinel
 
 Extended `field_battle_return_test.c` so its `$80:E722` child runs the actual `Lufia2FieldStartEvent` source routine. A synthetic event-base bank `$FF` takes the no-event-block return at `$80:E72A` without allocating a timer slot. The harness now passes 28 assertions across the same battle-result/source cases; event table payloads remain unavailable. Aggregate strict-warning runner passes all 39 harnesses. Updated battle report, coverage and project state.
+
+## Field event list-start harness
+
+Added `tools/field_event_start_list_test.c` for `$80:E722`/`Lufia2FieldStartEvent`. A synthetic map event block with base `$90:$9000` follows X=0 and Y=`$0C` to key 6 and relative script pointer `$90:$9200`; eight checks cover slot timer/pointer/bank, key and D-derived bits, probe-context copies, stack/bank restoration, and a missing-key `$FF` terminator that allocates no slot. The fixtures are synthetic and do not claim any map's authored event layout or script. Updated event VM report, README, coverage and project state. The aggregate runner now passes 40 C harnesses.

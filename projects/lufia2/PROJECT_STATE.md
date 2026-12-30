@@ -801,3 +801,6 @@ Added `tools/field_battle_return_test.c` for `$83:83EB`. Twenty-eight assertions
 
 
 The field battle-return harness now calls the actual `Lufia2FieldStartEvent` routine from its synthetic `$80:E722` child. With the no-event-block bank sentinel `$FF`, the nested routine returns at `$80:E72A` and leaves all event-slot timers untouched. This adds a checked no-op return case; map-specific event list contents and reachable event starts remain open. The field transition harness now passes 28 checks; the aggregate still passes 39.
+
+
+`tools/field_event_start_list_test.c` now runs `Lufia2FieldStartEvent` on a synthetic event block. It verifies battle-return selector Y=`$0C` resolves list key 6, follows the relative pointer to a staged script, initializes one slot and copies the probe context; a missing key ending in `$FF` leaves the slot unused. Eight checks pass and the aggregate runner passes 40 C harnesses. No authored event block data was available or inferred.

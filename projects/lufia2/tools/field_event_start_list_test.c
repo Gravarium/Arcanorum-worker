@@ -1,0 +1,86 @@
+#include "core/cpu_internal.h"
+#include "lufia2/field.h"
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { BUS_SIZE = 1 << 24, EVENT_BASE = 0x7fd194u,
+       EVENT_BASE_BANK = 0x7fd196u, EVENT_SLOT_TIMERS = 0x7fd18cu,
+       EVENT_SLOT_POINTERS = 0x7fd134u, EVENT_SLOT_VARIABLES = 0x7fd15cu,
+       EVENT_SLOT_BITS = 0x7fd14cu, EVENT_CONTEXT_X = 0x7fd17cu,
+       EVENT_CONTEXT_Y = 0x7fd184u, EVENT_SEARCH_CURSOR = 0x7fd154u,
+       BANK = 0x90u, BASE = 0x9000u, LIST_INDEX = 0x9100u,
+       SCRIPT = 0x9200u };
+typedef struct Bus { uint8_t *bytes; } Bus;
+static uint8_t Read(void *context, uint32_t address) {
+    return ((Bus *)context)->bytes[address & 0x00ffffffu];
+}
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+}
+static void Write16(Bus *bus, uint32_t address, uint16_t value) {
+    Write(bus,address,(uint8_t)value);
+    Write(bus,address+1u,(uint8_t)(value>>8));
+}
+static uint16_t Read16(Bus *bus, uint32_t address) {
+    return (uint16_t)(Read(bus,address) | ((uint16_t)Read(bus,address+1u)<<8));
+}
+static void Prepare(Bus *bus, Lufia2CpuState *cpu, uint8_t matches) {
+    memset(bus->bytes,0,BUS_SIZE);
+    memset(cpu,0,sizeof(*cpu));
+    cpu->program_bank=0x80u; cpu->stack=0x1ff0u;
+    cpu->accumulator_is_8_bit=1u; cpu->index_is_8_bit=0u;
+    cpu->x=0u; cpu->y=0x0cu;
+    Write16(bus,EVENT_BASE,BASE); Write(bus,EVENT_BASE_BANK,BANK);
+    Write16(bus,((uint32_t)BANK<<16)|BASE,0x0100u);
+    if (matches) {
+        Write(bus,((uint32_t)BANK<<16)|LIST_INDEX,6u);
+        Write16(bus,((uint32_t)BANK<<16)|(LIST_INDEX+1u),0x0200u);
+    } else {
+        Write(bus,((uint32_t)BANK<<16)|LIST_INDEX,4u);
+        Write(bus,((uint32_t)BANK<<16)|(LIST_INDEX+3u),0xffu);
+    }
+    Write(bus,0x008fu,0x12u);
+    Write(bus,0x0091u,0x34u);
+}
+static int Check(int ok, const char *label) {
+    if (ok) return 0;
+    fprintf(stderr,"FAIL %s\n",label);
+    return 1;
+}
+int main(void) {
+    Bus bus={calloc(BUS_SIZE,1u)};
+    if(!bus.bytes) return 2;
+    const Lufia2Memory memory={Read,Write,&bus,NULL,NULL};
+    Lufia2CpuState cpu;
+    int failures=0;
+    Prepare(&bus,&cpu,1u);
+    const Lufia2ExecutionResult found=Lufia2FieldStartEvent(&memory,&cpu);
+    failures|=Check(found.flow==LUFIA2_EXECUTION_RETURNED && found.pc==0x80e78cu,
+                    "matching entry return");
+    failures|=Check(Read(&bus,EVENT_SLOT_TIMERS)==0x81u,
+                    "event slot armed");
+    failures|=Check(Read16(&bus,EVENT_SLOT_POINTERS)==SCRIPT &&
+                    Read(&bus,EVENT_SLOT_POINTERS+2u)==BANK,
+                    "relative script pointer published");
+    failures|=Check(Read(&bus,EVENT_SLOT_VARIABLES)==6u &&
+                    Read(&bus,EVENT_SLOT_BITS)==0u,
+                    "list key and slot bits copied");
+    failures|=Check(Read(&bus,EVENT_CONTEXT_X)==0x12u &&
+                    Read(&bus,EVENT_CONTEXT_Y)==0x34u,
+                    "probe context copied");
+    failures|=Check(cpu.stack==0x1ff0u && cpu.program_bank==0x80u,
+                    "caller stack and bank restored");
+
+    Prepare(&bus,&cpu,0u);
+    const Lufia2ExecutionResult missing=Lufia2FieldStartEvent(&memory,&cpu);
+    failures|=Check(missing.flow==LUFIA2_EXECUTION_RETURNED && missing.pc==0x80e78cu,
+                    "missing key returns");
+    failures|=Check(Read(&bus,EVENT_SLOT_TIMERS)==0u &&
+                    Read(&bus,EVENT_SLOT_POINTERS)==0u,
+                    "missing key allocates no slot");
+    if(!failures) puts("field event start list checks: 8 passed");
+    free(bus.bytes);
+    return failures?1:0;
+}
