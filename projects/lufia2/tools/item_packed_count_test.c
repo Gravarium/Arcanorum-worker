@@ -105,6 +105,9 @@ int main(void) {
     if (ExpectByte(&bus, "even ID uses low nibble", PACKED_COUNT_BASE, 0xa3u))
         return 1;
     ++checks;
+    if (ReadCount(&memory, &cpu, 0u, 0u))
+        return 1;
+    ++checks;
 
     if (Increment(&memory, &cpu, 1u, 4u))
         return 1;

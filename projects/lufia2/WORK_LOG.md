@@ -1151,3 +1151,6 @@ Joined the `$8000` feed gate to the item-record decoder layout: it reads a 16-bi
 ## Capsule-feed adjacent-byte gates
 
 Compared both `CAPSULE_ITEM_FIELDS` reads inside `$82:C683`: the earlier 8-bit `$20` test reads byte `+$0D`, while the later 16-bit `$8000` test reads the word from `+$0D` and therefore tests bit 7 of adjacent byte `+$0E`. Updated the item-record and feeding reports to show that the masks touch different byte bits and leave their meanings unresolved. Source-only trace; no test or ROM/runtime comparison.
+## ID-zero packed-counter asymmetry check
+
+Source tracing of `$82:FD15` shows it calls `$82:FC97` for all six equipment slots without skipping ID zero. `$82:F721` identifies zero as an empty-slot result. The increment helper updates the low nibble for ID zero, while `$82:FC7D` returns zero for ID zero without reading storage and `$82:E433` therefore does not list it. Added a synthetic assertion for the direct ID-zero write/read behavior; rebuilt the decomp library, compiled with strict C11 warnings-as-errors, and ran the harness successfully with 17 checks. This is helper/source behavior only, not a confirmed gameplay bug or original-ROM runtime result.

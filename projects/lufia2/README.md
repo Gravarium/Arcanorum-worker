@@ -143,7 +143,7 @@ build/lufia2-item-inventory-consume-test
 
 ## Reproducible saved per-item counter checks
 
-`tools/item_packed_count_test.c` runs `$82:FC97`, `$82:FCC7`, `$82:FC7D`, and `$82:E433` with synthetic item IDs and counter bytes. Its 16 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, ordinary subtraction, synthetic low-nibble underflow, direct count reading, and construction of a sparse terminated shop-owned-item list. The decrement helper has no lower-bound guard; caller reachability of over-decrement is unknown. The harness does not use ROM item values or verify the full shop/runtime transaction.
+`tools/item_packed_count_test.c` runs `$82:FC97`, `$82:FCC7`, `$82:FC7D`, and `$82:E433` with synthetic item IDs and counter bytes. Its 17 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, ID-zero write/read asymmetry, ordinary subtraction, synthetic low-nibble underflow, direct count reading, and construction of a sparse terminated shop-owned-item list. The decrement helper has no lower-bound guard; caller reachability of over-decrement is unknown. The harness does not use ROM item values or verify the full shop/runtime transaction.
 
 From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
 
