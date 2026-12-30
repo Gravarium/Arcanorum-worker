@@ -269,6 +269,8 @@ Follow-up joined one animation producer to that renderer path: the effect actor 
 
 Bounded the effect-frame orchestration around that update: initialization clears each actor slot's active byte, and the outer effect loop processes script slots, actor slots, then upload/render changes in that order. The frame counter advances after those steps; active-count zero exits, and a 4096-iteration limit hands back at `$81:8A76`. Added this source order to the sprite report without assigning actual frame timing or data-dependent stream behavior.
 
+Resolved the effect actor motion-target producer: the actor-slot loop starts with countdown 64 and visits slots 0–63, decrementing after each. A moving actor spawn stores `$40 - countdown` as its motion target, i.e. its own current slot index; stationary spawns store `$FF`. Added the spawn parameter and signed axis initialization contract, then corrected the prior “unknown target range” wording. Other indirect writes and actual authored effect streams remain unverified.
+
 
 ## Enemy formation reorder and target identity
 
