@@ -10,6 +10,26 @@ This report separates original SNES resource/transition logic visible in the pin
 - `world_map_load.c` uses that selected row to load tile resources to bank `$7F` offset `$0000` and block resources to `$7F:$4000`, then calls the map-plane setup path. World-map resource ID 0 also loads an extra resource `$0193` at `$7F:$E000`.
 - `world_stream.c` converts camera/world coordinates into cell and block pointers, resolves one of four subcells within a block, and writes staged rows or columns. Each stream operation processes 64 cells; the NMI upload code later transfers staged data to VRAM. This documents the format/stream path, not the contents of the actual ROM world map.
 
+### `$09EA` selector and shared-state uses
+
+The source names at this address are context-dependent. `WRAM_WORLD_MAP_RESOURCE_ID` in the resource-binding code and `WORLD_ENCOUNTER_DISABLED` in the encounter code both denote `$09EA`; the alternate-scene routine uses the literal address. Treating every occurrence as a stable, single-purpose variable would overstate the evidence.
+
+| Source site / routine | Write or read | Confirmed source effect |
+|---|---|---|
+| `$86:919E`, `Lufia2WorldMapRunSession` (`world_scene.c`) | clear, then conditionally increment | Clears `$09EA`; reads target state `$09E0`, decrements A, and increments `$09EA` only when the original state is `1`. It then calls `$86:CDF5`. |
+| `$86:921B`, `Lufia2WorldMapRunFixedStartSession` | clear | Writes zero before `$86:CDF5`. |
+| `$86:92DF`, `Lufia2WorldMapRunAlternateScene` | clear | Writes zero before `$86:CDF5`. |
+| `$86:AEB1`, scene sequence (`world_scene_sequence.c`) | write value `2` | Writes 2 before `$86:CDF5` at `$86:AEC8`. |
+| vehicle enter / leave (`world_scene.c`) | write `1` / clear | Entering sets 1; leaving clears it. Both proceed through the resource-transition helper, which rebinds pointers. |
+| world map load (`world_map_load.c`) | read | A nonzero value returns after the shared tile/block loads, before the ID-0 extra resource `$0193` load. |
+| flagged-block copy (`world_flagged_blocks.c`) | read | Nonzero returns early; the flagged-block copy path is reached only for zero. |
+| perspective color-band builder (`world_perspective.c`) | read, then decrement in A | `LDA $09EA; DEC A`; original value 1 selects `WORLD_COLOR_SCANLINE_END` for Y. |
+| color/math resource setup (`world_math_resources.c`) | read | Zero takes an additional DMA/resource path. This is another ID-0-dependent branch. |
+| encounter chance gate (`world_scene.c`, `CheckWorldEncounterChance`) | read | `$09EA` is ORed with world-map mode; any nonzero value suppresses the ordinary encounter chance check. |
+| `$86:CDF5`, `world_resource_pointers.c` | read | Multiplies the byte by 18 and stores the 16-bit row offset at `$09EB` for subsequent pointer binding. |
+
+The session setup at `$86:919E` provides a concrete overlap: the same conditional value `1` used by resource binding also makes the encounter gate nonzero. Other callers bind IDs 0 or 2. This documents observed state reuse and branch effects; it does not establish author-facing names for IDs, whether every combination is reachable in retail, or whether the decompilation's contextual names recover the original programmer's intent. The direct-source search covers the pinned world module files listed below, not unmodeled external writes or runtime traces.
+
 ### Region position and entry resolution
 
 - `world_map_region.c` scans 3-byte region-position records by region ID and publishes the selected two-byte position to the player-position work fields.
