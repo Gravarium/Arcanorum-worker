@@ -70,26 +70,37 @@ int main(void) {
     if (!expect_pc("find slot 1", result, 0x80cc09u)) return 1;
     checks += 4u;
 
-    /* Exhaust the first timer byte and its decrement/due/disarm behavior. */
-    for (unsigned value = 0u; value <= 255u; ++value) {
-        memset(bus.bytes + 0x7fd18cu, 0, 8u);
-        init_cpu(&cpu);
-        bus.bytes[0x7fd18cu] = (uint8_t)value;
-        result = Lufia2FieldEventTimerStep(&memory, &cpu, 0x80cbaeu);
-        const uint8_t expected_timer = (value & 0x80u)
-            ? (uint8_t)(value - 1u) : (uint8_t)value;
-        const uint32_t expected_pc = value == 0x81u
-            ? 0x80cbccu : 0x80cbbdu;
-        if (!expect_pc("exhaustive timer byte", result, expected_pc)) return 1;
-        if (bus.bytes[0x7fd18cu] != expected_timer ||
-            bus.bytes[0x7fd18du] != 0u) {
-            fprintf(stderr,
-                    "timer byte $%02X: slot0=$%02X expected=$%02X slot1=$%02X\n",
-                    value, bus.bytes[0x7fd18cu], expected_timer,
-                    bus.bytes[0x7fd18du]);
-            return 1;
+    /* Exhaust all timer byte values at each of the eight slot positions. */
+    for (unsigned slot = 0u; slot < 8u; ++slot) {
+        for (unsigned value = 0u; value <= 255u; ++value) {
+            memset(bus.bytes + 0x7fd18cu, 0, 8u);
+            init_cpu(&cpu);
+            cpu.x = (uint16_t)slot;
+            bus.bytes[0x7fd18cu + slot] = (uint8_t)value;
+            const uint32_t entry = slot == 0u ? 0x80cbaeu : 0x80cbbdu;
+            result = Lufia2FieldEventTimerStep(&memory, &cpu, entry);
+            const uint8_t expected_timer = (value & 0x80u)
+                ? (uint8_t)(value - 1u) : (uint8_t)value;
+            const uint32_t expected_pc = value == 0x81u ? 0x80cbccu
+                : slot >= 6u ? 0x80cbf6u : 0x80cbbdu;
+            if (!expect_pc("exhaustive timer slot/value", result, expected_pc))
+                return 1;
+            if (bus.bytes[0x7fd18cu + slot] != expected_timer) {
+                fprintf(stderr,
+                        "timer slot %u value $%02X: got $%02X expected $%02X\n",
+                        slot, value, bus.bytes[0x7fd18cu + slot], expected_timer);
+                return 1;
+            }
+            for (unsigned other = 0u; other < 8u; ++other) {
+                if (other != slot && bus.bytes[0x7fd18cu + other] != 0u) {
+                    fprintf(stderr,
+                            "timer slot %u value $%02X modified slot %u to $%02X\n",
+                            slot, value, other, bus.bytes[0x7fd18cu + other]);
+                    return 1;
+                }
+            }
+            ++checks;
         }
-        ++checks;
     }
     printf("event timer step checks: %u passed\n", checks);
     free(bus.bytes);

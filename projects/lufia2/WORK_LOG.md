@@ -2,7 +2,7 @@
 
 ## 2026-12-30 — Exhaust event timer byte transitions
 
-Extended `event_timer_step_test.c` over every 8-bit initial timer value for slot 0. Only `$81` reaches the due handoff after becoming `$80`; other armed bytes decrement, `$80` disarms to `$7F`, and unarmed bytes remain unchanged. The timer-step harness now passes 268 checks; the aggregate runner passes 51 C harnesses plus resource smoke. This verifies the reconstructed step contract on synthetic memory, not map-script reachability or real-time cadence.
+Extended `event_timer_step_test.c` over every 8-bit initial timer value at all eight timer-slot positions (2,048 cases). Only `$81` reaches the due handoff after becoming `$80`; other armed bytes decrement, `$80` disarms to `$7F`, and unarmed bytes remain unchanged. The timer-step harness now passes 2,060 checks; the aggregate runner passes 51 C harnesses plus resource smoke. This verifies the reconstructed step contract on synthetic memory, not map-script reachability or real-time cadence.
 
 ## 2026-12-30 — Exhaust event point-index byte arithmetic
 

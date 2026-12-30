@@ -183,7 +183,7 @@ The extracted body has explicit handoff boundaries: decimal mode at a due timer 
 
 ## Reproducible step-check evidence
 
-A synthetic-bus harness exercises the extracted stepping API `Lufia2FieldEventTimerStep`. It now passes 268 checks: all 256 initial byte values for slot 0, plus the two-slot continuation boundaries and reverse armed-slot scan. Source behavior is exhaustive for that slot step: a clear bit 7 leaves the byte untouched; a set bit 7 decrements it; only initial `$81` becomes `$80` and reports due; initial `$80` wraps to `$7F` and disarms without reporting due. The harness and reproduction command are in [the archive README](../README.md) and [tools/event_timer_step_test.c](../tools/event_timer_step_test.c). This does not execute a resumed script or establish ROM frame cadence; it verifies the extracted step/control contract on synthetic memory only.
+A synthetic-bus harness exercises the extracted stepping API `Lufia2FieldEventTimerStep`. It now passes 2,060 checks: all 256 initial byte values at each of the eight timer slots, plus the two-slot continuation boundaries and reverse armed-slot scan. Source behavior is exhaustive across the byte/slot domain: a clear bit 7 leaves the byte untouched; a set bit 7 decrements it; only initial `$81` becomes `$80` and reports due; initial `$80` wraps to `$7F` and disarms without reporting due. The harness and reproduction command are in [the archive README](../README.md) and [tools/event_timer_step_test.c](../tools/event_timer_step_test.c). This does not execute a resumed script or establish ROM frame cadence; it verifies the extracted step/control contract on synthetic memory only.
 
 ## Full-tick multi-slot dispatch harness
 
