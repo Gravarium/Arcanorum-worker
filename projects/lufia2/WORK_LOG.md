@@ -1400,3 +1400,7 @@ Searched the pinned decomp source for the party-record equipment base `$66`. Add
 ## Clear-equipment and counter fixture
 
 Added `tools/party_clear_equipment_test.c` to run `$82:FD15` against a synthetic party record and the source's actual packed-count increment. It checks all six slot clears and packed counter bytes for IDs 5, 9, 5, masked ID 7, and two empty slots. The empty slots increment ID-zero's low nibble; that literal source behavior is tested, while its gameplay intent remains unknown. The full strict-warning runner passes all 35 C harnesses.
+
+## Packed-counter producer census
+
+Joined every native-C direct use of `$82:FC97` with its input amount, item-ID source, and immediate mutation sequence: shop sale, inventory discard, equipment discard, clear-all equipment, and the gated Capsule-feed branch. The sale route is confirmed as feeding the shop's mode-3 stock count; other count producers still lack evidence for their visible purpose. Documentation-only; no test run.

@@ -24,6 +24,20 @@ The increment helper does not special-case item ID zero: its selector masks X to
 
 The same increment helper is also reached from the inventory discard, equipment-slot removal/clear, and a gated Capsule-feed path. In `$82:C683`, after `$82:FAD0` removes the selected inventory unit and `$82:C647` returns with carry set, the caller tests bit `$8000` in the 16-bit loaded item field. Only when that bit is clear does it load the selected item ID, set amount 1, and call `$82:FC97`; the routine then continues to the tier-selection path. This establishes the exact source gate and ordering, but not the bit's semantic label or why this branch increments a counter after inventory removal. These callers mutate the count used by the shop reader.
 
+## Direct increment callsites
+
+The literal `$82:FC97` callers supply the amount in A and item ID in X as follows:
+
+| Call site | Amount and item input | Source-visible surrounding operation |
+| --- | --- | --- |
+| `$82:DF02` shop transaction | `A = SHOP_QUANTITY`; X is the selected inventory word masked to the 9-bit item domain | Adds the sale quantity to the nibble count, then `$82:FAD0` removes that same quantity from the normal 0–99 inventory stack; the menu rebuilds the nonzero-count shop list. This is the confirmed shop-stock flow. |
+| `$82:FC32` inventory discard | A is the selected packed stack quantity returned by `$82:FAF4`; X is the selected item ID | After the no-discard flag gate, adds the stack quantity to the nibble count, then clears the selected ordinary inventory entry. This mutates the stock counter; visible intent for discard remains uncertain. |
+| `$82:BC73` discard one equipment slot | `A = 1`; X is the selected equipment word | Clears the slot, adds one to the nibble counter, then rebuilds and recalculates the member. |
+| `$82:FD15` clear all equipment | `A = 1`; X is the equipment word read before the slot is cleared | Repeats for all six slot offsets without checking for item ID zero; this includes empty slots and is covered by the [clear-equipment synthetic fixture](../tools/party_clear_equipment_test.c). |
+| `$82:C6D0` Capsule-feed branch | `A = 1`; X is the selected item ID | Reached after ordinary inventory consumption and a carry-set `$82:C647` classification only if item-record word `+$0D` bit `$8000` is clear. It increments the nibble counter before continuing through food-tier selection. Why this branch updates stock is unresolved. |
+
+These are all direct native-C uses of the `$82:FC97` increment helper located by searching both its symbol and call target. The source establishes amounts and immediate mutation order, but the equipment-clear, discard, and Capsule-feed contributions to later mode-3 shop stock lack authored-data/runtime evidence explaining their intended player-facing semantics.
+
 The `$82:A4BE` dispatcher path is now bounded more precisely: when the selected main-menu list index is 6, it calls the menu context setup and writes `$FF` for X=`$0000..$00E8`, exactly 233 bytes at `$7F:F080..$7F:F168` inclusive. The matching branch is identified by numeric list index only; the user-facing label is unavailable. The fill is not a dedicated initialization of all 512 item counters: the save domain is 256 bytes (`$F080..$F17F`), so the last 23 bytes are not touched by this branch. Other consumers use a 347-byte snapshot span beginning at the same address, confirming phase aliasing. This proves the literal write and range, not its purpose or whether a particular gameplay transition reaches it.
 
 The default-record routine `$81:EC56` gives one useful boundary: `InitializeRecordBuffers` configures the WRAM data port at `$7E:09F0`, then issues `$7E8` zero writes, covering `$7E:09F0..$7E:11D7` (exclusive end `$7E:11D8`). That source-visible loop does not reach `$7F:F080`. This proves only that the default-record buffer clear itself does not initialize the packed counters; it does not rule out an earlier system-wide WRAM clear, a caller-side clear, save restoration, or a phase-specific buffer write.
