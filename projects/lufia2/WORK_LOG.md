@@ -1473,3 +1473,7 @@ Joined both battle routes to `$81:8821`. The world-map caller enters with D=0 bu
 ## Dynamic field direct-page metadata
 
 Checked the `$83:C1B4` function metadata: it explicitly marks DP/DB dynamic and says children preserve live boundaries. Added that evidence to the field-battle/Cave RNG boundary so the field path is not described as having a default D=0. A specific battle call's D value and actual `$7E:0040` alias remain unverified. Documentation-only; no tests run.
+
+## Archive checkpoint recorded
+
+Confirmed the latest report commit `e10ffbe` exists on the remote `codex/lufia2-battle-opcode-table` branch in `Gravarium/Arcanorum-worker`, with PR #34 open. Added that location and the latest direct-page finding to `HANDOVER.md`. The durable report/tool archive and pinned upstream submodule remain under `projects/lufia2/`; no commercial ROM is present in this workspace. Documentation-only; no tests run.
