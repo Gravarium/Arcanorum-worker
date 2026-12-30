@@ -1289,3 +1289,10 @@ Joined the special encounter selector to the movement/vehicle state consumers fo
 ## Special encounter table index bounds
 
 Expanded the source-derived arithmetic for the `$7E:9DC7` special group table. The level subtraction/clamps produce base indices 0–9, with base 0 for level bytes 0–31, bases 1–8 for two-level bands 32–47, and base 9 for 48–255. The bound-6 random call adds 0–5, so only bytes `$9DC7..$9DD5` (indices 0–14) can be selected. Kept the authored values and the semantic identity of `$0BBB` open. Updated the encounter report, coverage, and state. No runtime test or ROM data was available.
+
+
+## Exhaustive main scaled-random helper check
+
+Added `tools/random_scale_exhaustive_test.c`, which calls the pinned `$80:8299` routine for all 255 nonzero bounds and all 256 random-byte values. A synthetic bus models the multiplier high byte; all 65,280 cases matched `floor(bound × random_byte / 256)`, advanced the RNG table index once, and restored the saved stack and M/X width state. Strict C11 warnings-as-errors compilation passed. The test checks the decomp helper with synthetic memory, not SNES timing or ROM-seeded RNG output. Added its reproduction instructions and refreshed the aggregate harness count.
+
+Aggregate validation: `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py --library-dir build/lufia2-ancient-cave-rng --build-dir build/lufia2-all-harness-bins` passed all 30 `*_test.c` harnesses plus `resource_codec_smoke.c` (31 executables total), including the exhaustive RNG test. The runner's default library path was absent, so the existing built library was supplied explicitly. No production source changed.

@@ -38,6 +38,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Ancient Cave random helper synthetic test](tools/ancient_cave_random_test.c)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
+- [Exhaustive scaled-random-byte synthetic test](tools/random_scale_exhaustive_test.c)
 - [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
 - [L2RD v6 per-map metadata inventory](research/l2rooms-v6-map-records.csv)
 - [World-map movement and vehicle state](research/world-map-vehicle-movement.md)
@@ -414,7 +415,7 @@ cmake --build build/lufia2-save-zero-tests --parallel 2 --target lufia2_decomp l
 python3 projects/lufia2/tools/run_synthetic_c_harnesses.py --library-dir build/lufia2-save-zero-tests --build-dir build/lufia2-save-zero-test-bins
 ```
 
-All 30 archived C harnesses passed against the pinned static decomp library, including the four zero-slot checksum checks.
+At this save-check run, all 30 then-existing archived C harnesses passed against the pinned static decomp library, including the four zero-slot checksum checks.
 
 ## Reproducible music sample-cache checks
 
@@ -491,9 +492,18 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/ancient-cave-rng-test
 ```
 
+## Reproducible scaled random-byte checks
+
+`tools/random_scale_exhaustive_test.c` calls the pinned `$80:8299` implementation for every bound 1–255 and every possible input random byte 0–255 (65,280 combinations). A synthetic bus models the SNES 8×8 multiplier's high-byte result and verifies the returned value equals `floor(bound × byte / 256)`, the RNG index advances once, and the helper restores stack and M/X width state. This verifies the decomp routine under the test bus; it does not verify SNES multiplier timing or the retail ROM RNG sequence.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/random_scale_exhaustive_test.c build/lufia2-ancient-cave-rng/liblufia2_decomp.a build/lufia2-ancient-cave-rng/liblufia2_resource_format.a -o build/lufia2-random-scale-exhaustive-test
+build/lufia2-random-scale-exhaustive-test
+```
+
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In this workspace all 29 C harnesses passed. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In this workspace all 30 `*_test.c` harnesses and the resource-codec smoke program passed (31 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
