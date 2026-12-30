@@ -1384,3 +1384,7 @@ Extended the same harness with child dispatch for clear modifiers, select/load s
 ## Equipment preview arithmetic fixtures
 
 Extended the equipment modifier harness with `$82:F76B/$82:F7B4/$82:F7FD` prepare/add/subtract preview calls. The new cases check all seven words, 16-bit add wrap, subtraction, and that prepare leaves the equipped modifier array untouched. The harness now passes 64 checks; all 32 C harnesses still pass. Preview arithmetic is synthetic and does not establish UI rounding or authored item values.
+
+## Unequip transfer fixture
+
+Added `tools/inventory_equipment_unequip_test.c` against the pinned `$82:F8DC` source routine. A child fixture selects a slot, reports no existing stack, and supplies the first empty inventory entry; checks verify packed item-ID return and slot clearing. A second case reports all 96 slots occupied and verifies failure occurs before slot or inventory mutation and before empty-slot search. The full strict-warning runner passed all 33 C harnesses. These are source-only synthetic cases; authored tables, original ROM behavior, and equip/replace/swap transactions remain open.

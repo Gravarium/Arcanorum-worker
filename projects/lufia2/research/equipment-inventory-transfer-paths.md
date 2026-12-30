@@ -100,5 +100,5 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 
 1. Confirm the ROM-backed possession-bit interpretation and each caller's carry convention, especially the interaction with saved per-item 4-bit counters; establish the counters' gameplay role from exact data/runtime evidence.
 2. Verify the `$82:BB66` slot-to-handler mapping and identify the user-facing meaning of the two comparison words from exact data/runtime evidence. The source-level comparison arithmetic and tie behavior, plus direct equip/unequip mutation callers, are mapped above.
-3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
+3. Add source-only fixtures for equip, replace, and swap; the unequip success and full-capacity failure branches now have a synthetic harness. These fixtures establish only the pinned routine's branch/mutation behavior, not authored item semantics or retail data.
 4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
