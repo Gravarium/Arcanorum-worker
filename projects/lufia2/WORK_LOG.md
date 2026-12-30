@@ -1578,3 +1578,7 @@ Rechecked the 17 event handler constants without byte-ID comments against the pi
 ## Refreshed archive harness validation
 
 On 2026-12-30, configured and built `lufia2_decomp` from the archived submodule, refreshed the full host executable build successfully, compiled and passed all 35 strict-warning C synthetic harnesses, and passed all 23 Python utility tests. `file` identified the host as x86-64 ELF and `ldd` reported no missing libraries. CTest exited successfully but reported no registered tests. Build artifacts remain in ignored workspace build directories. This confirms the current source/tool baseline only; no ROM or gameplay runtime was exercised. Exact commands and limits are in [SOURCE_BASIS.md](SOURCE_BASIS.md).
+
+## Text data export pipeline inventory
+
+Inspected the pinned text export code and its root-address JSON. The `collect(image)` export walks declared fixed/pointer tables (766 name records and 419 label/text records), description pointers, 112 unique US menu roots with indirect string pointers, map names, and scene indices 0–241 with data-dependent runs and dictionary references. The JSON stores address/kind metadata only; visible text bytes are read from the extracted `gamedata` image. The first-start extraction workflow is documented upstream, but no ROM or `gamedata`/language data file exists in this workspace, so no script text was exported or attributed to a concrete NPC. Added the evidence-bounded report and README/project-state links.

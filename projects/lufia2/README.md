@@ -116,6 +116,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Object-bit pool boundary test](tools/object_bit_pool_boundary_test.c)
 - [Map-change field event reset scope](research/map-change-field-event-reset-scope.md)
 - [Field dialogue text VM and cursor, including `$CC` scripted-battle level byte](research/field-dialogue-text-vm-and-cursor.md)
+- [Text-data catalog and export pipeline](research/text-data-catalog-and-export-pipeline.md)
 - [Field trigger and condition paths](research/field-event-trigger-and-condition-paths.md)
 - [Field map record staging and WRAM aliases](research/field-map-record-staging-and-wram-aliases.md)
 - [Map event block and object-condition pointer](research/map-event-block-and-object-condition-pointer.md)
