@@ -459,7 +459,7 @@ build/lufia2-party-stat-growth-limits-test
 
 ## Reproducible equipment modifier arithmetic checks
 
-`tools/party_equipment_modifier_test.c` uses synthetic member/item records and a child fixture to check all seven independent 16-bit accumulator sums, per-word wraparound, width-state handoff, and the complete six-slot rebuild loop. Its 33 checks passed as part of the full 32-harness run. It does not use original item data or exercise equip/replace/unequip transactions.
+`tools/party_equipment_modifier_test.c` uses synthetic member/item records and a child fixture to check all seven independent 16-bit accumulator sums, per-word wraparound, width-state handoff, and the complete six-slot rebuild loop. Its 64 checks passed as part of the full 32-harness run. It also checks preview prepare/add/subtract without mutating equipped modifiers. It does not use original item data or exercise equip/replace/unequip transactions.
 
 From the archive checkout root after initializing submodules:
 

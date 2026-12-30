@@ -1380,3 +1380,7 @@ Added `tools/party_equipment_modifier_test.c` for the source-defined seven-word 
 ## Six-slot equipment rebuild fixture
 
 Extended the same harness with child dispatch for clear modifiers, select/load slot, synthetic item-record load, and accumulation. It now checks slot-order item IDs, empty-slot skips, nine-bit ID masking, the six-slot loop, seven output sums and state return. All 33 harness checks pass; all 32 C harnesses pass. Updated README, coverage, state and report. Original item-table values and transaction behavior remain unverified.
+
+## Equipment preview arithmetic fixtures
+
+Extended the equipment modifier harness with `$82:F76B/$82:F7B4/$82:F7FD` prepare/add/subtract preview calls. The new cases check all seven words, 16-bit add wrap, subtraction, and that prepare leaves the equipped modifier array untouched. The harness now passes 64 checks; all 32 C harnesses still pass. Preview arithmetic is synthetic and does not establish UI rounding or authored item values.

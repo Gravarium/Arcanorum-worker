@@ -209,6 +209,65 @@ int main(void) {
         return fail("rebuild CPU return", 0u, cpu.stack, 0x1ff0u);
     checks += 2u;
 
+    init_cpu(&cpu, &bus);
+    const uint16_t equipped[MODIFIER_COUNT] = {
+        0x5100u, 0x6200u, 0x7300u, 0x8400u, 0x9500u, 0xa600u, 0xb700u
+    };
+    const uint16_t candidate[MODIFIER_COUNT] = {
+        0x0011u, 0x0022u, 0x0033u, 0x0044u, 0x0055u, 0x0066u, 0x0077u
+    };
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i) {
+        write_u16(&bus, MEMBER_RECORD + MEMBER_MODIFIERS + 2u * i, equipped[i]);
+        write_u16(&bus, ITEM_RECORD + ITEM_MODIFIERS + 2u * i, candidate[i]);
+    }
+    result = Lufia2PartyPrepareEquipmentComparison(&memory, &cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f7b3u)
+        return fail("prepare comparison flow", 0u, result.pc, 0x82f7b3u);
+    ++checks;
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i) {
+        const uint16_t preview = read_u16(
+            &bus, MEMBER_RECORD + 0x37u + 2u * i);
+        const uint16_t original = read_u16(
+            &bus, MEMBER_RECORD + MEMBER_MODIFIERS + 2u * i);
+        const uint16_t expected_preview = (uint16_t)(equipped[i] + candidate[i]);
+        if (preview != expected_preview)
+            return fail("prepared preview sum", i, preview, expected_preview);
+        if (original != equipped[i])
+            return fail("preview changed equipped accumulator", i,
+                original, equipped[i]);
+        checks += 2u;
+    }
+
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i)
+        write_u16(&bus, MEMBER_RECORD + 0x37u + 2u * i,
+                  (uint16_t)(0xffe0u + 3u * i));
+    result = Lufia2PartyAddEquipmentComparison(&memory, &cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f7fcu)
+        return fail("add comparison flow", 0u, result.pc, 0x82f7fcu);
+    ++checks;
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i) {
+        const uint16_t got = read_u16(&bus, MEMBER_RECORD + 0x37u + 2u * i);
+        const uint16_t expected_sum = (uint16_t)(0xffe0u + 3u * i + candidate[i]);
+        if (got != expected_sum)
+            return fail("comparison add/wrap", i, got, expected_sum);
+        ++checks;
+    }
+
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i)
+        write_u16(&bus, MEMBER_RECORD + 0x37u + 2u * i,
+                  (uint16_t)(candidate[i] + 0x20u + i));
+    result = Lufia2PartySubtractEquipmentComparison(&memory, &cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f845u)
+        return fail("subtract comparison flow", 0u, result.pc, 0x82f845u);
+    ++checks;
+    for (unsigned i = 0u; i < MODIFIER_COUNT; ++i) {
+        const uint16_t got = read_u16(&bus, MEMBER_RECORD + 0x37u + 2u * i);
+        const uint16_t expected_difference = (uint16_t)(0x20u + i);
+        if (got != expected_difference)
+            return fail("comparison subtract", i, got, expected_difference);
+        ++checks;
+    }
+
     printf("party equipment modifier test: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;
