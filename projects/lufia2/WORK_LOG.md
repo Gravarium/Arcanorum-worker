@@ -2099,3 +2099,6 @@ Followed the `$97:F63B` lookup pair after `$81:AD3B`: the low byte enters the 78
 # 2026-12-30 — Capsule effect-stream boundary
 
 Traced the Capsule effect ID through `$81:B057` and `$81:895E`: the `$72` ID takes a distinct presentation path; other IDs reach the normal effect sequence, where `$FF` pauses and other values invoke the bank-$95 effect-stream table lookup at `$95:8000 + 2*ID`. Recorded that pointer-table values and effect streams are unavailable. Updated Capsule report, coverage and project state. Static source only; no ROM/runtime validation.
+# 2026-12-30 — Effect ID index width
+
+Verified the `$81:895E` effect-stream table index operations: the stacked effect byte is zero-extended, shifted left in 16-bit A, and used as a word offset into `$95:8000`; no additional bound check appears in the source path. Documented the 256 byte-addressable IDs and the missing pointer/stream payloads. Updated Capsule report, coverage and project state; no ROM/runtime validation.
