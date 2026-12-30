@@ -8,6 +8,10 @@ Added `tools/world_map_vehicle_restore_test.c` for `$86:A1EC`. Two synthetic sou
 
 Extended the world-map vehicle report with the shared scene 03/07 wrapper path: `$11FC` depth convergence, distinct target-state/control initialization, animation setup and motion-record handoff, phase `$17` plane-offset updates, palette-buffer restore, map-mode clear, object animation/control restoration, and the scene-control-3 call into `$86:A1EC`. This is a static trace of source order and constants only; table contents, child semantics and actual runtime reachability remain unknown. No source was changed and no new harness was needed for this report-only pass.
 
+## 2026-12-30 — Join world-map input to vehicle transitions
+
+Extended the same report through `$86:9766`, `$86:981D`/`$86:9835`, and the input-bit dispatch into enter/leave bodies, moving-arrival check, activation and alternate-scene call. Recorded the tile-center guard and explicit byte predicates while keeping controller labels, target-mode semantics, authored combinations and ROM reachability unknown. This is a source-only branch census; no new test was added.
+
 ## 2026-12-30 — Trace vehicle activation
 
 Added `world_map_vehicle_activation_test.c` for `$86:A1C5`. Two synthetic kind/song cases execute the real activation body and check the active-object Y field, selector, phase and active flag, byte-indexed song lookup, child order, and register widths. The test exposed the 65816 `SEP #$10` effect: Y becomes `$00FF` after its earlier `$FFFF` load. The full runner passes 61 C harnesses plus resource smoke (62 programs total). No authored song table, ROM runtime, or actual vehicle transition was tested.
