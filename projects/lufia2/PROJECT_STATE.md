@@ -651,3 +651,8 @@ Corrected the save erase report: `$80:9037` is `Lufia2ValidateSaveFiles`, not a 
 ## Zeroed SRAM checksum determination
 
 Resolved the all-zero erased-slot checksum: `$80:90FC` starts its 16-bit word sum at `$6502` and adds bytes `$700000 + slot*$0800 + $0004..$07FE` as little-endian words. After clearing, all added words and stored checksum bytes `$0002..$0003` are zero, so every slot produces `$6502` versus `$0000`. The validator therefore takes its mismatch/clear branch for slots 3..0; each gets header `$F0`, and its four rotate inputs yield invalid mask `$0F`. Added `tools/save_zero_sram_checksum_test.c`; a fresh decomp static-library build succeeded and all 30 archived C harnesses passed, including 4 zero-slot cases. This validates source routines with synthetic SRAM, not original-ROM runtime or host-file persistence. Updated save-flow report, README and coverage.
+
+
+## Reset behavior comparison
+
+Added a compact action matrix to the host reset report: startup reads/creates INIs and loads/migrates SRAM; Lufia's launcher Restore Defaults button is unavailable because its game-info has no `default_settings`; Ctrl+R restores the first-frame console snapshot while preserving SRAM; in-game Erase zeroes 8 KiB SRAM then validates all four slots and writes `$F0` empty headers. The matrix is scoped to the inspected call paths and does not treat external INI deletion as an in-app reset. Documentation-only consolidation; no test or runtime interaction.

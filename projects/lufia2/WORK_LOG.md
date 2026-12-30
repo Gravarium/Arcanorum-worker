@@ -1269,3 +1269,8 @@ Corrected the `$80:9037` label: it is the four-slot save validator, called immed
 ## Synthetic zero-SRAM checksum check
 
 Added `tools/save_zero_sram_checksum_test.c` to call the extracted `$80:90FC` checksum helper for slot indices 0 through 3 on an all-zero 24-bit SRAM bus. Each result is `$6502`, while each stored checksum is `$0000`; the source validator therefore takes its mismatch branch for all four and calls `$80:911C`, leaving `$F0` headers. The validation routine's four ROL inputs yield `$0F`. Configured and built a fresh static decomp library at `build/lufia2-save-zero-tests`, then ran the archived C harness suite; all 30 passed, including the new four-slot test. Updated save erase report, coverage, README and state. Synthetic/source-level only; no ROM/runtime or host SRAM persistence check.
+
+
+## Reset behavior action matrix
+
+Consolidated the distinct reset effects into a comparison table in `research/host-settings-console-reset-persistence.md`: startup INI/SRAM handling, unavailable launcher Restore Defaults, SRAM-preserving Ctrl+R snapshot restore, and in-game 8 KiB SRAM erase plus four-slot checksum validation. The table keeps these different scopes explicit and lists its inspected-source boundary. No code change or test; source-derived documentation only.

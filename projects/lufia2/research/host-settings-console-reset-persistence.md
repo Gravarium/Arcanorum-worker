@@ -86,3 +86,14 @@ This snapshot-load path does **not** call the runner's `hardware_reset` callback
 Failure boundary: if the saved snapshot cannot be loaded, `ResetConsole` only logs an error and still restores SRAM. The runner's loader may reject the header before mutation or may encounter a serialization error after beginning to load core state; in either case it does not call `on_state_loaded` or increment the state generation on failure. The host command does not itself set `g_fail` for that return value. The precise post-failure core state is therefore not guaranteed by this caller and has not been fault-injection tested. The normal in-memory baseline is expected to be valid when capture succeeded, but no corrupt-snapshot reset test was run.
 
 Evidence: Lufia `src/main.c` (`KeepPowerOnState`, `ResetConsole`, `HandleHostCommand`, `ObserveStateGeneration`), `src/lufia2_game_info.c`, and `src/lufia2_runtime.c` at the pinned root commit; runner `runner/src/common_rtl.c` at pinned `snesrecomp` revision `678b0656de909ffb9b762ff32dabc9e13425c811`. This is source tracing only; no ROM or live reset was used.
+
+## Reset action effect matrix
+
+| Action | `config.ini` / `platform.ini` | Game SRAM | Emulated console state |
+| --- | --- | --- | --- |
+| Normal startup | Reads both files; creates either only when absent | Loads/migrates host SRAM through the runner path | Starts from the normal power-on path |
+| Launcher “Restore Defaults” | Generic UI route is unavailable for this Lufia game-info because `default_settings` is not assigned; the overlay's Lufia reset calls are therefore not reachable from the button | No erase effect is established | No console-reset effect is established |
+| Ctrl+R (`kKeys_Reset`) | No INI reads/writes in `ResetConsole` | Copies current SRAM out and restores it byte-for-byte after snapshot load | Loads the first-frame power-on snapshot; calls `on_state_loaded` on success |
+| In-game confirmed save erase | No INI path in the erase handler | Zeros `$700000..$701FFF`, then validates all four slots; each zero checksum mismatch leaves header `$F0` | Returns through menu teardown and wait path |
+
+This matrix is limited to the inspected call paths. External deletion of an INI file is not an in-program reset operation; on a later startup the default-file creation path may recreate an absent file.
