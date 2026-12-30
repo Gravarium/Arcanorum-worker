@@ -66,10 +66,15 @@ static int RunCase(const Case *test) {
     for (uint8_t index = 0u; index < test->operand_bytes; ++index)
         Write(&bus, SCRIPT_ADDRESS + 1u + index, test->operand[index]);
     Write(&bus, SCRIPT_ADDRESS + 1u + test->operand_bytes, 0x00u);
+    Write16(&bus, 0x859e47u + 2u * 4u, 0x0104u);
     Write16(&bus, 0x859e47u + 2u * 8u, 0x0100u);
+    Write16(&bus, 0x859e47u + 2u * 13u, 0x0106u);
     Write16(&bus, 0x859e47u + 2u * 17u, 0x0102u);
     Write16(&bus, 0x7e0100u, 7u);
     Write16(&bus, 0x7e0102u, 11u);
+    Write16(&bus, 0x7e0104u, 5u);
+    Write16(&bus, 0x7e0106u, 9u);
+    Write16(&bus, 0x7ff4cau, 2u);
     Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
     Write16(&bus, HANDLER_TABLE + 2u * test->opcode, test->handler);
     Write16(&bus, 0x7ff462u, test->initial_f462);
@@ -115,6 +120,8 @@ int main(void) {
          0x0005u, 0xbbbbu, 0x8007u, 0u, 0x0020u, 0x0102u, 0xffcdu, 0x0020u},
         {0x37u, {0u}, 0u, 0xbcedu, 0x0001u, 0x0000u, 0x8002u,
          0x3333u, 0u, 0u, 0x3333u, 0x0040u},
+        {0x37u, {0u}, 0u, 0xbcedu, 0x0001u, 0x0000u, 0x8002u,
+         0u, 0u, 0u, 0xfff0u, 0x0040u},
         {0x22u, {0x02u, 0x01u, 0x03u, 0x00u, 0x07u}, 5u, 0xb96eu,
          0x000au, 0xbbbbu, 0x8007u, 0u, 0x01dcu, 0x0102u, 0xffebu, 0x0020u},
     };
