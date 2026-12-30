@@ -16,6 +16,9 @@ enum {
 
 typedef struct SyntheticBus {
     uint8_t *bytes;
+    uint8_t multiply_a;
+    uint8_t multiply_b;
+    uint16_t multiply_result;
 } SyntheticBus;
 
 static uint32_t Physical(uint32_t address) {
@@ -29,11 +32,24 @@ static uint32_t Physical(uint32_t address) {
 
 static uint8_t ReadByte(void *context, uint32_t address) {
     SyntheticBus *bus = context;
+    if (address == 0x004216u)
+        return (uint8_t)bus->multiply_result;
+    if (address == 0x004217u)
+        return (uint8_t)(bus->multiply_result >> 8);
     return bus->bytes[Physical(address)];
 }
 
 static void WriteByte(void *context, uint32_t address, uint8_t value) {
     SyntheticBus *bus = context;
+    if (address == 0x004202u) {
+        bus->multiply_a = value;
+        return;
+    }
+    if (address == 0x004203u) {
+        bus->multiply_b = value;
+        bus->multiply_result = (uint16_t)bus->multiply_a * bus->multiply_b;
+        return;
+    }
     bus->bytes[Physical(address)] = value;
 }
 
@@ -98,7 +114,7 @@ static int RunMessage(SyntheticBus *bus, Lufia2Memory *memory,
 }
 
 int main(void) {
-    SyntheticBus bus = {calloc(BUS_SIZE, 1u)};
+    SyntheticBus bus = {calloc(BUS_SIZE, 1u), 0u, 0u, 0u};
     if (!bus.bytes)
         return 2;
     Lufia2Memory memory = {ReadByte, WriteByte, &bus, NULL, NULL};
@@ -110,8 +126,12 @@ int main(void) {
     static const uint8_t short_expected[] = {'H'};
     static const uint8_t short_arg_resource[] = {0x05u, 0u, 0u};
     static const uint8_t short_arg_expected[] = {'D'};
+    static const uint8_t short_product_resource[] = {0x06u, 0u, 0u};
+    static const uint8_t short_product_expected[] = {'M'};
     static const uint8_t long_resource[] = {0x10u, 0u, 0u};
     static const uint8_t long_expected[] = {'L'};
+    static const uint8_t long_product_resource[] = {0x11u, 0u, 0u};
+    static const uint8_t long_product_expected[] = {'N'};
 
     /* Synthetic dictionary entries are offsets followed by NUL strings. */
     Write16(&bus, SHORT_DICTIONARY + 0x0002u, 0x0300u);
@@ -120,9 +140,15 @@ int main(void) {
     Write16(&bus, SHORT_DICTIONARY + 0x0100u, 0x0200u);
     bus.bytes[SHORT_DICTIONARY + 0x0200u] = 'D';
     bus.bytes[SHORT_DICTIONARY + 0x0201u] = 0u;
+    Write16(&bus, SHORT_DICTIONARY + 0x02feu, 0x0400u);
+    bus.bytes[SHORT_DICTIONARY + 0x0400u] = 'M';
+    bus.bytes[SHORT_DICTIONARY + 0x0401u] = 0u;
     Write16(&bus, LONG_DICTIONARY, 0x0100u);
     bus.bytes[LONG_DICTIONARY + 0x0100u] = 'L';
     bus.bytes[LONG_DICTIONARY + 0x0101u] = 0u;
+    Write16(&bus, LONG_DICTIONARY + 0x01feu, 0x0300u);
+    bus.bytes[LONG_DICTIONARY + 0x0300u] = 'N';
+    bus.bytes[LONG_DICTIONARY + 0x0301u] = 0u;
 
     const int literal_ok = RunMessage(&bus, &memory, 0u, 0u, 0x0100u,
                                       literal_resource, sizeof(literal_resource),
@@ -136,9 +162,19 @@ int main(void) {
                                         sizeof(short_arg_resource),
                                         short_arg_expected,
                                         sizeof(short_arg_expected));
+    const int short_product_ok = RunMessage(&bus, &memory, 4u, 4u, 0x0500u,
+                                            short_product_resource,
+                                            sizeof(short_product_resource),
+                                            short_product_expected,
+                                            sizeof(short_product_expected));
     const int long_ok = RunMessage(&bus, &memory, 3u, 3u, 0x0400u,
                                    long_resource, sizeof(long_resource),
                                    long_expected, sizeof(long_expected));
+    const int long_product_ok = RunMessage(&bus, &memory, 5u, 5u, 0x0600u,
+                                           long_product_resource,
+                                           sizeof(long_product_resource),
+                                           long_product_expected,
+                                           sizeof(long_product_expected));
     /* $0300 maps to table index $0230 * 2 = $0460 in source arithmetic. */
     const int remapped_ok = RunMessage(&bus, &memory, 0x0300u, 0x0230u,
                                        0x0500u, remapped_resource,
@@ -147,8 +183,9 @@ int main(void) {
                                        sizeof(remapped_expected));
 
     free(bus.bytes);
-    if (!literal_ok || !short_ok || !short_arg_ok || !long_ok || !remapped_ok)
+    if (!literal_ok || !short_ok || !short_arg_ok || !short_product_ok ||
+        !long_ok || !long_product_ok || !remapped_ok)
         return 1;
-    puts("battle action-message parser checks: 5 passed (synthetic literals/dictionaries/remap)");
+    puts("battle action-message parser checks: 7 passed (synthetic literals/dictionaries/multiply/remap)");
     return 0;
 }
