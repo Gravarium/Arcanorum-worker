@@ -274,6 +274,10 @@ The `$81:C5CF` lookup used by `$81:B1C9` resolves a one-hot actor/target marker 
 
 The script path reads the word at battle-record offset `$4A` as a relative script offset, but the record builder sources many fields from the bank-$96 data and dynamically writes some slots. The exact `$4A` source field/meaning and concrete values are not identified here. The pointer-table and source-record bytes are absent, so this closes the record-construction route only at the source-code level.
 
+### Bank-$96 script table data boundary
+
+The packed game-data layout maps `$96:85C0` to LoROM image offset `$0B05C0`, in run 1220 of type `tables`, spanning image offsets `[$0A8000,$0B8000)`. This is a `tables.dat` payload region, not an omitted-code run. The checked-in `usa.asm` code-only listing assembles zero bytes at `$96:85C0`; those zeros are listing placeholders and do not establish an empty pointer table. No exported `gamedata/tables.dat` file or exact ROM image is available in this workspace, so the character-record pointers and scripts remain unavailable. Reproduce the classification with `python3 projects/lufia2/tools/gamedata_run_inventory.py --address 96:85c0`. The first-start export and file format are documented in [the text/data pipeline report](text-data-catalog-and-export-pipeline.md).
+
 
 ## Source of the `$4A` script-offset word
 
