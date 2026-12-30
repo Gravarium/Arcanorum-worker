@@ -968,3 +968,7 @@ Traced event IDs `$AF..$B2` through `EventOpMoveActor` and `EventActorTarget`. T
 ## Event actor action to bank-$91 secondary script
 
 Joined the `$AF..$B2` action values `$78/$74/$76/$7A` to `actor_action.c`. `Lufia2ActorPrimaryActionCore` treats these as actions `>=4` and calls the secondary-script installer (the actor-state `$28` gate also reaches that installer). The installer indexes `$91:8000` by `action*2`, rebases the fetched 16-bit word by `$8000`, writes the secondary-script pointer/bank `$91`, and sets actor-state bit `$80`. Updated the movement and event-dispatch reports. Pointer-table rows, script bytes, and runtime behavior are not available in the code-only source evidence.
+
+## Primary target-step and blocked-event branch
+
+Traced primary-script opcode `$2E` at `$83:CA29`: it compares actor tile coordinates with target bytes `$7F:E5A6/$7F:E5CE`, selects a direction through `$83:CA93` and `ROM_FACING_STEP_TABLE`, advances a probe one tile, and tests map-cell mask `$0B`. A clear mask dispatches the selected actor action and commits the script cursor; a nonzero mask calls `$83:CA68`, which checks field-control bit `$40` and otherwise resolves a blocked-event script from `$91:8F2B` plus base `$8EC7` using the blocked-event index. Added this bounded path and unresolved data/semantic labels to the movement report. No original table rows, scripts, or runtime cases were available.
