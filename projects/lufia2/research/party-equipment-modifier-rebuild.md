@@ -21,7 +21,7 @@ This is source evidence. No ROM bytes or runtime session were available for inde
 - Once modifier rebuild completes, the all-party path calls `$81:F4D5` for that record before advancing by the `$BE` record stride. The active-party refresh path similarly rebuilds equipment modifiers and then calls `$81:F4D5` for each active member selected through `WRAM_MENU_PARTY_CHARACTER_OFFSET`.
 - Equipment comparison uses a separate seven-word region at member offset `$37`. It copies current modifiers there, adds the candidate item's seven words, and can subtract those words again. This is a preview calculation path; it does not itself write the normal accumulator region at `$86`.
 - The menu-side equipment-weight helper at `$82:BB6E` reads words `+$1E`, `+$20`, `+$22`, and `+$24`; it rewrites only `+$1E` and `+$20` with a weighted pair used by equipment presentation/automatic selection. This report does not infer a semantic label for those source fields.
-- Explicit mutation callers and recalculation timing are now mapped in [equipment and inventory transfer paths](equipment-inventory-transfer-paths.md): equip/replace, unequip, discard, automatic selection, shop close, and save restore.
+- Explicit mutation and lifecycle callers are now mapped in [equipment and inventory transfer paths](equipment-inventory-transfer-paths.md): equip/replace, unequip, discard, automatic selection, alternate selection, shop close/transaction, default-record initialization/reset, save restore, and active-party refresh.
 
 ## Direct readers of the seven item words
 
@@ -76,6 +76,6 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 ## Open work
 
 1. Confirm semantic names for the seven item-record word ordinals against a complete record schema and original data; the direct readers and derived-output join are source-mapped above.
-2. Audit indirect/computed equipment-slot writes and any remaining callers of `$82:F846` / `$82:994E`; direct menu mutation and known all-party refresh edges are mapped in the transfer-path report.
+2. Audit indirect/computed equipment-slot writes and computed/table-driven calls to `$82:F846` / `$82:994E`; the explicit direct source call edges are inventoried in the transfer-path report.
 3. Add deterministic fixtures for empty slots, each of six slots, 16-bit wrap boundaries, and comparison add/subtract once a lawful record fixture is available.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.

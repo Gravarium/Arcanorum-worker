@@ -1368,3 +1368,7 @@ Joined the 347-byte `$82:F660/$82:F682` snapshot helper to its direct save-menu 
 ## Equipment modifier reader inventory
 
 Searched the pinned decomp source for direct reads of item-record modifier offsets `$1E..$2A` and documented the rebuild, preview, item-stat-copy, and `$82:BB6E` strongest-item score readers. Corrected the weight helper description: it reads four words and rewrites two. Semantic field names and original values remain open. Documentation-only; no test run.
+
+## Equipment refresh lifecycle callers
+
+Extended the direct refresh caller inventory to include default-record initialization/reset, save restore, alternate selection apply, and the equipment-shop transaction, alongside direct menu mutations, active-party refresh, and shop close. Kept computed/indirect call edges explicitly open. Documentation-only; no test run.
