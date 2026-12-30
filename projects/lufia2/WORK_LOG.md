@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Record the runtime reset write set
+
+Added the exact static-field write set for `Lufia2ResetRuntime` to the host settings/reset report and coverage ledger. The callback resets adapter startup/resume/counters and invalidates raster and pending extension-state flags; it leaves their backing buffers, the NMI video observer, SRAM, emulated core state, and INI files untouched. The report distinguishes this callback from the desktop Ctrl+R snapshot path and marks the result as source inspection rather than live runtime evidence. All Lufia project records and the pinned clone remain under `projects/lufia2/`.
+
 ## 2026-12-30 — Exhaustive Ancient Cave mean arithmetic
 
 Extended the Cave RNG harness across all 65,025 pairs of reachable scaled outputs 0–254. At bound `$FF`, random bytes 1–255 realize those outputs; the mean helper matches `((first + second) mod 256) >> 1` for every pair and advances the RNG index twice. The complete Cave helper harness passes 130,568 checks; aggregate runner passes 51 C harnesses plus resource smoke. The test verifies helper arithmetic, not authored generator sequences.

@@ -43,6 +43,25 @@ The host's reset command calls `ResetConsole`. Before that, `KeepPowerOnState` s
 
 The game runtime's `Lufia2ResetRuntime` clears runtime bookkeeping such as startup/resume PC, frame/interrupt counters, and raster-history validity. It is installed as both the game-info initialize and hardware-reset callback. This is separate from host INI parsing and from save-file policy.
 
+### Exact `Lufia2ResetRuntime` write set
+
+The callback at `src/lufia2_runtime.c` writes only these static runtime fields:
+
+| Field | Reset value | Role established by source |
+| --- | --- | --- |
+| `s_started` | `false` | Makes the frame adapter take its startup path again. |
+| `s_resume_pc` | `$008000` (`LUFIA2_RESET_PC`) | Restarts the emulated instruction continuation at the reset entry. |
+| `s_last_boundary_was_wai` | `false` | Clears the last low-level boundary classification. |
+| `s_boundaries`, `s_nmis`, `s_irqs` | `0` | Clears runtime diagnostic counters. |
+| `s_line_regs_valid` | `false` | Invalidates the captured per-line PPU register history. |
+| `s_raster_memory_flags` | `0` | Clears the pending raster-memory-use mask. |
+| `s_loaded_execution_valid`, `s_loaded_msu_valid` | `false` | Invalidates pending extension-state load results. |
+| `s_loaded_ppu_ports_present` | `false` | Invalidates pending saved PPU-port state. |
+
+The callback does not overwrite the backing `s_line_regs`, `s_line_cgram`, or `s_loaded_ppu_ports` buffers; their validity/presence flags gate their later use. It also does not clear `s_nmi_video_observer`, SRAM, CPU/PPU/APU state, or host INI files. That exact write set belongs to the callback itself: a caller such as `RtlReset` may perform additional core reset work, while the desktop Ctrl+R `ResetConsole` path loads a snapshot and does not invoke this callback. The callback declaration and its two `Lufia2GameInfo` registrations are at `src/lufia2_runtime.h` and `src/lufia2_game_info.c` in the pinned root checkout.
+
+Evidence class: direct source write-set inspection. No runtime reset or ROM was used. Whether every invalidated buffer is subsequently read only behind its corresponding flag is source-audited for the fields above, not fault-injection tested.
+
 When the core state generation changes, `ObserveStateGeneration` invalidates derived host presentation/UI state and may reset rewind history. That is a host cache/derived-state response, not an INI reset.
 
 ## Facts, inference, and unknowns
