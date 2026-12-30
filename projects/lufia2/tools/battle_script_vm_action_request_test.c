@@ -791,7 +791,7 @@ static int RunSet0A62IfCondition(uint16_t condition, uint8_t operand,
     return ok;
 }
 
-static int RunLeaderId(void) {
+static int RunLeaderId(uint16_t leader_id) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -804,14 +804,52 @@ static int RunLeaderId(void) {
     Write(&bus, SCRIPT_ADDRESS + 2u, 0u);
     Write16(&bus, HANDLER_TABLE, 0xb473u);
     Write16(&bus, HANDLER_TABLE + 2u * 0x1cu, 0xb8ebu);
-    Write16(&bus, 0x7e11e8u, 0x0027u);
+    Write16(&bus, 0x7e11e8u, leader_id);
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == 0x0027u &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == leader_id &&
         Read16(&bus, 0x7e00bbu) == 0x8003u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu;
-    if (!ok) fprintf(stderr, "battle VM LEADER_ID failed\n");
+    if (!ok) fprintf(stderr, "battle VM LEADER_ID failed: input=$%04X output=$%04X\n",
+                     leader_id, Read16(&bus, 0x7ff40eu));
+    free(bus.bytes);
+    return ok;
+}
+
+static int RunClearActionWorkOpcode(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x1du);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x1du, 0xb904u);
+    Write(&bus, 0x7ff451u, 0x5au);
+    for (uint16_t offset = 0u; offset < 0x84u; ++offset)
+        Write(&bus, 0x7ff452u + offset, 0xa5u);
+    Write(&bus, 0x7ff4d6u, 0x5au);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    int cleared = 1;
+    for (uint16_t offset = 0u; offset < 0x84u; ++offset)
+        if (Read(&bus, 0x7ff452u + offset) != 0u) cleared = 0;
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && cleared &&
+        Read(&bus, 0x7ff451u) == 0x5au && Read(&bus, 0x7ff4d6u) == 0x5au &&
+        Read16(&bus, 0x7e00bbu) == 0x8002u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok)
+        fprintf(stderr,
+            "battle VM CLEAR_ACTION_WORK failed: flow=%u pc=$%06X cleared=%d cursor=$%04X\n",
+            result.flow, result.pc, cleared, Read16(&bus, 0x7e00bbu));
     free(bus.bytes);
     return ok;
 }
@@ -1383,7 +1421,10 @@ int main(void) {
     passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
     passed += (unsigned)RunCapsuleAbilityJump(3u, 1);
     passed += (unsigned)RunCapsuleAbilityJump(2u, 0);
-    passed += (unsigned)RunLeaderId();
+    passed += (unsigned)RunLeaderId(0x0027u);
+    passed += (unsigned)RunLeaderId(0x0000u);
+    passed += (unsigned)RunLeaderId(0xffffu);
+    passed += (unsigned)RunClearActionWorkOpcode();
     passed += (unsigned)RunSideLeader(0x80u, 0u, 0x15feu, 0x07u);
     passed += (unsigned)RunSideLeader(0x01u, 0u, 0x0a7au, 0x03u);
     passed += (unsigned)RunPartyFlagCount(0x80u, 0u);
@@ -1442,12 +1483,12 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 89u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 92u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 89u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 92u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }

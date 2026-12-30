@@ -19,6 +19,8 @@ The source establishes the width asymmetry: a one-byte script operand writes off
 - `Lufia2BattleClearActionWork` clears 132 bytes beginning at `$7F:F452`, covering both `$F458/$F459`; its fill value comes from TDC/direct-page D. Opcode `$1D` calls this helper, and opcode `$01` calls it after the action child returns. A zero fill follows when D is zero in the caller's CPU context.
 - `Lufia2BattleSaveActionWork` and `Lufia2BattleRestoreActionWork` copy all 136 bytes beginning at `$7F:F44E` and `$7F:F4DA`, respectively, so they preserve/copy both bytes together rather than independently assigning the high byte.
 
+The actual battle-VM fixture for `$1D` (`CLEAR_ACTION_WORK`) seeds `$7F:F452..$F4D5` with `$A5`, executes the opcode with direct-page value zero, and confirms all 132 bytes clear to zero while `$F451` and `$F4D6` remain `$5A`. It also checks the VM end cursor and CPU-state restoration. This verifies the helper boundary and zero-fill case through the real opcode dispatch; nonzero TDC fill values are not covered by this fixture.
+
 These are real clear/copy producers, but they do not prove which one precedes every `$1E` in authored scripts. Therefore the high-byte value remains path-dependent until a concrete script sequence or complete producer closure establishes it. The actual `$85:F2D7` pointer words, payload semantic labels, and visible rendering of these 37 bytes are also unresolved. Do not infer selector meaning or message text from the handler name.
 
 ## Reproduction
