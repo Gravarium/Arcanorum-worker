@@ -132,6 +132,56 @@ static int CheckRange(const Lufia2Memory *memory, Bus *bus, unsigned level,
     return failures;
 }
 
+static int CheckLevelUpSaveReturn(const Lufia2Memory *memory, Bus *bus,
+                                  unsigned level, uint32_t start_experience,
+                                  uint32_t current_threshold, bool should_level_up,
+                                  unsigned *checks) {
+    memset(bus->bytes + 0x7e0000u, 0, 0x2000u);
+    Write(bus, WORK_LEVEL, (uint8_t)level);
+    for (unsigned i = 0u; i < 3u; ++i) {
+        Write(bus, LEVEL_START_EXPERIENCE + i,
+              (uint8_t)(start_experience >> (8u * i)));
+        Write(bus, LEVEL_EXPERIENCE + i,
+              (uint8_t)(current_threshold >> (8u * i)));
+    }
+    for (unsigned i = 0u; i < 5u; ++i)
+        Write(bus, 0x10dfu + i, (uint8_t)(0x40u + i));
+
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x82u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result = Lufia2CapsuleLevelUp(memory, &cpu);
+    int failures = 0;
+    const uint8_t expected_level = (uint8_t)(level + (should_level_up ? 1u : 0u));
+    failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED, level,
+                      "level-up branch flow", (uint32_t)result.flow,
+                      LUFIA2_EXECUTION_RETURNED);
+    failures |= Check(cpu.carry == (should_level_up ? 0u : 1u), level,
+                      "level-up branch carry", cpu.carry,
+                      should_level_up ? 0u : 1u);
+    failures |= Check(Read(bus, WORK_LEVEL) == expected_level, level,
+                      "level-up branch level", Read(bus, WORK_LEVEL), expected_level);
+    failures |= Check(cpu.stack == 0x1ff0u, level,
+                      "level-up branch stack", cpu.stack, 0x1ff0u);
+    *checks += 4u;
+    if (!should_level_up) {
+        failures |= Check(Read(bus, 0x7ff1a3u) == level, level,
+                          "saved capsule level", Read(bus, 0x7ff1a3u), level);
+        failures |= Check(Read24(bus, 0x7ff1aau) == start_experience, level,
+                          "saved capsule experience", Read24(bus, 0x7ff1aau),
+                          start_experience);
+        for (unsigned i = 0u; i < 5u; ++i)
+            failures |= Check(Read(bus, 0x7ff180u + i) == (uint8_t)(0x40u + i),
+                              level, "saved capsule stat byte",
+                              Read(bus, 0x7ff180u + i), (uint8_t)(0x40u + i));
+        *checks += 7u;
+    }
+    return failures;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u), 0u, 0u};
     if (!bus.bytes) return 2;
@@ -183,12 +233,24 @@ int main(void) {
         for (size_t i = 0u; !failures && i < sizeof range_levels / sizeof range_levels[0]; ++i)
             failures |= CheckRange(&memory, &bus, range_levels[i], factors[f], &checks);
     }
+    if (!failures)
+        failures |= CheckLevelUpSaveReturn(&memory, &bus, 20u, 0x0000ffu,
+                                           0x000100u, false, &checks);
+    if (!failures)
+        failures |= CheckLevelUpSaveReturn(&memory, &bus, 20u, 0x000100u,
+                                           0x000100u, true, &checks);
+    if (!failures)
+        failures |= CheckLevelUpSaveReturn(&memory, &bus, 20u, 0x000101u,
+                                           0x000100u, true, &checks);
+    if (!failures)
+        failures |= CheckLevelUpSaveReturn(&memory, &bus, 99u, 0u,
+                                           MAX_EXPERIENCE, false, &checks);
     if (!failures && Read24(&bus, LEVEL_EXPERIENCE) != MAX_EXPERIENCE)
         failures |= Check(false, 255u, "final capped threshold",
                           Read24(&bus, LEVEL_EXPERIENCE), MAX_EXPERIENCE);
     free(bus.bytes);
     if (failures) return 1;
-    printf("capsule experience threshold checks: %u passed (%zu threshold, %zu range cases)\n",
+    printf("capsule experience/level checks: %u passed (%zu threshold, %zu range, 4 level-up cases)\n",
            checks,
            sizeof levels / sizeof levels[0] * sizeof factors / sizeof factors[0],
            sizeof range_levels / sizeof range_levels[0] * sizeof factors / sizeof factors[0]);
