@@ -16,6 +16,7 @@ This is a source-derived operand-width map for the listed control, arithmetic, a
 | `$0D–$0E` | `ADD`, `SUBTRACT` | 3 | One in-place variable selector, then one encoded 16-bit right operand. The 16-bit arithmetic result is written back through the same selector. |
 | `$0F` | `MULTIPLY` | 3 | One in-place variable selector, then one encoded 16-bit operand. The source routine forms a 16×16 product through the SNES 8×8 multiply registers and writes the low 16 bits back. |
 | `$10` | `DIVIDE` | 3 | One in-place variable selector, then one encoded word. The selected 16-bit numerator is treated as signed; the divisor is the operand's low byte and is treated as unsigned. Quotient truncates toward zero and is written back as a 16-bit word. |
+| `$11` | `RANDOM_SCALE` | 1 | One in-place variable selector. The value is multiplied by a synthesized 16-bit random fraction and the high product word is written back. The tested result is in `[0, value-1]` for nonzero values. |
 | `$16–$18` | `AND`, `OR`, `XOR` | 3 | One in-place variable selector, then one encoded 16-bit operand; result is written back through that selector. |
 | `$19–$1B` | `ABS`, `NEGATE`, `SIGN` | 1 | One in-place variable selector. The helper reads and writes the same variable. |
 | `$1F` | `SET_F45C` | 2 | One literal little-endian word copied to `$7F:F45C`. |
@@ -40,12 +41,15 @@ Actual-VM variable math cases cover `$0C–$0E`: `$0C` stores a literal or tagge
 
 Actual-VM `$0F/$10` fixtures now execute the multiply and signed-divide handlers. `$0F` checks `5×3=15`, low-word wrap for `$FFFF×2=$FFFE`, and a high-byte operand case `$1234×$0010=$2340`; the source's four 8×8 partial products are modeled by the synthetic SNES multiply MMIO. `$10` checks `20/3=6`, `-20/3=-6`, and the signed minimum `$8000/1=$8000`; its source converts only the numerator to magnitude and negates the quotient afterward when needed, so division truncates toward zero. In both opcodes the encoded operand is a word, but the divisor becomes its low byte. Division by zero and live ROM script operands remain untested. All six cases verify result storage, cursor advancement, and CPU-state restoration.
 
+Actual-VM `$11` fixtures seed the three following random-table bytes and run the real random scaler and fraction builder. Source evidence shows three bounded draws (`$80,$80,$04`), each advancing the shared random index once; the first two draws and low two bits of the third form a 16-bit fraction, then the 16×16 product's high word is stored. Fixtures confirm `1000` with rolls `255,201,3` yields `785`, `$FFFF` with the same rolls yields `$C8FD`, and `1200` with all-zero rolls yields zero. The random index advances by exactly three and the operand stream consumes one selector byte before the end opcode. Game seeding, authored operand values, and ROM script reachability remain unknown.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
 - The compare helpers use 16-bit comparison flags. `$08–$0B` implement signed relations using N/V (and Z for less-or-equal); `$06/$07` use equality and inequality.
 - `ADD` and `SUBTRACT` operate in 16-bit accumulator width. This report records source operation width and layout, not a full overflow/parity audit for each arithmetic opcode.
 - `MULTIPLY` computes a 16×16 product into a wider scratch result, then stores only the low 16-bit word. `DIVIDE` uses a 24/8 hardware-divider helper with a zero high byte; the explicit sign handling applies to the 16-bit numerator, while the divisor is the operand low byte.
+- `RANDOM_SCALE` builds a 16-bit fraction from two 7-bit scaled draws and two bits from a third draw. It multiplies the selected 16-bit variable by that fraction and stores the product's high word; the synthetic fixtures confirm three RNG index advances per opcode.
 - No script data was available to confirm whether every listed operand pattern occurs in a concrete encounter.
 
 ## Remaining work
