@@ -570,3 +570,8 @@ Correction/extension to the effect graphics join: `$85:EF53` is the effect/displ
 ## Latest field-control continuation
 
 Added a source-backed join from actor-slot traversal and joypad state through action priority, direction decode, collision/vehicle fallback, and walk start. The A/L branch covers actor scan and no-actor reward lookup; reward tag/announcement routing joins operation 4 to `$82:E746` state 4 → `$82:E80C` → `$82:F9F2` inventory-add. Result `$02` takes packed insertion; 99-stack/no-empty-slot failures set carry and gate further item-selection setup when quantity is below 2. Exact UI intent, reward rows and map data remain open. The Select branch with `$057C` nonzero writes source `$FF` and enters `$83:83EB`; boot/screen clear `$057C`, and its only nonzero source store found is second-pad Select in the diagnostic-exposed routine, so retail reachability remains unproven. No original ROM/runtime fixture was used. See `research/field-player-input-to-movement.md` and `research/battle-encounters-turn-order-and-outcome.md`.
+
+
+## Reward overflow selection continuation
+
+Followed the capacity carry path from `$82:E80C` through `$82:E8B2` and the `$82:E8CB` inline mode dispatcher. Mode 4 targets `$82:B104`, whose item-list loop handles cursor/navigation, validates a nonzero selected ID through `$81:F194` bit `$20`, and can return through `$86:8B32`. The reward path inherits DP `$30`; it does not set mode 4 locally. The selector body contains no packed-inventory write, so the caller that consumes its result and any replace/drop policy remain unresolved. No ROM image/runtime session was used. Details are in `research/field-player-input-to-movement.md`.
