@@ -1719,9 +1719,13 @@ int main(void) {
     passed += (unsigned)RunSimpleStateOpcode(0x5cu, 0u, 0x7ffab6u, 0xffu);
     passed += (unsigned)RunCapsuleAbilities(2u, 0x002du, 0x0005u);
     passed += (unsigned)RunCapsuleAbilities(0u, 0xffffu, 0x0000u);
-    passed += (unsigned)RunCapsuleAbilitySelector(0x7fu, 0u, 0u);
-    passed += (unsigned)RunCapsuleAbilitySelector(0x80u, 0u, 0x0100u);
-    passed += (unsigned)RunCapsuleAbilitySelector(0xffu, 1u, 0x0200u);
+    for (unsigned selector = 0u; selector <= 255u; ++selector) {
+        const uint8_t local_select = (uint8_t)(selector & 1u);
+        const uint16_t local_base = local_select ? 0x0200u : 0x0100u;
+        passed += (unsigned)RunCapsuleAbilitySelector(
+            (uint8_t)selector, local_select,
+            selector < 0x80u ? 0u : local_base);
+    }
     passed += (unsigned)RunPopupSlotFilter(1u, 0x03u, 1u);
     passed += (unsigned)RunPopupSlotFilter(4u, 0x03u, 0u);
     for (unsigned form = 1u; form <= 6u; ++form) {
@@ -1818,9 +1822,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 463u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 716u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 463u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 716u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

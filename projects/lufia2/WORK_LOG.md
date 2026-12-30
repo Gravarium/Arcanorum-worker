@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exhaustive Capsule output selectors
+
+Extended `$40` selector coverage across all 256 bytes. Selectors 0–127 write global words; 128–255 map through local `$BE/$C1` bases and low-seven-bit slot indices. Both local base tables/context paths are exercised with seeded rows. Boundary writes include `$7F→$7F:F50C`, `$80→$7E:0115`, and `$FF→$7E:0313`. The Battle VM harness passes 754 scenarios; aggregate runner passes 51 C harnesses plus resource smoke. Actual battler bases and retail selector usage remain open.
+
 ## 2026-12-30 — Capsule ability variable selectors
 
 Added actual-VM `$40` writer cases for global selector `$7F` and local selectors `$80/$FF`. They write `$0005` to `$7F:F50C` and seeded destinations `$7E:0115/$7E:0313`. Fixtures seed script context `$0A13` separately from local-base choice `$0A52`, confirming the two source roles. The battle VM harness passes 501 scenarios; aggregate runner passes 51 C harnesses plus resource smoke. Retail actor bases and selector occurrences remain unverified.
