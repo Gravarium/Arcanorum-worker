@@ -28,7 +28,7 @@ Read `recomp/program/usa.asm` at the code immediately after `$86:9ED8`: its `db 
 
 ## World-map resource pointer arithmetic
 
-Added `world_map_resource_pointer_test.c` for `$86:9F35`. It runs the actual resolver against synthetic banked tables at row offsets 0, 18 and `$11EE`, checks the table-index × 3 pointer lookup and bank return, and verifies CPU/DP state. The aggregate runner passes 67 strict-warning C harnesses plus resource smoke (68 programs total). Extended the region report with the resolver and `$86:CDF5` 18-byte row-offset formula, and updated coverage, README and state. No authored pointer-table values were available.
+Added `world_map_resource_pointer_test.c` for `$86:CDF5` and `$86:9F35`. It runs actual binding and resolution against synthetic resource IDs 0, 1 and 255, checks 18-byte row offsets, source/tile pointers, table-index × 3 pointer lookup, bank return and CPU/DP state. The aggregate runner passes 67 strict-warning C harnesses plus resource smoke (68 programs total). Extended the region report with the resolver and row-offset formula, and updated coverage, README and state. No authored pointer-table values were available.
 
 ## 2026-12-30 — Trace world-map region transition gates
 
