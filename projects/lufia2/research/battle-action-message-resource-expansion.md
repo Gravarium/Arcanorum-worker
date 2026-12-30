@@ -28,10 +28,16 @@ The dictionary and resource bytes themselves are unavailable in this workspace, 
 
 The checked-in upstream `DECOMP_STATUS.md` reports 15,520 original-ROM/ABI cases for the C4F1 parser, including 970 bounded original IDs and all six command classes, plus broader action-message composition checks. These are upstream-recorded verification metrics, not tests rerun in this workspace and not evidence that the original ROM is currently mounted here.
 
+## `$81:E7A5` child boundary
+
+The action-message caller at `$85:9906` calls `$81:E7A5`. A search of the pinned source, function metadata, bridge bindings, and USA listing finds no function entry for `$81:E7A5`; the adjacent `$81:E7A6` entry is documented as `Lufia2BattleClearRect`. That reconstructed routine clears a tile rectangle in WRAM using the width at `$09F2`, height at `$09F3`, and row pointer in X, then returns at `$81:E7D1`.
+
+It is plausible that `$81:E7A5` is a one-byte prelude/alternate entry into the rectangle-clear body, but the available source does not prove that relationship. The exact instruction at `$81:E7A5` and the call's starting register/stack contract cannot be checked without the matching ROM bytes. Keep the child classified as unresolved; do not silently relabel its target `$81:E7A6`.
+
 ## Open joins
 
 - Exact table values, dictionary contents, and resulting authored battle strings.
-- The recovered semantics and data effects of `$81:E7A5` in the `$85:9906` caller.
+- The exact instruction and semantics at `$81:E7A5`, including whether it enters the adjacent `$81:E7A6` rectangle-clear routine.
 - Whether any authored script path invokes the resource parser from a `$47` display opcode; the current trace shows no such join.
 - Runtime text, tile and timing parity against the USA ROM.
 

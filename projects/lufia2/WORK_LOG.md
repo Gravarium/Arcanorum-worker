@@ -874,3 +874,5 @@ Traced table-confirmed opcode `$47` from its 16-bit `BattleScriptValue` operand 
 ## Battle action-message resource expansion
 
 Mapped `$85:9906` action-message ID selection into `$85:C4F1`: the `$97:8000` resource table, action-ID remap, short/long dictionary branches, literal/newline/terminator classes, and `$7F:F000` expansion buffer. Documented `$85:C5B5` 18/36-column formatting and the caller's opaque `$81:E7A5` child. Upstream `DECOMP_STATUS.md` records parser test metrics; they were not rerun here. Original table/dictionary bytes, exact strings, and a `$47`-to-parser join remain unverified. Added [the action-message report](research/battle-action-message-resource-expansion.md) and index/coverage links.
+
+Follow-up cross-reference found `$81:E7A5` only at the action-message call site (plus a separate card-table flow), with no exact function metadata or bridge. The adjacent `$81:E7A6` is a verified rectangle-clear body using `$09F2/$09F3` and X as the row pointer. Recorded that as a possible but unproven alternate-entry relation; the call stays unresolved until matching ROM bytes establish its first instruction and contract.
