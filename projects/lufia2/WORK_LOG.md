@@ -26,6 +26,10 @@ Followed `$86:919E` through `PrepareWorldMapFrames`/`RunWorldMapFrames`: the bou
 
 Read `recomp/program/usa.asm` at the code immediately after `$86:9ED8`: its `db 40 20 00 60` matches the source constant base `$86:9ED9`. Updated the report with all four listing-derived classes and expanded `world_map_region_apply_test.c` to seed that table and run all four pose indices through the actual apply/search/index/fade path. With record parameter `$F3`, all four outputs match `$43/$23/$03/$63`. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). Listing evidence only; no mounted ROM comparison. Updated the coverage ledger and project state.
 
+## World-map resource pointer arithmetic
+
+Added `world_map_resource_pointer_test.c` for `$86:9F35`. It runs the actual resolver against synthetic banked tables at row offsets 0, 18 and `$11EE`, checks the table-index × 3 pointer lookup and bank return, and verifies CPU/DP state. The aggregate runner passes 67 strict-warning C harnesses plus resource smoke (68 programs total). Extended the region report with the resolver and `$86:CDF5` 18-byte row-offset formula, and updated coverage, README and state. No authored pointer-table values were available.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.

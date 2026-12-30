@@ -2,6 +2,8 @@
 
 ## Latest bounded work
 
+- Added `world_map_resource_pointer_test.c` for `$86:9F35`. Three synthetic cases check resource row offsets `0`, `18`, and `$11EE`, the 16-bit resource-index × 3 pointer stride, selected pointer/bank, DP `$10`, carry, width and stack state. The aggregate runner passes 67 strict-warning C harnesses plus resource smoke (68 C programs total). Authored pointer-table data remains unavailable.
+
 - The checked-in USA listing shows region pose-class bytes `$40,$20,$00,$60` at `$86:9ED9`. Updated `world_map_region_apply_test.c` to seed that table and exercise all four indices: parameter `$F3` stages as `$43/$23/$03/$63`. This listing-derived table has not been compared with a mounted ROM. Aggregate run passed 66 C harnesses plus resource smoke (67 programs).
 
 - Added `world_map_cell_center_test.c` for `$86:91FE`: 256 input bytes confirm `Y=(input & $FF)*16+8`, the return PC and width state; a decimal-mode case confirms handoff. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). This validates the setup coordinate conversion using synthetic inputs only.
