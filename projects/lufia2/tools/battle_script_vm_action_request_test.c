@@ -1038,7 +1038,8 @@ static int RunVariableMath(uint8_t opcode, uint16_t initial, uint16_t value,
     Write(&bus, SCRIPT_ADDRESS + 4u, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u);
     const uint16_t handler = opcode == 0x0cu ? 0xb670u
-        : opcode == 0x0du ? 0xb67cu : 0xb698u;
+        : opcode == 0x0du ? 0xb67cu : opcode == 0x0eu ? 0xb698u
+        : opcode == 0x16u ? 0xb849u : opcode == 0x17u ? 0xb864u : 0xb87fu;
     Write16(&bus, HANDLER_TABLE + 2u * opcode, handler);
     Write16(&bus, 0x7ff40eu, initial);
     Write16(&bus, 0x7ff410u, value);
@@ -1381,6 +1382,9 @@ int main(void) {
     passed += (unsigned)RunVariableMath(0x0du, 0xffffu, 1u, 0, 0u);
     passed += (unsigned)RunVariableMath(0x0eu, 5u, 3u, 1, 2u);
     passed += (unsigned)RunVariableMath(0x0eu, 0u, 1u, 0, 0xffffu);
+    passed += (unsigned)RunVariableMath(0x16u, 0xf0f0u, 0x0ff0u, 0, 0x00f0u);
+    passed += (unsigned)RunVariableMath(0x17u, 0xf0f0u, 0x0ff0u, 0, 0xfff0u);
+    passed += (unsigned)RunVariableMath(0x18u, 0xaaaau, 0x0f0fu, 1, 0xa5a5u);
     passed += (unsigned)RunVariableMultiplyDivide(0x0fu, 5u, 3u, 15u);
     passed += (unsigned)RunVariableMultiplyDivide(0x0fu, 0xffffu, 2u, 0xfffeu);
     passed += (unsigned)RunVariableMultiplyDivide(0x0fu, 0x1234u, 0x10u, 0x2340u);
@@ -1393,12 +1397,12 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 77u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 80u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 77u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 80u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }

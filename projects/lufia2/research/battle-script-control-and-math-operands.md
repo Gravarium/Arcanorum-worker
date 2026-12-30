@@ -55,6 +55,8 @@ Actual-VM `$14` uses source value `$1234`, target mask `$03`, and offset-table i
 
 Actual-VM `$15` now exercises both `$0A:52` branches. With `$0A:52=0`, mask `$01` is read from `$7F:F44E` and the selected local stat is 10; with `$0A:52=1`, mask `$02` is read from `$7F:F450` and the selected stat is 11. Both use the same synthetic `$20` stat offset and two record bases, then write the one-member mean to global variable 0. This verifies the source branch and target-mask choice for these fixtures; broader party/enemy local contexts and authored masks remain untested.
 
+Actual-VM `$16–$18` cases verify 16-bit in-place `AND`, `OR`, and `XOR`: `$F0F0 & $0FF0 = $00F0`, `$F0F0 | $0FF0 = $FFF0`, and `$AAAA ^ $0F0F = $A5A5`. The XOR right operand is read through the tagged-variable encoding. All cases write back through the same selected variable and verify cursor/CPU restoration. These checks cover representative values only; exhaustive truth-table testing and authored script reachability are not claimed.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
