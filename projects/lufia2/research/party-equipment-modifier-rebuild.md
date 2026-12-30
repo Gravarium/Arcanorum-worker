@@ -21,6 +21,7 @@ This is source evidence. No ROM bytes or runtime session were available for inde
 - Once modifier rebuild completes, the all-party path calls `$81:F4D5` for that record before advancing by the `$BE` record stride. The active-party refresh path similarly rebuilds equipment modifiers and then calls `$81:F4D5` for each active member selected through `WRAM_MENU_PARTY_CHARACTER_OFFSET`.
 - Equipment comparison uses a separate seven-word region at member offset `$37`. It copies current modifiers there, adds the candidate item's seven words, and can subtract those words again. This is a preview calculation path; it does not itself write the normal accumulator region at `$86`.
 - The menu-side equipment weight helper at `$82:BB6E` modifies three record-buffer words using a sum and two right shifts before equipment presentation/selection paths. This report does not infer a semantic label for those source fields.
+- Explicit mutation callers and recalculation timing are now mapped in [equipment and inventory transfer paths](equipment-inventory-transfer-paths.md): equip/replace, unequip, discard, automatic selection, shop close, and save restore.
 
 ## Modifier ordinal to derived-output mapping
 
@@ -62,6 +63,6 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 ## Open work
 
 1. Trace the seven item-record word ordinals through all readers and the derived-stat routine, then confirm names against the pinned record schema and original data.
-2. Trace the complete equip/unequip mutation callers to document when they trigger active or all-party recalculation and how inventory counts change.
+2. Audit indirect/computed equipment-slot writes and any remaining callers of `$82:F846` / `$82:994E`; direct menu mutation and known all-party refresh edges are mapped in the transfer-path report.
 3. Add deterministic fixtures for empty slots, each of six slots, 16-bit wrap boundaries, and comparison add/subtract once a lawful record fixture is available.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.

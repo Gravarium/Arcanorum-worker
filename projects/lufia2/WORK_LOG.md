@@ -1341,3 +1341,6 @@ A source search in `battle/menu_target_eligibility.c` found `TARGET_AGILITY = $3
 ## Equipment modifier ordinal join
 
 Closed the equipment report's structural ordinal-to-output mapping. Item words at record offsets `$1E,$20,$22,$24,$26,$28,$2A` accumulate at member offsets `$86,$88,$8A,$8C,$8E,$90,$92`; the derived routine consumes them as `$29,$2B,$2D,$2F,$31,$33,$35`. The first two affect constructed totals with addends/overrides; ordinal 5 contributes to Agility `$33` (cap 199). Added a mapping table and cross-reference. Actual item bytes and remaining semantic labels are not available. Documentation-only; no test run.
+## Equipment mutation caller closure
+
+Mapped the explicit menu callers for normal equip/replace, selected-slot unequip, unequip-all, discard, strongest-item selection, shop close, and save restore. Documented when each invokes per-member modifier rebuild plus derived stats, or all-seven-record refresh. Updated `research/equipment-inventory-transfer-paths.md`; indirect/computed writes and exact-ROM/runtime confirmation remain open. Documentation-only; no test run.

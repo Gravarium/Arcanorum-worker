@@ -22,6 +22,19 @@ No ROM-backed execution was available in this workspace.
 - The unequip-all helper `$82:FD15` iterates all six slot offsets, reads each word, clears it, and calls `$82:FC97` with the read value in X without a zero-ID branch. `$82:F721` treats item ID zero as the empty-slot case. Since `$82:FC97` also accepts zero, clearing an already-empty slot modifies the low nibble reserved to ID zero; the shop reader `$82:FC7D` hard-returns zero for ID zero, so `$82:E433` never exposes that nibble in the generated shop list. This documents the literal source behavior and does not determine whether the mutation is intentional.
 - The “equip strongest” menu path scores available inventory candidates per slot, applies selected candidates through `$82:F925`, then recalculates member stats. The scoring handlers are separate and their complete criteria are not reconstructed here.
 
+## Menu mutation callers and recalculation timing
+
+The following caller edges are explicit in `menu/menu_party_actions.c`, `menu/menu_shop_control.c`, `party/party_equipment.c`, and `party/party_refresh.c` in the pinned source basis:
+
+- The ordinary equipment picker applies a valid inventory row with `$82:F925` (`Lufia2InventoryEquipItem`) or, for the replacement branch, `$82:F8DC` (`Lufia2InventoryUnequipItem`) after checking selected-item and slot state. On success it calls `$82:F846` to rebuild that member's seven equipment modifiers, then `$81:F4D5` to derive member stats. The shown caller reaches refresh only after transfer success; transfer failure returns to the picker without this refresh.
+- The selected-slot unequip command `$82:BB91` calls `$82:F8DC`, then `$82:F846` and `$81:F4D5`. Its carry path exits before those refresh calls. The six-slot unequip command `$82:BBE8` calls `$82:F8DC` once per slot, then rebuilds and derives stats once after the loop. The C reconstruction does not branch on carry between each loop call; helper failure behavior and caller continuation are preserved as source behavior.
+- The discard-selected-slot path `$82:BC46` checks a discard lock, clears the selected equipment word, calls `$82:FC97`, then calls `$82:F846` and `$81:F4D5`. The check blocks mutation before clearing when the item's record flag is set.
+- Automatic strongest-item selection applies each chosen item using `$82:F925`, then performs one `$82:F846` plus `$81:F4D5` after its slot loop, instead of recalculating after each applied candidate.
+- The shop close path `$82:DB77` calls `$82:994E` (`Lufia2PartyRebuildAllEquipmentStats`). This service loops over seven party records, rebuilding equipment modifiers and deriving stats for each. The same service is called by `$82:E138` in the equipment-shop transaction path and by save-state restore `$85:C60E`, which restores equipment-derived fields after record restoration.
+- The active refresh service `$82:E893` selects each current party member through `WRAM_MENU_PARTY_CHARACTER_OFFSET`; for each active member it calls `$82:F846` and `$81:F4D5`. This is a separate iteration domain from the seven-record all-party service.
+
+These edges establish refresh timing after the mapped user-facing mutations and whole-party refreshes at the named shop/restore boundaries. They do not prove that no other code mutates equipment through indirect or computed writes. There are no runtime traces here to confirm visible menu behavior.
+
 ## Item class and member eligibility
 
 - The item loader helper at `$81:F1AB` reads item-record word 7 and places it at `WRAM_RECORD_BUFFER + $14`. Its two bytes are used by equipment selection: the low byte at `+$14` is read by `$82:F6F2`; the high byte at `+$15` is the item/member compatibility mask.
@@ -82,6 +95,6 @@ The exact order matters: capacity checks and the old-item inventory transfer occ
 ## Open work
 
 1. Confirm the ROM-backed possession-bit interpretation and each caller's carry convention, especially the interaction with saved per-item 4-bit counters. Establish the counters' gameplay role and identify the slot-indexed strongest-score handlers from exact data/runtime evidence.
-2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility.
+2. Trace the two strongest-item score handlers and define their comparison arithmetic, tie behavior, and slot/item eligibility. Direct equip/unequip mutation callers and their refresh timing are now mapped above.
 3. Build fixtures for equip, replace, swap, unequip at capacity, and discard lock once exact data fixtures are available.
 4. Confirm all transitions against the exact ROM and record its hash when it is present in the workspace.
