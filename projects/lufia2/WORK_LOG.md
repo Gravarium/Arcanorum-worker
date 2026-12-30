@@ -952,3 +952,7 @@ Reviewed `field/field_leader_interaction.c`, `actor/object_vm.c`, and `field/fie
 ## Event-script callers of the shared push primitive
 
 Followed event opcode IDs `$5A..$5D` through `field_event_actors.c` and `field_event_objects.c`. Each routes to `Lufia2EventOpPushObject`, which supplies one of four direction constants, decodes a value operand into a pending-object index, consumes another byte into DP `$22`, and calls the same `$80:DCDA` primitive used by the object VM. Added this second caller to the event opcode and movement reports, and revised coverage. The second byte's semantics and any authored USA script/map references remain unresolved; this source trace has no ROM-backed or runtime validation.
+
+## Push operand consumer trace
+
+Followed the event push handler's second byte through DP `$22` to the shared push routine's write to actor field `$7F:E4DE`, then to `actor_secondary.c` at `$83:DC78`. There it is added to the actor's walk-counter byte before progress checks. Updated the event and movement reports with this concrete consumer and retained a neutral field name. No authored byte values or runtime movement timing were validated.
