@@ -101,6 +101,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Battle script variable and group operands](research/battle-script-variable-group-operands.md)
 - [Battle script action, call, wait, and repeat operands](research/battle-script-action-call-wait-operands.md)
 - [Battle script VM action and return harness](tools/battle_script_vm_action_request_test.c)
+- [Battle message wait tick harness](tools/battle_message_wait_tick_test.c)
 - [Battle status-message opcode and loader](research/battle-status-message-opcode-loader.md)
 - [Battle display-message opcode and renderer](research/battle-display-message-opcode-and-renderer.md)
 - [Battle message buffer producers](research/battle-message-buffer-producers.md)
