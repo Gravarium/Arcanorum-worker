@@ -24,7 +24,9 @@ The dictionary and resource bytes themselves are unavailable in this workspace, 
 
 ## Formatting helper and limits
 
-`Lufia2BattleFormatResourceMessage` at `$85:C5B5` reads an expanded stream through Y and emits bytes into the same `$7F:F000` buffer through X. It tracks `$09F2` (the battle message window-column byte): `$0A` line breaks pad the current line to 18 columns, and NUL pads the final line to 36 columns before terminating the output. Bytes below `$10` other than newline are consumed with one following payload byte; bytes at or above `$10` are copied directly. The implementation includes synthetic limits for parser/format loops, but those guards are reconstruction safety boundaries and do not establish original behavior for unterminated ROM data.
+`Lufia2BattleFormatResourceMessage` at `$85:C5B5` reads an expanded stream through DB:Y and emits bytes to long buffer `$7F:F000` through X. It tracks `$09F2` (the battle message window-column byte): `$0A` line breaks pad the current line to 18 columns, and NUL pads the final line to 36 columns before terminating the output. Bytes below `$10` other than newline are copied with one following payload byte but advance the visible column count once; bytes at or above `$10` are copied directly and count once. A control+payload therefore adds one more output byte than its visible-column count. The implementation includes synthetic limits for parser/format loops, but those guards are reconstruction safety boundaries and do not establish original behavior for unterminated ROM data.
+
+Because padding writes at `$7F:F000+X` while input reads at DB:Y, an in-place multiline input can overwrite unread bytes as X catches up with Y. The synthetic formatter cases use a separate input buffer at `$7F:E000` and output at `$7F:F000`; the original caller's actual pointer placement is not established by this report.
 
 The checked-in upstream `DECOMP_STATUS.md` reports 15,520 original-ROM/ABI cases for the C4F1 parser, including 970 bounded original IDs and all six command classes, plus broader action-message composition checks. These are upstream-recorded verification metrics, not tests rerun in this workspace and not evidence that the original ROM is currently mounted here.
 
@@ -34,9 +36,11 @@ The action-message caller at `$85:9906` calls `$81:E7A5`. A search of the pinned
 
 It is plausible that `$81:E7A5` is a one-byte prelude/alternate entry into the rectangle-clear body, but the available source does not prove that relationship. The exact instruction at `$81:E7A5` and the call's starting register/stack contract cannot be checked without the matching ROM bytes. Keep the child classified as unresolved; do not silently relabel its target `$81:E7A6`.
 
-## Local synthetic check
+## Local synthetic checks
 
-`tools/battle_action_message_parser_test.c` links the pinned decomp library to a synthetic 24-bit bus and exercises `$85:C4F1` with seven invented fixtures: literal/newline/NUL bytes; high-byte short-dictionary command `$81`; low-command short-dictionary forms `$05` (zero product) and `$06` (nonzero product); long-dictionary forms `$10` (zero product) and `$11` (nonzero product); and action ID `$0300` remapped to table index `$0230` before the doubled table lookup. All seven checks passed. The bus models `$4202/$4203` writes and `$4216/$4217` reads as an immediate 8×8 product; hardware timing is not modeled. The harness verifies output bytes, terminator boundary, stack/data-bank/register restoration, and that a sentinel after the terminator is not overwritten. Dictionary contents and references are synthetic; formatter `$85:C5B5`, original table entries, authored text, and rendered output are not tested.
+`tools/battle_action_message_parser_test.c` links the pinned decomp library to a synthetic 24-bit bus. Its seven parser cases cover literal/newline/NUL bytes; high-byte short-dictionary command `$81`; low-command short-dictionary forms `$05` (zero product) and `$06` (nonzero product); long-dictionary forms `$10` (zero product) and `$11` (nonzero product); and action ID `$0300` remapped to table index `$0230` before the doubled table lookup. The bus models `$4202/$4203` writes and `$4216/$4217` reads as an immediate 8×8 product; hardware timing is not modeled.
+
+Three formatter cases cover a final-line pad to 36 columns, a newline pad to 18 then a final pad to 36, and a one-column control+payload followed by a literal byte. All ten combined checks pass. The formatter checks also verify exact output bytes (including the 37-byte control fixture), NUL boundary, no sentinel overwrite, final column count, and restoration of the saved CPU/register/stack frame. All ROM/dictionary data is synthetic; this does not establish an authored caller, text content, render appearance, or timing parity.
 
 Reproduce after building the pinned decomp library (set `DECOMP_BUILD` to that build's `linux` directory):
 

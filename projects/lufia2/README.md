@@ -69,7 +69,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle display-message opcode and renderer](research/battle-display-message-opcode-and-renderer.md)
 - [Battle message buffer producers](research/battle-message-buffer-producers.md)
 - [Battle action-message resource expansion](research/battle-action-message-resource-expansion.md)
-- [Battle action-message parser synthetic test](tools/battle_action_message_parser_test.c)
+- [Battle action-message parser and formatter synthetic test](tools/battle_action_message_parser_test.c)
 - [Battle status-message loader synthetic test](tools/battle_status_message_loader_test.c)
 - [Battle script selection and record operands](research/battle-script-selection-record-operands.md)
 - [Battle script movement and scaling opcodes](research/battle-script-movement-and-scaling-opcodes.md)

@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 enum {
     BUS_SIZE = 1u << 24,
@@ -10,6 +11,7 @@ enum {
     RESOURCE_TABLE = 0x978000u,
     SHORT_DICTIONARY = 0x9eddccu,
     LONG_DICTIONARY = 0x8eea00u,
+    FORMAT_INPUT = 0x7fe000u,
     MESSAGE_BUFFER = 0x7ff000u,
     STACK_TOP = 0x1ff0u
 };
@@ -56,6 +58,16 @@ static void WriteByte(void *context, uint32_t address, uint8_t value) {
 static void Write16(SyntheticBus *bus, uint32_t address, uint16_t value) {
     bus->bytes[Physical(address)] = (uint8_t)value;
     bus->bytes[Physical(address + 1u)] = (uint8_t)(value >> 8);
+}
+
+static void PushFixtureByte(SyntheticBus *bus, uint16_t *stack, uint8_t value) {
+    bus->bytes[Physical(*stack)] = value;
+    *stack = (uint16_t)(*stack - 1u);
+}
+
+static void PushFixtureWord(SyntheticBus *bus, uint16_t *stack, uint16_t value) {
+    PushFixtureByte(bus, stack, (uint8_t)(value >> 8));
+    PushFixtureByte(bus, stack, (uint8_t)value);
 }
 
 static int RunMessage(SyntheticBus *bus, Lufia2Memory *memory,
@@ -113,6 +125,62 @@ static int RunMessage(SyntheticBus *bus, Lufia2Memory *memory,
     return 1;
 }
 
+static int RunFormatter(SyntheticBus *bus, Lufia2Memory *memory,
+                        const uint8_t *input, size_t input_size,
+                        const uint8_t *expected, size_t expected_size) {
+    Lufia2CpuState cpu = {0};
+    const uint16_t original_a = 0x1357u;
+    const uint16_t original_x = 0x2468u;
+    const uint16_t original_y = 0x369au;
+    uint16_t stack = STACK_TOP;
+    const uint8_t original_status = 0x25u; /* M=1, I=1, C=1; X=0. */
+
+    for (size_t i = 0; i < 40u; ++i)
+        bus->bytes[MESSAGE_BUFFER + i] = 0xcdu;
+    for (size_t i = 0; i < input_size; ++i)
+        bus->bytes[FORMAT_INPUT + i] = input[i];
+    bus->bytes[0x7f0000u | 0x09f2u] = 0u;
+
+    PushFixtureByte(bus, &stack, original_status);
+    PushFixtureByte(bus, &stack, 0x7eu);
+    PushFixtureWord(bus, &stack, original_a);
+    PushFixtureWord(bus, &stack, original_x);
+    PushFixtureWord(bus, &stack, original_y);
+
+    cpu.stack = stack;
+    cpu.data_bank = 0x7fu;
+    cpu.program_bank = 0x85u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.y = 0xe000u;
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleFormatResourceMessage(memory, &cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x85c60du ||
+        cpu.stack != STACK_TOP || cpu.data_bank != 0x7eu ||
+        cpu.accumulator != original_a || cpu.x != original_x || cpu.y != original_y ||
+        !cpu.accumulator_is_8_bit || cpu.index_is_8_bit || !cpu.carry ||
+        !cpu.irq_disable || ReadByte(bus, 0x7f09f2u) != 36u) {
+        fprintf(stderr, "FAIL formatter return/context mismatch\n");
+        return 0;
+    }
+    for (size_t i = 0; i < expected_size; ++i) {
+        if (bus->bytes[MESSAGE_BUFFER + i] != expected[i]) {
+            fprintf(stderr, "FAIL formatter output offset=%zu expected=%02X actual=%02X\n",
+                    i, expected[i], bus->bytes[MESSAGE_BUFFER + i]);
+            return 0;
+        }
+    }
+    if (bus->bytes[MESSAGE_BUFFER + expected_size] != 0u ||
+        bus->bytes[MESSAGE_BUFFER + expected_size + 1u] != 0xcdu) {
+        fprintf(stderr, "FAIL formatter terminator/overrun (%02X %02X)\n",
+                bus->bytes[MESSAGE_BUFFER + expected_size],
+                bus->bytes[MESSAGE_BUFFER + expected_size + 1u]);
+        return 0;
+    }
+    return 1;
+}
+
 int main(void) {
     SyntheticBus bus = {calloc(BUS_SIZE, 1u), 0u, 0u, 0u};
     if (!bus.bytes)
@@ -132,6 +200,22 @@ int main(void) {
     static const uint8_t long_expected[] = {'L'};
     static const uint8_t long_product_resource[] = {0x11u, 0u, 0u};
     static const uint8_t long_product_expected[] = {'N'};
+    static const uint8_t single_line_input[] = {'A', 0u};
+    static const uint8_t newline_input[] = {'A', 0x0au, 'B', 0u};
+    static const uint8_t control_input[] = {0x01u, 0x55u, 'B', 0u};
+    uint8_t single_line_expected[36];
+    uint8_t newline_expected[36];
+    uint8_t control_expected[37];
+
+    memset(single_line_expected, 0x10, sizeof(single_line_expected));
+    single_line_expected[0] = 'A';
+    memset(newline_expected, 0x10, sizeof(newline_expected));
+    newline_expected[0] = 'A';
+    newline_expected[18] = 'B';
+    memset(control_expected, 0x10, sizeof(control_expected));
+    control_expected[0] = 0x01u;
+    control_expected[1] = 0x55u;
+    control_expected[2] = 'B';
 
     /* Synthetic dictionary entries are offsets followed by NUL strings. */
     Write16(&bus, SHORT_DICTIONARY + 0x0002u, 0x0300u);
@@ -181,11 +265,21 @@ int main(void) {
                                        sizeof(remapped_resource),
                                        remapped_expected,
                                        sizeof(remapped_expected));
+    const int single_line_format_ok = RunFormatter(
+        &bus, &memory, single_line_input, sizeof(single_line_input),
+        single_line_expected, sizeof(single_line_expected));
+    const int newline_format_ok = RunFormatter(
+        &bus, &memory, newline_input, sizeof(newline_input),
+        newline_expected, sizeof(newline_expected));
+    const int control_format_ok = RunFormatter(
+        &bus, &memory, control_input, sizeof(control_input),
+        control_expected, sizeof(control_expected));
 
     free(bus.bytes);
     if (!literal_ok || !short_ok || !short_arg_ok || !short_product_ok ||
-        !long_ok || !long_product_ok || !remapped_ok)
+        !long_ok || !long_product_ok || !remapped_ok || !single_line_format_ok ||
+        !newline_format_ok || !control_format_ok)
         return 1;
-    puts("battle action-message parser checks: 7 passed (synthetic literals/dictionaries/multiply/remap)");
+    puts("battle action-message text checks: 10 passed (parser/dictionaries/formatting)");
     return 0;
 }
