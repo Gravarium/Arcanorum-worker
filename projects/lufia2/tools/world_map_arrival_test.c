@@ -148,8 +148,13 @@ int main(void) {
         1u, 0u, 4u, 5u, 4u, 5u, 0u);
     checks += (unsigned)RunMovingCase(&bus, &memory, "moving mode 2 with state active",
         2u, 1u, 4u, 5u, 4u, 5u, 0u);
-    if (checks != 11u) {
-        fprintf(stderr, "world-map arrival checks: %u/11 passed\n", checks);
+    for (unsigned mode = 0u; mode < 256u; ++mode) {
+        checks += (unsigned)RunMovingCase(&bus, &memory,
+            "exhaustive moving mode byte", (uint8_t)mode, 0u,
+            4u, 5u, 4u, 5u, (uint8_t)(mode == 2u));
+    }
+    if (checks != 267u) {
+        fprintf(stderr, "world-map arrival checks: %u/267 passed\n", checks);
         free(bus.bytes);
         return 1;
     }

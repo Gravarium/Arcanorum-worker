@@ -10,7 +10,7 @@ The paired `$86:9AB1` moving-arrival entry shares the comparison body but subtra
 
 ## Synthetic source-execution check
 
-`tools/world_map_arrival_test.c` calls the actual stopped-arrival implementation for seven cases: full match, nonzero mode, active motion state, X mismatch, Y mismatch, stop at entry, and stop before the state check. It then calls the moving-arrival implementation for four additional cases: mode `$02` match, mode `$03`, wrapped mode `$01`, and nonzero motion state. Across all 11 cases it checks carry, return/boundary PC, flag mutation, DP byte clearing, and stack preservation. The coordinate/mode/flag values are synthetic and do not establish retail values or call timing.
+`tools/world_map_arrival_test.c` calls the actual stopped-arrival implementation for seven cases: full match, nonzero mode, active motion state, X mismatch, Y mismatch, stop at entry, and stop before the state check. It also calls the moving-arrival implementation for representative mode `$02`, `$03`, `$01`, and active-state cases, then exhausts all 256 mode bytes with matching coordinates/state. Exactly mode `$02` reaches success across the complete byte domain. The 267 grouped checks cover carry, return/boundary PC, flag mutation, DP byte clearing, and stack preservation. The coordinate/mode/flag values are synthetic and do not establish retail values or call timing.
 
 ## Evidence limits
 

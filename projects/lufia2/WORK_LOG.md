@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Exhaust the moving-arrival mode byte
+
+Extended `world_map_arrival_test.c` across all 256 possible mode bytes for `$86:9AB1`, with state clear and matching target coordinates. The real source subtracts 2 in M=8; only `$02` then reaches arrival success, while every other byte takes no-arrival. The complete aggregate runner passes 58 strict-warning C harnesses plus resource smoke (59 programs total). This is exhaustive source arithmetic on synthetic input, not evidence that retail gameplay uses a particular mode byte.
+
 ## 2026-12-30 — Add moving-arrival entry cases
 
 Extended the arrival harness to execute `$86:9AB1` as well as `$86:9AB8`, then renamed it `world_map_arrival_test.c`. Eleven synthetic cases pass, including moving mode `$02` match, mode `$03` nonmatch, mode `$01` 8-bit wrap, and a nonzero state gate. The aggregate runner remains at 58 C harnesses plus resource smoke (59 total programs). This confirms source behavior only; authored mode values, caller timing, and ROM/runtime behavior remain open.
