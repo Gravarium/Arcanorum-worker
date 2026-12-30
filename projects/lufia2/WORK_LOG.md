@@ -1416,3 +1416,7 @@ Repeated a symbol/literal search across the pinned decomp source and checked the
 ## Capsule-feed counter gate join
 
 Joined the `$82:C647` carry result to its exact branches: it is clear for item `$35` and a match in the selected Capsule's reversion-food table, and set otherwise. Only the carry-set route reaches the 16-bit item-record `$8000` test; its bit `$80` at record offset `+$0E` gates only the packed-count increment, since both outcomes continue into food-tier selection. A targeted source search found no other explicit consumer of item-record byte `+$0E`. Updated the Capsule feeding, item-record, item-flag, and packed-counter reports. Table meaning remains unknown; documentation-only, no test run.
+
+## Shared `$7E:057C` input gate
+
+Mapped direct reset/toggle sites and reader effects for `$7E:057C`. The source-named developer-controls toggle is driven by second-pad high bit `$20`; the gated main-menu route adds items/spells, credits gold, changes scene mode, and clears only the first 233 bytes of the packed-counter region. Capsule, field-probe, field-loop, player-controller, and world-map paths also read the byte. Added a dedicated cross-path report and links; retail input mapping and reachability remain unverified. Documentation-only; no test run.

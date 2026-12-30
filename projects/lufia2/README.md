@@ -29,6 +29,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Card-table rounds and payouts](research/card-table-round-and-payout-source-map.md)
 - [Board-game session and payouts](research/board-game-session-and-payout-source-map.md)
 - [Host settings, console reset, and persistence](research/host-settings-console-reset-persistence.md)
+- [Shared WRAM input gate and developer menu paths](research/shared-wram-057c-control-gate.md)
 - [Game saves, SRAM, and host savestates](research/game-save-sram-and-state-separation.md)
 - [Save, load, and erase menu flow](research/save-load-erase-menu-flow.md)
 - [Capsule monster battle link and turn](research/capsule-monster-battle-link-and-turn.md)
