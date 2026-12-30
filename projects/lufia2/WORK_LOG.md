@@ -1444,3 +1444,8 @@ Joined `battle_party_commands.c`, `battle_party_actions.c`, the WRAM record layo
 ## Selected-party turn dispatch override
 
 Followed the `$81:A79A` branch for `BATTLE_STATUS_TURN_SELECTED` (`$10`): it writes action type `$0F`, sets `route=false` (skipping `$85:CDD0`), leaves the previously cleared `$0A5B` target-request gate clear, and proceeds to `$81:A832`. This prevents equating party menu action constants with the later dispatch-table index. The `$81:A867` entry at index `$0F` and complete route semantics remain unverified. Updated action-request report and coverage; documentation-only, no test run.
+
+
+## Archive-boundary recheck
+
+Rechecked that the durable clone and all Lufia-specific work live under `projects/lufia2/` in the Walker repository. The archive tracks 88 research files, 43 tools/test sources, one unapplied patch, project index/status documents, and the `upstream/Lufia2SNESRecomp` submodule pointer; the initialized source is pinned at `8c0c315d036ce38f48c18c1c766c78c7082e180b`, with both direct submodules initialized. The separate workspace clone is the same clean revision. Compared every source file in `/workspace/scratch` with the archived tools: six exact matches, two final-blank-line-only differences, and one older `l2rooms_inventory.py`; no unique source or finding was missing. Updated the handover boundary note. Documentation-only; no tests or runtime checks.
