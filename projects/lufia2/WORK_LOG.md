@@ -1,5 +1,9 @@
 # Work log
 
+## Aggregate synthetic harness recheck
+
+Re-ran `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` against the current pinned decomp libraries. All 71 strict-warning C harnesses and the resource-codec smoke executable passed (72 programs total). Updated the README's stale latest-run counts and the project-state checkpoint. These are synthetic source-execution checks; no retail ROM/data or gameplay runtime was involved.
+
 ## World-region caller and staged-destination boundary
 
 Extended `research/world-map-region-transition.md` through the caller and adjacent field-session consumer. `$86:9E4F` runs from the centered-tile block in `RunWorldMapFrames`, followed by `$86:9C71/$86:9ADB`; its fade/reset sequence returns to world-map frame processing. Mapped the separate generic session consumer of `$05AC/$05B0/$05B2` but left the connection from a world region update to later field loading explicitly unresolved. Updated `COVERAGE.md` and `PROJECT_STATE.md`. Static pinned-source analysis only; authored transition records, exact reload-flag writer, and retail runtime linkage remain open.
