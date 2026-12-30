@@ -104,6 +104,14 @@ Failure boundary: if the saved snapshot cannot be loaded, `ResetConsole` only lo
 
 Evidence: Lufia `src/main.c` (`KeepPowerOnState`, `ResetConsole`, `HandleHostCommand`, `ObserveStateGeneration`), `src/lufia2_game_info.c`, and `src/lufia2_runtime.c` at the pinned root commit; runner `runner/src/common_rtl.c` at pinned `snesrecomp` revision `678b0656de909ffb9b762ff32dabc9e13425c811`. This is source tracing only; no ROM or live reset was used.
 
+## Fault-injection test seam inventory
+
+The pinned platform CMake test block is guarded by `SNESRECOMP_PLATFORM_BUILD_TESTS`, which defaults off. Its registered smoke tests cover runtime policy, ROM verification, margin packing, presentation, VSync, presentation timing/continuity, and Mode 7; none names config-file writes, SRAM migration, snapshot load, or `ResetConsole`. The root `Lufia2Recomp` target has no registered host-reset test. `ResetConsole` is a `static` function in `src/main.c` that reads process globals (`g_sram`, `g_sram_size`, and the saved power-on snapshot) and directly calls the runner snapshot loader. There is no injected snapshot-loader or file-I/O callback at this boundary in the pinned source.
+
+The source therefore supports the normal-path and return-failure control-flow conclusions above, but this checkout has no existing isolated test seam for forcing allocation failure, corrupt snapshot data, partial snapshot decode, or short config writes. A deterministic test would need a separate harness or explicit injectable wrappers around the host globals and I/O functions; changing the pinned runtime solely to add that seam would be a source modification, not a read-only audit. No fault injection was attempted against the desktop executable.
+
+Evidence: `lib/snesrecomp-platform/CMakeLists.txt` test option and registered test names, `src/main.c` static reset function, and the pinned dependency call surface. This inventory documents why the failure outcomes remain unverified; it does not infer a runtime result.
+
 ## Reset action effect matrix
 
 | Action | `config.ini` / `platform.ini` | Game SRAM | Emulated console state |
