@@ -400,6 +400,55 @@ static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
     return ok;
 }
 
+static int RunWriteTargetStatCase(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x14u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0u); /* source value variable */
+    Write(&bus, SCRIPT_ADDRESS + 2u, 7u); /* stat offset table index */
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x14u, 0xb7a8u);
+    Write(&bus, 0x7ff450u, 0x03u); /* target slots 0 and 1 */
+    Write16(&bus, 0x7ff40eu, 0x1234u);
+    Write16(&bus, 0x7e0a80u, 0x1000u);
+    Write16(&bus, 0x7e0a82u, 0x1100u);
+    Write16(&bus, 0x7e0a84u, 0x1200u);
+    Write16(&bus, 0x859e47u + 2u * 7u, 0x0020u);
+    Write16(&bus, 0x7e1020u, 10u);
+    Write16(&bus, 0x7e1120u, 11u);
+    Write16(&bus, 0x7e1220u, 12u); /* excluded target */
+    Write16(&bus, 0x7e1022u, 0xa5a5u);
+    Write16(&bus, 0x7e1122u, 0x5a5au);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e1020u) == 0x1234u &&
+        Read16(&bus, 0x7e1120u) == 0x1234u &&
+        Read16(&bus, 0x7e1220u) == 12u &&
+        Read16(&bus, 0x7e1022u) == 0xa5a5u &&
+        Read16(&bus, 0x7e1122u) == 0x5a5au &&
+        Read16(&bus, 0x7e00bbu) == 0x8004u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM WRITE_TARGET_STAT failed: flow=%u pc=$%06X targets=$%04X/$%04X/$%04X cursor=$%04X\n",
+            result.flow, result.pc, Read16(&bus, 0x7e1020u),
+            Read16(&bus, 0x7e1120u), Read16(&bus, 0x7e1220u),
+            Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunEndFF(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -1272,6 +1321,7 @@ int main(void) {
     passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x03u, 10u, 11u, 10u, 0);
     passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x00u, 10u, 11u, 0u, 1);
     passed += (unsigned)RunAverageActorStatCase(0x13u, 0x03u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunWriteTargetStatCase();
     passed += (unsigned)RunEndFF();
     passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 1u, 65535u);
@@ -1338,12 +1388,12 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 74u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 75u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 74u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 75u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned/signed/long divide, multiply, random scale, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }

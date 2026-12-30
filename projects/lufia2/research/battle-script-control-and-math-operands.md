@@ -51,6 +51,8 @@ Actual-VM `$12` fixtures execute the two-selector route with `$64/$66` scratch i
 
 Actual-VM `$13` shares the stat-group averaging helper used by `$4E`, but selects the target-side mask in `$7F:F450` rather than the actor-side mask in `$7F:F44E`. With target mask `$03`, synthetic records `$7E:1020/$7E:1120` holding values 10 and 11 at the stat offset selected by table index 7 produce 10, confirming integer truncation in this fixture and result write-back to global variable 0. Empty-target handoff is already exercised on `$4E`; `$13`'s empty target path is not yet a separate case. `$14` write-target and `$15` local-side selection remain source-traced but lack actual-VM fixtures.
 
+Actual-VM `$14` uses source value `$1234`, target mask `$03`, and offset-table index 7. It writes `$1234` to the selected stat word in slots 0 and 1, leaves the same offset in unselected slot 2 at 12, and preserves adjacent words `$A5A5/$5A5A`. Script cursor and CPU state return normally. This confirms the write helper's target-mask filter and selected offset on synthetic records; authored table entries and retail target groups remain unknown.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
