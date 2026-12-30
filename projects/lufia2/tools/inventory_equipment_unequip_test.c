@@ -48,11 +48,15 @@ static void write_u16(TestBus *bus, uint32_t address, uint16_t value) {
 
 typedef struct UnequipFixture {
     TestBus *bus;
+    const Lufia2Memory *memory;
     uint16_t slot_y;
     uint16_t empty_inventory_x;
+    uint16_t existing_inventory_x;
     uint16_t inventory_quantity;
+    uint8_t existing_stack;
     unsigned selection_calls;
     unsigned stack_search_calls;
+    unsigned stack_limit_calls;
     unsigned empty_search_calls;
 } UnequipFixture;
 
@@ -64,9 +68,20 @@ static uint8_t unequip_child(void *context, Lufia2CpuState *cpu,
         cpu->carry = 0u;
         ++fixture->selection_calls;
     } else if (frame == 3u && target == 0x82fb1fu) {
-        cpu->carry = 1u;
-        write_u16(fixture->bus, MENU_QUANTITY, fixture->inventory_quantity);
+        if (fixture->existing_stack) {
+            cpu->x = fixture->existing_inventory_x;
+            cpu->carry = 0u;
+        } else {
+            cpu->carry = 1u;
+            write_u16(fixture->bus, MENU_QUANTITY, fixture->inventory_quantity);
+        }
         ++fixture->stack_search_calls;
+    } else if (frame == 2u && target == 0x82faf4u) {
+        const Lufia2ExecutionResult result =
+            Lufia2InventorySlotAtQuantityLimit(fixture->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED)
+            return 0u;
+        ++fixture->stack_limit_calls;
     } else if (frame == 2u && target == 0x82fb94u) {
         cpu->x = fixture->empty_inventory_x;
         cpu->carry = 0u;
@@ -102,7 +117,8 @@ int main(void) {
 
     init_cpu(&cpu, &bus);
     UnequipFixture fixture = {
-        .bus = &bus, .slot_y = EQUIPMENT_SLOT_OFFSET + 2u,
+        .bus = &bus, .memory = &memory,
+        .slot_y = EQUIPMENT_SLOT_OFFSET + 2u,
         .empty_inventory_x = 18u, .inventory_quantity = 0u
     };
     const uint32_t slot = EQUIPMENT_BASE + fixture.slot_y;
@@ -128,7 +144,56 @@ int main(void) {
 
     init_cpu(&cpu, &bus);
     fixture = (UnequipFixture){
-        .bus = &bus, .slot_y = EQUIPMENT_SLOT_OFFSET,
+        .bus = &bus, .memory = &memory,
+        .slot_y = EQUIPMENT_SLOT_OFFSET + 4u,
+        .existing_inventory_x = 40u, .existing_stack = 1u
+    };
+    const uint32_t stacked_slot = EQUIPMENT_BASE + fixture.slot_y;
+    const uint32_t stacked_entry = INVENTORY_BASE + fixture.existing_inventory_x;
+    write_u16(&bus, stacked_slot, 0x0207u);
+    write_u16(&bus, stacked_entry, 0x0807u);
+    result = Lufia2InventoryUnequipItem(&memory, &cpu, unequip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f922u ||
+        cpu.carry)
+        return fail("existing stack flow", result.pc, 0x82f922u);
+    ++checks;
+    if (fixture.stack_limit_calls != 1u || fixture.empty_search_calls != 0u)
+        return fail("existing stack helper route", fixture.stack_limit_calls +
+            fixture.empty_search_calls, 1u);
+    ++checks;
+    if (read_u16(&bus, stacked_entry) != 0x0a07u)
+        return fail("existing stack quantity increment", read_u16(&bus, stacked_entry), 0x0a07u);
+    ++checks;
+    if (read_u16(&bus, stacked_slot) != 0u)
+        return fail("existing stack equipment clear", read_u16(&bus, stacked_slot), 0u);
+    ++checks;
+
+    init_cpu(&cpu, &bus);
+    fixture = (UnequipFixture){
+        .bus = &bus, .memory = &memory,
+        .slot_y = EQUIPMENT_SLOT_OFFSET + 6u,
+        .existing_inventory_x = 64u, .existing_stack = 1u
+    };
+    const uint32_t limited_slot = EQUIPMENT_BASE + fixture.slot_y;
+    const uint32_t limited_entry = INVENTORY_BASE + fixture.existing_inventory_x;
+    write_u16(&bus, limited_slot, 0x0109u);
+    write_u16(&bus, limited_entry, 0xc609u);
+    result = Lufia2InventoryUnequipItem(&memory, &cpu, unequip_child, &fixture);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82f924u ||
+        !cpu.carry)
+        return fail("quantity limit failure flow", result.pc, 0x82f924u);
+    ++checks;
+    if (read_u16(&bus, limited_slot) != 0x0109u ||
+        read_u16(&bus, limited_entry) != 0xc609u)
+        return fail("quantity limit leaves records", read_u16(&bus, limited_slot), 0x0109u);
+    ++checks;
+    if (fixture.empty_search_calls != 0u)
+        return fail("quantity limit skips empty search", fixture.empty_search_calls, 0u);
+    ++checks;
+
+    init_cpu(&cpu, &bus);
+    fixture = (UnequipFixture){
+        .bus = &bus, .memory = &memory, .slot_y = EQUIPMENT_SLOT_OFFSET,
         .empty_inventory_x = 190u, .inventory_quantity = 96u
     };
     const uint32_t full_slot = EQUIPMENT_BASE + fixture.slot_y;
