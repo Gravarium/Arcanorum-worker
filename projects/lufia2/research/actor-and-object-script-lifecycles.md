@@ -15,6 +15,10 @@ This note preserves the bounded VM/lifecycle findings supplied by earlier work i
 
 These are source-analysis findings, not proof that every map, actor, object, dialogue, or opcode is covered. No live ROM path was exercised during this continuation. Still open: exact layouts and sentinels for all script tables, full caller inventory, opcode semantics for unknown entries, timing/order dependencies, condition state persistence, and runtime validation across representative maps.
 
+## Shared blocked-event slot latch
+
+Rechecked the object-VM producer and actor-primary consumer for `$7E:1724/$7E:1725`. Object opcode `$1D` (`ObjectMarkBlockedEventObject`) stores the current `DP_SLOT_WORD_OFFSET`; in this object-VM context the record-offset helper derives it as `2 * DP_ACTOR_SLOT` and zeroes its high byte. Primary blocked-event handling computes `3 *` the stored word offset and indexes the bank-$91 table at `$8F2B`, producing effective byte offset `6 * object_slot`. Object interpolation also reads this latch as an index into the 32-entry `WRAM_OBJECT_FINE_X/Y` arrays. The evidence supports a shared object-slot-offset latch, not a map object ID or authored event ID. The table's actual row schema, valid-slot range and reset/lifetime order remain open without ROM data or a full producer/consumer lifecycle trace.
+
 ## Next verification
 
 1. Reopen the named addresses and table consumers in the pinned decompilation and record file/function references.
