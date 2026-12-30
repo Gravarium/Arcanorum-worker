@@ -14,6 +14,8 @@ The standard player update first checks `$7E:09A8` (`WRAM_TEXT_STATE`); a negati
 
 The field joypad state is held-button words and pending-press bytes in direct page (`DP_BUTTONS_HELD`, `DP_BUTTONS_PRESSED`). The low byte maps A/X/L/R to `$80/$40/$20/$10`; the high byte maps B/Y/Select/Start/Up/Down/Left/Right to `$80/$40/$20/$10/$08/$04/$02/$01` (`core/joypad.h`). The helper called at `$83:867B` tests the A|L mask against low-byte held and pending-press state. Its implementation performs AND/BIT reads and does not itself write a clearing value, so this report does not call it a proven destructive consume operation.
 
+The upstream sampler is `ReadPad` in `system/nmi_uploads.c`, reached by the bank-$80 NMI joypad step. It copies the SNES `$4218` pad word into the held direct-page word and compares it with a per-pad previous word at `$055E`. When the word changed, it saves the new previous word, updates the pending-press word using `~buttons | old_pending`, and reloads a 16-bit countdown at `$055A` to `$0010`. When unchanged, it decrements that countdown; at zero it ORs the previous held word masked by `$0562` into the pending word, then reloads the countdown to `$0004`. It reads pad index 2 and then index 0; the index-0 countdown is returned to the NMI path. These exact operations establish the producer and repeat intervals in frame ticks, but not a fully trustworthy game-facing press/repeat interpretation: the pending-word polarity and subsequent clearing path are not established by this local trace.
+
 In `TryPlayerInteraction`, A or L is checked first. If present, the code probes an actor talk target (`$83:BA06`); on a matching actor it attempts actor interaction (`$83:BB08`) and marks the update handled on the carry path. If actor interaction does not take that path, it tries the object-reward handler (`$8E:C05F`) and returns its carry as the handled result. Only when A/L is absent does the code check a mode byte at `$7E:057C` and, when nonzero, test Select through `$83:8674`; the matching branch invokes `$83:83E0` and returns handled. Thus the source establishes action-before-direction precedence and an A/L-before-Select branch, but not the exact user-facing meaning of every mode or which map records make each result reachable.
 
 ## Direction decode and step logic
@@ -30,14 +32,14 @@ The input-allowed and probe-action helpers use `$7E:057C`, direct-page `$47`, an
 
 **Inference:** the slot-zero `$83:BBF3` path is the normal player-controller route because the controller code resumes at `$83:C1B4`, immediately following the slot-selection boundary. This relation is supported by neighboring source flow but remains a source-structure inference, not a ROM execution trace.
 
-**Unknown:** values of the direction tables and their complete mapping; which physical input edges set the direct-page press bytes; whether another upstream stage clears/consumes those bytes; exact labels for `$7E:057C`, `$7F:E4DE` values `$08/$10`, and the mode-specific Select behavior; authored map/actor records that reach each action branch; runtime timing, repeat behavior, and original-ROM parity.
+**Unknown:** values of the direction tables and their complete mapping; semantic polarity of the pending-press word and any downstream clear/consume path; exact labels for `$7E:057C`, `$7F:E4DE` values `$08/$10`, and the mode-specific Select behavior; authored map/actor records that reach each action branch; runtime timing beyond the source countdown values, and original-ROM parity.
 
 ## Reproduction
 
 The source joins can be rechecked with targeted searches in the pinned source:
 
 ```sh
-rg -n 'Lufia2FieldTakeButtons|Lufia2FieldReadPlayerDirection|Lufia2PlayerSlotStandardUpdate|Lufia2FieldProbeInputAllowed|Lufia2FieldUpdateProbeAction' upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src
+rg -n 'ReadPad\(|Lufia2FieldTakeButtons|Lufia2FieldReadPlayerDirection|Lufia2PlayerSlotStandardUpdate|Lufia2FieldProbeInputAllowed|Lufia2FieldUpdateProbeAction' upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src
 ```
 
 No new runtime fixture was run for this report. Existing synthetic tests do not establish original input-table values or map-specific behavior.
