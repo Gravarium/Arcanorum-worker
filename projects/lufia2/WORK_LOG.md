@@ -984,3 +984,7 @@ Followed the boot and field-save bulk paths. `Lufia2RunBootSequence` invokes `$8
 ## Primary listed-point approach
 
 Traced primary-script opcode `$11` through `$83:D0AA`: it takes a script radius operand, builds a search box, scans the `$7E:F000` work area to `$FF`, checks candidate X/Y bounds, chooses a direction with `PrimaryApproachProbe`, and passes it to `Lufia2ActorPrimaryActionCore`. A successful action advances the script cursor by four and yields as stepped; otherwise it scans by `$04` (`$11`) or `$0F` (`$13`). Recorded the exact asymmetric X/Y bound tests and kept record schema/runtime meaning open. Updated the movement report only; no ROM table or runtime fixture was available.
+
+## Ancient Cave floor-entry caller boundary
+
+Joined the `$83:9E31` floor generator to its recovered direct caller in `LoadSessionMap` at `$83:B26D`. The call is in destination map `$F0` setup after a nonzero transition-source test and a zero `$7F:E696` gate; the branch sets map-flag bit 0 first. It does not write DP `$40` locally, so the generator's `(DP[$40] & $1F) + 1` RNG prelude remains 1–32 draws with the incoming count unresolved. Documented that this is a recovered-source caller boundary, not a complete native/indirect call graph. No ROM or runtime register capture was available.
