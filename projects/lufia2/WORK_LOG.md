@@ -932,3 +932,7 @@ Followed `MusicLoadSamples` around the tested cache helpers. Source layout decla
 ## Party experience cap boundary harness
 
 Added `tools/party_experience_cap_test.c`. It invokes the extracted experience-threshold function for every encoded level `$62..$FF` and verifies the 24-bit cap `$98967F` plus X/DBR/stack restoration. A level-1 fixture with a synthetic start step `$1400` checks the byte-exchanged fixed-point result of 10. Strict C11 warnings-as-errors compilation and execution passed: 795 checks. Updated the level report, README, coverage and project state. The fixtures do not establish original growth-row values or whether high encoded levels are reachable in play.
+
+## Party stat-growth roll and cap-limit harness
+
+Added `tools/party_stat_growth_limits_test.c`. Source review corrected the prior summary: `LDY #6` followed by a do/DEY/negative loop executes at Y=6,5,4,3,2,1,0, so seven random-scale calls occur; slot 5 is overwritten with zero afterward, leaving six effective random gains at slots 0..4 and 6. The synthetic harness verifies seven child calls, all seven resulting stats, zero-cap handling, a limited gain, restored CPU state on the normal path, and the reconstructed BRK boundary for a five-point overshoot with zero roll. Strict C11 warnings-as-errors run passed 16 checks. Added details and reproduction commands to the party report, README, coverage and project state. The fixtures do not validate original tables or RNG data; the BRK return is a reconstruction boundary.

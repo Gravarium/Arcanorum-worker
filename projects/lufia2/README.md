@@ -379,3 +379,16 @@ cmake --build build/lufia2-party-experience-tests --parallel 2 --target lufia2_d
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_experience_cap_test.c build/lufia2-party-experience-tests/liblufia2_decomp.a -o build/lufia2-party-experience-cap-test
 build/lufia2-party-experience-cap-test
 ```
+
+## Reproducible party stat-growth limit checks
+
+`tools/party_stat_growth_limits_test.c` drives the extracted stat-growth routine with synthetic caps and deterministic child rolls. It checks seven random-scale calls, all seven output stats, zero-cap handling, limited gains, normal CPU state restoration, and the reconstructed five-point overshoot boundary. All 16 checks passed. It does not verify original growth tables or random outputs.
+
+From the archive checkout root after initializing submodules:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-party-growth-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-party-growth-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_stat_growth_limits_test.c build/lufia2-party-growth-tests/liblufia2_decomp.a -o build/lufia2-party-stat-growth-limits-test
+build/lufia2-party-stat-growth-limits-test
+```

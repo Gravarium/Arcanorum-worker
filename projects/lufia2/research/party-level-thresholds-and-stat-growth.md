@@ -25,7 +25,7 @@ The exact user-visible meaning of all encoded return values and cache-repair beh
 ## Per-level stat growth
 
 - The growth routine resolves seven 16-bit stat fields beginning at member-record offset $51.
-- It obtains six random byte gains using the random-scale child with range 5, so each stored roll comes from that helper's range; gain slot 5 is explicitly set to zero.
+- The Y-indexed roll loop starts at 6 and continues through index 0 inclusive, invoking the random-scale child seven times with A=5 (each result is in 0..4). It stores each result at `$0A38+Y`, then explicitly zeroes slot 5. The effective random gains therefore remain at slots 0..4 and 6; the roll initially written at slot 5 is discarded. This follows the 16-bit Y decrement/negative exit and is also exercised by the synthetic caller test.
 - Seven 16-bit cap/target values are read from WRAM $0A1C onward and seven gain bytes from $0A38 onward. The limiter reduces a gain when the resulting value would exceed its cap/target and forces zero gain when the corresponding cap/target is zero.
 - The apply pass writes each stat to the cap/target plus its limited gain. This is visible in the source arithmetic; the exact semantic names and table values for all seven positions are not established in this report.
 - If the limiter reaches its special BRK condition for an overshoot of five or more, the reconstructed runner returns an analyzer boundary at $81:F87E. That boundary is instrumentation behavior and is not described as an in-game event.
@@ -42,3 +42,7 @@ The exact user-visible meaning of all encoded return values and cache-repair beh
 Added `tools/party_experience_cap_test.c` against `Lufia2PartyExperienceForLevel`. With a synthetic 24-bit bus, it exercises every encoded level from `$62` through `$FF`; each produces the fixed 24-bit experience cap `$98967F` and returns with the tested X, DBR and stack values restored. This covers the cap branch across its entire encoded input range and does not establish that levels `$64..$FF` are reachable in normal play.
 
 A separate level-1 fixture supplies an artificial big-endian start step `$1400` and verifies the routine's byte exchange and fixed-point conversion produce threshold 10 after the source subtraction. This validates the operation path with synthetic data, not an original member curve. The strict C11 warnings-as-errors build passed **795 checks** total. No ROM table or gameplay runtime was used.
+
+## Synthetic stat-growth limit checks
+
+`tools/party_stat_growth_limits_test.c` uses synthetic caps and deterministic child-return rolls to execute the exported growth routine. It checks all seven final stat words, the seven-call random child count, zero-cap gain removal, gain limiting, CPU X/DBR/stack restoration on the normal return, and the reconstructed BRK boundary when a stat is five above its cap with a zero roll. The harness passes 16 checks under strict C11 warnings-as-errors compilation. The base-stat and random children are controlled fixtures; no original table, random stream, or gameplay execution is represented. The BRK result is an analyzer boundary in the reconstruction, not a claim about an in-game popup or normal return.
