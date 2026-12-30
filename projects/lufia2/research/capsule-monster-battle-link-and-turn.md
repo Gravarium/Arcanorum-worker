@@ -74,6 +74,10 @@ This confirms the early rejection paths in the extracted implementation only. It
 
 The Capsule handler reads its 16-bit parameter from the 12-byte action work record at `$7F:F456` (base `$7F:F44E`, byte offset 8). It passes that value to the source-extracted `$81:F476` helper, which doubles the 16-bit parameter, indexes words from `$97:F63B`, and adds the table base to the loaded word. The handler then uses the resulting word as a two-part value: its low byte is sent through the action-message lookup call, and the transformed high byte is stored as the shared action-effect ID at the named `WRAM_PALETTE_FADE` field at offset `$1262` (named via the palette-fade field alias). The common action runner follows.
 
+### Table data availability check
+
+The checked-in USA listing contains the lookup instructions at source line 26458 (`LDA $97F63B,X`) and 26460 (`ADC #$F63B`), but has no `org $97...` data segment or row declarations for the table. The pinned checkout does not contain a `tables.dat` or game-data payload from which those words could be read. A fresh `/workspace` filename scan in this continuation also found no `.sfc` or `.smc` image. Thus the current workspace cannot produce retail parameter-to-message/effect pairs; the instruction formula and synthetic tests are not substitutes for those values.
+
 The 12-byte action work record is populated through the shared action-record loader/copy path. That path follows a record pointer selected by action state; the local source does not expose a Capsule-specific producer that establishes the authored parameter or its table entry. The battle-command writers found for attack, spell, item, and IP populate the staged party command parameter at `WRAM_BATTLE_STAGED_ACTION + 6` (the DB-relative staged-action record field); they do not prove Capsule parameter values. A separate follow-up path can write parameter zero while staging action type 1, but that is not evidence for the Capsule action-table producer.
 
 ### Action-record copy boundary
