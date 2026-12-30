@@ -59,6 +59,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
+- [Inventory discard synthetic harness](tools/item_inventory_discard_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Battle script opcode and handler ledger](research/battle-script-opcode-ledger.md)
@@ -148,6 +149,19 @@ cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lu
 cmake --build build/lufia2-item-count-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_packed_count_test.c build/lufia2-item-count-tests/liblufia2_decomp.a -o build/lufia2-item-packed-count-test
 build/lufia2-item-packed-count-test
+```
+
+## Reproducible inventory-discard checks
+
+`tools/item_inventory_discard_test.c` exercises the selected-item discard routine through synthetic child dispatch. Its 19 checks cover the successful path (item flag record load, full 16-bit slot clear, per-item counter increment, and stack restoration), the item-record `$20` no-discard flag, an empty slot, and a quantity-99 stack whose counter increment clamps at 15. Test records and IDs are synthetic; this validates the pinned decomp implementation and caller wiring only, not the original ROM or gameplay data.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-item-discard-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-item-discard-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_inventory_discard_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-inventory-discard-test
+build/lufia2-item-inventory-discard-test
 ```
 
 
