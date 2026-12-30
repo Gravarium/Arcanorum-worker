@@ -63,6 +63,10 @@ When the text mode bit is clear, the engine closes the current window before con
 
 The subscript call stores the caller's Y and script bank, indexes the `$8E:EA00` offset table, adds the `$EA00` base, updates the current script pointer, and selects the subscript bank. End opcode handling checks whether a caller bank is active: with no caller it uses the finish-script path or hands off; with a caller it restores the caller bank and pointer and clears caller state. A second return-pointer/count mechanism is checked at the start of each step to unwind counted nested work. Exact script data and all nesting patterns are not present in the report evidence.
 
+### Scripted-battle level byte and opcode `$CC`
+
+The text-menu handler `START_SCRIPTED_BATTLE` at `$80:B909` copies `$7E:0BBB` to `$7F:D4F7` before entering the encounter sequence. Text opcode byte `$CC` dispatches to `$80:B69F` (`TextOpRaise0B62`). That handler first checks `$0B62`; only when the base byte is zero does it load candidate `$7F:D4F7`, compare it with byte `$0B62+X`, and, when the candidate is greater than or equal, store the candidate into `$0B62`. This is the exact source-level use of the copied byte. The meaning and producer of `$0BBB`, the live X selector, the extent of the indexed `$0B62` data, and whether authored text scripts combine these paths remain unresolved. The world-map special encounter also reads `$0BBB` under the source label `WORLD_PARTY_LEVEL`; see [the encounter report](world-map-encounter-selection.md#0bbb-consumer-cross-check).
+
 ### Choice menu
 
 Choice opcode `$0B` moves the cursor for up/down input and wraps within the stored choice count. A/L confirms and follows the selected entry's target. The target is read through the stored choice table bank and pointer, then added to the script base and switched back to the base bank. B closes the window and resumes the appropriate text-state path. The command source establishes this control flow; it does not identify the visible choice strings or actual choice outcomes in individual NPC scripts.

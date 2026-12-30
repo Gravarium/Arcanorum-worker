@@ -39,7 +39,7 @@ The branch then draws with bound 6 and derives a table index from the byte at `$
 
 ### `$0BBB` consumer cross-check
 
-The source names this byte `WORLD_PARTY_LEVEL` in the world-scene routine. A second direct consumer is the text-menu command handler `$80:B909` (`START_SCRIPTED_BATTLE`): it copies `$7E:0BBB` to `$7F:D4F7` before entering the encounter sequence. Text opcode handler `$CC` later reads `$7F:D4F7` and compares it with `$0B62` on its guarded path. A lexical search of the pinned native C found these two direct reads of `$0BBB` and no direct constant-address write; this supports the reconstructed party-level label but does not identify the byte's original producer, lifetime, or whether the text-opcode consumer uses the same value instance.
+The source names this byte `WORLD_PARTY_LEVEL` in the world-scene routine. A second direct consumer is the text-menu command handler `$80:B909` (`START_SCRIPTED_BATTLE`): it copies `$7E:0BBB` to `$7F:D4F7` before entering the encounter sequence. Text opcode `$CC` (`$80:B69F`) later reads `$7F:D4F7`; if `$0B62` is zero, it compares that candidate with byte `$0B62+X` and may store the candidate at `$0B62`. A lexical search of the pinned native C found these two direct reads of `$0BBB` and no direct constant-address write; this supports the reconstructed party-level label but does not identify the byte's original producer, lifetime, the X-selected record meaning, or whether the text-opcode consumer uses the same value instance.
 
 ## Battle transition and restore
 

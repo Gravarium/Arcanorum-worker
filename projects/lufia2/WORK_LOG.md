@@ -1306,3 +1306,8 @@ Extended the exhaustive RNG harness with an explicit count assertion for the enc
 ## Party-level source-field consumer cross-check
 
 The byte read by special encounter selection at `$7E:0BBB` is named `WORLD_PARTY_LEVEL` in `world_scene.c`. A second direct read occurs in text-menu command `$80:B909` (`START_SCRIPTED_BATTLE`), which copies it to `$7F:D4F7`; text opcode handler `$CC` reads that field and compares it with `$0B62` on a guarded path. A lexical search of the pinned native C found no direct constant-address writer to `$0BBB`. Documented this as corroborating source naming, while leaving its producer, lifetime, and exact data semantics open. No runtime test or ROM data was used.
+
+
+## Text opcode consumer semantics for `$0BBB` copy
+
+Expanded the second consumer path: `$80:B909` (`START_SCRIPTED_BATTLE`) copies `$0BBB` into `$7F:D4F7`; text opcode byte `$CC` dispatches to `$80:B69F`. The handler checks that `$0B62` is zero, compares `$7F:D4F7` with the byte at `$0B62+X`, and stores the candidate at `$0B62` when the unsigned comparison carries. Added this to the text-VM report and corrected the encounter cross-reference. The selector/index meaning, data producer, and authored script reachability remain unknown. Source-only; no runtime test.
