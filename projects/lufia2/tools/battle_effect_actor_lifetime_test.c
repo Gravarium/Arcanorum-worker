@@ -6,6 +6,7 @@
 
 enum {
     BUS_SIZE = 1 << 24,
+    SCRIPT_SLOTS = 0x7e4f8fu,
     SCRIPT_ROOT = 0x7e4f8fu,
     ACTOR_SLOTS = 0x7e54b7u,
     ACTIVE_COUNT = 0x7e1becu,
@@ -27,6 +28,29 @@ static uint16_t Read16(const Bus *bus, uint32_t address) {
 static void Write16(Bus *bus, uint32_t address, uint16_t value) {
     bus->bytes[address] = (uint8_t)value;
     bus->bytes[address + 1u] = (uint8_t)(value >> 8);
+}
+
+static int FullActorPoolHandoff(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Lufia2Memory memory;
+    Lufia2CpuState cpu = {0};
+    if (!bus.bytes) return 0;
+    memory = (Lufia2Memory){Read, Write, &bus, NULL, NULL};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.y = 0x4f8fu;
+    cpu.accumulator_is_8_bit = 1u;
+    for (unsigned slot = 0u; slot < 30u; ++slot)
+        bus.bytes[SCRIPT_SLOTS + slot * 0x2cu] = 1u;
+    for (unsigned slot = 0u; slot < 64u; ++slot)
+        bus.bytes[ACTOR_SLOTS + slot * 0x2du] = 1u;
+    bus.bytes[ACTIVE_COUNT] = 94u;
+    const Lufia2ExecutionResult result = Lufia2BattleEffectSpawnActor(&memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY && result.pc == 0x818fa8u &&
+        cpu.stack == 0x1feeu && bus.bytes[ACTIVE_COUNT] == 94u;
+    free(bus.bytes);
+    return ok;
 }
 
 int main(void) {
@@ -65,11 +89,12 @@ int main(void) {
     ok = ok && end.flow == LUFIA2_EXECUTION_RETURNED && end.pc == 0x818c59u &&
         bus.bytes[actor] == 0u && bus.bytes[ACTIVE_COUNT] == 1u && cpu.stack == 0x1ff0u;
     free(bus.bytes);
-    if (!ok) {
-        fprintf(stderr, "battle effect actor lifetime check failed (spawn pc=%06x, end pc=%06x)\n",
-            spawn.pc, end.pc);
+    const int full_pool = FullActorPoolHandoff();
+    if (!ok || !full_pool) {
+        fprintf(stderr, "battle effect actor lifetime checks failed (spawn pc=%06x, end pc=%06x, full-pool=%d)\n",
+            spawn.pc, end.pc, full_pool);
         return 1;
     }
-    puts("battle effect actor lifetime checks: passed (spawn increments and shared END decrements)");
+    puts("battle effect actor lifetime checks: passed (spawn/END and 64-slot full-pool handoff)");
     return 0;
 }
