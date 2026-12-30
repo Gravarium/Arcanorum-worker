@@ -1244,3 +1244,8 @@ The prior GL development-package blocker was rechecked against installed runtime
 Confirmed all durable Lufia audit artifacts are under `projects/lufia2/` in Arcanorum-worker, with the upstream repository present there as a Git submodule pinned to `8c0c315d` (`v1.0.2`). The separate `/workspace/Lufia2SNESRecomp` checkout is the same clean upstream revision and contains no source changes missing from the submodule. The Arcanorum work branch is present at its GitHub origin.
 
 Closed the recovered source-level spell-list initial pointer setup: `$82:B370` checks selected-member eligibility, binds `WRAM_MENU_SPELL_MEMBER`, sets the spell-list ID from `$8E:D8BB`, calls `$82:B5ED` to prepare DP `$2A` at member record `+$96`, then enters `$82:A658` after `$82:9984`. This is the only direct `$82:A658` caller found in the recovered C sources; its sort-action route reaches `$82:B3AD`, while member changes also prepare the pointer through `$82:B5ED`. Updated the spell report and coverage. No source code or tests changed; runtime/ROM confirmation remains open.
+
+
+## Spell sorter indirect CONFIG caller
+
+A complete caller check found a non-spell indirect route to `$82:B3AD`. The pinned upstream `RECOMP_FEATURES.md` and USA assembly document the CONFIG menu MUSIC-left table overlap at `$82:BF51`, which resolves to `$82:B3AD` instead of `$82:BFAD`. The recomp feature corrects that target when enabled; with the feature disabled the bad dispatch remains. The ordinary spell-list entry binds DP `$2A` through `$82:B5ED`, but its value at the malformed CONFIG route is unknown. Updated the spell report and coverage so the pointer guarantee is scoped only to the normal list route. No test was run; runtime outcome remains unverified.
