@@ -34,6 +34,36 @@ This is a confirmed accounting discrepancy between the inspected sequential writ
 
 These routines specify the field and source-region contracts, but not every semantic label or the final output offset for each compressed party field. The seven per-party output sizes and the mapping of all packed stat/status bits still need a traced cursor ledger or a verified fixture; do not infer them from the aggregate record length. The packer calculates and stores the checksum only after these regions are written; restore later validates each party member and may call a repair/preparation child. In `$85:DE6C`, `Lufia2SaveRecordChecksum` loads the passed `$0435` length, decrements Y to `$0434`, then sums descending through index 0 before returning. Thus all 1,077 bytes are read by the checksum even though the direct serializer writes accounted for above stop at relative `$410`; the remaining 36 bytes are checksum-covered. The helper does not establish whether those bytes were intentionally reserved or retain prior buffer contents.
 
+### Per-party sequential cursor ledger
+
+The seven calls to `$85:CA22` begin at the field/item prefix end, relative payload offset `$01F4`. Each call executes the same sequential X writes and consumes exactly `$3D` (61) bytes. The paired unpacker reads in the same order and advances X across each corresponding region. Offsets below are relative to `$7E:3BC8`, not absolute WRAM addresses.
+
+| Per-member relative range | Bytes | Packer operation | Party source read or accumulator |
+| --- | ---: | --- | --- |
+| `$00..$16` | 23 | Direct byte copies | Party offsets `$11`, `$13`, `$5F..$61`, alternating `$66..$84`, and `$94..$95` |
+| `$17..$31` | 27 | Nine groups of three packed bytes | 36 bytes from `$96..$B9`; low-six-bit payloads plus the separate accumulated bits described by the routine |
+| `$32..$34` | 3 | Direct byte copies | Party tail `$BA..$BC` |
+| `$35` | 1 | Level shifted left once | Party offset `$0E` |
+| `$36..$38` | 3 | Direct-page accumulator copies | Three `$85:CBD2` child-produced stat-bit bytes |
+| `$39` | 1 | Accumulated equipment-related bit byte | Loop reading odd offsets `$67,$69,...,$73` |
+| `$3A` | 1 | Four source values combined into pairs | Offsets `$12,$14,$26,$28` |
+| `$3B` | 1 | Four source values combined into pairs | Offsets `$75,$77,$7D,$7F` |
+| `$3C` | 1 | Three source values combined with status bits | Offsets `$81,$83,$85` and status byte `$0F` |
+
+The resulting member bases and inclusive output ranges are:
+
+| Member call order | Payload-relative range |
+| ---: | --- |
+| 0 | `$01F4..$0230` |
+| 1 | `$0231..$026D` |
+| 2 | `$026E..$02AA` |
+| 3 | `$02AB..$02E7` |
+| 4 | `$02E8..$0324` |
+| 5 | `$0325..$0361` |
+| 6 | `$0362..$039E` |
+
+This closes the per-member cursor accounting and joins all seven calls to the existing `$01F4..$039E` aggregate. It does not establish semantic names for the 36 six-bit fields or the accumulator bits, nor does it provide authored member values. The remaining `$0411..$0434` span is outside every listed per-member range and remains checksum-covered but unwritten/unread by these serializer routines.
+
 ### Synthetic checksum coverage of the trailing 36 bytes
 
 `tools/save_record_checksum_tail_test.c` invokes the extracted `$85:DE6C` helper with a `$0435` length on a synthetic 24-bit bus. Starting from a zeroed payload, it sets each byte at offsets `$0411..$0434` individually and requires the result to differ from baseline. All 36 bytes affect the checksum. Five additional checks confirm the routine preserves A, X, Y, DBR and stack in this fixture; 41 checks pass under strict C11 warnings-as-errors compilation.

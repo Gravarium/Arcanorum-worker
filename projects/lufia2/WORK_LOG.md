@@ -1481,3 +1481,7 @@ Confirmed the latest report commit `e10ffbe` exists on the remote `codex/lufia2-
 ## Unannotated event handler targets
 
 Joined the 17 enum constants with no byte-ID comments to their pinned handler addresses and native dispatcher families. Fourteen are explicitly routed by `EventScriptOpcode` to region, area, copy-record, party-refresh, or scene-control helpers; three enter through its actor/object fallback and are selected in `Lufia2EventActorOpcode`. Added a dedicated inventory and cross-linked it in the event coverage and README. Handler target addresses do not reveal script byte IDs; the `$80:E5A4` ROM pointer payload and authored script reachability remain unknown. Source-only documentation; no test run.
+
+## Save party cursor ledger
+
+Followed `$85:CA22` pack and `$85:C754` unpack X movement. Each of seven party records consumes exactly `$3D` bytes, with source-group ranges from raw HP/MP/experience/equipment/saved bytes through the six-bit groups, three-byte tail, level, stat accumulators and high-pair bytes. Absolute payload-relative ranges are `$01F4..$0230`, then stride `$3D` through `$0362..$039E`; they agree with the existing 427-byte total. Updated the save report and persistence coverage. Semantic field names and the checksum-covered `$0411..$0434` gap remain open; source-only documentation, no test run.

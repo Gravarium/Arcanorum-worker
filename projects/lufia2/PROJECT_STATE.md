@@ -712,3 +712,8 @@ The `$83:C1B4` function metadata explicitly labels DP/DB as dynamic and notes th
 ## Unannotated event handler targets
 
 Joined all 17 `EventOpcodeHandler` constants without byte-ID comments to their pinned target addresses and dispatcher family. Fourteen are handled by explicit `EventScriptOpcode` branches; three are selected by `Lufia2EventActorOpcode` after the fallback. See [the route table](research/event-opcode-unannotated-handler-routing.md). The target addresses do not reveal the original script-byte values; the `$80:E5A4` table payload and authored script reachability remain open.
+
+
+## Save party output cursor
+
+Traced the seven pack/unpack calls to exact output ranges. Each writes/reads `$3D` bytes, with the first at `$01F4..$0230` and the seventh at `$0362..$039E` relative to `$7E:3BC8`. Operation/source segments are recorded in the [save report](research/game-save-sram-and-state-separation.md). This closes the party cursor arithmetic, not the semantic labels for all packed fields or the trailing `$0411..$0434` gap.
