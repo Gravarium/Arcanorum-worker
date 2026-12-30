@@ -139,7 +139,7 @@ build/lufia2-item-inventory-consume-test
 
 ## Reproducible saved per-item counter checks
 
-`tools/item_packed_count_test.c` runs `$82:FC97` with synthetic item IDs and counter bytes. Its 7 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, and stack restoration. It does not establish the counter's original gameplay meaning or use ROM item values.
+`tools/item_packed_count_test.c` runs `$82:FC97` with synthetic item IDs and counter bytes. Its 9 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, ordinary subtraction, synthetic low-nibble underflow, and stack restoration. The helper has no lower-bound guard; caller reachability of over-decrement is unknown. It does not establish the counter's original gameplay meaning or use ROM item values.
 
 From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
 

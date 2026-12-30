@@ -42,6 +42,19 @@ static int Increment(const Lufia2Memory *memory, Lufia2CpuState *cpu,
     return 1;
 }
 
+static int Decrement(const Lufia2Memory *memory, Lufia2CpuState *cpu,
+                     unsigned item_id, unsigned amount) {
+    cpu->x = (uint16_t)item_id;
+    cpu->accumulator = (uint16_t)amount;
+    const Lufia2ExecutionResult result =
+        Lufia2ItemDecrementPackedCount(memory, cpu);
+    if (result.flow == LUFIA2_EXECUTION_RETURNED)
+        return 0;
+    fprintf(stderr, "decrement item=%u amount=%u flow=%u\n",
+            item_id, amount, (unsigned)result.flow);
+    return 1;
+}
+
 int main(void) {
     TestBus bus = {calloc(1u, 1u << 24)};
     if (!bus.bytes)
@@ -97,6 +110,22 @@ int main(void) {
         return 1;
     if (ExpectByte(&bus, "zero amount preserves both nibbles",
                    PACKED_COUNT_BASE + 5u, 0x6cu))
+        return 1;
+    ++checks;
+
+    bus.bytes[PACKED_COUNT_BASE] = 0xa9u;
+    if (Decrement(&memory, &cpu, 0u, 4u))
+        return 1;
+    if (ExpectByte(&bus, "decrement subtracts selected nibble",
+                   PACKED_COUNT_BASE, 0xa5u))
+        return 1;
+    ++checks;
+
+    bus.bytes[PACKED_COUNT_BASE] = 0xa5u;
+    if (Decrement(&memory, &cpu, 0u, 6u))
+        return 1;
+    if (ExpectByte(&bus, "synthetic low-nibble underflow wraps",
+                   PACKED_COUNT_BASE, 0xffu))
         return 1;
     ++checks;
 
