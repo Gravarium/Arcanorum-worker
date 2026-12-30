@@ -905,7 +905,7 @@ Joined the outer title state `$00` to the empty-slot route. The `$82:E746` listi
 
 Confirmed the outer title entry in the checked-in USA listing: it clears DP `$30` and `$31`, then calls `$82:E746`; state `$00` therefore selects `$82:E75D` from the mapped inline table. The code after that call remains outside this specific new-game continuation map.
 
-Traced the title empty-slot return into `Lufia2FieldBeginSessionSetup` at `$83:ACB7`. Its `$7E:0B51` result bit `$80` selects resume versus destination; the four save-slot index values `$00..$03` clear that bit, then also clear bit `$02`, selecting map ID 3, parameter 2, position 3. `PrepareSessionMap` reaches `Lufia2FieldRunLoop` at `$83:8000`. Kept the map name, direct default-record initializer reachability, and ROM/runtime parity unresolved.
+Traced the title empty-slot return into `Lufia2FieldBeginSessionSetup` at `$83:ACB7`. Bit `$80` of `$7E:0B51` selects resume versus destination; all four save-slot index values `$00..$03` clear it. Destination mask `$02` is clear only for indices `$00/$01`, selecting map ID 3, parameter 2, position 3; indices `$02/$03` select map `$68` with the same parameter and position. `PrepareSessionMap` reaches `Lufia2FieldRunLoop` at `$83:8000`. Map names, the reason for the split, direct default-record initializer reachability, and ROM/runtime parity remained unresolved. The original note incorrectly said all four indices selected map 3; corrected in the later session-destination follow-up.
 
 Updated the startup/session report with the map-3 position lookup: destination X `$03` is a scene-record selector passed to `$80:C05C` on the reload-bit-0 path, not a confirmed tile coordinate. The map-3 header/record bytes are absent, so the first tile remains unknown even though the path reaches `$83:8000`.
 
@@ -1520,3 +1520,8 @@ Resolved the `$80:93FE` child in the result-zero finalizer as `Lufia2PlaySong`. 
 ## Battle reward-scaling gate
 
 Replaced the vague “battle-state bit” note with the exact source predicate in `$81:D9E1`: `(WRAM $7E:0B51 & $03) != 0` gates independent EXP/gold scaling. The 24-bit values double once, double again only if the first shift does not carry, and clamp. Cross-referenced existing `$0B51` save/session writers and readers; byte meaning and the value at all battle-result call sites remain unresolved. Updated the reward report and coverage; no ROM/runtime check.
+
+
+## Corrected empty-slot destination split
+
+Rechecked `$83:AD80` against the four-slot index domain and found the previous note incorrectly treated `$02` as clear for all values `$00..$03`. The exact test is mask `$02`: indices `$00/$01` select map `$03`; `$02/$03` select map `$68`; both share parameter 2 and destination-X selector 3. Corrected the save/session and startup reports plus coverage. The map names and reason for the split remain unknown. Source-only correction; no ROM/runtime validation.
