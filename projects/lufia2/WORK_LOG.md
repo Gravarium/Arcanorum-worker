@@ -1404,3 +1404,7 @@ Added `tools/party_clear_equipment_test.c` to run `$82:FD15` against a synthetic
 ## Packed-counter producer census
 
 Joined every native-C direct use of `$82:FC97` with its input amount, item-ID source, and immediate mutation sequence: shop sale, inventory discard, equipment discard, clear-all equipment, and the gated Capsule-feed branch. The sale route is confirmed as feeding the shop's mode-3 stock count; other count producers still lack evidence for their visible purpose. Documentation-only; no test run.
+
+## Packed-counter menu-clear address correction
+
+Rechecked the 233-byte `$FF` fill against `src/menu/menu_main_dispatch.c` and the function index. It is the list-index-6 branch inside `MenuMainShortcut`, reached from `$82:A432` (`Lufia2MenuRunMainInput`) only after the shortcut setting is nonzero and DP `$46` has bit `$20` set; the path calls `$82:80953B` before writing. `$82:A4BE` is separately indexed as `Lufia2MenuDispatchMainSelection` and dispatches the selected item through the inline table. Corrected the report and storage ledger to distinguish these paths. This supersedes earlier work-log entries that attributed the fill to `$82:A4BE`; documentation-only, no test run.
