@@ -58,6 +58,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Party equipment modifier rebuild](research/party-equipment-modifier-rebuild.md)
 - [Equipment and inventory transfer paths](research/equipment-inventory-transfer-paths.md)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
+- [Item record flag consumers](research/item-record-flag-consumers.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
 - [Inventory discard synthetic harness](tools/item_inventory_discard_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)

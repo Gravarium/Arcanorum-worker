@@ -27,7 +27,7 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 
 | Offset | Confirmed use in source | Boundary |
 | --- | --- | --- |
-| `+$0D` | Item flags: discard path tests bit `$20`; pending-item use tests bit `$40` or `$01` depending on context; shop logic tests bit `$02`. | Bits are context-dependent; complete bit meanings and interactions are not established. |
+| `+$0D` | Item flags: bit `$20` blocks inventory discard and shop sale; pending-item use tests bit `$40` or `$01` depending on context; shop paths test bit `$02`; `$82:F893` tests bit `$08` for an equipped item's record. | These are raw consumer gates, not a complete bit schema; see the [flag consumer report](item-record-flag-consumers.md). Complete meanings and interactions remain open. |
 | `+$0F` | Pending-item code tests zero/nonzero before following an item effect path. | The effect-code meaning and all consumers remain open. |
 | `+$0x12` | Shop preparation reads a 16-bit value and passes it to the price calculation helper. | The unit/formula and whether every item uses this field the same way are unconfirmed. |
 | `+$0x14` | Low byte of item record word 7; equipment-kind routine shifts its mask until the first set bit and returns that bit index. | Concrete equipment-class names require table data. |
