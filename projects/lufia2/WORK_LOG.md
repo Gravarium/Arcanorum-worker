@@ -1726,3 +1726,7 @@ Checked the pinned platform CMake test block and root targets for isolated reset
 ## Arek/Daos opaque-asset string scan
 
 Added `tools/scan_arek_binary_assets.py` for repeatable raw ASCII searches of selected opaque project asset files. Against the pinned upstream subtree it scanned 22 files (3,506,133 bytes) and found no raw `arek`, `arec`, or `daos` byte strings. The report now records the command and explicitly limits this result: BPS payloads, encoded text, numeric script IDs, and image pixels are not decoded by this check. No ROM/runtime conclusion is added.
+
+## Shrine resource and event index domains
+
+Cross-checked the Arek/Daos asset identifiers against the map-install and event-base consumers. Normal event bases use `map_id * 3` at `$8F:8000`; primary field map resources use `map_id * 2 + $3F`, with a separate optional second-section resource lookup. The `0x126–0x12A` shrine identifiers are therefore not direct map IDs and cannot be searched as event-table indices. Added this boundary and required ROM crosswalk evidence to the Arek/Daos inventory; no per-map shrine trigger or character content is inferred.

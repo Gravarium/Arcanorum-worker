@@ -77,3 +77,14 @@ python3 projects/lufia2/tools/scan_arek_binary_assets.py
 ```
 
 **Evidence class:** confirmed raw ASCII absence in the selected checked-in opaque files only. **Validation:** tool run against the pinned checkout; no ROM/runtime check.
+
+## Map-ID versus resource-ID boundary
+
+The five `0x126–0x12A` values listed by the shrine graphics/import notes are **resource IDs**, not direct map IDs. The source has independent index calculations for those domains:
+
+- `Lufia2FieldInitializeMapEvents` indexes the map event-base table at `$8F:8000` with `map_id * 3` (two-byte offset plus bank byte).
+- `Lufia2FieldLoadMapResources` calculates the primary map resource index as `map_id * 2 + $3F`; when a second map section is present, it resolves another resource from a separate section-flag path beginning at `$0162`.
+
+Therefore a shrine resource number cannot be substituted directly for the map ID in the event-base table. A reliable Daos-shrine script search still needs the exact ROM's map-ID → resource/header rows and `$8F:8000` rows, then the loaded header/object records and event-list keys. The checked-in `lufia2.l2rooms` asset is host widescreen metadata and has not been validated against the exact ROM, so it does not supply that crosswalk. This closes a potential category error; it does not identify any particular shrine event or prove an Arek scene exists.
+
+**Evidence class:** the two index formulas and their distinct consumer tables are source-confirmed; resource-to-map assignments and per-map event pointers remain data-dependent. **Validation:** static source inspection only; no ROM or runtime comparison.
