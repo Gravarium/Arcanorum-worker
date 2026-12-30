@@ -880,3 +880,7 @@ Follow-up cross-reference found `$81:E7A5` only at the action-message call site 
 ## Battle message buffer producer inventory
 
 Searched the complete pinned source/listing for the battle text buffer at `$7E:1269`. Mapped source-confirmed writes by `$85:9150`, `$85:94E7`, `$85:9510`, `$85:9532`, `$85:9578`, and `$85:95C6`, with representative status, action-name, indexed-result, and special-action call paths. This shows `$1269` is shared transient message storage rather than one message-ID slot. Linked the inventory from the renderer report; exact ROM-resident text and all authored caller/data joins remain open.
+
+## Validation availability check
+
+Rebuilt the separate workspace checkout at the identical pinned root commit with `cmake --build build/linux --parallel 2` (exit 0). `ctest --test-dir build/linux --output-on-failure` reports no registered tests. Ran the archive utility suite: all 9 Python tests pass for opcode-table and L2RD inventory tools. No local C4F1/action-message parser fixture was found, so these checks do not validate native message parsing or ROM behavior; the upstream `DECOMP_STATUS.md` metrics remain separately attributed.
