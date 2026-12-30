@@ -137,6 +137,19 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-item-inventory-consume-test
 ```
 
+## Reproducible saved per-item counter checks
+
+`tools/item_packed_count_test.c` runs `$82:FC97` with synthetic item IDs and counter bytes. Its 7 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, and stack restoration. It does not establish the counter's original gameplay meaning or use ROM item values.
+
+From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-item-count-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-item-count-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_packed_count_test.c build/lufia2-item-count-tests/liblufia2_decomp.a -o build/lufia2-item-packed-count-test
+build/lufia2-item-packed-count-test
+```
+
 
 ## Reproducible battle action-record pointer checks
 
