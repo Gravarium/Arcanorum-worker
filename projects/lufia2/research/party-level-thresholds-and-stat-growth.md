@@ -36,3 +36,9 @@ The exact user-visible meaning of all encoded return values and cache-repair beh
 - Whether all encoded level/status values and threshold cache cases have been traced from every caller.
 - Complete capsule level and growth behavior is separate and remains in the capsule reports.
 - No table values were extracted from a mounted original ROM and no runtime level-up fixture was executed.
+
+## Synthetic level-threshold boundary checks
+
+Added `tools/party_experience_cap_test.c` against `Lufia2PartyExperienceForLevel`. With a synthetic 24-bit bus, it exercises every encoded level from `$62` through `$FF`; each produces the fixed 24-bit experience cap `$98967F` and returns with the tested X, DBR and stack values restored. This covers the cap branch across its entire encoded input range and does not establish that levels `$64..$FF` are reachable in normal play.
+
+A separate level-1 fixture supplies an artificial big-endian start step `$1400` and verifies the routine's byte exchange and fixed-point conversion produce threshold 10 after the source subtraction. This validates the operation path with synthetic data, not an original member curve. The strict C11 warnings-as-errors build passed **795 checks** total. No ROM table or gameplay runtime was used.

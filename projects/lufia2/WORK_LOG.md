@@ -928,3 +928,7 @@ Searched the pinned decompilation's C sources and public headers for `Lufia2Send
 ## Music sample-list bound and count trace
 
 Followed `MusicLoadSamples` around the tested cache helpers. Source layout declares a 32-byte sample list and 32-byte cache. The first pass stops at the first high-bit entry or index 32; the second starts there and stops on `$FF` or index 32. The two-byte count at DP `$58..$59` is cleared in both bytes and read as X16, but increments only its low byte in M8 on a lookup hit absent from cache; the input bound caps it at 32. Since reverse lookup scans all cache slots marked `$FF`, a lookup value `$FF` would look already cached; whether that value occurs in original lookup data is unknown. Recorded bounds and evidence limits in the audio report, coverage and project state. Static source analysis only; no ROM/SPC run.
+
+## Party experience cap boundary harness
+
+Added `tools/party_experience_cap_test.c`. It invokes the extracted experience-threshold function for every encoded level `$62..$FF` and verifies the 24-bit cap `$98967F` plus X/DBR/stack restoration. A level-1 fixture with a synthetic start step `$1400` checks the byte-exchanged fixed-point result of 10. Strict C11 warnings-as-errors compilation and execution passed: 795 checks. Updated the level report, README, coverage and project state. The fixtures do not establish original growth-row values or whether high encoded levels are reachable in play.

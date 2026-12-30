@@ -366,3 +366,16 @@ cmake --build build/lufia2-music-cache-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/music_sample_cache_test.c build/lufia2-music-cache-tests/liblufia2_decomp.a -o build/lufia2-music-sample-cache-test
 build/lufia2-music-sample-cache-test
 ```
+
+## Reproducible party experience threshold checks
+
+`tools/party_experience_cap_test.c` calls the extracted party threshold routine with synthetic memory. It checks every encoded level `$62..$FF` for output `$98967F` and verifies X, DBR and stack restoration. A level-1 fixture checks the start-step byte exchange and fixed-point threshold result with a synthetic step. All 795 checks passed; this does not validate original growth-table contents or gameplay reachability.
+
+From the archive checkout root after initializing submodules:
+
+```sh
+cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-party-experience-tests -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
+cmake --build build/lufia2-party-experience-tests --parallel 2 --target lufia2_decomp
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_experience_cap_test.c build/lufia2-party-experience-tests/liblufia2_decomp.a -o build/lufia2-party-experience-cap-test
+build/lufia2-party-experience-cap-test
+```
