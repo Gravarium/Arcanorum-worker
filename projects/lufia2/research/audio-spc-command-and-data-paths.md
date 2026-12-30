@@ -68,6 +68,16 @@ The shared `$80:953B` command helper has several distinct source-level inputs. A
 
 The shared command routine accepts only A values below `$8F`; accepted values go to `$2140`, followed by mode 4 on `$2142/$2143` and the reply wait. This joins several producer contracts to the same hardware boundary without assigning a semantic name to any byte or implying the wrappers are all used in authored game data. The search covered C source and public headers at the pinned revisions. It cannot rule out indirect dispatch, assembly-only callers, or runtime table references. No ROM-backed script or SPC run was available.
 
+## CONFIG sound-setting dispatch
+
+The normal CONFIG sound-option route is distinct from the bad left-table misdispatch to the spell sorter:
+
+- In `$82:BF13` (`Lufia2MenuRunOptionsScreen`), the selected option row is dispatched through the inline table. Correct target `$82:BFAD` makes `ChangeOption` read `WRAM_UNK_7E0B54`, XOR it with `1`, and store the toggled byte.
+- After that store, `$82:BFAD` calls `$80:9623` (`Lufia2SoundDriverWrite0D`) with the toggled value still in A. The helper writes A to `$2140`, writes driver mode `$0D` to `$2142` and mirrored `$2143`, then waits through child `$80:9A0A` before returning.
+- The options routine refreshes its screen after the child returns. The low bit's exact user-facing label is not assigned here; the table supplies only a text pointer and the report avoids inferring the option's audible meaning.
+
+This source route shows the intended sound-setting update and driver request. The erroneous MUSIC-left table target `$82:B3AD` bypasses this `ChangeOption` path when the correction is off. No original-ROM option interaction, SPC handshake, or audible result was tested in this workspace.
+
 ## Sample-list bounds and cache-count invariant
 
 The list region begins at `$7E:2052` and is declared as 32 bytes. `MusicLoadSamples` keeps X in 16-bit mode and uses two bounded passes over that same region. The first pass begins at index 0 and sends each entry with bit 7 clear as a fixed resource, incrementing the resource ID from `$20`. It stops on the first high-bit entry or when X reaches 32. If X reaches 32 without seeing a high-bit entry, it returns after the fixed pass. Otherwise, the second pass starts on that high-bit entry, checks `$FF` before masking it, and increments X after each processed byte until `$FF` or index 32. Thus the source C loop does not need to read a 33rd list byte.

@@ -1254,3 +1254,8 @@ A complete caller check found a non-spell indirect route to `$82:B3AD`. The pinn
 ## CONFIG dispatch DP `$2A` inheritance
 
 Traced the option screen at `$82:BF13` and inline dispatch at `$82:803D`. Row handlers use `$82:BF4F`/`$82:BF5B`; dispatcher scratch is DP `$5D`, `$5F`, and `$60`. These recovered local routines do not initialize DP `$2A` before dispatch, so the malformed call to `$82:B3AD` inherits it. Its value from the complete options-entry caller chain is still unknown; no exact overwrite/corruption range is asserted. Also recorded that the upstream note's `$82:BF3F` CONFIG address is distinct from `$81:BF3F` battle-item handler. Corrected stale wording in spell report and documented the new trace. No test or ROM/runtime check was available.
+
+
+## CONFIG sound-setting command path
+
+Joined the corrected option target `$82:BFAD` to the SPC port request. `ChangeOption` toggles bit 0 at `$7E:0B54`, calls `$80:9623` with that byte, and `Lufia2SoundDriverWrite0D` writes the value to `$2140`, sends mode `$0D` to `$2142/$2143`, then waits via `$80:9A0A`. The exact setting label/audible interpretation and SPC response timing remain open. Updated audio report and coverage; no ROM/runtime check or extra test.

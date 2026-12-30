@@ -636,3 +636,8 @@ Cross-checked `$82:B3AD` call coverage against the pinned upstream assembly and 
 ## CONFIG misdispatch inherited direct-page pointer
 
 Traced the malformed CONFIG path into `$82:B3AD`. `$82:BF13` (`Lufia2MenuRunOptionsScreen`) dispatches selected rows through `$82:BF4F`/`$82:BF5B`; `Lufia2MenuDispatchInlineTable` stages the inline table pointer/target in DP `$5D/$5F/$60`, not `$2A`. Neither recovered local routine writes `$2A` before handing off to the selected target. The bad MUSIC-left row therefore enters the sorter with inherited DP `$2A`; prior callers and child setup do not yet establish its exact value. The sorter then uses that word as its 36-slot list base, so any precise corruption extent is unknown. Address note: upstream feature notes call `$82:BF3F` the CONFIG dispatcher, distinct from `$81:BF3F`, which the binding inventory identifies as battle item-command code. Spell report updated to remove a stale unresolved-first-open note and to record this distinction. Source-only trace, no ROM/runtime validation.
+
+
+## CONFIG sound setting to SPC port request
+
+Traced the correct `$82:BFAD` CONFIG sound target alongside the misdispatch. It toggles bit 0 of `$7E:0B54`, passes the new byte to `$80:9623` (`Lufia2SoundDriverWrite0D`), writes that byte to `$2140`, publishes mode `$0D` to `$2142/$2143`, then waits through `$80:9A0A` before options refresh. Exact audible meaning, original-ROM interaction, and SPC timing remain unverified. Updated audio report and coverage. Source-only trace; no additional test was needed.
