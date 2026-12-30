@@ -1618,3 +1618,7 @@ Refreshed the cached full host executable with `cmake --build build/audit-linux-
 ## Battle item-list raw record consumers
 
 Confirmed the `$81:BF3F` battle item-command builder loads records through `$81:F1C5`, then emits raw record bytes `+$10` before the name and `+$0F` after quantity/unit output to `$2118` (`SNES_WMDATA`); byte `+$0D` supplies a high-bit gate for the first stream byte. Updated the item-record report, coverage, and project state. The PPU stream's visual interpretation and field semantics remain unknown because the authored item bytes and decoded tilemap are unavailable. Documentation-only; no tests or runtime were run.
+
+## Battle item action record consumers
+
+Extended the source consumer census from the item-list builder into battle action handling. `RunItemAction` loads the record, routes byte `+$30` into battle effect state, and selects word `+$16` only when word `+$18` is zero before message construction. The alternate item-parameter route in `$81:AE0F` reads and shifts `+$30` before effect playback. Updated the item-record report, coverage, and project state; item table values, message contents, and effect mappings remain unknown. Documentation-only; no tests or runtime were run.

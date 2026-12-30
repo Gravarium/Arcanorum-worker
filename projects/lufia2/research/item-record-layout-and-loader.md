@@ -34,9 +34,11 @@ Offsets below are relative to `WRAM_RECORD_BUFFER` (base `$0B77`). They describe
 | `+$0x12` | Shop preparation reads a 16-bit value and passes it to the price calculation helper. | The unit/formula and whether every item uses this field the same way are unconfirmed. |
 | `+$0x14` | Low byte of item record word 7; equipment-kind routine shifts its mask until the first set bit and returns that bit index. | Concrete equipment-class names require table data. |
 | `+$0x15` | High byte of item record word 7; ANDed with a member mask for equipment eligibility and shop preview. | Character-bit meanings require table data. |
-| `+$0x16` | A 16-bit value is loaded into Y and used with bank $96 in menu item application. | Treat as a script/data reference used by the caller; the global record schema is not fully proven. |
+| `+$0x16` | A 16-bit value is loaded into Y and used with bank $96 in menu item application; the battle item handler also reads it as a fallback word when `+$18` is zero. | Treat as caller-specific script/data references; the global record schema and exact pointer target are not fully proven. |
+| `+$0x18` | The battle item handler reads this 16-bit word and passes it to the message-building routine; if zero, it reads `+$16` instead. | This establishes a primary/fallback selection in this battle path, not the contents or rendered wording. |
 | `+$0x1E` through `+$0x2B` | Seven consecutive 16-bit values feed party equipment modifier accumulation and equipment comparison. | Their semantic stat labels and actual item values remain open. |
 | `+$0x1C` | Battle item and equipment script setup loads this value as a relative offset from the item record pointer in bank $96; the battle-item path selects a fallback script when it is zero. | The menu item-use path uses a separate field at `+$0x16`; opcode meanings remain open. |
+| `+$0x30` | Battle item action reads this byte after loading an item and routes its adjusted value into the battle effect state; an alternate attack route reads and shifts the same byte before effect playback. | The byte's table values and concrete effect/animation mapping are unavailable. |
 
 The item name and decoded fields share a scratch region in WRAM but use separate base offsets: the name starts at $0B77, and decoded fields start at $0B84. Do not treat the scratch buffer as a permanent per-item object.
 
@@ -46,9 +48,13 @@ The item name and decoded fields share a scratch region in WRAM but use separate
 
 The source does not name these fields' visual roles, and this pass does not decode the resulting tilemap stream or inspect item table values. Classify them only as bytes consumed in the battle command-list output path; no item category, icon, effect, or equipment name is inferred from the write order.
 
+### Battle item action record consumers
+
+`RunItemAction` in `battle_action_handlers.c` loads the selected item, reads decoded byte `+$30`, adjusts it, and stores the result in the battle effect work byte. It then reads the 16-bit words at `+$18` and `+$16`; a zero `+$18` selects `+$16` before the value is passed to the message builder. `Lufia2BattleBeginItemAction` also reads `+$30` for its item-parameter route and shifts the byte before effect playback. These reads establish use and branch order, not the names of effects or message text. The menu application's `+$16` consumer remains a distinct caller path and is not presumed to share the battle meaning.
+
 ## Safe conclusions versus unknowns
 
-**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, the listed field consumers, and the battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`.
+**Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, the listed field consumers, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item handler reads of `+$16`, `+$18`, and `+$30`.
 
 **Unknown:** exact commercial table bytes, every field's meaning, all flag bit semantics, whether optional-word omissions have defined defaults in every consumer, and original-runtime parity.
 
