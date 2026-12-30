@@ -78,6 +78,42 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory, const char *name,
     return ok;
 }
 
+static int RunMovingCase(Bus *bus, const Lufia2Memory *memory, const char *name,
+                         uint8_t mode, uint8_t motion_state, uint8_t target_x,
+                         uint8_t target_y, uint8_t arrival_x, uint8_t arrival_y,
+                         uint8_t expected_arrival) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    bus->bytes[MOTION_MODE] = mode;
+    bus->bytes[MOTION_STATE] = motion_state;
+    bus->bytes[ARRIVAL_X] = arrival_x;
+    bus->bytes[ARRIVAL_Y] = arrival_y;
+    bus->bytes[ARRIVAL_FLAG] = 0x55u;
+    bus->bytes[TARGET_X_DP] = target_x;
+    bus->bytes[TARGET_Y_DP] = target_y;
+    bus->bytes[0u] = 0x7fu;
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x86u;
+    cpu.data_bank = 0x86u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.carry = 1u;
+    const Lufia2ExecutionResult result = Lufia2WorldMapCheckMovingArrival(
+        memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == (expected_arrival ? 0x869ad8u : 0x869adau) &&
+        cpu.carry == expected_arrival &&
+        bus->bytes[ARRIVAL_FLAG] == (expected_arrival ? 0xffu : 0x55u) &&
+        bus->bytes[0u] == (expected_arrival ? 0u : 0x7fu) &&
+        cpu.stack == 0x1ff0u;
+    if (!ok) {
+        fprintf(stderr, "%s: flow=%u pc=$%06X carry=%u flag=$%02X dp0=$%02X\n",
+                name, (unsigned)result.flow, (unsigned)result.pc, cpu.carry,
+                bus->bytes[ARRIVAL_FLAG], bus->bytes[0u]);
+    }
+    return ok;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -104,12 +140,20 @@ int main(void) {
     checks += (unsigned)RunCase(&bus, &memory, "stop before state check",
         0u, 0u, 1u, 2u, 1u, 2u, 0x55u, 0x869ac2u,
         0x869ac2u, 1u, 0x55u, 0x7fu, 0x869ac2u);
-    if (checks != 7u) {
-        fprintf(stderr, "world-map stopped-arrival checks: %u/7 passed\n", checks);
+    checks += (unsigned)RunMovingCase(&bus, &memory, "moving mode 2 matches",
+        2u, 0u, 4u, 5u, 4u, 5u, 1u);
+    checks += (unsigned)RunMovingCase(&bus, &memory, "moving mode 3 remains active",
+        3u, 0u, 4u, 5u, 4u, 5u, 0u);
+    checks += (unsigned)RunMovingCase(&bus, &memory, "moving mode 1 wraps nonzero",
+        1u, 0u, 4u, 5u, 4u, 5u, 0u);
+    checks += (unsigned)RunMovingCase(&bus, &memory, "moving mode 2 with state active",
+        2u, 1u, 4u, 5u, 4u, 5u, 0u);
+    if (checks != 11u) {
+        fprintf(stderr, "world-map arrival checks: %u/11 passed\n", checks);
         free(bus.bytes);
         return 1;
     }
-    printf("world-map stopped-arrival checks: %u passed\n", checks);
+    printf("world-map arrival checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;
 }

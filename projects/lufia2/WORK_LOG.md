@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Add moving-arrival entry cases
+
+Extended the arrival harness to execute `$86:9AB1` as well as `$86:9AB8`, then renamed it `world_map_arrival_test.c`. Eleven synthetic cases pass, including moving mode `$02` match, mode `$03` nonmatch, mode `$01` 8-bit wrap, and a nonzero state gate. The aggregate runner remains at 58 C harnesses plus resource smoke (59 total programs). This confirms source behavior only; authored mode values, caller timing, and ROM/runtime behavior remain open.
+
 ## 2026-12-30 — Trace stopped world-map arrival
 
 Added the arrival report and `tools/world_map_stopped_arrival_test.c` for the real `$86:9AB8` stopped-arrival path. Seven synthetic cases pass: mode/state/coordinate gates, success flag and DP writes, carry/return path, and boundary stops. The aggregate runner passes 58 strict-warning C harnesses plus resource smoke (59 C programs total). The paired moving-arrival entry, authored motion values and real-time cadence remain unverified; no ROM/runtime data was used.
