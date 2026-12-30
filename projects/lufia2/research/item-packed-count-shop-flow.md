@@ -63,6 +63,10 @@ The source-level reads/writes located for this region are:
 
 This is an inventory of explicit source references and declared spans, not proof against computed writes or indirect table-driven accesses. The region is reused across native item-count, save, and menu-buffer phases.
 
+## Search coverage for this address
+
+A repeatable search of the pinned `lib/lufia2-decomp/src` for `WRAM_UNK_7FF080` and `7ff080` found references in seven files, all accounted for above: the counter read/modify/write helpers, menu-screen count reader, menu-context snapshot reader, menu-record restore writer, main-menu list-index-6 fill, save-restore base selector, and the WRAM declaration. Save-pack reads the same counter region through `LUFIA2_SAVE_PACKED_ITEM_COUNTS` and the shared save-copy helper, so that path does not appear under the address symbol in `save_state_pack.c`. The checked-in USA listing has seven explicit `$7FF080,X` instructions matching these native routines. This narrows the direct named/literal access inventory; it cannot detect address construction through arbitrary arithmetic, generic memory-copy services, LLE code, or data-driven pointers.
+
 ## Synthetic validation
 
 [`tools/item_packed_count_test.c`](../tools/item_packed_count_test.c) now drives the increment/decrement helpers, the direct `$82:FC7D` reader, and `$82:E433` owned-item list builder using synthetic memory. Its 17 checks cover nibble selection, neighbor preservation, saturation/clamping, maximum item ID, zero amount, ID-zero write/read asymmetry and list omission despite a nonzero stored nibble, subtraction and underflow behavior, a direct read, sparse list inclusion, `(count << 9) | id` packing, termination, emitted-entry count, and stack restoration. This verifies the pinned decomp path on fixtures; it does not validate original shop data, the full shop control loop, or game runtime.
