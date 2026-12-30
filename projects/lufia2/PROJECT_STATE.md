@@ -2,7 +2,7 @@
 
 ## Latest bounded work
 
-- Fresh workspace recheck: `cmake --build build/audit-linux-runtime-gl --parallel 3` completed, `Lufia2Recomp` is an x86-64 ELF with no missing shared libraries, the aggregate runner passed 48 C harnesses plus resource smoke, and all 41 archive Python tests passed. This is a refresh/check of the configured host build, not a clean configure or original-ROM/runtime validation.
+- Fresh workspace recheck: the aggregate runner now passes 49 C harnesses plus resource smoke (50 executables). The previous workspace refresh rebuilt the configured `build/audit-linux-runtime-gl` tree, identified `Lufia2Recomp` as an x86-64 ELF with no missing shared libraries, and passed all 41 archive Python tests. The new VM harness is synthetic source-helper coverage; this is not a clean configure or original-ROM/runtime validation.
 
 - Corrected the primary field-resource index from the earlier mistaken `map_id * 2 + $3F` to the source-backed `map_id * 3 + $3F`. Event bases use a different three-byte table at `$8F:8000`; the two identifier domains must remain separate.
 - Added `tools/rom_map_event_index.py`, which extracts map parameter, event base, header pointer, primary resource and optional second-section fields from a 2.5 MiB LoROM image, with optional 512-byte copier-header handling and an SHA-256 comparison to the asset's intended reference. The exact ROM is still absent under `/workspace`, so no retail rows were extracted.
@@ -852,6 +852,8 @@ Added `tools/spell_menu_stable_partition_test.c` around the actual spell-member 
 ## Enemy battler-script route
 
 Added `tools/battle_enemy_script_route_test.c` around `$81:B1C9` and `$81:B1A3`. It invokes actual battler-pointer lookup `$81:C5CF`, character pointer helper `$81:FCE2`, and relative-script adapter `$81:FAC9`. Synthetic battler offset `$4567` plus character key `$37` resolves to VM pointer `$96:EB27`; zero battler offset selects `$85:EF20`. Configured offset `$0102` plus base `$A000` selects `$96:A102`; configured zero selects `$85:EF20`. All four cases pass with expected return and CPU state. This is a controlled source-call-chain check, not an authored enemy AI/record/script result. Aggregate suite has 48 C harnesses plus resource smoke.
+
+Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$85:B452` interpreter with synthetic `$28,$00` bytes and table entries, then checks the action request `$7F:F454=1` / `$7F:F456=0` and clean end return. This shows one handler from VM dispatch through its output fields, with the CPU stack, DBR and widths restored. It does not validate authored streams or retail table values. The aggregate runner now passes 49 C harnesses plus resource smoke; the exact VM entry/cursor precondition is recorded in the [action-request report](research/battle-script-action-requests.md).
 
 ## Enemy script table data boundary
 

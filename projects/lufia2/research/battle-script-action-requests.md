@@ -63,6 +63,12 @@ One later route reinforces that distinction. In `Lufia2BattlePrepareAction` at `
 
 The request record is read by battle action preparation/dispatch routines. The dispatcher masks action type to five bits and selects a handler from its pointer table. For a selected action, the target-preparation path then copies and updates per-target action work before calling the target-application routine. The available source establishes this chain, but does not show that the script request record itself directly contains HP change, hit chance, variance, or status chances.
 
+## Synthetic VM-to-request trace
+
+Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$85:B452` interpreter with two synthetic stream bytes: `$28` followed by `$00`. The fixture seeds the VM's direct-page cursor at `$00:8000` / bank `$96`, sets the script jump origin, and installs only the two handler-table entries needed for this stream (`$00 → $B473`, end; `$28 → $BA64`, action 1). The VM executes opcode `$28`, writes action code `1` and argument `0` at `$7F:F454/$7F:F456`, consumes the end opcode, returns at `$85:B482`, and restores the tested stack, DBR, and width state. The aggregate harness passes this case.
+
+This verifies one source-defined VM instruction through to a visible action request using synthetic code bytes and synthetic dispatch entries. It does not show that opcode `$28` occurs in authored enemy/Capsule/item streams, validate the retail handler table, or dispatch the request into an actual battle action. It also exposed an entry precondition: `$85:B452` consumes the cursor already supplied in direct-page `$BB..$BD`; its loop refreshes battler variable bases but does not initialize that cursor from the `$0A48` caller-save fields. Those fields are read by the separate script-return handler `$85:BDB2`.
+
 ## Open points
 
 - Authored type occurrence, script-bank origins, and complete direct-caller order.

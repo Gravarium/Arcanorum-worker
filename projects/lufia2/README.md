@@ -65,6 +65,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Battle target action: HP, MP, attributes, and status](research/battle-target-action-hp-mp-and-status.md)
 - [Battle status tick, expiry, and recovery cycle](research/battle-status-tick-expiry-and-recovery-cycle.md)
 - [Battle script action requests](research/battle-script-action-requests.md)
+- [Battle script VM to action-request synthetic harness](tools/battle_script_vm_action_request_test.c)
 - [Battle actor markers and record pointers](research/battle-battler-identities-and-record-pointers.md)
 - [Battle enemy rewards, experience, gold, and drops](research/battle-enemy-rewards-exp-gold-and-drops.md)
 - [Party, field actor, and battle roster capacities](research/party-field-actor-and-battle-roster-capacities.md)
@@ -597,4 +598,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 258 assertions. The latest aggregate runner passes 48 C harnesses plus the resource-codec smoke executable.
+The current run passed all 258 assertions. The latest aggregate runner passes 49 C harnesses plus the resource-codec smoke executable (50 executables total).
