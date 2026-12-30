@@ -972,3 +972,7 @@ Joined the `$AF..$B2` action values `$78/$74/$76/$7A` to `actor_action.c`. `Lufi
 ## Primary target-step and blocked-event branch
 
 Traced primary-script opcode `$2E` at `$83:CA29`: it compares actor tile coordinates with target bytes `$7F:E5A6/$7F:E5CE`, selects a direction through `$83:CA93` and `ROM_FACING_STEP_TABLE`, advances a probe one tile, and tests map-cell mask `$0B`. A clear mask dispatches the selected actor action and commits the script cursor; a nonzero mask calls `$83:CA68`, which checks field-control bit `$40` and otherwise resolves a blocked-event script from `$91:8F2B` plus base `$8EC7` using the blocked-event index. Added this bounded path and unresolved data/semantic labels to the movement report. No original table rows, scripts, or runtime cases were available.
+
+## Primary listed-point approach
+
+Traced primary-script opcode `$11` through `$83:D0AA`: it takes a script radius operand, builds a search box, scans the `$7E:F000` work area to `$FF`, checks candidate X/Y bounds, chooses a direction with `PrimaryApproachProbe`, and passes it to `Lufia2ActorPrimaryActionCore`. A successful action advances the script cursor by four and yields as stepped; otherwise it scans by `$04` (`$11`) or `$0F` (`$13`). Recorded the exact asymmetric X/Y bound tests and kept record schema/runtime meaning open. Updated the movement report only; no ROM table or runtime fixture was available.
