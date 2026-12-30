@@ -1598,3 +1598,7 @@ The expanded Python suite now passes all 31 tests, including five candidate-span
 ## Follow-slot writer census
 
 Closed the source-side follow-trail trace in [the party/actor capacity report](research/party-field-actor-and-battle-roster-capacities.md). The five-byte `$09A1..$09A5` queue is filled from the current actor's `$7FE466` action latch on a gated tile-step completion; source-wide search found three direct latch writers (primary-action byte, operand-derived byte, and constant `$1C`). The queue stores the marked action value but not the originating actor slot/member ID. Party IDs remain in their separate four-entry-plus-terminator array. Authored actor populations and action meanings still need bank-$87 records or runtime evidence. Documentation-only; no tests or runtime were run.
+
+## Archive consolidation recheck
+
+Recounted the authoritative `projects/lufia2/` archive and reconciled it with the older figures in `HANDOVER.md`: 90 research files, 47 tool/test files, one patch, seven top-level project records, and the pinned upstream submodule. Compared the two materialized upstream checkouts: both are at `8c0c315d036ce38f48c18c1c766c78c7082e180b`, clean, and have identical hashes for their 1,133 tracked path names. No `.sfc`/`.smc` exists under `/workspace`. Updated the handover inventory so the project boundary and missing ROM input are explicit. Documentation-only; no tests or runtime were run.
