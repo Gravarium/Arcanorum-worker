@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Reconcile archive handover with current contents
+
+Rechecked the user-requested project boundary in `/workspace/Arcanorum-worker`: `projects/lufia2/` is the canonical archive, the upstream source is preserved as the recursive submodule pinned at `8c0c315d036ce38f48c18c1c766c78c7082e180b`, and the repository remote is `Gravarium/Arcanorum-worker`. The live archive contains 99 research files and 77 tool/test/utility files. Updated `HANDOVER.md` to reflect those counts and current aggregate verification totals (55 strict-warning C harnesses plus resource smoke); the previous counts are retained in earlier historical work-log entries. No source or ROM data was moved or copied.
+
 ## 2026-12-30 — Refresh project build and Python tools
 
 The cached desktop build completed with `cmake --build build/audit-linux-runtime-gl --parallel 3`. Python unittest discovery passed all 41 tool tests. The aggregate runner now labels 50 C test harnesses separately from the one resource-codec smoke program (51 total executables). These checks validate the available build and analysis utilities, not ROM runtime behavior.
