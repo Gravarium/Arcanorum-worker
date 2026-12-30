@@ -14,7 +14,12 @@ This follows the battle-script handler for opcode `$1E` through `Lufia2BattleLoa
 
 ## Width and data provenance boundary
 
-The source establishes the width asymmetry: a one-byte script operand writes offset `$0A`, while the loader reads offsets `$0A-$0B` as a 16-bit index. This report does not assume the high byte at `$7F:F459` is zero. Its producer/lifetime across all script-entry paths, the actual `$85:F2D7` pointer words, the payload layout's semantic labels, and the visible rendering of these 37 bytes have not been independently resolved here. Do not infer the meaning of selector values or message text from the handler name.
+The source establishes the width asymmetry: a one-byte script operand writes offset `$0A`, while the loader reads offsets `$0A-$0B` as a 16-bit index. A source-wide search found no other scalar write explicitly targeting `$7F:F459`. The high byte is nevertheless touched by wider lifecycle helpers:
+
+- `Lufia2BattleClearActionWork` clears 132 bytes beginning at `$7F:F452`, covering both `$F458/$F459`; its fill value comes from TDC/direct-page D. Opcode `$1D` calls this helper, and opcode `$01` calls it after the action child returns. A zero fill follows when D is zero in the caller's CPU context.
+- `Lufia2BattleSaveActionWork` and `Lufia2BattleRestoreActionWork` copy all 136 bytes beginning at `$7F:F44E` and `$7F:F4DA`, respectively, so they preserve/copy both bytes together rather than independently assigning the high byte.
+
+These are real clear/copy producers, but they do not prove which one precedes every `$1E` in authored scripts. Therefore the high-byte value remains path-dependent until a concrete script sequence or complete producer closure establishes it. The actual `$85:F2D7` pointer words, payload semantic labels, and visible rendering of these 37 bytes are also unresolved. Do not infer selector meaning or message text from the handler name.
 
 ## Reproduction
 
