@@ -964,3 +964,7 @@ Traced event IDs `$97..$9A` through `EventOpStepActor`. One raw operand is biase
 ## Actor-to-point movement opcode path
 
 Traced event IDs `$AF..$B2` through `EventOpMoveActor` and `EventActorTarget`. The target operand resolves through `Lufia2EventArea`; `Lufia2ActorMovementStep` advances only the probe coordinate by one table-selected tile, then the updated coordinates are written to an event point. The handler reads an actor-slot value, invokes its primary action with `$74 +` the direction-family byte, writes a raw operand to `$7F:E4DE`, and sets actor flag bit `$10`. Recorded the call chain and the fact that the one-tile probe step is not itself a collision test; the actor's subsequent script behavior and ROM-authored values remain open.
+
+## Event actor action to bank-$91 secondary script
+
+Joined the `$AF..$B2` action values `$78/$74/$76/$7A` to `actor_action.c`. `Lufia2ActorPrimaryActionCore` treats these as actions `>=4` and calls the secondary-script installer (the actor-state `$28` gate also reaches that installer). The installer indexes `$91:8000` by `action*2`, rebases the fetched 16-bit word by `$8000`, writes the secondary-script pointer/bank `$91`, and sets actor-state bit `$80`. Updated the movement and event-dispatch reports. Pointer-table rows, script bytes, and runtime behavior are not available in the code-only source evidence.
