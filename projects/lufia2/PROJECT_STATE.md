@@ -509,3 +509,7 @@ The new [area-transition report](research/event-apply-area-transition.md) maps o
 ## Console reset follow-up
 
 The host reset path is now followed through its caller and pinned runner callback boundary. Ctrl+R loads a snapshot captured after the first guest frame, preserves current SRAM around that load, and on successful load invokes `on_state_loaded` plus host generation-based cache/rewind invalidation. It does not call the `hardware_reset` hook and does not rewrite either INI file. If snapshot load fails, the host logs and still restores SRAM; the caller does not set `g_fail`, while the runner skips the load hook and generation increment. Partial core-state effects on a malformed snapshot remain untested. See the reset/failure subsection in [the host settings report](research/host-settings-console-reset-persistence.md). No ROM or runtime reset test was used.
+
+## Ancient Cave RNG sequence follow-up
+
+The `$83:9E31` generator entry consumes 1–32 main-RNG bytes from `(DP $40 & $1F)+1` before checking the floor-99 special route; that special route therefore advances RNG before leaving for map `$F1`. Ordinary floor generation then follows a fixed phase order from grid clearing and item/chest setup through room linking, object placement, tile/decoration application, and finish. Internal branches and child calls still make total draws data- and state-dependent. DP `$40`'s producer and child-side RNG effects remain open. See [the Ancient Cave report](research/ancient-cave-generator-and-state.md). No ROM or runtime generator fixture was available.

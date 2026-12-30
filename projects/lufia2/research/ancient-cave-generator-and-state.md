@@ -90,3 +90,11 @@ At floor value `$63` (99), the top-level generator returns early after setting f
 ## Evidence limit
 
 No table contents or generated map was reconstructed in this pass because the exact ROM is not mounted in the current workspace. No seed-by-seed ROM comparison or RNG distribution measurement was performed. The threshold table is based on pinned source control flow and constants only.
+
+## Floor-entry RNG prelude and generation phase order
+
+The `$83:9E31` floor entry performs a random-byte prelude before its floor-99 (`$63`) special-case check. It reads direct-page byte `$40`, masks to five bits, adds one, stores the count in DP `$54`, and calls the main random-byte routine exactly that many times while decrementing `$54`. The draw count is therefore 1–32 for any byte value in DP `$40`; the source does not establish a player-facing meaning for `$40` here. This means the floor-99 return still advances the shared 55-byte RNG table by those draws before it writes destination `($0B,$2E)`, parameters `$40`, and map `$F1`. The number cannot be fixed without the incoming DP `$40` value and the indirect state/call path that supplied it.
+
+For ordinary floors, the entry then selects floor-band parameters and header/music fields, may issue a music child call when the selected music differs from `$099D`, always calls the field/session child at `$83:B5D3`, and then enters the builder. The builder's source order is fixed: clear room/shape grids; collect floor-eligible item lists; attempt story/scroll chest; generate ordinary chest contents; place rooms; link and deduplicate them; place the start; attempt treasure room; place objects/chests; shape cells; prepare/draw tile map; read/apply tile sets; read/apply decorations; finish/pack generated sections. Each phase has internal conditional draws and child calls, so fixed phase order alone is not a fixed total draw count. On successful return, the floor byte increments once; failed tile-set or decoration reads hand off before that increment.
+
+Evidence is pinned-source control flow in `cave/ancient_cave.c` around `$83:9E31`, `$83:9013`, and `$83:99C7`. The DP `$40` producer, data-table values, child-side RNG use, and exact total draw count remain unresolved. No ROM, deterministic seed fixture, or runtime generator test was used.
