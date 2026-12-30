@@ -17,6 +17,7 @@ typedef struct ChildState {
     unsigned calls;
     uint16_t event_x;
     uint16_t event_y;
+    uint8_t event_start_returned;
 } ChildState;
 static uint8_t Read(void *ctx, uint32_t address) {
     Bus *bus = ctx;
@@ -43,6 +44,11 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (target == 0x80e722u) {
         child->event_x = cpu->x;
         child->event_y = cpu->y;
+        cpu->program_bank = 0x80u;
+        const Lufia2ExecutionResult start = Lufia2FieldStartEvent(child->memory, cpu);
+        child->event_start_returned =
+            start.flow == LUFIA2_EXECUTION_RETURNED && start.pc == 0x80e72au;
+        cpu->program_bank = 0x83u;
     }
     ++child->calls;
     cpu->accumulator_is_8_bit = 1u;
@@ -65,7 +71,8 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     Write(bus, BATTLE_RESULT, outcome);
     Write(bus, BATTLE_SOURCE, source);
     Write(bus, MAP_ID, map);
-    ChildState child = {memory, targets, sites, calls, 0u, 0u, 0u};
+    Write(bus, 0x7fd196u, 0xffu); /* no field event block installed */
+    ChildState child = {memory, targets, sites, calls, 0u, 0u, 0u, 0u};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x83u;
     cpu.stack = 0x1ff0u;
@@ -82,6 +89,10 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     if (outcome != 1u) {
         failures |= Check(child.event_x == 0u && child.event_y == 0x0cu,
                           "post-battle event selector 6");
+        failures |= Check(child.event_start_returned,
+                          "missing event-block sentinel return");
+        failures |= Check(Read(bus, 0x7fd18cu) == 0u && Read(bus, 0x7fd193u) == 0u,
+                          "no slot allocated without event block");
         failures |= Check(Read(bus, 0x7fd0f2u) == 0xf8u &&
                           Read(bus, 0x7fd0f3u) == 0u &&
                           Read(bus, 0x09aau) == 1u,
@@ -113,7 +124,7 @@ int main(void) {
                         LUFIA2_EXECUTION_RETURNED,0x83845au);
     failures |= RunCase(&bus,&memory,1u,0u,2u,base_targets,base_sites,3u,
                         LUFIA2_EXECUTION_BOUNDARY,0x83acefu);
-    if (!failures) puts("field battle return checks: 22 passed");
+    if (!failures) puts("field battle return checks: 28 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }

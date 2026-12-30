@@ -1669,4 +1669,8 @@ Extended the special encounter harness through the actual `BattleApplyScenario` 
 
 ## Field battle return transition harness
 
-Added `tools/field_battle_return_test.c` around `$83:83EB`. Its child recorder checks return-call ordering for result 0, verifies non-`$FF` sources rescan actor contact while source `$FF` skips that child, and confirms all result-0 cases proceed to `$80:E722` with event-list selector `$000C` (entry 6). Result 1 checks the `$F0` Ancient Cave defeat child and normal-map `$83:ACEF` handoff. A synthetic bus clears the fade flag on read to model asynchronous completion; no timing, visual or ROM parity claim. Twenty-two assertions pass; all 39 aggregate C harnesses pass. Updated README, battle report, coverage and project state.
+Added `tools/field_battle_return_test.c` around `$83:83EB`. Its child recorder checks return-call ordering for result 0, verifies non-`$FF` sources rescan actor contact while source `$FF` skips that child, and confirms all result-0 cases proceed to `$80:E722` with event-list selector `$000C` (entry 6). Result 1 checks the `$F0` Ancient Cave defeat child and normal-map `$83:ACEF` handoff. A synthetic bus clears the fade flag on read to model asynchronous completion; no timing, visual or ROM parity claim. Twenty-eight assertions pass; all 39 aggregate C harnesses pass. Updated README, battle report, coverage and project state.
+
+## Battle return into event-start sentinel
+
+Extended `field_battle_return_test.c` so its `$80:E722` child runs the actual `Lufia2FieldStartEvent` source routine. A synthetic event-base bank `$FF` takes the no-event-block return at `$80:E72A` without allocating a timer slot. The harness now passes 28 assertions across the same battle-result/source cases; event table payloads remain unavailable. Aggregate strict-warning runner passes all 39 harnesses. Updated battle report, coverage and project state.
