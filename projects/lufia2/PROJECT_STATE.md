@@ -499,3 +499,7 @@ The new [party-refresh report](research/event-party-refresh-and-clear-mode.md) m
 ## Event center-layers handler
 
 The new [center-layers report](research/event-center-layers-operands.md) maps the two unsigned byte operands into DP `$56/$58` cell inputs, the four-layer scroll setup, the helper's zero/scaled/default target branches, coarse-cache updates, sprite rebuild, and the named scripted-camera flag `$08`. Script byte IDs, authored operands, section tables, and rendered behavior remain unresolved.
+
+## Event area-transition handler
+
+The new [area-transition report](research/event-apply-area-transition.md) maps one event key through `$7E:F006`'s 16-bit list offset into a 9-byte-stride record scan, then follows record fields `+5..+8` into destination parameters, coordinates, map override, and reload flags. Low-nibble branches 0/1/7 and their child targets are source-mapped; exact data and completion of those child continuations remain open.
