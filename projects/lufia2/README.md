@@ -580,11 +580,11 @@ The current run passed all 9,504 assertions.
 
 ## Reproducible Capsule level-threshold checks
 
-`tools/capsule_experience_threshold_test.c` calls the source threshold builder and its step-growth child over a synthetic 24-bit memory bus. It checks 16 levels under each of two synthetic factor bytes (128 assertions), including the explicit level-98+ cap and 24-bit wrapping before the source's cap comparison. The fixture factors are not original table data; this validates source arithmetic and call behavior only, not retail thresholds or the reachable runtime range.
+`tools/capsule_experience_threshold_test.c` calls the source threshold builder and its step-growth child over a synthetic 24-bit memory bus, then exercises the source experience-range routine. It checks 16 threshold levels and 20 range level/factor combinations (228 assertions), including the explicit level-98+ cap, 24-bit wrapping before the source cap comparison, the level-start/current-threshold pair, restored level, and stack. The fixture factors are not original table data; this validates source arithmetic and call behavior only, not retail thresholds or the reachable runtime range.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src projects/lufia2/tools/capsule_experience_threshold_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-capsule-experience-threshold-test
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 128 assertions. The aggregate runner passes 44 C harnesses plus the resource-codec smoke executable.
+The current run passed all 228 assertions. The aggregate runner passes 44 C harnesses plus the resource-codec smoke executable.

@@ -11,6 +11,7 @@ enum {
     BUS_SIZE = 1 << 24,
     WORK_LEVEL = 0x10edu,
     EXPERIENCE_STEP = 0x09d5u,
+    LEVEL_START_EXPERIENCE = 0x113eu,
     LEVEL_EXPERIENCE = 0x1141u,
     GROWTH_FACTORS = 0x8ee4cbu,
     MAX_EXPERIENCE = 9999999u,
@@ -91,6 +92,46 @@ static int Check(bool ok, unsigned level, const char *label,
     return 1;
 }
 
+static int CheckRange(const Lufia2Memory *memory, Bus *bus, unsigned level,
+                      uint8_t factor, unsigned *checks) {
+    memset(bus->bytes + 0x7e0000u, 0, 0x2000u);
+    bus->multiplier_a = 0u;
+    bus->multiplier_b = 0u;
+    Write(bus, WORK_LEVEL, (uint8_t)level);
+    for (unsigned j = 0u; j < 16u; ++j)
+        Write(bus, GROWTH_FACTORS + j, factor);
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x82u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+
+    const Lufia2ExecutionResult result =
+        Lufia2CapsuleExperienceRange(memory, &cpu);
+    const uint32_t expected_start = level <= 1u ? 0u :
+        (level - 1u >= CAPPED_LEVEL ? MAX_EXPERIENCE :
+         ReferenceThreshold(bus, level - 1u));
+    const uint32_t expected_current = level >= CAPPED_LEVEL ? MAX_EXPERIENCE :
+        ReferenceThreshold(bus, level);
+    int failures = 0;
+    failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED, level,
+                      "range flow", (uint32_t)result.flow,
+                      LUFIA2_EXECUTION_RETURNED);
+    failures |= Check(Read(bus, WORK_LEVEL) == level, level,
+                      "range level restored", Read(bus, WORK_LEVEL), level);
+    failures |= Check(Read24(bus, LEVEL_START_EXPERIENCE) == expected_start, level,
+                      "range start threshold", Read24(bus, LEVEL_START_EXPERIENCE),
+                      expected_start);
+    failures |= Check(Read24(bus, LEVEL_EXPERIENCE) == expected_current, level,
+                      "range current threshold", Read24(bus, LEVEL_EXPERIENCE),
+                      expected_current);
+    failures |= Check(cpu.stack == 0x1ff0u, level,
+                      "range stack restored", cpu.stack, 0x1ff0u);
+    *checks += 5u;
+    return failures;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u), 0u, 0u};
     if (!bus.bytes) return 2;
@@ -137,12 +178,19 @@ int main(void) {
         }
         if (failures) break;
     }
+    const unsigned range_levels[] = {1u, 2u, 7u, 8u, 19u, 20u, 97u, 98u, 99u, 255u};
+    for (size_t f = 0u; !failures && f < sizeof factors / sizeof factors[0]; ++f) {
+        for (size_t i = 0u; !failures && i < sizeof range_levels / sizeof range_levels[0]; ++i)
+            failures |= CheckRange(&memory, &bus, range_levels[i], factors[f], &checks);
+    }
     if (!failures && Read24(&bus, LEVEL_EXPERIENCE) != MAX_EXPERIENCE)
         failures |= Check(false, 255u, "final capped threshold",
                           Read24(&bus, LEVEL_EXPERIENCE), MAX_EXPERIENCE);
     free(bus.bytes);
     if (failures) return 1;
-    printf("capsule experience threshold checks: %u passed (%zu level/factor cases)\n",
-           checks, sizeof levels / sizeof levels[0] * sizeof factors / sizeof factors[0]);
+    printf("capsule experience threshold checks: %u passed (%zu threshold, %zu range cases)\n",
+           checks,
+           sizeof levels / sizeof levels[0] * sizeof factors / sizeof factors[0],
+           sizeof range_levels / sizeof range_levels[0] * sizeof factors / sizeof factors[0]);
     return 0;
 }

@@ -1710,3 +1710,7 @@ Added `tools/capsule_stat_growth_test.c` for `$82:D31C`. Source tracing shows ea
 ## Capsule experience-threshold harness
 
 Added `tools/capsule_experience_threshold_test.c` for `$82:D1B0/$82:D166`. A synthetic 24-bit bus models the Mode 7 multiplier registers and compares the source routines against a width-aware recurrence at 16 selected levels under two fixture factors. All 128 assertions pass, including the direct 98+ cap and an extreme synthetic factor case where the 24-bit accumulator wraps before the source cap comparison. The original factor table is unavailable, so no retail threshold or reachable-wrap claim is made. Updated the Capsule report, README, coverage, and project state. The aggregate strict-warning runner passes 44 C harnesses plus the resource-codec smoke program.
+
+## Capsule experience-range integration check
+
+Extended `capsule_experience_threshold_test.c` to call `Lufia2CapsuleExperienceRange` at 10 selected levels under both fixture factors. The 20 cases verify the previous threshold is copied to `$113E`, the current threshold is left at `$1141`, level 1 starts from zero, and the work level and stack are restored. The combined harness now passes 228 assertions; the aggregate runner still passes all 44 C harnesses plus the resource-codec smoke program. These cases test source behavior with synthetic factor bytes only; retail thresholds remain unknown.
