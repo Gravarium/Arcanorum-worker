@@ -3,8 +3,13 @@
 #include <stdlib.h>
 
 #include "lufia2/item.h"
+#include "lufia2/menu.h"
 
-enum { PACKED_COUNT_BASE = 0x7ff080u };
+enum {
+    PACKED_COUNT_BASE = 0x7ff080u,
+    SHOP_OWNED_ITEM_LIST = 0x7e97e0u,
+    SHOP_OWNED_ITEM_COUNT = 0x7e93d0u
+};
 
 typedef struct TestBus {
     uint8_t *bytes;
@@ -52,6 +57,31 @@ static int Decrement(const Lufia2Memory *memory, Lufia2CpuState *cpu,
         return 0;
     fprintf(stderr, "decrement item=%u amount=%u flow=%u\n",
             item_id, amount, (unsigned)result.flow);
+    return 1;
+}
+
+static int ReadCount(const Lufia2Memory *memory, Lufia2CpuState *cpu,
+                     unsigned item_id, unsigned expected) {
+    cpu->x = (uint16_t)item_id;
+    const Lufia2ExecutionResult result = Lufia2MenuCountOwnedItem(memory, cpu);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || cpu->accumulator != expected) {
+        fprintf(stderr, "read item=%u flow=%u got=%u expected=%u\n",
+                item_id, (unsigned)result.flow, cpu->accumulator, expected);
+        return 1;
+    }
+    return 0;
+}
+
+static uint16_t ReadWord(const TestBus *bus, unsigned address) {
+    return (uint16_t)(bus->bytes[address] | ((uint16_t)bus->bytes[address + 1u] << 8));
+}
+
+static int ExpectWord(const TestBus *bus, const char *label,
+                      unsigned address, uint16_t expected) {
+    const uint16_t actual = ReadWord(bus, address);
+    if (actual == expected)
+        return 0;
+    fprintf(stderr, "%s got=%04X expected=%04X\n", label, actual, expected);
     return 1;
 }
 
@@ -135,6 +165,42 @@ int main(void) {
         return 1;
     }
     ++checks;
+
+    for (unsigned index = 0u; index < 256u; ++index)
+        bus.bytes[PACKED_COUNT_BASE + index] = 0u;
+    bus.bytes[PACKED_COUNT_BASE] = 0x30u; /* item 1: count 3 */
+    bus.bytes[PACKED_COUNT_BASE + 2u] = 0xc0u; /* item 5: count 12 */
+    bus.bytes[PACKED_COUNT_BASE + 255u] = 0x02u; /* item 510: count 2 */
+    if (ReadCount(&memory, &cpu, 1u, 3u))
+        return 1;
+    ++checks;
+
+    const uint16_t before_list_stack = cpu.stack;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult list =
+        Lufia2MenuBuildOwnedItemList(&memory, &cpu);
+    if (list.flow != LUFIA2_EXECUTION_RETURNED) {
+        fprintf(stderr, "owned-item list flow got=%u expected=%u\n",
+                (unsigned)list.flow, (unsigned)LUFIA2_EXECUTION_RETURNED);
+        return 1;
+    }
+    if (ExpectWord(&bus, "first owned item packs count and id",
+                   SHOP_OWNED_ITEM_LIST, 0x0601u) ||
+        ExpectWord(&bus, "second owned item packs count and id",
+                   SHOP_OWNED_ITEM_LIST + 2u, 0x1805u) ||
+        ExpectWord(&bus, "maximum even item id packs count",
+                   SHOP_OWNED_ITEM_LIST + 4u, 0x05feu) ||
+        ExpectWord(&bus, "owned-item list terminator",
+                   SHOP_OWNED_ITEM_LIST + 6u, 0u) ||
+        ExpectWord(&bus, "owned-item list entry count",
+                   SHOP_OWNED_ITEM_COUNT, 3u) ||
+        cpu.stack != before_list_stack) {
+        if (cpu.stack != before_list_stack)
+            fprintf(stderr, "owned-item list stack got=%04X expected=%04X\n",
+                    cpu.stack, before_list_stack);
+        return 1;
+    }
+    checks += 6u;
 
     printf("item packed count test: %u checks passed\n", checks);
     free(bus.bytes);

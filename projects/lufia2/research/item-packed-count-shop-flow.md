@@ -1,0 +1,29 @@
+# Packed item count and shop stock flow
+
+## Scope and evidence
+
+This report follows the packed per-item nibble counter at `$7F:F080` through its read helper, shop-list construction, purchase limit, and transaction update. Evidence is the pinned decompilation plus the checked-in USA listing at the mapped routines. The commercial ROM was not mounted; no gameplay/runtime comparison was performed.
+
+## Counter read and shop-list producer
+
+- `$82:FC7D` (`Lufia2MenuCountOwnedItem`) masks X to the 9-bit item domain. Item ID zero returns A=0. Other IDs select byte `item_id >> 1` from `$7F:F080`; even IDs read the low nibble and odd IDs the high nibble, returning a count from 0 to 15.
+- `$82:E433` (`Lufia2MenuBuildOwnedItemList`) scans IDs 0 through `$1FF`, calls the count helper for each, and emits every nonzero entry to `$7E:97E0` as `(count << 9) | item_id`. It writes a zero word terminator and stores the number of emitted entries at `$7E:93D0`.
+- The shop-list selector at `$82:E3CC` uses `$7E:97E0` for list-kind 0 and sets `WRAM_MENU_PRICE_ADJUST_MODE` to 3. It builds a parallel list at `$7E:93E0`, checks each candidate against the ordinary inventory helper `$82:FB1F`, and sets its quantity/availability field from the matching inventory stack or zero when absent. The exact visible label for this list kind is not established by the source names alone.
+
+## Mode-3 purchase stock
+
+- `$82:D7BE` prepares a purchase. When `WRAM_MENU_PRICE_ADJUST_MODE == 3`, it calls `$82:FC7D` using the selected item ID and stores the returned nibble in `WRAM_MENU_SHOP_STOCK_LIMIT` (`$7E:154B`). If stock is zero, the purchase quantity path takes its empty-stock branch. Otherwise, when the stock count is lower than the general quantity limit, that count becomes the limit.
+- `$82:DE75` (`Lufia2MenuShopFinishTransaction`) decrements `$7F:F080` by the selected transaction quantity only when price-adjust mode is 3. The successful buy-item path `$82:E02C` calls this finisher after purchase. The helper has no lower-bound guard, although the stock/quantity path normally gates a purchase against the read count.
+- The successful inventory sell route `$82:DEA4` increments the selected item's nibble by the sale quantity through `$82:FC97`, removes that quantity from the player's packed inventory, and calls `$82:E433` to rebuild the nonzero-count item list.
+
+These paths establish a concrete use: the nibble count is persisted and participates as stock quantity for the shop's mode-3 purchase route, with successful sales increasing the count and successful mode-3 purchases decreasing it. The exact displayed shop category name and the intended relationship of non-sale increment callers to this stock remain open.
+
+## Other writers and initialization boundary
+
+The same increment helper is also reached from the inventory discard, equipment-slot removal/clear, and a gated Capsule-feed path. Those callers mutate the count used by the shop reader. This report does not infer a player-facing reason for each mutation. New-game/default initialization and the meaning of the `$82:A4BE` `$FF` fill over `$7F:F080..$7F:F168` are not closed; those operations may reuse the buffer in distinct states.
+
+Save routines copy the first 256 bytes (`$7F:F080..$7F:F17F`), covering all 512 item IDs. A 347-byte menu snapshot shares the same base but its full lifetime/alias semantics are separate from the save payload. The counter helper saturates increments at 15; saturation can make the shop stock count stop increasing beyond that value.
+
+## Synthetic validation
+
+[`tools/item_packed_count_test.c`](../tools/item_packed_count_test.c) now drives the increment/decrement helpers, the direct `$82:FC7D` reader, and `$82:E433` owned-item list builder using synthetic memory. Its 16 checks cover nibble selection, neighbor preservation, saturation/clamping, maximum item ID, zero amount, subtraction and underflow behavior, a direct read, sparse list inclusion, `(count << 9) | id` packing, termination, emitted-entry count, and stack restoration. This verifies the pinned decomp path on fixtures; it does not validate original shop data, the full shop control loop, or game runtime.

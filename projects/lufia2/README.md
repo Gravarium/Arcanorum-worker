@@ -60,6 +60,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
 - [Item record flag consumers](research/item-record-flag-consumers.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
+- [Packed item counter and shop stock flow](research/item-packed-count-shop-flow.md)
 - [Inventory discard synthetic harness](tools/item_inventory_discard_test.c)
 - [Shop sale lock synthetic harness](tools/item_shop_sell_lock_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
@@ -142,7 +143,7 @@ build/lufia2-item-inventory-consume-test
 
 ## Reproducible saved per-item counter checks
 
-`tools/item_packed_count_test.c` runs `$82:FC97` with synthetic item IDs and counter bytes. Its 9 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, ordinary subtraction, synthetic low-nibble underflow, and stack restoration. The helper has no lower-bound guard; caller reachability of over-decrement is unknown. It does not establish the counter's original gameplay meaning or use ROM item values.
+`tools/item_packed_count_test.c` runs `$82:FC97`, `$82:FCC7`, `$82:FC7D`, and `$82:E433` with synthetic item IDs and counter bytes. Its 16 checks cover even/odd nibble selection, preserving the neighboring nibble, saturation at 15, amount clamping, the maximum 9-bit item ID, zero-amount behavior, ordinary subtraction, synthetic low-nibble underflow, direct count reading, and construction of a sparse terminated shop-owned-item list. The decrement helper has no lower-bound guard; caller reachability of over-decrement is unknown. The harness does not use ROM item values or verify the full shop/runtime transaction.
 
 From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively:
 
