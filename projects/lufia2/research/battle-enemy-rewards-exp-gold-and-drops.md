@@ -32,7 +32,7 @@ The record scan and bit operations are confirmed from source. Exact table conten
 - Each non-downed party battler record receives the full battle experience reward in its experience field. The routine then checks for level progression and runs the level/stat display path.
 - If the capsule is present and not downed, it also receives the full battle experience reward through its capsule progression path.
 - The accumulated gold reward is added once to the player's gold. If an item reward is present, the result path passes it to the inventory-add routine and shows the item line only when that routine's carry result permits.
-- A battle-state bit at $0B51 gates the reward-scaling routine for experience and gold. That routine doubles the 24-bit value, doubles again when the first shift does not overflow, and clamps to the same cap. The exact user-facing meaning of this gate remains unconfirmed here.
+- The result routine loads `$7E:0B51` and tests mask `$03`; scaling runs when either low bit is set (`($0B51 & $03) != 0`). It applies independently to the 24-bit experience and gold totals: shift left once, shift left a second time only if the first shift did not overflow, then clamp to the shared cap. This is a source-proven numeric gate, not a confirmed mode label. The byte is context-reused: the empty-slot name-entry path writes the menu slot index, the valid-load path sets bit `$80` while preserving low bits, and session setup reads bit `$80` and mask `$02` for separate resume/destination branches. Those producers do not establish which low-bit values are present at every battle-results call; see the [save/load report](save-load-erase-menu-flow.md).
 
 ## Limits
 

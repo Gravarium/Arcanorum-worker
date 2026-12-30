@@ -741,3 +741,6 @@ A further result-path join shows result 0 enters the optional battle transition 
 
 
 The result-zero sequence also sets A to decimal 29 for `$80:93FE` (`Lufia2PlaySong`) before entering battle rewards. This confirms a request value in the source path, not its authored track name or audible behavior.
+
+
+Battle reward scaling is now stated as an exact source condition: low mask `$03` of `$7E:0B51` nonzero. The byte is also reused for save/session flow; its player-facing meaning and value at every battle-result caller are not proven.

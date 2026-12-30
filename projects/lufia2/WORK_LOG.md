@@ -1515,3 +1515,8 @@ Followed the `$81:88F4` result-byte branch through `BattleFinishMainLoop`, the o
 ## Battle reward music request
 
 Resolved the `$80:93FE` child in the result-zero finalizer as `Lufia2PlaySong`. The preceding `LDA #29` means this route requests song value 29 after the optional transition and before `$81:D9E1`. The authored song name/resource bytes are not available, so no track label is inferred. Updated the battle result trace and coverage; source-only, no audio/runtime validation.
+
+
+## Battle reward-scaling gate
+
+Replaced the vague “battle-state bit” note with the exact source predicate in `$81:D9E1`: `(WRAM $7E:0B51 & $03) != 0` gates independent EXP/gold scaling. The 24-bit values double once, double again only if the first shift does not carry, and clamp. Cross-referenced existing `$0B51` save/session writers and readers; byte meaning and the value at all battle-result call sites remain unresolved. Updated the reward report and coverage; no ROM/runtime check.
