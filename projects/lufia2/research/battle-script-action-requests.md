@@ -43,6 +43,14 @@ A source-wide search of `battle/battle_script.c` for writes to `$7F:F454` (`BATT
 
 This closes the direct VM-writer census for the two named fields in this source file: 14 opcodes write the action code; the listed subset writes an argument as shown. It does not prove which opcodes occur in authored enemy, Capsule, or item scripts, whether indirect code writes exist outside this interpreter, or how every action handler constructs its downstream 136-byte target record. No ROM bytes or runtime were used.
 
+## Request consumer and handoff
+
+The interpreter's `$01` handler at `$85:B53D` (`BattleOpDispatchAction`) saves script context, calls `$81:A832`, and after return clears the action-work span through `$85:CCCE`. The action-code field is therefore consumed before that cleanup.
+
+At `$81:A832`, `Lufia2BattleDispatchAction` first calls `$85:CD8C`, which copies the 136-byte action-work record `$7F:F44E..$7F:F4D5` to the saved span beginning `$7F:F4D6`. It then reads the 16-bit target mask at `$7F:F450` into `$0A5D`, invokes target resolution `$81:B228`, and stores the resulting byte back at `$F450`. Next it reads the action-type byte at `$F454`, masks with `$1F`, doubles the index, and reads a 16-bit handler address from `$81:A867`. The recovered C switch includes 18 explicit downstream handler addresses. The actual table entries that map each of the 32 masked values to those handlers are not in the code-only data available here; do not infer a complete type-to-handler mapping from the switch alone.
+
+`$F456` is the action parameter at work offset +8. Downstream handler modules alias this same field as `HANDLER_PARAMETER`, `SPECIAL_PARAMETER`, or other local names, and read it at byte or word width depending on the action path. For example, the attack handler reads a word there for its item/record ID, spell handling reads a byte for a spell ID, and special-action paths include 16-bit reads. This confirms the field survives into handler execution, but its meaning and read width are selected by the dispatched path; the request writer's own width does not guarantee the consumer width. See the [battle dispatcher source](../upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/battle/battle_action_dispatch.c) and [handler source](../upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/battle/battle_action_handlers.c).
+
 ## Confirmed flow boundary
 
 The request record is read by battle action preparation/dispatch routines. The dispatcher masks action type to five bits and selects a handler from its pointer table. For a selected action, the target-preparation path then copies and updates per-target action work before calling the target-application routine. The available source establishes this chain, but does not show that the script request record itself directly contains HP change, hit chance, variance, or status chances.

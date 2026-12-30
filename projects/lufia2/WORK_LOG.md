@@ -1432,3 +1432,7 @@ Bound the direct recovered-C caller of `$85:CE6F` to `$85:CE21` and checked that
 ## Battle VM action-request writer census
 
 Searched all direct writes to `$7F:F454/$7F:F456` in pinned `battle_script.c` and joined them to the USA opcode/handler table. Fourteen script opcodes directly write action codes; the report records code, argument write/no-write, branch conditions, and byte/word width, including stale-argument paths. Authored occurrence and indirect/external writers remain outside this source census. Updated action-request report and coverage. Documentation-only; no test run.
+
+## Battle request-to-dispatch consumer join
+
+Joined script opcode `$01` at `$85:B53D` to `$81:A832`: the dispatcher saves the 136-byte action-work span, re-resolves the target mask, reads `$F454`, masks it to five bits, and indexes `$81:A867`; handler modules read `$F456` at path-dependent widths. The dispatcher switch alone does not reveal the authored table entries, so the complete type-to-handler mapping remains unknown. Updated action-request report and coverage; source only, no test run.

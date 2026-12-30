@@ -178,6 +178,8 @@ Enemy action staging producer search now covers the full recovered C tree, metad
 
 Battle VM action-request writers are now directly inventoried: 14 opcodes write `$7F:F454`, and selected handlers write `$7F:F456` with branch-specific width and argument behavior. This is complete for direct writes in `battle_script.c`; authored-script occurrence and indirect writers outside that file remain unknown. See [action requests](research/battle-script-action-requests.md).
 
+The request handoff is now bounded to VM opcode `$01` → `$81:A832`: it preserves the 136-byte action-work span, resolves the target mask, masks `$F454` to five bits and indexes `$81:A867`; downstream handlers read `$F456` at path-selected widths. The handler table values and full type mapping remain data-unverified. See [action requests](research/battle-script-action-requests.md).
+
 Capsule feeding follow-up: `$82:C683` now traces the selected inventory record, special-form gate, quantity subtraction, ordinary food-tier comparison, amount table use, and per-Capsule food-unit buffer/meter. The special branch consumes its item only after a form-table match; the ordinary branch reaches `$82:FAD0` before the food classifier. Table bytes and menu/particle caller ordering remain unknown. See the [capsule data and feeding report](research/capsule-monster-data-growth-and-feeding.md); source/listing only, no ROM runtime.
 
 
