@@ -1,5 +1,9 @@
 # Work log
 
+## Shared effect count correction
+
+A follow-up cross-check of `Lufia2BattleEffectSpawnActor` found that actor creation increments `$7E:1BEC` too. The common `$81:915B` END target uses the active slot's Y offset and decrements that same counter for either slot family. Corrected the report's earlier script-only interpretation. Added `battle_effect_actor_lifetime_test.c`; a synthetic stationary actor spawn and END confirm the count changes `1→2→1` and the actor active byte clears. The full aggregate passes 74 C harnesses plus resource smoke (75 programs total); exact authored stream reachability remains unknown.
+
 ## Spawned battle-effect script slot allocation
 
 Traced `Lufia2BattleEffectSpawnScript` from its ascending 30-slot active-byte scan through parent-parameter copy, staged stream pointer/position, zero velocity, active/timer/reload-delay initialization and `$7E:1BEC` increment. When all slots are occupied, the routine hands off at `$81:8FC2` without changing the count. Added `battle_effect_script_spawn_test.c` for a synthetic first-free slot and full-pool case. The combined aggregate now passes 73 strict-warning C harnesses plus resource smoke (74 programs). No authored pointer/data values or runtime path are claimed.
