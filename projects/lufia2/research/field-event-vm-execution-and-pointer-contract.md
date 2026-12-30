@@ -73,7 +73,7 @@ Die vorhandene Implementierung modelliert bereits zentrale Mechanik einer mehrsl
 
 ## Dispatcher-/Budgetaudit der Event-VM
 
-Zusätzliche Quellcodeprüfung der Opcode-Dispatchgrenze (pinned local source, read-only): `event_script_internal.h` enthält 155 eindeutige Opcode-IDs in Handlerkommentaren, im Bereich `$00..$BD`; die extrahierte Menge hat keine doppelten IDs. Das ist eine Zählung der dokumentierten Enum-Zuordnungen, keine ROM-Tabelle und kein Beleg, dass die übrigen Tabellenindizes unbenutzt sind. Die eigentliche ROM-Dispatchstruktur liest weiter aus `$80:E5A4` mit `opcode * 2` als Offset; deren 256 Tabellenwörter wurden in dieser Arbeitseinheit nicht aus ROM ausgelesen.
+Zusätzliche Quellcodeprüfung der Opcode-Dispatchgrenze (pinned local source, read-only): `event_script_internal.h` enthält 174 eindeutige Opcode-Byte-IDs in Handlerkommentaren, im Bereich `$00..$BD`; die extrahierte Menge hat keine doppelten IDs. Die ältere Zählung von 155 hatte die ID-Bereiche der END- und Punktarithmetik-Handler nicht expandiert. Das ist eine Zählung kommentierter Enum-Zuordnungen, keine ROM-Tabelle und kein Beleg, dass die übrigen Tabellenindizes unbenutzt sind. Die eigentliche ROM-Dispatchstruktur liest weiter aus `$80:E5A4` mit `opcode * 2` als Offset; deren 256 Tabellenwörter wurden in dieser Arbeitseinheit nicht aus ROM ausgelesen.
 
 `EventRunScript` erhöht zuerst den Dispatchzähler und liest das Opcodebyte, prüft danach `run->total >= 4096` und gibt beim Erreichen an `$80:CC3F` ab. Reguläre NEXT/END/YIELD-Pfade erhöhen `total` danach um eins. Einige kostspielige Handler werden zusätzlich gewichtet: Layer-Redraw und Objektregion/-flächen sowie Party-/Scene-Operationen addieren 255, Scroll und Spawn-in-Area addieren 63; damit ist die 4096-Grenze ein gewichtetes Arbeitsbudget und keine garantierte Obergrenze von 4096 tatsächlich ausgeführten Handlern. Der genaue Effekt hängt davon ab, welcher Handlerpfad erreicht wird.
 
@@ -81,7 +81,7 @@ Der Quell-Dispatch teilt die Arbeit in erkennbare Familien: Objektregion/-fläch
 
 ### Belegstatus
 
-- **Bestätigt aus Quellcode:** 155 Enum-Kommentare ergeben 155 eindeutige Opcode-IDs; Tabellenadressierung `$80:E5A4 + opcode*2`; das 4096-Gewichtslimit und der Handoff bei `$80:CC3F`; die genannten gewichteten Handlergruppen und Dispatchfamilien.
+- **Bestätigt aus Quellcode:** 174 verschiedene IDs sind in Enum-Kommentaren explizit genannt oder durch Bereiche festgelegt; Tabellenadressierung `$80:E5A4 + opcode*2`; das 4096-Gewichtslimit und der Handoff bei `$80:CC3F`; die genannten gewichteten Handlergruppen und Dispatchfamilien.
 - **Nicht bestätigt:** Inhalt aller 256 Original-Tabellenwörter, Operandenlängen/-formate für jede ID, ROM-gebundene Häufigkeit/Erreichbarkeit und ob nicht kommentierte Indizes genutzt werden.
 - **Nicht ausgeführt:** kein Build, Test, Emulatorlauf oder ROM-Bytevergleich in dieser Arbeitseinheit; ausschließlich statische Quellcodeprüfung.
 

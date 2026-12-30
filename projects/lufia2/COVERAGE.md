@@ -36,7 +36,7 @@ Status values describe evidence in this archive, not a percent-complete estimate
 Next work should close a bounded unknown using source mapping plus a test or precise runtime evidence, then update both the relevant research report and this table. No overall completion percentage is claimed.
 
 
-Event VM dispatch audit: 155 unique opcode IDs are documented in the pinned source enum, but that is not a full ROM table extraction. The report now records `$80:E5A4` lookup, weighted 4096 budget/handoff, and unknown operand/data joins. No build/test/runtime/ROM verification was performed this pass.
+Event VM dispatch audit: 174 distinct byte IDs are explicitly named or ranged in comments in the pinned source enum; an earlier count of 155 did not expand the two multi-ID comments. This is not a full ROM table extraction. The report also records `$80:E5A4` lookup, weighted 4096 budget/handoff, and unknown operand/data joins. No build/test/runtime/ROM verification was performed in that source-audit pass.
 
 Text VM source audit: The dialogue report now records byte classes (`< $10` command, `$10..$7F` glyph, `>= $80` subscript path), command-table addressing, pointer/bank return handling, glyph upload and delay order, and choice/variable-branch state. This does not provide an original ROM text/catalogue extraction or concrete NPC route. No runtime or build validation was done.
 
