@@ -1751,3 +1751,5 @@ Rechecked the generated program manifest alongside the assembler output: it labe
 Mapped the ten unjoined handler destinations back to their table IDs: `$24–$26`, `$29–$2B`, `$32`, `$35` and `$40–$4F`, `$58`, `$86`, `$8A`, `$8B`, `$8C–$8D`, and `$92–$93`. Added the mapping to the report and regression coverage. These are table routes only; authored-stream use is still unverified.
 
 Freshly reran the aggregate strict-warning suite in the current workspace: all 44 C harnesses plus `resource_codec_smoke.c` passed (45 executables). `cmake --build build/audit-linux-runtime-gl --parallel 3` also completed successfully. These are synthetic source-helper checks and an incremental rebuild of the existing configured tree; no ROM gameplay runtime or clean configure was exercised.
+
+Corrected the item packed-count harness total in `COVERAGE.md` from 19 to 17. The source increments its count for 10 direct cases and adds six owned-item-list checks, plus one final read check, matching the current executable's `item packed count test: 17 checks passed` output and the reproduction notes in README. The older 19-check work-log entry remains historical.
