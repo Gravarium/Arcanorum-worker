@@ -996,3 +996,7 @@ Resolved the meaning of the generator's DP `$40` input: `system/wram.h` defines 
 ## Save-file cipher and main RNG state
 
 Revisited the RNG/save boundary and corrected the earlier “separate cipher state” interpretation. `$80:8299` is `Lufia2RandomScale`, not the raw-byte entry. `Lufia2ReadGameFile` reads the file seed at offset 1, calls `$80:82E7` to seed the same main 55-byte generator, then scales one table byte with bound `$FF` for each payload byte `$0004..$07FF` (2,044 draws). `Lufia2WriteGameFile` calls the scaler once with bound `$70` for its stored seed (result `$00..$6F`), reseeds with `$80:82E7`, then scales another 2,044 draws with bound `$FF` for the payload transform. Updated the RNG report and save coverage: file save/load changes the gameplay PRNG state; exact higher-level reachability and original-runtime parity remain unverified.
+
+## Save-menu preview calls into the RNG
+
+Correction to the preceding entry: `$80:905F` is `Lufia2SaveTestFileHighFlags`, a raw SRAM-header probe; the decoder-validating `Lufia2SaveCheckGameFile` is `$80:9073` and is not called by `$82:F22B`. The four-row builder therefore performs zero to four reads, one only for each slot whose raw header high nibble is zero. Its final RNG state comes from the highest-index decoded slot, or is unchanged when no slot is decoded. Updated the save-menu and RNG reports and coverage accordingly. No original-ROM runtime check was performed.

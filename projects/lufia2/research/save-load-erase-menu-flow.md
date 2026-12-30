@@ -32,6 +32,14 @@ The 18-byte preview is assembled from:
 
 The exact user-visible meaning of all preview fields is not assigned here; the field layout is the source fact.
 
+### Slot-preview RNG side effects
+
+`Lufia2SaveBuildMenuSlots` iterates A=`0..3` in ascending order and calls `$82:F22B` once per slot. Each `$82:F22B` call invokes `$80:905F` (`Lufia2SaveTestFileHighFlags`), which reads the raw SRAM header high nibble and returns carry set when that nibble is nonzero. On carry set, the slot builder points the preview at `$7E:0000` and does not decode the slot. On carry clear, it calls `$80:914B` (`Lufia2ReadGameFile`) once to construct preview fields. Thus a normal four-row build performs zero to four complete encrypted-slot reads, according to the four raw header checks. `$80:9073` is the separate `Lufia2SaveCheckGameFile` routine; it unconditionally calls the decoder before examining the decoded header, but it is not the routine called by `$82:F22B`.
+
+Each `$80:914B` read loads that slot's seed byte from offset 1, reseeds the shared 55-byte game RNG through `$80:82E7`, then consumes 2,044 scaled draws with bound `$FF` for payload offsets `$0004..$07FF`. Thus each slot whose raw high flags are zero changes the game RNG state during preview construction. Since slots are visited in order, the final state is the post-read state of the highest-index slot whose check returned carry clear; if none did, this builder makes no RNG change. The exact resulting table contents cannot be stated without the SRAM bytes. `Lufia2SaveOpenMenu` calls the four-slot builder at `$82:E947`; `Lufia2SaveRunSelection` also calls it at `$82:EAF4`, so these are concrete menu entry paths for the side effect.
+
+Separate selected-slot checks at `$82:EAA0` and `$82:EB34` also enter `$80:905F`; an existing-file load later reaches `$80:9099`, which calls `$80:914B`. `$80:9073` is separately reached by callers that need decoded-header validation. Their exact accumulated menu-interaction trace depends on which actions and branches execute. These are source-confirmed control effects, not original-ROM runtime observations.
+
 ### Save selection and write path
 
 `Lufia2SaveRunSelection` initializes the slot display and cursor, then polls the shared menu input loop. Input return code 3 exits the selection. Code 1 refreshes the slot display. Code 2 selects the current slot, runs the SRAM slot probe, and enters a confirmation/branch sequence.
