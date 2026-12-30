@@ -1352,3 +1352,7 @@ Clarified the two 16-bit comparison columns used by the reconstructed strongest-
 ## Canonical project and ROM availability check
 
 Rechecked `/workspace` for `.sfc` and `.smc` files: none are mounted in this workspace. Updated `SOURCE_BASIS.md` and `PROJECT_STATE.md` so the canonical destination and current equipment progress are accurate. The pinned source clone and its submodule revisions remain under `projects/lufia2/upstream/`; no source-table or runtime confirmation can be added from an unavailable ROM. Documentation-only; no test run.
+
+## Packed item counter fill boundary
+
+Traced the `$82:A4BE` main-menu dispatcher branch to numeric list index 6 and bounded its `$FF` write to exactly 233 bytes (`$7F:F080..$7F:F168`). Compared it with the 256-byte save counter span and the 347-byte menu snapshot alias. The UI label and purpose remain unknown. Updated both counter lifecycle reports; documentation-only, no test run.
