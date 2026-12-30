@@ -91,6 +91,25 @@ int main(void) {
                     Read(&bus,EVENT_CONTEXT_X+3u)==0x12u,
                     "first non-armed timer slot selected");
 
+    for (unsigned slot=0u;slot<8u;++slot) {
+        Prepare(&bus,&cpu,1u);
+        for (unsigned prior=0u;prior<slot;++prior)
+            Write(&bus,EVENT_SLOT_TIMERS+prior,0x81u);
+        Write(&bus,EVENT_SLOT_TIMERS+slot,0x7fu);
+        const Lufia2ExecutionResult allocated=Lufia2FieldStartEvent(&memory,&cpu);
+        int ok=allocated.flow==LUFIA2_EXECUTION_RETURNED &&
+            Read(&bus,EVENT_SLOT_TIMERS+slot)==0x81u &&
+            Read16(&bus,EVENT_SLOT_POINTERS+3u*slot)==SCRIPT &&
+            Read(&bus,EVENT_SLOT_POINTERS+3u*slot+2u)==BANK &&
+            Read(&bus,EVENT_SLOT_VARIABLES+slot)==6u &&
+            Read(&bus,EVENT_SLOT_BITS+slot)==0u &&
+            Read(&bus,EVENT_CONTEXT_X+slot)==0x12u &&
+            Read(&bus,EVENT_CONTEXT_Y+slot)==0x34u;
+        for (unsigned prior=0u;prior<slot;++prior)
+            ok=ok && Read(&bus,EVENT_SLOT_TIMERS+prior)==0x81u;
+        failures|=Check(ok,"each first-free slot receives event state");
+    }
+
     Prepare(&bus,&cpu,1u);
     for (unsigned slot=0;slot<8u;++slot) Write(&bus,EVENT_SLOT_TIMERS+slot,0x80u);
     const Lufia2ExecutionResult full=Lufia2FieldStartEvent(&memory,&cpu);
@@ -100,7 +119,7 @@ int main(void) {
                     Read(&bus,EVENT_SLOT_TIMERS+1u)==0x80u &&
                     Read(&bus,EVENT_SLOT_TIMERS+7u)==0x80u,
                     "all-armed scan wraps and writes slot zero");
-    if(!failures) puts("field event start list checks: 10 passed");
+    if(!failures) puts("field event start list checks: 18 passed");
     free(bus.bytes);
     return failures?1:0;
 }

@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Cover all event allocator slots
+
+Extended the `$80:E722` event-start harness with one first-free case at each slot index 0–7. Every earlier slot is armed; the selected slot is `$7F`; the harness verifies allocation publication, key and context copy, and preservation of earlier timers. The start-list harness passes 18 checks; the aggregate runner passes 51 C harnesses plus resource smoke. The event lists are synthetic, so campaign event records and ordinary slot occupancy remain open.
+
 ## 2026-12-30 — Exhaust event timer byte transitions
 
 Extended `event_timer_step_test.c` over every 8-bit initial timer value at all eight timer-slot positions (2,048 cases). Only `$81` reaches the due handoff after becoming `$80`; other armed bytes decrement, `$80` disarms to `$7F`, and unarmed bytes remain unchanged. The timer-step harness now passes 2,060 checks; the aggregate runner passes 51 C harnesses plus resource smoke. This verifies the reconstructed step contract on synthetic memory, not map-script reachability or real-time cadence.
