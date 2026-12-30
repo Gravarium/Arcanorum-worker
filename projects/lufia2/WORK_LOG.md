@@ -2108,3 +2108,6 @@ Cross-checked the high-byte branch after `$8595C6` against assembled USA listing
 # 2026-12-30 — Indexed battle-message loader
 
 Added `battle_indexed_message_test.c` for `$85:95C6`. The synthetic fixture exercises all 78 accepted byte indices and all 178 rejected indices, checking pointer selection, terminated copy, count, state restoration, and rejection without buffer writes. The focused run passed 256 checks; the aggregate runner passed 70 strict-warning C harnesses plus resource smoke (71 programs). Updated the message-buffer report, README, coverage, handover and project state. Synthetic data only; no retail message text or ROM was used.
+# 2026-12-30 — Capsule script/text storage separation
+
+Joined `$81:AD3B`, `$85:95C6` and `$81:FAC9` WRAM accesses. The Capsule handler stores relative-script pointer/bank at `$0A42/$0A44`; the indexed-message loader writes count/text at `$1266/$1269` and leaves the script fields untouched. Y=`2` then offsets the relative script cursor from the separate pointer. Updated the Capsule report and current state. Source-only; no authored pointer data or runtime was used.
