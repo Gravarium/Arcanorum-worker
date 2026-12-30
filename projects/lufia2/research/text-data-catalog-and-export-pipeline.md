@@ -4,6 +4,23 @@
 
 This is a source inventory of the pinned `scripts/text_tool.py`, `scripts/text_strings.json`, and the upstream `README.md` / `scripts/TRANSLATIONS.md`. It does not decode original strings or establish NPC-to-dialogue reachability. No ROM or exported `gamedata/` files were present under `/workspace` during this check.
 
+## First-start ROM and game-data export
+
+The host's `LoadVerifiedRom` accepts the supported 2,621,440-byte US image and 3,145,728-byte European image sizes; if the on-disk file has a 512-byte copier header (size modulo 1024 equals 512), it strips that header before validation. It then requires an allowlisted SHA-1. The source lists US SHA-1 `a89931c1f29b161b8be717dfab4a4adb54b42b84`; this is the pinned program's expected digest, not a hash freshly calculated from a mounted file here.
+
+For the US base, `LoadGameImage` verifies the ROM, applies the shrine-graphics repair, exports the resulting image to six files, and reloads them. The file names are `text.dat`, `font.dat`, `graphics.dat`, `music.dat`, `maps.dat`, and `tables.dat`. If exporting or reloading those files fails on this base path, the source logs that the ROM stays in use and still returns the ROM image; therefore `gamedata` is the normal persisted source, not a hard prerequisite for that session. The packed run list in `lufia2_game_data_layout.h` has 1,237 runs over the `0x2804C8`-byte image: 602 type-0 code runs (197,931 bytes, omitted from exported data) and 635 data runs. The tool can summarize these from the pinned header:
+
+| File type | Runs | Payload bytes | Serialized bytes including 20-byte header and 8-byte descriptors |
+| --- | ---: | ---: | ---: |
+| Text | 10 | 283,749 | 283,849 |
+| Font | 1 | 1,680 | 1,708 |
+| Graphics | 8 | 1,226,682 | 1,226,766 |
+| Music | 3 | 126,618 | 126,662 |
+| Maps | 4 | 661,445 | 661,497 |
+| Tables | 609 | 124,559 | 129,451 |
+
+Each `L2GD` file stores version 1, type, image size, range count, CRC-32, then the range descriptors and payload. The loader checks the header/version, range bounds, payload coverage and CRC; the US set also uses pinned expected per-file CRC-32 values. For supported European imports, the host applies embedded BPS patch data and stores a language text file plus shared base assets. A Japanese build uses a separate whole-image data file. This describes the source pipeline; no actual file was generated in this pass.
+
 ## What the checked-in tool describes
 
 `text_tool.py` consumes the `gamedata/` image written by the game after its first start from an unchanged supported ROM. The README says the ROM can then be removed. The tool's `Image` model expects a `0x2804C8`-byte base image, with an extended area beginning at `0x288000`; its CLI defaults to `--data gamedata`. Thus this tool is an exporter/editor for extracted game data, not a way to reconstruct missing ROM text from the repository alone.
@@ -49,4 +66,10 @@ print('row widths', dict(sorted(Counter(map(len, rows)).items())))
 PY
 ```
 
-This check reads repository metadata only. Exporting actual strings requires a compatible extracted data image and is not simulated here.
+The archived run-table inventory tool checks that the packed run lengths sum to the declared image size and reports per-file byte counts:
+
+```sh
+python3 projects/lufia2/tools/gamedata_run_inventory.py
+```
+
+The JSON check reads repository metadata only. Exporting actual strings requires a compatible extracted data image and is not simulated here.

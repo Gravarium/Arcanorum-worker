@@ -1582,3 +1582,9 @@ On 2026-12-30, configured and built `lufia2_decomp` from the archived submodule,
 ## Text data export pipeline inventory
 
 Inspected the pinned text export code and its root-address JSON. The `collect(image)` export walks declared fixed/pointer tables (766 name records and 419 label/text records), description pointers, 112 unique US menu roots with indirect string pointers, map names, and scene indices 0–241 with data-dependent runs and dictionary references. The JSON stores address/kind metadata only; visible text bytes are read from the extracted `gamedata` image. The first-start extraction workflow is documented upstream, but no ROM or `gamedata`/language data file exists in this workspace, so no script text was exported or attributed to a concrete NPC. Added the evidence-bounded report and README/project-state links.
+
+## First-start ROM and L2GD export contract
+
+Traced `LoadGameImage` through `LoadVerifiedRom`, US shrine-graphics repair, `Lufia2GameDataExport`, and the six-file reload path. Recorded supported image lengths, the source allowlisted US SHA-1 (without claiming a local digest), copier-header handling, L2GD validation rules, and exact run counts/payload/serialized sizes decoded from `kGameDataRuns`. Added a small parser and regression tests that verify packed type/length decoding, type bounds and total image length. No ROM data was present or consumed.
+
+Ran the new packed-run inventory against the pinned layout: 1,237 runs cover exactly `0x2804C8` bytes, and per-type byte totals match the report. The expanded Python suite passes all 26 tests, including the three new packed-run parser cases.
