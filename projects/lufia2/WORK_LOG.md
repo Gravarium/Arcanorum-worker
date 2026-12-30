@@ -1945,3 +1945,8 @@ Extended unary battle VM coverage for `$19–$1B` with nine cases. ABS preserves
 Extended `$1C` leader-ID coverage to zero and `$FFFF` alongside `$0027`, confirming the source word is copied intact through a byte selector. Added actual-VM `$1D` clear-action-work coverage: 132 bytes `$7F:F452..$F4D5` clear to the CPU direct-page fill value (zero in this case), with boundary bytes preserved. The combined battle VM suite now passes 119 scenarios; nonzero fill and authored `$1C/$1D` usage remain unverified.
 
 Added actual-VM `$1F/$20` fixtures. `$1F` writes little-endian `$1234` to `$F45C/$F45D`; `$20` writes `$34/$C5` to `$F45E/$F460`. Both retain neighboring sentinels and verify cursor/CPU restoration. Battle VM total is now 121 scenarios and the 51-harness aggregate plus resource smoke passes. Retail action-data meaning and authored operand values remain unknown.
+
+
+## Battle turn queue normal-capacity check
+
+Added `tools/battle_turn_queue_capacity_test.c` to call the real `Lufia2BattleInsertTurn` wrapper eleven times with controlled staged actors and priorities. The fixture verifies descending 16-bit priority order, stable order for equal priorities, stack/DB restoration, eleven active entries and a zero actor at slot 11. All 23 checks pass. The aggregate runner passes 51 C harnesses plus resource smoke (52 programs), and the incremental desktop build succeeds. This confirms the insertion path at the inferred normal maximum only; the maximum still relies on one entry per four party, six enemy and one Capsule slots. The insertion body has no explicit twelfth-entry guard, and no ROM/RNG/collector runtime data was tested.

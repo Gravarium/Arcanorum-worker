@@ -152,6 +152,8 @@ Queue maintenance has two different dead-actor paths:
 
 The bound above is **conditional on the ordinary one-per-slot collection**. The C-level insertion body does not itself enforce it; this pass did not discover an ordinary second insertion site, but special follow-up paths or corrupted state should be audited independently before claiming a universal queue safety proof.
 
+The new `tools/battle_turn_queue_capacity_test.c` executes the real `Lufia2BattleInsertTurn` wrapper for eleven synthetic staged actors, including equal priorities and 16-bit edge values. It confirms descending priority order, stable arrival order for ties, caller DB/stack restoration, all eleven active entries, and a zero actor in slot 11 after the final allowed normal insertion (23 checks). This confirms the queue insertion behavior at the inferred normal capacity with controlled values. It does not execute the upstream collector call sequence, establish actual game priorities/RNG, test malformed states, or validate a twelfth insertion; the insertion body still has no explicit overflow check.
+
 
 ## Queue consumption and turn dispatch
 
