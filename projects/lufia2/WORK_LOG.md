@@ -1626,3 +1626,7 @@ Extended the source consumer census from the item-list builder into battle actio
 ## Item attack-message record consumer
 
 Traced the remaining battle attack message word at item-record offset `+$1A`: `$81:A8A8` reads it after the staged item load, uses an actor-dependent bank-$85 fallback when it is zero, and repeats the read after loading a nonzero target-record item ID. Added the source paths to the item-record report and synchronized coverage/project state. No message bytes or authored item values were available. Documentation-only; no tests or runtime were run.
+
+## Item record decoder fixture
+
+Added `tools/item_record_loader_test.c` against the pinned `$81:F1C5` implementation. It supplies a synthetic bank-$96 pointer/record, bank-$9E name, and the SNES `$80..$BF:$0000..$1FFF` low-WRAM mirror. Twenty checks verify name copy/termination, all nine direct bytes, one active word in each mask byte, sparse mask slots, and native little-endian word order. The first run exposed a fixture issue: the simple test bus lacked the low-WRAM mirror, so decoder stores appeared missing; the bus was corrected to model the address mirror and the full runner then passed all 36 C harnesses. Updated README, coverage, project state, and item-record report links. Fixtures are synthetic; no ROM data or runtime parity is claimed.

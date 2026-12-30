@@ -16,6 +16,8 @@ This report documents the source-level item record reader and the field offsets 
 
 No ROM-backed extraction was available for this pass; all facts below describe the pinned decoder and consumers.
 
+[`tools/item_record_loader_test.c`](../tools/item_record_loader_test.c) exercises `$81:F1C5` using synthetic pointer/name/record data and an explicit low-WRAM bank mirror. Its 20 checks cover the name, direct bytes, mask-to-slot expansion, sparse positions, and little-endian word order. It does not validate authored ROM values.
+
 ## Confirmed decoder structure
 
 - Item IDs are masked to nine bits (`$01FF`). The 16-bit item record pointer is looked up through bank-$96 table `$96:CF69`, then offset by `$CF69` to form the record address in bank $96.

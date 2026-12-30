@@ -69,6 +69,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Equipment equip synthetic harness](tools/inventory_equipment_equip_test.c)
 - [Clear equipment synthetic harness](tools/party_clear_equipment_test.c)
 - [Item record layout and loader](research/item-record-layout-and-loader.md)
+- [Item record loader synthetic harness](tools/item_record_loader_test.c)
 - [Item record flag consumers](research/item-record-flag-consumers.md)
 - [Item use and consumption flow](research/item-use-and-consumption-flow.md)
 - [Packed item counter and shop stock flow](research/item-packed-count-shop-flow.md)
@@ -148,6 +149,10 @@ cmake --build build/lufia2-capsule-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/capsule_resume_test.c build/lufia2-capsule-tests/liblufia2_decomp.a build/lufia2-capsule-tests/liblufia2_resource_format.a -o build/lufia2-capsule-resume-test
 build/lufia2-capsule-resume-test
 ```
+
+## Synthetic item-record loader checks
+
+`tools/item_record_loader_test.c` runs the pinned `$81:F1C5` loader against synthetic banked item/name data and the SNES low-WRAM bank mirror. Its 20 checks cover the nine direct record bytes, item-name copy/termination, one active word in each of four mask bytes, sparse high/low mask bits, fixed destination slot indexing, and little-endian word order. It verifies source-defined decoding only; the records are synthetic and provide no original item values or ROM parity evidence.
 
 ## Reproducible packed-inventory consumption checks
 
@@ -526,7 +531,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In this workspace all 30 `*_test.c` harnesses and the resource-codec smoke program passed (31 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. In the latest workspace run all 36 `*_test.c` harnesses and the resource-codec smoke program passed (37 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
