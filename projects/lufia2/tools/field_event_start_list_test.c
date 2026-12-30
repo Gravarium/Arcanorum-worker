@@ -80,7 +80,27 @@ int main(void) {
     failures|=Check(Read(&bus,EVENT_SLOT_TIMERS)==0u &&
                     Read(&bus,EVENT_SLOT_POINTERS)==0u,
                     "missing key allocates no slot");
-    if(!failures) puts("field event start list checks: 8 passed");
+
+    Prepare(&bus,&cpu,1u);
+    for (unsigned slot=0;slot<3u;++slot) Write(&bus,EVENT_SLOT_TIMERS+slot,0x81u);
+    Write(&bus,EVENT_SLOT_TIMERS+3u,0x7fu);
+    const Lufia2ExecutionResult later=Lufia2FieldStartEvent(&memory,&cpu);
+    failures|=Check(later.flow==LUFIA2_EXECUTION_RETURNED &&
+                    Read(&bus,EVENT_SLOT_TIMERS+3u)==0x81u &&
+                    Read16(&bus,EVENT_SLOT_POINTERS+9u)==SCRIPT &&
+                    Read(&bus,EVENT_CONTEXT_X+3u)==0x12u,
+                    "first non-armed timer slot selected");
+
+    Prepare(&bus,&cpu,1u);
+    for (unsigned slot=0;slot<8u;++slot) Write(&bus,EVENT_SLOT_TIMERS+slot,0x80u);
+    const Lufia2ExecutionResult full=Lufia2FieldStartEvent(&memory,&cpu);
+    failures|=Check(full.flow==LUFIA2_EXECUTION_RETURNED &&
+                    Read(&bus,EVENT_SLOT_TIMERS)==0x81u &&
+                    Read16(&bus,EVENT_SLOT_POINTERS)==SCRIPT &&
+                    Read(&bus,EVENT_SLOT_TIMERS+1u)==0x80u &&
+                    Read(&bus,EVENT_SLOT_TIMERS+7u)==0x80u,
+                    "all-armed scan wraps and writes slot zero");
+    if(!failures) puts("field event start list checks: 10 passed");
     free(bus.bytes);
     return failures?1:0;
 }

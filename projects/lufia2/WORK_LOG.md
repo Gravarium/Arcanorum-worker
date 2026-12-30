@@ -1678,3 +1678,7 @@ Extended `field_battle_return_test.c` so its `$80:E722` child runs the actual `L
 ## Field event list-start harness
 
 Added `tools/field_event_start_list_test.c` for `$80:E722`/`Lufia2FieldStartEvent`. A synthetic map event block with base `$90:$9000` follows X=0 and Y=`$0C` to key 6 and relative script pointer `$90:$9200`; eight checks cover slot timer/pointer/bank, key and D-derived bits, probe-context copies, stack/bank restoration, and a missing-key `$FF` terminator that allocates no slot. The fixtures are synthetic and do not claim any map's authored event layout or script. Updated event VM report, README, coverage and project state. The aggregate runner now passes 40 C harnesses.
+
+## Event-slot allocator boundary
+
+Extended `field_event_start_list_test.c` with a later available slot whose timer byte is nonzero but bit 7 clear, and with all eight timer bytes armed. The routine selects the first nonnegative timer; after slot 7 it resets X to 0 and allocates there rather than returning a full-capacity error. Ten harness checks pass. This is confirmed source behavior under synthetic slot states; reachability and overwrite consequences remain open. Updated the event VM report, coverage and project state. The aggregate runner remains at 40 passing harnesses.
