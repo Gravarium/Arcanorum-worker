@@ -1,5 +1,9 @@
 # Work log
 
+## 2026-12-30 — Side-leader context branch
+
+Reviewed the existing `$2F/$30` VM fixtures and found `$30`'s nonzero-context branch was described but not exercised. Added marker `$01`, context 1, and a synthetic `$7E:153C` value `$09`; the handler publishes that byte through the requested selector. Existing negative-marker `$15FE` and zero-context `$0A7A` cases remain. Updated the variable/group report, coverage, handover and current state. Aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 128 scenarios. This verifies branch plumbing with synthetic values only.
+
 ## 2026-12-30 — Battle opcodes `$26/$27`
 
 Added actual-VM tests for both byte-record writers with a synthetic byte-offset row `$00 → $40`. `$27` writes operand `$5A` at `$7F:F48E`; `$26` adds 2 and writes it at `$7F:F490`. Both consume two operand bytes and leave the neighboring byte unchanged. Updated the movement report, coverage, handover and current state. The aggregate runner passes 51 C harnesses plus resource smoke; battle VM total is 127 scenarios. The synthetic row does not establish retail offsets or authored selectors; no original ROM/runtime was used.

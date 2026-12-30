@@ -934,7 +934,10 @@ static int RunSideLeader(uint8_t actor_marker, uint8_t context,
         result.pc == 0x85b482u && Read16(&bus, 0x7ff40eu) == expected &&
         Read16(&bus, 0x7e00bbu) == 0x8003u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu;
-    if (!ok) fprintf(stderr, "battle VM SIDE_LEADER failed\n");
+    if (!ok) fprintf(stderr,
+        "battle VM SIDE_LEADER failed: marker=$%02X context=$%02X source=$%04X got=$%04X expected=$%02X cursor=$%04X\n",
+        actor_marker, context, source_address, Read16(&bus, 0x7ff40eu),
+        expected, Read16(&bus, 0x7e00bbu));
     free(bus.bytes);
     return ok;
 }
@@ -1500,6 +1503,7 @@ int main(void) {
     passed += (unsigned)RunClearActionWorkOpcode();
     passed += (unsigned)RunSideLeader(0x80u, 0u, 0x15feu, 0x07u);
     passed += (unsigned)RunSideLeader(0x01u, 0u, 0x0a7au, 0x03u);
+    passed += (unsigned)RunSideLeader(0x01u, 1u, 0x153cu, 0x09u);
     passed += (unsigned)RunPartyFlagCount(0x80u, 0u);
     passed += (unsigned)RunPartyFlagCount(0x00u, 2u);
     passed += (unsigned)RunSet0A62IfCondition(0u, 0x34u, 0x12u, 0x5a5au);
@@ -1556,9 +1560,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 94u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 95u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 94u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 95u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
