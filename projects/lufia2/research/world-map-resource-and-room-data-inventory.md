@@ -28,7 +28,7 @@ The source names at this address are context-dependent. `WRAM_WORLD_MAP_RESOURCE
 | encounter chance gate (`world_scene.c`, `CheckWorldEncounterChance`) | read | `$09EA` is ORed with world-map mode; any nonzero value suppresses the ordinary encounter chance check. |
 | `$86:CDF5`, `world_resource_pointers.c` | read | Multiplies the byte by 18 and stores the 16-bit row offset at `$09EB` for subsequent pointer binding. |
 
-The session setup at `$86:919E` provides a concrete overlap: the same conditional value `1` used by resource binding also makes the encounter gate nonzero. Other callers bind IDs 0 or 2. This documents observed state reuse and branch effects; it does not establish author-facing names for IDs, whether every combination is reachable in retail, or whether the decompilation's contextual names recover the original programmer's intent. The direct-source search covers the pinned world module files listed below, not unmodeled external writes or runtime traces.
+The session setup at `$86:919E` provides a concrete overlap: the same conditional value `1` used by resource binding also makes the encounter gate nonzero. Other callers bind IDs 0 or 2. A case-insensitive search of the full pinned `lib/lufia2-decomp/src` tree finds no additional `$09EA` references outside these world modules and the WRAM address definition. The matching occurrences in `recomp/program/usa.asm` are within the corresponding bank `$86` routines; this listing is a checked-in reference listing, not a byte-for-byte check against a ROM mounted in this workspace. The search does not establish author-facing names for IDs, retail reachability, original programmer intent, or indirect writes/runtime traces.
 
 ### Region position and entry resolution
 

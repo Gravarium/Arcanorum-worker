@@ -34,6 +34,8 @@ Added `world_map_resource_pointer_test.c` for `$86:CDF5` and `$86:9F35`. It runs
 
 Enumerated direct `$09EA` writes and reads in the pinned world source modules. Documented resource-binding callers, vehicle and scene setup writes, and the world-load, flagged-block, perspective, math-resource and encounter consumers. The contextual aliases show that the byte affects more than resource-table selection; no single semantic label or retail reachability is inferred. Added cross-links to the region/resource reports and latest project state. Static source analysis only; no ROM data or runtime was used.
 
+A follow-up search across the entire pinned decompilation source tree found no `$09EA` users outside the already listed world modules and WRAM definition. Cross-checked the USA listing occurrences against the bank `$86` setup/consumer routines. The listing is not a mounted-ROM comparison; indirect writes and retail runtime behavior remain unverified.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.
