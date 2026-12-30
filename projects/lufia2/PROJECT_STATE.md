@@ -477,3 +477,7 @@ The field-session actor installer scans descriptor indices 62–0, then checks d
 ## Actor descriptor persistence boundary
 
 The [actor map-record/save lifetime report](research/field-actor-map-record-and-save-lifetime.md) traces descriptor loading from bank `$87`, mutation by `RevealActor` and `SetObjectLocation`, and consumption by actor scene rebuild. The 0x22C-byte capture span beginning at `$7E:077E` extends through `$09A9` and includes all four descriptor arrays `$081E..$091D`; the matching load helper restores that span. Both traced startup title-load and in-field save-menu load continuations restore the saved descriptors and then reload/rebuild the map without calling `$83:ADCA` to reread them from bank `$87`. Text-handler targets `$A63A/$B2B1` are identified, but their `$80:CA14` script-byte IDs are not. The separate actor runtime block at `$05D2..$0735` is also saved.
+
+## Battle pointer-table cross-consumer
+
+The party-status detail path also reads the `$85:9EEC` pointer table used by `$85:CDFA`: the status panel resolves a `$7F:0000` slot and reads its byte `+6` for the icon tile lookup, while action-record loaders copy 12 bytes from the selected slot. This source cross-reference is recorded in the [battle report](research/battle-encounters-turn-order-and-outcome.md). Table contents, exact selector domain, and complete enemy AI selection remain unresolved.
