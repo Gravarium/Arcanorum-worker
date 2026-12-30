@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "battle/battle_lifecycle_internal.h"
 #include "lufia2/battle.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -56,7 +57,7 @@ int main(void) {
     for (unsigned i=0;i<6u;i++) Write(&bus,row+i,keys[i]);
     for (unsigned i=0;i<12u;i++) Write(&bus,row+6u+i,positions[i]);
     Write(&bus,row+18u,0xeeu); Write16(&bus,row+19u,0x1234u); Write16(&bus,row+21u,0xabcdu);
-    Write(&bus,row+23u,0xa1u); Write(&bus,row+24u,0xb2u); Write(&bus,row+25u,0xc3u);
+    Write(&bus,row+23u,0xa1u); Write(&bus,row+24u,0x02u); Write(&bus,row+25u,0xc3u);
     const Lufia2ExecutionResult result = Lufia2BattleLoadEncounter(&memory,&cpu,Child,&child);
     int failures = 0;
 #define CHECK(label, condition) do { if (!(condition)) { fprintf(stderr,"FAIL %s\n",label); ++failures; } } while (0)
@@ -74,11 +75,21 @@ int main(void) {
           Read(&bus,0x1341u)==0x17u && Read(&bus,0x1342u)==0x12u &&
           Read(&bus,0x1343u)==0u && Read(&bus,0x1344u)==0x19u);
     CHECK("experience and gold", Read16(&bus,0x1605u)==0x1234u && Read16(&bus,0x1608u)==0xabcdu);
-    CHECK("special fields", Read(&bus,0x11deu)==0xa1u && Read(&bus,0x11e0u)==0xb2u && Read(&bus,0x11e7u)==0xc3u && Read(&bus,0x11ddu)==0xffu);
+    CHECK("special fields", Read(&bus,0x11deu)==0xa1u && Read(&bus,0x11e0u)==0x02u && Read(&bus,0x11e7u)==0xc3u && Read(&bus,0x11ddu)==0xffu);
     CHECK("background", Read(&bus,0x11e1u)==0x27u);
+    BattleContext battle = BattleContextCreate(&memory, &cpu, Child, &child, 0x81u);
+    BattleApplyScenario(&battle);
+    CHECK("scenario 2 layout", Read(&bus,0x153cu)==2u && Read(&bus,0x153du)==2u &&
+          Read(&bus,0x153eu)==1u && Read(&bus,0x153fu)==0xffu && Read(&bus,0x1540u)==0xffu &&
+          Read16(&bus,0x0a64u)==0x0d29u && Read16(&bus,0x0a66u)==0x0c6bu &&
+          Read16(&bus,0x0a68u)==0u && Read16(&bus,0x0a6au)==0u &&
+          Read(&bus,0x1542u)==Read(&bus,0x0d38u) && Read(&bus,0x1543u)==Read(&bus,0x0c7au));
+    Write(&bus,0x11e0u,3u);
+    BattleApplyScenario(&battle);
+    CHECK("scenario 3 encounter flag", Read(&bus,0x7ff8a5u)==1u);
     CHECK("return state", cpu.stack==0x1ff0u && cpu.data_bank==0u);
 #undef CHECK
-    if (!failures) puts("battle special encounter checks: 17 passed");
+    if (!failures) puts("battle special encounter checks: 19 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }

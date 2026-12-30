@@ -983,7 +983,7 @@ Extended `tools/capsule_resume_test.c` with a synthetic child dispatcher for `$8
 
 ## Packed inventory consumption synthetic harness
 
-Added a 24-bit synthetic-bus harness for `Lufia2InventoryConsumeMenuItem` and its `$81:F15B` / `$81:F114` child chain. A strict C11 warnings-as-errors compile against the pinned decomp build cache passed; 17 assertions cover reverse scan precedence among duplicate stacks, one-unit partial decrement and depletion, no-match behavior, direct bulk subtraction, and stack restoration. Updated the item-use report, README, coverage ledger, and project state. The test does not execute target selection/item application or compare against a ROM.
+Added a 24-bit synthetic-bus harness for `Lufia2InventoryConsumeMenuItem` and its `$81:F15B` / `$81:F114` child chain. A strict C11 warnings-as-errors compile against the pinned decomp build cache passed; 19 assertions cover reverse scan precedence among duplicate stacks, one-unit partial decrement and depletion, no-match behavior, direct bulk subtraction, and stack restoration. Updated the item-use report, README, coverage ledger, and project state. The test does not execute target selection/item application or compare against a ROM.
 
 ## Save checksum trailing-span harness
 
@@ -1190,7 +1190,7 @@ Added `tools/item_shop_sell_lock_test.c` for `$82:DEA4`. Compiled against the al
 
 ## Packed item counter shop-reader correction
 
-The earlier counter audit said no gameplay reader of the decoded nibble had been found. Follow-up source search found `$82:FC7D` (`Lufia2MenuCountOwnedItem`), called by mode-3 purchase preparation at `$82:D7BE`; its result becomes the shop stock limit. `$82:E433` scans all 512 item IDs and builds a terminated `$7E:97E0` list from nonzero counts, and the mode-3 shop list path uses that buffer. Successful sale increments the counter and rebuilds the list; successful mode-3 purchase calls `$82:DE75`, which decrements by purchase quantity. Updated the counter meaning to the confirmed shop-stock/list role while leaving the exact UI label and intent of non-sale increment callers unresolved. Expanded `tools/item_packed_count_test.c` to include direct read and list construction; strict C11 compile and execution passed 17 synthetic checks. Updated the shop-flow report, item-transfer report, field-player report, state, README, and coverage.
+The earlier counter audit said no gameplay reader of the decoded nibble had been found. Follow-up source search found `$82:FC7D` (`Lufia2MenuCountOwnedItem`), called by mode-3 purchase preparation at `$82:D7BE`; its result becomes the shop stock limit. `$82:E433` scans all 512 item IDs and builds a terminated `$7E:97E0` list from nonzero counts, and the mode-3 shop list path uses that buffer. Successful sale increments the counter and rebuilds the list; successful mode-3 purchase calls `$82:DE75`, which decrements by purchase quantity. Updated the counter meaning to the confirmed shop-stock/list role while leaving the exact UI label and intent of non-sale increment callers unresolved. Expanded `tools/item_packed_count_test.c` to include direct read and list construction; strict C11 compile and execution passed 19 synthetic checks. Updated the shop-flow report, item-transfer report, field-player report, state, README, and coverage.
 
 ## Default-record clear boundary for packed item counters
 
@@ -1662,3 +1662,7 @@ Followed `$11DE/$11E0/$11E7` from the row loader through setup and battle loop c
 ## Encounter dimension child reconstruction in fixture
 
 Replaced the special encounter test's fixed dimension child return with calls to the actual `$81:FBC6` and `$81:FB8E` source routines. Synthetic lookup tables now exercise group-key → `$96:85C0` → `$96:85CF` sprite-word lookup and sprite-word-minus-one → `$97:CA64` packed `$1F1F` dimension lookup. Assertions verify per-slot widths/heights and that `$FF` group slots remain untouched. The aggregate runner passes all 38 harnesses; no authored lookup bytes or ROM behavior are claimed. Updated the battle report and current test count.
+
+## Special-row scenario consumer test
+
+Extended the special encounter harness through the actual `BattleApplyScenario` consumer. A synthetic row selector 2 validates the fixed slots, pointer assignments and saved-member fields; selector 3 validates the encounter-flag write. The harness is now 19 checks and calls actual lookup and scenario routines. All 38 strict-warning harnesses pass. These bytes are fixtures, not a claim about retail scenario IDs. Updated the battle report, coverage and project state.
