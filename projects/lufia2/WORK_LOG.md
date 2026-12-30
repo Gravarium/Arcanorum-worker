@@ -12,6 +12,10 @@ Resolved the generic consumer path in more detail: when reload bit 4 is clear an
 
 Added `tools/world_map_cell_center_test.c` for the real `$86:91FE` routine. All 256 byte inputs satisfy `Y = input * 16 + 8`, with the expected return PC and M/X width state; decimal mode produces the source boundary handoff. The aggregate runner passes 66 strict-warning C harnesses plus resource smoke (67 C programs total). Extended the region transition report with this converter and linked the test in the coverage description. Synthetic execution; no authored destination values or ROM runtime.
 
+## Field-loop reload gate comparison
+
+Compared `$86:9E4F` stores and return path to `Lufia2FieldPrepareFrame` (`$83:8000`). The field dispatcher requires field-flags/reload conditions to select transition or map-change actions; the region routine does not set those fields in its mapped body and returns through the world frame loop after fade/reset. Recorded this as evidence against a direct reload from the inspected path, not proof against indirect child effects or a later external caller. Updated region report, coverage ledger and project state. Static source only.
+
 ## 2026-12-30 — Trace world-map region transition gates
 
 Added `world_map_region_gate_test.c` for `$86:9E4F` and `research/world-map-region-transition.md`. Two synthetic cases cover the pending/state-2 early return and the carry-set no-region branch, including current-region clear and move-phase preservation. Static tracing records the pose-class table lookup, region record offsets, `$F0` parameter-prefix composition, field destination staging, last-region tile save and child-call order for the path that was not runtime-tested. The aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 total programs). Authored region data, helper `$86:9EDD`, found-region branch execution and retail runtime remain unknown.
