@@ -50,6 +50,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle actor markers and record pointers](research/battle-battler-identities-and-record-pointers.md)
 - [Battle enemy rewards, experience, gold, and drops](research/battle-enemy-rewards-exp-gold-and-drops.md)
 - [Party, field actor, and battle roster capacities](research/party-field-actor-and-battle-roster-capacities.md)
+- [Field actor capacity alias synthetic harness](tools/field_actor_capacity_alias_test.c)
 - [Field actor map-record and save lifetime](research/field-actor-map-record-and-save-lifetime.md)
 - [Menu party membership and record refresh](research/menu-party-membership-and-record-refresh.md)
 - [Party level thresholds and stat growth](research/party-level-thresholds-and-stat-growth.md)
@@ -445,4 +446,14 @@ cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lu
 cmake --build build/lufia2-party-level-check-tests --parallel 2 --target lufia2_decomp
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/party_level_up_check_test.c build/lufia2-party-level-check-tests/liblufia2_decomp.a -o build/lufia2-party-level-up-check-test
 build/lufia2-party-level-up-check-test
+```
+
+
+## Reproducible field actor capacity alias checks
+
+`tools/field_actor_capacity_alias_test.c` calls the exported ordinary and reserved session-actor restore helpers at synthetic destination 40. Six checks confirm the ordinary sprite/identity writes alias actor-ID slot 0 and actor-state slot 0; the reserved `$FD` path writes `$FD` into actor-state slot 0, overwrites actor-ID slot 0 with its sprite, and reaches object-state slot 0 for its state-bit clear. This verifies the pinned decomp helper behavior with synthetic memory only; it does not establish that any authored map reaches destination 40 or validate retail runtime behavior.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/field_actor_capacity_alias_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-field-actor-capacity-alias-test
+build/lufia2-field-actor-capacity-alias-test
 ```

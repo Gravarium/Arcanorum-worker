@@ -598,3 +598,8 @@ The feed routine reads the item-record start at `+$0D` in two modes: an 8-bit `$
 ## Field actor capacity boundary
 
 The session actor installer has no visible destination bound while scanning up to 63 ordinary descriptors and a separate reserved `$FD` descriptor. The 40-byte sprite array at `$7E:05D2` ends exactly where actor IDs begin at `$7E:05FA`; destination 40 therefore aliases sprite output onto actor ID slot 0. The parallel identity write lands at `$7E:0622`, actor-state slot 0. This makes the first overflow effect concrete at the source layout level, but there is still no per-map bank-$87 payload to show that a retail map reaches destination 40. See `research/party-field-actor-and-battle-roster-capacities.md`. The exact upstream clone and all derived Lufia records remain consolidated under `projects/lufia2/`; no changes were made to the pinned upstream source.
+
+
+## Field actor capacity alias harness
+
+Added `tools/field_actor_capacity_alias_test.c`; strict C11 compilation against the pinned decomp library passed, and all 6 synthetic checks passed. Ordinary destination 40 writes sprite data to actor-ID slot 0 and identity to actor-state slot 0. The reserved `$FD` helper writes `$FD` to actor-state slot 0, then its sprite overwrites actor-ID slot 0; its state-byte operation reaches object-state slot 0. These synthetic helper checks do not prove any retail scene can reach 41 matching actor descriptors. See the actor capacity report and README reproduction commands.

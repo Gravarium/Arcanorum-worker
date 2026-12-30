@@ -1163,3 +1163,8 @@ The current task workspace did not have the earlier `build/linux` cache, so retr
 ## Field actor first-overflow address
 
 Refined the scene actor-count mismatch into exact destination writes. `RestoreSessionActorIdentity` writes sprite data at `$05D2+destination` and actor ID at `$05FA+destination`; with 40-entry arrays, destination 40 aliases actor ID slot 0, while the identity store lands at `$0622`, actor-state slot 0. The reserved `$FD` actor path shares the destination counter after ordinary descriptor installs. Updated the actor capacity report, coverage ledger, and project state. The conclusion is a source-derived boundary only: authored map records are unavailable, so no actual map overflow is claimed. No ROM or runtime test was run.
+
+
+## Field actor capacity alias harness
+
+Added a six-check synthetic harness for ordinary and reserved session-actor restore helpers at destination 40. The ordinary path aliases actor-ID slot 0 with sprite data and actor-state slot 0 with identity. The reserved path writes `$FD` into actor-state slot 0, then overwrites actor-ID slot 0 with sprite data, and its state clear reaches object-state slot 0. Compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror` against the existing pinned decomp library; all 6 checks passed. These checks cover source helper arithmetic with synthetic WRAM only and do not show authored-map reachability or original-ROM behavior. Updated report, coverage, state and README.
