@@ -1119,3 +1119,7 @@ Added `tools/item_inventory_discard_test.c` to invoke the pinned `$82:FC1F` sele
 ## Item-record flag gate inventory
 
 Cross-checked direct consumers of the decoded item flag byte `$0B84` in item, menu, and shop source. Added the flag report and extended the item-record offset table. The mapped masks are `$20` (blocks sale and discard), `$40/$01` (selected item-use route according to context byte `$7E:1346`), `$02` (several shop branches), and `$08` (equipped-item predicate). Kept exact item data, user-facing labels, and complete flag meanings open. The `$0B84` address is also reused as spell MP-cost scratch in spell contexts; those reads are not item-flag consumers. This was a static-source pass and ran no additional test or ROM/runtime comparison.
+
+## Shop equipment-flag follow-up
+
+Expanded the `$02` item-flag trace. `$82:DA13` uses the set branch to derive equipment class/member-mask state and count matches between the selected item ID and each active menu-party member's selected equipment slot; `$82:E522` prepares the same kind/member data before equipment preview; `$82:E02C` has a separate quantity-one branch. This establishes equipment-related behavior across those shop callers, while the complete item taxonomy and authored flag values remain unknown. Updated the flag report, state and coverage index; no test or ROM/runtime check was needed for this source-only clarification.
