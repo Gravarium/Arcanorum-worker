@@ -562,5 +562,7 @@ Battle effect VM dispatch is now mapped at the source boundary: 30 script slots 
 
 The effect graphics command is joined to NMI VRAM transfer: it reads resource/destination/length words, resolves a source pointer through `$85:EF53`, decompresses to `$7E:DF00`, and queues a 6-byte row in one of 16 slots at `$7E:1A8F`. Battle NMI drains rows in descending slot order through DMA channel 6 to `$2118`, then clears the row length. Resource table values and runtime timing remain data-dependent.
 
+Conditional effect sound is joined to the SPC command boundary: `$81:9F8B` consumes one byte, and only sends it to `$80:953B` when the first inactive script slot is at/after `$7E:4FE7` and the special-party state is zero. `$80:953B` accepts values below `$8F`, writes `$2140` and mode 4 to `$2142/$2143`, then waits for the sound-driver handshake. The condition's game meaning and actual sound IDs remain unknown; see the effect VM and audio reports.
+
 
 Correction/extension to the effect graphics join: `$85:EF53` is the effect/display local key-to-resource-ID table, not the compressed stream pointer table. `$80:8E9D` takes that resource ID, indexes the shared 680×3-byte resource-address table at `$A7:8000`, then decompresses the located stream to `$7E:DF00`. The host extractor implements the shared-table contract but supplies no original table/payload data. Repository `assets/` has no raw effect resource table or stream dump.

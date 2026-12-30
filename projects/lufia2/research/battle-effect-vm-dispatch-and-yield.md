@@ -40,6 +40,12 @@ The host resource extractor uses the same shared `$A7:8000` table definition: `r
 
 The effect graphics helper sets decompression destination bank `$7E`; the queued DMA source is the decompression buffer, not the original compressed resource. Queue exhaustion is not handled by a local drop in the effect command: the child lookup hands execution back when all 16 rows are occupied. Runtime timing between queue creation and NMI consumption, and whether authored streams ever fill the queue, remain unverified.
 
+## Conditional battle-effect sound
+
+The conditional sound command at `$81:9F8B` finds the first inactive script slot, then checks whether its address is at or above `$7E:4FE7` (two `$2C`-byte script slots after the pool base `$7E:4F8F`). If that condition passes and `WRAM_BATTLE_EFFECT_SPECIAL_PARTY` is zero, it reads one byte from the effect stream and calls the shared `$80:953B` sound-command routine. Otherwise it skips the send. It advances the effect stream by one byte after either branch, so the sound operand is consumed even when suppressed.
+
+`$80:953B` routes to `Lufia2SendSoundCommand`. Values below `$8F` write the value to SPC command port `$2140`, write sound-driver command mode `4` to `$2142/$2143`, and wait through the `$809A0A` driver handshake; values `$8F..$FF` bypass the port send. This joins a conditional effect command to the host/APU protocol in [the audio report](audio-spc-command-and-data-paths.md). The meaning of the slot threshold and special-party suppression, actual sound values, sound-to-sample mapping, and authored use are not established by this trace.
+
 ## Spawn routing and open data
 
 Actor command wrappers read a two-byte source word, prepare preset components, then call the actor-slot allocator. The allocator searches for the first inactive actor slot and returns a handoff if none is free. Script-spawn commands similarly allocate from the 30-slot script pool. Actor spawn and self-motion fields, signed axis initialization, and 0–63 self-index mapping are recorded in the sprite/OAM report.

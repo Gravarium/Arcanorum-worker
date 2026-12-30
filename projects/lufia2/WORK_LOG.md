@@ -1061,3 +1061,5 @@ Joined the effect graphics helper to the battle NMI queue consumer. A stream ope
 
 
 Clarified the two-level graphics lookup after following `$80:8E9D`: the effect/display table at `$85:EF53` returns a resource ID; the common decompressor then resolves that ID through the 680-entry, three-byte `$A7:8000` table to the packed stream address. The host resource extractor documents the latter table layout but contains no game resource payload. Confirmed the pinned `assets/` directory has no raw table or effect-stream dump. Updated the effect report and status to distinguish both tables.
+
+Traced the conditional battle-effect sound caller at `$81:9F8B`: it consumes one stream byte regardless of suppression, sends it through `$80:953B` only when the first inactive script-slot address is at least `$7E:4FE7` and the special-party field is zero, and otherwise skips the request. `$80:953B` accepts command bytes below `$8F`, writes `$2140` plus mode 4 at `$2142/$2143`, and waits through the `$809A0A` handshake. Added this source-level link to the effect/audio report, preserving the unknown slot/special-party meaning and ROM sound values.
