@@ -817,6 +817,49 @@ static int RunLeaderId(uint16_t leader_id) {
     return ok;
 }
 
+static int RunActionRecordFieldSetup(uint8_t opcode, uint8_t first,
+                                     uint8_t second, uint16_t expected_f45c,
+                                     uint8_t expected_f45e,
+                                     uint8_t expected_f460) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, opcode);
+    Write(&bus, SCRIPT_ADDRESS + 1u, first);
+    Write(&bus, SCRIPT_ADDRESS + 2u, second);
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * opcode,
+            opcode == 0x1fu ? 0xb91fu : 0xb92cu);
+    Write(&bus, 0x7ff45bu, 0x6du);
+    Write16(&bus, 0x7ff45cu, 0xdead); Write(&bus, 0x7ff45eu, 0xa5u);
+    Write(&bus, 0x7ff460u, 0x5au); Write(&bus, 0x7ff461u, 0xc3u);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7ff45cu) == expected_f45c &&
+        Read(&bus, 0x7ff45eu) == expected_f45e &&
+        Read(&bus, 0x7ff460u) == expected_f460 &&
+        Read(&bus, 0x7ff45bu) == 0x6du && Read(&bus, 0x7ff461u) == 0xc3u &&
+        Read16(&bus, 0x7e00bbu) == 0x8004u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM record field setup $%02X failed: F45C=$%04X F45E/F460=$%02X/$%02X cursor=$%04X\n",
+            opcode, Read16(&bus, 0x7ff45cu), Read(&bus, 0x7ff45eu),
+            Read(&bus, 0x7ff460u), Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunClearActionWorkOpcode(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -1424,6 +1467,10 @@ int main(void) {
     passed += (unsigned)RunLeaderId(0x0027u);
     passed += (unsigned)RunLeaderId(0x0000u);
     passed += (unsigned)RunLeaderId(0xffffu);
+    passed += (unsigned)RunActionRecordFieldSetup(0x1fu, 0x34u, 0x12u,
+        0x1234u, 0xa5u, 0x5au);
+    passed += (unsigned)RunActionRecordFieldSetup(0x20u, 0x34u, 0xc5u,
+        0xdeadu, 0x34u, 0xc5u);
     passed += (unsigned)RunClearActionWorkOpcode();
     passed += (unsigned)RunSideLeader(0x80u, 0u, 0x15feu, 0x07u);
     passed += (unsigned)RunSideLeader(0x01u, 0u, 0x0a7au, 0x03u);
@@ -1483,12 +1530,12 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 92u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 94u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 92u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 94u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
+    printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
            passed);
     return 0;
 }

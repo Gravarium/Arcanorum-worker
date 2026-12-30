@@ -59,6 +59,8 @@ Actual-VM `$16–$18` cases verify 16-bit in-place `AND`, `OR`, and `XOR`: `$F0F
 
 Actual-VM `$19–$1B` cases verify nine unary inputs. `$19` ABS preserves positive `$1234`, maps `$FFFE→$0002`, and leaves `$8000` unchanged because its 16-bit negation wraps. `$1A` NEGATE maps `1→$FFFF` and `$FFFF→1`, with `$8000` wrapping to itself. `$1B` SIGN maps zero to zero, positive `$7FFF` to 1, and negative `$8000` to `$FFFF`. Each opcode reads and writes one selected global variable, consumes the one-byte selector, and returns with expected CPU state. These fixtures establish the tested 16-bit edge behavior, not all local-variable contexts or authored operands.
 
+Actual-VM `$1F/$20` fixtures check action-record setup writes. `$1F` consumes little-endian `$1234` and stores it at `$7F:F45C–$F45D`, preserving `$F45E/$F460`. `$20` stores bytes `$34/$C5` at `$7F:F45E/$F460`, preserving `$F45C`. Both preserve `$F45B/$F461`, consume their two operand bytes, and return with the expected cursor and CPU state. Values are synthetic; downstream action consumers and authored script reachability are not established here.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
