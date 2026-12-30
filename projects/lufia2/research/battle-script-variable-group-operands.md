@@ -62,7 +62,9 @@ If the chosen actor marker has bit 7 set, the native path exits at `$85:C0D8` af
 | `$3F` | `JUMP_IF_CAPSULE_ABILITY` | 3 | One ability-index byte plus one branch-or-skip word. The word is consumed either way; taken path uses it as a relative jump offset. |
 | `$40` | `CAPSULE_ABILITIES` | 1 | One destination variable selector. The current capsule ability mask is computed and written through it. |
 
-The `$3F` mask starts at `$01`; the handler decrements the immediate byte and shifts the mask until the counter reaches zero. It then compares that mask with the computed capsule ability mask. A zero immediate wraps through 255 decrements before termination. The selector and ability-index byte are distinct encodings even though each occupies one byte.
+The `$3F` mask starts at `$01`; the handler decrements the immediate byte and shifts the mask until the counter reaches zero. It then compares that mask with the computed capsule ability mask. A zero immediate wraps through 255 decrements before termination. The selector and ability-index byte are distinct encodings even though each occupies one byte. `$40` computes the current capsule mask and writes it through the destination selector.
+
+Actual-VM fixtures seed selected Capsule ID 1, form 2, and packed ability word `$002D` at `$11CC`; the helper shifts by three bits and returns `$05`. `$40` writes that mask to global variable 0. `$3F` with ability index 3 tests bit `$04` and takes its relative branch; index 2 tests absent bit `$02`, consumes its word, and falls through. These tests cover the ordinary nonzero form/index paths with synthetic Capsule data; form 0's 16-bit decrement wrap path, retail packed flags, and authored use remain unverified.
 
 ## Limits
 
