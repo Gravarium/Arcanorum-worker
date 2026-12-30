@@ -1,5 +1,9 @@
 # Work log
 
+## Last free battle-effect script slot
+
+Extended `battle_effect_script_spawn_test.c` with the last-free-slot boundary: 29 active script slots plus 64 active actor slots seed count 93; the spawn allocates script slot 29 and advances the shared count to 94 (`$5E`). The test checks slot activation, pointer/position fields, return boundary, and stack restoration. The complete aggregate passes 74 strict-warning C harnesses plus resource smoke (75 C programs total). Static source execution only; no authored stream or retail runtime case is claimed.
+
 ## Shared effect count correction
 
 A follow-up cross-check found eight C increment statements for `$7E:1BEC`; the USA listing has ten `INC $1BEC` instructions because two shared helpers have paired entrypoints. Producers use 30 script slots and 64 actor slots; the shared END handler clears a slot and decrements the same counter. The resulting 94-slot structural bound does not establish simultaneous occupancy. Corrected the report's earlier script-only interpretation. Extended `battle_effect_actor_lifetime_test.c`: the normal spawn/END changes `1→2→1`, and a synthetic state with all 30 script and 64 actor slots active hands off a further actor spawn at `$81:8FA8` without changing count `$5E`. The full aggregate passes 74 C harnesses plus resource smoke (75 programs total); exact authored stream reachability remains unknown.

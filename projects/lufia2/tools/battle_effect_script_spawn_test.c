@@ -84,14 +84,38 @@ static int FullPoolHandoff(void) {
     return ok;
 }
 
+static int LastFreeSlotReaches94(void) {
+    enum { ACTOR_SLOTS = 0x7e54b7u, ACTOR_STRIDE = 0x2du };
+    Bus bus = {0};
+    Lufia2Memory memory;
+    Lufia2CpuState cpu;
+    if (!Init(&bus, &memory, &cpu)) return 0;
+    for (unsigned i = 0u; i < 29u; ++i) bus.bytes[Slot(i)] = 1u;
+    for (unsigned i = 0u; i < 64u; ++i) bus.bytes[ACTOR_SLOTS + i * ACTOR_STRIDE] = 1u;
+    bus.bytes[ACTIVE_COUNT] = 93u;
+    Write16(&bus, SPAWN_STREAM, 0x9876u);
+    bus.bytes[SPAWN_POSITION] = 0x12u;
+    bus.bytes[SPAWN_POSITION + 1u] = 0x34u;
+    const Lufia2ExecutionResult result = Lufia2BattleEffectSpawnScript(&memory, &cpu);
+    const uint32_t child = Slot(29u);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x81912bu &&
+        cpu.stack == 0x1ff0u && bus.bytes[ACTIVE_COUNT] == 94u &&
+        bus.bytes[child] == 1u && bus.bytes[child + 1u] == 1u &&
+        bus.bytes[child + 2u] == 1u && Read16(&bus, child + 3u) == 0x9876u &&
+        Read16(&bus, child + 0x1fu) == 0x12u && Read16(&bus, child + 0x21u) == 0x34u;
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     const int first_free = FirstFreeSlot();
     const int full_pool = FullPoolHandoff();
-    if (!first_free || !full_pool) {
-        fprintf(stderr, "battle effect script spawn checks: first-free=%d full-pool=%d\n",
-            first_free, full_pool);
+    const int max_count = LastFreeSlotReaches94();
+    if (!first_free || !full_pool || !max_count) {
+        fprintf(stderr, "battle effect script spawn checks: first-free=%d full-pool=%d max-count=%d\n",
+            first_free, full_pool, max_count);
         return 1;
     }
-    puts("battle effect script spawn checks: 2 passed (first-free allocation, full-pool handoff)");
+    puts("battle effect script spawn checks: 3 passed (first-free, full handoff, 93-to-94 count)");
     return 0;
 }
