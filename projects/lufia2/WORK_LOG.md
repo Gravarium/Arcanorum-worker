@@ -1960,3 +1960,8 @@ Added `tools/battle_turn_queue_removal_test.c` to execute `Lufia2BattleRemoveTur
 ## Field event leader occupancy handler trace
 
 Added `research/event-leader-map-occupancy-toggle.md`. Traced numeric handlers `$B6/$B7` from native handler constants through event-slot save/restore, temporary actor-slot-zero selection, state byte `$7E:0622`, and actor tile cell-index/occupancy helpers. The source distinguishes first attribute byte bit `$01` from a conditional second-byte write, gated by the actor long-state field and sprite IDs `$71..$73`. Updated the README and coverage ledger. Static source analysis only; original `$80:E5A4` table words, authored script/map reachability, concrete values and visible behavior remain open. No runtime test was added because the ROM data needed to establish authored reachability is absent.
+
+
+## Synthetic execution for leader occupancy handlers
+
+Added `tools/event_leader_occupancy_test.c`, directly invoking the source `EVENT_OP_B6/$B7` handler constants and supplying controlled actor coordinates plus a synthetic `$4216` multiplier result for one map-cell index. Five grouped cases confirm state-bit `$02` set/clear, unconditional first-attribute bit changes, second-attribute clears/sets under the long-state threshold, sprite `$71..$73` exclusion, unrelated-bit preservation, and restoration of the running event slot. The full aggregate runner passes 53 C harnesses plus resource smoke (54 programs total). The fixture bypasses the missing ROM dispatch table and does not establish authored script/map use or retail map bytes.

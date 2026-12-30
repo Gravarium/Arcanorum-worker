@@ -27,6 +27,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field event area-transition handler](research/event-apply-area-transition.md)
 - [Field event conditional object-region handler](research/event-conditional-object-region-handler.md)
 - [Field event leader occupancy toggles](research/event-leader-map-occupancy-toggle.md)
+- [Leader occupancy actual-handler synthetic harness](tools/event_leader_occupancy_test.c)
 - [Field event object-region and object-area opcode family](research/event-object-region-area-opcode-family.md)
 - [Arek appearance and hidden-trigger evidence check](research/arek-appearance-and-hidden-trigger-evidence.md)
 - [Arek/Daos raw ASCII asset scanner](tools/scan_arek_binary_assets.py)
