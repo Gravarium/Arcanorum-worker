@@ -487,3 +487,7 @@ Follow-up narrowed the staging-producer gap: `$85:92D8` (`Lufia2BattlePublishPar
 ## Bank-$96 character record parser
 
 The new [record-loader report](research/bank96-character-record-loader-contract.md) traces `$81:FC0B` from the `$96:85C0` pointer table through fixed source reads and destination offsets, then the zero-terminated selector/payload list. Enemy creation invokes this same constructor; selector 7 writes the record word at `$4A` used as a relative battler-script offset. Character records, selector values, payloads, and full field meanings remain data-dependent.
+
+## Event sound request bridge
+
+The new [immediate sound report](research/event-immediate-sound-command-path.md) maps the field event operand through `Lufia2SendImmediateSound`, the map-flags bit `$02` gate, command threshold `$8F`, `$2140` write, mode-4 `$2142/$2143` writes, and the `$CD/$EF` reply/clear sequence. The handler address `$80:D2BB` remains distinct from an unknown script opcode byte; event sound IDs and exact SPC output are not established.
