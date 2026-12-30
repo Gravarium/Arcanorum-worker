@@ -98,6 +98,8 @@ The battle-script VM's direct `$7F:F454/$7F:F456` action-request writers are now
 
 The consumer boundary is also mapped: opcode `$01` calls `$81:A832`, which saves the action-work span, re-resolves target mask `$F450`, then reads `$F454 & $1F` and dispatches through `$81:A867`. Handler paths read `$F456` as a byte or word. The authored handler table bytes and complete value mapping remain unverified; see [action-request report](research/battle-script-action-requests.md).
 
+Party action staging independently confirms that type/parameter fields at `$1B83/$1B85` copy to selected-record offsets `+6/+8`, matching dispatcher field offsets `$F454/$F456`. The exact long-pointer initialization connecting that selected record to dispatcher work remains unverified. Source-defined party type codes are mapped, but they do not supply the missing `$81:A867` table words. See [action-request report](research/battle-script-action-requests.md).
+
 ## Latest bounded field audit
 
 The new trigger/condition report records source-defined interaction point-record structure, the selector-byte-to-event-start path, position-event selector entry, a distinct rectangle-search helper, and event conditions over leader positions, map cells and object lists. This improves the field trigger execution model but does not close the data side: exact ROM point/event/scene records, their loaders, concrete NPC and map joins, full operands and reachability still require data evidence. No ROM-byte read, build, test, or runtime work occurred in this pass.

@@ -180,6 +180,8 @@ Battle VM action-request writers are now directly inventoried: 14 opcodes write 
 
 The request handoff is now bounded to VM opcode `$01` → `$81:A832`: it preserves the 136-byte action-work span, resolves the target mask, masks `$F454` to five bits and indexes `$81:A867`; downstream handlers read `$F456` at path-selected widths. The handler table values and full type mapping remain data-unverified. See [action requests](research/battle-script-action-requests.md).
 
+Party staging confirms compatible record layouts: staged type `+$04` and parameter `+$06` are copied to selected-record offsets `+6/+8`, matching dispatcher work fields `$F454/$F456`; the long-pointer connection remains open. Party type codes are `1,2,3,4,8` (plus selected-turn `$0F`); these constants do not reveal the missing `$81:A867` table words. See [action requests](research/battle-script-action-requests.md).
+
 Capsule feeding follow-up: `$82:C683` now traces the selected inventory record, special-form gate, quantity subtraction, ordinary food-tier comparison, amount table use, and per-Capsule food-unit buffer/meter. The special branch consumes its item only after a form-table match; the ordinary branch reaches `$82:FAD0` before the food classifier. Table bytes and menu/particle caller ordering remain unknown. See the [capsule data and feeding report](research/capsule-monster-data-growth-and-feeding.md); source/listing only, no ROM runtime.
 
 
