@@ -27,9 +27,9 @@ Board entry helpers require program bank `$84`, 16-bit index registers, direct p
 
 ### Shuffling and draw state
 
-`Lufia2BoardGameShuffleCells` performs 24 swaps. Each swap obtains two indices through the random-scale helper with a range argument of 25, doubles the returned values to index a word array, and exchanges two cell words.
+`Lufia2BoardGameShuffleCells` stores 24 in the 16-bit DP `$22` counter and enters `ShuffleBoardWords`, whose `do` body decrements the counter and exits on the negative flag. It therefore performs 25 swaps, for 50 random draws at bound 25. Each pair of results is doubled to index a word array, then two cell words are exchanged.
 
-`Lufia2BoardGameShuffleDrawOrder` first calls the cell shuffle, then performs 80 swaps on the draw-order word array using range 25 for both indices. It clears 12 line totals and makes two random-scale calls with range arguments 30 and 60, storing the doubled results in the two special-draw state words.
+`Lufia2BoardGameShuffleDrawOrder` first calls the cell shuffle, then stores 80 in the same 16-bit counter and performs 81 swaps on the draw-order word array using range 25 for both indices. It makes 162 random draws for those swaps, then two additional draws with bounds 30 and 60 and stores the doubled results in the two special-draw state words. Including its nested cell shuffle, this function consumes 214 draws on normal completion (50 + 162 + 2). Its line-total clear starts at `$7E:71B2`, stores zero at 13 word offsets through `$7E:71CA`, and therefore also clears the adjacent `WRAM_BOARD_GAME_COMPLETED_LINES` word; this is the observed address span, without an assumption about why the code includes that final store.
 
 These call arguments and operations are confirmed; they do not establish the RNG algorithm’s distribution or the game-facing meaning of each special-draw value.
 
