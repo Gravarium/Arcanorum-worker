@@ -619,3 +619,10 @@ The session actor installer has no visible destination bound while scanning up t
 ## Field actor capacity alias harness
 
 Added `tools/field_actor_capacity_alias_test.c`; a fresh decomp-library configure/build passed, strict C11 harness compilation passed, and all 11 synthetic checks passed. Ordinary destination 40 writes sprite data to actor-ID slot 0 and identity to actor-state slot 0; `$80:C1A7` then clears flags at `$075E`, modifies object-state slot 0 at `$064A`, and writes tile X/Y at `$070A/$0732`. The reserved `$FD` helper writes `$FD` to actor-state slot 0, then its sprite overwrites actor-ID slot 0; its state-byte operation reaches object-state slot 0. These synthetic helper checks do not prove any retail scene can reach 41 matching actor descriptors. See the actor capacity report and README reproduction commands.
+
+
+## Project location and first spell-list entry
+
+The Lufia project hub is `/workspace/Arcanorum-worker/projects/lufia2/`. Its reports, tools, patch archive, and progress files are tracked by the Arcanorum-worker repository; `upstream/Lufia2SNESRecomp` is the pinned Git submodule at `8c0c315d` (upstream tag `v1.0.2`). The separate `/workspace/Lufia2SNESRecomp` checkout is a clean same-revision duplicate, with no source divergence; project documentation already identifies it as a workspace cache. The Arcanorum branch is pushed to its configured GitHub origin.
+
+Spell-list first-open trace is now connected: `$82:B370` validates and stores the selected member, calls `$82:B5ED` to build DP `$2A` as that member's record base plus `$96`, then calls `$82:9984` and `$82:A658` to enter list input. The mapped sort action later reaches `$82:B3AD`; member switching returns through `$82:B5ED`. This closes the source-level initial pointer setup for the recovered first-entry route; original-ROM/runtime parity and other unrepresented callers remain unknown. No code change or test was needed for this source trace.

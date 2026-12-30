@@ -1237,3 +1237,10 @@ Reviewed the pinned root/platform CMake and launcher integration after the fresh
 ## Full desktop host build with installed GL runtime paths
 
 The prior GL development-package blocker was rechecked against installed runtime libraries. The host has `/usr/lib/x86_64-linux-gnu/libOpenGL.so.0`, `libGLX.so.0`, and `libGL.so.1`, but no OpenGL headers or unversioned dev symlinks. A clean SDL headless configure succeeded with explicit `OPENGL_opengl_LIBRARY`, `OPENGL_glx_LIBRARY`, `OPENGL_gl_LIBRARY`, `OPENGL_INCLUDE_DIR=/usr/include`, and `OpenGL_GL_PREFERENCE=LEGACY` cache hints. The native analyzer emitted 1,543 AOT / 9 LLE variants; a full Ninja build completed and linked `Lufia2Recomp`. `file` reports an x86-64 ELF and `ldd` reports no missing shared libraries. CTest exited 0 with no tests found. No original ROM/runtime test was possible. Updated source basis, project state, coverage, and this work log; upstream source remains unchanged.
+
+
+## Lufia project archive and first spell-list entry
+
+Confirmed all durable Lufia audit artifacts are under `projects/lufia2/` in Arcanorum-worker, with the upstream repository present there as a Git submodule pinned to `8c0c315d` (`v1.0.2`). The separate `/workspace/Lufia2SNESRecomp` checkout is the same clean upstream revision and contains no source changes missing from the submodule. The Arcanorum work branch is present at its GitHub origin.
+
+Closed the recovered source-level spell-list initial pointer setup: `$82:B370` checks selected-member eligibility, binds `WRAM_MENU_SPELL_MEMBER`, sets the spell-list ID from `$8E:D8BB`, calls `$82:B5ED` to prepare DP `$2A` at member record `+$96`, then enters `$82:A658` after `$82:9984`. This is the only direct `$82:A658` caller found in the recovered C sources; its sort-action route reaches `$82:B3AD`, while member changes also prepare the pointer through `$82:B5ED`. Updated the spell report and coverage. No source code or tests changed; runtime/ROM confirmation remains open.
