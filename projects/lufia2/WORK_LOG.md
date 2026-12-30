@@ -1,5 +1,9 @@
 # Work log
 
+## Spell-menu grouping and list mutation
+
+Traced `Lufia2MenuSortSpells` at `$82:B3AD` beyond the existing two-group note. It scans the 36-byte array through DP `$2A`, temporarily clears occupied bytes to `$FF`, resolves each record through `$81:F404`, tests byte `$08` mask `$40`, appends the ID to one of two scratch groups, then copies group 1 followed by group 2 back to the source array. This is a stable in-place partition in original order within each group, not a name/cost sort; the helper does not deduplicate. The caller binding for DP `$2A` and whether every member-list caller uses this path remain open. Updated the spell report and coverage. No ROM data was needed; no test was added for this documentation-only trace.
+
 ## Full L2RD sparse-paint validation
 
 Extended the v6 archive validator to parse every codec-0 signed-coordinate record and codec-1/2 gap-coded record, including zlib framing for codec 2. It checks in-band coordinates, strictly increasing cell positions, supported block/sentinel values, canonical gap termination, and exact decoded-stream consumption. The checked-in asset's 2,706 sparse paint records across 17 maps all validate; codec 1 is covered by synthetic fixtures because this asset currently uses codec 0 and codec 2. Added raw, gap-coded, zlib, sentinel, corrupt-value, and trailing-byte unit cases. All 23 Python inventory tests pass. This validates host metadata structure only; no retail ROM hash or map identity was checked.
