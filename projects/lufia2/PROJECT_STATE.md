@@ -593,3 +593,8 @@ The `$82:C683` packed-counter gate tests `$8000` on a 16-bit word starting at de
 ## Capsule-feed adjacent-byte gates
 
 The feed routine reads the item-record start at `+$0D` in two modes: an 8-bit `$20` test on byte `+$0D` and a later 16-bit `$8000` test on the word starting there, which reaches bit 7 of adjacent byte `+$0E`. These are distinct source conditions; their semantic names remain unassigned. The item-record and Capsule-feed reports now record the two-width relationship.
+
+
+## Field actor capacity boundary
+
+The session actor installer has no visible destination bound while scanning up to 63 ordinary descriptors and a separate reserved `$FD` descriptor. The 40-byte sprite array at `$7E:05D2` ends exactly where actor IDs begin at `$7E:05FA`; destination 40 therefore aliases sprite output onto actor ID slot 0. The parallel identity write lands at `$7E:0622`, actor-state slot 0. This makes the first overflow effect concrete at the source layout level, but there is still no per-map bank-$87 payload to show that a retail map reaches destination 40. See `research/party-field-actor-and-battle-roster-capacities.md`. The exact upstream clone and all derived Lufia records remain consolidated under `projects/lufia2/`; no changes were made to the pinned upstream source.

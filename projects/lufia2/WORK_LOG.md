@@ -1158,3 +1158,8 @@ Source tracing of `$82:FD15` shows it calls `$82:FC97` for all six equipment slo
 ## Fresh full-host configure retry
 
 The current task workspace did not have the earlier `build/linux` cache, so retried a fresh headless configure from the pinned upstream submodule with `cmake -S . -B build/audit-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_UNIX_CONSOLE_BUILD=ON`. The native CFG analyzer completed 34 roots, 1,552 exact variants and 100,980 edges (1,521 AOT-eligible, 31 LLE-only); the emitter published nine banks with 1,543 exact AOT variants and 9 LLE variants. SDL selected dummy/offscreen video. Configure then failed at `lib/snesrecomp-platform/CMakeLists.txt:180` because OpenGL development headers and the `OPENGL_opengl`/`OPENGL_glx` libraries are absent. No host executable or test run resulted. Updated source basis, project state and coverage; no pinned source changes were made.
+
+
+## Field actor first-overflow address
+
+Refined the scene actor-count mismatch into exact destination writes. `RestoreSessionActorIdentity` writes sprite data at `$05D2+destination` and actor ID at `$05FA+destination`; with 40-entry arrays, destination 40 aliases actor ID slot 0, while the identity store lands at `$0622`, actor-state slot 0. The reserved `$FD` actor path shares the destination counter after ordinary descriptor installs. Updated the actor capacity report, coverage ledger, and project state. The conclusion is a source-derived boundary only: authored map records are unavailable, so no actual map overflow is claimed. No ROM or runtime test was run.
