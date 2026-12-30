@@ -948,3 +948,7 @@ Searched the pinned decompilation for the level-apply entry and joined its expli
 ## Facing-action versus object push path
 
 Reviewed `field/field_leader_interaction.c`, `actor/object_vm.c`, and `field/field_event_objects.c` to resolve whether direct player action pushes objects. The leader-action routine routes facing actor/cell checks and action-button bit `$20`; the traced push instead comes from `ObjectChooseInteractionRecord` → `ObjectPushInteractionRecord` → `$80:DCDA`, with destination validation at `$83:C079`. The push handler updates/claims the actor only on allowed carry, while its object-VM caller proceeds without branching on a separate push result. Updated the movement report, coverage ledger, and project state; concrete ROM map records and visible runtime outcomes remain unknown. This is pinned-source analysis only, without an exact-ROM or gameplay run.
+
+## Event-script callers of the shared push primitive
+
+Followed event opcode IDs `$5A..$5D` through `field_event_actors.c` and `field_event_objects.c`. Each routes to `Lufia2EventOpPushObject`, which supplies one of four direction constants, decodes a value operand into a pending-object index, consumes another byte into DP `$22`, and calls the same `$80:DCDA` primitive used by the object VM. Added this second caller to the event opcode and movement reports, and revised coverage. The second byte's semantics and any authored USA script/map references remain unresolved; this source trace has no ROM-backed or runtime validation.

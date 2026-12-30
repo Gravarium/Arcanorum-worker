@@ -22,6 +22,10 @@ No exact ROM image was mounted for this pass. This is a source-control-flow trac
 
 The existing [byte-label inventory](event-opcode-byte-label-inventory.md) finds 162 enum handler constants, 145 constants with inline opcode comments, and 174 distinct byte IDs explicitly named/ranged in those comments. The table lookup above explains why those comments must be interpreted as opcode-byte → handler-target associations. It does not fill the 82 unlabeled byte values: without the actual `$80:E5A4` words, a missing comment cannot distinguish an unused table slot, another alias, an unannotated handler, or missing documentation.
 
+## Push-object script handler join
+
+The actor dispatcher in `field_event_actors.c` routes `EVENT_OP_PUSH_OBJECT_DOWN`, `_UP`, `_RIGHT`, and `_LEFT` to `Lufia2EventOpPushObject`. The source enum in `event_script_internal.h` labels their byte IDs `$5A`, `$5B`, `$5C`, and `$5D` respectively. The helper chooses direction constants `$04/$00/$02/$06`, reads a value operand into `EVENT_PUSH_OBJECT_INDEX`, consumes one additional byte into DP `$22`, then calls `$80:DCDA` (`Lufia2FieldPushPendingObject`). The value reader may resolve an event-variable operand; the extra byte's meaning is not named in this call chain. This is a second caller of the low-level push primitive also reached by the object VM, not evidence that these bytes occur in any particular original map script. See the [movement report](field-movement-and-collision.md) for the shared destination-check and actor-update behavior.
+
 ## Limits and next checks
 
 - The exact 256 little-endian words at `$80:E5A4`, including duplicate aliases and bank assumptions, remain unverified against the US ROM.
