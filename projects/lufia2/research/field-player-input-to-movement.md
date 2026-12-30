@@ -73,3 +73,16 @@ If A/L did not take priority, `$057C` is nonzero, and the Select press test succ
 The `$057C` address has source-local aliases in several subsystems: `DEVELOPER_INPUT_ENABLED` in `field_developer_controls.c`, `WORLD_MOVEMENT_ENABLED` in `world_scene.c`, `INPUT_PAUSE_ENABLED` in battle frame input, and `MAIN_MENU_SHORTCUTS` in main-menu dispatch. Boot and screen setup clear the byte. In `Lufia2FieldRunDeveloperControls`, second-pad high-byte bit `$20` (Select) XOR-toggles `$057C`; that routine is exposed through the diagnostic bridge, and no normal field-loop call to it was found in the pinned source search. The checked-in source search found no other ordinary nonzero store to `$057C`. Thus the source strongly suggests that the player's Select-to-transition branch is gated by a developer/diagnostic input-enable state after reset, but the absence of a caller in the modeled source and the shared aliases leave actual retail reachability unproven.
 
 The `$83:83EB` post-battle/return branch is described separately in [battle encounters, turn order, and outcome](battle-encounters-turn-order-and-outcome.md). This join adds the player-controller call site and the `$FF` source write; map/session-specific state remains unverified.
+
+## Reward value tag and announcement path
+
+The reward-resolution helpers stage a two-byte `REWARD_VALUE` at `$7F:D4EF` before the common description path. In `DescribeObjectReward`, the high byte is tested by its negative/sign flag:
+
+- Sign set: the low byte is written to `WRAM_MENU_SPELL_RECORD_ID` (`$0A0B`), then child `$81:F414` is called.
+- Sign clear: the low byte is written to `WRAM_ITEM_RECORD_ID` (`$0A06`); high-byte bit 0 is stored in the adjacent ID byte, then child `$81:F1C5` is called.
+
+Both routes then pass `$0B77` (the 54-byte record buffer) to `$8E:B5FB`. This proves a tagged spell/item distinction at this caller and the widths used to stage the IDs; it does not prove that the branch has granted or added the reward yet, nor name the result of those child routines.
+
+The announcement selector reads the reward tag/description state and writes actor claim animation fields. A sign-set reward stores animation `$1C` and timer `$0A`, returning byte `$35`. For a sign-clear reward, description-kind values at least `$40` are reduced by `$40`, stored as animation with timer `$18`, and also return `$35`. Lower values are stored directly with timer `$0A`; description-flags bit `$20` selects return byte `$36`, otherwise `$33`. These byte outputs and WRAM writes are source facts; their display labels and table-generated values are unavailable.
+
+The common presentation path calls screen/fade and field-render children, selects a facing action through `$83:C1A5`, sets text pointer `$E000` in bank `$7E` at position `$0440`, and writes `$C4` to the message timer. Its wait loop advances field frames and checks for counter `$C8`, with a source guard of 4096 loop iterations; a later NMI-frame change poll has a 65536-iteration guard. Then the function copies the reward bytes into remaining-value state. The nonnegative route also sets menu ordinal 1 and operation 4 before calling `$82:E746`; exact application semantics and actual text/assets require the absent tables and runtime data.
