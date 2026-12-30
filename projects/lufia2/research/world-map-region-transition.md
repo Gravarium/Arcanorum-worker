@@ -2,11 +2,17 @@
 
 Source inspected at the pinned root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, primarily `lib/lufia2-decomp/src/world/world_scene.c` and `src/system/wram.h`.
 
+## Region-list search
+
+The child `$86:9EDD` is implemented as `Lufia2WorldMapRegionSearch` in `src/world/world_map.c`. It resolves the active world-resource pointer using the 16-bit offset at `$09EB`, loads the region-list offset from resource-header `+6`, and scans 9-byte entries in the selected data bank. In each record, byte `+0` is the candidate ID; a set high bit terminates the list with carry set. Bytes `+1/+2` are minimum X/Y and `+3/+4` are maximum X/Y. The remaining bytes are not interpreted by this search routine.
+
+Each axis uses an unsigned half-open interval: `min <= point < max`. The minimum comparison accepts equality; the maximum comparison rejects equality. The scan increments X by 9 after each nonmatching record. On a hit, carry is clear and X points at the matching record. On the high-bit terminator, carry is set and X points at the terminator. The implementation includes a 65,536-entry handoff guard; its source comment says an unterminated ROM list would otherwise spin. These facts identify the lookup contract, not the contents or count of any authored region list.
+
 ## Record application path
 
 `Lufia2WorldMapApplyRegionRecord` (`$86:9E4F`) first checks `$7E:09E1` (contextual target-pending byte). When it is nonzero and `$7E:09E0` equals 2, the function returns at `$86:9E70` before child calls or state writes.
 
-Otherwise `$86:9E65` calls child `$86:9EDD` after staging current map-tile coordinates at DP `$58/$5A`. If that child returns carry set, the routine stores zero to current-region byte `$09ED` and returns at `$86:9E70`. The child’s actual search algorithm and region-record pointer convention are outside this source body.
+Otherwise `$86:9E65` calls `$86:9EDD` after staging current map-tile coordinates at DP `$58/$5A`. This uses the region-list search contract above. If it returns carry set, the routine stores zero to current-region byte `$09ED` and returns at `$86:9E70`.
 
 When a region is found, the routine clears world-map move phase `$11E3`, resolves the active object, reads its pose byte, and indexes the bank-$86 region-class table at `$86:9ED9 + pose`; the selected class byte is held at DP `$00`. It reads region fields through the bank value at DP `$10`. Relative byte fields used here are: region ID `+0`, parameters `+5`, destination word `+6`, and field-map ID `+8`.
 
@@ -18,10 +24,10 @@ The current region ID at `$09ED` has two source-defined cases. If its negative f
 - Current world-map tile X/Y words at `$11F2/$11F4` are copied to the last-region-tile pair beginning at `$09E6`.
 - Child calls `$86:D37D`, `$86:D397`, and `$86:D32D` run in that order. The wrapper then restores the saved region stack from `$09E8`, DBR, and status before returning at `$86:9ED8`.
 
-These are control-flow and field-transfer facts. The class table bytes, helper `$86:9EDD`, region records, destination meanings, and caller/runtime conditions are not validated against a retail ROM here. The names “current region” and “class” follow source identifiers; the parameter prefix behavior does not identify player-facing labels.
+These are control-flow and field-transfer facts. The class table bytes, authored region records, destination meanings, and caller/runtime conditions are not validated against a retail ROM here. The names “current region” and “class” follow source identifiers; the parameter prefix behavior does not identify player-facing labels.
 
 ## Synthetic source-execution checks
 
 `tools/world_map_region_gate_test.c` calls the actual `$86:9E4F` body for two isolated early branches. One checks pending `$01` plus state `$02` returns before invoking the region-search child and leaves the region ID and move phase untouched. The other gives the search child carry set and checks `$09ED` is cleared while move phase remains unchanged. Both verify return PC and stack/DBR context.
 
-The callback synthesizes the `$86:9EDD` no-region result; it does not run that helper. Neither fixture enters the found-region path, so table lookup, region-record addressing, class/parameter composition, destination staging, child transition internals, and runtime reachability remain untested.
+`tools/world_map_region_search_test.c` executes the real `$86:9EDD` search and its actual resource-pointer resolver on synthetic resource/header/record data. Three cases cover inclusive lower X/Y edges, exclusive upper X/Y edges, advancing by one 9-byte record, a sentinel no-hit, returned carry/X/DBR/stack state, and the DP data-bank byte. These are synthetic data only. The found-region branch of `$86:9E4F`, class/parameter composition, destination staging, child transition internals, and retail runtime reachability remain untested.
