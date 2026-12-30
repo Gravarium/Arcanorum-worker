@@ -348,6 +348,7 @@ static int RunF450MaskCase(uint8_t mask, uint8_t initial, uint8_t expected) {
 }
 
 static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
+                                   uint8_t local_select,
                                    uint16_t first,
                                    uint16_t second, uint16_t expected,
                                    int expect_handoff) {
@@ -370,8 +371,10 @@ static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
     Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
     Write16(&bus, HANDLER_TABLE + 2u * opcode,
-            opcode == 0x13u ? 0xb77bu : 0xb81cu);
-    Write(&bus, opcode == 0x13u ? 0x7ff450u : 0x7ff44eu, battler_mask);
+            opcode == 0x13u ? 0xb77bu : opcode == 0x15u ? 0xb7cfu : 0xb81cu);
+    Write(&bus, opcode == 0x13u || (opcode == 0x15u && local_select != 0u)
+            ? 0x7ff450u : 0x7ff44eu, battler_mask);
+    Write(&bus, 0x7e0a52u, local_select);
     Write16(&bus, 0x7e0a13u, 0u); /* zero context selects $0A80 bases */
     Write16(&bus, 0x7e0a80u, 0x1000u);
     Write16(&bus, 0x7e0a82u, 0x1100u);
@@ -1318,9 +1321,11 @@ int main(void) {
     }
     passed += (unsigned)RunF450MaskCase(0x5fu, 0xa5u, 0x4fu);
     passed += (unsigned)RunF450MaskCase(0x80u, 0x35u, 0x35u);
-    passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x03u, 10u, 11u, 10u, 0);
-    passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x00u, 10u, 11u, 0u, 1);
-    passed += (unsigned)RunAverageActorStatCase(0x13u, 0x03u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x03u, 0u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x00u, 0u, 10u, 11u, 0u, 1);
+    passed += (unsigned)RunAverageActorStatCase(0x13u, 0x03u, 0u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x15u, 0x01u, 0u, 10u, 11u, 10u, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x15u, 0x02u, 1u, 10u, 11u, 11u, 0);
     passed += (unsigned)RunWriteTargetStatCase();
     passed += (unsigned)RunEndFF();
     passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
@@ -1388,9 +1393,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 75u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 77u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 75u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 77u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

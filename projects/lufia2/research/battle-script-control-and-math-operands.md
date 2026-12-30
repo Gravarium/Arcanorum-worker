@@ -53,6 +53,8 @@ Actual-VM `$13` shares the stat-group averaging helper used by `$4E`, but select
 
 Actual-VM `$14` uses source value `$1234`, target mask `$03`, and offset-table index 7. It writes `$1234` to the selected stat word in slots 0 and 1, leaves the same offset in unselected slot 2 at 12, and preserves adjacent words `$A5A5/$5A5A`. Script cursor and CPU state return normally. This confirms the write helper's target-mask filter and selected offset on synthetic records; authored table entries and retail target groups remain unknown.
 
+Actual-VM `$15` now exercises both `$0A:52` branches. With `$0A:52=0`, mask `$01` is read from `$7F:F44E` and the selected local stat is 10; with `$0A:52=1`, mask `$02` is read from `$7F:F450` and the selected stat is 11. Both use the same synthetic `$20` stat offset and two record bases, then write the one-member mean to global variable 0. This verifies the source branch and target-mask choice for these fixtures; broader party/enemy local contexts and authored masks remain untested.
+
 ## Bit width and arithmetic notes
 
 - Variable values and the value operand are 16-bit. The variable selector itself is one byte; bit 7 distinguishes local from global storage as documented in the [cursor report](battle-script-cursor-and-value-encoding.md).
