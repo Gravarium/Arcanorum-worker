@@ -86,7 +86,7 @@ The snapshot includes extra game execution, MSU, SPC, and APU clock state throug
 
 ## Evidence and limits
 
-The pinned decomp status contains historical verification notes for original-ROM comparisons of save, validation, checksum, and encrypted read/write routines. Those notes report synthetic SRAM in their harnesses and explicitly say that real save files were not read or written. They are bounded routine evidence, not a current full save-system runtime test. No ROM or SRAM fixture is present in this workspace, so this continuation did not compute a real record checksum or exercise the file paths.
+The pinned decomp status contains historical verification notes for original-ROM comparisons of save, validation, checksum, and encrypted read/write routines. For the save/random-seeding area it reports 34,447 runs comparing CPU state, all WRAM, the 8 KiB SRAM backing, ordered writes, and SRAM reads; those harnesses use synthetic SRAM and explicitly do not read or write real save files. This is substantial upstream routine evidence, but it is not an independently rerun check in this workspace and does not establish real-file compatibility. The fixture/runner is not materialized here. No ROM or SRAM fixture is present in this workspace, so this continuation did not compute a real record checksum or exercise the file paths.
 
 Open items: verified behavior across real filesystem failures (especially short reads/writes, rename failures, and interrupted shutdown); every save-menu/power-loss path; the complete per-byte plaintext record schema and version/compatibility rules; real-ROM and cross-language save compatibility; and runtime behavior for corrupted records under actual caller states.
 

@@ -43,12 +43,12 @@ The save cipher is not an independent random stream. `Lufia2ReadGameFile` (`$80:
 
 `Lufia2WriteGameFile` (`$80:9184`) first calls `Lufia2RandomScale` with A=`$70` (the value remains from the save-file bank setup), stores the scaled result in the file seed byte at offset 1 and in `WRAM_RANDOM_SEED_WORK`, calls the same `Lufia2SeedRandom`, then calls `Lufia2RandomScale` with A=`$FF` for the 2,044 payload bytes at offsets `$0004..$07FF`. Therefore save and load both reseed and advance the shared 55-byte table/index; a save additionally consumes one main-table byte before reseeding, with the stored seed constrained by multiply-high scaling to `$00..$6F`. Each payload transform consumes one table byte and uses its scaled result. The resulting post-save/load random state is part of the save/load execution order, not a separate cipher-only state. File checksum work occurs outside this byte loop and does not add a main-table draw in these traced paths.
 
-This finding is source-confirmed for the two recovered file routines. It does not establish every higher-level save-menu path reaches each routine, whether host savestates restore the PRNG separately, or parity with an original ROM trace.
+This finding is source-confirmed for the two recovered file routines. The pinned upstream `lib/lufia2-decomp/docs/DECOMP_STATUS.md` separately reports 34,447 original-ROM save/load runs comparing CPU state, all WRAM, SRAM, writes and reads, and describes the seed and encrypted transform paths. Those are historical upstream validation claims; their fixture and runner are not present in this workspace, so this continuation did not independently reproduce them. Higher-level save-menu reachability, host savestate treatment of the PRNG, and exact per-input ROM trace parity remain open here.
 
 ## Evidence classification and remaining gaps
 
 - **Confirmed in pinned source:** table size and addresses; seed-fill and refill loops; byte index rollover; multiplier-based scaling; boot seed constant on one guarded path; caller families; file save/load cipher reseeding, seed scaling, and 2,044-byte stream consumption; separate battle-drift register.
-- **Not confirmed against original ROM/runtime:** actual seeded output sequence, boot coverage across variants, exact random consumer operand tables, distribution effects at every caller, and any indirect/native PRNG-state mutation outside the traced call paths.
+- **Not independently confirmed in this workspace:** exact seeded output sequence for a supplied input, boot coverage across variants, exact random consumer operand tables, distribution effects at every caller, and any indirect/native PRNG-state mutation outside the traced call paths. Historical upstream save/load comparisons are recorded above but were not rerun here.
 - **Still open:** exhaustive semantic caller inventory for every branch in battle scripts and field effects; exact game-facing names for random outcomes; deterministic fixtures from the original ROM; comparison of an emulator trace against source execution.
 
 ## Sources
@@ -56,6 +56,7 @@ This finding is source-confirmed for the two recovered file routines. It does no
 - `lib/lufia2-decomp/src/system/random.c`
 - `lib/lufia2-decomp/src/system/boot.c`
 - `lib/lufia2-decomp/src/system/save.c`
+- `lib/lufia2-decomp/docs/DECOMP_STATUS.md` (historical verification report, not rerun here)
 - `lib/lufia2-decomp/src/system/wram.h`
 - `lib/lufia2-decomp/src/cave/cave_random.c`
 - `lib/lufia2-decomp/src/cave/ancient_cave.c`
