@@ -541,6 +541,60 @@ static int RunScaleActionSentinel(void) {
     return ok;
 }
 
+static int RunClearModifiers(uint8_t opcode, uint16_t table, uint8_t count,
+                             uint16_t handler) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    uint16_t pointers[6] = {0u};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, opcode);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * opcode, handler);
+    for (uint8_t index = 0u; index < count; ++index) {
+        pointers[index] = index == 1u ? 0u : (uint16_t)(0x1700u + index * 0x60u);
+        Write16(&bus, 0x7e0000u + table + 2u * index, pointers[index]);
+        if (pointers[index] == 0u) continue;
+        Write16(&bus, 0x7e0000u + pointers[index] + 0x35u, 0x5a5au);
+        Write16(&bus, 0x7e0000u + pointers[index] + 0x45u, 0xa5a5u);
+        for (uint8_t modifier = 0u; modifier < 7u; ++modifier)
+            Write16(&bus, 0x7e0000u + pointers[index] + 0x37u + 2u * modifier,
+                    (uint16_t)(0x1100u + index * 0x10u + modifier));
+    }
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e00bbu) == 0x8002u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    for (uint8_t index = 0u; ok && index < count; ++index) {
+        if (pointers[index] == 0u) continue;
+        ok = Read16(&bus, 0x7e0000u + pointers[index] + 0x35u) == 0x5a5au &&
+             Read16(&bus, 0x7e0000u + pointers[index] + 0x45u) == 0xa5a5u;
+        for (uint8_t modifier = 0u; ok && modifier < 7u; ++modifier)
+            ok = Read16(&bus, 0x7e0000u + pointers[index] + 0x37u + 2u * modifier) == 0u;
+    }
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM clear-modifiers $%02X failed: flow=%u pc=$%06X cursor=$%04X\n",
+            opcode, result.flow, result.pc, Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -616,12 +670,14 @@ int main(void) {
     passed += (unsigned)RunUnsignedDivideCase(65535u, 255u, 257u);
     passed += (unsigned)RunSetTimer(0x1234u);
     passed += (unsigned)RunScaleActionSentinel();
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 13u) {
+    passed += (unsigned)RunClearModifiers(0x58u, 0x0a80u, 5u, 0xbf97u);
+    passed += (unsigned)RunClearModifiers(0x59u, 0x0a6eu, 6u, 0xbf9eu);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 15u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 13u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 15u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, and scale-action skip)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, wait, repeat, popup, masks, result flags, group-stat average, end marker, unsigned divide, timer, scale-action skip, and modifier clears)\n",
            passed);
     return 0;
 }
