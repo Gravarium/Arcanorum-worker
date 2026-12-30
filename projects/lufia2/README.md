@@ -104,6 +104,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 
 - [L2RD room inventory tool](tools/l2rooms_inventory.py)
 - [L2RD synthetic parser tests](tools/test_l2rooms_inventory.py): run with `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`
+- [Resource decoder synthetic smoke check](tools/resource_codec_smoke.c): covers literal output, overlapping back-references, invalid pre-output references, and the empty stream; see the matching entry in [WORK_LOG.md](WORK_LOG.md#resource-codec-synthetic-smoke-check)
 
 ## Provenance
 

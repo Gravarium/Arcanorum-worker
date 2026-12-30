@@ -259,6 +259,8 @@ Mapped the `$80:8E9D` resource stream behavior from the checked-in decoder: 16-b
 
 Ran a temporary C harness against `liblufia2_resource_format.a`; literal output, overlapping back-reference output, invalid pre-output reference rejection, and empty-stream result all matched the implementation's documented contracts. Added the standalone reproducible source at `tools/resource_codec_smoke.c` and updated the resource report/coverage. This is not a ROM fixture, not an original behavior test, and is not registered in CTest.
 
+Archive index check: all 81 research reports are named in `README.md`; found one existing standalone tool, `tools/resource_codec_smoke.c`, missing from the index. Added its scope and limits to the README so all 30 tools in this project folder are discoverable there. No source behavior or test result changed.
+
 
 ## Enemy formation reorder and target identity
 
