@@ -66,6 +66,7 @@ This folder is the durable project hub for the Lufia II SNES work: source proven
 - [Battle script variable and group operands](research/battle-script-variable-group-operands.md)
 - [Battle script action, call, and wait operands](research/battle-script-action-call-wait-operands.md)
 - [Battle status-message opcode and loader](research/battle-status-message-opcode-loader.md)
+- [Battle display-message opcode and renderer](research/battle-display-message-opcode-and-renderer.md)
 - [Battle status-message loader synthetic test](tools/battle_status_message_loader_test.c)
 - [Battle script selection and record operands](research/battle-script-selection-record-operands.md)
 - [Battle script movement and scaling opcodes](research/battle-script-movement-and-scaling-opcodes.md)

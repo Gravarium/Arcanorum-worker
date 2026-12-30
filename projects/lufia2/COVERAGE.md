@@ -112,6 +112,8 @@ Battle status-message opcode `$1E`: table/listing join identifies the handler at
 
 The synthetic status-loader harness passes three cases for zero behavior, pointer index and payload length, including a nonzero upper selector byte. It validates the extracted loader against synthetic table/payload fixtures only; it is not ROM data or a battle playback test.
 
+Battle `$47 DISPLAY_MESSAGE`: source confirms its 16-bit `BattleScriptValue` operand becomes the wait counter before calling `$85:95FE`; it is not a message ID. The renderer has explicit empty-work clear, two native child boundaries, sign-bit wait fallback to 120, two `$85:ECDB` calls followed by separate descriptor writes, frame input, and cleanup. The child code/data join to concrete message resources and authored text remains open. See [display-message renderer report](research/battle-display-message-opcode-and-renderer.md).
+
 
 Battle formation reorder: the source swap path exchanges two party IDs, battler pointers and full four-byte marker records together; Capsule slot 4 is not included in party picks. This preserves status marker/actor association at source level. Runtime visual parity remains unverified.
 

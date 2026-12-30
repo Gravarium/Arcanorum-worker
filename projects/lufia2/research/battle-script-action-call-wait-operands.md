@@ -31,6 +31,8 @@ The child addresses in this table describe calls made by the recovered C helper.
 
 The `$1E` row has a further width boundary: its byte is stored at battle action-work offset `$0A`, while the status-message loader reads the two-byte word at that offset before pointer lookup. See the [status-message opcode report](battle-status-message-opcode-loader.md); the high-byte producer and authored table values remain open.
 
+The `$47` row's 16-bit `BattleScriptValue` is written to the wait counter, then `$85:95FE` enters the message renderer. It is not an immediate message ID; see the [display-message renderer report](battle-display-message-opcode-and-renderer.md) for the native child boundaries and render/clear branches.
+
 ## Control and repeat edge behavior
 
 - `CALL` consumes its two-byte table index before saving the caller cursor. `RETURN` restores that post-operand cursor and the caller's saved jump base and banks.
