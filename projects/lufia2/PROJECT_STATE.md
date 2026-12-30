@@ -2,6 +2,8 @@
 
 ## Latest bounded work
 
+- Added `world_map_region_gate_test.c` and a dedicated region-transition report for `$86:9E4F`. Two source-execution cases verify the pending/state-2 guard and the no-region return that clears `$09ED`; aggregate runner passes 63 strict-warning C harnesses plus resource smoke (64 C programs total). The found-region path, helper behavior, record/class data and live region transitions remain untested.
+
 - Added `world_map_vehicle_restore_test.c`, exercising actual `$86:A1EC` for two synthetic player/object records. It verifies active-selector restoration, X/Y/pose copies, animation child input and call order, clearing `$09E1/$11E3`, final zero A, return PC and CPU state. Aggregate runner passes 62 strict-warning C harnesses plus resource smoke (63 C programs total). Child implementations, authored records and retail vehicle runtime remain open. The restored player routine is documented alongside activation in `research/world-map-vehicle-movement.md`.
 - Traced the scene 03/07 wrapper through vehicle depth, animation and plane-offset phases, palette restoration, world-map-mode clear, and conditional call to player restore. This joins the existing activation/restore analysis, while authored tables and child behavior remain open. Details are in `research/world-map-vehicle-movement.md`.
 - Joined tile-center input dispatch to the enter/leave vehicle bodies, arrival check, activation, and alternate-scene path. The source predicates are now listed, but input-bit labels and authored mode values remain unknown; see the vehicle movement report.
