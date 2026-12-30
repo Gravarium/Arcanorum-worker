@@ -8,6 +8,8 @@ enum {
     BUS_SIZE = 1u << 24,
     ACTION_MESSAGE_ID = 0x0a11u,
     RESOURCE_TABLE = 0x978000u,
+    SHORT_DICTIONARY = 0x9eddccu,
+    LONG_DICTIONARY = 0x8eea00u,
     MESSAGE_BUFFER = 0x7ff000u,
     STACK_TOP = 0x1ff0u
 };
@@ -104,21 +106,49 @@ int main(void) {
     static const uint8_t literal_expected[] = {'A', 0x0au, 'B'};
     static const uint8_t remapped_resource[] = {'C', 0u};
     static const uint8_t remapped_expected[] = {'C'};
+    static const uint8_t short_resource[] = {0x81u, 0u};
+    static const uint8_t short_expected[] = {'H'};
+    static const uint8_t short_arg_resource[] = {0x05u, 0u, 0u};
+    static const uint8_t short_arg_expected[] = {'D'};
+    static const uint8_t long_resource[] = {0x10u, 0u, 0u};
+    static const uint8_t long_expected[] = {'L'};
+
+    /* Synthetic dictionary entries are offsets followed by NUL strings. */
+    Write16(&bus, SHORT_DICTIONARY + 0x0002u, 0x0300u);
+    bus.bytes[SHORT_DICTIONARY + 0x0300u] = 'H';
+    bus.bytes[SHORT_DICTIONARY + 0x0301u] = 0u;
+    Write16(&bus, SHORT_DICTIONARY + 0x0100u, 0x0200u);
+    bus.bytes[SHORT_DICTIONARY + 0x0200u] = 'D';
+    bus.bytes[SHORT_DICTIONARY + 0x0201u] = 0u;
+    Write16(&bus, LONG_DICTIONARY, 0x0100u);
+    bus.bytes[LONG_DICTIONARY + 0x0100u] = 'L';
+    bus.bytes[LONG_DICTIONARY + 0x0101u] = 0u;
 
     const int literal_ok = RunMessage(&bus, &memory, 0u, 0u, 0x0100u,
                                       literal_resource, sizeof(literal_resource),
                                       literal_expected,
                                       sizeof(literal_expected));
+    const int short_ok = RunMessage(&bus, &memory, 1u, 1u, 0x0200u,
+                                    short_resource, sizeof(short_resource),
+                                    short_expected, sizeof(short_expected));
+    const int short_arg_ok = RunMessage(&bus, &memory, 2u, 2u, 0x0300u,
+                                        short_arg_resource,
+                                        sizeof(short_arg_resource),
+                                        short_arg_expected,
+                                        sizeof(short_arg_expected));
+    const int long_ok = RunMessage(&bus, &memory, 3u, 3u, 0x0400u,
+                                   long_resource, sizeof(long_resource),
+                                   long_expected, sizeof(long_expected));
     /* $0300 maps to table index $0230 * 2 = $0460 in source arithmetic. */
     const int remapped_ok = RunMessage(&bus, &memory, 0x0300u, 0x0230u,
-                                       0x0200u, remapped_resource,
+                                       0x0500u, remapped_resource,
                                        sizeof(remapped_resource),
                                        remapped_expected,
                                        sizeof(remapped_expected));
 
     free(bus.bytes);
-    if (!literal_ok || !remapped_ok)
+    if (!literal_ok || !short_ok || !short_arg_ok || !long_ok || !remapped_ok)
         return 1;
-    puts("battle action-message parser checks: 2 passed (synthetic literals/remap)");
+    puts("battle action-message parser checks: 5 passed (synthetic literals/dictionaries/remap)");
     return 0;
 }

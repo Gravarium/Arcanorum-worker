@@ -888,3 +888,5 @@ Rebuilt the separate workspace checkout at the identical pinned root commit with
 ## Battle action-message parser synthetic test
 
 Added `tools/battle_action_message_parser_test.c` using the pinned `Lufia2Decomp` library and a 24-bit synthetic bus. The two cases passed: literal/newline/NUL expansion and the `$0300` action-ID remap to doubled table index `$0460`. Assertions cover the exact output, terminator/sentinel boundary, and CPU register, data-bank and stack restoration. This does not cover dictionary entries, the formatter, original ROM data or display output. The earlier test-availability entry records the state before this harness was added.
+
+Extended the harness with synthetic short and long dictionary tables. Five cases now pass: literal/newline, high-byte short dictionary `$81`, low-command short dictionary `$05` with zero operand, long dictionary `$10` with zero operand, and the `$0300` remap. These fixtures exercise dictionary pointer and NUL-string copying but leave nonzero multiplication hardware results, original data, and formatting untested.

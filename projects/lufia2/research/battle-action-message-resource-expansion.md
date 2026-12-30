@@ -36,7 +36,7 @@ It is plausible that `$81:E7A5` is a one-byte prelude/alternate entry into the r
 
 ## Local synthetic check
 
-`tools/battle_action_message_parser_test.c` links the pinned decomp library to a synthetic 24-bit bus and exercises `$85:C4F1` with two invented fixture resources: (1) literal bytes including newline and NUL, and (2) action ID `$0300`, which should remap to table index `$0230` before the doubled table lookup. Both checks passed. The harness verifies output bytes, terminator boundary, stack/data-bank/register restoration, and that a sentinel after the terminator is not overwritten. It does not test short/long dictionary expansion, formatter `$85:C5B5`, original table entries, authored text, or rendered output.
+`tools/battle_action_message_parser_test.c` links the pinned decomp library to a synthetic 24-bit bus and exercises `$85:C4F1` with five invented fixtures: literal/newline/NUL bytes, the high-byte short-dictionary command `$81`, low-command short-dictionary form `$05` with a zero operand, long-dictionary form `$10` with a zero operand, and action ID `$0300` remapped to table index `$0230` before the doubled table lookup. All five checks passed. The harness verifies output bytes, terminator boundary, stack/data-bank/register restoration, and that a sentinel after the terminator is not overwritten. Dictionary contents and references are synthetic; nonzero multiplication products, formatter `$85:C5B5`, original table entries, authored text, and rendered output are not tested.
 
 Reproduce after building the pinned decomp library (set `DECOMP_BUILD` to that build's `linux` directory):
 
