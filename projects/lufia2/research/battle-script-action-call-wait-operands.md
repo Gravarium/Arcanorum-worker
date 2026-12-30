@@ -40,6 +40,10 @@ The `$47` row's 16-bit `BattleScriptValue` is written to the wait counter, then 
 - `REPEAT_FRAMES` is a `do/while` loop: it executes the child pair once before decrement/check. A zero byte underflows to `$FF` after the first pass, yielding 256 iterations before the counter reaches zero. This follows the pinned source; whether authored scripts use zero as a repeat count is unknown.
 - `SHOW_POPUPS`' fixed mode and `SHOW_POPUPS_MODE`'s explicit byte are separate table entries with different instruction lengths.
 
+## Synthetic `WAIT_COUNTER` paths
+
+The VM harness runs `$49` with the zero-initialized wait counter at `$7E:1264`; the VM consumes the opcode, falls through, and reaches the following `$00` end instruction. A second fixture sets `$7E:1264` to `1` and verifies `LUFIA2_EXECUTION_BOUNDARY`, result/resume PC `$85:BE1A`, the script cursor still at `$96:8001`, and the counter unchanged. The nonzero path is a handoff to the native polling continuation; the harness does not execute that continuation or decrement the counter.
+
 ## Synthetic `RETURN` cursor trace
 
 The aggregate harness now exercises opcode `$43` through the real `$85:B452` interpreter. The fixture starts the script at `$96:8000`, provides saved caller cursor `$96:8002` and saved script base `$96:8000` in the `$0A45..$0A4A` caller fields, places `$43` at `$8000`, a skipped byte at `$8001`, and `$00` at `$8002`. The return handler restores the caller cursor, cursor bank, script base, and script bank; the VM then reads the parent `$00` end instruction and returns with the cursor at `$8003`. Stack, DBR, and width restoration are checked as well.

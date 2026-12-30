@@ -152,6 +152,43 @@ static int RunCase(const Case *test) {
     return ok;
 }
 
+static int RunWaitCounterHandoff(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u);
+    Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u);
+    Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x49u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u); /* opcode $00 */
+    Write16(&bus, HANDLER_TABLE + 2u * 0x49u, 0xbe1au);
+    Write16(&bus, 0x7e1264u, 1u); /* WRAM_BATTLE_WAIT_COUNTER */
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        result.pc == 0x85be1au && cpu.resume_pc == 0x85be1au &&
+        Read16(&bus, 0x7e00bbu) == 0x8001u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && Read16(&bus, 0x7e1264u) == 1u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM WAIT_COUNTER handoff failed: flow=%u pc=$%06X resume=$%06X cursor=$%04X/$%02X count=$%04X\n",
+            result.flow, result.pc, cpu.resume_pc,
+            Read16(&bus, 0x7e00bbu), Read(&bus, 0x7e00bdu),
+            Read16(&bus, 0x7e1264u));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Case cases[] = {
         {0x28u, {0u}, 0u, 0xba64u, 0x0001u, 0x0000u, 0x8002u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
@@ -181,18 +218,21 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x42u, {0x01u, 0x00u}, 2u, 0xbd77u, 0xa5a5u, 0xbbbbu, 0x8004u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
+        {0x49u, {0u}, 0u, 0xbe1au, 0xa5a5u, 0xbbbbu, 0x8002u,
+         0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x2du, {0x2cu}, 1u, 0xbb15u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 1u, 0x0002u},
     };
     unsigned passed = 0u;
     for (unsigned index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
         passed += (unsigned)RunCase(&cases[index]);
-    if (passed != sizeof(cases) / sizeof(cases[0])) {
-        fprintf(stderr, "battle VM action-request checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]));
+    passed += (unsigned)RunWaitCounterHandoff();
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 1u) {
+        fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
+                passed, sizeof(cases) / sizeof(cases[0]) + 1u);
         return 1;
     }
-    printf("battle VM synthetic checks: %u passed (action writers and call/return paths)\n",
+    printf("battle VM synthetic checks: %u passed (action, call/return, and wait paths)\n",
            passed);
     return 0;
 }
