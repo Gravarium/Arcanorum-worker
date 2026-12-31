@@ -2930,3 +2930,9 @@ Extended the Capsule action audit through the actual shared `$81:B139` effect ru
 ## Capsule action-effect target-count follow-up
 
 Expanded `battle_capsule_effect_pause_test.c` to cross effect IDs `$FF/$72` with target counts 0/2. The actual shared runner calls effect `$9A` first for a nonzero target count, then enters the 60-frame `$FF` pause or calls the selected effect ID. All **4 cases** pass. Re-ran the complete strict-warning aggregate after this expansion: **170 direct + 3 dedicated C harnesses + resource-codec smoke, 174 programs total**.
+
+## Capsule `$72` parent-presentation route
+
+Traced the caller above `$81:B139`: `$81:B08A` treats effect ID `$72` specially, plays `$72` directly, then branches on the action-special-result byte. The nonzero branch loads result-message index `$F1F0`, sets message count one, displays it, and performs a 30-frame wait before return `$81:B0F7`; the zero branch uses `$F1E7`, adjusts the result counter, requests sound `$31`, waits 60 frames and hands off to `$81:8855`. Added `battle_capsule_effect72_result_test.c` for the nonzero branch; it passes with actual presentation logic and callback child services. This does not establish the byte's player-facing meaning or authored Capsule `$72` reachability.
+
+The strict-warning aggregate including that parent-presentation harness passes **171 direct + 3 dedicated C harnesses + 1 resource-codec smoke (175 programs total)**. The existing 42-test Python inventory/extractor suite remains unchanged by this C-only addition.
