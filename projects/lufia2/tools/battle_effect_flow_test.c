@@ -66,6 +66,33 @@ static int RunCountedLoop(void) {
     return began && repeated;
 }
 
+typedef Lufia2ExecutionResult (*EffectFlowCall)(
+    const Lufia2Memory *, Lufia2CpuState *);
+
+static int RunCountedLevel(EffectFlowCall start, EffectFlowCall next,
+                           uint16_t level_offset, uint32_t start_pc,
+                           uint32_t next_pc) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    const uint16_t slot = 0x4f8fu;
+    Init(&cpu, slot);
+    Write(&bus, STREAM, 0x23u); Write(&bus, STREAM + 1u, 0x81u); Write(&bus, STREAM + 2u, 0x95u);
+    Write(&bus, 0x958123u, 0x03u);
+    const uint32_t counter = EFFECT_POOL + slot + level_offset;
+    const Lufia2ExecutionResult began = start(&memory, &cpu);
+    const int start_ok = began.flow == LUFIA2_EXECUTION_RETURNED && began.pc == start_pc &&
+        Read(&bus, counter) == 0x03u && Read(&bus, counter + 1u) == 0x24u &&
+        Read(&bus, counter + 2u) == 0x81u && Read(&bus, STREAM) == 0x24u;
+    const Lufia2ExecutionResult repeated = next(&memory, &cpu);
+    const int next_ok = repeated.flow == LUFIA2_EXECUTION_RETURNED && repeated.pc == next_pc &&
+        Read(&bus, counter) == 0x02u && Read(&bus, STREAM) == 0x24u &&
+        Read(&bus, STREAM + 1u) == 0x81u;
+    free(bus.bytes);
+    return start_ok && next_ok;
+}
+
 static int RunUncountedRepeat(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -92,10 +119,17 @@ int main(void) {
     const int jump = RunJump();
     const int counted = RunCountedLoop();
     const int uncounted = RunUncountedRepeat();
-    if (!jump || !counted || !uncounted) {
-        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d\n", jump, counted, uncounted);
+    const int level2 = RunCountedLevel(Lufia2BattleEffectLoopStart2, Lufia2BattleEffectLoopNext2,
+                                       10u, 0x819514u, 0x819566u);
+    const int level3 = RunCountedLevel(Lufia2BattleEffectLoopStart3, Lufia2BattleEffectLoopNext3,
+                                       13u, 0x819529u, 0x81957au);
+    const int level4 = RunCountedLevel(Lufia2BattleEffectLoopStart4, Lufia2BattleEffectLoopNext4,
+                                       16u, 0x81953eu, 0x81958eu);
+    if (!jump || !counted || !uncounted || !level2 || !level3 || !level4) {
+        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d levels=%d%d%d\n",
+                jump, counted, uncounted, level2, level3, level4);
         return 1;
     }
-    puts("battle effect flow checks: 3 passed (word jump, counted loop, uncounted repeat)");
+    puts("battle effect flow checks: 6 passed (word jump, both repeat families, all four counted-loop levels)");
     return 0;
 }

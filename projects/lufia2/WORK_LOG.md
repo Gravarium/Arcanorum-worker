@@ -3164,3 +3164,8 @@ Added actual-handler tests for the 16-bit stream jump and the counted LOOP_START
 ## Battle effect uncounted repeat pair fixture
 
 Added and verified the source-mapped REPEAT_START→REPEAT_JUMP contract: the 16-bit target replaces the stream cursor, the post-operand cursor is saved at slot `+$05`, and the repeat jump restores it. The complete C aggregate passed all 185 programs. Updated effect documentation to remove the prior untested-pair note.
+
+
+## All four battle effect loop levels
+
+Extended the actual-handler effect flow harness to cover count-slot and cursor back-edge behavior for all four counted loop levels. Together with word JUMP and the uncounted repeat pair, the six route groups pass. The complete aggregate remains green at 185 C programs.

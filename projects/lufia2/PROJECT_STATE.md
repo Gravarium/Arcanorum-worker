@@ -1189,3 +1189,8 @@ Added a two-route actual-handler fixture: the word JUMP replaces the DP `$C3/$C4
 ## Battle effect uncounted repeat pair
 
 Extended the effect flow fixture to directly execute REPEAT_START and REPEAT_JUMP. The synthetic stream word `$9000` becomes the live cursor, the cursor after the two-byte operand (`$8125`) is saved at slot offset `+$05`, and REPEAT_JUMP restores `$8125`. Combined with the counted-loop and word-jump cases, the effect control fixture now has three passing routes; aggregate remains 185 C programs. Both effect loop families now have actual-handler fixtures, though authored table/stream values are still unknown.
+
+
+## All counted effect loop levels
+
+Expanded `battle_effect_flow_test.c` to exercise all four independent counted-loop levels: each actual `LOOP_START` variant consumes the count byte, writes its separate count/target slot span, and each corresponding next handler decrements and restores the loop cursor on a nonzero count. The existing level-1 path uses `Lufia2BattleEffectRepeat`; levels 2–4 use their dedicated next handlers. The harness now has six route groups including word JUMP and uncounted repeat start/jump. The 185-program aggregate passed.
