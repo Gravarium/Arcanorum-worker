@@ -387,6 +387,86 @@ int main(void) {
                        vars->effect_pitch_mod_voices == 0x01u && state.dsp[0x2du] == 0x01u,
                        "extended pitch-modulation-off clears music voice and keeps effect mask");
 
+    tracks->pattern_lo[0] = 0x95u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 117u, 21u, 0x31u);
+    SpcProcessTrackEvents(&driver, 0);
+    tracks->pattern_lo[0] = 0x9au;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 122u, 22u, 0x42u);
+    SpcProcessTrackEvents(&driver, 0);
+    tracks->pattern_lo[0] = 0x9fu;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 127u, 23u, 0x53u);
+    SpcProcessTrackEvents(&driver, 0);
+    tracks->pattern_lo[0] = 0xa4u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 132u, 24u, 0x64u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->tremolo_depth[0] == 0x31u &&
+                       tracks->vibrato_depth[0] == 0x42u &&
+                       tracks->tremolo_speed[0] == 0x53u &&
+                       tracks->vibrato_speed[0] == 0x64u,
+                       "extended modulation depth/speed commands store raw bytes");
+    failures |= !Check(tracks->pattern_lo[0] == 0xa9u && vars->track_wait[0] == 1u,
+                       "extended modulation commands advance through waits");
+
+    vars->track_flags[0] = 0x83u;
+    tracks->pattern_lo[0] = 0xa9u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 137u, 25u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->track_flags[0] == 0xa3u,
+                       "extended left inversion sets its bit and preserves other track flags");
+    tracks->pattern_lo[0] = 0xaeu;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 142u, 26u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->track_flags[0] == 0xe3u,
+                       "extended right inversion sets its bit independently");
+    tracks->pattern_lo[0] = 0xb3u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 147u, 27u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->track_flags[0] == 0x83u,
+                       "extended no-inversion clears only the two inversion bits");
+
+    vars->echo_phase_flags = 0x84u;
+    tracks->pattern_lo[0] = 0xb8u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 152u, 28u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->echo_phase_flags == 0x94u,
+                       "extended left echo inversion preserves unrelated phase flags");
+    tracks->pattern_lo[0] = 0xbdu;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 157u, 29u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->echo_phase_flags == 0x9cu,
+                       "extended right echo inversion sets its bit independently");
+    tracks->pattern_lo[0] = 0xc2u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 162u, 30u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->echo_phase_flags == 0x84u,
+                       "extended no-echo-inversion clears only left/right phase bits");
+
+    tracks->pattern_lo[0] = 0xc7u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 167u, 5u, 0x12u);
+    SpcProcessTrackEvents(&driver, 0);
+    tracks->pattern_lo[0] = 0xccu;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 172u, 6u, 0x34u);
+    SpcProcessTrackEvents(&driver, 0);
+    tracks->pattern_lo[0] = 0xd1u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 177u, 7u, 0x56u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->pattern_lo[0] == 0xd6u && vars->track_wait[0] == 1u &&
+                       vars->echo_phase_flags == 0x84u && vars->track_flags[0] == 0x83u,
+                       "extended no-op commands consume operands without state changes");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;

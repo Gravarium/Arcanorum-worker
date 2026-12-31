@@ -3000,3 +3000,8 @@ Expanded the SPC pattern harness with `$FF` subcommands 8–12. Synthetic DSP st
 ## SPC echo volume, noise and pitch-modulation commands
 
 Added actual-parser fixtures for `$FF` subcommands 13–20. They check master-scaled combined/per-channel echo volume, preservation of the nonselected channel, the noise-clock five-bit mask, and noise/pitch-modulation on/off masks using the same `(music & owned) | effects` rule as the DSP writers. The focused SPC pattern harness passes 40 checks; the full strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). Synthetic values exercise source arithmetic and state transitions, not authored song data or PCM parity.
+
+
+## SPC modulation and phase-inversion commands
+
+Extended parser fixtures cover `$FF` subcommands 21–30 and the no-op routes 5–7. Checks confirm raw tremolo/vibrato depth and speed stores, independent left/right track inversion bits, independent left/right echo inversion bits, preservation of unrelated flags, and no-op operand consumption without state changes. The focused SPC command harness passes 49 checks; the complete strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). All are synthetic command-stream/state tests, not authored-song or PCM validation.
