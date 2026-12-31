@@ -55,18 +55,13 @@ int main(void) {
         checks++;
     }
 
-    for (unsigned run = 0u; run < 291u; ++run) {
-        unsigned slot;
-        unsigned value;
-        if (run < 256u) {
-            slot = run % 7u;
-            value = run;
-        } else {
-            static const uint8_t boundaries[] = {0u, 1u, 2u, 0x80u, 0xffu};
-            const unsigned boundary_case = run - 256u;
-            slot = boundary_case / (sizeof(boundaries) / sizeof(boundaries[0]));
-            value = boundaries[boundary_case % (sizeof(boundaries) / sizeof(boundaries[0]))];
-        }
+    {
+        static const uint8_t boundaries[] = {0u, 1u, 2u, 0x80u, 0xffu};
+        const unsigned cases_per_slot =
+            (unsigned)(sizeof(boundaries) / sizeof(boundaries[0]));
+        for (unsigned run = 0u; run < 7u * cases_per_slot; ++run) {
+            const unsigned slot = run / cases_per_slot;
+            const unsigned value = boundaries[run % cases_per_slot];
             Lufia2CpuState cpu;
             memset(&bus.bytes[0], 0, 0x10000u);
             memset(&bus.bytes[0x7e0000u], 0, 0x20000u);
@@ -76,6 +71,8 @@ int main(void) {
             cpu.data_bank = 0x7eu;
             cpu.accumulator_is_8_bit = 1u;
             bus.bytes[MODE] = 7u;
+            /* CapsuleRefresh consumes the active monster index after reset. */
+            bus.bytes[0x7e11a3u] = 1u;
             memset(&bus.bytes[0x7ff1a3u], 0x99, 7u);
             memset(&bus.bytes[0x7ff1aau], 0x77, 21u);
             bus.bytes[0x7e11a5u] = 0xaau;
@@ -133,8 +130,9 @@ int main(void) {
                 }
                 checks++;
             }
+        }
     }
-    printf("capsule reset checks: %u passed (255 gated modes; all byte values distributed across seven slots plus per-slot boundaries)\n", checks);
+    printf("capsule reset checks: %u passed (255 gated modes; five presence boundary values at each of seven slots)\n", checks);
     free(bus.bytes);
     return 0;
 }

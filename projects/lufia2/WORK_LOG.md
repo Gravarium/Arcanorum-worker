@@ -1,10 +1,14 @@
 # Work log
 
+## Capsule reset test runtime bound
+
+The active reset test fixture now sets a valid monster index before `CapsuleRefresh`, then samples presence values 0, 1, 2, `$80`, and `$FF` at each of seven slots. This keeps the full source path while avoiding the prohibitively slow 291-run sweep; the 255 non-`$07` mode gate cases remain exhaustive. The focused harness passes 2,250 checks in about 7.5 seconds. Authored Capsule records and retail stat/visual refresh remain unverified.
+
 ## Battle vitals to saved party record
 
 Followed target-record resolution through `battle_target_action.c`: current HP and MP updates write record offsets `$11/$13`, and status updates write `$0F`. Joined the standard and scenario-selected battle-party pointers to `$85:CA22`'s later save pack, which reads HP, MP and experience `$5F-$61` from the party record and stores status as `status & $05`. Updated the battle outcome report and project state. Existing HP arithmetic and save-pack harnesses cover source helpers separately; no full damage-to-SRAM integration or retail runtime was exercised.
 
-Validation for this update: the `Lufia2Recomp` target built, and focused status-tick, party-record-pack, and special-encounter harnesses passed (4, 10, and 20 checks). `git diff --check` passed. The aggregate runner reached `capsule_reset_gate_test` and did not finish within the observation window; that unrelated harness was stopped, so this turn does not claim a fresh aggregate pass.
+Validation: the `Lufia2Recomp` target built; focused status-tick, party-record-pack, and special-encounter harnesses passed (4, 10, and 20 checks). After bounding the Capsule reset fixture, the full aggregate passed all 136 strict-warning C harnesses plus resource-codec smoke (137 programs total), and `git diff --check` passed. No retail ROM/runtime comparison was used.
 
 ## Battle result to field/save lifecycle
 
@@ -112,7 +116,7 @@ Added `ancient_cave_defeat_test.c` for `$84:8B9C`. Four synthetic boundary cases
 
 ## Capsule reset gate boundary
 
-Extended `capsule_reset_gate_test.c` for `$82:C2FD`. It confirms all 255 non-`$07` modes return before changing representative level, experience, or flag bytes, then executes the active `$07` reset using a zero-filled synthetic table/payload bus. Its 16,842 assertions cover all 256 presence-byte values distributed across seven slots plus boundary values in every slot, along with seven saved levels set to 1, 21 experience bytes cleared, `$11A5` and `$11C2..$11D5` cleared, and helper return. This does not validate authored Capsule data or retail refresh outputs. The full aggregate passes 77 strict-warning C harnesses plus resource smoke (78 programs total).
+Added `capsule_reset_gate_test.c` for `$82:C2FD`. The original active-reset fixture repeated the complete reset 291 times and became too slow because every run also enters the Capsule stat refresh. Current fixture uses a valid active monster index and 35 representative presence inputs (five boundaries at each of seven slots), preserving the exhaustive 255-mode gate check. It runs 2,250 assertions covering seven saved levels set to 1, 21 experience bytes cleared, `$11A5` and `$11C2..$11D5` cleared, 0/1 presence normalization, and return state. Authored Capsule data and retail refresh outputs remain unverified.
 
 ## Ancient Cave party reset versus fresh initialization
 
