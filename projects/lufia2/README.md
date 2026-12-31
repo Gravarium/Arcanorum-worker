@@ -68,6 +68,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [World-map encounter selection and battle handoff](research/world-map-encounter-selection.md)
 - [Startup, main loop, and interrupts](research/system-startup-main-loop-and-interrupts.md)
 - [Field movement and collision](research/field-movement-and-collision.md)
+- [Directional field collision synthetic harness](tools/field_direction_collision_test.c)
 - [Field player input to movement](research/field-player-input-to-movement.md)
 - [NMI pad-repeat source harness](tools/nmi_pad_repeat_test.c)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
