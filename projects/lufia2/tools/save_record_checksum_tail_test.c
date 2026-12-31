@@ -43,6 +43,22 @@ static int fail(const char *label, unsigned index, unsigned got,
     return 1;
 }
 
+static uint16_t reference_checksum(const uint8_t *payload, unsigned length) {
+    uint16_t accumulator = 0u;
+    uint8_t carry = 1u;
+    while (length != 0u) {
+        --length;
+        const uint16_t sum = (uint16_t)(accumulator & 0xffu) +
+                             payload[length] + carry;
+        accumulator = (uint16_t)((accumulator & 0xff00u) | (sum & 0xffu));
+        carry = (uint8_t)(sum >> 8);
+        accumulator = (uint16_t)((accumulator << 8) | (accumulator >> 8));
+    }
+    accumulator = (uint16_t)((accumulator << 8) | (accumulator >> 8));
+    const uint16_t final_sum = (uint16_t)(accumulator & 0xffu) + carry;
+    return (uint16_t)((accumulator & 0xff00u) | (final_sum & 0xffu));
+}
+
 int main(void) {
     TestBus bus = {calloc(1u, 1u << 24)};
     if (!bus.bytes) return 2;
@@ -87,7 +103,33 @@ int main(void) {
         return fail("restore DB", cpu.data_bank, original_db, original_db);
     checks += 5u;
 
-    printf("save record checksum payload test: %u checks passed (%u byte offsets)\n",
+    /* Compare the source-executed routine with a byte/ADC/XBA reference on
+     * carry-heavy and deterministic nonzero payloads. */
+    for (unsigned pattern = 0u; pattern < 36u; ++pattern) {
+        uint32_t state = 0x9e3779b9u ^ (pattern * 0x45d9f3bu);
+        for (unsigned offset = 0u; offset < LENGTH; ++offset) {
+            uint8_t value;
+            if (pattern == 0u)
+                value = 0xffu;
+            else if (pattern == 1u)
+                value = (uint8_t)offset;
+            else if (pattern == 2u)
+                value = (uint8_t)(offset * 37u + 0x55u);
+            else {
+                state = state * 1664525u + 1013904223u;
+                value = (uint8_t)(state >> 24);
+            }
+            bus.bytes[SOURCE + offset] = value;
+        }
+        const uint16_t expected = reference_checksum(&bus.bytes[SOURCE], LENGTH);
+        const uint16_t actual = checksum(&memory, &cpu, &bus);
+        if (actual != expected)
+            return fail("checksum matches byte ADC/XBA reference", pattern,
+                        actual, expected);
+        ++checks;
+    }
+
+    printf("save record checksum payload test: %u checks passed (%u byte offsets, 36 reference patterns)\n",
            checks, LENGTH);
     free(bus.bytes);
     return 0;
