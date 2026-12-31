@@ -2255,4 +2255,4 @@ Reran the complete synthetic C aggregate: all 86 harnesses and the resource-code
 
 ## Event timer same-tick cross-slot start
 
-Extended `tools/event_timer_tick_dispatch_test.c` to execute opcode `$63` (`$80:DDE3`) inside `Lufia2FieldEventTimerTick`. Slot 0 starts the list script in slot 1 and ends; slot 1 then runs in the same ascending pass, starts the script into already-passed slot 0, and ends. The six new grouped assertions verify timer write order, retained pointer, final `$81/0` slot timers, return PC and stack. The focused strict-warning build/run passed. This establishes synthetic source-path ordering only; authored use and retail timing remain unknown.
+Extended `tools/event_timer_tick_dispatch_test.c` to execute opcodes `$63` (`$80:DDE3`) and `$11` (`$80:D319`) inside `Lufia2FieldEventTimerTick`. The start fixture verifies later-slot same-tick and earlier-slot next-tick dispatch. A `[WAIT, 2, END]` fixture confirms `$82→$81→$80`, saved script pointer/bank, and resume after two countdown ticks. The harness now passes 18 grouped checks under strict warnings. This establishes synthetic source paths only; authored use and retail timing remain unknown.

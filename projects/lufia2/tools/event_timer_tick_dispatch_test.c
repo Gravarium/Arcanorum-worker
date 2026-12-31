@@ -13,6 +13,7 @@ enum {
     OPCODE_TABLE = 0x80e5a4u,
     START_EVENT_TABLE_ENTRY = 0x80e66au,
     EVENT_OPCODE_START_EVENT_AND_END = 0xdde3u,
+    EVENT_OPCODE_WAIT = 0xd319u,
     BANK = 0x90u,
     EVENT_HEADER = 0x9000u,
     EVENT_LIST = 0x9100u,
@@ -126,6 +127,72 @@ static int CheckSameTickSlotOrdering(Bus *bus, const Lufia2Memory *memory) {
     return failures;
 }
 
+static int CheckWaitResumePointer(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    memset(bus->timer_writes, 0, sizeof(bus->timer_writes));
+    memset(bus->timer_values, 0, sizeof(bus->timer_values));
+    bus->timer_write_count = 0u;
+
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.stack = 0x1ff0u;
+    cpu.data_bank = 0x7eu;
+    cpu.program_bank = 0x80u;
+    cpu.accumulator_is_8_bit = 1u;
+
+    const uint16_t script = 0x9300u;
+    const uint32_t script_address = 0x900000u | script;
+    Write16(bus, OPCODE_TABLE, 0xcc42u);
+    Write16(bus, OPCODE_TABLE + 2u * 0x11u, EVENT_OPCODE_WAIT);
+    Write(bus, script_address, 0x11u);       /* WAIT */
+    Write(bus, script_address + 1u, 0x02u);  /* two timer ticks */
+    Write(bus, script_address + 2u, 0x00u);  /* END on resume */
+    Write16(bus, SLOT_POINTERS, script);
+    Write(bus, SLOT_POINTERS + 2u, BANK);
+    Write(bus, SLOT_TIMERS, 0x81u);
+    bus->timer_write_count = 0u;
+
+    int failures = 0;
+    Lufia2ExecutionResult result = Lufia2FieldEventTimerTick(memory, &cpu);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
+                      bus->bytes[SLOT_TIMERS] == 0x82u,
+                      "WAIT stores its two-tick delay with the armed bit");
+    failures |= Check(Read16(bus, SLOT_POINTERS) == (uint16_t)(script + 2u) &&
+                      bus->bytes[SLOT_POINTERS + 2u] == BANK,
+                      "WAIT stores the pointer after its operand");
+
+    result = Lufia2FieldEventTimerTick(memory, &cpu);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
+                      bus->bytes[SLOT_TIMERS] == 0x81u &&
+                      Read16(bus, SLOT_POINTERS) == (uint16_t)(script + 2u),
+                      "first countdown tick does not resume the saved script");
+
+    result = Lufia2FieldEventTimerTick(memory, &cpu);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
+                      bus->bytes[SLOT_TIMERS] == 0u,
+                      "second countdown tick resumes and executes END");
+    failures |= Check(bus->timer_write_count == 5u &&
+                      bus->timer_writes[0] == SLOT_TIMERS &&
+                      bus->timer_values[0] == 0x80u &&
+                      bus->timer_writes[1] == SLOT_TIMERS &&
+                      bus->timer_values[1] == 0x82u &&
+                      bus->timer_writes[2] == SLOT_TIMERS &&
+                      bus->timer_values[2] == 0x81u &&
+                      bus->timer_writes[3] == SLOT_TIMERS &&
+                      bus->timer_values[3] == 0x80u &&
+                      bus->timer_writes[4] == SLOT_TIMERS &&
+                      bus->timer_values[4] == 0u,
+                      "WAIT/END timer writes follow source order");
+    failures |= Check(cpu.stack == 0x1ff0u,
+                      "WAIT and resumed END restore the caller stack");
+    if (failures)
+        fprintf(stderr, "wait flow=%u pc=%06x timer=%02x pointer=%02x:%04x writes=%u\n",
+                (unsigned)result.flow, (unsigned)result.pc,
+                bus->bytes[SLOT_TIMERS], bus->bytes[SLOT_POINTERS + 2u],
+                Read16(bus, SLOT_POINTERS), bus->timer_write_count);
+    return failures;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u), {0}, {0}, 0u};
     if (!bus.bytes) return 2;
@@ -178,11 +245,12 @@ int main(void) {
         return 1;
     }
     failures |= CheckSameTickSlotOrdering(&bus, &memory);
+    failures |= CheckWaitResumePointer(&bus, &memory);
     if (failures) {
         free(bus.bytes);
         return 1;
     }
-    puts("event timer tick dispatch checks: 12 passed (all eight due slots and same-tick cross-slot starts)");
+    puts("event timer tick dispatch checks: 18 passed (all eight due slots, same-tick cross-slot starts, WAIT resume)");
     free(bus.bytes);
     return 0;
 }
