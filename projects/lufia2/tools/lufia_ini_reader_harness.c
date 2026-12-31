@@ -102,6 +102,30 @@ int main(void) {
                                    "Features", "Long", true),
                        "unreadable boolean file returns fallback");
 
+    char error_dir_template[] = "build/lufia2-ini-read-error-XXXXXX";
+    char *error_dir = mkdtemp(error_dir_template);
+    if (!error_dir) {
+        perror("mkdtemp read-error fixture");
+        (void)remove(path);
+        return 2;
+    }
+    FILE *directory_stream = fopen(error_dir, "rb");
+    int observed_read_error = 0;
+    if (directory_stream) {
+        char chunk[512];
+        (void)fgets(chunk, sizeof(chunk), directory_stream);
+        observed_read_error = ferror(directory_stream) != 0;
+        (void)fclose(directory_stream);
+    }
+    failures |= !Check(observed_read_error,
+                       "directory fixture produces a stream read error");
+    failures |= !Check(!ReadIniText(error_dir, "Features", "Long",
+                                    text, sizeof(text)),
+                       "text reader maps read error to no match");
+    failures |= !Check(ReadIniBool(error_dir, "Features", "Long", true),
+                       "boolean reader maps read error to caller fallback");
+    failures |= rmdir(error_dir) != 0;
+
     FILE *long_file = fopen(path, "wb");
     if (!long_file) {
         perror("fopen long-line fixture");

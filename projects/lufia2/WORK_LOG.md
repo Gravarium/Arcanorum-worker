@@ -2318,3 +2318,8 @@ Extended the source-including Lufia INI harness with actual `EnsureDefaultConfig
 ## Platform INI and default-open failure checks
 
 Expanded the source-including host config harness to cover `EnsureDefaultPlatformConfig`, its `[Video] VSync=1` default, preservation of an existing `VSync=0` file, and both config/default creators returning false when their parent path is a regular file. The harness now passes 17 checks. The INI reader and default-creation functions are exercised directly; `ferror` and generic parser injection remain open.
+
+
+## Local INI read-error behavior
+
+Added a POSIX directory-stream fixture to `lufia_ini_reader_harness.c`. The harness first confirms `fopen` succeeds and `fgets` sets `ferror` on the directory; the actual Lufia readers then return no text match and the supplied Boolean fallback. The standalone harness now passes 20 checks. This covers one concrete read-error case, not arbitrary partial reads or the generic parser.
