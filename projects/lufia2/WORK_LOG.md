@@ -10,7 +10,7 @@ Added `ancient_cave_defeat_test.c` for `$84:8B9C`. Four synthetic boundary cases
 
 ## Capsule reset gate boundary
 
-Extended `capsule_reset_gate_test.c` for `$82:C2FD`. It confirms all 255 non-`$07` modes return before changing representative level, experience, or flag bytes, then executes the active `$07` reset using a zero-filled synthetic table/payload bus. The 311 checks verify seven saved levels become 1, 21 experience bytes become 0, `$11A5` and `$11C2..$11D5` clear, seven presence bytes normalize to 0/1, and the helper returns. This does not validate authored Capsule data or retail refresh outputs. The aggregate passes 77 strict-warning C harnesses plus resource smoke (78 programs total).
+Extended `capsule_reset_gate_test.c` for `$82:C2FD`. It confirms all 255 non-`$07` modes return before changing representative level, experience, or flag bytes, then executes the active `$07` reset using a zero-filled synthetic table/payload bus. Its 16,842 assertions cover all 256 presence-byte values distributed across seven slots plus boundary values in every slot, along with seven saved levels set to 1, 21 experience bytes cleared, `$11A5` and `$11C2..$11D5` cleared, and helper return. This does not validate authored Capsule data or retail refresh outputs. The full aggregate passes 77 strict-warning C harnesses plus resource smoke (78 programs total).
 
 ## Ancient Cave party reset versus fresh initialization
 
