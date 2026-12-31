@@ -1,5 +1,13 @@
 # Work log
 
+## Execute center-layers byte arithmetic
+
+Added `event_center_layers_byte_wrap_test.c`, which executes the actual `$DB9D` center-layers handler with the actual local reader flow and controlled scroll/sprite child returns. Three boundary cases confirm 8-bit modular addition, zero-extended cell inputs, exactly two operand fetches, one scroll setup and one sprite refresh, plus cursor/stack/DBR restoration. This conflicts with the external catalog's “signed offset” description if that means sign-extended 16-bit arithmetic; the local source does not sign-extend. Exact authored inputs and intended edge behavior remain unverified without ROM map data.
+
+## Refresh external map-logic audit handoff
+
+Updated the external map-logic reference's next-work section: the local timer/resume/dispatch comparison is already complete in `map-logic-thread-scheduler-crosscheck.md`; exact `$E5A4` pointer checking remains ROM-dependent. This prevents the project handoff from repeating a completed audit and keeps the exact missing-ROM requirement explicit.
+
 ## Map-logic call-frame overlap write-order audit
 
 Expanded the `$A9/$AA` call-frame boundary note using the actual local handler write order. `map_logic_call_depth_overlap_test.c` runs 13 nested synthetic calls, then executes `$AA` with a condition-clobbered depth tag that matches no frame. Three checks confirm the 13th frame tag, unmatched return, and zero-tag write at offset `$82` (`$D4E8`) beyond the `$80` clear/scan span. Strict C11 warnings-as-errors compile/run passes. This confirms source-model behavior; authored nesting reachability and retail effects remain unknown without ROM/map data. No mechanics were changed.

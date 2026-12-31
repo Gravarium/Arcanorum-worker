@@ -44,5 +44,7 @@ The external repository README identifies its WIP ca65 disassembly as byte-ident
 
 ## Next work
 
-1. Compare local `$80:CBAE` timer/resume/dispatch behavior with the external map-logic interpreter description.
-2. Reproduce the external command checker against an exact ROM when its matching bytes are available; until then, keep `$E5A4` pointer words and authored per-map runtime reachability marked unverified.
+1. **Completed at source level:** compare local `$80:CBAE` timer/resume/dispatch behavior with the external map-logic description. The eight-slot layout, wait countdown, same-tick pending-event continuation, actor waits, and local opcode budget are documented in [the scheduler cross-check](map-logic-thread-scheduler-crosscheck.md). Retail frame timing and authored programs remain unverified.
+2. **ROM-dependent:** reproduce the external command checker against the exact USA ROM matching SHA-1 `a89931c1f29b161b8be717dfab4a4adb54b42b84`. Until those exact bytes are available, keep raw `$E5A4` pointer words and authored per-map runtime reachability unverified.
+
+The `$BE camera_party` command now has an actual-handler byte-wrap test; its external “signed offset” wording is explicitly compared against the local 8-bit modular implementation in the [command crosswalk](map-logic-command-handler-crosswalk.md). Further source-only priority is to deepen other individual command tests and crosswalks where operands and control flow can be exercised without authored map records.
