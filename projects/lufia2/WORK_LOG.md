@@ -3096,3 +3096,7 @@ The six-member `$4E` audit now also includes a varied-value case: `$FFFF,$FFFE,$
 Cross-checked the `$12` operand report against the current source and `dp_scratch.h`. `BattleOpLongDivide` writes the first variable to `DP_SCRATCH_E=$58` (not `$5E`), writes the second variable at `$65/$66`, and uses a 16-bit zero store at `$63`, which clears both `$63` and `$64`. Corrected both report references and made explicit that the opcode does not provide a nonzero `$63/$64` word to the shared 32/16 helper; helper behavior from its other caller is separate evidence. The original-ROM table/bytes and authored operands remain unverified.
 
 The `$12` VM harness now uses its `scratch_high` fixture parameter to seed `$64=$0001` before execution and expects `20/3→6`. The case passes, confirming that the handler’s 16-bit zero store to `$63/$64` clears stale high-word state before entering the shared divide helper. This is a cleanup/boundary check, not a nonzero-high-dividend test. The Battle VM harness now passes 767 scenarios.
+
+## Battle `$12` local selector
+
+Added an actual-VM `$12` fixture with local selectors `$80/$81`. VM entry resolves the synthetic zero-context battler bases through `$0A80=$0200`; the handler reads divisor 3 and dividend 20 from local slots 0 and 1, stores quotient 6 back to slot 0, and preserves slot 1 plus the global destination. The focused strict-warning Battle VM harness passes 768 scenarios. This confirms the local selector path under the controlled fixture, not authored local operand usage or retail runtime reachability.

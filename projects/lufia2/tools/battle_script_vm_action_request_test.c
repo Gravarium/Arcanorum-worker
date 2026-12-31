@@ -1501,6 +1501,46 @@ static int RunLongDivide(uint16_t divisor, uint16_t dividend,
     return ok;
 }
 
+static int RunLongDivideLocal(uint16_t divisor, uint16_t dividend,
+                              uint16_t expected) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x12u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0x80u); /* local slot 0: divisor/dest */
+    Write(&bus, SCRIPT_ADDRESS + 2u, 0x81u); /* local slot 1: dividend */
+    Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x12u, 0xb753u);
+    /* A zero script context selects $0A80. Both battlers resolve slot zero. */
+    Write16(&bus, 0x7e0a80u, 0x0200u);
+    Write16(&bus, 0x7e0215u, divisor);
+    Write16(&bus, 0x7e0217u, dividend);
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x85b482u && Read16(&bus, 0x7e0215u) == expected &&
+        Read16(&bus, 0x7e0217u) == dividend &&
+        Read16(&bus, 0x7ff40eu) == 0u &&
+        Read16(&bus, 0x7e00bbu) == 0x8004u &&
+        Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    if (!ok) {
+        fprintf(stderr,
+            "battle VM local long divide failed: divisor=%u dividend=%u local0=$%04X local1=$%04X expected=$%04X cursor=$%04X\n",
+            divisor, dividend, Read16(&bus, 0x7e0215u),
+            Read16(&bus, 0x7e0217u), expected, Read16(&bus, 0x7e00bbu));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static void SeedCapsuleAbilityFixture(Bus *bus, uint8_t form, uint16_t packed) {
     Write(bus, 0x7e11a3u, 1u); /* selected capsule ID */
     Write(bus, 0x7e11a4u, form);
@@ -1897,9 +1937,10 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 771u, 0u, 255u);
     passed += (unsigned)RunLongDivide(0u, 10u, 0u, 255u);
     passed += (unsigned)RunLongDivide(3u, 20u, 1u, 6u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 729u) {
+    passed += (unsigned)RunLongDivideLocal(3u, 20u, 6u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 730u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 729u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 730u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
