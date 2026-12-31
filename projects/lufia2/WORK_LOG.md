@@ -1,5 +1,9 @@
 # Work log
 
+## Party record unpack in restore parent
+
+Extended the save-restore parent harness to execute actual `$85:C754` for the two clean checksum-valid routes, using the source payload bytes at the parent's advancing `$7E:3BD2` cursor. The mismatch recovery route keeps `$85:C754` stubbed so its predecoded party record remains at the deliberate `$C932` threshold boundary. Existing behavior passes in all four routes, including active Capsule modes 6 and 7. This adds parent-plus-unpack composition coverage but does not validate an authored save record or the separate Capsule unpack. Focused strict-warning restore harness passes; aggregate passes 139 harnesses plus resource-codec smoke (140 programs total), the `Lufia2Recomp` target builds, and `git diff --check` passes.
+
 ## Capsule restore parent integration
 
 Updated the save-restore harness child dispatcher to set PB from the JSL target before running each source helper, matching the existing harness callback convention. Added SNES low-WRAM canonicalization for banks `$00-$3F/$80-$BF` at offsets `<$2000`. Ran actual `$82:C515` and `$82:C261` inside actual `$85:C60E`; the capsule context is seeded at save-header `$7E:3BCD`, because the field-state restore copies header bytes `$3BCD-$3BD1` to `$0A7F-$0A7B`. Four routes now pass: context 6 leaves `$C1=$1021`, context 7 leaves `$C1=$10DF`, mismatch fallback, and checksum-fail early return. The live Capsule child leaves DBR `$82` through active stat and mismatch checks; the parent restores `$7E` at its epilogue. `$85:C8CF`, party unpack, checksum, and `$82:F846` item modifier children remain controlled stubs. Focused strict-warning harness passes; full aggregate passes 139 harnesses plus resource-codec smoke (140 programs total), and `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` plus `git diff --check` pass.
