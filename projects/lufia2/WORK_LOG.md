@@ -1,5 +1,9 @@
 # Work log
 
+## Default initializer register-boundary follow-up
+
+Instrumented temporary copies of `default_records_initialize_test.c` while checking whether actual `$81:EC56` can be composed into the `$85:C60E` restore harness. With the synthetic fixture entering DBR `$7E`, the current helper reaches its first bounded tail-service callback at DBR `$FF` (S returns to `$1FF0`); the standalone harness does not assert this register postcondition. The tail services are stubs and the exact ROM is unavailable, so this is recorded as a current helper/fixture observation, not an original-game guarantee. The parent integration attempt was reverted after its route expectations failed. Added the open register/stack boundary to `research/save-load-erase-menu-flow.md`; further work must localize the writes before treating the value as correct.
+
 ## Ancient Cave chest RNG ledger
 
 Counted random-byte calls in `CaveFirstChests` and `CaveChestContents`. Each filled chest word draws one category byte; selection adds one draw except the common-item branch, which uses a two-draw mean. A duplicate spell lookup uses that same common fallback, while the party-list check itself draws none. Derived the content count `2N + 2C + 2D`, with N=7/8 depending on whether a special chest was placed. Enumerated the 256 category bytes against the five source thresholds; counts are 82/45/30/5/58/36. Added the bounded count and exclusions to the Ancient Cave report. No ROM/runtime data was used.
