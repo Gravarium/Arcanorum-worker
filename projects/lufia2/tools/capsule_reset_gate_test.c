@@ -54,7 +54,43 @@ int main(void) {
         }
         checks++;
     }
-    printf("capsule reset gate checks: %u non-reset modes passed (only $07 enters reset body)\n", checks);
+
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x82u;
+    cpu.data_bank = 0x7eu;
+    cpu.accumulator_is_8_bit = 1u;
+    bus.bytes[MODE] = 7u;
+    memset(&bus.bytes[0x7ff1a3u], 0x99, 7u);
+    memset(&bus.bytes[0x7ff1aau], 0x77, 21u);
+    const Lufia2ExecutionResult active = Lufia2CapsuleReset(&memory, &cpu);
+    if (active.flow != LUFIA2_EXECUTION_RETURNED || active.pc != 0x82c351u ||
+        cpu.stack != 0x1ff0u) {
+        fprintf(stderr, "active capsule reset did not return: flow=%u pc=$%06x S=$%04x\n",
+                (unsigned)active.flow, active.pc, cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+    for (unsigned i = 0u; i < 7u; ++i) {
+        if (bus.bytes[0x7ff1a3u + i] != 1u) {
+            fprintf(stderr, "capsule reset level[%u]=$%02x expected $01\n", i,
+                    bus.bytes[0x7ff1a3u + i]);
+            free(bus.bytes);
+            return 1;
+        }
+        checks++;
+    }
+    for (unsigned i = 0u; i < 21u; ++i) {
+        if (bus.bytes[0x7ff1aau + i] != 0u) {
+            fprintf(stderr, "capsule reset experience[%u]=$%02x expected $00\n", i,
+                    bus.bytes[0x7ff1aau + i]);
+            free(bus.bytes);
+            return 1;
+        }
+        checks++;
+    }
+    printf("capsule reset checks: %u passed (255 gated modes; $07 zero-payload fixture)\n", checks);
     free(bus.bytes);
     return 0;
 }
