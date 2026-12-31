@@ -15,7 +15,8 @@ static const uint16_t kPartyRecords[7] = {
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct Trace {
     const Lufia2Memory *memory;
-    uint16_t checksum;
+    uint16_t expected_checksum;
+    uint16_t observed_checksum;
     int mismatch_fixture;
     unsigned default_init_calls;
     unsigned checksum_calls;
@@ -79,10 +80,8 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         ++trace->default_init_calls;
     } else if (target == 0x85de6cu) {
         ++trace->checksum_calls;
-        Write((void *)trace->memory->context, DP_CHECKSUM,
-              (uint8_t)trace->checksum);
-        Write((void *)trace->memory->context, DP_CHECKSUM + 1u,
-              (uint8_t)(trace->checksum >> 8u));
+        (void)Lufia2SaveRecordChecksum(trace->memory, cpu);
+        trace->observed_checksum = Read16((Bus *)trace->memory->context, DP_CHECKSUM);
     } else if (target == 0x85c754u) {
         ++trace->unpack_calls;
         if (!trace->mismatch_fixture)
@@ -154,9 +153,6 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     if (!bus.bytes)
         return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    const uint16_t stored_checksum = 0x6a31u;
-    Write(&bus, SAVE_CHECKSUM, (uint8_t)stored_checksum);
-    Write(&bus, SAVE_CHECKSUM + 1u, (uint8_t)(stored_checksum >> 8u));
     Write(&bus, 0x859ebcu, 0xadu);
     Write(&bus, 0x859ebdu, 0x0bu);   /* ID 1 -> record $0BAD */
     Write(&bus, 0x859ebeu, 0x6bu);
@@ -175,6 +171,8 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     Write16(&bus, 0x7e0c6bu + 0x25u, 0xb0b0u);
     Write(&bus, 0x7e3bcdu, capsule_context); /* second header span writes byte 5 to $0A7F */
     Write(&bus, 0x7ff1a3u, 1u);
+    Write24(&bus, 0x00002au, 0x7e3bc8u);
+    Write16(&bus, 0x000026u, 0x0435u);
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x85u;
@@ -182,9 +180,21 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
+    Lufia2CpuState checksum_cpu = cpu;
+    const Lufia2ExecutionResult checksum_result =
+        Lufia2SaveRecordChecksum(&memory, &checksum_cpu);
+    if (checksum_result.flow != LUFIA2_EXECUTION_RETURNED) {
+        free(bus.bytes);
+        return 0;
+    }
+    const uint16_t stored_checksum = Read16(&bus, DP_CHECKSUM);
+    const uint16_t saved_checksum = checksum_valid
+        ? stored_checksum : (uint16_t)(stored_checksum ^ 1u);
+    Write(&bus, SAVE_CHECKSUM, (uint8_t)saved_checksum);
+    Write(&bus, SAVE_CHECKSUM + 1u, (uint8_t)(saved_checksum >> 8u));
     Trace trace = {
         .memory = &memory,
-        .checksum = checksum_valid ? stored_checksum : 0x6a32u,
+        .expected_checksum = stored_checksum,
         .mismatch_fixture = mismatch
     };
     const Lufia2ExecutionResult result =
@@ -196,6 +206,7 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
         result.pc == 0x85c753u &&
         trace.default_init_calls == (unsigned)(1 + expected_fallback) &&
         trace.checksum_calls == 1u &&
+        trace.observed_checksum == trace.expected_checksum &&
         trace.unpack_calls == (expected_restore ? 7u : 0u) &&
         trace.capsule_calls == (expected_restore ? 1u : 0u) &&
         trace.capsule_form_calls == (expected_restore ? 1u : 0u) &&
