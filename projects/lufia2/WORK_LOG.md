@@ -1,5 +1,9 @@
 # Work log
 
+## Aggregate verification and status correction
+
+Re-ran the repository's strict-warning aggregate against the existing `build/lufia2-decomp` libraries. All 148 C harnesses and the resource-codec smoke program passed (149 C programs total), including the 65,539-case world-map region search, 1,285 leader-occupancy checks, and 691 field opcode `$85` checks. Updated the README's older aggregate count from 74/75 to the verified 148/149. This validates the source harnesses only; it does not establish ROM-backed behavior or whole-game completeness.
+
 ## World-map region search coordinate sweep
 
 Extended `world_map_region_search_test.c` with a full 8-bit X/Y Cartesian sweep against a synthetic rectangle `[64,192) × [32,224)`. All 65,536 pairs call the actual `$86:9EDD` search and verify match/terminator carry, record X, DBR, stack, width state, and resolved resource bank. Together with the three original cases, 65,539 focused checks pass in a strict-warning build. The full strict-warning aggregate passes 148 harnesses plus resource smoke (149 programs). This establishes half-open comparison behavior for the source helper, not authored bounds or overlap priority.
