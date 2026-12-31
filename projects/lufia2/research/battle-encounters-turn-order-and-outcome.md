@@ -133,7 +133,7 @@ This confirms the ordering and stable-tie rule from implementation source, and e
 
 `tools/battle_turn_queue_capacity_test.c` was recompiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror` against the existing decomp/resource libraries and passed 23 checks. Its synthetic fixture inserts 11 entries, checks their sorted order and CPU return state, and verifies the twelfth queue slot remains a zero terminator. It does not execute an over-capacity twelfth insertion.
 
-The party bound cross-checks also pass under strict warnings: `party_menu_membership_capacity_test.c` passes 27 actual-source checks for the four-entry active menu list, and `battle_special_encounter_test.c` passes 20 checks including both special layouts' battle party counts of 2. These are synthetic source fixtures. They support the count bound in the mapped setup paths but do not prove authored encounter populations.
+The party bound cross-checks also pass under strict warnings: `party_menu_membership_capacity_test.c` passes 411 actual-source checks for the four-entry active menu list, including duplicate rejection across all IDs `$00..$7F`; `battle_special_encounter_test.c` passes 20 checks including both special layouts' battle party counts of 2. These are synthetic source fixtures. They support the count bound in the mapped setup paths but do not prove authored encounter populations or the authored ID domain.
 
 ### Priority range and exact RNG draw budget
 

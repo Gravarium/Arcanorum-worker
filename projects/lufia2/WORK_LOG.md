@@ -1,5 +1,9 @@
 # Work log
 
+## Menu-party duplicate ID byte sweep
+
+Expanded `party_menu_membership_capacity_test.c` from 27 to 411 source-execution checks. It runs the actual add helper with every existing ID byte `$00..$7F`, confirming duplicate status 2 and preservation of count, ID list, and record pointers. The source branches on the existing ID's sign before equality, so high-bit bytes take the empty-slot branch; this harness does not assign them to the authored ID domain. Focused strict C11 warnings-as-errors build/run passed.
+
 ## Music sample-list bounds
 
 Added `music_sample_list_bounds_test.c` around the actual `MusicLoadSamples` source body. A full 32-entry high-bit sample list returns at X=32 without reading index 32; a first-byte `$FF` list returns at X=0 without reading later entries. Both focused strict C11 warnings-as-errors cases pass. The synthetic lookup table is terminated immediately, so these cases validate only the list bound/sentinel path and make no claim about authored sample lookup results. The full strict-warning aggregate now has 149 C harnesses plus one resource-codec smoke program (150 programs total).

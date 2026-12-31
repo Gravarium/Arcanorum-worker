@@ -151,6 +151,34 @@ int main(void) {
                       "last-member rejection leaves list unchanged");
     checks += 2u;
 
+    /* The source tests an existing ID's sign bit before equality. */
+    for (unsigned id = 0u; id < 0x80u; ++id) {
+        for (unsigned slot = 0u; slot < PARTY_CAPACITY; ++slot)
+            Write(&bus, MEMBER_IDS + slot, 0xffu);
+        Write(&bus, MEMBER_IDS, (uint8_t)id);
+        Write(&bus, MEMBER_COUNT, 1u);
+        for (unsigned slot = 0u; slot < PARTY_CAPACITY; ++slot)
+            Write16(&bus, MEMBER_POINTERS + 2u * slot,
+                    (uint16_t)(0x5100u + slot));
+
+        const OperationResult repeated = Add(&memory, (uint8_t)id);
+        failures |= Check(repeated.result.flow == LUFIA2_EXECUTION_RETURNED &&
+                          repeated.result.pc == 0x81f741u && repeated.cpu.carry &&
+                          (uint8_t)repeated.cpu.accumulator == 2u,
+                          "all nonnegative byte IDs take duplicate return");
+        failures |= Check(Read(&bus, MEMBER_COUNT) == 1u &&
+                          Read(&bus, MEMBER_IDS) == id &&
+                          Read(&bus, MEMBER_IDS + 1u) == 0xffu,
+                          "duplicate sweep preserves party ID list and count");
+        int pointers_unchanged = 1;
+        for (unsigned slot = 0u; slot < PARTY_CAPACITY; ++slot)
+            pointers_unchanged &= Read16(&bus, MEMBER_POINTERS + 2u * slot) ==
+                                  (uint16_t)(0x5100u + slot);
+        failures |= Check(pointers_unchanged,
+                          "duplicate sweep does not rebuild member pointers");
+        checks += 3u;
+    }
+
     free(bus.bytes);
     if (failures) return 1;
     printf("party menu membership capacity checks: %u passed\n", checks);
