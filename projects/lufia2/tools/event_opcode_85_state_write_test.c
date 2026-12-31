@@ -17,6 +17,7 @@ enum {
     SLOT_BITS = 0x7fd14cu,
     POINT_X = 0x7fd1a3u,
     POINT_Y = 0x7fd1e3u,
+    VALUE_GLOBALS = 0x7fd114u,
     STAIR_RESET = 0x7fd0bfu,
     POSITION_X = 0x7e05bdu,
     POSITION_Y = 0x7e05beu,
@@ -100,11 +101,11 @@ static int RunCase(TestBus *bus, const Lufia2Memory *memory,
 }
 
 static int RunPointCase(TestBus *bus, const Lufia2Memory *memory,
-                        uint8_t point, uint8_t x, uint8_t y,
-                        uint8_t trailing) {
+                        uint8_t point, uint8_t operand, uint8_t x,
+                        uint8_t y, uint8_t trailing) {
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 1u)] =
-        (uint8_t)(0xe0u + point);
+        operand;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 2u)] = trailing;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 3u)] = 0u;
     bus->bytes[OPCODE_TABLE + 2u * 0x85u] = (uint8_t)HANDLER_85;
@@ -112,6 +113,7 @@ static int RunPointCase(TestBus *bus, const Lufia2Memory *memory,
     WriteWord(bus, OPCODE_TABLE, HANDLER_END);
     bus->bytes[POINT_X + point] = x;
     bus->bytes[POINT_Y + point] = y;
+    bus->bytes[VALUE_GLOBALS] = (uint8_t)(0xe0u + point);
     bus->bytes[SLOT_VARIABLES] = 0x44u;
     bus->bytes[SLOT_BITS] = 0x5au;
     bus->bytes[STAIR_RESET] = 0x12u;
@@ -142,18 +144,19 @@ static int RunPointCase(TestBus *bus, const Lufia2Memory *memory,
 }
 
 static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
-                        uint8_t actor_id, uint8_t x, uint8_t y,
-                        uint8_t trailing) {
+                        uint8_t actor_id, uint8_t operand, uint8_t x,
+                        uint8_t y, uint8_t trailing) {
     const uint16_t list = 0x0100u;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 1u)] =
-        (uint8_t)(0x20u + actor_id);
+        operand;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 2u)] = trailing;
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 3u)] = 0u;
     bus->bytes[OPCODE_TABLE + 2u * 0x85u] = (uint8_t)HANDLER_85;
     bus->bytes[OPCODE_TABLE + 2u * 0x85u + 1u] = (uint8_t)(HANDLER_85 >> 8u);
     WriteWord(bus, OPCODE_TABLE, HANDLER_END);
     WriteWord(bus, 0x7ef022u, list);
+    bus->bytes[VALUE_GLOBALS] = (uint8_t)(0x20u + actor_id);
     for (unsigned id = 0u; id < 128u; ++id) {
         const uint16_t record = (uint16_t)(list + id * 3u);
         bus->bytes[0x7ef000u + record] = (uint8_t)id;
@@ -214,21 +217,27 @@ int main(void) {
         const uint8_t x = (uint8_t)(point * 37u + 0x81u);
         const uint8_t y = (uint8_t)(point * 53u + 0x7fu);
         const uint8_t trailing = (uint8_t)(point * 19u + 0xa5u);
-        if (!RunPointCase(&bus, &memory, (uint8_t)point, x, y, trailing)) {
+        if (!RunPointCase(&bus, &memory, (uint8_t)point,
+                          (uint8_t)(0xe0u + point), x, y, trailing) ||
+            !RunPointCase(&bus, &memory, (uint8_t)point, 0xa0u,
+                          x, y, trailing)) {
             free(bus.bytes);
             return 1;
         }
-        ++checks;
+        checks += 2u;
     }
     for (unsigned actor_id = 0u; actor_id < 128u; ++actor_id) {
         const uint8_t x = (uint8_t)(actor_id * 37u + 0x81u);
         const uint8_t y = (uint8_t)(actor_id * 53u + 0x7fu);
         const uint8_t trailing = (uint8_t)(actor_id * 19u + 0xa5u);
-        if (!RunActorCase(&bus, &memory, (uint8_t)actor_id, x, y, trailing)) {
+        if (!RunActorCase(&bus, &memory, (uint8_t)actor_id,
+                          (uint8_t)(0x20u + actor_id), x, y, trailing) ||
+            !RunActorCase(&bus, &memory, (uint8_t)actor_id, 0xa0u,
+                          x, y, trailing)) {
             free(bus.bytes);
             return 1;
         }
-        ++checks;
+        checks += 2u;
     }
     printf("event $85 state-write checks: %u passed (current-slot, point, and actor positions)\n",
            checks);

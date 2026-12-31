@@ -146,7 +146,7 @@ These are source effects from `field_event_script.c`, `event_script_internal.h`,
 
 The `$B6/$B7` handlers save the current event slot, temporarily select actor slot zero for actor-record offset resolution, run the map-occupancy operation, and restore the event slot. `$85` writes are confirmed from `field_event_actors.c` and `system/wram.h`; the B6/B7 state and map-record sequence is confirmed in the same source plus actor occupancy helpers. No player-facing alias or concrete event script is inferred.
 
-`tools/event_opcode_85_state_write_test.c` executes `$85` through the actual field VM. Its 436 checks sweep all 256 values copied into `$7E:05BF`, 25 current-slot X/Y boundary pairs, all 27 direct point operands `$E0..$FA`, and all 128 direct actor IDs encoded by `$20..$9F`. Synthetic actor-list rows exercise the real list search and coordinate load. Every case checks the stair-reset write and VM return state. This does not cover variable-resolved position operands, actor IDs supplied indirectly through global values, authored scripts, or the semantic names of these bytes.
+`tools/event_opcode_85_state_write_test.c` executes `$85` through the actual field VM. Its 591 checks sweep all 256 values copied into `$7E:05BF`, 25 current-slot X/Y boundary pairs, every direct point operand `$E0..$FA` and a global-value indirection for each, plus all 128 direct actor IDs `$20..$9F` and a global-value indirection for each. Synthetic actor-list rows exercise the real list search and coordinate load. Every case checks the stair-reset write and VM return state. Slot-local indirection and authored scripts remain untested; the semantic names of `$05BD..$05BF` remain unknown.
 
 
 ## Event-slot bit-byte writers and readers

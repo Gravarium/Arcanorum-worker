@@ -2,7 +2,7 @@
 
 ## Latest bounded work
 
-- Field numeric actor opcode `$85`: `tools/event_opcode_85_state_write_test.c` passes 436 actual-VM checks across current-slot, all direct point operands `$E0..$FA`, all direct actor operands `$20..$9F`, every `$05BF` byte value, and stair-reset state. Variable-resolved position operands, authored uses, and byte semantics remain unknown. The full strict-warning aggregate passed 147 harnesses plus resource smoke (148 programs).
+- Field numeric actor opcode `$85`: `tools/event_opcode_85_state_write_test.c` passes 591 actual-VM checks across current-slot and direct/global-value-indirected point and actor positions, every `$05BF` byte value, and stair-reset state. Slot-local indirection, authored uses, and byte semantics remain unknown. Full strict-warning aggregate passed: 147 harnesses plus resource smoke (148 programs).
 - Field small-state opcodes: new actual-VM harness covers `$79`, `$AB`, `$B5`, and `$B8` across all 256 byte inputs each (1,024 cases), checking exact WRAM/DP effects, bit preservation, sentinels, and cursor/stack return. Synthetic state values do not identify gameplay semantics.
 - Field flag setter opcodes: new `$86/$A2` actual-VM harness passes 2,048 cases over all 256 starting field-flag bytes and four reload-flag patterns. It verifies set-bit and unrelated-bit preservation through a modeled SNES WRAM mirror. This does not identify gameplay meaning or authored usage.
 - Field slot-bit branches: new actual-VM harness covers `$19/$1E/$2B` for all four combinations of slot bits 0 and 7 (12 cases), including the two-word `$1E` target choice and fallthrough cursor. Synthetic path checks only; flag semantics and authored use remain unknown.
