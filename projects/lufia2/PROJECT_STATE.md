@@ -1130,3 +1130,7 @@ Added `tools/spc_volume_pan_output_test.c` around actual `SpcWriteVolumes`. Four
 ## SPC echo setup and voice ownership
 
 Added `tools/spc_echo_setup_test.c` around actual `SpcSetupEcho` and `SpcWriteEchoEnable`. Five checks verify delay-zero setup, one-delay-unit selection of ESA `$F8` and clearing pages `$F8-$FF`, the 8×3340-cycle clear delay, DSP flags restoration, and the combined mask `(music & owned) | effects`. Delay values and voice masks are synthetic; original song echo-delay distribution and audible echo behavior remain unverified. Aggregate strict-warning C run passes 167 harnesses plus resource-codec smoke (168 programs).
+
+## Current persistence/config recheck
+
+Re-ran `run_lufia_ini_reader_harness.py` (22 checks), `run_lufia_ini_writer_harness.py` (5 checks), and `run_generic_config_roundtrip.py` (passed) against the configured pinned build/dependency, then rebuilt `Lufia2Recomp` with `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp` successfully. The source distinction is confirmed: missing INIs receive compiled defaults at startup; existing partial/malformed files are preserved and parsed; per-key writes update settings in place. The default `Ctrl+R` binding is `ResetConsole`, which loads the captured power-on snapshot while preserving SRAM and does not write either INI. Lufia's launcher does not provide a live whole-file reset route because its game-info leaves `default_settings` null. See `research/host-settings-console-reset-persistence.md` for exact call paths and generic parser boundary.
