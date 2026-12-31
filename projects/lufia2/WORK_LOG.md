@@ -2313,3 +2313,8 @@ Added `tools/lufia_ini_reader_harness.c` and `tools/run_lufia_ini_reader_harness
 ## INI first-run and long-line follow-up
 
 Extended the source-including Lufia INI harness with actual `EnsureDefaultConfig` calls and a 511-byte chunk fixture. It confirms the compiled `VisualPreset=CleanHD` appears when the config is absent, an existing partial file is left in place, and the next `fgets` chunk of one overlong physical line is parsed as a key independently. The harness now passes 13 checks total through `tools/run_lufia_ini_reader_harness.py`. `ferror` injection and generic `ParseConfigFile` coverage remain open.
+
+
+## Platform INI and default-open failure checks
+
+Expanded the source-including host config harness to cover `EnsureDefaultPlatformConfig`, its `[Video] VSync=1` default, preservation of an existing `VSync=0` file, and both config/default creators returning false when their parent path is a regular file. The harness now passes 17 checks. The INI reader and default-creation functions are exercised directly; `ferror` and generic parser injection remain open.

@@ -35,6 +35,8 @@ int main(void) {
     char missing_path[sizeof(path) + sizeof(".missing")];
     snprintf(missing_path, sizeof(missing_path), "%s.missing", path);
     (void)remove(missing_path);
+    char failed_path[sizeof(path) + sizeof("/blocked.ini")];
+    snprintf(failed_path, sizeof(failed_path), "%s/blocked.ini", path);
 
     failures |= remove(path) != 0;
     failures |= !Check(EnsureDefaultConfig(path),
@@ -49,6 +51,19 @@ int main(void) {
                        ReadIniText(path, "Graphics", "VisualPreset", text,
                                    sizeof(text)) && strcmp(text, "Original") == 0,
                        "existing partial config is not replaced by defaults");
+
+    failures |= remove(path) != 0;
+    failures |= !Check(EnsureDefaultPlatformConfig(path),
+                       "missing platform config receives compiled defaults");
+    failures |= !Check(ReadIniBool(path, "Video", "VSync", false),
+                       "created platform config enables VSync");
+    failures |= !WriteConfig(path, "[Video]\nVSync=0\n");
+    failures |= !Check(EnsureDefaultPlatformConfig(path) &&
+                       !ReadIniBool(path, "Video", "VSync", true),
+                       "existing platform config is preserved");
+    failures |= !Check(!EnsureDefaultConfig(failed_path) &&
+                       !EnsureDefaultPlatformConfig(failed_path),
+                       "both default creators report open failure");
 
     failures |= !WriteConfig(path,
         "[Graphics]\n Value = First ; ignored\nvalue=Second\n");
