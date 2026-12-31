@@ -1114,3 +1114,7 @@ SPC pattern-command harness expansion: the same actual parser test now covers `$
 ## SPC finite loops and pattern end
 
 Added `tools/spc_pattern_loop_end_test.c` around native `$FB/$FC/$FD` handling. Four checks verify a three-pass loop records the body and clears its loop level at completion, resumes after `$FC`, advances the order cursor into a following pattern at `$FD`, increments the per-track pattern counter, and deactivates the final track when the order list reaches `$FF`. An infinite-loop fixture is intentionally not run because it has no terminating event; all tested bytes are synthetic. Strict-warning aggregate: 163 harnesses plus resource-codec smoke (164 programs), all passing.
+
+## SPC note-to-pitch arithmetic
+
+Added `tools/spc_note_pitch_test.c`, executing actual `SpcSetNotePitch` against synthetic ARAM tables. Three checks cover semitone table lookup, an octave-7 right shift from a fixture base value, the source behavior when octave is 8 (repeated shifts reach zero), and a zero-high-byte table entry that bypasses octave shifting. Synthetic tune bytes `$01/$00` preserve the selected pitch in this fixture; this does not identify the meaning or authored values of instrument tuning bytes. The exact ROM pitch tables are unavailable for comparison. Aggregate strict-warning C run passes 164 harnesses plus resource-codec smoke (165 programs).
