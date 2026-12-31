@@ -2908,3 +2908,7 @@ Matched the external eight-thread description to local memory/state: resume trip
 ## Map-logic WRAM state cross-check
 
 Joined external map-logic storage names to local addresses: 20-byte flags `$D100`, 32 variable bytes `$D114..$D133` (the local count is 31 with `$D133` still labeled unknown), eight 3-byte resume pointers `$D134`, per-thread answer/locals `$D14C/$D15C`, thread X/Y `$D17C/$D184`, eight timer/state bytes `$D18C`, base/bank `$D194/$D196`, and four 64-byte point/area arrays starting `$D1A3`. The same source confirms 10-byte call frames from `$D466`; the 13th frame starts `$D4DE` and bytes `$D4E6/$D4E7` overlap call-depth slots. This matches the external warning and remains an unsafe capacity boundary, with authored reachability unknown. Recompiled and ran `field_map_event_initialization_test` (3 checks), `event_point_variable_test` (516), and `event_slot_variable_operand_normalization_test` (35): **554 passed**. Added `research/map-logic-wram-state-crosscheck.md`.
+
+## Call-record count interpretation correction
+
+Followed `WRAM_FIELD_EVENT_CALL_RECORDS_COUNT` to its only use in map initialization. The value 32 is multiplied by a four-byte clear stride, zeroing `$80` bytes at `$D466..$D4E5`; it is not a count of 32 ten-byte call frames. The VM uses 10-byte records and an `$80`-byte scan boundary, so the 13th candidate frame still overlaps depth at `$D4E6/$D4E7`. Added this distinction to the WRAM cross-check to prevent the public macro name from being read as a safety bound.

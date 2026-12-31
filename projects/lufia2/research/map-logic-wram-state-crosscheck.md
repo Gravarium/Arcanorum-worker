@@ -21,6 +21,8 @@ The external map-logic docs and pinned local source align on several state regio
 
 Local source declares 10-byte frames and uses a scan boundary at offset `$80`. Candidate frame starts are offsets `0,$0A,$14,...,$78` (13 starts). The thirteenth frame begins at `$7F:D4DE`; its final two bytes, `$7F:D4E6–D4E7`, overlap the first two per-slot call-depth bytes beginning at `$7F:D4E6`. The external docs independently warn that a thirteenth 10-byte record reaches into `callDepth` and that the call path does not enforce a free-record bound.
 
+`WRAM_FIELD_EVENT_CALL_RECORDS_COUNT` is named `32` in `wram.h`, but this is not a count of 32 ten-byte frames. Its only source use multiplies it by a four-byte clear stride, clearing exactly `$80` bytes (`$D466–$D4E5`). The internal VM code separately uses a 10-byte frame stride and `$80`-byte scan boundary. Treating the public macro name as a capacity would therefore be incorrect.
+
 The local implementation scans for an unused tag and, after exhausting the range, falls back to frame offset zero. That behavior does not make the thirteenth record safe: frame tags, saved variables, and condition bytes in the final record can still alias call-depth storage. The number of records reachable in ordinary authored maps remains unknown; no out-of-capacity claim is made about actual play.
 
 ## Evidence and limits
