@@ -1,5 +1,9 @@
 # Work log
 
+## Default-record initialization path
+
+Added `tools/default_records_initialize_test.c` around actual `$81:EC56`. Its bus models the SNES WRAM data/address port used to clear the default workspace. Synthetic bank-$85 data drives four actual `$81:F7BD` table lookups and seven actual `$81:ED8E` member unpack calls; assertions cover the child sequence, party IDs, seven destination pointers, capsule work pointer and `$FF` sentinel, gold/inventory staging, and stack return. The final item-record, equipment-stat, and Capsule-stat services are deliberately controlled child boundaries, so no authored defaults or item values are claimed. The focused test and full strict-warning aggregate pass (140 harnesses plus resource-codec smoke, 141 programs); the `Lufia2Recomp` target and `git diff --check` pass.
+
 ## Equipment modifier path in restore parent
 
 Replaced the `$82:F846` modifier-rebuild stub with the actual source call and its real secondary-clear, six-slot select/load, and seven-word accumulation helpers. The mismatch fixture equips IDs 5 and 9 on the first two member records; `$81:F1C5` now executes the actual `Lufia2LoadItemRecord` decoder over synthetic bank-$96 pointers/records and bank-$9E names; its decoded slots feed the real accumulator. Fixture words are deterministic, but no authored item values are claimed. Assertions verify load order and representative sums in both records. The clean payload routes still run the same actual helper with empty equipment. Focused strict-warning restore harness passes four routes. Full aggregate passes 139 harnesses plus resource-codec smoke (140 programs total); `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` and `git diff --check` pass.

@@ -278,6 +278,8 @@ The previous call-site note was incomplete because `$83:ADCA` reaches the initia
 
 `$81:EC56` clears and points the default-record buffers, copies default party IDs and inventory, unpacks seven default party records, writes the capsule-context sentinel, then runs the inventory/menu services listed above. Therefore, the empty-slot title/name-entry route does reach initialized default records, but this initialization precedes the menu; the editor's typed name is then stored into the selected party record. The valid-slot path later restores saved records through the separate `$85:C60E` path. This establishes ordering, not a byte-for-byte result for the absent ROM data or all later session mutations.
 
+`tools/default_records_initialize_test.c` now executes the actual initializer with synthetic bank-$85 defaults and a modeled SNES WRAM-port clear. Four `$81:F7BD` lookups and seven `$81:ED8E` member unpack calls run as actual source; the harness verifies their ordering and the resulting party-ID/pointer layout, capsule sentinel, and gold/inventory staging. Its final `$81:F1C5/$82:994E/$82:C261` calls remain controlled child boundaries. This is composition coverage for the initialization path, not a check of retail default bytes or complete service effects.
+
 
 The initializer data source `$85:B2A1` is outside the checked-in USA code listing (bank `$85` begins at `$85:B452`); the listing assembler zero-fills omitted payloads. Therefore source control flow proves when and how defaults are installed but cannot supply their original names, stat values, inventory item IDs/counts, or complete 2,024 WRAM-port writes. The current `/workspace` also contains no mounted `.sfc`/`.smc`/ROM archive.
 
