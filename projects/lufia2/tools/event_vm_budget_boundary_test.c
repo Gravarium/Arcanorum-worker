@@ -22,7 +22,7 @@ typedef struct TestBus {
 } TestBus;
 
 static uint8_t ReadByte(void *context, uint32_t address) {
-    const TestBus *bus = context;
+    TestBus *bus = context;
     return bus->bytes[address & 0x00ffffffu];
 }
 
@@ -38,7 +38,7 @@ static int Check(int condition, const char *label) {
 }
 
 int main(void) {
-    TestBus bus = {calloc(BUS_SIZE, 1u)};
+    TestBus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {ReadByte, WriteByte, &bus, NULL, NULL};
 
@@ -117,6 +117,48 @@ int main(void) {
                        "timer boundary reports completed passes from slot 0");
     failures |= !Check(cpu.stack == 0x1feau,
                        "cross-slot handoff retains six-byte native call frame");
+
+    /* The parent NOP consumes one unit before a $27 fork. The child then has
+     * only 4095 successful NOPs left before the shared EventRun reaches 4096. */
+    memset(bus.bytes, 0, BUS_SIZE);
+    const uint16_t root_script = 0x9000u;
+    const uint16_t nested_script = 0xa000u;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) | root_script] = NOP_OPCODE;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (root_script + 1u)] = 0x27u;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (root_script + 2u)] = 0xffu;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (root_script + 3u)] = 0x00u;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (root_script + 4u)] = 0x10u;
+    for (unsigned i = 0u; i <= EXPECTED_NOP_COUNT - 1u; ++i)
+        bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (nested_script + i)] = NOP_OPCODE;
+    bus.bytes[handler_entry] = (uint8_t)NOP_HANDLER;
+    bus.bytes[handler_entry + 1u] = (uint8_t)(NOP_HANDLER >> 8);
+    bus.bytes[EVENT_OPCODE_TABLE + 2u * 0x27u] = 0xe9u;
+    bus.bytes[EVENT_OPCODE_TABLE + 2u * 0x27u + 1u] = 0xd6u;
+    bus.bytes[0x7fd194u] = (uint8_t)root_script;
+    bus.bytes[0x7fd195u] = (uint8_t)(root_script >> 8);
+    bus.bytes[0x7fd196u] = SCRIPT_BANK;
+    bus.bytes[0x7fd134u] = (uint8_t)root_script;
+    bus.bytes[0x7fd135u] = (uint8_t)(root_script >> 8);
+    bus.bytes[0x7fd136u] = SCRIPT_BANK;
+    bus.bytes[0x7fd18cu] = 0x81u;
+    bus.bytes[0x00a7u] = 0u;
+
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.y = root_script;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult fork_result =
+        Lufia2FieldRunEventScript(&memory, &cpu, NULL, NULL);
+    failures |= !Check(fork_result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                       fork_result.pc == EVENT_LIMIT_HANDOFF,
+                       "nested fork uses parent script's remaining budget");
+    failures |= !Check(cpu.y == (uint16_t)(nested_script + EXPECTED_NOP_COUNT) &&
+                       cpu.x == (uint16_t)(2u * NOP_OPCODE),
+                       "nested handoff occurs after the child's limit opcode fetch");
+    failures |= !Check(fork_result.dispatches == EXPECTED_NOP_COUNT + 2u,
+                       "parent and child dispatches share the run counter");
     if (failures)
         fprintf(stderr, "shared budget: flow=%u pc=%06x dispatches=%u y=%04x slot=%u timers=%02x/%02x stack=%04x\n",
                 (unsigned)shared_result.flow, (unsigned)shared_result.pc,
@@ -125,7 +167,7 @@ int main(void) {
                 cpu.stack);
 
     if (!failures)
-        puts("event VM budget boundary: 11 checks passed (single-script limit and shared two-slot budget)");
+        puts("event VM budget boundary: 14 checks passed (single script, shared slots, nested fork budget)");
     free(bus.bytes);
     return failures ? 1 : 0;
 }
