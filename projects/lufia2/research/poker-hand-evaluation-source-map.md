@@ -27,6 +27,20 @@ A bounded follow-up in `poker_decisions.c` connects the evaluator output to the 
 
 These routines connect hand ordering to fold/call/raise state changes. They do not prove exact probabilities or stable AI personality descriptions: random outcomes depend on the shared global RNG and prior calls, while the source table records and complete runtime sequence are unavailable.
 
+## Numeric hand-classification harness
+
+`tools/poker_hand_classification_test.c` executes the actual `Lufia2PokerClassifyHand` routine against synthetic WRAM. Its 22 checks preserve the raw internal ranking outputs and display-row field; they do not assign player-facing names to the codes.
+
+| Input state | Output rank word | Output row | Source path checked |
+|---|---:|---:|---|
+| Active, input rank 1; input row 2 / 3 / 4 | `$0101` / `$0103` / `$0107` | 4 | Three row-dependent rank-weight branches, plus complete marker because visible count is 5 |
+| Active, input rank 2 / 3 / 4 / 8 | `$0102` / `$0106` / `$0104` / `$0105` | 4 / 4 / 3 / 3 | Four direct internal rank-code weights |
+| Active, input rank 5; low rank value `$0E` / `$0D` | `$0109` / `$0108` | 5 / 4 | Value-14 adjustment and neighboring unadjusted path |
+| Active, input rank 0 | `$0000` | 4 | Zero-rank bypass |
+| Inactive seat with input rank 2 | `$0000` | 4 | Seat-inactive bypass |
+
+All active fixtures set visible-card count to 5, which makes the source set bit `$0100` in the stored rank word. These cases verify selected numeric branches only. They do not cover every partial-visibility condition, complete hand measurement, sorting ties, actual card encoding, round outcome or authored table values.
+
 ### Shared RNG bounds and conditional call sites
 
 The six literal native random-service call sites in `poker_decisions.c` are not unconditional and do not all use the same bound:
@@ -48,6 +62,7 @@ The profile initializer stages values 50, 40, and 30 for the three opponent slot
 - The card byte encoding is inferred only from the source masks and comparisons; raw card records and deck permutation data are not included here.
 - The visible-card branch is mapped as a work/visibility change. Its precise interaction with every betting phase and showdown caller needs a separate caller trace.
 - No exact ROM, deterministic deck fixture, or poker runtime trace was available. No complete odds or opponent-decision model is claimed.
+- The numeric harness uses hand-built WRAM values and confirms source branch behavior only. It does not establish which internal rank/row combinations occur in authored games.
 
 ## Reproduction pointers
 

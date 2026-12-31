@@ -2840,3 +2840,7 @@ Re-read the full `Lufia2FieldLoadMapResources` instruction sequence and matched 
 The added primary-index boundary test covers map IDs `$00`, `$4D`, `$E7`, `$EB`, and `$FF`. The full archive Python suite passes 42/42 tests; `git diff --check` is clean. These tests validate the tool against synthetic byte arrays and the source arithmetic only, not original table bytes.
 
 Added `tools/field_primary_map_resource_index_test.c` to execute the actual `Lufia2FieldLoadMapResources` routine with child handoffs controlled at their return boundary. For map IDs `$00`, `$4D`, `$E7`, `$EB`, and `$FF`, the first resource child sees `MAP_RESOURCE_ID = map + $3F`, while DP `$22` contains `2*map` independently. The focused strict-warning C harness passes 15 checks. The rerun strict-warning aggregate passes 154 C harnesses plus the resource-codec smoke program (155 programs total).
+
+## Poker hand-classification source harness
+
+Added `tools/poker_hand_classification_test.c` and a bounded source-map report section. The harness calls actual `Lufia2PokerClassifyHand` with synthetic WRAM and verifies raw outputs for 11 states: rank-1 row branches, rank codes 2/3/4/8, value `$0E` adjustment, neighboring value `$0D`, rank-zero bypass, inactive-seat bypass, and the `$0100` completion marker for visible count 5. It passes 22 checks under strict warnings. It makes no hand-name or card-encoding claims. The full strict-warning aggregate passes 155 C harnesses plus the resource-codec smoke program (156 programs total).
