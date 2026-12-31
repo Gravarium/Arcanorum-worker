@@ -97,6 +97,14 @@ int main(void) {
     failures |= !Check(OutputPitch(vars) == 0x0e00u,
                        "negative sign-magnitude vibrato subtracts the same delta");
 
+    SetInputPitch(vars, 0xfff0u);
+    tracks->pitch_scale[0] = 0x80u;
+    tracks->vibrato_amount[0] = 0x80u;
+    tracks->vibrato_value[0] = 0x20u;
+    SpcWritePitches(&driver);
+    failures |= !Check(OutputPitch(vars) == 0x1feeu,
+                       "positive vibrato addition wraps in the 16-bit pitch domain");
+
     tracks->vibrato_amount[0] = 0x80u;
     tracks->vibrato_phase[0] = 0x7fu;
     tracks->vibrato_carry[0] = 1u;

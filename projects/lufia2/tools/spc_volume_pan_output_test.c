@@ -113,6 +113,33 @@ int main(void) {
     failures |= !Check(state.dsp[0] == 64u && state.dsp[1] == 64u,
                        "effect track bypasses music fade when sharing DSP voice zero");
 
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    vars->track_flags[8] = 0u;
+    tracks->pan[0] = 0x40u;
+    tracks->mixed_volume[0] = 64u;
+    ram->layout.settings.music_fade = 0xffu;
+    tracks->vibrato_amount[0] = 0x40u;
+    tracks->tremolo_value[0] = 0x40u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 39u && state.dsp[1] == 39u,
+                       "positive tremolo raises centered volume by scaled sign-magnitude offset");
+
+    tracks->tremolo_value[0] = 0xc0u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 24u && state.dsp[1] == 24u,
+                       "negative tremolo subtracts scaled offset before center pan");
+
+    tracks->mixed_volume[0] = 121u;
+    tracks->tremolo_value[0] = 0x40u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 63u && state.dsp[1] == 63u,
+                       "positive tremolo clamps raised level to $7F before pan");
+
+    tracks->mixed_volume[0] = 255u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 30u && state.dsp[1] == 30u,
+                       "positive tremolo byte addition wraps before sign-bit clamp test");
+
     if (failures) {
         fprintf(stderr, "SPC volume-pan checks: %u with failures\n", checks);
         return 1;

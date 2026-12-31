@@ -3040,3 +3040,8 @@ Expanded `spc_volume_pan_output_test.c` from four to eight checks. New cases ver
 ## SPC modulation oscillator carry and phase
 
 Extended `spc_pitch_output_test.c` to execute actual `SpcUpdateModulation`. Synthetic fixtures verify odd-speed carry propagation, vibrato crossing into the sign phase, tremolo 8-bit phase wrap, high-byte sine×depth scaling, zero-tremolo-depth suppression, and zero-vibrato-amount suppression of both oscillator updates. Focused pitch/output checks pass 9; the complete strict-warning C aggregate passes 178 direct harnesses + 3 dedicated runners + 1 codec smoke (182 total). Authored sine data and musical modulation parity remain unverified.
+
+
+## SPC modulation output overflow boundaries
+
+Added a positive vibrato case where `$FFF0 + delta` wraps to `$1FEE` in the 16-bit pitch output. The volume harness now checks positive and negative tremolo offsets, a post-addition high-bit clamp to `$7F`, and maximal input where 8-bit addition wraps to a low-bit result and bypasses that clamp. Focused checks pass: pitch 10, volume 12; full aggregate passes 178 direct + 3 dedicated C harnesses + codec smoke (182 total). These are synthetic arithmetic cases and not evidence of authored mix or pitch values.
