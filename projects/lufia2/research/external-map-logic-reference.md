@@ -20,7 +20,7 @@ Cross-checking the external `tools/formats/logic/commands.txt` with the local en
 - The 17 external IDs missing from the local annotations are exactly the 17 previously unannotated candidates: `$06 put`, `$0B sound`, `$0E put_above`, `$1A exit`, `$1F put_xy`, `$7A put_plain`, `$8C persons_step`, `$8D copy_area`, `$8E copy_block`, `$8F chest`, `$90 redraw_area`, `$91 put_hidden`, `$92 copy_area_hidden`, `$A8 put_var`, `$B9 free_picture`, `$BB story`, and `$BE camera_party`.
 - The ten local extra IDs `$07,$2C,$2D,$2E,$56,$62,$93,$9B,$AC,$AD` are documented by the external command page as behaving like `end`.
 
-Thus all 191 IDs in the `$00..$BE` domain are accounted for by external command rows and local annotations/aliases. The earlier claim that the 17 IDs could not be joined to map logic was incorrect. Command IDs and documented names are now resolved through the external catalog. This does not recover or independently verify the pointer words in this workspace's absent ROM image, prove authored map-program reachability, or join each of those 17 IDs to a particular local C handler target.
+Thus all 191 IDs in the `$00..$BE` domain are accounted for by external command rows and local annotations/aliases. The earlier claim that the 17 IDs could not be joined to map logic was incorrect. Command IDs and documented names are resolved through the external catalog. A follow-up comparison of external `db/modules/logic/labels.txt`, external operand declarations, and local enum target names now joins all 17 semantically: seven have strong name/behavior matches, and the ten placement/copy commands have individual name/operand matches rather than only family-level candidates. These joins still do not recover or independently verify the pointer words in this workspace's absent ROM image, or prove authored map-program reachability. Details and confidence boundaries are in the [command-handler crosswalk](map-logic-command-handler-crosswalk.md).
 
 An additional local-source search found no module called map logic. Instead, the pinned source models the dispatcher and timer/script machinery under `field_event_script.c`, with enum `EventOpcodeHandler`. This is a naming and coverage boundary; source filenames alone cannot distinguish semantic subsystems.
 
@@ -44,6 +44,5 @@ The external repository README identifies its WIP ca65 disassembly as byte-ident
 
 ## Next work
 
-1. Join the 17 newly identified command IDs to local handler semantics using source evidence and mark uncertain pairings.
-2. Compare local `$80:CBAE` timer/resume/dispatch behavior with the external map-logic interpreter description.
-3. Keep the actual `$E5A4` pointer words and authored per-map runtime reachability marked unverified until exact ROM bytes are available.
+1. Compare local `$80:CBAE` timer/resume/dispatch behavior with the external map-logic interpreter description.
+2. Reproduce the external command checker against an exact ROM when its matching bytes are available; until then, keep `$E5A4` pointer words and authored per-map runtime reachability marked unverified.

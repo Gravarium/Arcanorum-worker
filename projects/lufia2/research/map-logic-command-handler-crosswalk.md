@@ -2,7 +2,7 @@
 
 ## Scope
 
-The public `verdite-project/lufia-2-disasm` catalog names all command IDs at `$80:E5A4`. The pinned local decomp models that table in `field_event_script.c`, but does not carry the raw pointer words in this checkout. This report joins external command semantics to local handler behavior. “Direct semantic match” means the documented effects and local routine behavior line up; it is **not** a claim that the absent table word was read locally. “Group-level candidate” means operand/behavior family matches, while exact command-to-target pairing remains unknown.
+The public `verdite-project/lufia-2-disasm` catalog names all command IDs at `$80:E5A4`. The pinned local decomp models that table in `field_event_script.c`, but does not carry the raw pointer words in this checkout. This report joins external command semantics to local handler behavior. A “strong symbolic/operand join” means command ID/name, external routine label, local target name, and operand shape agree; it is **not** a claim that the absent table word was read locally. Exact pointer-word correspondence remains unverified.
 
 ## Direct semantic matches
 
@@ -16,14 +16,22 @@ The public `verdite-project/lufia-2-disasm` catalog names all command IDs at `$8
 | `$8C persons_step` | Advance persons one frame while the party stands still | `EVENT_OP_REFRESH_PARTY` (`$80:D5BC`) updates actor slots and actor sprites | Strong semantic match; exact scheduler/frame equivalence not runtime-tested |
 | `$B9 free_picture` | Resend sprite table and advance persons one frame | `EVENT_OP_REFRESH_PARTY_CLEAR_MODE` (`$80:D5EB`) sets bit 0 of DP `$72` before the same party refresh path | Strong semantic match; the sprite-table interpretation comes from external docs; table word not locally verified |
 
-## Group-level candidate joins
+## Strong symbolic/operand joins
 
-The following commands appear to share the local object-region/object-area handler families. Exact command-to-handler IDs are left unresolved because multiple commands can share one handler and the pointer words are absent.
+The 10 IDs previously grouped only by handler family now have individual semantic matches. The public disassembly's `db/modules/logic/labels.txt` assigns the exact same command names to these local addresses; the command catalog independently gives compatible operand forms, and the checked-in source enum points each name at that address. This is a strong symbolic and operand cross-check, but the raw word at the corresponding `$E5A4 + 2*ID` offset is still absent locally, so these are not byte-verified table joins.
 
-| External command family | Candidate local handler targets | Basis |
-|---|---|---|
-| `$06 put`, `$0E put_above`, `$1F put_xy`, `$7A put_plain`, `$91 put_hidden`, `$A8 put_var` | `$80:D03D`, `$80:CDD2`, `$80:D051`, `$80:D065`, `$80:D087`, `$80:CDD9` | Local routines read placement/record operands and prepare, update, or copy map-object regions. `put_xy`'s explicit coordinates and `put_var`'s variable-valued piece fit the distinct local coordinate/value paths. The variants differ in corner, draw, or occupancy behavior, so no exact pair is asserted here. |
-| `$8D copy_area`, `$8E copy_block`, `$90 redraw_area`, `$92 copy_area_hidden` | `$80:CE1B`, `$80:CE27`, `$80:CE33`, `$80:D01D` | Local area handlers decode a destination plus an area or size, update/copy object-region tiles, and redraw layer pairs. Hidden versus visible and area versus explicit-size variants appear to explain distinct paths, but byte-ID-to-target association is unverified. |
+| Command ID/name | Candidate local target | Local source behavior | Evidence / boundary |
+|---|---|---|---|
+| `$06 put` | `$80:D03D` `LogicCmd_Put` / `EVENT_OP_UPDATE_OBJECT_REGION` | Reads a place, piece operand and variable selector; prepares and updates an object region | Exact name match across external labels/catalog and local enum; pointer word not locally verified |
+| `$0E put_above` | `$80:CDD2` `LogicCmd_PutAbove` / `EVENT_OP_UPDATE_OBJECT_REGION_ALT` | Shares region update path with alternate placement mode `$FF` | Exact name match; local source establishes alternate mode, not the original table word |
+| `$1F put_xy` | `$80:D087` `LogicCmd_PutXy` / `EVENT_OP_UPDATE_OBJECT_REGION_AT` | Reads explicit X and Y values, then a piece/value operand before region update | Exact name and explicit-coordinate operand match; pointer word not locally verified |
+| `$7A put_plain` | `$80:CDD9` `LogicCmd_PutPlain` / `EVENT_OP_COPY_OBJECT_RECORD` | Copies a pending object record into the region-update path | Exact name match; exact tile/occupancy semantics still depend on source helpers and records |
+| `$91 put_hidden` | `$80:D051` `LogicCmd_PutHidden` / `EVENT_OP_COPY_OBJECT_REGION` | Copies object-region data through the region handler | Exact name match; whether/when redraw is suppressed is defined by the called source path, not established by the name alone |
+| `$A8 put_var` | `$80:D065` `LogicCmd_PutVar` / `EVENT_OP_UPDATE_OBJECT_REGION_VALUE` | Reads the piece operand as a value selector rather than a variable selector | Exact name and operand distinction match; pointer word not locally verified |
+| `$8D copy_area` | `$80:CE1B` `LogicCmd_CopyArea` / `EVENT_OP_UPDATE_OBJECT_AREA` | Reads destination and area, then updates the object region | Exact name/operand match; authored area payload unavailable |
+| `$8E copy_block` | `$80:CE33` `LogicCmd_CopyBlock` / `EVENT_OP_UPDATE_OBJECT_SIZE` | Reads destination, source position, width and height before update | Exact name/operand match; authored source/dimensions unavailable |
+| `$90 redraw_area` | `$80:D01D` `LogicCmd_RedrawArea` / `EVENT_OP_DRAW_OBJECT_AREA` | Reads area/value data, resolves an object region and redraws both layers | Exact name/operand match; rendered tiles and display parity unverified |
+| `$92 copy_area_hidden` | `$80:CE27` `LogicCmd_CopyAreaHidden` / `EVENT_OP_COPY_OBJECT_AREA` | Reads destination and area, then copies the region | Exact name/operand match; hidden rendering outcome still requires authored data/runtime |
 
 ## Reproduction and remaining proof
 
@@ -35,4 +43,13 @@ Local source locations:
 - `src/field/field_event_objects.c`: region and area handler families
 - `src/field/event_script_internal.h`: handler-target enum
 
-The earlier opcode inventory and route tools confirm 162 local enum targets are reachable from a source dispatcher family, but they do not verify the ROM's target word for a given command ID. An exact local `$E5A4` table dump or verified per-command ROM trace is still required to promote the semantic matches to pointer-word joins. Authored map programs are also required to establish which commands execute in ordinary play.
+External symbolic and operand references:
+
+- `db/modules/logic/labels.txt` — routine labels at each candidate target
+- `tools/formats/logic/commands.txt` — command IDs, names, operands, and flow declarations
+- `db/modules/logic/code.txt` — marks `$80:E5A4–E722` as the `LogicCommandTable` jump table dispatched from `$80:CC3F`
+- `tools/formats/logic/lghandlers.py` — checks command operand consumption by walking each table target from a ROM image
+
+These files are in [`verdite-project/lufia-2-disasm`](https://github.com/verdite-project/lufia-2-disasm). The external source is reference evidence only; its table checker was not run because the matching ROM image is absent.
+
+The earlier opcode inventory and route tools confirm 162 local enum targets are reachable from a source dispatcher family, but they do not verify the ROM's target word for a given command ID. The public handler catalog's checker follows actual `$E5A4` words from a ROM image and validates consumed operands against `commands.txt`; that check cannot be reproduced without a ROM. An exact local `$E5A4` table dump or verified per-command ROM trace is still required to promote the semantic matches to pointer-word joins. Authored map programs are also required to establish which commands execute in ordinary play.
