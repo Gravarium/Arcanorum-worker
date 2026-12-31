@@ -78,7 +78,7 @@ int main(void) {
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
     bus.bytes[EFFECT_ID] = 0x72u;
-    bus.bytes[SPECIAL_RESULT] = 1u;
+    bus.bytes[SPECIAL_RESULT] = 0xffu;
     cpu.program_bank = 0x81u;
     cpu.data_bank = 0x97u;
     cpu.stack = 0x1ff0u;
