@@ -77,6 +77,52 @@ int main(void) {
                      result.slot, 30u);
     ++checks;
 
+    for (unsigned last_slot = 0u; last_slot < CACHE_COUNT; ++last_slot) {
+        for (unsigned slot = 0u; slot < CACHE_COUNT; ++slot)
+            bus.bytes[CACHE + slot] = 0u;
+        bus.bytes[CACHE - 1u] = 0x31u;
+        bus.bytes[CACHE + CACHE_COUNT] = 0x42u;
+        if (check("clear sweep return", last_slot,
+                  Lufia2MusicClearSampleSlots(&memory, (uint16_t)last_slot),
+                  0xffffu)) return 1;
+        ++checks;
+        for (unsigned slot = 0u; slot < CACHE_COUNT; ++slot) {
+            const unsigned expected = slot <= last_slot ? 0xffu : 0u;
+            if (check("clear sweep slot", slot,
+                      bus.bytes[CACHE + slot], expected)) return 1;
+            ++checks;
+        }
+        if (check("clear sweep left sentinel", last_slot,
+                  bus.bytes[CACHE - 1u], 0x31u) ||
+            check("clear sweep right sentinel", last_slot,
+                  bus.bytes[CACHE + CACHE_COUNT], 0x42u)) return 1;
+        checks += 2u;
+    }
+
+    for (unsigned slot = 0u; slot < CACHE_COUNT; ++slot)
+        bus.bytes[CACHE + slot] = (uint8_t)(slot * 7u);
+    for (unsigned last_slot = 0u; last_slot < CACHE_COUNT; ++last_slot) {
+        for (unsigned sample = 0u; sample <= 0xffu; ++sample) {
+            uint16_t expected_slot = 0xffffu;
+            for (unsigned candidate = last_slot + 1u; candidate > 0u; --candidate) {
+                const unsigned index = candidate - 1u;
+                if (bus.bytes[CACHE + index] == (uint8_t)sample) {
+                    expected_slot = (uint16_t)index;
+                    break;
+                }
+            }
+            result = Lufia2MusicFindSample(
+                &memory, (uint16_t)last_slot, (uint8_t)sample);
+            if (result.found != (expected_slot != 0xffffu) ||
+                result.slot != expected_slot ||
+                result.value != bus.bytes[CACHE +
+                    (expected_slot == 0xffffu ? 0u : expected_slot)])
+                return check("lookup byte-domain sweep", last_slot * 256u + sample,
+                             result.slot, expected_slot);
+            ++checks;
+        }
+    }
+
     printf("music sample cache test: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;

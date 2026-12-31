@@ -71,7 +71,7 @@ This is control-flow and source-data-contract evidence only. No ROM-backed song/
 
 When the sample-list pass finds a resource value in the lookup table, `Lufia2MusicFindSample` scans cache slots from 31 down to 0. A match therefore selects the highest-numbered matching slot, which is the latest occurrence if insertion has proceeded from low to high slots. A miss returns slot `$FFFF` and retains the final slot-0 value in its result. The caller interprets the helper's `found` result as the zero flag and its miss as negative, then inserts the uncached value at the count index. This report does not establish exact source lookup values or prove any particular sample reaches the `$FF` edge case.
 
-`tools/music_sample_cache_test.c` uses synthetic cache data to test all 32 clear writes and surrounding-byte preservation, duplicate preference, slot-zero lookup, miss wrap, and comparison with `$FF`. Strict C11 warnings-as-errors build and execution passed 39 checks. The test verifies helper behavior only; it is not ROM/audio validation.
+`tools/music_sample_cache_test.c` now uses synthetic cache data to test each clear start slot 0–31, every slot's expected clear/preserve result, and surrounding-byte preservation. It also tests `Lufia2MusicFindSample` for every search start slot 0–31 and every byte value 0–255 against a reference descending scan, while retaining duplicate preference, slot-zero lookup, miss wrap, and `$FF` equality cases. Strict C11 warnings-as-errors build and execution passed 9,351 checks. This exhausts helper byte/start domains but does not validate authored sample lists, SPC behavior, or audio output.
 
 ## Sound command producer and entry-point inventory
 
