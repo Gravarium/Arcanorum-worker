@@ -2,7 +2,7 @@
 
 ## Battle turn queue capacity boundary
 
-Joined the `$85:937A` insertion fixture with the declared pointer capacities: 4 party, 1 capsule, and 6 enemy records. The 12 three-byte queue slots therefore hold the declared 11 actor records plus a zero-actor terminator when each record is queued once. The existing synthetic harness inserts 11 entries and confirms the last slot stays zero; its strict C11 warnings-as-errors rebuild/run passed 23 checks. `BattleInsertTurnBody` does not guard an extra insertion: with 11 nonzero entries it selects slot 11, while its Y-decrement-before-compare loop cannot reach insertion offset `$21` until 16-bit wrap. This over-capacity edge is not exercised and remains outside the declared pointer capacity. No ROM/runtime behavior was claimed.
+Joined the `$85:937A` insertion fixture with the source producer bounds: enemy setup visits six pointers, Capsule setup visits one, and party setup visits the active party count, sourced from the four-slot menu capacity except that the two scripted scenario layouts set it to two. These builders insert at most 11 actor records, fitting the 12 three-byte queue slots plus the zero-actor terminator. The insertion harness passes 23 checks; the four-slot party membership harness passes 27; the scenario fixture passes 20, including the two party-count overrides. All three were compiled with strict C11 warnings-as-errors. `BattleInsertTurnBody` has no guard for an extra/malformed insertion: with 11 nonzero entries it selects slot 11, while its Y-decrement-before-compare loop cannot reach insertion offset `$21` until 16-bit wrap. This edge is not exercised; no ROM/runtime behavior was claimed.
 
 ## Item-record and Ancient Cave filter cross-reference
 
