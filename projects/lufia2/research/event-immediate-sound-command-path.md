@@ -28,4 +28,6 @@ The public field service `Lufia2FieldSendEventSound` enters the same handler thr
 
 **Confirmed from pinned source:** handler-to-helper routing; one next-byte operand; the shared cursor-read mechanism; the `$7E:17AC` clear after the immediate request; the `WRAM_FIELD_MAP_FLAGS` bit `$02` gate; command threshold `$8F`; write to `$2140`; mode-4 writes to `$2142/$2143`; and the `$CD/$EF` reply sequence with port clearing.
 
+`tools/immediate_sound_gate_test.c` now calls the actual `Lufia2SendImmediateSound` helper with map flags `$00`, `$02`, and `$FD`. With bit `$02` clear, it observes one child call to `$80:953B` and `$7E:17AC` set to `$FF`; with bit `$02` set, the child is skipped and the seeded `$17AC` byte is preserved. All three cases check the routine return PC, DBR and stack. The downstream sound-command child remains stubbed here; command port behavior is checked separately by `sound_command_threshold_test.c`.
+
 **Unresolved:** script opcode byte(s) targeting `$80:D2BB`; operand value meanings and authored values; the effect of `$84:8782`; the mapping from accepted command bytes to effects; whether high values occur; original SPC execution/timing; and exact-ROM/runtime behavior. No ROM-backed event script, SPC transfer, or audio output was used.
