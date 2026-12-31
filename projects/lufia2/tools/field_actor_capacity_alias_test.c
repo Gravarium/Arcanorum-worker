@@ -93,6 +93,50 @@ int main(void) {
         !CheckByte(&bus, "actor tile Y overflow destination", (BANK << 16) | (ACTOR_TILE_Y + 40u), 0x49u))
         return 1;
     checks += 5u;
+
+    for (uint16_t slot = 0u; slot < 64u; ++slot) {
+        const uint8_t identity = (uint8_t)(0x80u | slot);
+        const uint8_t sprite = (uint8_t)(0x20u + slot);
+        bus.bytes[(BANK << 16) | (SESSION_ID + slot)] = identity;
+        bus.bytes[(BANK << 16) | (SESSION_SPRITE + slot)] = sprite;
+        const uint8_t restored = Lufia2FieldRestoreSessionActor(
+            &memory, BANK, slot, slot);
+        if (restored != (identity & 0x7fu) ||
+            !CheckByte(&bus, "swept source identity mask",
+                       (BANK << 16) | (SESSION_ID + slot), identity & 0x7fu) ||
+            !CheckByte(&bus, "swept destination sprite",
+                       (BANK << 16) | (ACTOR_SPRITE + slot), sprite) ||
+            !CheckByte(&bus, "swept destination identity",
+                       (BANK << 16) | (ACTOR_ID + slot), identity & 0x7fu))
+            return 1;
+        checks += 4u;
+    }
+
+    for (uint16_t slot = 0u; slot < 64u; ++slot) {
+        const uint8_t sprite = (uint8_t)(0x40u + slot);
+        const uint8_t tile_x = (uint8_t)(0x80u + slot);
+        const uint8_t tile_y = (uint8_t)(0xc0u + slot);
+        bus.bytes[(BANK << 16) | RESERVED_SPRITE] = sprite;
+        bus.bytes[(BANK << 16) | 0x08ddu] = tile_x;
+        bus.bytes[(BANK << 16) | 0x085du] = tile_y;
+        bus.bytes[(BANK << 16) | (ACTOR_STATE + slot)] = 0xffu;
+        const uint8_t restored = Lufia2FieldRestoreReservedActor(
+            &memory, BANK, slot);
+        if (restored != 0xfbu ||
+            !CheckByte(&bus, "swept reserved identity",
+                       (BANK << 16) | (ACTOR_ID + slot), 0xfdu) ||
+            !CheckByte(&bus, "swept reserved sprite",
+                       (BANK << 16) | (ACTOR_SPRITE + slot), sprite) ||
+            !CheckByte(&bus, "swept reserved tile X",
+                       (BANK << 16) | (ACTOR_TILE_X + slot), tile_x) ||
+            !CheckByte(&bus, "swept reserved tile Y",
+                       (BANK << 16) | (ACTOR_TILE_Y + slot), tile_y) ||
+            !CheckByte(&bus, "swept reserved state mask",
+                       (BANK << 16) | (ACTOR_STATE + slot), 0xfbu))
+            return 1;
+        checks += 6u;
+    }
+
     printf("field actor capacity alias checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;

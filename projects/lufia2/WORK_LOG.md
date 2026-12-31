@@ -1,5 +1,9 @@
 # Work log
 
+## Field actor capacity helper sweep
+
+Expanded `field_actor_capacity_alias_test.c` from destination-40 examples to all 64 destination values 0–63 for both `Lufia2FieldRestoreSessionActor` and `Lufia2FieldRestoreReservedActor`. The strict C11 warnings-as-errors compile and run passed 651 checks total, including all source/destination mask and sprite writes for normal actors and reserved `$FD` identity/sprite/tile/state effects. This covers the helper destination arithmetic across the entire descriptor-index range but does not execute `InstallSessionActors` or identify any authored map population.
+
 ## Battle turn queue capacity boundary
 
 Joined the `$85:937A` insertion fixture with the source producer bounds: enemy setup visits six pointers, Capsule setup visits one, and party setup visits the active party count, sourced from the four-slot menu capacity except that the two scripted scenario layouts set it to two. These builders insert at most 11 actor records, fitting the 12 three-byte queue slots plus the zero-actor terminator. The insertion harness passes 23 checks; the four-slot party membership harness passes 27; the scenario fixture passes 20, including the two party-count overrides. All three were compiled with strict C11 warnings-as-errors. `BattleInsertTurnBody` has no guard for an extra/malformed insertion: with 11 nonzero entries it selects slot 11, while its Y-decrement-before-compare loop cannot reach insertion offset `$21` until 16-bit wrap. This edge is not exercised; no ROM/runtime behavior was claimed.
