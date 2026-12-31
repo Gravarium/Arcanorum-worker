@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-typedef struct Hardware { uint8_t ports[4]; } Hardware;
+typedef struct Hardware { uint8_t ports[4]; uint8_t dsp[256]; } Hardware;
 
 static uint8_t ReadPort(void *context, unsigned port) {
     return ((Hardware *)context)->ports[port & 3u];
@@ -13,10 +13,10 @@ static void WritePort(void *context, unsigned port, uint8_t value) {
     ((Hardware *)context)->ports[port & 3u] = value;
 }
 static uint8_t ReadDsp(void *context, uint8_t reg) {
-    (void)context; (void)reg; return 0u;
+    return ((Hardware *)context)->dsp[reg];
 }
 static void WriteDsp(void *context, uint8_t reg, uint8_t value) {
-    (void)context; (void)reg; (void)value;
+    ((Hardware *)context)->dsp[reg] = value;
 }
 static void Delay(void *context, unsigned cycles) {
     (void)context; (void)cycles;
@@ -41,7 +41,7 @@ static int Check(int condition, const char *label) {
 
 int main(void) {
     static uint8_t aram[0x10000];
-    Hardware state = {{0}};
+    Hardware state = {0};
     const Lufia2SpcHardware hardware = {
         &state, ReadPort, WritePort, ReadDsp, WriteDsp, Delay,
         WriteControl, WriteTimerTarget, ReadTimer
@@ -126,6 +126,37 @@ int main(void) {
     failures |= !Check(vars->pending_key_on == 0u && vars->track_wait[0] == 4u &&
                        vars->track_gate[0] == 5u,
                        "effect-muted track stores timing but does not queue a key-on");
+
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    vars->music_voice_enable = 1u;
+    vars->track_wait[0] = 1u;
+    vars->track_gate[0] = 0u;
+    vars->keyed_voices = 0u;
+    vars->pending_key_on = 0u;
+    vars->pending_key_off = 0u;
+    tracks->transpose[0] = 0u;
+    tracks->tune_lo[0] = 1u;
+    tracks->tune_hi[0] = 0u;
+    aram[0x4363u] = 0x80u; /* semitone 1 pitch low */
+    aram[0x436fu] = 0x20u; /* semitone 1 pitch high */
+    tracks->pattern_lo[0] = 0x2fu;
+    aram[pattern + 15u] = 1u;
+    aram[pattern + 16u] = 4u; /* note duration exceeds gate */
+    aram[pattern + 17u] = 2u;
+    aram[pattern + 18u] = 0x40u;
+    aram[pattern + 19u] = 0xf3u;
+    aram[pattern + 20u] = 3u;
+    SpcMusicTick(&driver);
+    failures |= !Check(vars->track_gate[0] == 2u && vars->track_wait[0] == 4u &&
+                       state.dsp[0x4cu] == 1u,
+                       "music tick keys on gated note and initializes longer note duration");
+    SpcMusicTick(&driver);
+    failures |= !Check(vars->track_gate[0] == 1u && state.dsp[0x5cu] == 0u,
+                       "music tick keeps voice keyed while gate countdown remains nonzero");
+    SpcMusicTick(&driver);
+    failures |= !Check(vars->track_gate[0] == 0u && vars->track_wait[0] == 2u &&
+                       state.dsp[0x5cu] == 1u && vars->pending_key_off == 0u,
+                       "gate expiry writes DSP key-off before note duration ends");
 
     if (failures) {
         fprintf(stderr, "SPC pattern-note checks: %u with failures\n", checks);
