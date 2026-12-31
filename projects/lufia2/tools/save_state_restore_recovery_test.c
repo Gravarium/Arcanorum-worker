@@ -19,7 +19,11 @@ static const uint16_t kPartyRecords[7] = {
     0x0badu, 0x0c6bu, 0x0d29u, 0x0de7u, 0x0ea5u, 0x0f63u, 0x1021u
 };
 
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    uint8_t multiplier;
+    uint8_t multiplicand;
+} Bus;
 typedef struct Trace {
     const Lufia2Memory *memory;
     uint16_t expected_checksum;
@@ -64,11 +68,33 @@ static uint32_t CanonicalAddress(uint32_t address) {
 }
 
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[CanonicalAddress(address)];
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    const uint32_t bank = address >> 16u;
+    const uint16_t offset = (uint16_t)address;
+    const int io_bank = bank <= 0x3fu || (bank >= 0x80u && bank <= 0xbfu);
+    if (io_bank && (offset == 0x4216u || offset == 0x4217u)) {
+        const uint16_t product = (uint16_t)bus->multiplier * bus->multiplicand;
+        return offset == 0x4216u ? (uint8_t)product : (uint8_t)(product >> 8u);
+    }
+    return bus->bytes[CanonicalAddress(address)];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[CanonicalAddress(address)] = value;
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    const uint32_t bank = address >> 16u;
+    const uint16_t offset = (uint16_t)address;
+    const int io_bank = bank <= 0x3fu || (bank >= 0x80u && bank <= 0xbfu);
+    if (io_bank && offset == 0x4202u) {
+        bus->multiplier = value;
+        return;
+    }
+    if (io_bank && offset == 0x4203u) {
+        bus->multiplicand = value;
+        return;
+    }
+    bus->bytes[CanonicalAddress(address)] = value;
 }
 
 static void Write24(Bus *bus, uint32_t address, uint32_t value) {
@@ -89,6 +115,19 @@ static uint32_t Read24(Bus *bus, uint32_t address) {
     return (uint32_t)Read(bus, address) |
         ((uint32_t)Read(bus, address + 1u) << 8u) |
         ((uint32_t)Read(bus, address + 2u) << 16u);
+}
+
+static void SeedGrowthTables(Bus *bus) {
+    for (unsigned byte = 0u; byte < 7u * 0x70u; ++byte)
+        Write(bus, 0x97b62cu + byte, 0u);
+    for (unsigned member = 0u; member < 7u; ++member) {
+        for (unsigned stat = 0u; stat < 7u; ++stat)
+            Write16(bus, 0x97b93cu + 0x0eu * member + 2u * stat,
+                    (uint16_t)(100u + 10u * member + stat));
+        /* The experience routine byte-swaps this stored big-endian step. */
+        Write(bus, 0x97b99eu + 2u * member, 0x14u);
+        Write(bus, 0x97b99fu + 2u * member, 0u);
+    }
 }
 
 static void SeedEquipmentItem(Bus *bus, uint16_t item_id) {
@@ -144,19 +183,14 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     } else if (target == 0x85cbdcu) {
         (void)Lufia2SaveRestorePartyBaseStats(trace->memory, cpu, Child, context);
     } else if (target == 0x81f87fu) {
-        const uint8_t member = Read((Bus *)trace->memory->context, 0x0009fau);
         if (trace->restore_base_stat_calls < 7u)
             trace->restored_levels[trace->restore_base_stat_calls] =
                 Read((Bus *)trace->memory->context, 0x0009feu);
         ++trace->restore_base_stat_calls;
-        for (unsigned stat = 0u; stat < 7u; ++stat)
-            Write16((Bus *)trace->memory->context, 0x000a1cu + 2u * stat,
-                    (uint16_t)(100u * member + stat + 1u));
+        (void)Lufia2PartyBaseStats(trace->memory, cpu);
     } else if (target == 0x81f9e9u) {
-        const uint8_t level = Read((Bus *)trace->memory->context, 0x0009feu);
         ++trace->restore_threshold_calls;
-        Write24((Bus *)trace->memory->context, 0x000a2au,
-                level == 20u ? 0x010000u : 1u);
+        (void)Lufia2PartyExperienceForLevel(trace->memory, cpu);
     } else if (target == 0x81f789u) {
         Write((void *)trace->memory->context, 0x7e0a7bu, 0u);
         Write((void *)trace->memory->context, 0x7e0a7cu, 0xffu);
@@ -231,6 +265,7 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     if (!bus.bytes)
         return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    SeedGrowthTables(&bus);
     for (unsigned member = 0u; member < 7u; ++member)
         Write16(&bus, 0x859ebau + 2u * member, kPartyRecords[member]);
 
@@ -325,9 +360,9 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
             Read16(&bus, 0x7e0c6bu + 0x88u) == 19u &&
             trace.mismatch_decoded_level == 20u &&
             trace.mismatch_decoded_experience == 0x010000u &&
-            trace.mismatch_decoded_threshold == 0x010000u &&
+            trace.mismatch_decoded_threshold == 0x000194u &&
             trace.restored_levels[3] == 20u &&
-            Read16(&bus, 0x7e0de7u + 0x51u) == 301u &&
+            Read16(&bus, 0x7e0de7u + 0x51u) == 0x0082u &&
             Read24(&bus, 0x7e0de7u + 0x5fu) == 0x010000u)) &&
           trace.derived_stat_records[0] == 0x0badu &&
           trace.derived_stat_records[1] == 0x0c6bu &&
@@ -369,6 +404,14 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
                 Read(&bus, 0x7e0a7bu), Read(&bus, 0x7e0a7cu),
                 Read(&bus, 0x7e0a7du), Read(&bus, 0x7e0a7eu),
                 trace.party_total_records[0], trace.party_total_records[1]);
+    if (!okay)
+        fprintf(stderr, "base/threshold children=%u/%u levels=%u,%u,%u,%u,%u,%u,%u decoded=%u exp=$%06x threshold=$%06x base=$%04x finalexp=$%06x\n",
+                trace.restore_base_stat_calls, trace.restore_threshold_calls,
+                trace.restored_levels[0], trace.restored_levels[1], trace.restored_levels[2],
+                trace.restored_levels[3], trace.restored_levels[4], trace.restored_levels[5],
+                trace.restored_levels[6], trace.mismatch_decoded_level,
+                trace.mismatch_decoded_experience, trace.mismatch_decoded_threshold,
+                Read16(&bus, 0x7e0de7u + 0x51u), Read24(&bus, 0x7e0de7u + 0x62u));
     free(bus.bytes);
     return okay;
 }
