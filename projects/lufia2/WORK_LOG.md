@@ -3149,3 +3149,8 @@ Added two direct actual-source tests for the effect VM yield handler: ordinary d
 ## Delay operand to yield composition
 
 Extended the effect yield fixture to run the actual delay command first: it consumes one synthetic operand byte, advances the DP `$C3/$C4` stream pointer, stages slot reload delay, then the yield handler saves the post-operand cursor and reloads the frame timer. The zero-delay direct route remains. Full C aggregate passed all 183 programs; no original effect stream data is claimed.
+
+
+## Battle effect repeat counter fixture
+
+Added three actual-source repeat cases covering final iteration, repeat-target restoration and zero-count underflow. The strict-warning aggregate passed 184 programs. Updated the effect VM report and coverage ledger; synthetic counter fixtures do not establish authored loop data.

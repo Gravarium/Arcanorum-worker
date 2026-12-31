@@ -1174,3 +1174,8 @@ Added `tools/battle_effect_yield_test.c` with two actual-handler cases. It verif
 ## Battle effect delay-to-yield composition
 
 The ordinary yield fixture now composes actual `$81:917F` (`DELAY`) with `$81:9169` (`YIELD`). A synthetic operand 5 at bank `$95`, pointer `$8123` is consumed; the stream pointer advances to `$8124`, the slot reload-delay field becomes 5, and yield saves `$8124` and copies 5 into the frame timer before returning through `$81:8C59`. The zero-delay direct-yield boundary remains separately covered. The 183-program strict-warning C aggregate passes.
+
+
+## Battle effect repeat counter
+
+Added an actual-handler three-case test for effect repeat: count 1 decrements to zero and continues after the command; count 2 decrements to 1 and restores the loop target; count 0 underflows to `$FF` and also restores the target. It checks cursor, flags, slot X, DBR and return PC. The full synthetic C aggregate passes 180 direct + 3 dedicated + 1 codec smoke program (184 total). Authored loop conventions and nested-loop data remain unknown.
