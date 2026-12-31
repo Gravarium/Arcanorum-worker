@@ -70,6 +70,8 @@ The conditional sound command at `$81:9F8B` finds the first inactive script slot
 
 ## Spawn routing and open data
 
+`tools/battle_effect_actor_preset_test.c` invokes the actual stationary actor command wrappers under a synthetic full-pool allocator handoff. Four routes verify script word consumption, staging bytes and cursor movement for default stationary `(0,0,0)`, half-turn angle `$80`, stream-provided angle, and diagonal `$32/$32` with angle `$20`. Pool count remains 94 and the allocator boundary is returned. This checks wrapper operand/staging contracts, not successful actor rendering or authored preset frequencies.
+
 Actor command wrappers read a two-byte source word, prepare preset components, then call the actor-slot allocator. The allocator searches for the first inactive actor slot and returns a handoff if none is free. Script-spawn commands similarly allocate from the 30-slot script pool. Actor spawn and self-motion fields, signed axis initialization, and 0–63 self-index mapping are recorded in the sprite/OAM report.
 
 `tools/battle_effect_flow_test.c` also exercises the actual field-conditional branch at `$81:91B7` with synthetic data. The handler stages its branch word from the stream, computes a field offset by adding the one-byte selector to slot Y, compares the selected WRAM byte to the next stream word's low byte, and selects either the staged branch cursor on equality or the saved post-operand cursor on mismatch. The fixture verifies equality to `$9000` and mismatch continuation at `$8127`, along with stack/DBR return. The exact authored field selector, branch target/data bytes, and semantic meaning of the compared slot byte are unknown.

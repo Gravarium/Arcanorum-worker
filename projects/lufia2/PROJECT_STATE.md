@@ -1209,3 +1209,8 @@ Added an actual-handler check for `$81:9BA3`: the synthetic effect stream operan
 ## Portrait stream selection table index
 
 Added an actual-handler 18-case fixture for `$81:94C1`: all 4 target-slot indices × all 4 synthetic party IDs resolve the expected word through the active stream-base table, while selector 4 and `$80` hand off without changing the cursor. The source reads party IDs via the bank-$00 mirror at `$153D+index`, a nuance captured by the fixture. This does not identify real party/portrait table values or graphics.
+
+
+## Stationary battle effect actor presets
+
+Added `battle_effect_actor_preset_test.c` covering four actual actor command wrappers under a 94-slot full-pool fixture: default `(0,0,0)`, half-turn angle `$80`, stream-provided angle, and diagonal `(x=$32,y=$32,angle=$20)`. It verifies the spawn-script word, staged bytes, stream cursor, unchanged active count and allocator boundary. This does not test successful render/animation or authored values.

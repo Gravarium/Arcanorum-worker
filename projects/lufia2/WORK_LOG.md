@@ -3184,3 +3184,8 @@ Verified that the effect skip-argument handler consumes one byte and advances th
 ## Portrait stream selector fixture
 
 Added an 18-case test for valid selector/party-ID combinations and both rejection boundaries. The actual handler resolves the pointer from a synthetic stream-base table; party IDs are supplied through the source's bank-$00 mirror. Updated the effect VM report and coverage ledger. Original table entries/assets remain unverified.
+
+
+## Stationary actor preset wrapper checks
+
+Added four actual-handler fixtures for stationary, half-turn, stream-angle and diagonal actor presets. The cases verify script operand reads, staged actor fields and post-operand cursor before a full-pool handoff. Authored preset use and rendered behavior remain unverified.
