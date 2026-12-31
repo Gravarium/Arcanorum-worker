@@ -1,5 +1,9 @@
 # Work log
 
+## World-map region search coordinate sweep
+
+Extended `world_map_region_search_test.c` with a full 8-bit X/Y Cartesian sweep against a synthetic rectangle `[64,192) × [32,224)`. All 65,536 pairs call the actual `$86:9EDD` search and verify match/terminator carry, record X, DBR, stack, width state, and resolved resource bank. Together with the three original cases, 65,539 focused checks pass in a strict-warning build. The full strict-warning aggregate passes 148 harnesses plus resource smoke (149 programs). This establishes half-open comparison behavior for the source helper, not authored bounds or overlap priority.
+
 ## Field event direct-page mirror fixture correction
 
 The `$85` VM harness now initializes DP actor-slot `$A7` through its canonical `$7E:00A7` WRAM mirror. The prior zero-filled fixture also behaved as slot zero, but its write targeted the noncanonical bus address `$00:00A7`; correcting it makes the fixture's intent explicit. The focused `$85` test (591 cases) and full strict-warning aggregate (147 harnesses plus resource smoke, 148 programs) pass. No game-source code changed.

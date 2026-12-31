@@ -14,6 +14,8 @@ The child `$86:9EDD` is implemented as `Lufia2WorldMapRegionSearch` in `src/worl
 
 Each axis uses an unsigned half-open interval: `min <= point < max`. The minimum comparison accepts equality; the maximum comparison rejects equality. The scan increments X by 9 after each nonmatching record. On a hit, carry is clear and X points at the matching record. On the high-bit terminator, carry is set and X points at the terminator. The implementation includes a 65,536-entry handoff guard; its source comment says an unterminated ROM list would otherwise spin. These facts identify the lookup contract, not the contents or count of any authored region list.
 
+The synthetic search harness now adds an exhaustive 8-bit coordinate sweep for a controlled rectangle X `[64,192)` and Y `[32,224)`. All 65,536 `(X,Y)` pairs run through `Lufia2WorldMapRegionSearch`, checking carry, record/terminator X, data bank, stack, widths and resource-bank staging. Together with the three original priority/edge cases, the focused test passes 65,539 checks. The sweep establishes the source comparison boundary for one synthetic row; it does not identify authored bounds or overlapping-region precedence in retail data.
+
 ## Record application path
 
 `Lufia2WorldMapApplyRegionRecord` (`$86:9E4F`) first checks `$7E:09E1` (contextual target-pending byte). When it is nonzero and `$7E:09E0` equals 2, the function returns at `$86:9E70` before child calls or state writes.

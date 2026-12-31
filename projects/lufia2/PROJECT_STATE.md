@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- World-map region search: `world_map_region_search_test.c` now passes 65,539 cases, including all 65,536 X/Y byte pairs against a synthetic half-open rectangle, checking found/terminator carry and cursor state. Authored bounds and overlap priority remain unknown. Full strict-warning aggregate passes 148 harnesses plus resource smoke (149 programs).
 - Field numeric actor opcode `$85`: `tools/event_opcode_85_state_write_test.c` passes 591 actual-VM checks across current-slot and direct/global-value-indirected point and actor positions, every `$05BF` byte value, and stair-reset state. The fixture explicitly seeds the `$00:A7` / `$7E:00A7` WRAM alias used for actor-slot selection. Slot-local indirection, authored uses, and byte semantics remain unknown. Full strict-warning aggregate passed: 147 harnesses plus resource smoke (148 programs).
 - Source contract narrowed for `$85` slot-local selectors: `$80:E9ED` first resolves `$FC..$FF` through `$80:E9BC`, may then perform a `$A0..$BF` global lookup, and `$80:EA09` performs a second variable resolution before point/actor selection. The direct/global-value harness does not cover this full two-stage local chain; authored uses remain unknown.
 - Expanded `$85` actor-list test to all 192 synthetic IDs `$00..$BF`: direct encodings cover `$20..$9F` and `$C0..$DF`; IDs `$80..$9F` are reached through global-value lookup because operands `$A0..$BF` are value selectors. Focused test passes 687 cases; aggregate passes 147 harnesses plus resource smoke (148 programs).
