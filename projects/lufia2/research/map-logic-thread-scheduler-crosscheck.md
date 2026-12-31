@@ -24,6 +24,20 @@ The matching addresses and three-byte resume pointers support the identification
 
 The external docs say `Logic_Run` is called once per frame, has eight threads, and each thread runs until `wait` or `end`. These statements align with the local source-level loop and slot layout. They are external corroboration, not a frame-capture comparison from the original game.
 
+## Local call-site timing qualification
+
+The external “once per frame” description should be read as the normal scheduler cadence, not as a universal one-call-per-host-frame invariant. The local source contains explicit lifecycle callers outside the steady-state field update, and one trigger continuation can invoke the scheduler twice within a single field-trigger update:
+
+| Caller site | Context and order in local source | Evidence boundary |
+|---|---|---|
+| `$83:81CB` | Entry of `Lufia2FieldTriggerUpdate`: `$80:CBAE` timer pass, then contact selection and pending-event selection | Source-mapped normal trigger-check route |
+| `$83:822A` continuation → `$83:8237` | When a pending event is selected: start pending-event child `$83:C0EF`, reset X/Y to zero, call `$80:E722` to start its event, then call `$80:CBAE` again | `field_pending_event_continue_test.c` checks target order, coordinates, and parent state using controlled child stubs; it does not run the new event script |
+| `$83:B667` | Map-header path calls `$80:E722` with X=0/Y=$1E, then `$80:CBAE` | `field_map_load.c`; child behavior is bounded at the call site |
+| `$8E:B02A` | Field-menu reload starts an event at `$80:E722` with X=0/Y=$22, then calls `$80:CBAE` | `field_menu.c`; exact rendered-frame timing is not measured |
+| `$83:B4F6`, `$83:8530`, `$83:85A9`, `$8E:B2AB` | Session/transition routes call `$80:E722` followed by `$80:CBAE` | `field_session_setup.c`; these are startup/transition chains, not evidence of ordinary per-frame cadence |
+
+This means command timing can depend on which caller entered the interpreter and whether a pending event was started. The start routine `$80:E722` sets a newly allocated slot's timer to `$81`. A subsequent `$80:CBAE` call tests the high bit, decrements `$81` to `$80`, masks off the high bit, sees countdown zero, and resumes that slot in the same pass. Therefore, on the pending-event path that reaches `$83:8237`, the newly started script can execute immediately before this field-trigger update returns. This is a source-derived consequence of the two routines; `field_pending_event_continue_test.c` stubs both children and does not itself execute the script. Exact VBlank alignment or visible-frame cadence remains unverified.
+
 ## Source-level harness evidence
 
 Two existing strict-warning synthetic harnesses were recompiled and run against the pinned decomp library:
