@@ -60,7 +60,18 @@ int main(void) {
     payload = Lufia2SoundAdvancePayload(&memory, direct_page, 0xffffu);
     Check(payload.remaining == 0xfffdu && payload.more);
 
-    printf("SPC progress harness: %u checks passed\n", checks);
+    /* Exhaust the complete 16-bit remaining-count and 8-bit sequence domains. */
+    for (uint32_t remaining = 0u; remaining <= UINT16_MAX; ++remaining) {
+        const uint8_t sequence = (uint8_t)remaining;
+        bus.bytes[direct_page + 0x62u] = sequence;
+        payload = Lufia2SoundAdvancePayload(
+            &memory, direct_page, (uint16_t)remaining);
+        Check(payload.remaining == (uint16_t)(remaining - 2u) &&
+              payload.more == (remaining >= 3u) &&
+              bus.bytes[direct_page + 0x62u] == (uint8_t)(sequence + 2u));
+    }
+
+    printf("SPC progress harness: %u checks passed (exhaustive 16-bit remainder and 8-bit sequence domains)\n", checks);
     free(bus.bytes);
     return 0;
 }

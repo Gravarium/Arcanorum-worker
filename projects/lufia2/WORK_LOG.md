@@ -2226,3 +2226,8 @@ Built `Lufia2Recomp` successfully with `cmake --build build/audit-linux-runtime-
 ## Scene text dictionary expansion fixture
 
 Added `tools/text_scene_dictionary_expand_test.c` for `Lufia2TextExpandSceneString` at `$80:C9C0`. Three strict-warning cases check literal copy, a two-byte dictionary expansion and a 17-byte expansion with a high pointer nibble masked out. The fixture confirms exact checked-source cursor behavior: the helper restores X to the third metadata byte, then the outer loop rereads that byte (NUL ends the minimal case; `$F0` is copied as a literal in the maximum case). Output NUL and CPU/stack restoration are also checked. This behavior is not confirmed against original bytes: the available USA listing omits `$80:C9C0`, and no exact ROM/dictionary data is mounted. The full aggregate passed 86 C harnesses plus the resource-codec smoke program (87 programs total).
+
+
+## Exhaustive SPC payload progress domain
+
+Expanded `tools/spc_progress_test.c` with a loop over every 16-bit remaining count. The 65,536 new checks verify `(remaining - 2) mod 65536`, the source gate `remaining >= 3`, and the sequence byte `(sequence + 2) mod 256`; the full sequence-byte domain is covered repeatedly. Existing spot checks still cover source cursor/bank rollover. Focused strict-warning execution passes 65,548 total checks. This is helper-level arithmetic only, not SPC handshake or driver execution.

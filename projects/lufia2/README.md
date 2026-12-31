@@ -275,7 +275,7 @@ build/lufia2-battle-status-step-test
 
 ## Reproducible SPC transfer-progress checks
 
-`tools/spc_progress_test.c` exercises the extracted header/payload progress helpers over a synthetic 24-bit memory bus. It checks ordinary cursor advancement, 16-bit source wrap and source-bank rollover (including bank-byte wrap), 16-bit remaining-count wrap, the payload two-byte decrement/more threshold, and the 8-bit sequence increment wrap. It does not emulate CPU-port handshakes, run the SPC driver, inspect a ROM, or test sound data.
+`tools/spc_progress_test.c` exercises the extracted header/payload progress helpers over a synthetic 24-bit memory bus. It checks ordinary cursor advancement, 16-bit source wrap and source-bank rollover (including bank-byte wrap), then exhausts all 65,536 payload remaining counts. For every count it verifies subtraction by two, the `remaining >= 3` continuation gate, and sequence increment by two modulo 256. It does not emulate CPU-port handshakes, run the SPC driver, inspect a ROM, or test sound data.
 
 From the archive checkout root, after initializing `projects/lufia2/upstream/Lufia2SNESRecomp` recursively and building the standalone decomp library as shown above:
 
@@ -284,7 +284,7 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-spc-progress-test
 ```
 
-The current run passed 12 synthetic checks. This is separate from CTest, which registers no tests in the current root build.
+The current run passes 65,548 synthetic checks. This is separate from CTest, which registers no tests in the current root build.
 
 ## Reproducible event timer step checks
 
