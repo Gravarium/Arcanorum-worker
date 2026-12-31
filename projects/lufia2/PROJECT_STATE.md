@@ -1213,4 +1213,4 @@ Added an actual-handler 18-case fixture for `$81:94C1`: all 4 target-slot indice
 
 ## Stationary battle effect actor presets
 
-Added `battle_effect_actor_preset_test.c` covering four actual actor command wrappers under a 94-slot full-pool fixture: default `(0,0,0)`, half-turn angle `$80`, stream-provided angle, and diagonal `(x=$32,y=$32,angle=$20)`. It verifies the spawn-script word, staged bytes, stream cursor, unchanged active count and allocator boundary. This does not test successful render/animation or authored values.
+Expanded `battle_effect_actor_preset_test.c` to cover ten actual stationary/moving actor command wrappers under a 94-slot full-pool fixture: default, half-turn, stream angle, diagonal, rightward `$10`, upward `$F0`, and stream vertical speed `$37`. It verifies the spawn-script word, staged bytes, stream cursor, unchanged active count and allocator boundary. This does not test successful render/animation or authored values.

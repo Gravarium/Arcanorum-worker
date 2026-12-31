@@ -3189,3 +3189,8 @@ Added an 18-case test for valid selector/party-ID combinations and both rejectio
 ## Stationary actor preset wrapper checks
 
 Added four actual-handler fixtures for stationary, half-turn, stream-angle and diagonal actor presets. The cases verify script operand reads, staged actor fields and post-operand cursor before a full-pool handoff. Authored preset use and rendered behavior remain unverified.
+
+
+## Moving actor preset wrapper coverage
+
+Expanded the actor preset harness from four to ten actual wrappers by adding unshifted moving, moving half-turn, rightward, upward, stream-angle moving and stream-vertical-speed presets. All use a controlled full-pool handoff and check staged fields, cursor, script pointer and active count. Synthetic-only preset data; successful rendering remains unverified.

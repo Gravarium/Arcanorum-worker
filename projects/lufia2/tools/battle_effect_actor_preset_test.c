@@ -57,11 +57,19 @@ int main(void) {
     const int half_turn = RunPreset(Lufia2BattleEffectSpawnHalfTurnActor, 0u, 0u, 0x80u, 0x8125u);
     const int angle = RunPreset(Lufia2BattleEffectSpawnActorWithAngle, 0u, 0u, 0x37u, 0x8126u);
     const int diagonal = RunPreset(Lufia2BattleEffectSpawnOffsetActor, 0x32u, 0x32u, 0x20u, 0x8125u);
-    if (!stationary || !half_turn || !angle || !diagonal) {
-        fprintf(stderr, "battle effect stationary actor presets: default=%d half-turn=%d angle=%d diagonal=%d\n",
-                stationary, half_turn, angle, diagonal);
+    const int moving = RunPreset(Lufia2BattleEffectSpawnUnshiftedMovingActor, 0u, 0u, 0u, 0x8125u);
+    const int moving_half = RunPreset(Lufia2BattleEffectSpawnHalfTurnMovingActor, 0u, 0u, 0x80u, 0x8125u);
+    const int rightward = RunPreset(Lufia2BattleEffectSpawnRightwardActor, 0x10u, 0u, 0u, 0x8125u);
+    const int upward = RunPreset(Lufia2BattleEffectSpawnUpwardActor, 0u, 0xf0u, 0u, 0x8125u);
+    const int moving_angle = RunPreset(Lufia2BattleEffectSpawnMovingActorWithAngle, 0u, 0u, 0x37u, 0x8126u);
+    const int vertical_speed = RunPreset(Lufia2BattleEffectSpawnActorWithVerticalSpeed, 0u, 0x37u, 0u, 0x8126u);
+    if (!stationary || !half_turn || !angle || !diagonal || !moving || !moving_half ||
+        !rightward || !upward || !moving_angle || !vertical_speed) {
+        fprintf(stderr, "battle effect actor presets: static=%d%d%d%d moving=%d%d%d%d%d%d\n",
+                stationary, half_turn, angle, diagonal, moving, moving_half,
+                rightward, upward, moving_angle, vertical_speed);
         return 1;
     }
-    puts("battle effect actor presets: 4 passed (stationary, half-turn, stream angle, diagonal)");
+    puts("battle effect actor presets: 10 passed (stationary/moving presets and stream operands)");
     return 0;
 }
