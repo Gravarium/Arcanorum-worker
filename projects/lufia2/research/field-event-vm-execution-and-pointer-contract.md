@@ -150,6 +150,8 @@ The `$B6/$B7` handlers save the current event slot, temporarily select actor slo
 
 The slot-local path has a two-stage source contract. `$85` first passes its operand through `$80:E9ED` (`Lufia2EventValue`): `$FC..$FF` enter `$80:E9BC` (`Lufia2EventVariable`), and a returned `$A0..$BF` value is looked up again at `$7F:D114 + (value-$A0)`; `$BF` reaches `$7F:D133`, one byte past the declared 31-byte span. `$80:EA09` (`Lufia2EventPosition`) saves that first resolved byte, calls `$80:E9BC` again to produce the second selector, then checks the saved byte for the special `$FB` current-slot case. Otherwise, a second result `≥$E0` is converted to a point index by subtracting `$E0`; a result `<$E0` is converted to an actor-list key by subtracting `$20` with 8-bit arithmetic. `$FF`'s first variable resolution reaches the adjacent slot-X array according to the source's `$7FD15C + 8v + slot` address formula. This is a static source-derived contract; dynamic `$FC..$FF` combinations and authored operand values are not yet covered by the `$85` harness.
 
+`tools/event_value_position_slot_chain_test.c` calls the actual value and position resolver entries with synthetic memory and a child callback for `$80:E9BC`. Six checks confirm `$FC` can resolve to point operand `$E5`, `$FD` can resolve local `$A3` through global slot 3 to `$37`, `$FE` can read global index `$1F` at `$7F:D133`, and `$FF` reads the byte aliased to slot X and can resolve point `$E8`. The test separates value resolution and position resolution calls, so it does not prove every combined `$85` event-VM path or authored slot-variable state.
+
 
 ## Event-slot bit-byte writers and readers
 

@@ -25,6 +25,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [World-map sound-wrapper callsite inventory](tools/world_sound_wrapper_callsites.py) (synthetic scanner test: [test_world_sound_wrapper_callsites.py](tools/test_world_sound_wrapper_callsites.py))
 - [Field event immediate sound command path](research/event-immediate-sound-command-path.md)
 - [Field event numeric actor opcode `$85` state-write harness](tools/event_opcode_85_state_write_test.c)
+- [Field event value/position slot-chain harness](tools/event_value_position_slot_chain_test.c)
 - [Field event area-transition handler](research/event-apply-area-transition.md)
 - [Field event conditional object-region handler](research/event-conditional-object-region-handler.md)
 - [Field event leader occupancy toggles](research/event-leader-map-occupancy-toggle.md)
