@@ -1,5 +1,9 @@
 # Work log
 
+## Cave defeat and Capsule reset gate linkage
+
+Traced the direct `$0A7F` stores and compared them with the Cave entry/defeat routines. Three direct source stores set `$FF` and two conditional paths set 7; Cave entry clears separate inventory mode `$7F:E759`, while Cave defeat calls Capsule reset without assigning `$0A7F`. The helper's `$07` reset branch therefore depends on reused prior session/menu state, with no established guarantee across all Cave histories. Updated the Ancient Cave and Capsule reports and coverage ledger. Static source search only; no new runtime test or authored-state claim.
+
 ## Ancient Cave defeat handler boundary cases
 
 Added `ancient_cave_defeat_test.c` for `$84:8B9C`. Four synthetic boundary cases confirm mode `$FF`, reset marker `$F0`, ORed reset/reload flags, party-then-Capsule child order, and defeat-count saturation at `$FFFF` for inputs 0, 1, `$FFFE`, and `$FFFF`. The child implementations are stubbed at their mapped call boundary. The full aggregate passes 77 strict-warning C harnesses plus resource smoke (78 programs total). No ROM tables or retail runtime were used.

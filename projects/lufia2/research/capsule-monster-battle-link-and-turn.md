@@ -27,7 +27,7 @@ No ROM table values or runtime battle were inspected in this pass.
 
 ### Capsule state byte and record pointers
 
-- Cold/default record initialization points the capsule-character record field `$0A88` to work block `$10DF` and sets `$0A7F=$FF`.
+- Cold/default record initialization points the capsule-character record field `$0A88` to work block `$10DF` and sets `$0A7F=$FF`. The separate Cave party-default reset `$81:ED35` also writes `$FF` after unconditionally unpacking seven default records.
 - The field session path sets `$0A7F=7` under a tested session condition. Capsule stats/forms and the capsule menu selection path test for value 7. The menu main dispatch also reads `$0A7F` as a scene-mode field; the source memory map still calls it unknown. Treat it as caller-context state, not a globally named capsule-presence flag.
 - Battle finalization first sets the battle capsule record pointer `$0A6C=$10DF`. It then tests `$0A7F+1`; when `$0A7F=$FF`, it resets that battle pointer to zero. This pointer is separate from the four party record pointers.
 - `$0A88` and `$0A6C` are separate pointer fields with different consumers. The source memory map names the former capsule-character record pointer and the latter battle capsule record pointer. Default setup assigns `$0A88=$10DF`; the two fields must not be merged even when they can hold the same work-block address.
@@ -35,12 +35,13 @@ No ROM table values or runtime battle were inspected in this pass.
 ### Producer sites found in source
 
 - `Lufia2InitializeDefaultRecords` sets `$0A88=$10DF` and `$0A7F=$FF`.
+- `Lufia2PartyResetDefaultRecords` writes `$0A7F=$FF` after its seven-record unpack loop.
 - `Lufia2CapsuleInitializeSavedRecords` clears capsule saved stats, initializes levels/experience, then sets `$0A7F=$FF`.
 - `Lufia2CapsuleOpenSelection` sets `$0A7F=7` on the path that enters capsule mode and then calls the form/stat refresh routines. The already-active path restores the prior selection and refreshes the selected capsule.
 - `SelectSessionDestination` sets `$0A7F=7` when bit 1 of `$0B51` is set, before calling the capsule reset path.
 - A source search for the named `$0A88` field found its direct write in default record initialization; the read sites include battle action preparation and battle experience results. This source search does not rule out indirect writes through generic memory helpers.
 
-Together, these sites explain the observed FF/7 values in the capsule flow, while the separate main-menu scene-mode consumer prevents treating `$0A7F` as one globally stable boolean.
+Together, these are the five direct stores to `$0A7F` found by searching the pinned decomp C sources: three write `$FF`, and two conditional session/menu paths write 7. This explains the observed FF/7 values in source, while the separate main-menu scene-mode consumer prevents treating `$0A7F` as one globally stable boolean. `Lufia2AncientCaveEnter` clears the distinct `$7F:E759` Cave inventory mode and does not write `$7E:0A7F`; `Lufia2AncientCaveDefeat` calls `Lufia2CapsuleReset` without assigning `$0A7F` first. The Cave defeat path therefore invokes the reset helper, but the helper only runs its reset body if the incoming reused byte is 7. No source path examined here proves that every Cave defeat arrives with that value or that the condition is guaranteed after all preceding Cave/menu transitions.
 
 ### Turn scheduling
 
