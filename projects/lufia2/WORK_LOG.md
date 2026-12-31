@@ -1,5 +1,9 @@
 # Work log
 
+## Field event direct-page mirror fixture correction
+
+The `$85` VM harness now initializes DP actor-slot `$A7` through its canonical `$7E:00A7` WRAM mirror. The prior zero-filled fixture also behaved as slot zero, but its write targeted the noncanonical bus address `$00:00A7`; correcting it makes the fixture's intent explicit. The focused `$85` test (591 cases) and full strict-warning aggregate (147 harnesses plus resource smoke, 148 programs) pass. No game-source code changed.
+
 ## Field numeric actor opcode `$85`
 
 Extended `tools/event_opcode_85_state_write_test.c` through the actual field VM to cover current-slot positions, all 27 direct point operands `$E0..$FA` plus global-value-indirected inputs, and all 128 direct actor IDs `$20..$9F` plus global-value-indirected inputs against synthetic actor-list records. The harness now passes 591 checks, including every byte copied to `$7E:05BF`, coordinate boundaries, stair-reset state, and VM return state. The full strict-warning aggregate also passed: 147 harnesses plus resource smoke (148 programs). Slot-local indirection, authored event data, ROM behavior, and the semantic meaning of `$05BD..$05BF` remain open.

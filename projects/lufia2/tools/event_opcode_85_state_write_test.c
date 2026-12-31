@@ -18,6 +18,7 @@ enum {
     POINT_X = 0x7fd1a3u,
     POINT_Y = 0x7fd1e3u,
     VALUE_GLOBALS = 0x7fd114u,
+    DP_ACTOR_SLOT = 0x7e00a7u,
     STAIR_RESET = 0x7fd0bfu,
     POSITION_X = 0x7e05bdu,
     POSITION_Y = 0x7e05beu,
@@ -67,7 +68,7 @@ static int RunCase(TestBus *bus, const Lufia2Memory *memory,
     bus->bytes[POSITION_X - 1u] = 0x39u;
     bus->bytes[POSITION_BYTE + 1u] = 0xa7u;
     bus->bytes[STAIR_RESET] = 0x12u;
-    bus->bytes[0x00a7u] = 0u;
+    bus->bytes[DP_ACTOR_SLOT] = 0u;
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -117,7 +118,7 @@ static int RunPointCase(TestBus *bus, const Lufia2Memory *memory,
     bus->bytes[SLOT_VARIABLES] = 0x44u;
     bus->bytes[SLOT_BITS] = 0x5au;
     bus->bytes[STAIR_RESET] = 0x12u;
-    bus->bytes[0x00a7u] = 0u;
+    bus->bytes[DP_ACTOR_SLOT] = 0u;
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -166,7 +167,7 @@ static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
             id == actor_id ? y : (uint8_t)(id * 17u + 5u);
     }
     bus->bytes[STAIR_RESET] = 0x12u;
-    bus->bytes[0x00a7u] = 0u;
+    bus->bytes[DP_ACTOR_SLOT] = 0u;
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -190,6 +191,7 @@ static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
     }
     return 1;
 }
+
 
 int main(void) {
     TestBus bus = {.bytes = calloc(BUS_SIZE, 1u)};
