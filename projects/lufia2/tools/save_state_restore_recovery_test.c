@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/party.h"
 #include "lufia2/system.h"
 
 #include <stdint.h>
@@ -20,6 +21,8 @@ typedef struct Trace {
     unsigned unpack_calls;
     unsigned capsule_calls;
     unsigned mismatch_calls;
+    unsigned party_total_calls;
+    uint16_t party_total_records[4];
     unsigned child_calls;
 } Trace;
 
@@ -34,6 +37,10 @@ static void Write(void *context, uint32_t address, uint8_t value) {
 static void Write24(Bus *bus, uint32_t address, uint32_t value) {
     for (unsigned byte = 0u; byte < 3u; ++byte)
         Write(bus, address + byte, (uint8_t)(value >> (8u * byte)));
+}
+
+static uint16_t Read16(Bus *bus, uint32_t address) {
+    return (uint16_t)(Read(bus, address) | ((uint16_t)Read(bus, address + 1u) << 8u));
 }
 
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
@@ -55,6 +62,16 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     } else if (target == 0x85c932u) {
         ++trace->mismatch_calls;
         (void)Lufia2SaveFlagPartyLevelMismatch(trace->memory, cpu);
+    } else if (target == 0x81f789u) {
+        Write((void *)trace->memory->context, 0x7e0a7bu, 1u);
+        Write((void *)trace->memory->context, 0x7e0a7cu, 0xffu);
+        Write((void *)trace->memory->context, 0x7e0a7du, 2u);
+        Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
+        (void)Lufia2PartyPointersFar(trace->memory, cpu);
+    } else if (target == 0x81f4e9u) {
+        if (trace->party_total_calls < 4u)
+            trace->party_total_records[trace->party_total_calls] = cpu->y;
+        ++trace->party_total_calls;
     }
 
     if (frame_size == 2u)
@@ -76,6 +93,10 @@ static int RunCase(int mismatch, int checksum_valid) {
     const uint16_t stored_checksum = 0x6a31u;
     Write(&bus, SAVE_CHECKSUM, (uint8_t)stored_checksum);
     Write(&bus, SAVE_CHECKSUM + 1u, (uint8_t)(stored_checksum >> 8u));
+    Write(&bus, 0x859ebcu, 0xadu);
+    Write(&bus, 0x859ebdu, 0x0bu);   /* ID 1 -> record $0BAD */
+    Write(&bus, 0x859ebeu, 0x6bu);
+    Write(&bus, 0x859ebfu, 0x0cu);   /* ID 2 -> record $0C6B */
 
     for (unsigned member = 0u; member < 7u; ++member) {
         const uint32_t record = 0x7e0000u + kPartyRecords[member];
@@ -107,14 +128,33 @@ static int RunCase(int mismatch, int checksum_valid) {
         trace.unpack_calls == (expected_restore ? 7u : 0u) &&
         trace.capsule_calls == (expected_restore ? 1u : 0u) &&
         trace.mismatch_calls == (expected_restore ? 7u : 0u) &&
+        trace.party_total_calls == (expected_restore ? 2u : 0u) &&
+        (!expected_restore ||
+         (trace.party_total_records[0] == 0x0c6bu &&
+          trace.party_total_records[1] == 0x0badu &&
+          Read(&bus, 0x7e0a7au) == 2u &&
+          Read16(&bus, 0x7e0a80u) == 0x0badu &&
+          Read16(&bus, 0x7e0a82u) == 0u &&
+          Read16(&bus, 0x7e0a84u) == 0x0c6bu &&
+          Read16(&bus, 0x7e0a86u) == 0u)) &&
         cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu;
     if (!okay)
         fprintf(stderr,
-                "restore mismatch=%d checksum_valid=%d flow=%u pc=$%06x defaults=%u checksum=%u unpack=%u capsule=%u mismatch_checks=%u children=%u S=$%04x DB=$%02x\n",
+                "restore mismatch=%d checksum_valid=%d flow=%u pc=$%06x defaults=%u checksum=%u unpack=%u capsule=%u mismatch_checks=%u party_totals=%u children=%u S=$%04x DB=$%02x\n",
                 mismatch, checksum_valid, (unsigned)result.flow, result.pc,
                 trace.default_init_calls, trace.checksum_calls, trace.unpack_calls,
-                trace.capsule_calls, trace.mismatch_calls, trace.child_calls,
+                trace.capsule_calls, trace.mismatch_calls, trace.party_total_calls,
+                trace.child_calls,
                 cpu.stack, cpu.data_bank);
+    if (!okay)
+        fprintf(stderr, "active pointers=%02x%02x,%02x%02x,%02x%02x,%02x%02x IDs=%02x,%02x,%02x,%02x statY=%04x,%04x\n",
+                Read(&bus, 0x7e0a87u), Read(&bus, 0x7e0a86u),
+                Read(&bus, 0x7e0a85u), Read(&bus, 0x7e0a84u),
+                Read(&bus, 0x7e0a83u), Read(&bus, 0x7e0a82u),
+                Read(&bus, 0x7e0a81u), Read(&bus, 0x7e0a80u),
+                Read(&bus, 0x7e0a7bu), Read(&bus, 0x7e0a7cu),
+                Read(&bus, 0x7e0a7du), Read(&bus, 0x7e0a7eu),
+                trace.party_total_records[0], trace.party_total_records[1]);
     free(bus.bytes);
     return okay;
 }
