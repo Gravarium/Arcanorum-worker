@@ -84,6 +84,49 @@ int main(void) {
     failures |= !Check(vars->pending_key_on == 0u,
                        "zero gate fixture queues no key-on");
 
+    vars->music_voice_enable = 1u;
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    tracks->tune_lo[0] = 1u;
+    tracks->tune_hi[0] = 0u;
+    aram[0x436au] = 0x80u; /* semitone 8 pitch low after transpose */
+    aram[0x4376u] = 0x20u; /* semitone 8 pitch high */
+    tracks->pattern_lo[0] = 0x25u;
+    aram[pattern + 5u] = 5u;
+    aram[pattern + 6u] = 7u;
+    aram[pattern + 7u] = 3u;
+    aram[pattern + 8u] = 0x40u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->note[0] == 8u && vars->pending_key_on == 1u &&
+                       vars->track_wait[0] == 7u && vars->track_gate[0] == 3u,
+                       "positive gate queues first note and starts duration/gate countdowns");
+
+    vars->pending_key_on = 0u;
+    tracks->pattern_lo[0] = 0x29u;
+    aram[pattern + 9u] = 0x85u; /* tie: same pitch, prior gate still open */
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->note[0] == 8u && vars->pending_key_on == 0u &&
+                       tracks->length[0] == 7u && tracks->gate_time[0] == 3u,
+                       "same-pitch short note reuses timing and suppresses tied key-on");
+
+    tracks->pattern_lo[0] = 0x2au;
+    aram[pattern + 10u] = 0x86u; /* changed pitch: prior note must key off/on */
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->note[0] == 9u && vars->pending_key_on == 1u &&
+                       vars->track_wait[0] == 7u && vars->track_gate[0] == 3u,
+                       "different-pitch short note reuses timing and queues a new key-on");
+
+    vars->pending_key_on = 0u;
+    vars->track_flags[0] = SPC_TRACK_ACTIVE | SPC_TRACK_MUTED_BY_EFFECT;
+    tracks->pattern_lo[0] = 0x2bu;
+    aram[pattern + 11u] = 7u;
+    aram[pattern + 12u] = 4u;
+    aram[pattern + 13u] = 5u;
+    aram[pattern + 14u] = 0x20u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->pending_key_on == 0u && vars->track_wait[0] == 4u &&
+                       vars->track_gate[0] == 5u,
+                       "effect-muted track stores timing but does not queue a key-on");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-note checks: %u with failures\n", checks);
         return 1;

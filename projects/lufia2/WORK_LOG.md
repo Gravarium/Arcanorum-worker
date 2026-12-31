@@ -3015,3 +3015,8 @@ Added boundary fixtures for `$FF` subcommand values `$1F`, `$20`, and `$FF`. Sin
 ## SPC disabled command-byte route
 
 Added fixtures for pattern bytes `$F5` and `$F8–$FA`, which the source comments identify as stack-corrupting commands unused by songs. The port parser's default route advances one byte; tests confirm that it then processes the next wait and leaves sampled echo/track flags unchanged. Focused SPC command checks now pass 63; the full strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). This is a source-level behavior check, not evidence about whether retail streams contain these bytes.
+
+
+## SPC note-event gate and tie routes
+
+Expanded `spc_pattern_note_test.c` through actual `SpcProcessTrackEvents` and `SoundNote`: a positive gate queues a key-on and starts the duration/gate counters; a same-pitch short note while the gate remains open is tied without another key-on; a changed-pitch short note queues a new key-on; an effect-muted track stores its timing without a key-on. Focused note-event checks pass 9 and the full C aggregate passes 178 direct + 3 dedicated C harnesses + 1 codec smoke (182 total). Pitch tables and event bytes are synthetic; authored stream/PCM parity remain unverified.

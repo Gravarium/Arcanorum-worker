@@ -158,3 +158,8 @@ The second pass clears the cache to `$FF` and sets the direct-page count at `$58
 The cache search checks all 32 entries rather than stopping at count. Since empty slots contain `$FF`, a lookup value of `$FF` would compare equal to the first empty slot and be treated as cached. The helper harness covers this comparison behavior, but the lookup table values and whether `$FF` can be a real sample-transfer value remain unavailable. This is a source-derived edge case, not evidence of an original-game defect.
 
 Evidence: `src/system/music.c` (`MusicLoadSamples`, `MusicClearSampleCache`, `Lufia2MusicFindSample`) and `src/system/wram.h` (`WRAM_MUSIC_SAMPLE_CACHE`, `_COUNT`, `WRAM_MUSIC_SAMPLE_LIST`, `_COUNT`). The audit has not validated these rows against the exact ROM or observed a song load on SPC hardware/emulation.
+
+
+## SPC note-event key-on and tie behavior
+
+`SpcProcessTrackEvents` stores long note fields, applies transpose, updates volume, and then enters `SoundNote`. Positive gate time queues a key-on for an enabled, unmuted music track; `StartTrackNote` copies length and gate into the two countdown fields. The short-note path reuses the previous length, gate, and velocity. `SoundNote` suppresses a repeated key-on when the previous note matches the new note and the prior track gate is still nonzero; a different pitch queues a new key-on. Effect-muted tracks still update timing but skip pitch/key-on work. `spc_pattern_note_test.c` now has nine checks, including these four cases with synthetic pitch-table/tune data. This confirms source control flow only, not authored song reachability or audible parity.
