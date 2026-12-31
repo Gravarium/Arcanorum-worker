@@ -85,6 +85,55 @@ int main(void) {
     failures |= !Check(OutputPitch(vars) == 0x0910u,
                        "fractional scale uses split byte products and truncation");
 
+    /* Exhaust the 16-bit pitch domain at the scale transition/boundary values. */
+    static const uint8_t pitch_scales[] = {0u, 1u, 0x7fu, 0x80u, 0x81u, 0xffu};
+    tracks->vibrato_amount[0] = 0u;
+    for (unsigned scale_index = 0;
+         scale_index < sizeof(pitch_scales) / sizeof(pitch_scales[0]);
+         ++scale_index) {
+        const uint8_t scale = pitch_scales[scale_index];
+        tracks->pitch_scale[0] = scale;
+        for (unsigned raw_pitch = 0; raw_pitch < 65536u; ++raw_pitch) {
+            SetInputPitch(vars, (uint16_t)raw_pitch);
+            SpcWritePitches(&driver);
+            uint16_t expected;
+            if (scale == 0u) {
+                expected = (uint16_t)((uint16_t)(raw_pitch << 1) & 0xfff0u);
+            } else if (scale == 0x80u) {
+                expected = (uint16_t)(raw_pitch & 0xfff0u);
+            } else {
+                expected = (uint16_t)(((uint32_t)raw_pitch * scale) >> 7);
+                expected &= 0xfff0u;
+            }
+            failures |= !Check(OutputPitch(vars) == expected,
+                               "all 16-bit pitches match selected scale boundaries");
+        }
+    }
+
+    static const uint16_t pitch_edges[] = {
+        0x0000u, 0x0001u, 0x000fu, 0x0010u,
+        0x7fffu, 0x8000u, 0xfff0u, 0xffffu
+    };
+    for (unsigned scale = 0; scale < 256u; ++scale) {
+        tracks->pitch_scale[0] = (uint8_t)scale;
+        for (unsigned edge = 0; edge < sizeof(pitch_edges) / sizeof(pitch_edges[0]); ++edge) {
+            const uint16_t pitch = pitch_edges[edge];
+            SetInputPitch(vars, pitch);
+            SpcWritePitches(&driver);
+            uint16_t expected;
+            if (scale == 0u) {
+                expected = (uint16_t)(pitch << 1);
+            } else if (scale == 0x80u) {
+                expected = (uint16_t)(pitch & 0xfff0u);
+            } else {
+                expected = (uint16_t)(((uint32_t)pitch * scale) >> 7);
+            }
+            expected &= 0xfff0u;
+            failures |= !Check(OutputPitch(vars) == expected,
+                               "all scale bytes match pitch boundary and wrap cases");
+        }
+    }
+
     SetInputPitch(vars, 0x1000u);
     tracks->pitch_scale[0] = 0x80u;
     tracks->vibrato_amount[0] = 0x80u;
