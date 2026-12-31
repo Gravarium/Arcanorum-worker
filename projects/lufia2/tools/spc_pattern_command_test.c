@@ -237,6 +237,73 @@ int main(void) {
     failures |= !Check(tracks->pattern_lo[0] == 0x54u && vars->track_wait[0] == 1u,
                        "extended echo-filter consumes its parameters and following wait");
 
+    tracks->pattern_lo[0] = 0x54u;
+    vars->track_wait[0] = 0u;
+    state.dsp[0x05u] = 0xa0u;
+    aram[pattern + 52u] = 0xffu; /* extended attack */
+    aram[pattern + 53u] = 8u;
+    aram[pattern + 54u] = 0xffu;
+    aram[pattern + 55u] = 0xf3u;
+    aram[pattern + 56u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(state.dsp[0x05u] == 0xafu,
+                       "extended attack replaces ADSR1 low nibble and preserves high nibble");
+    failures |= !Check(tracks->pattern_lo[0] == 0x59u && vars->track_wait[0] == 1u,
+                       "extended attack consumes parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x59u;
+    vars->track_wait[0] = 0u;
+    aram[pattern + 57u] = 0xffu; /* extended decay */
+    aram[pattern + 58u] = 9u;
+    aram[pattern + 59u] = 0xa3u;
+    aram[pattern + 60u] = 0xf3u;
+    aram[pattern + 61u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(state.dsp[0x05u] == 0xbfu,
+                       "extended decay swaps nibbles, sets ADSR mode, and preserves attack nibble");
+    failures |= !Check(tracks->pattern_lo[0] == 0x5eu && vars->track_wait[0] == 1u,
+                       "extended decay consumes parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x5eu;
+    vars->track_wait[0] = 0u;
+    state.dsp[0x06u] = 0x15u;
+    aram[pattern + 62u] = 0xffu; /* extended sustain level */
+    aram[pattern + 63u] = 10u;
+    aram[pattern + 64u] = 0xa5u;
+    aram[pattern + 65u] = 0xf3u;
+    aram[pattern + 66u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(state.dsp[0x06u] == 0xb5u,
+                       "extended sustain-level maps high bits and preserves low ADSR2 bits");
+    failures |= !Check(tracks->pattern_lo[0] == 0x63u && vars->track_wait[0] == 1u,
+                       "extended sustain-level consumes parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x63u;
+    vars->track_wait[0] = 0u;
+    aram[pattern + 67u] = 0xffu; /* extended sustain rate */
+    aram[pattern + 68u] = 11u;
+    aram[pattern + 69u] = 0xffu;
+    aram[pattern + 70u] = 0xf3u;
+    aram[pattern + 71u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(state.dsp[0x06u] == 0xbfu,
+                       "extended sustain-rate replaces low five ADSR2 bits");
+    failures |= !Check(tracks->pattern_lo[0] == 0x68u && vars->track_wait[0] == 1u,
+                       "extended sustain-rate consumes parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x68u;
+    vars->track_wait[0] = 0u;
+    aram[pattern + 72u] = 0xffu; /* extended envelope setting */
+    aram[pattern + 73u] = 12u;
+    aram[pattern + 74u] = 0xd6u;
+    aram[pattern + 75u] = 0xf3u;
+    aram[pattern + 76u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->envelope_setting[0] == 0x96u,
+                       "extended envelope stores marker plus masked five-bit setting");
+    failures |= !Check(tracks->pattern_lo[0] == 0x6du && vars->track_wait[0] == 1u,
+                       "extended envelope consumes parameters and following wait");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;

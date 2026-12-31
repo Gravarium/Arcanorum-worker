@@ -2990,3 +2990,8 @@ Extended `spc_pattern_command_test.c` with native `$F7` and `$FF` fixtures. An u
 ## SPC extended echo setup commands
 
 Expanded `spc_pattern_command_test.c` with `$FF` subcommands 0–2. Delay stores the setup byte without writing DSP immediately; feedback stores and writes DSP `$0D`; filter selects a synthetic eight-byte FIR record and writes DSP `$0F,$1F,…,$7F`. Together with prior `$FF` echo-on/off coverage, the focused harness passes 21 checks. The full strict-warning aggregate passes 178 direct C harnesses, 3 dedicated runners and 1 resource-codec smoke program (182 total). Preset data and command streams remain synthetic; authored pattern reachability and PCM parity are not established.
+
+
+## SPC extended envelope commands
+
+Expanded the SPC pattern harness with `$FF` subcommands 8–12. Synthetic DSP state verifies attack low-nibble replacement, decay nibble swap and ADSR mode bit, sustain-level upper-field mapping, sustain-rate low-five-bit replacement, and the envelope marker/value byte. Each case also checks pattern-cursor advance and wait state. The focused harness passes 31 checks; the complete strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). These tests execute the pinned source against synthetic patterns/DSP state and do not establish authored command reachability or PCM parity.
