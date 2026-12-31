@@ -90,11 +90,11 @@ The packed party routine's `TDC` input makes the caller's live D register releva
 
 The USA listing and pinned source identify two save-file callers: the ordinary save-menu path reaches `$80:90C9` from `$82:EB61`; the field-diagnostics menu reaches it from `$85:83CA`. The mapped ordinary menu chain is `$82:E95D` (`Lufia2SaveRunAlternateMenu`) → `$82:EAF4` (`Lufia2SaveRunSelection`) → `$82:EB61` (write selected file). These wrappers and `$80:90C9` record M/X conditions but do not assign `cpu->direct_page`. The initial D at `$82:E95D` and D after its nested menu children are not established; source metadata has no D contract for that entry. The diagnostics handler requires D=0 on entry and checks D=0 after each child call, so its save call is reached with D=0. This proves one diagnostic caller context only. The corresponding normal load route to `$85:C60E` is also not bounded to D=0 here. Therefore the exact codec behavior for ordinary menu saves/loads remains conditional on their live D; the diagnostic route alone cannot supply that value.
 
-### Synthetic checksum coverage of the trailing 36 bytes
+### Synthetic checksum coverage across the full payload span
 
-`tools/save_record_checksum_tail_test.c` invokes the extracted `$85:DE6C` helper with a `$0435` length on a synthetic 24-bit bus. Starting from a zeroed payload, it sets each byte at offsets `$0411..$0434` individually and requires the result to differ from baseline. All 36 bytes affect the checksum. Five additional checks confirm the routine preserves A, X, Y, DBR and stack in this fixture; 41 checks pass under strict C11 warnings-as-errors compilation.
+`tools/save_record_checksum_tail_test.c` invokes the extracted `$85:DE6C` helper with a `$0435` length on a synthetic 24-bit bus. Starting from a zeroed payload, it sets each of the 1,077 byte offsets `$0000..$0434` individually and requires the result to differ from baseline. This includes all 36 bytes at `$0411..$0434`, so every byte position in the declared checksum span affects the result under the one-byte perturbation fixture. Five additional checks confirm the routine preserves A, X, Y, DBR and stack; 1,082 checks pass under strict C11 warnings-as-errors compilation.
 
-This verifies only that the checksum reads the span. It does not show that the normal packer writes those bytes, explain their role, or establish their values in an original save. The cursor mismatch and possible persistence from previously loaded SRAM remain as documented above.
+This verifies per-offset checksum influence from a zeroed baseline. It does not establish pairwise carry/overflow behavior for arbitrary payloads, show that the normal packer writes the 36-byte tail, explain its role, or establish original-save values. The cursor mismatch and possible persistence from previously loaded SRAM remain as documented above.
 
 ## Save-menu preview record
 

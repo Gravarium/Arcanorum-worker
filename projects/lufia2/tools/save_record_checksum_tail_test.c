@@ -9,9 +9,6 @@ enum {
     SOURCE_DP = 0x2au,
     SOURCE = 0x7e3bc8u,
     LENGTH = 0x0435u,
-    SERIALIZED_END = 0x0410u,
-    TAIL_FIRST = 0x0411u,
-    TAIL_LAST = 0x0434u
 };
 
 typedef struct TestBus { uint8_t *bytes; } TestBus;
@@ -70,11 +67,11 @@ int main(void) {
     const uint8_t original_db = cpu.data_bank;
     unsigned checks = 0u;
     const uint16_t baseline = checksum(&memory, &cpu, &bus);
-    for (unsigned offset = TAIL_FIRST; offset <= TAIL_LAST; ++offset) {
+    for (unsigned offset = 0u; offset < LENGTH; ++offset) {
         bus.bytes[SOURCE + offset] = 1u;
         const uint16_t changed = checksum(&memory, &cpu, &bus);
         if (changed == baseline)
-            return fail("checksum includes tail byte", offset, changed, baseline ^ 1u);
+            return fail("checksum includes payload byte", offset, changed, baseline ^ 1u);
         bus.bytes[SOURCE + offset] = 0u;
         ++checks;
     }
@@ -90,7 +87,8 @@ int main(void) {
         return fail("restore DB", cpu.data_bank, original_db, original_db);
     checks += 5u;
 
-    printf("save record checksum tail test: %u checks passed\n", checks);
+    printf("save record checksum payload test: %u checks passed (%u byte offsets)\n",
+           checks, LENGTH);
     free(bus.bytes);
     return 0;
 }

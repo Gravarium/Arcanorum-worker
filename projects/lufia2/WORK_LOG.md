@@ -2256,3 +2256,8 @@ Reran the complete synthetic C aggregate: all 86 harnesses and the resource-code
 ## Event timer same-tick cross-slot start
 
 Extended `tools/event_timer_tick_dispatch_test.c` to execute opcodes `$63` (`$80:DDE3`) and `$11` (`$80:D319`) inside `Lufia2FieldEventTimerTick`. The start fixture verifies later-slot same-tick and earlier-slot next-tick dispatch. A `[WAIT, 2, END]` fixture confirms `$82→$81→$80`, saved script pointer/bank, and resume after two countdown ticks. The harness now passes 18 grouped checks under strict warnings. This establishes synthetic source paths only; authored use and retail timing remain unknown.
+
+
+## Full save checksum-span perturbation
+
+Expanded `tools/save_record_checksum_tail_test.c` from 36 tail-byte probes to independent probes of all 1,077 offsets in the `$0435` checksum span. Every single-byte perturbation from zero changes the extracted checksum; register/stack preservation adds five more checks. The focused strict-warning run passes 1,082 checks and the full aggregate passes all 86 C harnesses plus resource smoke (87 programs total). This is not exhaustive arbitrary-byte-sum validation and does not resolve who initializes the 36-byte serializer gap.
