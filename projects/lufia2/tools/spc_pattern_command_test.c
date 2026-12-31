@@ -8,6 +8,7 @@ typedef struct Hardware {
     uint8_t ports[4];
     uint8_t timer_targets[4];
     uint8_t controls[4];
+    uint8_t dsp[256];
     unsigned control_count;
 } Hardware;
 static uint8_t ReadPort(void *context, unsigned port) {
@@ -17,10 +18,10 @@ static void WritePort(void *context, unsigned port, uint8_t value) {
     ((Hardware *)context)->ports[port & 3u] = value;
 }
 static uint8_t ReadDsp(void *context, uint8_t reg) {
-    (void)context; (void)reg; return 0u;
+    return ((Hardware *)context)->dsp[reg];
 }
 static void WriteDsp(void *context, uint8_t reg, uint8_t value) {
-    (void)context; (void)reg; (void)value;
+    ((Hardware *)context)->dsp[reg] = value;
 }
 static void Delay(void *context, unsigned cycles) {
     (void)context; (void)cycles;
@@ -119,11 +120,49 @@ int main(void) {
                        state.controls[1] == 3u,
                        "tempo command reloads tempo/effect timers and reenables them");
 
+    tracks->pattern_lo[0] = 0x35u;
+    vars->track_wait[0] = 0u;
+    vars->track_flags[0] = 0u;
+    ram->layout.instruments[0x12u] = (SpcInstrument){0x91u, 0x72u, 0x34u, 0x56u};
+    aram[pattern + 21u] = 0xf7u; /* instrument: wait 2, ID $12 */
+    aram[pattern + 22u] = 2u;
+    aram[pattern + 23u] = 0x12u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->instrument[0] == 0x12u &&
+                       tracks->tune_lo[0] == 0x34u && tracks->tune_hi[0] == 0x56u,
+                       "instrument command installs the selected ARAM record");
+    failures |= !Check(state.dsp[0x04u] == 0x12u &&
+                       state.dsp[0x05u] == 0x91u && state.dsp[0x06u] == 0x72u,
+                       "instrument command writes source and ADSR DSP registers");
+    failures |= !Check(tracks->pattern_lo[0] == 0x38u && vars->track_wait[0] == 2u,
+                       "instrument command advances three bytes and stores wait");
+
+    tracks->pattern_lo[0] = 0x38u;
+    vars->track_wait[0] = 0u;
+    vars->track_flags[0] = SPC_TRACK_MUTED_BY_EFFECT;
+    tracks->tune_lo[0] = 0xaau;
+    tracks->tune_hi[0] = 0xbbu;
+    state.dsp[0x04u] = 0xc1u;
+    state.dsp[0x05u] = 0xc2u;
+    state.dsp[0x06u] = 0xc3u;
+    ram->layout.instruments[0x13u] = (SpcInstrument){0x81u, 0x62u, 0x43u, 0x24u};
+    aram[pattern + 24u] = 0xf7u; /* muted instrument: wait 1, ID $13 */
+    aram[pattern + 25u] = 1u;
+    aram[pattern + 26u] = 0x13u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->instrument[0] == 0x13u &&
+                       tracks->tune_lo[0] == 0xaau && tracks->tune_hi[0] == 0xbbu,
+                       "muted instrument command stores ID without loading instrument tuning");
+    failures |= !Check(state.dsp[0x04u] == 0xc1u &&
+                       state.dsp[0x05u] == 0xc2u && state.dsp[0x06u] == 0xc3u &&
+                       tracks->pattern_lo[0] == 0x3bu && vars->track_wait[0] == 1u,
+                       "muted instrument command preserves DSP registers and advances");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;
     }
-    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale)\n",
+    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale, instrument and muted instrument)\n",
            checks);
     return 0;
 }

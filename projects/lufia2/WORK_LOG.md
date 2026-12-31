@@ -2980,3 +2980,8 @@ Full strict-warning aggregate after this addition: **173 direct C harnesses + 3 
 ## Map-logic actor wait re-execution
 
 Added `event_wait_actor_reexecute_test.c` to execute the actual VM dispatcher and timer scheduler for `$5F` listed-actor, `$68` direct-actor, and `$6B` leader waits. Each synthetic actor begins busy; the VM yields with timer `$81` and the resume pointer at the wait opcode. A second scheduler pass while still busy re-enters the wait and keeps the cursor at the opcode with timer `$81`; after the actor-state byte changes to idle, the next due pass advances through the following end opcode. All three strict-warning cases pass. The external map-logic description that these waits repeat each frame now has a local cursor-flow test; synthetic command-table words and actor state do not validate retail table bytes or authored list data. The complete C aggregate passes **174 direct harnesses + 3 dedicated harnesses + 1 resource-codec smoke (178 programs total)**.
+
+
+## SPC pattern instrument command
+
+Extended `spc_pattern_command_test.c` with native `$F7` fixtures. An unmuted track loads synthetic instrument record `$12`, stores its tuning and writes DSP source/ADSR registers; a track muted by an effect stores instrument ID `$13` but skips tuning/DSP changes. Both routes check wait and cursor behavior. The SPC pattern-command test passes 11 checks; the full strict-warning C aggregate passes 178 direct harnesses, 3 dedicated runners, and 1 resource-codec smoke program (182 total). Authored instrument rows and PCM are not validated.

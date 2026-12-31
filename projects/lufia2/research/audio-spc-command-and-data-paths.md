@@ -90,6 +90,10 @@ The pinned host source traces the music path beyond the generic port protocol:
 
 This is control-flow and source-data-contract evidence only. No ROM-backed song/sample list, SPC execution, handshake timing, or PCM output was validated.
 
+## SPC pattern instrument command
+
+The native `SpcProcessTrackEvents` parser handles `$F7` as a three-byte command: wait byte, instrument ID, then continue at the next pattern byte. The current `spc_pattern_command_test.c` fixture provides a synthetic four-byte instrument record and records DSP writes. For an unmuted track, `$F7` stores the ID, loads tuning bytes, and writes source/ADSR registers; with `SPC_TRACK_MUTED_BY_EFFECT`, the parser still stores the new ID and advances, but skips the instrument load and leaves tuning/DSP registers unchanged. Five checks cover these two routes, including cursor and wait state. Instrument records and authored stream reachability remain unverified; this does not establish audible output.
+
 ## Sample cache clear and reverse lookup
 
 `src/system/music.c` keeps a 32-byte cache at WRAM `$7E:2000`. In the normal 8-bit-A/16-bit-X path, `MusicClearSampleCache` starts at slot 31 and `Lufia2MusicClearSampleSlots` writes `$FF` down through slot 0; the decrement wraps to `$FFFF`, which ends the loop. The DP sample count is separately cleared to zero.
