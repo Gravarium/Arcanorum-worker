@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Field event VM budget edge: new `tools/event_vm_budget_boundary_test.c` executes the actual interpreter across the exact 4,096-unit limit. Six checks establish the 4,097th opcode fetch, pre-handler handoff to `$80:CC3F`, post-fetch Y, doubled X table index, and preserved DBR/stack. Full strict-warning aggregate now passes 142 C harnesses plus resource smoke (143 programs total); synthetic source execution only, no authored event or ROM runtime.
 - Host persistence follow-up: enumerated every Lufia-local startup read in `LoadVisualConfig` and the Lufia feature/VSync startup block, with its missing/invalid outcome and accepted overrides. This confirms the distinction between console Ctrl+R, absent-file recreation, and per-key startup fallbacks; generic host-parser per-key conversions and injected filesystem failures remain open. See the [host settings/reset report](research/host-settings-console-reset-persistence.md).
 - Ancient Cave floor-entry prelude: actual `$83:9E31` now passes 620 cases: all 256 synthetic DP `$40` bytes at floor 99 and floor 1, plus floors 1–98 at DP `$40=$1F`. The test confirms `(counter & $1F)+1` main-RNG calls, index wrap/refill from index 54, floor-99 `$F1` destination, floor-1 session handoff, `(floor-1)/10` table-band selection with a modeled SNES divider, and optional music-child routing across ten synthetic bands. Ordinary generated-floor draws and authored inputs remain open. See [Ancient Cave report](research/ancient-cave-generator-and-state.md).
 

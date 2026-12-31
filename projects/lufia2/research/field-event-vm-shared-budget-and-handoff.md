@@ -42,3 +42,9 @@ Inspect `lib/lufia2-decomp/src/field/event_script_internal.h` (`EVENT_OPCODE_LIM
 | 63 | `SPAWN_IN_AREA` |
 
 Each completed opcode also receives the common one-unit completion increment. The values above are extra precharges and are not the total cost of an opcode.
+
+## Exact-limit harness
+
+`tools/event_vm_budget_boundary_test.c` executes the actual `Lufia2FieldRunEventScript` with the source handler table entry for NOP (`$57` → `$80:DB1E`) and a synthetic script bank. Six checks confirm that 4,096 NOPs execute, the loop fetches the 4,097th byte before testing the accumulated total, and then returns `LUFIA2_EXECUTION_BOUNDARY` at `$80:CC3F` with Y after byte 4,097 and X holding `$00AE`. The DBR and stack are preserved. This directly tests the exact boundary and native continuation contract; it remains a synthetic source execution, not an original-ROM timing or authored-script test.
+
+Run it through `tools/run_synthetic_c_harnesses.py`; the full aggregate currently passes 142 C harnesses plus the resource-codec smoke program (143 total).
