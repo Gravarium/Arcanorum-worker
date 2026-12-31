@@ -214,7 +214,8 @@ static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
 }
 
 static int RunSlotLocalCase(TestBus *bus, const Lufia2Memory *memory,
-                            uint8_t selector, uint8_t resolved,
+                            uint8_t selector, uint8_t local_value,
+                            uint8_t global_value, uint8_t resolved,
                             uint8_t x, uint8_t y) {
     const uint8_t point = (uint8_t)(resolved - 0xe0u);
     bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
@@ -227,7 +228,9 @@ static int RunSlotLocalCase(TestBus *bus, const Lufia2Memory *memory,
     const uint32_t variable_base =
         SLOT_VARIABLES + (uint32_t)(selector - 0xfbu) * 8u;
     for (unsigned slot = 0u; slot < 8u; ++slot)
-        bus->bytes[variable_base + slot] = resolved;
+        bus->bytes[variable_base + slot] = local_value;
+    if (local_value >= 0xa0u && local_value <= 0xbfu)
+        bus->bytes[VALUE_GLOBALS + local_value - 0xa0u] = global_value;
     bus->bytes[POINT_X + point] = x;
     bus->bytes[POINT_Y + point] = y;
     bus->bytes[SLOT_BITS] = 0x5au;
@@ -310,10 +313,14 @@ int main(void) {
         }
         checks += actor_id < 128u || actor_id >= 160u ? 2u : 1u;
     }
-    if (!RunSlotLocalCase(&bus, &memory, 0xfcu, 0xe5u, 0x31u, 0x42u) ||
-        !RunSlotLocalCase(&bus, &memory, 0xfdu, 0xe8u, 0x56u, 0x78u) ||
-        !RunSlotLocalCase(&bus, &memory, 0xfeu, 0xe9u, 0x9au, 0xbcu) ||
-        !RunSlotLocalCase(&bus, &memory, 0xffu, 0xe8u, 0xdeu, 0xf0u)) {
+    if (!RunSlotLocalCase(&bus, &memory, 0xfcu, 0xe5u, 0u, 0xe5u,
+                          0x31u, 0x42u) ||
+        !RunSlotLocalCase(&bus, &memory, 0xfdu, 0xa3u, 0xe5u, 0xe5u,
+                          0x56u, 0x78u) ||
+        !RunSlotLocalCase(&bus, &memory, 0xfeu, 0xbfu, 0xe8u, 0xe8u,
+                          0x9au, 0xbcu) ||
+        !RunSlotLocalCase(&bus, &memory, 0xffu, 0xe8u, 0u, 0xe8u,
+                          0xdeu, 0xf0u)) {
         free(bus.bytes);
         return 1;
     }
