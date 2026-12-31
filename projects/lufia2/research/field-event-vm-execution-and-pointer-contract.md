@@ -117,11 +117,14 @@ The named handler implementations allow a bounded source contract without assign
 | `$19` | Reads the current slot byte at `$7F:D14C + DP[$A7]`; if bit 7 is set it skips the next two-byte word, otherwise it takes the word through `Lufia2EventGoto`. | Concrete script operands and player-facing purpose. |
 | `$1E` | Tests bit 0 of that same slot byte. Clear takes the next word as a goto target; set advances over two bytes and then applies the `$19` bit-7 branch. | Meaning of the two target alternatives in actual script data. |
 | `$2B` | Tests bits 0 and 7: it skips the next word only when bit 0 is set and bit 7 is clear; otherwise it takes the goto. | Script-data use and named semantic role. |
+| `$14` | Sets the cell mask to `$09`, reads/resolves one value operand, and tests the corresponding script-flag bit. If set, it consumes a relative target word and jumps. If clear, the resolved value selects cell-at (`<$60`), cell-box (`$60..$7F`), or cell-list (`≥$80`) evaluation, then uses the condition-false goto tail. | The operand's authored values, map-cell semantics, and concrete script use. |
 | `$86` | Sets bit 7 in `WRAM_FIELD_FLAGS`, then sets bit 3 in `WRAM_FIELD_RELOAD_FLAGS`. | Why these two bits are paired and which event data invokes it. |
 | `$A2` | Sets bit 5 in `WRAM_FIELD_FLAGS`. | Gameplay meaning and event-data reachability. |
 | `$B8` | Sets bit 0 at direct-page offset `$72`. | Meaning and lifetime of that direct-page field in this handler context. |
 
 These are source effects from `field_event_script.c`, `event_script_internal.h`, `system/wram.h`, and the TSB helper in `core/cpu_internal.h`. They do not prove the IDs' original-ROM table entries or that any particular campaign script reaches them. No ROM or runtime data was used.
+
+`tools/event_flag_or_cell_goto_test.c` runs actual opcode `$14` through `Lufia2FieldRunEventScript` with synthetic flag `$00` set. Three checks establish that the set flag takes the relative goto and executes END at the target without running the fallback cell evaluator. This validates only the set-flag branch; the cell-at/box/list branches, authored operands, and ROM dispatch row remain data/runtime-unverified.
 
 
 ## More byte-level behavior for numeric actor opcodes

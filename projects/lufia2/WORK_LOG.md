@@ -1,5 +1,9 @@
 # Work log
 
+## Field opcode `$14` flag-or-cell branch
+
+Added `tools/event_flag_or_cell_goto_test.c`, which runs the actual `$14` event handler through the field VM with synthetic script flag 0 set. The three checks confirm the handler resolves the flag/value operand, takes the relative goto, reaches END at the target, and does not enter the cell-evaluation branch. The source report now records the full branch family: selector `<$60` uses cell-at, `$60..$7F` cell-box, and `≥$80` cell-list before the false-goto tail. Focused strict C11 warnings-as-errors run passed. This is synthetic source execution; authored uses and the false-flag cell paths remain open.
+
 ## Field event VM budget boundary
 
 Added `tools/event_vm_budget_boundary_test.c` and executed the actual event interpreter with synthetic NOP bytes through its exact `$1000` work limit. Fourteen checks verify the 4,097th opcode is fetched, handoff occurs before its handler at `$80:CC3F`, Y points beyond that byte, X retains `$00AE`, and DBR/stack match the standalone and timer-slot continuation contracts. A two-slot fixture confirms the same budget persists after slot 0 completes. A nested `$27` fork fixture begins with one parent opcode charged and verifies the child receives the remaining 4095 units before the shared handoff. Focused strict C11 warnings-as-errors compile/run passed; the full strict-warning aggregate passed 142 C harnesses plus resource-codec smoke (143 total). This is source execution with synthetic script bytes, not authored-event or ROM-runtime validation.
