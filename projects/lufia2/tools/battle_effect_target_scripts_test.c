@@ -87,13 +87,34 @@ static int TwoTargets(void) {
     return common && first_ok && second_ok;
 }
 
+static int FullPool(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory; Lufia2CpuState cpu;
+    Init(&memory, &bus, &cpu);
+    Write(&bus, TARGET_COUNT, 1u);
+    for (unsigned slot = 0u; slot < 30u; ++slot)
+        Write(&bus, SCRIPT_SLOTS + slot * SCRIPT_STRIDE, 1u);
+    Write(&bus, ACTIVE_COUNT, 30u);
+    const Lufia2ExecutionResult result = Lufia2BattleEffectSpawnScriptsForTargets(&memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY && result.pc == 0x818fc2u &&
+        Read(&bus, STREAM) == 0x25u && Read(&bus, STREAM + 1u) == 0x81u &&
+        Read(&bus, ACTIVE_COUNT) == 30u;
+    if (!ok)
+        fprintf(stderr, "full target-script pool result=%u/$%06X count=%u cursor=$%02X%02X\\n",
+                result.flow, result.pc, Read(&bus, ACTIVE_COUNT), Read(&bus, STREAM + 1u), Read(&bus, STREAM));
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     const int zero = NoTargets();
     const int multiple = TwoTargets();
-    if (!zero || !multiple) {
-        fprintf(stderr, "target script spawn checks: zero-target=%d two-targets=%d\n", zero, multiple);
+    const int full = FullPool();
+    if (!zero || !multiple || !full) {
+        fprintf(stderr, "target script spawn checks: zero-target=%d two-targets=%d full-pool=%d\n", zero, multiple, full);
         return 1;
     }
-    puts("target script spawn checks: 2 passed (zero targets and two synthesized enemy targets)");
+    puts("target script spawn checks: 3 passed (zero targets, two targets, full-pool boundary)");
     return 0;
 }

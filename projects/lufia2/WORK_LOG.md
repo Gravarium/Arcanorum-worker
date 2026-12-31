@@ -3214,3 +3214,8 @@ Added two wrapper-level cases for selected-target script spawning: zero targets 
 ## Two-target script iteration
 
 Expanded the target-spawn fixture to two sequential enemies and slots. It verifies 11-byte enemy record stepping, both child initializations and two count increments; the zero-target case remains. Inputs are synthetic; authored lists are unavailable.
+
+
+## Target-script pool exhaustion
+
+Added full-pool target-script allocation coverage: all 30 slots active yields the source boundary `$81:8FC2` without incrementing the count. This complements the zero and two-target cases; all inputs remain synthetic.

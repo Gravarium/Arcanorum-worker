@@ -1234,3 +1234,8 @@ Added actual-source zero-target and single-target fixtures for `Lufia2BattleEffe
 ## Multi-target effect script iteration
 
 Expanded the selected-target script test to synthesize two enemy records. The actual wrapper and slot finder allocate the first two free script slots, increment the shared count twice, step enemy records by 11 bytes, and copy both records' positions/adjustments and decremented target bytes, while preserving parent parameters and returning the caller Y/stack. Zero-target path remains covered. No authored target count/list is inferred.
+
+
+## Target-script full-pool boundary
+
+Added a 30-active-script fixture for selected-target spawning. It verifies handoff at `$81:8FC2`, preserves the staged stream pointer and leaves the active count at 30. The zero-target and two-target routes remain passing.
