@@ -15,6 +15,8 @@ The item catalog is read from bank `$96` directly by `CaveCollectItems`. The loo
 
 The source also defines a 16-bit chest payload and marks the different categories in its high bits. A story chest can be gated by a once-only seen flag; a scroll-chest path has its own floor threshold and probability check. Exact contents still come from ROM tables and game state.
 
+The item price cutoff has a strict edge: floors 0–59 compare against `1000 × (floor + 1)`, while floor 60 and above compare against `$FFFF`. Thus a price exactly equal to the computed limit is excluded: at floor 59, `$EA60` (60,000) is rejected; at floor 60, `$FFFE` (65,534) is accepted and `$FFFF` is still rejected. The cutoff jumps from 60,000 to 65,535 at the threshold, rather than saturating to the previous limit. These are arithmetic consequences of the source branch and SNES multiply setup, not evidence that such price values or item records occur in the authored catalog.
+
 ## Spell-chest known-entry fallback
 
 The spell-chest branch at `$83:9192` draws a byte using limit `$23` (35 candidate values, per the Mode 7 random scaling helper), saves it at direct-page `$55`, and calls `$83:C652` (`Lufia2PartyListHasEntry`). That helper scans up to four menu-party ID slots, skips IDs equal to `$FF`, resolves each record through the `$85:9EBA` pointer table, then compares the candidate byte against 36 bytes at record offset `+$96`. It returns carry set on a match.

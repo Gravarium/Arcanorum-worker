@@ -3112,3 +3112,7 @@ Added `$12` global-selector cases for divisor values `$0100`, `$03E8`, and `$FFF
 ## Host-port build check
 
 Rechecked the cached Linux runtime-GL target with `cmake --build build/audit-linux-runtime-gl --parallel 3`; CMake completed successfully and regenerated the build-identity header. The resulting `Lufia2Recomp` is an x86-64 ELF, and `ldd` found no missing shared libraries. This confirms the existing configured host target remains buildable in this workspace; it does not provide a ROM-backed game run.
+
+## Ancient Cave item-price cutoff edge
+
+Made the strict price comparison's threshold discontinuity explicit in the generator report. For floor 59 the cutoff is 60,000 (`$EA60`) and equal price is excluded; at floor 60 the source switches to `$FFFF`, admitting `$FFFE` while still excluding `$FFFF`. This is a source/arithmetic deduction from `CaveCollectItems`, not authored catalog evidence or a ROM-backed fixture.
