@@ -1,0 +1,86 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "lufia2/ancient_cave.h"
+#include "lufia2/execution.h"
+#include "system/wram.h"
+
+enum { BUS_SIZE = 0x1000000u, SNAPSHOT_TABLE = 0x848b20u };
+
+typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct ChildTrace {
+    TestBus *bus;
+    uint32_t targets[8];
+    uint8_t quantities[4];
+    unsigned item_calls;
+    unsigned count;
+} ChildTrace;
+
+static uint8_t Read(void *context, uint32_t address) {
+    TestBus *bus = (TestBus *)context;
+    return bus->bytes[address & 0xffffffu];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    TestBus *bus = (TestBus *)context;
+    bus->bytes[address & 0xffffffu] = value;
+}
+
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    ChildTrace *trace = (ChildTrace *)context;
+    (void)site;
+    if (frame_size != 3u || trace->count >= 8u)
+        return 0u;
+    trace->targets[trace->count++] = target;
+    if (target == 0x82e746u && trace->bus->bytes[0x000030u] == 4u) {
+        if (trace->item_calls >= 4u) return 0u;
+        trace->quantities[trace->item_calls++] = trace->bus->bytes[0x8409cdu];
+    }
+    cpu->stack = (uint16_t)(cpu->stack + frame_size);
+    return 1u;
+}
+
+int main(void) {
+    TestBus bus = {0};
+    Lufia2Memory memory;
+    Lufia2CpuState cpu;
+    ChildTrace trace = {&bus, {0u}, {0u}, 0u, 0u};
+    bus.bytes = (uint8_t *)calloc(BUS_SIZE, 1u);
+    if (!bus.bytes) return 2;
+    memory = (Lufia2Memory){Read, Write, &bus, NULL, NULL};
+    memset(&cpu, 0, sizeof cpu);
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x84u;
+    cpu.data_bank = 0x7eu;
+    cpu.accumulator_is_8_bit = 1u;
+
+    bus.bytes[SNAPSHOT_TABLE] = 0xffu;
+    bus.bytes[SNAPSHOT_TABLE + 1u] = 0xffu;
+    bus.bytes[WRAM_ANCIENT_CAVE_INVENTORY_MODE] = 0xffu;
+    bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS] = 1u;
+    bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 1u] = 1u;
+    bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 2u] = 0u;
+    bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 3u] = 0u;
+
+    const Lufia2ExecutionResult result =
+        Lufia2AncientCaveExit(&memory, &cpu, Child, &trace);
+    const uint32_t expected[] = {0x82e746u, 0x82c515u, 0x82c261u, 0x82e746u};
+    int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x848af3u &&
+        trace.count == 4u && trace.item_calls == 1u && trace.quantities[0] == 0u &&
+        cpu.stack == 0x1ff0u && cpu.data_bank == 0x84u;
+    for (unsigned i = 0u; i < 4u && ok; ++i)
+        ok = trace.targets[i] == expected[i];
+    if (!ok) {
+        fprintf(stderr, "Cave exit saved-item checks failed: flow=%u pc=$%06x children=%u items=%u qty0=%u S=$%04x DBR=$%02x\n",
+                (unsigned)result.flow, result.pc, trace.count, trace.item_calls,
+                trace.quantities[0], cpu.stack, cpu.data_bank);
+        free(bus.bytes);
+        return 1;
+    }
+    puts("ancient cave exit checks: 1 passed (saved-item route, zero quantity preserved, child order, CPU return state)");
+    free(bus.bytes);
+    return 0;
+}
