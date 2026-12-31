@@ -2864,3 +2864,8 @@ Joined the host resource slot path (`$14` request, eight-byte header, paired pay
 ## SPC command `$14` receiver harness
 
 Added `tools/spc_sample_upload_receiver_test.c` to execute `Lufia2SpcDriverRun` against synthetic CPU/APU ports and ARAM. The 11 checks cover command acknowledgement, the eight-byte header countdown, instrument bytes, directory start/loop and allocation advance, two payload pairs, end marker, and completion. Startup work is cleared after `Lufia2SpcDriverStart` so the fixture isolates `$14`; the host protocol is driven manually and the real host sender, authored resources, SPC timing, and PCM are not tested. Refreshed the strict-warning aggregate to 157 harnesses plus resource smoke (158 C programs total).
+
+
+## Host/SPC sample upload integration harness
+
+Added `tools/sound_sample_upload_end_to_end_test.c`. It calls the actual host `Lufia2UploadSoundResourceSlot`, header sender, payload sender, and wait routine, coupled to actual `Lufia2SpcDriverRun` with shared synthetic CPU/SPC ports. The fixture passes a synthetic bank-$98 table record, 8-byte header, and 4-byte sample payload; it verifies instrument/directory allocation, payload placement, all three handshakes, completion, and host stack restoration. The SPC startup queue is cleared to isolate the resource command, and the source bytes are synthetic. The full strict-warning aggregate now passes 158 C harnesses plus resource smoke (159 C programs total).
