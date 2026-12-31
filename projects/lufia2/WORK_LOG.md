@@ -2231,3 +2231,8 @@ Added `tools/text_scene_dictionary_expand_test.c` for `Lufia2TextExpandSceneStri
 ## Exhaustive SPC payload progress domain
 
 Expanded `tools/spc_progress_test.c` with a loop over every 16-bit remaining count. The 65,536 new checks verify `(remaining - 2) mod 65536`, the source gate `remaining >= 3`, and the sequence byte `(sequence + 2) mod 256`; the full sequence-byte domain is covered repeatedly. Existing spot checks still cover source cursor/bank rollover. Focused strict-warning execution passes 65,548 total checks. This is helper-level arithmetic only, not SPC handshake or driver execution.
+
+
+## Refreshed Arek asset search boundary
+
+Reran `tools/scan_arek_binary_assets.py` against the pinned source checkout: 22 binary/asset files, 3,506,133 bytes, zero raw ASCII hits for `arek`, `arec`, or `daos`. A recursive workspace inventory found no `.sfc`/`.smc`; the only `.rom` suffix files are 32-byte MSU demo test fixtures under build directories. Updated the Arek evidence report and project state to capture this narrower local-evidence boundary. It does not rule out compressed strings, numeric references, unnamed graphics, or runtime-only appearances; original-ROM validation remains unavailable.

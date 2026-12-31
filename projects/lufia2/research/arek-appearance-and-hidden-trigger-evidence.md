@@ -24,3 +24,7 @@ There is **no positive source evidence yet** for an additional Arek scene, secre
 4. Compare decoded sprite/portrait/palette/tile resources for unmatched or unreferenced assets, then check whether any runtime path can load them.
 
 Until those checks exist, classify “Arek appears again or has a hidden trigger” as **unknown**, not confirmed or disproven.
+
+## Refreshed workspace asset check
+
+The checked-in binary/asset scanner was rerun against the pinned source checkout. It examined 22 files totaling 3,506,133 bytes and found zero raw ASCII hits for `arek`, `arec`, or `daos`. A recursive workspace search found no `.sfc` or `.smc` file. The only `.rom` suffix hits were 32-byte `msu1_demo_vanilla.rom` test fixtures under build directories, not a game image. This narrows the available local evidence but does not detect compressed/encoded strings, pointer-based references, unnamed graphics, or runtime-only appearances. The original-ROM follow-up remains blocked until an actual game ROM is mounted in this workspace.
