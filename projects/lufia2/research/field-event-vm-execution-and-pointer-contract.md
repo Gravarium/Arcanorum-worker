@@ -108,7 +108,7 @@ These are callsite selectors only. X participates in choosing the event-list tab
 Opcode `$63` (`EventOpStartEventAndEnd`) calls that same allocator before ending its current event. The current slot is therefore still marked armed during allocation. `tools/event_active_slot_start_end_test.c` runs the real script dispatcher with eight synthetic armed timers and opcode `$63` for all eight possible current-slot indexes. In every case the allocator wraps to slot 0 and stages the new script there; `EventOpEnd` then disarms the original current slot. When current slot is 0, the new slot-0 pointer remains but its timer is cleared; when current slot is 1–7, slot 0 stays armed at `$81` and the selected current timer is cleared while all others remain `$80`. The harness passes 32 grouped assertions, checking the return boundary, pointer table, full timer array and restored CPU state for each position. This demonstrates source ordering under synthetic full occupancy, not that any authored script or ordinary game path reaches it.
 
 
-## Byte-level behavior for six numeric opcode labels
+## Byte-level behavior for numeric opcode labels
 
 The named handler implementations allow a bounded source contract without assigning player-facing names:
 
@@ -117,9 +117,12 @@ The named handler implementations allow a bounded source contract without assign
 | `$19` | Reads the current slot byte at `$7F:D14C + DP[$A7]`; if bit 7 is set it skips the next two-byte word, otherwise it takes the word through `Lufia2EventGoto`. | Concrete script operands and player-facing purpose. |
 | `$1E` | Tests bit 0 of that same slot byte. Clear takes the next word as a goto target; set advances over two bytes and then applies the `$19` bit-7 branch. | Meaning of the two target alternatives in actual script data. |
 | `$2B` | Tests bits 0 and 7: it skips the next word only when bit 0 is set and bit 7 is clear; otherwise it takes the goto. | Script-data use and named semantic role. |
+| `$79` | Reads one following byte and writes it to `WRAM_UNK_7FE316`. | Purpose and lifetime of the byte. |
 | `$14` | Sets the cell mask to `$09`, reads/resolves one value operand, and tests the corresponding script-flag bit. If set, it consumes a relative target word and jumps. If clear, the resolved value selects cell-at (`<$60`), cell-box (`$60..$7F`), or cell-list (`≥$80`) evaluation, then uses the condition-false goto tail. | The operand's authored values, map-cell semantics, and concrete script use. |
 | `$86` | Sets bit 7 in `WRAM_FIELD_FLAGS`, then sets bit 3 in `WRAM_FIELD_RELOAD_FLAGS`. | Why these two bits are paired and which event data invokes it. |
 | `$A2` | Sets bit 5 in `WRAM_FIELD_FLAGS`. | Gameplay meaning and event-data reachability. |
+| `$AB` | Writes `$FF` to `$7F:D0BF`. | Meaning of the stair-related state byte and its lifetime. |
+| `$B5` | Clears bit 3 in `WRAM_SCREEN_EFFECTS`, preserving the other seven bits. | Camera/control meaning and callsite context. |
 | `$B8` | Sets bit 0 at direct-page offset `$72`. | Meaning and lifetime of that direct-page field in this handler context. |
 
 These are source effects from `field_event_script.c`, `event_script_internal.h`, `system/wram.h`, and the TSB helper in `core/cpu_internal.h`. They do not prove the IDs' original-ROM table entries or that any particular campaign script reaches them. No ROM or runtime data was used.
@@ -128,6 +131,8 @@ These are source effects from `field_event_script.c`, `event_script_internal.h`,
 
 
 `tools/event_slot_bit_branch_test.c` executes `$19`, `$1E`, and `$2B` through the actual VM for all four combinations of slot bits 0 and 7 (12 cases). It checks the selected relative target versus word-skip path, the `$1E` second-target branch, END cursor, dispatch count, slot disarm, and restored stack. These are synthetic branch fixtures; the bit meanings and authored opcode reachability remain unconfirmed.
+
+`tools/event_small_state_opcode_test.c` executes `$79`, `$AB`, `$B5`, and `$B8` for all 256 byte inputs each (1,024 cases). It checks the `$79` write value, `$AB`'s `$FF` store, `$B5` bit-3 clear, `$B8` bit-0 set, unchanged neighboring bytes, and VM cursor/stack return. The fixture models the SNES WRAM mirror for bank-$90 absolute accesses. These are source state-write checks, not evidence of player-facing semantics or authored reachability.
 
 `tools/event_field_flag_set_test.c` executes `$86` and `$A2` across all 256 initial field-flag bytes and four initial reload-flag patterns each (2,048 cases). It checks `$86` ORs `$80` into field flags and `$08` into reload flags, while `$A2` ORs `$20` into field flags and leaves reload flags alone. Neighbor bytes are sentinels. The fixture models SNES WRAM mirrors from banks `$80-$BF` to `$7E:0000-$1FFF`, because these handlers use DBR-relative absolute accesses while the script runs in bank `$90`. This verifies bit preservation and the modeled bus alias for synthetic state; gameplay meaning and authored use remain unknown.
 

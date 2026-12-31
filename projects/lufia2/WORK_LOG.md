@@ -1,5 +1,9 @@
 # Work log
 
+## Field small-state opcodes `$79/$AB/$B5/$B8`
+
+Added `tools/event_small_state_opcode_test.c` and ran the actual field VM for every byte input to `$79`, `$AB`, `$B5`, and `$B8` (1,024 cases). It confirms `$79` stores the operand at `$7F:E316`, `$AB` writes `$FF` to `$7F:D0BF`, `$B5` clears only bit 3 of screen effects, and `$B8` sets only bit 0 at DP `$72`; adjacent sentinels and return cursor/stack are checked. The fixture models bank-$90 WRAM mirroring. Focused strict-warning run passed; these are source-path effects, not authored-use or semantic labels.
+
 ## Field-flag setter opcodes `$86/$A2`
 
 Added `tools/event_field_flag_set_test.c` around the actual field VM. The harness covers all 256 initial field-flag bytes for `$86` and `$A2`, each with four reload-flag patterns (2,048 cases); it checks the expected OR masks, unrelated byte preservation, END/cursor/stack state, and SNES WRAM mirroring from DBR bank `$90`. The focused strict C11 warnings-as-errors run passed. This validates source bit operations and the explicit mirror model, not authored meaning or gameplay reachability.
