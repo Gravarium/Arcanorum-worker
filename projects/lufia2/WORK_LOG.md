@@ -2241,3 +2241,8 @@ Reran `tools/scan_arek_binary_assets.py` against the pinned source checkout: 22 
 ## Host INI local-reader edge audit
 
 Expanded the host-settings report with bounded `ReadIniText` / `ReadIniBool` edge behavior from pinned `src/main.c`: 511-byte `fgets` chunks, 64-byte section storage, comment stripping, first-match/empty-value handling, fallback paths and unchecked `ferror`. Kept generic `ParseConfigFile` explicitly separate; no claim was made about its malformed-file behavior. This is source tracing, not file-system fault injection.
+
+
+## Generic host INI parser boundary refresh
+
+Revisited the parser sections already present in the persistence report against the pinned `mmx_config.c` and `util.c`. Added exact `#` versus `;` comment behavior, full-file buffer use, key split/trimming, invalid-section and malformed-line continuation, key-specific permissive conversions, assignment ordering, and fatal `ReadWholeFile` allocation/short-read paths. Corrected stale wording that had called these parser paths wholly unknown. Exhaustive per-key fallbacks and injected I/O failures remain untested; no dependency test is claimed as run.
