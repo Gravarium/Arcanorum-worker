@@ -158,11 +158,43 @@ int main(void) {
                        tracks->pattern_lo[0] == 0x3bu && vars->track_wait[0] == 1u,
                        "muted instrument command preserves DSP registers and advances");
 
+    tracks->pattern_lo[0] = 0x3bu;
+    vars->track_wait[0] = 0u;
+    vars->track_flags[0] = 0u;
+    vars->music_owned_voices = 0x0fu;
+    vars->music_echo_voices = 0x80u;
+    vars->effect_echo_voices = 0x02u;
+    aram[pattern + 27u] = 0xffu; /* extended echo on */
+    aram[pattern + 28u] = 3u;
+    aram[pattern + 29u] = 0u;
+    aram[pattern + 30u] = 0xf3u; /* stop at following one-tick wait */
+    aram[pattern + 31u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->music_echo_voices == 0x81u &&
+                       vars->effect_echo_voices == 0x02u && state.dsp[0x4du] == 0x03u,
+                       "extended echo-on adds the music voice and writes owned combined mask");
+    failures |= !Check(tracks->pattern_lo[0] == 0x40u && vars->track_wait[0] == 1u,
+                       "extended echo-on consumes its two parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x40u;
+    vars->track_wait[0] = 0u;
+    aram[pattern + 32u] = 0xffu; /* extended echo off */
+    aram[pattern + 33u] = 4u;
+    aram[pattern + 34u] = 0u;
+    aram[pattern + 35u] = 0xf3u;
+    aram[pattern + 36u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->music_echo_voices == 0x80u &&
+                       vars->effect_echo_voices == 0x02u && state.dsp[0x4du] == 0x02u,
+                       "extended echo-off removes the music voice and preserves other masks");
+    failures |= !Check(tracks->pattern_lo[0] == 0x45u && vars->track_wait[0] == 1u,
+                       "extended echo-off consumes its parameters and following wait");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;
     }
-    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale, instrument and muted instrument)\n",
+    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale, instrument, mute, and echo mask commands)\n",
            checks);
     return 0;
 }

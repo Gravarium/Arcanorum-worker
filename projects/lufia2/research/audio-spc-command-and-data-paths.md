@@ -92,7 +92,7 @@ This is control-flow and source-data-contract evidence only. No ROM-backed song/
 
 ## SPC pattern instrument command
 
-The native `SpcProcessTrackEvents` parser handles `$F7` as a three-byte command: wait byte, instrument ID, then continue at the next pattern byte. The current `spc_pattern_command_test.c` fixture provides a synthetic four-byte instrument record and records DSP writes. For an unmuted track, `$F7` stores the ID, loads tuning bytes, and writes source/ADSR registers; with `SPC_TRACK_MUTED_BY_EFFECT`, the parser still stores the new ID and advances, but skips the instrument load and leaves tuning/DSP registers unchanged. Five checks cover these two routes, including cursor and wait state. Instrument records and authored stream reachability remain unverified; this does not establish audible output.
+The native `SpcProcessTrackEvents` parser handles `$F7` as a three-byte command: wait byte, instrument ID, then continue at the next pattern byte. The current `spc_pattern_command_test.c` fixture provides synthetic four-byte instrument records and records DSP writes. For an unmuted track, `$F7` stores the ID, loads tuning bytes, and writes source/ADSR registers; with `SPC_TRACK_MUTED_BY_EFFECT`, the parser still stores the new ID and advances, but skips the instrument load and leaves tuning/DSP registers unchanged. The same harness exercises `$FF` subcommands 3/4: echo-on adds the current music voice, echo-off removes it, and each writes the combined echo mask `(music & owned) | effects` to DSP `$4D`. Five `$F7` checks and four extended echo checks cover the routes, cursor and wait state. Instrument records, authored stream reachability, and audible output remain unverified.
 
 ## Sample cache clear and reverse lookup
 
