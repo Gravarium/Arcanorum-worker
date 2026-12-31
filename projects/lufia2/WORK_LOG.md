@@ -2824,3 +2824,7 @@ Added `tools/boot_nmi_wait_step_test.c` for actual `Lufia2BootNmiWaitStep`. Four
 ## Boot sequence sound-signature routes
 
 Added `tools/boot_sequence_route_test.c` for actual `Lufia2RunBootSequence`. It covers both sound-signature routes, exact `$3000` title dispatch with adjacent `$2FFF/$3001` nonmatches, nonresponding-mirror handoff to `$80:8000`, NMI timeout at `$80:8084` after 4,096 reads, and first-child unwind at `$80:8040`. SRAM and read count are checked. Child routines remain stubs, so this is controller order/branch coverage, not a complete boot run. Focused strict-warning run passes; refreshed aggregate passes 124 C harnesses plus resource-codec smoke (125 programs total).
+
+## Session actor descriptor scan harness
+
+Added `session_actor_descriptor_scan_test.c`, which includes and invokes the actual static `InstallSessionActors` source routine. Under a synthetic setup with all 63 ordinary descriptor IDs present but each descriptor mapped elsewhere, the harness records all `$83:AB4F` child calls and confirms exact index order 62 down through 0, followed by the separate descriptor-63 no-match check. The strict-warning aggregate passes 153 C harnesses plus the resource-codec smoke program (154 programs total). This closes the prior test gap for scan extent and no-match control flow; matching-map actor emission counts and authored bank-$87 populations remain unknown. No ROM/runtime comparison was possible.
