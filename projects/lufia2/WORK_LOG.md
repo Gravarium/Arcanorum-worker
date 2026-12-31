@@ -2308,3 +2308,8 @@ Extended `tools/event_object_bit_slot_x_alias_test.c` to call the actual `$A0` h
 ## Lufia local INI reader harness
 
 Added `tools/lufia_ini_reader_harness.c` and `tools/run_lufia_ini_reader_harness.py`. The harness includes pinned `src/main.c` and calls the actual static `ReadIniText`/`ReadIniBool` helpers. Nine checks pass for case-insensitive lookup, first duplicate, semicolon/hash comments, empty text, empty/invalid boolean fallback, text truncation success, and unreadable files. Its runner reuses compiler defines/includes from the configured Ninja target and stores the temporary fixture under the workspace build tree. Long-line chunking, injected `ferror`, all key-specific defaults, and the generic parser remain open. No gameplay or ROM runtime was used.
+
+
+## INI first-run and long-line follow-up
+
+Extended the source-including Lufia INI harness with actual `EnsureDefaultConfig` calls and a 511-byte chunk fixture. It confirms the compiled `VisualPreset=CleanHD` appears when the config is absent, an existing partial file is left in place, and the next `fgets` chunk of one overlong physical line is parsed as a key independently. The harness now passes 13 checks total through `tools/run_lufia_ini_reader_harness.py`. `ferror` injection and generic `ParseConfigFile` coverage remain open.

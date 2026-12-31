@@ -36,6 +36,20 @@ int main(void) {
     snprintf(missing_path, sizeof(missing_path), "%s.missing", path);
     (void)remove(missing_path);
 
+    failures |= remove(path) != 0;
+    failures |= !Check(EnsureDefaultConfig(path),
+                       "missing config receives compiled defaults");
+    failures |= !Check(ReadIniText(path, "Graphics", "VisualPreset", text,
+                                   sizeof(text)) && strcmp(text, "CleanHD") == 0,
+                       "created config contains compiled visual default");
+
+    failures |= !WriteConfig(path,
+        "[Graphics]\nVisualPreset = Original\nunknown partial line\n");
+    failures |= !Check(EnsureDefaultConfig(path) &&
+                       ReadIniText(path, "Graphics", "VisualPreset", text,
+                                   sizeof(text)) && strcmp(text, "Original") == 0,
+                       "existing partial config is not replaced by defaults");
+
     failures |= !WriteConfig(path,
         "[Graphics]\n Value = First ; ignored\nvalue=Second\n");
     failures |= !Check(ReadIniText(path, "graphics", "VALUE", text,
@@ -72,6 +86,23 @@ int main(void) {
     failures |= !Check(ReadIniBool(missing_path,
                                    "Features", "Long", true),
                        "unreadable boolean file returns fallback");
+
+    FILE *long_file = fopen(path, "wb");
+    if (!long_file) {
+        perror("fopen long-line fixture");
+        (void)remove(path);
+        return 2;
+    }
+    const char prefix[] = "[Graphics]\n";
+    failures |= fwrite(prefix, 1u, sizeof(prefix) - 1u, long_file) !=
+        sizeof(prefix) - 1u;
+    for (unsigned i = 0u; i < 511u; ++i)
+        failures |= fputc('x', long_file) == EOF;
+    failures |= fputs("ChunkKey=seen\n", long_file) < 0;
+    failures |= fclose(long_file) != 0;
+    failures |= !Check(ReadIniText(path, "Graphics", "ChunkKey", text,
+                                   sizeof(text)) && strcmp(text, "seen") == 0,
+                       "second fgets chunk is parsed as a key line");
 
     if (remove(path) != 0) failures |= 1;
     if (failures) {

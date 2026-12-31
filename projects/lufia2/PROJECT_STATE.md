@@ -978,4 +978,4 @@ Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$8
 - The full aggregate passes 89 C harnesses plus resource-codec smoke (90 programs). No ROM runtime was used.
 
 
-Lufia host config follow-up: `run_lufia_ini_reader_harness.py` compiles against configured target flags and the source-including harness passes nine checks on actual `ReadIniText`/`ReadIniBool`. Duplicate-first, comment, empty/invalid fallback, text truncation, and open-failure behavior now have executable coverage. Long-line and I/O-error injection remain open.
+Lufia host config follow-up: `run_lufia_ini_reader_harness.py` compiles against configured target flags and the source-including harness passes 13 checks on actual `ReadIniText`/`ReadIniBool` and `EnsureDefaultConfig`. Duplicate-first, comment, empty/invalid fallback, text truncation, open failure, absent-only default creation, existing partial-file preservation, and long-line chunk behavior now have executable coverage. `ferror` injection and the generic parser remain open.
