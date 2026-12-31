@@ -73,6 +73,38 @@ int main(void) {
     failures |= !Check(tracks->mixed_volume[1] == 0u,
                        "oddified raw volume bytes wrap at eight bits before products");
 
+    /* Exercise every byte-valued pan position through the real DSP writer. */
+    vars->track_flags[8] = SPC_TRACK_ACTIVE;
+    tracks->vibrato_amount[8] = 0u;
+    tracks->tremolo_value[8] = 0u;
+    ram->layout.settings.music_fade = 0xffu;
+    static const uint8_t pan_levels[] = {0u, 1u, 0x7fu, 0x80u, 0xffu};
+    for (unsigned level_index = 0; level_index < sizeof(pan_levels); ++level_index) {
+        const uint8_t level = pan_levels[level_index];
+        tracks->mixed_volume[8] = level;
+        for (unsigned raw_pan = 0; raw_pan < 256u; ++raw_pan) {
+            const uint8_t pan = (uint8_t)raw_pan;
+            tracks->pan[8] = pan;
+            SpcWriteVolumes(&driver);
+
+            uint8_t expected_left;
+            uint8_t expected_right;
+            if (pan == 0x40u) {
+                expected_left = (uint8_t)(level >> 1);
+                expected_right = expected_left;
+            } else {
+                const uint8_t doubled_pan = (uint8_t)(pan << 1);
+                expected_right = (uint8_t)(((uint16_t)doubled_pan * level) >> 8);
+                const uint8_t borrow = (pan & 0x80u) ? 0u : 1u;
+                expected_left = (uint8_t)(level - expected_right - (1u - borrow));
+            }
+            failures |= !Check(state.dsp[0] == expected_left &&
+                               state.dsp[1] == expected_right,
+                               "all byte pan values match left/right byte arithmetic");
+        }
+    }
+    vars->track_flags[8] = 0u;
+
     tracks->mixed_volume[0] = 128u;
     tracks->pan[0] = 0x40u;
     ram->layout.settings.music_fade = 0xffu;
@@ -184,6 +216,6 @@ int main(void) {
         fprintf(stderr, "SPC volume-pan checks: %u with failures\n", checks);
         return 1;
     }
-    printf("SPC volume-pan checks: %u passed (fade, pan, mono, inversion)\n", checks);
+    printf("SPC volume-pan checks: %u passed (scaling, exhaustive pan, fade, mono, inversion)\n", checks);
     return 0;
 }
