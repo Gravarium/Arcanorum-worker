@@ -96,7 +96,30 @@ These are direct source-flow observations. An injected stream test described bel
 
 `tools/lufia_ini_reader_harness.c`, launched by `tools/run_lufia_ini_reader_harness.py`, includes the pinned `src/main.c` so it calls the actual static reader and default-creation functions. Twenty-two checks pass: case-insensitive lookup, first duplicate wins, `#`/`;` comment truncation, empty text success, unknown/empty boolean fallback, text-buffer truncation while still returning true, unreadable-file behavior, a POSIX directory stream that raises `ferror`, independent parsing of the second `fgets` chunk, creation of `config.ini` and `platform.ini` only when absent, preservation of existing partial files, and open-failure returns from both default creators. Injected `fopencookie` reads confirm that glibc `fgets` joins successful two-byte reads; if the cookie returns `EIO` after bytes of a matching line, `fgets` returns `NULL` and `ReadIniText` reports no match. This is an observation for the tested glibc, not a portable rule. The source still has no post-loop `ferror` distinction. The harness compiles with the configured target's defines/includes and discards unrelated app sections at link time. Generic `ParseConfigFile` remains outside this harness.
 
-The local visual defaults/invalid-value outcomes are: output Vulkan off unless a compiled Vulkan build reads OutputMethod=Vulkan; VisualPreset CleanHD unless value is Original; HDMode7 2x when absent or invalid; filter off; bottom scanline hidden unless explicitly Off/0; motion interpolation off; high refresh off unless PresentRate is Display/On; PresentRateHz zero unless atof(value) yields a positive number below 1000; accepted values are rounded after multiplication by 1000, and atof's numeric-prefix behavior is not separately rejected; perspective on unless Off/0. For Lufia feature booleans, FixSoundMenu and AchievementSound default true, FrueLufia and WrathOfFoomy default false; platform.ini VSync defaults true. The generic parser's main malformed-file control flow is source-mapped below; exhaustive per-key fallback and injected I/O failure cases remain open.
+The complete Lufia-local read table below is derived from `LoadVisualConfig` and the startup calls in `src/main.c`. “Missing/invalid” means the key is absent or fails the local reader's accepted-value test; the generic host parser may separately log or process the same key first.
+
+| File / section / key | Startup result when missing or invalid | Accepted override |
+| --- | --- | --- |
+| `config.ini` / `Graphics` / `OutputMethod` | Vulkan off; effective output remains the host's seeded/default output method | `Vulkan` enables the Lufia Vulkan preference only in builds compiled with Vulkan support |
+| `config.ini` / `Graphics` / `VisualPreset` | `CleanHD` | `Original` selects Original; other text leaves `CleanHD` |
+| `config.ini` / `Graphics` / `HDMode7` | scale 2 (`2x`) | `Lufia2HdMode7ScaleFromText(value, 2)`; invalid text also resolves to 2 |
+| `config.ini` / `Graphics` / `HDMode7Filter` | off | `On` or `1` enables |
+| `config.ini` / `Graphics` / `HideBottomScanline` | on | `Off` or `0` disables |
+| `config.ini` / `Graphics` / `MotionInterpolation` | off | `On` or `1` enables |
+| `config.ini` / `Graphics` / `PresentRate` | high refresh off | `Display` or `On` enables |
+| `config.ini` / `Graphics` / `PresentRateHz` | 0 millihertz | `atof(value)` is accepted only for `0 < hz < 1000`, then rounded as `(unsigned)(hz*1000 + 0.5)`; numeric-prefix parsing is not rejected |
+| `config.ini` / `Graphics` / `HDMode7Perspective` | on | `Off` or `0` disables |
+| `config.ini` / `Lufia2Features` / `FixSoundMenu` | on | local boolean spellings `1/true/on` and `0/false/off` |
+| `config.ini` / `Lufia2Features` / `Language` | empty/missing is passed to `Lufia2LanguageSelect`, which chooses its own default | first matching text value, then language refresh |
+| `config.ini` / `Lufia2Features` / `FrueVersion` | prefer 8.2 unless 8.1 exists and 8.2 does not | exact text `8.1` requests 8.1 when available; the availability check still gates the choice |
+| `config.ini` / `Lufia2Features` / `FrueLufia` | off, and forced off when neither FRUE version is available | local boolean spellings; enabled only if 8.1 or 8.2 data is available |
+| `config.ini` / `Lufia2Features` / `AchievementKey` | `NULL` is passed to the achievement-key setter | first matching text value |
+| `config.ini` / `Lufia2Features` / `AchievementSound` | on | local boolean spellings |
+| `config.ini` / `Lufia2Features` / `WrathOfFoomy` | off | local boolean spellings |
+| `config.ini` / `Lufia2Features` / `WidescreenRoomVisibility` | `NULL` is passed to the visibility-config reader | first matching text value |
+| `platform.ini` / `Video` / `VSync` | on | local boolean spellings |
+
+This closes the Lufia-local key/default inventory, not all generic host-parser conversions. The generic parser's per-key conversion behavior and injected read/write/snapshot failure outcomes remain separate open work.
 
 
 ## Generic launcher parser boundary

@@ -1,5 +1,9 @@
 # Work log
 
+## Lufia-local INI startup fallback inventory
+
+Enumerated the actual local configuration reads in `src/main.c`: graphics options, Lufia feature flags, language/FRUE selection, achievement key, room visibility, and platform VSync. Added each missing/invalid outcome and accepted override to `research/host-settings-console-reset-persistence.md`. This closes the Lufia-local fallback inventory; generic host-parser conversions and filesystem fault injection remain open. No runtime setting was changed and no ROM was needed.
+
 ## Ancient Cave floor-entry RNG prelude
 
 Added `tools/ancient_cave_floor_prelude_test.c` around actual `$83:9E31`. All 256 DP `$40` bytes are tested at floor 99 and again at floor 1. Both cases verify `(frame & $1F)+1` main-RNG calls via index advancement, including refill from starting index 54; floor 99 checks the early `$F1` destination/map-flag clear, while floor 1 checks the `$83:B5D3` child handoff and controlled unwind under a synthetic zero table row. Floors 1–98 also run with DP `$40=$1F`; a modeled SNES divider plus tagged `$839F4F` rows verifies `(floor-1)/10` band selection. Ten band representatives verify distinct derived music-row values hand off to `$8093FE` before session setup. Focused 620-case test and full aggregate pass. This is a synthetic floor-99 early-return plus floor-1 child-boundary check, not a complete generated-floor or ROM runtime test. Updated the Ancient Cave report, coverage ledger, and project state.
