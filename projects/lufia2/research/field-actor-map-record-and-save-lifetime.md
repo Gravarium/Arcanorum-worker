@@ -53,6 +53,20 @@ The title/startup load caller order is also visible. `RunSessionSelection` calls
 
 The in-field save-menu load path also avoids the descriptor reload in the traced continuation. `Lufia2FieldRunSaveMenu` clears field reload flags after the title-state dispatch, calls `$83:85DC` (`Lufia2FieldReloadMap`), then fades in at `$83:AFCD`. The reload routine calls `$83:B062` (field display restore), `$83:B5D3` (map-header load), `$8E:BA81` (presentation reset), `$83:AB61` (sprite-allocation reset), `$80:EF8E` (scene-graphics load), then `$83:A76D` (scene-actor rebuild). It does not call `$83:ADCA` or another `Lufia2FieldResetScene` entry. The scene-actor rebuild consumes the descriptor arrays after the save restore. This closes the direct in-field save-menu load chain at source level; it does not prove which actor commands appear in authored scripts or validate runtime save data.
 
+### Transfer-order check and overlap
+
+The focused `tools/field_save_state_transfer_test.c` calls the actual capture and restore routines with synthetic WRAM. It verifies all five block transfers byte-for-byte, the scalar fields, and the preserved CPU return state (1,892 checks). The source order gives these destination spans in the save buffer:
+
+| Source span | Save-buffer destination | Length |
+|---|---:|---:|
+| `$7E:077E..09A9` | `$7E:3812..3A3D` | `$022C` |
+| `$7E:05D2..0735` | `$7E:3A3E..3BA1` | `$0164` |
+| `$7F:D095..D09D` | `$7E:3BA2..3BAA` | 9 bytes |
+| `$7E:09DF..09E7` | `$7E:3BAA..3BB2` | 9 bytes |
+| `$7F:D100..D103` | `$7E:3BB3..3BB6` | 4 bytes |
+
+The two middle 9-byte destinations share `$7E:3BAA`. Because the `$7E:09DF` scene copy follows the `$7F:D095` object-state copy, its first byte overwrites the last byte written by the preceding block; restore reads that final shared byte into both corresponding live destinations. This is a confirmed source and synthetic-test behavior. Whether the alias is intentional, incidental, or meaningful to authored state is unknown, so it is not classified as a defect. The test uses synthetic bytes and does not establish retail values or runtime parity.
+
 ## Confirmed and unresolved
 
 **Confirmed from source:** bank-$87 descriptors are staged into WRAM; RevealActor and SetObjectLocation mutate the WRAM descriptor arrays; scene actor rebuild consumes the map and record arrays; capture and restore both transfer the broad `$077E..$09A9` span that contains all descriptor arrays; the separate `$05D2..$0735` actor runtime span is also captured/restored.

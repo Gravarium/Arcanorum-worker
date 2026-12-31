@@ -2266,3 +2266,8 @@ Expanded `tools/save_record_checksum_tail_test.c` from 36 tail-byte probes to in
 ## Save-buffer tail address cross-check
 
 Recomputed payload-relative `$0411..$0434` as WRAM `$7E:3FD9..$3FFC` from buffer base `$7E:3800` and packed record start `$7E:3BC8`. Cross-checked the reader's full `$04..$7FF` decrypt loop, the packer's end at `$0410`, and named aliases in save-menu preview, field-state capture, and battle staging. Those explicit non-save paths stop below the tail; dynamic pointer aliases and unbound runtime writers remain outside this bounded text search.
+
+
+## Field save transfer spans and overlap
+
+Added `tools/field_save_state_transfer_test.c` around the actual field-state capture and restore routines. The strict C11 harness checks all five copied spans byte-for-byte, scalar save fields, the `$7E:3BAA` shared destination byte, and CPU return-state behavior: 1,892 checks passed. Source order confirms that the later `$7E:09DF..09E7` copy overwrites the final byte of the preceding `$7F:D095..D09D` copy, and restore reads the shared byte into both destinations. This is not labeled a defect; semantic intent and retail values are unknown. The full aggregate now passes 87 C harnesses plus resource-codec smoke (88 programs total). No ROM runtime was used.

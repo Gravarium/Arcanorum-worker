@@ -968,3 +968,6 @@ Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$8
 ## Bank-$96 character pointer arithmetic
 
 `$81:FCE2` masks the byte ID in 16-bit A, doubles it to a 0..`$01FE` table byte offset, reads a 16-bit bank-$96 relative word, and adds `$85C0` with 16-bit arithmetic. It has no local table/ID/pointer bound check and restores Y/DBR; the actual relative words remain unavailable. New `bank96_character_pointer_test.c` checks the actual helper for all 256 synthetic IDs and register/stack state (1,792 assertions); it does not validate authored data.
+
+
+Latest bounded save-path work: `field_save_state_transfer_test.c` passes 1,892 synthetic checks over all five field-state spans, scalar fields, CPU restoration, and the one-byte `$7E:3BAA` overlap. The full aggregate passes 87 C harnesses plus resource smoke (88 programs). The overlap’s source behavior is established; its intent is not.
