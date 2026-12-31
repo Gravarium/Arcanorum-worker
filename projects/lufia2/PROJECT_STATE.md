@@ -1126,3 +1126,7 @@ Added `tools/spc_pitch_output_test.c` around actual `SpcWritePitches`. Five chec
 ## SPC volume and pan output
 
 Added `tools/spc_volume_pan_output_test.c` around actual `SpcWriteVolumes`. Four checks verify music fade truncation, center-pan halving, left/right biased pan byte rounding, mono channel output, and suppression of stereo inversion in mono mode. Synthetic active-track and mixer settings only; authored volume/pan values and audible parity remain unknown. Aggregate strict-warning C run passes 166 harnesses plus resource-codec smoke (167 programs).
+
+## SPC echo setup and voice ownership
+
+Added `tools/spc_echo_setup_test.c` around actual `SpcSetupEcho` and `SpcWriteEchoEnable`. Five checks verify delay-zero setup, one-delay-unit selection of ESA `$F8` and clearing pages `$F8-$FF`, the 8×3340-cycle clear delay, DSP flags restoration, and the combined mask `(music & owned) | effects`. Delay values and voice masks are synthetic; original song echo-delay distribution and audible echo behavior remain unverified. Aggregate strict-warning C run passes 167 harnesses plus resource-codec smoke (168 programs).
