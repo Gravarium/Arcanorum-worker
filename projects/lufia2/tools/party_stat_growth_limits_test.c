@@ -131,6 +131,27 @@ int main(void) {
         return fail("restored CPU state", 0u, cpu.x, MEMBER_RECORD);
     checks += 3u;
 
+    GrowthFixture near_boundary = {
+        .bus = &bus,
+        .caps = {100u, 20u, 30u, 40u, 50u, 60u, 70u},
+        .rolls = {0u, 0u, 0u, 0u, 0u, 0u, 0u}
+    };
+    init_cpu(&cpu);
+    for (unsigned stat = 0u; stat < STAT_COUNT; ++stat) {
+        write_u16(&bus, 0x970000u + RECORD_STATS + 2u * stat,
+                  stat == 0u ? 104u : near_boundary.caps[stat]);
+    }
+    result = Lufia2PartyStatGrowth(&memory, &cpu, growth_child, &near_boundary);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81f87du)
+        return fail("four-point limited return", 0u, result.pc, 0x81f87du);
+    ++checks;
+    if (read_u16(&bus, 0x970000u + RECORD_STATS) != 104u || bus.bytes[GAINS] != 0u)
+        return fail("four-point limited result", 0u, read_u16(&bus, 0x970000u + RECORD_STATS), 104u);
+    checks += 2u;
+    if (cpu.data_bank != 0x7eu || cpu.stack != 0x1ff0u || cpu.x != MEMBER_RECORD)
+        return fail("four-point restored state", 0u, cpu.stack, 0x1ff0u);
+    checks += 3u;
+
     GrowthFixture boundary = {
         .bus = &bus,
         .caps = {100u, 20u, 30u, 40u, 50u, 60u, 70u},
@@ -146,6 +167,9 @@ int main(void) {
         cpu.resume_pc != GROWTH_BOUNDARY)
         return fail("overshoot boundary", 0u, result.pc, GROWTH_BOUNDARY);
     ++checks;
+    if (cpu.data_bank != 0x97u || cpu.stack != 0x1fedu)
+        return fail("boundary intermediate state", 0u, cpu.stack, 0x1fedu);
+    checks += 2u;
     if (boundary.roll_index != RANDOM_COUNT)
         return fail("boundary random count", 0u, boundary.roll_index, RANDOM_COUNT);
     ++checks;

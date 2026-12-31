@@ -11,6 +11,8 @@ This report maps `Lufia2PartyBaseStats` and `Lufia2PartyDerivedStats` in `lib/lu
 - Each accumulated value is shifted right by four bits. The routine then adds seven initial base-stat bytes selected from the member's base-value table row. The initial table is stepped by two bytes per stat, so the raw seven bytes are not represented as a dense seven-byte row in this implementation.
 - Accumulators are 16-bit; byte additions propagate carry into the high byte. The code explicitly preserves decimal-mode behavior in the additions. The actual row values are table data and remain unknown without extracting the original bytes.
 
+`tools/party_base_stats_table_math_test.c` executes this source with synthetic table bytes and models the SNES multiply result registers. For member index 2 it checks the growth-table offset `$B70C` (`$B62C + 2*$70`) and initial-table stride offset `$B958` (`$B93C + 2*$0E`). At requested level 9, the loop applies seven bytes from the first row, advances the row by eight at the level-8 boundary, and applies one byte from the next row. Seven output values, the `>>4` scale and the initial-byte stride are checked. These fixture values validate operation order and arithmetic only; they are not extracted game data.
+
 ## Base-growth accumulator to record mapping
 
 `MemberFinish` stores the seven calculated 16-bit base-growth accumulators in this order at record offsets `$51,$53,$55,$57,$59,$5B,$5D`. `kStatTotals` consumes those base offsets in the same order and writes the derived outputs below. This joins each growth accumulator to its destination without assigning unsupported names to the remaining values.
@@ -47,6 +49,8 @@ It then computes:
 - output $29 = last computed sum (the $2D inputs) + word at $86, unless nonzero override word at $78 replaces the result;
 - output $2B = floor(($2F + $2D) / 2) + word at $88, unless nonzero override word at $7A replaces the result.
 
+`tools/party_derived_stats_test.c` calls the actual derived routine with synthetic record words. It verifies wrapped 16-bit addition, carry propagation into the second modifier for `$35`, the `$33` result cap at 199, dependent totals `$29/$2B`, and both nonzero override paths. A separate decimal-mode case verifies BCD `$0099+$0001=$0100`; both binary and decimal cases check preservation of caller A/X/Y/P, DBR and stack. This is source arithmetic evidence only; values are not original equipment data, and the test does not name the unresolved displayed stats.
+
 The equipment accumulator mapping is joined in [the equipment modifier report](party-equipment-modifier-rebuild.md#modifier-ordinal-to-derived-output-mapping): words `$86/$88` feed the constructed `$29/$2B` totals, while `$8A..$92` feed `$2D..$35`; the `$90` word contributes to `$33` Agility. The named consumers in `party_records.c` identify `$25` as maximum HP and `$27` as maximum MP; the same routine copies them into current HP `$11` and current MP `$13` on its restore paths. `menu_field_dispatch.c` also compares current HP against `$25` for its character-summary state. These cross-consumers confirm maximum HP and maximum MP. `menu_target_eligibility.c` explicitly names `$33` `TARGET_AGILITY` and applies a 199 threshold, matching the cap in `stats.c`. The other derived outputs and their input/modifier words remain identified by offsets; this source pass does not assign names to `$2D`, `$2F`, `$31`, `$35`, `$29`, or `$2B`.
 
 ## Menu display consumer
@@ -57,6 +61,17 @@ The equipment accumulator mapping is joined in [the equipment modifier report](p
 
 The shared member-unpack tail copies stat words and experience data, computes base stats and the experience threshold, calls the derived-stat routine, then sets current HP at record offset $11 to the value stored at $25 and current MP at $13 to the value at $27. This full-HP/MP initialization is visible in the member initialization/unpack path; it is not claimed as a side effect of every level-up.
 
+The two source entrypoints share that tail but supply different record layouts:
+
+| Entry | Source-mapped setup before shared tail | Confirmed consequence |
+| --- | --- | --- |
+| `$81:ED8E` `Lufia2PartyUnpackMember` | Copies source header words at offsets `$00,$02,$04` into member-record offsets `$00,$02,$04`; restores level/prefix/name/trailer; restores seven equipment words at record offsets `$66..$72`; copies the source word reached after that variable-length identity/equipment region to `$BC`. | Saved equipment and its record words are copied before the shared stat calculation. |
+| `$81:EE94` `Lufia2PartyUnpackMemberBare` | Restores level/prefix/name/trailer directly from source offset `$00`; explicitly writes zero to seven equipment words `$66..$72`; copies nine following words into `$74..$84`; copies the source byte at the resulting cursor to the low byte at `$BC`. | This path starts with no equipment words and supplies nine bonus words instead. |
+
+Both store the member-record pointer in direct-page `$B2/$B4`. The shared tail reads the record's stored level, computes base stats and the 24-bit experience threshold, copies seven base words to `$51..$5D`, increments the member index, calls derived totals, then fills current HP/MP from their resulting maxima. This is a source control/data-flow trace, not an end-to-end unpack test: no authored serialized record, original ROM table bytes, or original save file was available to verify the variable-length name/trailer cursor and the two layouts against retail data.
+
+`tools/party_unpack_bare_integration_test.c` now executes the actual bare unpack entrypoint with a synthetic 24-bit memory bus that models bank `$97` low-WRAM mirrors and the SNES multiply result registers. Its 40 checks compose the encoded level/prefix/name/trailer, seven cleared equipment words, nine copied bonus words, trailing byte, initial base rows, level-1 experience threshold, derived max HP/MP, current HP/MP, and return state. The trace exposes a record-field lifetime overlap: unpack writes the second trailer word at `$61-$62`, then `MemberFinish` replaces `$62-$64` with the 24-bit experience threshold. The test checks the remaining trailer low byte plus threshold low byte at `$61-$62`; it does not assign a user-facing meaning to this overlapping layout. This establishes helper integration for the bare path only; the stored-equipment entrypoint and authored ROM/save bytes remain untested.
+
 The Capsule path also calls this shared derived-stat routine using its work-record area. Its six populated base offsets and the unexplained `$53` gap are traced in [Capsule stat growth](capsule-monster-data-growth-and-feeding.md#capsule-stat-block-and-shared-party-derived-routine); this cross-system reuse does not establish a Capsule MP value or user-facing meaning for the other totals.
 
 ## Open points
@@ -66,3 +81,4 @@ The Capsule path also calls this shared derived-stat routine using its work-reco
 - The status-screen text/label payload and the semantic names for the remaining displayed stat offsets are unavailable in the present source listing.
 - Decimal-mode caller contexts and whether the source ever reaches these routines with decimal mode enabled in normal gameplay.
 - Independent original-ROM and save-record fixtures were not run here.
+- End-to-end stored and bare member unpack paths are not yet executed together with real authored member tables and serialized records; the arithmetic helpers have separate synthetic harnesses.

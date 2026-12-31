@@ -59,6 +59,14 @@ The text step entry is `$80:9CB8`. The print-delay check can defer a step. Each 
 
 When the text mode bit is clear, the engine closes the current window before continuing through its state-dependent path. The source keeps opcode/word execution budget limits (4096) and may return or hand off to code outside the native cases. A limit is a safety boundary of this implementation, not evidence that actual original scripts use that many operations.
 
+### Prompt auto-advance timer
+
+`Lufia2TextPromptTickWithServices` (`$80:9C80`) reads the 8-bit timer at `$7E:1265`. If nonzero, it increments the elapsed byte at `$7E:1266` modulo 256, then compares the configured timer against the incremented elapsed value and returns while `timer >= elapsed` (unsigned 8-bit compare). Equality still waits; continuation is possible only after elapsed becomes greater than the configured value. If the timer is zero, the tick instead checks a newly pressed A/L input and returns when neither is pressed.
+
+The actual-source harness `tools/text_prompt_tick_test.c` checks ordinary and equality waits, the `$FE→$FF` boundary, `$FF→$00` wrap, and the zero-timer/no-button wait. The wrap fixture shows that a configured timer `$FF` remains in the wait branch after elapsed wraps, because every 8-bit elapsed value is `<= $FF`. Opcode `$49` can write the full byte to `$1265`; whether authored scripts use `$FF` there is unknown. This records the C/source comparison semantics and does not establish original-ROM behavior or intended timer range.
+
+The source also ties this counter to text opcode `$01` (`WAIT_FOR_BUTTON`, handler `$80:9DB3`). That handler zeros `$1266`, stores the already-advanced script Y back to `$09B7`, leaves `$1265` untouched, and exits the text step. In command mode (text-state bit 0 clear), opcode `$49` reaches the byte-store handler `$80:B837` and writes its one-byte operand to `$1265`. `tools/text_wait_button_opcode_test.c` composes a synthetic `$49,$FF,$01` stream through the actual text engine, then calls the actual prompt tick: `$1265` becomes `$FF`, `$1266` is reset by `$01` and advanced to 1 by the next prompt tick, and the comparison remains in the wait branch. It also checks cursor and CPU return state. This confirms the source-level setter/reset/tick relationship; authored occurrence of that operand sequence and the original dispatch table remain unknown.
+
 ### Subscript and end behavior
 
 The subscript call stores the caller's Y and script bank, indexes the `$8E:EA00` offset table, adds the `$EA00` base, updates the current script pointer, and selects the subscript bank. End opcode handling checks whether a caller bank is active: with no caller it uses the finish-script path or hands off; with a caller it restores the caller bank and pointer and clears caller state. A second return-pointer/count mechanism is checked at the start of each step to unwind counted nested work. Exact script data and all nesting patterns are not present in the report evidence.
@@ -196,3 +204,17 @@ Die Recordform und das Ende sind Quellcodefakten. Die Datenbytes an den mapabhä
 - `Lufia2SceneResetTextState` löscht nur Battle-Display-Mode, Scene-Text-Auxiliary und `TEXT_STATE`. `SceneBootstrapClearText` löscht `TEXT_STATE` und `SCENE_TEXT_CONTROL`. Dies sind konkrete begrenzte Text-Resetmengen, kein pauschales Löschen aller Scene-/Dialog-WRAM-Felder.
 
 Der Quellcode zeigt damit getrennte Einstiegspfade für saved scene records und map text sowie ein temporäres Basis-Override. Die exakten Tabellenbytes, Recordinhalte, Texte, Aufrufhäufigkeiten und Original-Runtime-Reichweite sind offen.
+
+
+### Synthetic scene-record lookup test
+
+`tools/scene_record_find_test.c` executes the actual `Lufia2SceneScriptFindRecord` routine against a controlled scene-bank image. Three cases resolve the first key, skip a nonmatching key and resolve the second, and stop at `$FF` with Y=`$FFFF`/carry set. The matched cases verify the target pointer formed by adding the scene base to the selected 16-bit offset; all cases verify stack, PB/DB, width, script-bank and cursor state.
+
+The table is synthetic and uses group offset X=`4`, matching the event-control caller. It confirms the source lookup contract only; real per-map scene records, keys, dialogue targets, and runtime reachability remain unknown.
+
+
+### Event-control installation integration test
+
+`tools/scene_event_control_integration_test.c` composes the actual `Lufia2FieldBeginEventControl` caller with the actual scene-record finder, event-control preparation, and object-slot marker. A synthetic keyed record installs text pointer `$8060` in bank `$87`; a no-match `$FF` sentinel leaves the pointer at `$FFFF`, and the caller still runs its preparation path. Both cases check request-key storage, text-state `$80`, caller/return-bank clears, window-tile-base clear, speaker/request `$FF`, control-change byte `$FF`, print countdown zero, CPU return state, actor-state bit 0, and slot flags 5–39.
+
+This confirms the caller composition and that this C source does not gate setup on the finder's carry result. It does not show that an authored scene request can miss, nor establish retail bytes or visible dialogue.

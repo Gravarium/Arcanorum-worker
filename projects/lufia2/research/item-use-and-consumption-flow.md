@@ -57,3 +57,10 @@ This establishes the source ordering: application occurs before the one-unit inv
 - The item record's `+$0D` flag meanings are context-dependent; this report records the specific gates without assigning broad names.
 - The script/data field at `+$16`, all target script commands, action effects, and retry/cancel message meaning need full opcode/caller coverage.
 - This path is source-mapped only. A deterministic fixture should verify target failure, success, repeated targets, multiple stacks, and depletion-to-empty against the exact ROM when available.
+
+
+## Synthetic target-check execution
+
+`tools/item_menu_target_check_test.c` calls the actual `Lufia2CheckMenuItemTargets` routine with controlled child returns. Two cases run all five children in source order (`$85:CCCE`, `$81:F1C5`, `$81:FAC9`, `$85:CD8C`, `$85:D711`) and drive the final child carry clear/set. They check target mask staging at `$7E:0A5D` and `$7F:F450`, item ID and item-record pointer preservation, `$96` item-script bank, the `+$16` script offset in Y, final result byte at DP `$54`, returned carry semantics, and X/Y/stack/PB/DB restoration.
+
+Child internals and item record contents are synthetic. This executes the parent validation sequence but does not establish accepted targets for any retail item or prove the effect script's gameplay result.

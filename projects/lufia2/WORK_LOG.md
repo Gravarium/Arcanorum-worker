@@ -1,5 +1,81 @@
 # Work log
 
+## Bare member-unpack integration
+
+Added `tools/party_unpack_bare_integration_test.c` around actual `Lufia2PartyUnpackMemberBare` with synthetic member bytes/tables, a `$97` low-WRAM mirror and SNES multiply-register fixture. Forty checks pass across record decode, equipment zeroing, nine bonus words, base-stat/experience/derived helper composition, full HP/MP initialization and CPU return state. Tracing the final record confirms that `MemberFinish` writes the 24-bit experience threshold at `$62-$64`, replacing the high byte of the trailer word at `$61-$62`; the test asserts this source-level overlap without assigning it an authored meaning. This closes a source-helper integration gap for the bare path; the stored-equipment entry and authored data are not covered. The strict-warning harness passes standalone.
+
+After adding the final overlap assertion, the strict-warning aggregate passes all 135 C harnesses plus the resource-codec smoke program (136 C programs total). The configured `Lufia2Recomp` target builds, and `git diff --check` passes. No retail ROM/runtime comparison was involved.
+
+## Stored and bare party member initialization
+
+Traced `Lufia2PartyUnpackMember` (`$81:ED8E`) and `Lufia2PartyUnpackMemberBare` (`$81:EE94`) through the shared `MemberFinish` tail in `party/stats.c`. The stored form restores three header words, variable-length identity/name/trailer fields, seven equipment words and a trailing source word. The bare form starts identity at the source cursor, clears seven equipment words, copies nine bonus words at `$74..$84`, and copies one source byte to `$BC`. Both calculate base stats and the 24-bit experience threshold from the record's stored level, derive totals, and set current HP/MP from max HP/MP. Updated the party calculation report, coverage matrix and project state. This trace is verified against checked-in source only; authored records/tables and end-to-end unpack execution remain open.
+
+Validation after this trace: the aggregate passed 134 synthetic C harnesses plus resource-codec smoke (135 programs); `Lufia2Recomp` built incrementally; INI reader (22), INI writer (5), and generic config round-trip passed; `git diff --check` passed. No retail ROM or game runtime was used.
+
+## Generic host config round-trip
+
+Added `tools/run_generic_config_roundtrip.py` to compile the pinned dependency's `tests/host/config_roundtrip_test.c` against the active Lufia-generated `mmx_config.c.o`, matching `util.c`, and configured SDL3 library. The test passes for fullscreen and player-source persistence, VSync legacy and adaptive values, a bare config file, display aspect/shader, and rewind opt-in preservation/round-trip. This exercises the generic host parser/writer with this Lufia overlay. It is separate from `ReadIniText`/`ReadIniBool` and does not implement or test a whole-INI reset.
+
+## INI reader short-read and partial-error behavior
+
+Extended the existing source-including reader harness with two `fopencookie` cases. Successful underlying reads capped at two bytes are transparently joined by the platform's `fgets`. A second stream returns `EIO` only after delivering bytes within the matching key line; the tested glibc `fgets` returns `NULL`, so actual `ReadIniText` reports no match and leaves its output empty. The runner passes 22 checks; the libc-specific result is documented as observation, not a portable guarantee. The generic host parser remains outside this harness.
+
+## Party derived-stat arithmetic and overrides
+
+Added `tools/party_derived_stats_test.c` around actual `Lufia2PartyDerivedStats`. A synthetic record exercises 16-bit wrap, the carry-in to a second modifier, the `$33` `>=200` to 199 clamp, composed `$29/$2B` values, nonzero override words at `$78/$7A`, and BCD `$0099+$0001=$0100`. It also verifies the caller's accumulator, X, Y, status flags, DBR and stack are restored in both binary and decimal modes. Eighteen focused checks and the full aggregate pass with strict C11 warnings-as-errors; aggregate count is 134 C harnesses plus resource-codec smoke (135 programs total). Fixture arithmetic does not identify original table values or remaining UI stat labels.
+
+## Party base-stat table arithmetic
+
+Added `tools/party_base_stats_table_math_test.c` around actual `Lufia2PartyBaseStats`, with a synthetic SNES multiply-register model and invented table bytes. Member 2 resolves the growth offset through the `$70` product and the initial-value offset through `$0E`; at level 9, seven growth additions use the selected row, then the divisible-by-eight step advances the row by eight before the ninth level's addition. The test checks the seven 16-bit accumulators after right shift by four plus the seven strided initial values, as well as return register/stack state. Thirteen checks pass under strict C11 warnings-as-errors. It does not establish original table contents or retail execution.
+
+## Party stat-growth exact limiter threshold
+
+Extended `tools/party_stat_growth_limits_test.c` with paired limit cases. When a stat is four above its cap and the roll is zero, the real growth routine returns normally at `$81:F87D` and leaves the stat at cap+4. At five above, it returns the instrumentation boundary `$81:F87E` with DBR `$97` and stack `$1FED` still in the intermediate state. The four-point fixture also confirms the displayed gain slot is zero after apply because the stat already equals cap+4; the routine overwrites the temporary limited roll with the actual applied delta. All 24 checks pass with strict C11 warnings-as-errors; the full aggregate passes 132 C harnesses plus resource-codec smoke. Authored stat tables and runtime remain untested.
+
+## Party save stat-bonus derivation
+
+Added `tools/save_party_stat_bonus_test.c` around actual `Lufia2SaveDerivePartyStatBonuses`. Its controlled `$81:F87F` child records the selected level and supplies seven synthetic base-stat words. The actual parent computes seven 16-bit record-minus-derived-stat results, including underflow wrap, increments the member index through `$FF→$00`, and restores the normal DBR/stack state. A second case confirms the unwind returns at `$85:CC7B` with the intermediate DBR and child frame still present. The child growth algorithm and authored values remain outside this check. Focused strict-warning run and full aggregate passed; aggregate is 132 harnesses plus resource-codec smoke (133 programs total).
+
+## Party save-record pack path
+
+Added `tools/save_party_record_pack_test.c` around actual `Lufia2SavePackPartyRecord`. Ten traces verify one stat-derivation child then eight calls to the actual `Lufia2SavePackStatBits`, all unwind sites, the party-record pointer and the `$3D` output span. A patterned record checks the first 23 raw output bytes. Exhaustive values `$00..$3F` at all 36 six-bit field positions round-trip through actual pack/unpack, except the documented `$3F→$FF` sentinel expansion; eight two-bit high-pair fields round-trip all values `$0..$3`. All 256 status-byte inputs map through Pack→Unpack to `status & $05`. A synthetic D=0 probe shows equipment bit `$80` at `$67` is dropped; since the eighth stat lane comes from TDC and actual caller D is unresolved, this is not a retail conclusion. Stat derivation remains controlled. Focused strict-warning execution and refreshed aggregate passed; aggregate is 131 harnesses plus resource-codec smoke (132 programs total).
+
+## Capsule save-record packing roundtrip
+
+Added `tools/save_capsule_record_roundtrip_test.c` around the actual pack and unpack entrypoints. A synthetic fixture checks the 23-byte serialized span and round-trips seven split form fields plus seven two-byte fields at high-byte values `$00/$7F`. A second probe sets one packed word's second byte to `$80`; unpack returns it as `$00`, confirming that source path drops bit 7 for this synthetic value. Valid authored range is unknown. No real SRAM/ROM record was used. Focused strict-warning execution and refreshed aggregate pass; aggregate is 130 harnesses plus resource-codec smoke (131 programs total).
+
+## Save-state pack pipeline
+
+Added `tools/save_state_pack_pipeline_test.c` around actual `Lufia2SavePackState`. Ten traces verify the seven party-record pointers and `$3D` cursor advances, Capsule child boundary, tail-copy cursor and checksum handoff/store, plus the nine child-unwind boundaries. Synthetic children only advance X by the source-recorded sizes and supply a checksum word; this verifies parent sequencing and ranges, not child packers' authored values or an original record. Focused strict-warning execution passes; refreshed aggregate passes 129 harnesses plus resource-codec smoke (130 programs total).
+
+## Save-game outer pipeline
+
+Added `tools/save_game_file_pipeline_test.c` around actual `Lufia2SaveGameFile`. Six traces check the `$8090C9` checkpoint, field capture → serialization pack → SRAM file writer order, frame widths, controlled unwind sites, caller register/stack restoration, and rejection of missing child/decimal-mode entry states before checkpoint. The entry clears carry before it pushes status. Child internals are stubbed, so the test establishes only outer source orchestration; record compatibility and host persistence remain outside its scope. Focused strict-warning execution passes; aggregate remains at 128 C harnesses plus resource-codec smoke (129 programs total).
+
+## Music song-ID gate
+
+Added `tools/music_song_id_gate_test.c` around actual `Lufia2LoadSong`. Synthetic input IDs 99, 100 and `$FF` verify the two initial JSL children run before comparison; 99 reaches the checkpoint at `$80942E` and is controlled-unwound before decompression; 100 and `$FF` return at `$80944D` with carry set and skip checkpoint/header/sample/APU work. Child frames, returned A, DB and stack are checked. This proves the source boundary only; no actual song resource was loaded. Focused strict-warning execution passes; the refreshed aggregate passes 127 C harnesses plus resource-codec smoke (128 programs total).
+
+## PPU raster-history helper harness
+
+Added `tools/ppu_raster_history_harness.c` with `tools/run_ppu_raster_history_harness.py`, source-including the real runtime helper. Valid BG2 rows verify little-endian H/V scroll plus mosaic extraction for three rows. Rejection cases cover invalid history, null returned rows, BG index 4, each null output, line count 225 and stride one byte short of `PPU_SAVESTATE_REGS_SIZE`, and check output sentinels remain unchanged. Runner passes. The test does not cover the history producer, caller fallbacks or pixel parity.
+
+## PPU raster-history validity and caller behavior
+
+Traced `Lufia2DrawPpuFrame` in both compile-time paths: native timeline records its return as `s_line_regs_valid`; fallback copies 225 rows before line execution/HDMA and marks the history valid after the loop. `Lufia2LineRegisters(y)` and `Lufia2PpuRasterHistory` expose row 1 as the first visible row; the latter returns validity separately from its output pointers. `Lufia2CapturePpuRasterEffects` checks BG/output pointers, count, validity and stride before copying scroll/mosaic fields. Connected the helper to post-draw `ObserveHandoffRaster` and intro consumers, which have different failure fallbacks. Confirmed runtime reset and state-load application invalidate the cache flags without clearing backing rows. Updated the graphics report and coverage. Added `tools/ppu_raster_history_harness.c` and its runner to call actual `Lufia2CapturePpuRasterEffects` over controlled rows; extraction plus invalid validity/null/width/count/stride cases pass with output sentinels preserved. Native producer timing, caller-specific fallback execution and visual parity remain untested.
+
+## Text WAIT_FOR_BUTTON to prompt timer
+
+Added `tools/text_wait_button_opcode_test.c` around actual `Lufia2TextEngineStepBody`. A synthetic script containing opcode `$01` and a synthetic bank-$80 dispatch word route through the real text-engine loop to `$80:9DB3`. The handler clears elapsed `$1266`, preserves prompt timer `$1265`, saves the advanced script pointer `$09B7`, and returns with caller PB/DB/stack state. This joins the prompt timing path at source level without claiming original table contents or authored opcode reachability. Focused strict-warning execution passed.
+
+## Text prompt timer wrap boundary
+
+Added `tools/text_prompt_tick_test.c` around actual `Lufia2TextPromptTickWithServices` (`$80:9C80`). Five strict-warning source-execution cases verify timer increment and wait, equality behavior, `$FE→$FF` and `$FF→$00` byte wrap, plus a zero-timer/no-new-A/L return. Because the source compares configured timer against elapsed with unsigned 8-bit CMP and waits on carry, a timer of `$FF` never leaves the wait branch. Opcode `$49` writes an 8-bit value to this timer, but authored use of `$FF` is unknown. This is source behavior only, not ROM/runtime confirmation. Updated dialogue and coverage reports.
+
+## Refreshed aggregate and host-config checks
+
+Reran the strict-warning synthetic C aggregate: 124 harnesses plus resource-codec smoke passed (125 C programs total). Ran the separate pinned launcher INI writer harness: all 5 checks passed. Built the configured `Lufia2Recomp` target successfully from `/workspace/Arcanorum-worker/build/audit-linux-runtime-gl`. The initial build attempt used a stale `upstream/.../build/audit-linux` path and failed because it had no `build.ninja`; rerunning against the active root build directory succeeded. These checks validate source helpers and synthetic fixtures only; no retail ROM or game runtime was used.
+
 ## Cave defeat and Capsule reset gate linkage
 
 Traced the direct `$0A7F` stores and compared them with the Cave entry/defeat routines. Three direct source stores set `$FF` and two conditional paths set 7; Cave entry clears separate inventory mode `$7F:E759`, while Cave defeat calls Capsule reset without assigning `$0A7F`. The helper's `$07` reset branch therefore depends on reused prior session/menu state, with no established guarantee across all Cave histories. Updated the Ancient Cave and Capsule reports and coverage ledger. Static source search only; no new runtime test or authored-state claim.
@@ -2323,3 +2399,186 @@ Expanded the source-including host config harness to cover `EnsureDefaultPlatfor
 ## Local INI read-error behavior
 
 Added a POSIX directory-stream fixture to `lufia_ini_reader_harness.c`. The harness first confirms `fopen` succeeds and `fgets` sets `ferror` on the directory; the actual Lufia readers then return no text match and the supplied Boolean fallback. The standalone harness now passes 20 checks. This covers one concrete read-error case, not arbitrary partial reads or the generic parser.
+
+## Battle turn-priority arithmetic boundary
+
+Added `tools/battle_turn_priority_test.c` around actual `$85:DD19`. A synthetic native-child callback computes the 16×8 product into `$51..$53` and provides controlled results to both `$85:DCEA` calls. Four cases verify `H=0 → R=1`, `H=1 → R=3`, equal range passed to both calls, priority sum arithmetic, below-zero D-load behavior, no-borrow overflow saturation to `$FFFF`, and return PC/DB/stack/A-width. The source and test also make explicit that `$52/$53` are the product bytes read for the high-word range calculation. The strict-warning C aggregate passed 93 harnesses plus resource-codec smoke (94 C programs total); Python unittest discovery passed 41 tests. These are synthetic inputs; no ROM/runtime priority sequence was tested.
+
+## Grouped field object-condition counter
+
+Added `tools/field_group_object_condition_count_test.c` for actual `$8E:B7E2` / `Lufia2FieldCountGroupObjectConditions`. The map-ID-1 fixture returns zero without child calls. The map-ID-2 fixture resolves a synthetic group ID, scans three matching group entries, uses 16-bit condition-list offsets indexed by twice the group-list index, executes 3-byte records until `$FF`, and passes four conditions through controlled selector/resolver stubs. It checks count A's low byte and retained high byte (`$0201`), X/Y return ordering, DB/stack restoration, and child count. This corrected `map-event-block-and-object-condition-pointer.md`: this consumer indexes offsets by group-list index, not directly by map ID. The strict-warning aggregate passed 94 harnesses plus resource-codec smoke (95 C programs total); Python discovery passed 41 tests. Synthetic records only; authored conditions and retail behavior remain unknown.
+
+## Object-condition event-flag resolver
+
+Added `tools/field_object_condition_resolve_test.c` for actual `$8E:C338` and `$8E:C34F`. Two source-execution cases verify tag bit `$80` normalization, flag-ID retention, `flagID & 7` mask selection at `$80:BE45`, and `flagID >> 3` event-flag byte selection; extended records add 32 to the byte index. Synthetic cases check `0x29 → (index 5, mask $02)` and extended `0x2B → (index 37, mask $08)`, plus return PCs, stack, DB and width. The strict-warning C aggregate passed 95 harnesses plus resource-codec smoke (96 C programs); all 41 Python tests passed and the configured incremental port build succeeded. Table entries and flag IDs are synthetic; no authored flags or ROM behavior is established.
+
+## Initial object-region application and validation
+
+Added `tools/field_initial_object_region_apply_test.c` for actual `$83:873F`. Carry clear returns after the header check and leaves working Source-X/Width untouched; carry set consumes synthetic record words at `X+$02/X+$04`, then calls tile-copy and region-tile children in order. The harness verifies both paths, values, return PC, DB and stack. Its header and tile children are stubs, so this does not establish that a retail record is found or that rendered pixels match. The strict-warning aggregate passed 96 harnesses plus resource-codec smoke (97 C programs); Python discovery passed all 41 tests and the configured incremental build succeeded. No retail ROM runtime was used.
+
+## Condition-selected object-region update
+
+Extended the static trace of the conditional-object-region handler through `$80:D0BA`. The resolved event-flag mask/index probes `$7E:093B + X`; a nonzero `BIT` result selects event-record words `+2/+4`, while a zero result selects `+6/+8`. The handler copies record byte `+1` into object flags and invokes the object-region updater. That updater snapshots the working region, follows flag/helper-dependent remove/restore branches, copies object tiles, conditionally refreshes attributes, and finishes with a layer-pair render. Updated `event-conditional-object-region-handler.md` and coverage. This confirms source ordering only; authored flag semantics, map records, touched tiles, and visible parity remain unverified. No new test was needed for this documentation-only trace.
+
+## Saved object-control loop validation
+
+Added `tools/field_saved_object_controls_test.c` for actual `$83:8728` and its `$83:8AC9` query handoff. Empty and sparse-active synthetic runs confirm exactly 64 slot queries, no apply calls for empty slots, and header then region application for slots 0, 17, and 63. The harness checks return PC, DB and stack. This establishes the source loop contract only; authored save controls and their retail map effects are not validated. The strict-warning C aggregate passed 97 harnesses plus resource-codec smoke (98 C programs total), Python discovery passed 41 tests, and the configured incremental port build succeeded. No retail ROM runtime was used.
+
+## Saved object-control ID and persistence boundary
+
+Connected the `$83:8728` loop to its real `$83:8AC9` object-bit test. Loop indices `$00..$3F` resolve to the first eight bytes of the `$7F:D095` state pool, while the field save transfer copies nine bytes; byte 8 is also named as movement-direction/facing state and is not visited by this loop. Updated the actor/object lifecycle report and coverage ledger. This reconciles the 64 control checks with the larger save span but does not establish authored IDs or the intent of the shared byte. No extra harness was needed because the bit mapping, loop, and persistence span already have separate source-execution tests.
+
+## Spell target affordability boundary
+
+Added `tools/spell_menu_target_affordability_test.c` for actual `Lufia2CheckMenuSpellTargets` (`$81:F34D`). Four focused cases exercise MP below cost (carry-set return, no target-child calls, existing target request preserved) and exact-cost acceptance (target child sequence and target-mask staging), plus return context and stack restoration. The test stubs record/target child outcomes and uses synthetic member/cost bytes; it does not prove authored spell data or per-spell target rules. Strict-warning standalone execution passed. The next combined validation rerun included this harness.
+
+## Combined regression rerun with spell target gate
+
+Reran the strict-warning C aggregate after adding the spell target affordability harness: 92 C harnesses plus resource-codec smoke passed (93 programs total). Python unittest discovery passed all 41 tests and the configured incremental `Lufia2Recomp` target built successfully. The separate launcher INI writer harness remains covered by its dedicated runner. `git diff --check` passed. These are source/synthetic/build checks; no retail ROM runtime was run.
+
+## Field loop action-priority harness
+
+Added `tools/field_frame_action_priority_test.c` for actual `Lufia2FieldSelectFrameAction`. Twenty-seven source-execution checks cover sound-command initialization, second-pad wait precedence, transition/map/scene priority, flag consumption and deferral, wrapper handoffs at `$83:8004/$8031/$803D/$8069/$8070`, selector A/Z/V/N state, scene-return continuation, normal service order, and the 4096-frame port budget handoff. The budget is a port guard, not an original-game limit. Synthetic conditions only; the retail first-frame path is not established.
+
+## Spell menu MP subtraction
+
+Added `tools/spell_menu_mp_consumption_test.c` for actual `Lufia2ConsumeMenuSpellMp` (`$81:F3BC`). Three cases verify selected-member resolution, subtraction of the low byte of saved MP cost from the member's 16-bit MP word at `+$13`, modular underflow in the helper, and invalid index-width handoff before mutation. The source caller checks target/affordability before MP subtraction and spell application, so the helper's wraparound alone does not establish a normal-route underflow. The focused strict-warning harness passed; fixture values are synthetic.
+
+## Object-bit on/off event handlers
+
+Extended `tools/event_object_bit_on_off_test.c` across actual `Lufia2EventOpObjectBit` handlers `$A0/$A1`, `$02/$03`, and `$28`. Twenty-five synthetic cases verify literal selectors plus dynamic operands `$FB..$FF` through all four slot-variable planes and the `$FF` slot-X alias; direct set/clear; conditional set/clear transitions and already-satisfied states with a negative brightness byte selecting the immediate branch; `$28` selection of set versus clear from the current slot byte sign bit; `$02` animation enqueue at nonnegative brightness; and three actual `$03` placement/shape row-gate cases. The queue cases confirm the object bit remains unchanged and that an already-active matching object is not queued twice; `$03` row coverage suppresses enqueue while an out-of-span row or column mismatch queues the clear animation. They check lookup masks, preservation of unrelated and adjacent bytes, cursor advancement, and stack/DB/PB restoration. The strict-warning aggregate passes 98 C harnesses plus resource-codec smoke (99 programs total). Animation paths, authored variable contents, slot flags, and event streams remain outside this harness; no ROM runtime was used.
+
+
+## Nonnegative-brightness object-bit clear trace
+
+Traced the `$03` set/clear family through `EventObjectCoversRow`. The source searches placement list `$02` with stride `$0F`, reads column/row/shape fields at `+1/+2/+$0D`, then (for matching column and a row-start comparison) searches shape list `$04` with stride `$0A` and reads the row span at `+5`. The 8-bit row-end comparison's carry skips or allows the clear animation queue. Both searches only hand off when the 65,536-record guard fails; a `$FF` miss returns with carry set, which this caller does not test before reading record fields. Documented that source path and separated sentinel-following/record validity and authored map behavior as unknown. Documentation-only trace; no map records or ROM runtime were used.
+
+
+## Header-record search sentinel and stride test
+
+Added `tools/field_header_record_search_test.c` for actual `Lufia2FieldFindHeaderRecord`. A synthetic match in the second stride-`$0F` record crosses offset `$02F8→$0307`; a `$FF` sentinel miss returns its sentinel PC with carry set; a workspace with no key or sentinel reaches the 65,536-record guard and hands off at `$80:BFBC` with DB/stack state intact for the boundary. All three are source/synthetic results. The strict-warning C aggregate passes 99 harnesses plus resource-codec smoke (100 programs total); no authored map header or runtime behavior is established.
+
+
+## Object-bit clear placement and shape gate
+
+Extended `tools/event_object_bit_on_off_test.c` through the actual `$03` clear handler with synthetic placement-list ID `$02` and shape-list ID `$04` records. Three cases cover matching column plus actor Y within the placement/shape row span (no animation queued), actor Y below the span, and column mismatch (clear animation queued in slot 0). The object bit remains set while the clear animation is queued. This validates the source branch and queue handoff only; authored map records, later animation completion, and visible behavior remain unknown. The strict-warning aggregate includes the expanded handler harness; current count is 99 C harnesses plus smoke (100 C programs).
+
+## Initial object-condition application loop
+
+Traced `Lufia2FieldApplyObjectConditions` (`$83:86EA`) through its entire map-condition loop. It loads the list offset from `$7F:D1A0`, reads 3-byte records from `$91:B8B5 + Y` until first-byte `$FF`, calls the real selector/resolver pair, probes `$7E:093B + X` through bank-$91 low-WRAM mirroring, and for set conditions selects first-byte `& $1F` before action-header `$83:87A3` and region-apply `$83:873F`. Added `field_apply_object_conditions_test.c`, exercising three synthetic records (two matched and one unmatched) against the actual outer, selector and resolver routines. It verifies selected IDs, ordered child calls, sentinel return and CPU context. The strict-warning aggregate passes 100 C harnesses plus resource-codec smoke (101 C programs); Python discovery passes 41 tests; the configured `Lufia2Recomp` incremental target builds successfully. The test data are synthetic; no ROM runtime or authored map-condition semantics are established.
+
+## Map event initialization and condition pointer
+
+Added `tools/field_map_event_initialization_test.c` for actual `$80:E844`. The two synthetic map-2 cases verify 32 four-byte event-call records are cleared, the condition-list pointer comes from `$91:B8B5 + 2*MapID` and is written to `$7F:D1A0`, and the separate script offset path uses `3*MapID`: `$1234` plus origin `$8000`/bank `$03+$8F` becomes `$9234:$92`, while `$FFFF` yields the `$FFFF/$FF` no-script state. A third case passes the computed base/bank into actual `Lufia2FieldStartEvent`; a synthetic key-6 list entry at `$92:9334` starts slot 0 at `$92:9434`, checking armed timer, pointer/bank and copied key/flags. Updated the map/condition report and coverage. The complete strict-warning aggregate passes 101 C harnesses plus resource-codec smoke (102 C programs); all 41 Python tests pass; the configured `Lufia2Recomp` incremental target builds; `git diff --check` passes. These are source/synthetic results and do not establish authored map values or runtime parity.
+
+## Point-trigger to event-slot integration
+
+Added `tools/field_point_event_trigger_start_test.c` to compose actual `Lufia2FieldStartEventAtProbe`, `Lufia2FieldFindPointRecord`, `Lufia2FieldStartPositionEvent`, and `Lufia2FieldStartEvent`. The match fixture scans past a nonmatching first point record, matches selector 2 and probe `(5,6)` in record 2, resolves the event list key and relative pointer to `$92:9434`, then checks slot 0's timer, bank, and probe context. A second fixture reaches `$FF` with no match and allocates no slot. The third starts a position event through list index Y=`6` and stores probe `(9,11)` into slot 0. Updated the trigger and coverage reports. The strict-warning aggregate passes 102 C harnesses plus resource-codec smoke (103 programs); Python tests pass 41; `git diff --check` passes. These are synthetic source-execution paths, not authored map records or ROM runtime evidence.
+
+## Rectangle record search
+
+Added `tools/field_rectangle_record_search_test.c` for actual `Lufia2FieldFindRectangleRecord`. Six fixtures verify the `$54`-byte stride, inclusive left/top and exclusive right/bottom gates, a second-record hit, and a leading `$FF` miss. The source path is kept distinct from the 3-byte point-trigger list; no caller/data join is inferred. Updated the trigger report and coverage ledger. The strict-warning aggregate passes 103 C harnesses plus resource-codec smoke (104 programs); Python discovery passes 41 tests; the configured `Lufia2Recomp` target builds; `git diff --check` passes. These are synthetic Source-C checks, not authored map records or ROM runtime evidence.
+
+## Pending field-event gates
+
+Added `tools/field_pending_event_gate_test.c` for actual `Lufia2FieldPreparePendingEvent`. Seven synthetic cases exercise actor-state `$40/$80`, Field-Control `$04/$38`, Field-Flags `$02`, trigger-state `$08`, pending-byte zero/nonzero, and clearing actor-state `$40` on the eligible handoff to `$83:822A`. Updated the trigger-to-slot report and coverage. The strict-warning aggregate passes 104 C harnesses plus resource-codec smoke (105 programs); Python discovery passes 41 tests; the configured port target builds and `git diff --check` passes. These fixtures do not establish original flag meanings or execute the later pending-event start child.
+
+## Region probe and scene selectors
+
+Added `tools/field_region_probe_gate_test.c` for actual region probe preparation, region-script selection and scene selection. Eleven fixture cases verify the `$10/$80/$08` probe gates, successful clearing of Field-Flags bit `$10`, leader tile coordinate transfer to DP `$8F/$91`, DB save/switch, actor-state/control script gates, and `$0B/$0C/$0D` scene dispatch with the default path. Updated trigger-slot report and coverage. The complete strict-warning C aggregate passes 105 harnesses plus resource-codec smoke (106 programs); Python discovery passes 41; the configured port target builds; `git diff --check` passes. These are source-execution fixtures, not scene or ROM data validation.
+## Pending-event continuation order
+
+Added `tools/field_pending_event_continue_test.c` for actual `Lufia2FieldContinueTriggerChecks` at continuation `$83:822A`. Its stubbed child observations confirm pending-event start `$83:C0EF` → reset X/Y → event-position initialization `$80:E722` → timer update `$80:CBAE`, including X/Y zero at the second child and preserved caller stack/PB/DB. The children remain boundary stubs; the event body is not executed. Updated the trigger report and coverage. The strict-warning aggregate passes 106 C harnesses plus resource-codec smoke (107 programs), Python discovery passes 41 tests, configured port build succeeds, and `git diff --check` passes.
+
+## Text-script operand cursor and bank wrap
+
+Added `tools/text_script_operand_cursor_test.c` for `Lufia2TextNextByte` and `Lufia2SceneScriptReadOperand`. Six strict-warning source-execution cases cover 8/16-bit fetches, a 16-bit word across `$92:FFFF→$93:0000`, `$FF→$00` script-bank wrap, and the X8 handoff at `$80:C0CC`. All six pass in the refreshed full aggregate: 107 C harnesses plus resource smoke (108 programs total). Python discovery passes all 41 tests; the configured `Lufia2Recomp` target builds; `git diff --check` passes. These are source/synthetic checks and do not validate authored ROM dialogue or runtime parity.
+
+## Battle status tick application
+
+Added `tools/battle_status_tick_apply_test.c` for actual `Lufia2BattleApplyTargetStatusTick`. Its synthetic bus models WRAM aliases and SNES divider/WRAM ports; actor selection, random fraction, and reward generation remain bounded child stubs. Four cases pass: unmarked skip, 100→98 HP tick, allied 1→0 downed/counter/IP transition, and enemy 1→0 with experience `$00FFFE + 5 = $010003` and gold `$000100 + 7 = $000107`. The harness now also executes actual `Lufia2BattleEffectRecord` with synthetic pointer entries and confirms selected 30-byte result rows at `$7F:F60C` and `$7F:F6A2` receive type `$80`, mode `$04`, negated tick amount, and queued-count update. The previous 108-harness aggregate ran before this actual-resolver/queue expansion, so rerun it before updating the aggregate count. These are synthetic source checks, not ROM runtime evidence.
+
+
+## Battle status tick resolver and full aggregate refresh
+
+Reran `python3 -u projects/lufia2/tools/run_synthetic_c_harnesses.py` after expanding the status-tick fixture to execute the real effect-record resolver. The full strict-warning aggregate passes 108 C harnesses plus the resource-codec smoke program (109 C programs total). The focused test covers synthetic ally/enemy tick outcomes and selected queue rows; it does not exercise the downstream popup presentation or retail ROM runtime.
+
+
+## Battle popup queue to output record
+
+Added `tools/battle_popup_queue_record_test.c` around actual `Lufia2BattlePopups` (`$81:C35F`). Four strict-warning cases check one selected type/mode pair and three rejection routes; the selected case executes popup-record construction and checks count, synthetic target position, and CPU return state. Fixture tables/sprites are synthetic and hardware multiply/divide behavior is modeled; all other type/mode cells and visible rendering remain open. The refreshed strict-warning aggregate passes 109 C harnesses plus the resource-codec smoke program (110 programs total).
+
+
+## Scene-record keyed lookup
+
+Added `tools/scene_record_find_test.c` around actual `Lufia2SceneScriptFindRecord` (`$80:C12E`). Three synthetic cases check the first target, a second target after skipping one key, and `$FF` sentinel no-match. The fixtures verify base-plus-offset target formation, Y/carry outcomes, script bank, stack and CPU widths. They do not validate authored per-map scene records or dialogue content. The focused strict-warning compile/run passes; the refreshed strict-warning aggregate passes 110 C harnesses plus the resource-codec smoke program (111 programs total).
+
+
+## Scene-record to field event-control integration
+
+Added `tools/scene_event_control_integration_test.c` around actual `Lufia2FieldBeginEventControl`, composing keyed lookup, text pointer/bank installation, event-control reset, speaker sentinel fields, actor-state bit setting and the slot 5–39 marking loop. Two synthetic cases check a match to `$8060` and a `$FF` no-match yielding `$FFFF`; the routine proceeds through setup for both because this source path does not branch on finder carry. Focused strict-warning compile/run passes. Authored scene keys and actual no-match reachability remain unknown; the refreshed strict-warning aggregate passes 111 C harnesses plus the resource-codec smoke program (112 programs total).
+
+
+## Ancient Cave generated header
+
+Added `tools/ancient_cave_header_test.c` for actual `Lufia2CaveBuildMapHeader`. A controlled fixture covers two room links, room-point zero-column filtering, two chest records with each kind-bit state, section pointer writes, record strides and `$FF` terminators, plus caller bank/stack restoration. Strict-warning focused compile/run passes. This confirms source layout under synthetic data only; generated retail floors and ROM parity remain open. The refreshed strict-warning aggregate passes 112 C harnesses plus the resource-codec smoke program (113 total).
+
+
+## Menu item target check
+
+Added `tools/item_menu_target_check_test.c` for actual `Lufia2CheckMenuItemTargets`. Two synthetic outcomes drive all five child call sites, verify target mask and item script setup, convert the final child carry into the result byte/return carry, and check saved register/stack/bank state. Strict-warning focused compile/run passes. Child internals and item record data remain fixtures; target eligibility for retail items is still open. The refreshed strict-warning aggregate passes 113 C harnesses plus the resource-codec smoke program (114 total).
+
+
+## Save-menu selection path
+
+Added `tools/save_menu_selection_path_test.c` around actual `Lufia2SaveRunSelection`. A confirm fixture runs the 19-call save route and checks selected slot 2 reaches the file-writer child and replaces only the SRAM header's low two slot bits; a cancel fixture checks its eight-call route leaves the header untouched. Both validate child order and CPU return state. The file writer and I/O children are stubs, so no SRAM encryption or disk operation is tested. Focused strict-warning compile/run passes; the refreshed strict-warning aggregate passes 114 C harnesses plus the resource-codec smoke program (115 total).
+
+
+## Save-file write path
+
+Added `tools/save_file_write_path_test.c` around actual `Lufia2WriteGameFile` at `$80:9184`, `Lufia2ResolveSaveFileAddress`, and `Lufia2SaveFileChecksum`. On a synthetic flat bus, selected slot 2 resolves to `$70:1000`; deterministic child stubs supply the initial seed and 2,044 byte-level random values. The test checks the encrypted payload bytes, seed, low-nibble header copy, checksum field produced by the actual checksum routine, two resolver calls, one seed-reset call, 2,045 total random calls, and caller stack/PB/DB return state. Focused strict-warning compile/run passes. The refreshed strict-warning aggregate passes 115 C harnesses plus resource-codec smoke (116 programs total). This tests decomp source execution against fixtures, not the retail RNG, original ROM data, or host file I/O.
+
+
+## Save-file read path
+
+Added `tools/save_file_read_path_test.c` around actual `Lufia2ReadGameFile` and `Lufia2ResolveSaveFileAddress`. A controlled slot-1 fixture checks the 2,044 byte transformations, seed transfer, header transfer, resolver/RNG/reset child counts, and return state. The source transformation is the encrypted byte minus the generated random byte modulo 256. Focused strict-warning compile/run passes. The full strict-warning aggregate passes 116 harnesses plus resource-codec smoke (117 programs total). The fixture does not establish retail save bytes or original RNG behavior.
+
+
+## Save-file clear path and X-index observation
+
+Added `tools/save_file_clear_path_test.c` around actual `Lufia2ClearGameFile` and the actual slot resolver. A synthetic slot-3 fixture confirms the selected SRAM header is set to `$F0`, a neighboring slot header remains unchanged, and the resolver/writer handoffs occur in order. It also records a source-path concern: resolver output X=`$1800` remains live when `ClearSaveWorkBuffer` begins; because that loop does not zero X, its long-X writes target `$7E:5000..57FF`, while the named save buffer `$7E:3800..3FFF` remains unchanged. The focused test passes. The strict-warning aggregate passes 117 harnesses plus resource-codec smoke (118 programs). This does not establish whether the checked-in decomp matches original machine code; keep it as a hypothesis about source fidelity and do not patch the behavior without ROM/listing evidence.
+
+
+## Save-file validation order
+
+Added `tools/save_file_validation_order_test.c` for actual `Lufia2ValidateSaveFiles`. With synthetic invalid slots 3 and 1, it verifies the descending validation order 3→0, clear dispatch order 3 then 1, invalid-bit rotation to `$0A`, and caller state restoration. Checksum and clear are child stubs in this outer-loop harness; separate tests cover the source clear routine and save checksum behavior. Full strict-warning aggregate passes 118 harnesses plus resource-codec smoke (119 C programs total).
+
+
+## Save-file checksum validation
+
+Added `tools/save_file_checksum_validation_test.c` composing actual checksum validation, checksum accumulation and slot resolution. The test computes a fixture checksum through the source routine, then verifies that stored checksum match yields carry clear and a one-bit mismatch yields carry set. Focused strict-warning compile/run passes. The refreshed full strict-warning aggregate passes 119 harnesses plus resource-codec smoke (120 C programs). Synthetic payload only, not original SRAM data.
+
+
+## Save-file high flags
+
+Added `tools/save_file_high_flags_test.c` for actual `Lufia2SaveTestFileHighFlags` and slot resolver. Four synthetic cases across slot IDs 0–3 establish the source-level `(header & $F0) != 0` carry result and caller X/stack/bank return state. Focused strict-warning compile/run passes. Header-bit meanings and authored SRAM bytes remain unknown. Refreshed full strict-warning aggregate passes 120 harnesses plus resource-codec smoke (121 programs total).
+
+
+## System reset entry
+
+Added `tools/boot_reset_system_test.c` around actual `Lufia2ResetSystem`. Native and emulation-entry fixtures verify video blanking, NMI/DMA/HDMA shutdown, previous-page boot-byte clears, stack/direct-page reset, interrupt/decimal state, and handoff to `$80:8035`. Focused strict-warning run passes. Refreshed full strict-warning aggregate passes 121 harnesses plus resource-codec smoke (122 programs total). This does not cover later startup branches or runtime hardware.
+
+
+## Boot SRAM mirror probe
+
+Added `tools/boot_sram_mirror_test.c` that includes `boot.c` so it can directly exercise static `BootSaveMemoryResponds`. Synthetic alias, first-compare-mismatch, and second-compare-mismatch cases pass. The first mismatch leaves temporary zero at `$70:0000`; the second restores the saved byte before returning failure. The refreshed strict-warning aggregate passes 122 harnesses plus resource-codec smoke (123 C programs). This is verified source behavior, not proof of SNES SRAM hardware semantics or the original runtime result.
+
+
+## Boot NMI wait step
+
+Added `tools/boot_nmi_wait_step_test.c` for actual `Lufia2BootNmiWaitStep`. Four cases cover the initial probe step and subsequent branch choice for pending versus clear NMI-bank state, checking continuation PCs and zero flag. Focused strict-warning run passes. Refreshed strict-warning aggregate passes 123 harnesses plus resource-codec smoke (124 programs total). Hardware timing/asynchronous NMI is outside this fixture.
+
+
+## Boot sequence sound-signature routes
+
+Added `tools/boot_sequence_route_test.c` for actual `Lufia2RunBootSequence`. It covers both sound-signature routes, exact `$3000` title dispatch with adjacent `$2FFF/$3001` nonmatches, nonresponding-mirror handoff to `$80:8000`, NMI timeout at `$80:8084` after 4,096 reads, and first-child unwind at `$80:8040`. SRAM and read count are checked. Child routines remain stubs, so this is controller order/branch coverage, not a complete boot run. Focused strict-warning run passes; refreshed aggregate passes 124 C harnesses plus resource-codec smoke (125 programs total).

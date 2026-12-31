@@ -99,3 +99,10 @@ This verifies the source handler composition and cursor behavior for one synthet
 ## Limits
 
 This closes the listed byte layouts and one synthetic call/return route, not the semantics of every child routine or the validity of call-table entries. The `$96:FADD` table contents, concrete script values, exact-ROM verification, and other remaining opcode families are open.
+
+
+## Popup queue to output-record source test
+
+`tools/battle_popup_queue_record_test.c` calls the actual `$81:C35F` `Lufia2BattlePopups` routine with an 11-slot synthetic buffer. It verifies four cases: type `$03` with mode `$01` is selected, while the same type under mode `$04`, type `$02` under mode `$01`, and type `$80` under mode `$01` are rejected. The selected case executes the slot-value and popup-record routines, increments `$7E:4F0A`, and writes the expected synthetic target position `$10/$10` at `$7E:4F0B/$4F0C`; stack, PB, DB, and width state are restored on return.
+
+The fixture models the bus multiply/divide registers with deterministic arithmetic and uses zero-filled table/sprite inputs. It proves the selected source path reaches a compact output record under this fixture; it does not establish authored target data, all slot/mode combinations, NMI/render scheduling, or visible popup pixels.

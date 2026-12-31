@@ -47,6 +47,17 @@ A register-flow detail limits the simple interpretation: after the first recover
 
 The `$20`-present, roll-not-equal-to-4 case has a concrete consequence: `$80:8299` leaves its bound-7 result 0–6 in A, and the `continue` proceeds to the `$10` test. Both `A & $10` and `A & $08` are zero for every value 0–6, so the `$10` and `$08` recovery branches then skip without their own rolls. If `$20` was absent initially, A remains the selected actor's status byte from `BattlePrepareStatusTarget`, so the next mask tests do read that byte. If the `$20` roll succeeds, the message/name children run before the next mask test; their final A value remains the deciding state, and its exact returned value is not established here.
 
+## Direct target-tick source execution
+
+`tools/battle_status_tick_apply_test.c` calls the exported `Lufia2BattleApplyTargetStatusTick` path with synthetic actor memory. Four cases cover an actor without the tick marker (selection occurs but the random child is skipped), a nonlethal marked ally at 100 HP, a marked ally at 1 HP reaching zero, and a marked enemy at 1 HP reaching zero and entering the reward-addition branch. The test emulates the SNES divider ports with integer division and supplies a fixed zero result from the random-fraction child while preserving the input limit at DP `$54/$55`, matching that child's documented source contract. It now executes the actual `$85:D9C9` `Lufia2BattleEffectRecord` helper against synthetic effect-pointer entries and models the `$2180-$2183` WRAM-port writes used to clear the selected result row.
+
+- At 100 HP, the limit is `ceil(100/20)=5`. With fixed fraction result 0, the source combine yields tick amount 2, and the actual target path stores 98 HP.
+- At 1 HP, the limit is 1 and the minimum tick is 1. The source path stores HP=0, status `$04`, increments the 16-bit tick/death counter at record offset `$BA`, and clears allied IP byte `$BC`.
+- The enemy lethal case stubs the reward child with synthetic gains (5 experience, 7 gold). It starts experience at `$00FFFE` and confirms the 24-bit result `$010003`, including carry into the high byte; gold `$000100` becomes `$000107`.
+- The actual effect-record helper maps ally slot 0 to synthetic `$7F:F60C` and enemy slot 0 to `$7F:F6A2`. The tick path clears the selected 30-byte row through the emulated WRAM port, then writes type `$80`, mode `$04`, and the two's-complement tick amount at row offsets `+0`, `+2`, and `+4`; it increments the queued-record count at DP `$02`.
+
+All four checks pass under strict C11 warnings-as-errors. The actor-record selector, random-fraction, and enemy-reward children are stubbed at their boundaries; the effect-record resolver itself is actual source. The SNES divider/WRAM ports are modeled rather than hardware-timed, and the popup/effect presentation is not exercised. This is source execution with synthetic data, not a retail-ROM result.
+
 ## Open points
 
 - Plain-language names and authored data for tick bit `$01`, timed bit `$80`, and recovery masks `$20/$10/$08` are not established by this source path.

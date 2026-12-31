@@ -1,6 +1,49 @@
+#define _GNU_SOURCE
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/types.h>
+
+typedef struct InjectedIniStream {
+    const char *bytes;
+    size_t length;
+    size_t position;
+    size_t max_chunk;
+    int error_at_end;
+} InjectedIniStream;
+
+static InjectedIniStream g_injected_ini;
+
+static ssize_t InjectedIniRead(void *context, char *buffer, size_t requested) {
+    InjectedIniStream *stream = context;
+    if (stream->position == stream->length) {
+        if (stream->error_at_end) {
+            errno = EIO;
+            return -1;
+        }
+        return 0;
+    }
+    size_t count = stream->length - stream->position;
+    if (count > requested) count = requested;
+    if (count > stream->max_chunk) count = stream->max_chunk;
+    memcpy(buffer, stream->bytes + stream->position, count);
+    stream->position += count;
+    return (ssize_t)count;
+}
+
+static FILE *ReadHarnessFopen(const char *path, const char *mode) {
+    if (strcmp(path, "__lufia_ini_short_chunks") != 0 &&
+        strcmp(path, "__lufia_ini_partial_error") != 0)
+        return fopen(path, mode);
+    const cookie_io_functions_t io = {.read = InjectedIniRead};
+    return fopencookie(&g_injected_ini, "r", io);
+}
+
+#define fopen ReadHarnessFopen
 #define main Lufia2EmbeddedProgramMain
 #include "../upstream/Lufia2SNESRecomp/src/main.c"
 #undef main
+#undef fopen
 
 #include <unistd.h>
 
@@ -126,6 +169,26 @@ int main(void) {
                        "boolean reader maps read error to caller fallback");
     failures |= rmdir(error_dir) != 0;
 
+    g_injected_ini = (InjectedIniStream){
+        .bytes = "[Features]\nValue=short chunks\n",
+        .length = sizeof("[Features]\nValue=short chunks\n") - 1u,
+        .max_chunk = 2u
+    };
+    failures |= !Check(ReadIniText("__lufia_ini_short_chunks", "Features", "Value",
+                                   text, sizeof(text)) &&
+                       strcmp(text, "short chunks") == 0,
+                       "fgets joins successful short underlying reads");
+
+    g_injected_ini = (InjectedIniStream){
+        .bytes = "[Features]\nValue=part",
+        .length = sizeof("[Features]\nValue=part") - 1u,
+        .max_chunk = 3u,
+        .error_at_end = 1
+    };
+    failures |= !Check(!ReadIniText("__lufia_ini_partial_error", "Features", "Value",
+                                    text, sizeof(text)) && text[0] == '\0',
+                       "glibc fgets drops a line when the cookie errors mid-line");
+
     FILE *long_file = fopen(path, "wb");
     if (!long_file) {
         perror("fopen long-line fixture");
@@ -149,7 +212,7 @@ int main(void) {
                 checks);
         return 1;
     }
-    printf("Lufia INI local-reader checks: %u passed (first match, comments, empty/invalid values, truncation, open failure)\n",
+    printf("Lufia INI local-reader checks: %u passed (first match, comments, empty/invalid values, truncation, open failure, short reads and mid-line read error)\n",
            checks);
     return 0;
 }

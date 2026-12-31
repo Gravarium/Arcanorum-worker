@@ -140,6 +140,10 @@ The D-register boundary is now narrowed: boot explicitly executes `TCD` with A=`
 
 **Evidence class:** arithmetic and draw count confirmed in pinned source; D=0 is supported by the boot initialization and traced direct caller path. Exact `P`, authored priority data, other indirect-entry D states, and original-ROM draw sequence remain unverified. No new runtime or ROM fixture was used.
 
+### Direct arithmetic boundary harness
+
+`tools/battle_turn_priority_test.c` now calls the actual `$85:DD19` helper with a synthetic child that models the `$80:834C` 16×8 product and supplies two controlled `$85:DCEA` results. Four cases verify the `$52` product-high read and `H=0 → R=1`, `H=1 → R=3`; equal-range propagation to both fraction calls; the final `P-R+draw1+draw2` result; the below-zero route loading D; and the no-borrow overflow route loading `$FFFF` at maximum 16-bit priority. All cases check return PC, DB, stack, accumulator width, and one multiply plus two random-fraction calls. The boundary draws use synthetic values within each calculated range; they do not prove retail random outputs or an authored turn's priority.
+
 
 ## Queue capacity and removal contract
 
