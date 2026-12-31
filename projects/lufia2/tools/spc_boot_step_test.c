@@ -141,8 +141,38 @@ int main(void) {
                        block_apu.outPorts[0] == 1u && block_spc.y == 2u,
                        "next indexed block byte advances destination and sequence");
 
+    unsigned payload_bytes = 2u;
+    int payload_ok = block_spc.pc == 0xffdau;
+    while (block_spc.pc != 0xffebu && payload_bytes < 0x6000u) {
+        const uint8_t index = block_spc.y;
+        const uint8_t value = (uint8_t)(payload_bytes * 37u + 0x53u);
+        const uint16_t address = (uint16_t)(block_apu.ram[0] |
+                                             (uint16_t)block_apu.ram[1] << 8) + index;
+        block_apu.inPorts[0] = index;
+        block_apu.inPorts[1] = value;
+        for (unsigned i = 0; i < 7u; ++i)
+            (void)Lufia2SpcBootStep(&block_apu);
+        payload_ok &= block_apu.ram[address] == value && block_apu.outPorts[0] == index;
+        ++payload_bytes;
+        if (block_spc.pc == 0xffe7u) {
+            (void)Lufia2SpcBootStep(&block_apu);
+            (void)Lufia2SpcBootStep(&block_apu);
+        }
+        payload_ok &= block_spc.pc == 0xffdau || block_spc.pc == 0xffebu;
+    }
+    failures += !Check(payload_ok && payload_bytes == 0x6000u &&
+                       block_spc.pc == 0xffebu && block_apu.ram[0x7fffu] != 0x5au &&
+                       block_apu.ram[0x8000u] == 0x5au,
+                       "all 96 pages store indexed bytes and stop at the $80 page boundary");
+
+    block_apu.inPorts[0] = 0x80u;
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    failures += !Check(block_spc.pc == 0xffefu,
+                       "$80 index sentinel exits block receive into next command");
+
     if (failures) return 1;
-    printf("SPC boot-step checks: %u passed (%u steps to ready, clear bounds, AA/BB/CC, no-block jump, first two data bytes)\n",
-           checks, steps);
+    printf("SPC boot-step checks: %u passed (%u startup steps, %u payload bytes, clear bounds, ready/request/jump/end marker)\n",
+           checks, steps, payload_bytes);
     return 0;
 }
