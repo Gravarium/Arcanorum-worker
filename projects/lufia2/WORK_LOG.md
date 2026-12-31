@@ -3055,3 +3055,7 @@ Added two `SpcWritePitches` cases that follow a shared DSP voice during effect t
 ## SPC shared music/effect volume routing
 
 Added volume takeover and return fixtures to `spc_volume_pan_output_test.c`. Active effect track 8 writes the DSP volume slot shared with effect-muted music track 0 and bypasses music fade; after clearing the mute and deactivating the effect, music track 0 writes the same slot with its fade applied. Focused volume checks pass 14, pitch checks pass 12, and the full C aggregate passes 182 programs. Values and state are synthetic; actual authored effect overlap remains unverified.
+
+## SPC mixed track-volume scaling
+
+Extended `spc_volume_pan_output_test.c` to call `SpcUpdateTrackVolume` for music track 0 and effect track 8, and to check 8-bit wrap when raw `$80` is transformed by `(raw << 1) | 1`. The fixtures verify selection of the separate music/effect group factor and the two high-byte multiplication stages. Focused volume checks pass 17. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes 178 direct plus 3 dedicated harnesses and the codec smoke program (182 C programs total). All inputs are synthetic; this is not a ROM-backed data or PCM comparison.

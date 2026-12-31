@@ -51,10 +51,31 @@ int main(void) {
     SpcVariables *vars = &ram->layout.vars;
     SpcTracks *tracks = &ram->layout.tracks;
     vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    ram->layout.settings.music_volume = 0x80u;
+    tracks->velocity[0] = 0x40u;
+    tracks->volume[0] = 0x30u;
+    int failures = 0;
+    SpcUpdateTrackVolume(&driver, 0);
+    failures |= !Check(tracks->mixed_volume[0] == 24u,
+                       "music mixed volume scales oddified velocity and track volume by group");
+
+    ram->layout.settings.effect_volume = 0x40u;
+    tracks->velocity[8] = 0xffu;
+    tracks->volume[8] = 0xffu;
+    SpcUpdateTrackVolume(&driver, 8);
+    failures |= !Check(tracks->mixed_volume[8] == 62u,
+                       "effect track uses effect group volume and byte-oddified maxima");
+
+    tracks->velocity[1] = 0x80u;
+    tracks->volume[1] = 0x80u;
+    ram->layout.settings.music_volume = 0xffu;
+    SpcUpdateTrackVolume(&driver, 1);
+    failures |= !Check(tracks->mixed_volume[1] == 0u,
+                       "oddified raw volume bytes wrap at eight bits before products");
+
     tracks->mixed_volume[0] = 128u;
     tracks->pan[0] = 0x40u;
     ram->layout.settings.music_fade = 0xffu;
-    int failures = 0;
 
     SpcWriteVolumes(&driver);
     failures |= !Check(state.dsp[0] == 63u && state.dsp[1] == 63u,
