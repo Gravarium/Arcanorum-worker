@@ -2,7 +2,7 @@
 
 ## Ancient Cave floor-entry RNG prelude
 
-Added `tools/ancient_cave_floor_prelude_test.c` around actual `$83:9E31`. All 256 DP `$40` bytes at floor 99 verify `(frame & $1F)+1` main-RNG calls via index advancement, including refill from starting index 54; the early map `$F1` destination, cleared map-flag bit 0, no-child return, S, and DBR are checked. Focused 256-case test passes. This is a synthetic floor-99 prelude check, not a complete generated-floor or ROM runtime test. Updated the Ancient Cave report, coverage ledger, and project state.
+Added `tools/ancient_cave_floor_prelude_test.c` around actual `$83:9E31`. All 256 DP `$40` bytes are tested at floor 99 and again at floor 1. Both cases verify `(frame & $1F)+1` main-RNG calls via index advancement, including refill from starting index 54; floor 99 checks the early `$F1` destination/map-flag clear, while floor 1 checks the `$83:B5D3` child handoff and controlled unwind under a synthetic zero table row. Focused 512-case test and full aggregate pass. This is a synthetic floor-99 early-return plus floor-1 child-boundary check, not a complete generated-floor or ROM runtime test. Updated the Ancient Cave report, coverage ledger, and project state.
 
 ## Default initializer tail-service integration
 

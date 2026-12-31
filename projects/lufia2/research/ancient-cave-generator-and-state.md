@@ -148,11 +148,11 @@ The field-player route is traced further: `$83:C1B4`'s `Lufia2PlayerSlotStandard
 Evidence: `field/field_session_setup.c` `LoadSessionMap` (`$83:B26D` callsite), `system/wram.h` (`DP_NMI_FRAME_COUNTER = $40`), `system/nmi.c` `RestoreNmiFrame`, and `cave/ancient_cave.c` `Lufia2AncientCaveGenerateFloor` (`$83:9E31` prelude). Source callsite search found the direct recovered call; no ROM-backed call graph or runtime register capture was available.
 
 
-## Floor-99 prelude source-execution test
+## Floor-entry prelude source-execution test
 
-`tools/ancient_cave_floor_prelude_test.c` executes actual `$83:9E31` for all 256 byte values of DP `$40`, with floor `$63` (99). The floor-entry prelude makes `(DP $40 & $1F) + 1` calls to the actual shared random-byte routine, then takes the early `$839EA1` return before the builder and any child call. With the synthetic RNG index seeded at 54, every case crosses the `$36` refill boundary on its first draw and the final index is checked against `(54 + draws) mod 55`. The test also checks destination `$0B/$2E/$40`, map `$F1`, clearing map-flag bit 0, unchanged floor, zero child calls, and restored S/DBR. All 256 cases pass.
+`tools/ancient_cave_floor_prelude_test.c` executes actual `$83:9E31` for all 256 byte values of DP `$40` twice. At floor `$63` (99), the prelude makes `(DP $40 & $1F) + 1` calls to the shared random-byte routine, then takes the early `$839EA1` return before the builder and any child call. With the synthetic RNG index seeded at 54, every case crosses the `$36` refill boundary on its first draw and the final index is checked against `(54 + draws) mod 55`. It also checks destination `$0B/$2E/$40`, map `$F1`, clearing map-flag bit 0, unchanged floor, zero child calls, and restored S/DBR. At floor 1, zero-filled synthetic parameter-table rows and current music ID 0 select the ordinary path without the optional music child; all 256 DP `$40` values reach the `$83:B5D3` session child, where a controlled unwind checks target, callsite, frame size, RNG index, floor byte, and DBR. All 512 cases pass.
 
-This isolates the NMI-byte-to-RNG-count contract and its index wrap/refill; it does not validate random table bytes, authored floor values, ordinary generated floors, phase-level total draws, or original-ROM runtime behavior.
+This isolates the NMI-byte-to-RNG-count contract, its index wrap/refill, and the ordinary floor-1 pre-builder handoff under one synthetic table row. It does not validate random table bytes, authored floor values, the rest of the ordinary floor builder, phase-level total draws, or original-ROM runtime behavior.
 
 ## Synthetic generated-header builder test
 
