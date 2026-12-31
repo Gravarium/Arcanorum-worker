@@ -1,8 +1,12 @@
 # Work log
 
+## Capsule restore parent integration
+
+Updated the save-restore harness child dispatcher to set PB from the JSL target before running each source helper, matching the existing harness callback convention. Added SNES low-WRAM canonicalization for banks `$00-$3F/$80-$BF` at offsets `<$2000`. Ran actual `$82:C515` and `$82:C261` inside actual `$85:C60E`; the capsule context is seeded at save-header `$7E:3BCD`, because the field-state restore copies header bytes `$3BCD-$3BD1` to `$0A7F-$0A7B`. Four routes now pass: context 6 leaves `$C1=$1021`, context 7 leaves `$C1=$10DF`, mismatch fallback, and checksum-fail early return. The live Capsule child leaves DBR `$82` through active stat and mismatch checks; the parent restores `$7E` at its epilogue. `$85:C8CF`, party unpack, checksum, and `$82:F846` item modifier children remain controlled stubs. Focused strict-warning harness passes; full aggregate passes 139 harnesses plus resource-codec smoke (140 programs total), and `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` plus `git diff --check` pass.
+
 ## Capsule stats context gate
 
-Added `tools/capsule_stats_context_gate_test.c` around actual `$82:C515` and `$82:C261`. A context-6 fixture preserves DP `$C1=$1234`; a context-7 fixture reaches Capsule stat construction and leaves `$C1=$10DF`. The test also records that `$82:C261` leaves DBR `$82`, and uses saved Capsule level 1 to keep the synthetic growth walk bounded. An attempt to substitute these helpers into the save-restore parent harness was reverted after it changed parent control flow; caller PB/DBR state remains unresolved there. Focused strict-warning harness passes 2 routes. Full aggregate passes 139 strict-warning harnesses plus resource-codec smoke (140 programs total); `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` and `git diff --check` pass.
+Added `tools/capsule_stats_context_gate_test.c` around actual `$82:C515` and `$82:C261`. A context-6 fixture preserves DP `$C1=$1234`; a context-7 fixture reaches Capsule stat construction and leaves `$C1=$10DF`. The test also records that `$82:C261` leaves DBR `$82`, and uses saved Capsule level 1 to keep the synthetic growth walk bounded. The subsequent save-restore parent integration now covers these child calls under a target-bank callback and synthetic WRAM mirror. Focused strict-warning harness passes 2 routes. Full aggregate passes 139 strict-warning harnesses plus resource-codec smoke (140 programs total); `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` and `git diff --check` pass.
 
 ## Restore active-stat pointer input
 
