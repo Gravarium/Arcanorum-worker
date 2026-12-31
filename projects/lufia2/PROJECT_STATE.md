@@ -1169,3 +1169,8 @@ The prompt tick fixture now covers every timer/elapsed byte pair (65,536 combina
 ## Battle effect yield boundary
 
 Added `tools/battle_effect_yield_test.c` with two actual-handler cases. It verifies resume cursor save from DP `$C3`, reload delay to frame timer, accumulator composition, DBR restoration and opcode-call-frame drop returning to `$81:8C59`; the zero-delay fixture also preserves timer zero. Full synthetic C aggregate: 179 direct harnesses + 3 dedicated runners + resource-codec smoke, 183 programs total. Authored effect operands, command table contents and original visual timing remain open without ROM data.
+
+
+## Battle effect delay-to-yield composition
+
+The ordinary yield fixture now composes actual `$81:917F` (`DELAY`) with `$81:9169` (`YIELD`). A synthetic operand 5 at bank `$95`, pointer `$8123` is consumed; the stream pointer advances to `$8124`, the slot reload-delay field becomes 5, and yield saves `$8124` and copies 5 into the frame timer before returning through `$81:8C59`. The zero-delay direct-yield boundary remains separately covered. The 183-program strict-warning C aggregate passes.

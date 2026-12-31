@@ -3144,3 +3144,8 @@ Added an all-pairs actual-handler loop for timer and elapsed bytes (65,536 input
 ## Battle effect yield handler fixture
 
 Added two direct actual-source tests for the effect VM yield handler: ordinary delay reload and zero delay with a `$FFFF` cursor. Both confirm resume pointer, timer field, accumulator, DBR and stack landing. The strict-warning C aggregate passed 183 programs. Updated the effect VM report and coverage ledger; authored data/runtime timing remain unverified.
+
+
+## Delay operand to yield composition
+
+Extended the effect yield fixture to run the actual delay command first: it consumes one synthetic operand byte, advances the DP `$C3/$C4` stream pointer, stages slot reload delay, then the yield handler saves the post-operand cursor and reloads the frame timer. The zero-delay direct route remains. Full C aggregate passed all 183 programs; no original effect stream data is claimed.
