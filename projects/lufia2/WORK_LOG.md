@@ -2985,3 +2985,8 @@ Added `event_wait_actor_reexecute_test.c` to execute the actual VM dispatcher an
 ## SPC pattern instrument command
 
 Extended `spc_pattern_command_test.c` with native `$F7` and `$FF` fixtures. An unmuted track loads synthetic instrument record `$12`, stores tuning and writes DSP source/ADSR registers; an effect-muted track stores ID `$13` but skips tuning/DSP changes. Extended echo-on/off subcommands update the music echo mask and DSP `$4D` through the ownership formula. The focused SPC pattern-command harness now passes 15 checks. The full strict-warning C aggregate passes 178 direct harnesses, 3 dedicated runners, and 1 resource-codec smoke program (182 total). Authored instrument rows, pattern reachability and PCM are not validated.
+
+
+## SPC extended echo setup commands
+
+Expanded `spc_pattern_command_test.c` with `$FF` subcommands 0–2. Delay stores the setup byte without writing DSP immediately; feedback stores and writes DSP `$0D`; filter selects a synthetic eight-byte FIR record and writes DSP `$0F,$1F,…,$7F`. Together with prior `$FF` echo-on/off coverage, the focused harness passes 21 checks. The full strict-warning aggregate passes 178 direct C harnesses, 3 dedicated runners and 1 resource-codec smoke program (182 total). Preset data and command streams remain synthetic; authored pattern reachability and PCM parity are not established.

@@ -61,6 +61,7 @@ int main(void) {
     SpcRam *ram = (SpcRam *)aram;
     SpcVariables *vars = &ram->layout.vars;
     SpcTracks *tracks = &ram->layout.tracks;
+    SpcSettings *settings = &ram->layout.settings;
     const uint16_t pattern = 0x4520u;
     tracks->pattern_hi[0] = (uint8_t)(pattern >> 8);
     tracks->pattern_lo[0] = (uint8_t)pattern;
@@ -190,11 +191,57 @@ int main(void) {
     failures |= !Check(tracks->pattern_lo[0] == 0x45u && vars->track_wait[0] == 1u,
                        "extended echo-off consumes its parameters and following wait");
 
+    tracks->pattern_lo[0] = 0x45u;
+    vars->track_wait[0] = 0u;
+    state.dsp[0x7du] = 0xa5u;
+    aram[pattern + 37u] = 0xffu; /* extended echo delay */
+    aram[pattern + 38u] = 0u;
+    aram[pattern + 39u] = 6u;
+    aram[pattern + 40u] = 0xf3u;
+    aram[pattern + 41u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(settings->echo_delay == 6u && state.dsp[0x7du] == 0xa5u,
+                       "extended echo-delay updates setup state without immediate DSP write");
+    failures |= !Check(tracks->pattern_lo[0] == 0x4au && vars->track_wait[0] == 1u,
+                       "extended echo-delay consumes its parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x4au;
+    vars->track_wait[0] = 0u;
+    aram[pattern + 42u] = 0xffu; /* extended echo feedback */
+    aram[pattern + 43u] = 1u;
+    aram[pattern + 44u] = 0xc7u;
+    aram[pattern + 45u] = 0xf3u;
+    aram[pattern + 46u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(settings->echo_feedback == 0xc7u && state.dsp[0x0du] == 0xc7u,
+                       "extended echo-feedback updates setup state and DSP register");
+    failures |= !Check(tracks->pattern_lo[0] == 0x4fu && vars->track_wait[0] == 1u,
+                       "extended echo-feedback consumes its parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x4fu;
+    vars->track_wait[0] = 0u;
+    settings->echo_filter = 1u;
+    for (unsigned i = 0; i < 8u; ++i)
+        aram[0x3fe5u + i] = (uint8_t)(0x80u + i);
+    aram[pattern + 47u] = 0xffu; /* extended echo filter */
+    aram[pattern + 48u] = 2u;
+    aram[pattern + 49u] = 1u;
+    aram[pattern + 50u] = 0xf3u;
+    aram[pattern + 51u] = 1u;
+    SpcProcessTrackEvents(&driver, 0);
+    int filter_matches = 1;
+    for (unsigned i = 0; i < 8u; ++i)
+        filter_matches &= state.dsp[0x0fu + i * 0x10u] == (uint8_t)(0x80u + i);
+    failures |= !Check(settings->echo_filter == 1u && filter_matches,
+                       "extended echo-filter writes eight coefficients from selected ARAM preset");
+    failures |= !Check(tracks->pattern_lo[0] == 0x54u && vars->track_wait[0] == 1u,
+                       "extended echo-filter consumes its parameters and following wait");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;
     }
-    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale, instrument, mute, and echo mask commands)\n",
+    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale, instrument, mute, and echo setup/mask commands)\n",
            checks);
     return 0;
 }
