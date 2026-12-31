@@ -3050,3 +3050,8 @@ Added a positive vibrato case where `$FFF0 + delta` wraps to `$1FEE` in the 16-b
 ## SPC shared music/effect pitch routing
 
 Added two `SpcWritePitches` cases that follow a shared DSP voice during effect takeover and return. When music track 0 is effect-muted, active effect track 8 supplies the computed pitch to DSP voice 0 and the muted music output buffer remains untouched. Clearing the music mute route sends track 0’s pitch back to that DSP voice while track 8’s own computed buffer remains stored. Focused pitch checks pass 12; the complete C aggregate passes 178 direct + 3 dedicated runners + 1 codec smoke (182 total). Track pitches are synthetic and authored takeover timing remains open.
+
+
+## SPC shared music/effect volume routing
+
+Added volume takeover and return fixtures to `spc_volume_pan_output_test.c`. Active effect track 8 writes the DSP volume slot shared with effect-muted music track 0 and bypasses music fade; after clearing the mute and deactivating the effect, music track 0 writes the same slot with its fade applied. Focused volume checks pass 14, pitch checks pass 12, and the full C aggregate passes 182 programs. Values and state are synthetic; actual authored effect overlap remains unverified.

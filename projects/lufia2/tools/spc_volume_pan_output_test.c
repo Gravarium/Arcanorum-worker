@@ -140,6 +140,25 @@ int main(void) {
     failures |= !Check(state.dsp[0] == 30u && state.dsp[1] == 30u,
                        "positive tremolo byte addition wraps before sign-bit clamp test");
 
+    vars->track_flags[0] = SPC_TRACK_ACTIVE | SPC_TRACK_MUTED_BY_EFFECT;
+    vars->track_flags[8] = SPC_TRACK_ACTIVE;
+    tracks->pan[8] = 0x40u;
+    tracks->mixed_volume[8] = 128u;
+    ram->layout.settings.music_fade = 0u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 64u && state.dsp[1] == 64u,
+                       "effect takeover supplies volume on the muted music DSP voice");
+
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    vars->track_flags[8] = 0u;
+    tracks->mixed_volume[0] = 100u;
+    tracks->vibrato_amount[0] = 0u;
+    tracks->tremolo_value[0] = 0u;
+    ram->layout.settings.music_fade = 0x80u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 25u && state.dsp[1] == 25u,
+                       "music volume retakes shared DSP voice with music fade restored");
+
     if (failures) {
         fprintf(stderr, "SPC volume-pan checks: %u with failures\n", checks);
         return 1;
