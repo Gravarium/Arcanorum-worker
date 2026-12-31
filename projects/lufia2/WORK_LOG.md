@@ -1,5 +1,9 @@
 # Work log
 
+## Ancient Cave chest RNG ledger
+
+Counted random-byte calls in `CaveFirstChests` and `CaveChestContents`. Each filled chest word draws one category byte; selection adds one draw except the common-item branch, which uses a two-draw mean. A duplicate spell lookup uses that same common fallback, while the party-list check itself draws none. Derived the content count `2N + 2C + 2D`, with N=7/8 depending on whether a special chest was placed. Enumerated the 256 category bytes against the five source thresholds; counts are 82/45/30/5/58/36. Added the bounded count and exclusions to the Ancient Cave report. No ROM/runtime data was used.
+
 ## Netplay guest SRAM routing
 
 Traced the guest save-root switch and shutdown path in the pinned runtime. A guest redirects SRAM and savestate files to `saves/netplay`; shutdown flushes the guest-side SRAM there, switches back to `saves`, clears the in-memory SRAM, and reloads the personal file. The clear prevents sandbox SRAM from surviving when the personal file is missing, since `RtlReadSram` is then a no-op. Added the bounded call flow and evidence limits to the persistence report; no live session or injected file failure was run.
