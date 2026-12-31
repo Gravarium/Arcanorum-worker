@@ -21,6 +21,9 @@ enum {
 
 typedef struct TestBus {
     uint8_t *bytes;
+    uint16_t dividend;
+    uint16_t quotient;
+    uint8_t divisor;
 } TestBus;
 
 typedef struct ChildTrace {
@@ -41,11 +44,30 @@ static uint32_t CanonicalAddress(uint32_t address) {
 
 static uint8_t Read(void *context, uint32_t address) {
     TestBus *bus = context;
+    address &= 0x00ffffffu;
+    if (address == 0x004214u)
+        return (uint8_t)bus->quotient;
+    if (address == 0x004215u)
+        return (uint8_t)(bus->quotient >> 8u);
     return bus->bytes[CanonicalAddress(address)];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     TestBus *bus = context;
+    address &= 0x00ffffffu;
+    if (address == 0x004204u) {
+        bus->dividend = (uint16_t)((bus->dividend & 0xff00u) | value);
+        return;
+    }
+    if (address == 0x004205u) {
+        bus->dividend = (uint16_t)((bus->dividend & 0x00ffu) | ((uint16_t)value << 8u));
+        return;
+    }
+    if (address == 0x004206u) {
+        bus->divisor = value;
+        bus->quotient = value == 0u ? 0xffffu : (uint16_t)(bus->dividend / value);
+        return;
+    }
     bus->bytes[CanonicalAddress(address)] = value;
 }
 
@@ -70,6 +92,9 @@ int main(void) {
 
     for (unsigned frame = 0u; frame < 256u; ++frame) {
         memset(bus.bytes, 0, BUS_SIZE);
+        bus.dividend = 0u;
+        bus.quotient = 0u;
+        bus.divisor = 0u;
         Write(&bus, CAVE_FLOOR_ADDRESS, 99u);
         Write(&bus, NMI_FRAME_COUNTER, (uint8_t)frame);
         Write(&bus, RANDOM_INDEX, 54u);
@@ -114,6 +139,9 @@ int main(void) {
 
     for (unsigned frame = 0u; frame < 256u; ++frame) {
         memset(bus.bytes, 0, BUS_SIZE);
+        bus.dividend = 0u;
+        bus.quotient = 0u;
+        bus.divisor = 0u;
         Write(&bus, CAVE_FLOOR_ADDRESS, 1u);
         Write(&bus, NMI_FRAME_COUNTER, (uint8_t)frame);
         Write(&bus, RANDOM_INDEX, 54u);
@@ -146,7 +174,47 @@ int main(void) {
         ++checks;
     }
 
-    printf("Ancient Cave floor-entry prelude: %u cases passed (floor-99 early return and floor-1 session-child handoff across all frame bytes, 1-32 RNG draws, index wrap/refill)\n",
+    for (unsigned floor = 1u; floor < 99u; ++floor) {
+        memset(bus.bytes, 0, BUS_SIZE);
+        bus.dividend = 0u;
+        bus.quotient = 0u;
+        bus.divisor = 0u;
+        Write(&bus, CAVE_FLOOR_ADDRESS, (uint8_t)floor);
+        Write(&bus, NMI_FRAME_COUNTER, 0x1fu);
+        Write(&bus, RANDOM_INDEX, 54u);
+        for (unsigned i = 0u; i < 55u; ++i)
+            Write(&bus, RANDOM_TABLE + i, (uint8_t)(i * 7u + floor));
+        const unsigned band = (floor - 1u) / 10u;
+        for (unsigned row = 0u; row < 10u; ++row)
+            Write(&bus, 0x839f4fu + row, (uint8_t)(0x30u + row));
+
+        Lufia2CpuState cpu = {0};
+        cpu.program_bank = 0x83u;
+        cpu.data_bank = 0x7eu;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator_is_8_bit = 1u;
+        ChildTrace trace = {0};
+        const Lufia2ExecutionResult result = Lufia2AncientCaveGenerateFloor(
+            &memory, &cpu, UnexpectedChild, &trace);
+        if (result.flow != LUFIA2_EXECUTION_CHILD_UNWOUND ||
+            result.pc != 0x839f2eu || trace.calls != 1u ||
+            trace.target != 0x83b5d3u || trace.site != 0x839f2eu ||
+            trace.frame_size != 3u || Read(&bus, RANDOM_INDEX) != 31u ||
+            Read(&bus, 0x7fe697u) != (uint8_t)(0x30u + band) ||
+            bus.dividend != (uint16_t)(floor - 1u) || bus.divisor != 0x0au ||
+            Read(&bus, CAVE_FLOOR_ADDRESS) != (uint8_t)floor ||
+            cpu.data_bank != 0x7eu) {
+            fprintf(stderr,
+                    "floor band mismatch floor=%u expected-band=%u got=$%02x rng-index=$%02x flow=%u pc=$%06x child=$%06x DB=$%02x\n",
+                    floor, band, Read(&bus, 0x7fe697u), Read(&bus, RANDOM_INDEX),
+                    (unsigned)result.flow, result.pc, trace.target, cpu.data_bank);
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+
+    printf("Ancient Cave floor-entry prelude: %u cases passed (floor-99, floor-1 across all frame bytes, floors 1-98 band selection, session-child handoff, 1-32 RNG draws, index wrap/refill)\n",
            checks);
     free(bus.bytes);
     return 0;
