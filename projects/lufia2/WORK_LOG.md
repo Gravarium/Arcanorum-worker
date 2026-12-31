@@ -1,5 +1,9 @@
 # Work log
 
+## Default initializer fixture correction
+
+Traced member-unpack entry X values to inline sources `$85:B2AC,$85:B2C9,$85:B2E6,$85:B303,$85:B320,$85:B33D,$85:B35A`, a `$1D` stride. The earlier synthetic bus had no member payloads, so the identity name scan ran until an unrelated `$FF` and wrote over the stack mirror, changing the saved DB byte. Seeded seven synthetic 29-byte sources with a name terminator at offset 10 and added a DBR `$7E` postcondition to `default_records_initialize_test.c`. The focused strict-warning test passes; the aggregate passes 140 C harnesses plus resource-codec smoke (141 programs). Updated project state and the save/load report. These are synthetic payloads and do not establish the omitted retail bytes or ROM parity.
+
 ## Default initializer fixture-boundary diagnosis
 
 Revisited the temporary initializer trace. The WRAM stack-address writes came from `MemberRecordByte` during identity restoration; the synthetic harness initializes the lookup-pointer table but leaves returned member-source bytes zero-filled. Because the identity decoder scans until `$FF`, the missing source terminator is now the leading explanation for the oversized destination-field writes. This remains a fixture-defect hypothesis: the trace did not capture dynamic source/field offsets, and no original ROM is available. Updated the save/load report and project state; next step is a minimally terminated synthetic source payload plus exact argument capture. No production code changed and no test was rerun in this documentation-only update.

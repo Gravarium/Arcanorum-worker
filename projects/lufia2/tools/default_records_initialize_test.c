@@ -7,7 +7,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { BUS_SIZE = 1u << 24, DEFAULT_DATA = 0x85b2a1u, RECORD_TABLE = 0x859ebau };
+enum {
+    BUS_SIZE = 1u << 24,
+    DEFAULT_DATA = 0x85b2a1u,
+    DEFAULT_MEMBER_DATA = 0x85b2acu,
+    DEFAULT_MEMBER_SOURCE_SIZE = 0x1du,
+    DEFAULT_MEMBER_NAME_TERMINATOR = 10u,
+    RECORD_TABLE = 0x859ebau
+};
 
 static const uint16_t kPartyRecords[7] = {
     0x0badu, 0x0c6bu, 0x0d29u, 0x0de7u, 0x0ea5u, 0x0f63u, 0x1021u
@@ -134,6 +141,13 @@ int main(void) {
     Write16(&bus, DEFAULT_DATA + 9u, 0u); /* packed-item terminator */
     for (unsigned member = 0u; member < 7u; ++member)
         Write16(&bus, RECORD_TABLE + 2u * member, kPartyRecords[member]);
+    /* The default member sources are inline at $85:B2AC, each 29 bytes. */
+    for (unsigned member = 0u; member < 7u; ++member) {
+        const uint32_t source = DEFAULT_MEMBER_DATA + member * DEFAULT_MEMBER_SOURCE_SIZE;
+        for (unsigned byte = 0u; byte < DEFAULT_MEMBER_SOURCE_SIZE; ++byte)
+            Write(&bus, source + byte, 0u);
+        Write(&bus, source + DEFAULT_MEMBER_NAME_TERMINATOR, 0xffu);
+    }
 
     const Lufia2ExecutionResult result =
         Lufia2InitializeDefaultRecords(&memory, &cpu, Child, &trace);
@@ -150,6 +164,7 @@ int main(void) {
     int okay = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x81ed34u &&
         trace.count == 14u && trace.pointer_calls == 4u && trace.member_calls == 7u &&
         trace.service_calls == 3u && expected_order && cpu.stack == 0x1ff0u &&
+        cpu.data_bank == 0x7eu &&
         Read(&bus, 0x7e0a7bu) == 0u && Read(&bus, 0x7e0a7cu) == 1u &&
         Read(&bus, 0x7e0a7du) == 2u && Read(&bus, 0x7e0a7eu) == 3u &&
         Read(&bus, 0x7e0a7fu) == 0xffu && Read16(&bus, 0x7e0a80u) == 0x0badu &&
