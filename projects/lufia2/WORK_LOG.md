@@ -2236,3 +2236,8 @@ Expanded `tools/spc_progress_test.c` with a loop over every 16-bit remaining cou
 ## Refreshed Arek asset search boundary
 
 Reran `tools/scan_arek_binary_assets.py` against the pinned source checkout: 22 binary/asset files, 3,506,133 bytes, zero raw ASCII hits for `arek`, `arec`, or `daos`. A recursive workspace inventory found no `.sfc`/`.smc`; the only `.rom` suffix files are 32-byte MSU demo test fixtures under build directories. Updated the Arek evidence report and project state to capture this narrower local-evidence boundary. It does not rule out compressed strings, numeric references, unnamed graphics, or runtime-only appearances; original-ROM validation remains unavailable.
+
+
+## Host INI local-reader edge audit
+
+Expanded the host-settings report with bounded `ReadIniText` / `ReadIniBool` edge behavior from pinned `src/main.c`: 511-byte `fgets` chunks, 64-byte section storage, comment stripping, first-match/empty-value handling, fallback paths and unchecked `ferror`. Kept generic `ParseConfigFile` explicitly separate; no claim was made about its malformed-file behavior. This is source tracing, not file-system fault injection.

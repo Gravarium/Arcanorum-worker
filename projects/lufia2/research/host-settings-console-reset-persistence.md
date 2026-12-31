@@ -83,6 +83,17 @@ The generic parser, Lufia-specific read fallbacks, key-scoped write behavior, re
 
 In the desktop startup path, config.ini is created only when the file cannot be opened; an existing malformed or partial file is left in place and then read. After the generic ParseConfigFile call, Lufia applies its local visual/feature readers. ReadIniText and ReadIniBool compare section/key names case-insensitively, trim surrounding whitespace, and strip text from the first # or ; before parsing. They return the first matching key. ReadIniBool accepts 1/true/on and 0/false/off; an unknown literal, missing key, or unreadable file returns the caller-provided fallback. ReadIniText reports a match even if snprintf truncates the value to the destination buffer, so callers do not receive a truncation signal.
 
+### Local reader edge behavior
+
+The following details apply only to Lufia's `ReadIniText` / `ReadIniBool` helpers in `src/main.c`; they do not establish the behavior of the generic host `ParseConfigFile` parser:
+
+- Both readers process with `fgets` into a 512-byte array, so at most 511 input bytes are handled per call. A longer physical line is split into chunks; each later chunk is independently considered as a possible section or key line. No overlong-line rejection or drain-to-newline logic is present.
+- The section buffer is 64 bytes. A section name longer than its destination is truncated by `snprintf`; comparisons use the truncated string. Both helpers strip `#` and `;` starting at the first occurrence anywhere in a chunk, including inside what would otherwise be a value, then trim with C `isspace` on unsigned bytes. CR/LF and surrounding ASCII whitespace are therefore removed at the ends.
+- Key search returns immediately on the first case-insensitive matching section/key pair. An empty value is still a successful text match (`out` becomes empty); boolean parsing treats it as an unrecognized literal and returns the supplied fallback. Later duplicate keys are shadowed.
+- `ReadIniText` returns `false` for a null/zero-capacity output, open failure, or no match. `ReadIniBool` returns the supplied fallback on open failure, no match, or an unrecognized value. Neither helper checks `ferror` after its read loop, so an I/O error before a match is indistinguishable from end-of-file/no-match. Text output truncation still returns `true`.
+
+These are direct source-flow observations, not injected file-system tests. They describe the Lufia local readers only; the generic parser's treatment of malformed files remains a separate unresolved boundary.
+
 The local visual defaults/invalid-value outcomes are: output Vulkan off unless a compiled Vulkan build reads OutputMethod=Vulkan; VisualPreset CleanHD unless value is Original; HDMode7 2x when absent or invalid; filter off; bottom scanline hidden unless explicitly Off/0; motion interpolation off; high refresh off unless PresentRate is Display/On; PresentRateHz zero unless atof(value) yields a positive number below 1000; accepted values are rounded after multiplication by 1000, and atof's numeric-prefix behavior is not separately rejected; perspective on unless Off/0. For Lufia feature booleans, FixSoundMenu and AchievementSound default true, FrueLufia and WrathOfFoomy default false; platform.ini VSync defaults true. The full launcher-owned config schema and ParseConfigFile's malformed-value behavior are external to this local reader trace and remain open.
 
 

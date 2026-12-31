@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Audited Lufia's local INI readers at their edge boundaries: 511-byte `fgets` chunks, 64-byte section storage, comment stripping, first-match and empty-value behavior, text truncation, fallback cases, and no `ferror` distinction. The report keeps these findings separate from the still-unresolved generic host `ParseConfigFile` semantics.
 - Refreshed the Arek evidence check: the pinned asset scanner examined 22 binary/asset files (3,506,133 bytes) with no raw ASCII `arek`/`arec`/`daos` hits; recursive workspace inventory found no `.sfc`/`.smc`, only 32-byte MSU demo `.rom` fixtures. The report now records exactly what this excludes and what remains unknown. No original-ROM conclusion is claimed.
 - Expanded `spc_progress_test.c` from 12 spot checks to 65,548 checks. It now exhausts all 16-bit payload remaining counts and verifies subtraction-by-two wrap, the `remaining >= 3` pair gate, and 8-bit sequence increment-by-two wrap, alongside existing header cursor/bank cases. This tests the extracted helper only; SPC traffic/driver execution and PCM remain unverified.
 - Added `text_scene_dictionary_expand_test.c` for `$80:C9C0`. Three source-execution cases verify literal copy, minimum/maximum reference lengths, 12-bit offset masking, terminator output and CPU/stack restoration. They also reveal that the checked C routine restores X to the third reference metadata byte and the outer loop rereads it; this is source behavior, not ROM-verified format behavior.
