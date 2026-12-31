@@ -20,6 +20,10 @@ The pinned host source provides a more concrete boundary than the high-level arc
 
 The code records the protocol and bounds in the host reconstruction; no live SPC or exact-ROM transfer was performed in this workspace.
 
+## SPC ROM boot-step source harness
+
+`tools/spc_boot_step_test.c`, run by `tools/run_spc_boot_step_test.py`, includes the actual `Lufia2SpcBootStep` source and advances it against a synthetic APU-port bus. Seven checks cover stopped/unreadable holds, stack initialization, the zero-page clear boundary, `AA/BB` readiness, `CC` start request, command-address receipt/acknowledgement, and the no-block jump to the supplied entry address. The source loop decrements X from `$EF` and branches out once it reaches zero, so it clears `$01..$EF`; `$00` and `$F0..$FF` retain their seeded values. This is source behavior exercised in isolation. The test does not transfer a boot block through the complete host/guest handshake, use original SPC bytes, or validate timing and PCM.
+
 ## Validation caveat
 
 The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from the game repository, but a whole-checkout file search found no such harness here, and this checkout registers no SPC-specific CTest. A separate synthetic harness exercises the public sound header/payload progress helpers over a fake 24-bit bus. Its 65,548 checks include all 65,536 16-bit remaining counts; for each it verifies decrement-by-two wrap, the `remaining >= 3` pair-continuation gate, and 8-bit sequence increment-by-two wrap. The remaining checks cover header cursor/count progression and source-bank rollover. It does not test the SPC driver handshake, uploaded code/data, or PCM. The exact ROM/audio payload remains unavailable in this workspace.
