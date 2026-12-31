@@ -1501,8 +1501,8 @@ static int RunLongDivide(uint16_t divisor, uint16_t dividend,
     return ok;
 }
 
-static int RunLongDivideLocal(uint16_t divisor, uint16_t dividend,
-                              uint16_t expected) {
+static int RunLongDivideLocal(uint8_t local_select, uint16_t divisor,
+                              uint16_t dividend, uint16_t expected) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -1517,15 +1517,27 @@ static int RunLongDivideLocal(uint16_t divisor, uint16_t dividend,
     Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u);
     Write16(&bus, HANDLER_TABLE + 2u * 0x12u, 0xb753u);
-    /* A zero script context selects $0A80. Both battlers resolve slot zero. */
+    /* A zero script context selects $0A80. Battlers 1 and 2 resolve
+       distinct local bases at table offsets 0 and 2. */
+    Write(&bus, 0x7ff44eu, 1u);
+    Write(&bus, 0x7ff450u, 2u);
     Write16(&bus, 0x7e0a80u, 0x0200u);
-    Write16(&bus, 0x7e0215u, divisor);
-    Write16(&bus, 0x7e0217u, dividend);
+    Write16(&bus, 0x7e0a82u, 0x0300u);
+    Write16(&bus, 0x7e0a52u, local_select);
+    const uint32_t selected_base = local_select == 0u ? 0x0200u : 0x0300u;
+    const uint32_t other_base = local_select == 0u ? 0x0300u : 0x0200u;
+    Write16(&bus, 0x7e0000u + selected_base + 0x15u, divisor);
+    Write16(&bus, 0x7e0000u + selected_base + 0x17u, dividend);
+    Write16(&bus, 0x7e0000u + other_base + 0x15u, 0xaaaau);
+    Write16(&bus, 0x7e0000u + other_base + 0x17u, 0xbbbbu);
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x85b482u && Read16(&bus, 0x7e0215u) == expected &&
-        Read16(&bus, 0x7e0217u) == dividend &&
+        result.pc == 0x85b482u &&
+        Read16(&bus, 0x7e0000u + selected_base + 0x15u) == expected &&
+        Read16(&bus, 0x7e0000u + selected_base + 0x17u) == dividend &&
+        Read16(&bus, 0x7e0000u + other_base + 0x15u) == 0xaaaau &&
+        Read16(&bus, 0x7e0000u + other_base + 0x17u) == 0xbbbbu &&
         Read16(&bus, 0x7ff40eu) == 0u &&
         Read16(&bus, 0x7e00bbu) == 0x8004u &&
         Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
@@ -1533,9 +1545,11 @@ static int RunLongDivideLocal(uint16_t divisor, uint16_t dividend,
         cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
     if (!ok) {
         fprintf(stderr,
-            "battle VM local long divide failed: divisor=%u dividend=%u local0=$%04X local1=$%04X expected=$%04X cursor=$%04X\n",
-            divisor, dividend, Read16(&bus, 0x7e0215u),
-            Read16(&bus, 0x7e0217u), expected, Read16(&bus, 0x7e00bbu));
+            "battle VM local long divide failed: select=%u divisor=%u dividend=%u selected0=$%04X selected1=$%04X expected=$%04X cursor=$%04X\n",
+            local_select, divisor, dividend,
+            Read16(&bus, 0x7e0000u + selected_base + 0x15u),
+            Read16(&bus, 0x7e0000u + selected_base + 0x17u), expected,
+            Read16(&bus, 0x7e00bbu));
     }
     free(bus.bytes);
     return ok;
@@ -1937,10 +1951,11 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 771u, 0u, 255u);
     passed += (unsigned)RunLongDivide(0u, 10u, 0u, 255u);
     passed += (unsigned)RunLongDivide(3u, 20u, 1u, 6u);
-    passed += (unsigned)RunLongDivideLocal(3u, 20u, 6u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 730u) {
+    passed += (unsigned)RunLongDivideLocal(0u, 3u, 20u, 6u);
+    passed += (unsigned)RunLongDivideLocal(1u, 3u, 20u, 6u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 731u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 730u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 731u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
