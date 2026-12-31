@@ -13,8 +13,12 @@ The report records machine-level fields and branches. It does not claim exact ca
 - Repeated-rank measurement scans the sorted work words. It counts matches against the current low-byte rank, accumulates a rank-group count, records group size/row data, and stores the group's rank value. These are stored in separate per-seat arrays (`POKER_RANKS`, `POKER_ROWS`, and `POKER_VALUES`).
 - If the repeated-rank field is nonzero, the evaluator follows that branch rather than attempting straight/flush measurement. Otherwise it measures sequential low-byte ranks and matching high-byte suit values. A completed straight writes class code 4; a completed flush ORs bit 3 into the class field. The straight helper includes a special wrap check for the rank value it compares against 13 and can rewrite the work value to 14. These are observed byte values, not card-face names.
 - `Lufia2PokerClassifyHand` converts the stored group/class fields into a compact numeric sort weight and a secondary row field. The source uses separate weights for repeated-rank cases, straight, and flush combinations; without the game-facing labels for every internal class, the report leaves the numeric codes intact.
-- `Lufia2PokerRankHands` evaluates four seat entries and performs an insertion-style ordering using rank weight first and the stored high value second. It swaps the associated seat-order word with the other ranking fields. Strict lower-than comparisons leave equal rank/value entries in their prior relative order in this pass.
+- `Lufia2PokerRankHands` evaluates four seat entries with a selection-style ordering: each outer pass fixes one position and scans all later entries, swapping a better rank weight or secondary stored value directly into that position. It swaps the associated seat-order word with the ranking fields. Equal rank/value pairs are not swapped when directly compared, but a later better candidate can cross an equal pair; the overall ordering is therefore not stable.
 - The round controller branches to the tie presentation when its result accumulator is zero; otherwise it runs pot-award and replay handling. The evaluator report does not infer a player-facing tie message beyond that control-flow branch.
+
+## Hand-order source harness
+
+`tools/poker_rank_hand_order_test.c` executes the actual `Lufia2PokerRankHands` sort path with synthetic WRAM, while stubbing only its per-seat prepare/classify child calls and checking their order. Three fixtures verify descending rank/value ordering and child-call sequence (36 checks total). The first fixture starts ranks `[10,10,20,0]` with equal secondary values and ends with the two equal-rank seats reversed after rank 20 is swapped into slot 0, demonstrating that the complete pass is not stable. This confirms source behavior only; authored hand data, card distribution, and retail runtime ordering remain unverified.
 
 ## Opponent action and stake path
 
@@ -25,7 +29,7 @@ A bounded follow-up in `poker_decisions.c` connects the evaluator output to the 
 - `Lufia2PokerTakeOpponentTurn` interprets those bytes: `0` clears the opponent's active seat and increments round status; `1` accepts the current stake; `2` enters a raise path. The raise loop updates the displayed and stored stake and returns through the acceptance path. The chooser clamps its proposed stake to `99` when its 8-bit candidate reaches/exceeds that limit.
 - `Lufia2PokerMatchOpponentStake` is a separate response path after a stake change. It rechecks rank/budget, then either adds the current stake to the opponent's accepted amount or clears the opponent seat and increments round status. Its budget decision can also consume the shared random service.
 
-These routines connect hand ordering to fold/call/raise state changes. They do not prove exact probabilities or stable AI personality descriptions: random outcomes depend on the shared global RNG and prior calls, while the source table records and complete runtime sequence are unavailable.
+These routines connect hand ordering to fold/call/raise state changes. They do not prove exact probabilities or AI personality descriptions: random outcomes depend on the shared global RNG and prior calls, while the source table records and complete runtime sequence are unavailable.
 
 ## Numeric hand-classification harness
 

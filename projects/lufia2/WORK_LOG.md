@@ -2844,3 +2844,8 @@ Added `tools/field_primary_map_resource_index_test.c` to execute the actual `Luf
 ## Poker hand-classification source harness
 
 Added `tools/poker_hand_classification_test.c` and a bounded source-map report section. The harness calls actual `Lufia2PokerClassifyHand` with synthetic WRAM and verifies raw outputs for 11 states: rank-1 row branches, rank codes 2/3/4/8, value `$0E` adjustment, neighboring value `$0D`, rank-zero bypass, inactive-seat bypass, and the `$0100` completion marker for visible count 5. It passes 22 checks under strict warnings. It makes no hand-name or card-encoding claims. The full strict-warning aggregate passes 155 C harnesses plus the resource-codec smoke program (156 programs total).
+
+
+## Poker hand-order source harness
+
+Added `tools/poker_rank_hand_order_test.c` to execute the actual `Lufia2PokerRankHands` ordering loop. Three synthetic fixtures pass 36 checks for descending rank/value order and child-call sequence. The fixture `[10,10,20,0]` with equal secondary values demonstrates a non-stable result: the later rank-20 candidate swaps ahead and reverses the two rank-10 seats. Prepare/classify child routines are stubbed at their call boundary; authored hand inputs and runtime parity remain unverified. Updated the poker report and current state/coverage totals.
