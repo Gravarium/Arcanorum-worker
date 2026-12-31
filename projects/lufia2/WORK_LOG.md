@@ -1,5 +1,9 @@
 # Work log
 
+## Default initializer level-mismatch fallback integration
+
+Enabled the second actual `$81:EC56` call when `$85:C932` detects the synthetic saved-level mismatch. Updated assertions to distinguish pre-fallback decoded evidence (level 20, experience `$010000`, threshold `$000194`) from post-fallback synthetic defaults: party count 3, IDs 0–3, four default member pointers, cleared equipment, and zeroed saved experience. All four focused restore routes pass. The aggregate passes 140 C harnesses plus resource-codec smoke (141 programs). The three initializer tail services remain controlled; all member, inventory, and stats input bytes are synthetic, so this is not ROM parity.
+
 ## Default initializer in save-restore parent
 
 Replaced the `$81:EC56` pre-check stub in `save_state_restore_recovery_test.c` with actual `Lufia2InitializeDefaultRecords`; nested `$81:F7BD` and seven `$81:ED8E` children also execute actual source. Seeded the omitted `$85:B2A1` fixture payload and seven terminated inline member records so the test exercises the intended path instead of scanning through stack memory. Kept `$81:F1C5/$82:994E/$82:C261` tail services controlled during default initialization, and kept the second initializer call on mismatch fallback stubbed. The four focused restore routes pass; the aggregate passes 140 C harnesses plus resource-codec smoke (141 programs). Documented these boundaries; no retail payload or runtime parity is claimed.

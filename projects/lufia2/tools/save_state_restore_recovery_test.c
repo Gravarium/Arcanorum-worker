@@ -157,12 +157,9 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     ++trace->child_calls;
     if (target == 0x81ec56u) {
         ++trace->default_init_calls;
-        /* Exercise the pre-check initializer; keep mismatch fallback bounded. */
-        if (trace->default_init_calls == 1u) {
-            trace->initializing_defaults = 1;
-            (void)Lufia2InitializeDefaultRecords(trace->memory, cpu, Child, context);
-            trace->initializing_defaults = 0;
-        }
+        trace->initializing_defaults = 1;
+        (void)Lufia2InitializeDefaultRecords(trace->memory, cpu, Child, context);
+        trace->initializing_defaults = 0;
     } else if (target == 0x81f7bdu) {
         (void)Lufia2BattleTable9EBA(trace->memory, cpu);
     } else if (target == 0x81ed8eu) {
@@ -383,16 +380,17 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
           trace.party_total_dp_records[1] == (capsule_context == 7u ? 0x10dfu : 0x1021u) &&
           (!mismatch ||
            (trace.equipment_item_ids[0] == 5u && trace.equipment_item_ids[1] == 9u &&
-            Read16(&bus, 0x7e0badu + 0x86u) == 5u &&
-            Read16(&bus, 0x7e0badu + 0x88u) == 15u &&
-            Read16(&bus, 0x7e0c6bu + 0x86u) == 9u &&
-            Read16(&bus, 0x7e0c6bu + 0x88u) == 19u &&
             trace.mismatch_decoded_level == 20u &&
             trace.mismatch_decoded_experience == 0x010000u &&
             trace.mismatch_decoded_threshold == 0x000194u &&
             trace.restored_levels[3] == 20u &&
-            Read16(&bus, 0x7e0de7u + 0x51u) == 0x0082u &&
-            Read24(&bus, 0x7e0de7u + 0x5fu) == 0x010000u)) &&
+            (expected_fallback ||
+             (Read16(&bus, 0x7e0badu + 0x86u) == 5u &&
+              Read16(&bus, 0x7e0badu + 0x88u) == 15u &&
+              Read16(&bus, 0x7e0c6bu + 0x86u) == 9u &&
+              Read16(&bus, 0x7e0c6bu + 0x88u) == 19u &&
+              Read16(&bus, 0x7e0de7u + 0x51u) == 0x0082u &&
+              Read24(&bus, 0x7e0de7u + 0x5fu) == 0x010000u)))) &&
           trace.derived_stat_records[0] == 0x0badu &&
           trace.derived_stat_records[1] == 0x0c6bu &&
           trace.derived_stat_records[2] == 0x0d29u &&
@@ -400,11 +398,17 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
           trace.derived_stat_records[4] == 0x0ea5u &&
           trace.derived_stat_records[5] == 0x0f63u &&
           trace.derived_stat_records[6] == 0x1021u &&
-          Read(&bus, 0x7e0a7au) == 2u &&
+          Read(&bus, 0x7e0a7au) == (expected_fallback ? 3u : 2u) &&
           Read16(&bus, 0x7e0a80u) == 0x0badu &&
-          Read16(&bus, 0x7e0a82u) == 0u &&
-          Read16(&bus, 0x7e0a84u) == 0x0c6bu &&
-          Read16(&bus, 0x7e0a86u) == 0u)) &&
+          Read16(&bus, 0x7e0a82u) == (expected_fallback ? 0x0c6bu : 0u) &&
+          Read16(&bus, 0x7e0a84u) == (expected_fallback ? 0x0d29u : 0x0c6bu) &&
+          Read16(&bus, 0x7e0a86u) == (expected_fallback ? 0x0de7u : 0u) &&
+          (!expected_fallback ||
+           (Read(&bus, 0x7e0a7bu) == 0u && Read(&bus, 0x7e0a7cu) == 1u &&
+            Read(&bus, 0x7e0a7du) == 2u && Read(&bus, 0x7e0a7eu) == 3u &&
+            Read16(&bus, 0x7e0badu + 0x66u) == 0u &&
+            Read16(&bus, 0x7e0c6bu + 0x68u) == 0u &&
+            Read24(&bus, 0x7e0de7u + 0x5fu) == 0u)))) &&
         cpu.stack == 0x1ff0u &&
         cpu.data_bank == 0x7eu;
     if (!okay)
