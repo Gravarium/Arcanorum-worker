@@ -1204,3 +1204,8 @@ Extended the actual effect-flow harness with equality/mismatch cases for `$81:91
 ## Battle effect skip-argument operand
 
 Added an actual-handler check for `$81:9BA3`: the synthetic effect stream operand byte is consumed once, moving the cursor from `$8123` to `$8124`; return PC and accumulator-width restoration are verified. The broader flow harness now has nine route groups. No authored operand stream is claimed.
+
+
+## Portrait stream selection table index
+
+Added an actual-handler 18-case fixture for `$81:94C1`: all 4 target-slot indices × all 4 synthetic party IDs resolve the expected word through the active stream-base table, while selector 4 and `$80` hand off without changing the cursor. The source reads party IDs via the bank-$00 mirror at `$153D+index`, a nuance captured by the fixture. This does not identify real party/portrait table values or graphics.

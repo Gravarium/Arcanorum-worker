@@ -3179,3 +3179,8 @@ Added actual-handler conditional-field branch tests for equal and unequal field 
 ## Battle effect skip-argument fixture
 
 Verified that the effect skip-argument handler consumes one byte and advances the DP `$C3/$C4` cursor by one. Updated flow documentation. The source fixture uses synthetic stream bytes; authored data remains unknown.
+
+
+## Portrait stream selector fixture
+
+Added an 18-case test for valid selector/party-ID combinations and both rejection boundaries. The actual handler resolves the pointer from a synthetic stream-base table; party IDs are supplied through the source's bank-$00 mirror. Updated the effect VM report and coverage ledger. Original table entries/assets remain unverified.
