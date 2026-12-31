@@ -2,7 +2,7 @@
 
 ## Latest reference audit
 
-Correction from external disassembly comparison: the `$80:E5A4` table modeled locally under `EventScriptOpcode` is identified by `verdite-project/lufia-2-disasm` as the map-logic `LogicCommandTable`; its command IDs now resolve across all 191 `$00..$BE` slots, including the prior 17 comment gaps. Seven IDs have strong semantic matches to local handlers; ten map-placement/copy commands are only joined at handler-family level. Exact table pointer words and per-map runtime reachability remain unverified because the exact ROM is absent. Details: [command ID reconciliation](research/external-map-logic-reference.md) and [semantic crosswalk](research/map-logic-command-handler-crosswalk.md).
+Correction from external disassembly comparison: the `$80:E5A4` table modeled locally under `EventScriptOpcode` is identified by `verdite-project/lufia-2-disasm` as the map-logic `LogicCommandTable`; its command IDs now resolve across all 191 `$00..$BE` slots, including the prior 17 comment gaps. Seven IDs have strong semantic matches to local handlers; ten map-placement/copy commands are only joined at handler-family level. The thread-state layout at `$7F:D134/$D14C/$D15C/$D18C` also matches the external eight-thread model, and two focused timer harnesses pass 2,078 combined checks. Exact table pointer words and per-map runtime reachability remain unverified because the exact ROM is absent. Details: [command ID reconciliation](research/external-map-logic-reference.md), [semantic crosswalk](research/map-logic-command-handler-crosswalk.md), and [thread scheduler comparison](research/map-logic-thread-scheduler-crosscheck.md).
 
 ## Latest bounded work
 
