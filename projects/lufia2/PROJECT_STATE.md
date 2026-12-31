@@ -1179,3 +1179,8 @@ The ordinary yield fixture now composes actual `$81:917F` (`DELAY`) with `$81:91
 ## Battle effect repeat counter
 
 Added an actual-handler three-case test for effect repeat: count 1 decrements to zero and continues after the command; count 2 decrements to 1 and restores the loop target; count 0 underflows to `$FF` and also restores the target. It checks cursor, flags, slot X, DBR and return PC. The full synthetic C aggregate passes 180 direct + 3 dedicated + 1 codec smoke program (184 total). Authored loop conventions and nested-loop data remain unknown.
+
+
+## Battle effect jump and counted loop
+
+Added a two-route actual-handler fixture: the word JUMP replaces the DP `$C3/$C4` stream cursor with its 16-bit operand; counted LOOP_START consumes its 8-bit count, records the post-count cursor at slot offsets `+$07/+08`, and the first Repeat decrements the counter and restores that saved cursor. The uncounted REPEAT_START/REPEAT_JUMP pair is source-mapped separately at slot offset `+$05` and has not yet received an actual-handler fixture. Full strict-warning C aggregate: 181 direct + 3 dedicated + 1 resource-codec smoke (185 programs).

@@ -3154,3 +3154,8 @@ Extended the effect yield fixture to run the actual delay command first: it cons
 ## Battle effect repeat counter fixture
 
 Added three actual-source repeat cases covering final iteration, repeat-target restoration and zero-count underflow. The strict-warning aggregate passed 184 programs. Updated the effect VM report and coverage ledger; synthetic counter fixtures do not establish authored loop data.
+
+
+## Battle effect jump and counted loop
+
+Added actual-handler tests for the 16-bit stream jump and the counted LOOP_START→Repeat path. The separate uncounted REPEAT_START/REPEAT_JUMP pair is documented as a distinct cursor field at slot offset `+$05` and remains a future test gap. All 185 aggregate C programs passed.
