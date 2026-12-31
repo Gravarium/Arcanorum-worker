@@ -8,6 +8,10 @@ Added `event_center_layers_byte_wrap_test.c`, which executes the actual `$DB9D` 
 
 Added `map_area_transition_mode_test.c` around the actual `$83:B76E` helper. Six source-execution cases verify normal parameter propagation, dynamic high-nibble substitution, explicit map override and reload flags, mode-0 deferred sound gating, mode-7 child selection, and map-$F0 reload handling. The child body and map records are synthetic; the parent event operand fetch and `$80:BFAA` authored record search remain untested here.
 
+## Integrate the map exit operand and header lookup
+
+Added `event_area_transition_integration_test.c` to run the actual `$1A` handler through the actual byte reader and `$80:BFAA` record finder, then through `$83:B76E` and actor-slot restoration. A synthetic list offset/key resolves one synthetic record. The single strict-warning case passes and verifies the five child targets, destination state, script cursor, stack and DBR. This does not validate authored map header contents or a missing-key route.
+
 ## Refresh external map-logic audit handoff
 
 Updated the external map-logic reference's next-work section: the local timer/resume/dispatch comparison is already complete in `map-logic-thread-scheduler-crosscheck.md`; exact `$E5A4` pointer checking remains ROM-dependent. This prevents the project handoff from repeating a completed audit and keeps the exact missing-ROM requirement explicit.
