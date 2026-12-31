@@ -2211,3 +2211,8 @@ Reconciled the push-gate paragraph with the current fixture: it now describes el
 ## Event-script push operand contract
 
 Followed `Lufia2EventOpPushObject` through the event dispatcher and generic event-value resolver. Opcode IDs `$5A..$5D` select raw direction bytes `{4,0,2,6}`; the first following script byte is resolved through `Lufia2EventValue` and stored as the pending-object index, while the next byte is copied raw to DP `$22`. The inspected resolver substitutes global-variable operands `$A0..$BF` and slot-variable operands `$FB..$FF`; other byte values pass through as literals. Normal child return restores Y and advances the opcode; a child handoff propagates its PC. Updated the movement report. This is a static source trace and does not establish authored operands or map reachability.
+
+
+## Event push operand cursor harness
+
+Added `tools/event_push_object_operand_test.c`. Two actual-wrapper cases call `$5A` through `Lufia2EventOpPushObject`: one reads ordinary bytes; the other reads its selector from `$90:$FFFF` and the following raw byte after the Reader advances to `$91:$8000`. Both verify the resolved selector, raw DP `$22` byte, final bank/Y cursor, saved stack and the deliberate `$80:DCDA` child stack-guard handoff. This validates only operand and return-boundary state; the shared push body and authored scripts are not executed. The complete strict-warning aggregate passed all 85 C harnesses plus the resource-codec smoke program (86 programs total).
