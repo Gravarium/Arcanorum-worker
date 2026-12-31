@@ -1,5 +1,9 @@
 # Work log
 
+## Default initializer in save-restore parent
+
+Replaced the `$81:EC56` pre-check stub in `save_state_restore_recovery_test.c` with actual `Lufia2InitializeDefaultRecords`; nested `$81:F7BD` and seven `$81:ED8E` children also execute actual source. Seeded the omitted `$85:B2A1` fixture payload and seven terminated inline member records so the test exercises the intended path instead of scanning through stack memory. Kept `$81:F1C5/$82:994E/$82:C261` tail services controlled during default initialization, and kept the second initializer call on mismatch fallback stubbed. The four focused restore routes pass; the aggregate passes 140 C harnesses plus resource-codec smoke (141 programs). Documented these boundaries; no retail payload or runtime parity is claimed.
+
 ## Default initializer fixture correction
 
 Traced member-unpack entry X values to inline sources `$85:B2AC,$85:B2C9,$85:B2E6,$85:B303,$85:B320,$85:B33D,$85:B35A`, a `$1D` stride. The earlier synthetic bus had no member payloads, so the identity name scan ran until an unrelated `$FF` and wrote over the stack mirror, changing the saved DB byte. Seeded seven synthetic 29-byte sources with a name terminator at offset 10 and added a DBR `$7E` postcondition to `default_records_initialize_test.c`. The focused strict-warning test passes; the aggregate passes 140 C harnesses plus resource-codec smoke (141 programs). Updated project state and the save/load report. These are synthetic payloads and do not establish the omitted retail bytes or ROM parity.

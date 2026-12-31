@@ -29,6 +29,7 @@ typedef struct Trace {
     uint16_t expected_checksum;
     uint16_t observed_checksum;
     unsigned default_init_calls;
+    int initializing_defaults;
     unsigned checksum_calls;
     unsigned unpack_calls;
     unsigned capsule_calls;
@@ -156,6 +157,16 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     ++trace->child_calls;
     if (target == 0x81ec56u) {
         ++trace->default_init_calls;
+        /* Exercise the pre-check initializer; keep mismatch fallback bounded. */
+        if (trace->default_init_calls == 1u) {
+            trace->initializing_defaults = 1;
+            (void)Lufia2InitializeDefaultRecords(trace->memory, cpu, Child, context);
+            trace->initializing_defaults = 0;
+        }
+    } else if (target == 0x81f7bdu) {
+        (void)Lufia2BattleTable9EBA(trace->memory, cpu);
+    } else if (target == 0x81ed8eu) {
+        (void)Lufia2PartyUnpackMember(trace->memory, cpu);
     } else if (target == 0x85de6cu) {
         ++trace->checksum_calls;
         (void)Lufia2SaveRecordChecksum(trace->memory, cpu);
@@ -198,8 +209,10 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
         (void)Lufia2PartyPointersFar(trace->memory, cpu);
     } else if (target == 0x82994eu) {
-        ++trace->equipment_rebuild_calls;
-        (void)Lufia2PartyRebuildAllEquipmentStats(trace->memory, cpu, Child, context);
+        if (!trace->initializing_defaults) {
+            ++trace->equipment_rebuild_calls;
+            (void)Lufia2PartyRebuildAllEquipmentStats(trace->memory, cpu, Child, context);
+        }
     } else if (target == 0x82c515u) {
         ++trace->capsule_form_calls;
         trace->capsule_context_before_forms = Read((void *)trace->memory->context,
@@ -208,14 +221,16 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         trace->capsule_context_after_forms = Read((void *)trace->memory->context,
                                                    0x7e0a7fu);
     } else if (target == 0x82c261u) {
-        ++trace->capsule_stat_calls;
-        trace->capsule_context_before_stats = Read((void *)trace->memory->context,
-                                                    0x820a7fu);
-        (void)Lufia2CapsuleLoadStats(trace->memory, cpu);
-        trace->capsule_dp_after = (uint16_t)(Read((void *)trace->memory->context,
-                0x0000c1u) |
-            ((uint16_t)Read((void *)trace->memory->context, 0x0000c2u) << 8u));
-        trace->capsule_dbr_after = cpu->data_bank;
+        if (!trace->initializing_defaults) {
+            ++trace->capsule_stat_calls;
+            trace->capsule_context_before_stats = Read((void *)trace->memory->context,
+                                                        0x820a7fu);
+            (void)Lufia2CapsuleLoadStats(trace->memory, cpu);
+            trace->capsule_dp_after = (uint16_t)(Read((void *)trace->memory->context,
+                    0x0000c1u) |
+                ((uint16_t)Read((void *)trace->memory->context, 0x0000c2u) << 8u));
+            trace->capsule_dbr_after = cpu->data_bank;
+        }
     } else if (target == 0x82f846u) {
         ++trace->equipment_modifier_calls;
         (void)Lufia2PartyRebuildEquipmentModifiers(trace->memory, cpu, Child, context);
@@ -228,11 +243,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     } else if (target == 0x82f722u) {
         (void)Lufia2PartyAccumulateEquipmentModifiers(trace->memory, cpu);
     } else if (target == 0x81f1c5u) {
-        if (trace->equipment_item_load_calls < 4u)
-            trace->equipment_item_ids[trace->equipment_item_load_calls] =
-                Read16((Bus *)trace->memory->context, ITEM_ID);
-        ++trace->equipment_item_load_calls;
-        (void)Lufia2LoadItemRecord(trace->memory, cpu);
+        if (!trace->initializing_defaults) {
+            if (trace->equipment_item_load_calls < 4u)
+                trace->equipment_item_ids[trace->equipment_item_load_calls] =
+                    Read16((Bus *)trace->memory->context, ITEM_ID);
+            ++trace->equipment_item_load_calls;
+            (void)Lufia2LoadItemRecord(trace->memory, cpu);
+        }
     } else if (target == 0x81f4d5u) {
         if (trace->derived_stat_calls < 7u)
             trace->derived_stat_records[trace->derived_stat_calls] = cpu->x;
@@ -268,6 +285,18 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     SeedGrowthTables(&bus);
     for (unsigned member = 0u; member < 7u; ++member)
         Write16(&bus, 0x859ebau + 2u * member, kPartyRecords[member]);
+    Write(&bus, 0x85b2a1u, 3u);
+    for (unsigned slot = 0u; slot < 4u; ++slot)
+        Write(&bus, 0x85b2a2u + slot, (uint8_t)slot);
+    Write16(&bus, 0x85b2a6u, 0x1234u);
+    Write16(&bus, 0x85b2a8u, 0x5678u);
+    Write16(&bus, 0x85b2aau, 0u);
+    for (unsigned member = 0u; member < 7u; ++member) {
+        const uint32_t source = 0x85b2acu + member * 0x1du;
+        for (unsigned byte = 0u; byte < 0x1du; ++byte)
+            Write(&bus, source + byte, 0u);
+        Write(&bus, source + 10u, 0xffu);
+    }
 
     for (unsigned member = 0u; member < 7u; ++member) {
         const uint32_t record = 0x7e0000u + kPartyRecords[member];
