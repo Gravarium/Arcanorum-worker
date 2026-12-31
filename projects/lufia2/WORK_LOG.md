@@ -2157,3 +2157,7 @@ Added `battle_capsule_action_pipeline_test.c` to call `$81:AD3B` with synthetic 
 # 2026-12-30 — Battle VM coverage report correction
 
 Corrected a stale sentence in `research/battle-script-control-and-math-operands.md`: the `$14` and `$15` actual-VM fixtures were already implemented in `battle_script_vm_action_request_test.c`, and the coverage ledger already described them. Reran `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py`; all 81 strict-warning C harnesses and the resource-codec smoke program passed (82 programs). The fixtures use synthetic records and do not establish authored stat-table contents or retail script reachability.
+
+# 2026-12-30 — Battle target-average empty-group case
+
+Extended `battle_script_vm_action_request_test.c` with opcode `$13` and target mask `$00`. The actual VM consumes the one-byte destination selector, hands off at `$85:C23E` with cursor `$8003`, and leaves the selected global unchanged. The focused case is included in a fresh aggregate run: all 81 strict-warning C harnesses and the resource-codec smoke program passed (82 programs). Inputs are synthetic; no authored empty-target script occurrence is established.
