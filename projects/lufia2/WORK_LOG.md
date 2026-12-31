@@ -3070,3 +3070,7 @@ Extended `spc_pitch_output_test.c` to run all 65,536 pitch words at scale values
 ## SPC vibrato byte-pair boundaries
 
 Extended `spc_pitch_output_test.c` across all 256 vibrato values × all 256 amounts at five pitch boundaries (`$0000`, `$0100`, `$7FF0`, `$FFF0`, `$FFFF` before the base scale low-nibble clear). The expected path checks the byte-truncated doubled vibrato, 8-bit depth product, pitch high/low contribution, sign branch, and 16-bit wrap. This adds 327,680 cases; the focused pitch harness passes 722,956 total checks with the previous pitch-scale cases. Synthetic values only; this does not establish sine-table contents, authored modulation settings, or DSP audio parity.
+
+## SPC oscillator phase and depth byte domains
+
+Added direct `SpcUpdateModulation` coverage using deterministic synthetic sine bytes. The harness exhausts 256 phases × 256 speeds × both carry states at depth `$D7`, then all 256 phases × all 256 depth bytes with zero speed/carry. It checks phase byte wrap, the 7-bit table index, sign bit, carry update, and high-byte sine/depth product. These 196,608 oscillator cases bring the pitch harness to 919,564 focused checks. This establishes the tested source behavior under synthetic table data, not the retail sine table or audible modulation.

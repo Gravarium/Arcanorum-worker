@@ -182,6 +182,51 @@ int main(void) {
     failures |= !Check(OutputPitch(vars) == 0x1feeu,
                        "positive vibrato addition wraps in the 16-bit pitch domain");
 
+    for (unsigned track = 0; track < SPC_TRACK_COUNT; ++track) {
+        tracks->vibrato_amount[track] = 0u;
+        tracks->tremolo_depth[track] = 0u;
+    }
+    for (unsigned i = 0; i < 128u; ++i)
+        aram[0x437au + i] = (uint8_t)(i * 37u + 0x53u);
+    tracks->vibrato_amount[0] = 1u;
+    tracks->vibrato_depth[0] = 0xd7u;
+    for (unsigned phase = 0; phase < 256u; ++phase) {
+        for (unsigned speed = 0; speed < 256u; ++speed) {
+            for (unsigned carry = 0; carry < 2u; ++carry) {
+                tracks->vibrato_phase[0] = (uint8_t)phase;
+                tracks->vibrato_speed[0] = (uint8_t)speed;
+                tracks->vibrato_carry[0] = (uint8_t)carry;
+                SpcUpdateModulation(&driver);
+                const uint8_t sum = (uint8_t)(carry + speed);
+                const uint8_t next_phase = (uint8_t)(phase + (sum >> 1));
+                const uint8_t sine = aram[0x437au + (next_phase & 0x7fu)];
+                const uint8_t magnitude = (uint8_t)(((uint16_t)sine * 0xd7u) >> 8);
+                const uint8_t expected_value = (next_phase & 0x80u)
+                    ? (uint8_t)(magnitude | 0x80u) : magnitude;
+                failures |= !Check(tracks->vibrato_phase[0] == next_phase &&
+                                   tracks->vibrato_carry[0] == (sum & 1u) &&
+                                   tracks->vibrato_value[0] == expected_value,
+                                   "all oscillator phase/speed/carry states follow byte arithmetic");
+            }
+        }
+    }
+
+    tracks->vibrato_speed[0] = 0u;
+    tracks->vibrato_carry[0] = 0u;
+    for (unsigned phase = 0; phase < 256u; ++phase) {
+        for (unsigned depth = 0; depth < 256u; ++depth) {
+            tracks->vibrato_phase[0] = (uint8_t)phase;
+            tracks->vibrato_depth[0] = (uint8_t)depth;
+            SpcUpdateModulation(&driver);
+            const uint8_t sine = aram[0x437au + (phase & 0x7fu)];
+            const uint8_t magnitude = (uint8_t)(((uint16_t)sine * depth) >> 8);
+            const uint8_t expected_value = (phase & 0x80u)
+                ? (uint8_t)(magnitude | 0x80u) : magnitude;
+            failures |= !Check(tracks->vibrato_value[0] == expected_value,
+                               "all oscillator phase/depth states match sine scaling");
+        }
+    }
+
     tracks->vibrato_amount[0] = 0x80u;
     tracks->vibrato_phase[0] = 0x7fu;
     tracks->vibrato_carry[0] = 1u;
