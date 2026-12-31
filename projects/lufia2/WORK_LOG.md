@@ -1,5 +1,9 @@
 # Work log
 
+## Execute text party command early returns
+
+Added `text_party_command_early_return_test.c` to call the actual public text party handlers with synthetic script operands. Duplicate add and missing remove both return the next-command sentinel without changing scene/menu IDs or count, and preserve stack, program bank, and the incremented script cursor. Strict C11 warnings-as-errors compile/run passed both cases. Successful mutation/rebuild and five-slot-full behavior remain source-traced but not integrated in this harness.
+
 ## Text party command list handoff trace
 
 Mapped the add/remove command's ordering from operand fetch through the four-slot menu helper and five-slot field scene-ID list. Documented menu-child unwind, scene duplicate/miss early returns, add-slot selection, full-list slot-0 overwrite, removal compaction, and post-mutation actor-rebuild unwind. The text parent does not branch on the menu helper's carry/status before scene-list work. This is pinned-source control flow; whole-command composition, authored list values, and reachability remain unverified. No game logic changed.

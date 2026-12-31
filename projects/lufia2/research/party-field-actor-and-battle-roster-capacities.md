@@ -58,7 +58,7 @@ This report is source evidence only. It does not derive original character names
 | Remove ID present | Shifts subsequent bytes left through slot 4, writes `$FF` to slot 4, then calls the actor rebuild. |
 | Actor rebuild child unwinds | Returns the handoff after the scene-array mutation has already occurred; no rollback is present in this text handler. |
 
-The text parent does not branch on the menu helper's carry/status after that helper returns. Thus the menu helper can reject an add for its four-record capacity while the independent scene-list logic still proceeds. The five-slot-full overwrite and cross-list divergence are source-visible paths, but whether authored scripts can reach them is unknown. Existing tests cover the menu capacity/duplicate helper (411 checks) and field actor rebuild iteration (two controlled-child cases), not this entire text-command composition. No mechanics were changed.
+The text parent does not branch on the menu helper's carry/status after that helper returns. Thus the menu helper can reject an add for its four-record capacity while the independent scene-list logic still proceeds. The five-slot-full overwrite and cross-list divergence are source-visible paths, but whether authored scripts can reach them is unknown. `tools/text_party_command_early_return_test.c` additionally executes the actual public text command for duplicate-add and missing-remove cases, checking that both skip scene mutation/rebuild and preserve script cursor, stack, and bank (two cases). Successful mutation/rebuild composition and the full-list edge remain untested end-to-end. No mechanics were changed.
 
 ## Classification
 
