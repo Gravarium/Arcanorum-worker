@@ -3066,3 +3066,7 @@ Extended the same harness across all 256 pan-byte values at five boundary levels
 ## SPC pitch-scale byte and word boundaries
 
 Extended `spc_pitch_output_test.c` to run all 65,536 pitch words at scale values `$00`, `$01`, `$7F`, `$80`, `$81`, and `$FF`, covering the two special scales and nearby multiplication boundaries. It also checks all 256 scale bytes at eight pitch edges from `$0000/$0001` through `$FFF0/$FFFF`. This adds 395,264 scale/pitch cases; the focused pitch harness passes 395,276 checks total. The reference calculation uses the documented source interpretation: scale zero doubles modulo 16 bits, `$80` preserves pitch, and other scales compute `(pitch * scale) >> 7`, then clear the low nibble. All data are synthetic; this does not validate authored scale values or SPC hardware output.
+
+## SPC vibrato byte-pair boundaries
+
+Extended `spc_pitch_output_test.c` across all 256 vibrato values × all 256 amounts at five pitch boundaries (`$0000`, `$0100`, `$7FF0`, `$FFF0`, `$FFFF` before the base scale low-nibble clear). The expected path checks the byte-truncated doubled vibrato, 8-bit depth product, pitch high/low contribution, sign branch, and 16-bit wrap. This adds 327,680 cases; the focused pitch harness passes 722,956 total checks with the previous pitch-scale cases. Synthetic values only; this does not establish sine-table contents, authored modulation settings, or DSP audio parity.

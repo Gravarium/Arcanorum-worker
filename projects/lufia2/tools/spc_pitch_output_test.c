@@ -134,6 +134,34 @@ int main(void) {
         }
     }
 
+    /* Exhaust every vibrato amount/value pair at pitch under/overflow edges. */
+    static const uint16_t vibrato_pitches[] = {
+        0x0000u, 0x0100u, 0x7ff0u, 0xfff0u, 0xffffu
+    };
+    tracks->pitch_scale[0] = 0x80u;
+    for (unsigned pitch_index = 0;
+         pitch_index < sizeof(vibrato_pitches) / sizeof(vibrato_pitches[0]);
+         ++pitch_index) {
+        const uint16_t pitch = (uint16_t)(vibrato_pitches[pitch_index] & 0xfff0u);
+        SetInputPitch(vars, vibrato_pitches[pitch_index]);
+        for (unsigned raw_vibrato = 0; raw_vibrato < 256u; ++raw_vibrato) {
+            tracks->vibrato_value[0] = (uint8_t)raw_vibrato;
+            const uint8_t doubled_vibrato = (uint8_t)(raw_vibrato << 1);
+            for (unsigned amount = 0; amount < 256u; ++amount) {
+                tracks->vibrato_amount[0] = (uint8_t)amount;
+                SpcWritePitches(&driver);
+                const uint8_t depth = (uint8_t)(((uint16_t)doubled_vibrato * amount) >> 8);
+                const uint8_t low_part = (uint8_t)(((uint16_t)depth * (pitch & 0xffu)) >> 8);
+                const uint16_t delta = (uint16_t)(depth * (pitch >> 8) + low_part);
+                const uint16_t expected = (raw_vibrato & 0x80u)
+                    ? (uint16_t)(pitch - delta)
+                    : (uint16_t)(pitch + delta);
+                failures |= !Check(OutputPitch(vars) == expected,
+                                   "all vibrato byte pairs match pitch edge arithmetic");
+            }
+        }
+    }
+
     SetInputPitch(vars, 0x1000u);
     tracks->pitch_scale[0] = 0x80u;
     tracks->vibrato_amount[0] = 0x80u;
