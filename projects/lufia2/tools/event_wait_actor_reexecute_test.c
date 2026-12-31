@@ -74,17 +74,28 @@ static int CheckWait(Bus *bus, const Lufia2Memory *memory,
         first.pc == 0x80d335u && first_timer == 0x81u && first_pointer == 0x8000u &&
         first_bank == 0x80u && cpu.stack == 0x1ff0u;
 
+    const Lufia2ExecutionResult repeated = Lufia2FieldEventTimerTick(memory, &cpu);
+    const uint8_t repeat_timer = bus->bytes[EVENT_SLOT_TIMERS + event_slot];
+    const uint8_t repeat_state = bus->bytes[0x800000u + WRAM_ACTOR_STATE + actor_slot];
+    const int busy_repeated = repeated.flow == LUFIA2_EXECUTION_RETURNED &&
+        repeated.pc == 0x80cc25u && repeat_timer == 0x81u &&
+        bus->bytes[EVENT_SLOT_POINTERS + (uint32_t)event_slot * 3u] == 0x00u &&
+        bus->bytes[EVENT_SLOT_POINTERS + (uint32_t)event_slot * 3u + 1u] == 0x80u;
+
     bus->bytes[0x800000u + WRAM_ACTOR_STATE + actor_slot] = 0x04u;
     const Lufia2ExecutionResult resumed = Lufia2FieldEventTimerTick(memory, &cpu);
     const int resumed_and_ended = resumed.flow == LUFIA2_EXECUTION_RETURNED &&
         resumed.pc == 0x80cc25u && bus->bytes[EVENT_SLOT_TIMERS + event_slot] == 0u &&
         cpu.stack == 0x1ff0u && cpu.program_bank == 0x80u && cpu.data_bank == 0x80u;
-    if (!yielded || !resumed_and_ended) {
+    if (!yielded || !busy_repeated || !resumed_and_ended) {
         fprintf(stderr,
-                "FAIL case=%u op=$%02X actor=%u slot=%u first=%u/$%06X timer1=$%02X ptr1=$%04X/$%02X resumed=%u/$%06X finaltimer=$%02X S=$%04X\n",
+                "FAIL case=%u op=$%02X actor=%u slot=%u first=%u/$%06X timer1=$%02X ptr1=$%04X/$%02X repeat=%u/$%06X timer2=$%02X state2=$%02X actorstate=$%02X list=$%02X resumed=%u/$%06X finaltimer=$%02X S=$%04X\n",
                 case_number, opcode, actor_slot, event_slot, first.flow, first.pc,
-                first_timer, first_pointer, first_bank,
-                resumed.flow, resumed.pc, bus->bytes[EVENT_SLOT_TIMERS + event_slot], cpu.stack);
+                first_timer, first_pointer, first_bank, repeated.flow, repeated.pc,
+                repeat_timer, repeat_state,
+                bus->bytes[0x800000u + WRAM_ACTOR_STATE + actor_slot],
+                bus->bytes[LISTED_ACTOR_SLOTS + operand], resumed.flow, resumed.pc,
+                bus->bytes[EVENT_SLOT_TIMERS + event_slot], cpu.stack);
         return 0;
     }
     return 1;
@@ -103,7 +114,7 @@ int main(void) {
                                   0u, 0u, 3u);
     free(bus.bytes);
     if (checks != 3u) return 1;
-    printf("event actor-wait re-execution checks: %u passed (listed actor, direct actor, leader; busy yield then resume)\n",
+    printf("event actor-wait re-execution checks: %u passed (listed actor, direct actor, leader; repeated busy poll then idle resume)\n",
            checks);
     return 0;
 }
