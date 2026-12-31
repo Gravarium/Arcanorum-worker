@@ -2936,3 +2936,9 @@ Expanded `battle_capsule_effect_pause_test.c` to cross effect IDs `$FF/$72` with
 Traced the caller above `$81:B139`: `$81:B08A` treats effect ID `$72` specially, plays `$72` directly, then branches on the action-special-result byte. The nonzero branch loads result-message index `$F1F0`, sets message count one, displays it, and performs a 30-frame wait before return `$81:B0F7`; the zero branch uses `$F1E7`, adjusts the result counter, requests sound `$31`, waits 60 frames and hands off to `$81:8855`. Added `battle_capsule_effect72_result_test.c` for the nonzero branch; it passes with actual presentation logic and callback child services. This does not establish the byte's player-facing meaning or authored Capsule `$72` reachability.
 
 The strict-warning aggregate including that parent-presentation harness passes **171 direct + 3 dedicated C harnesses + 1 resource-codec smoke (175 programs total)**. The existing 42-test Python inventory/extractor suite remains unchanged by this C-only addition.
+
+## Capsule `$72` zero-result branch and counter bounds
+
+Added `battle_capsule_effect72_result_count_test.c` around the actual `$81:B08A` presentation path. With `$72` and special-result byte zero, synthetic starting counters `$0000`, `$FFFE`, and `$FFFF` produce `$0001`, `$FFFF`, and `$FFFF`. Each case checks result-state byte `$7F:F8A2=$02`, message index `$F1E7`, sound `$31`, 60 sprite/frame-input calls, boundary handoff `$81:8855`, and CPU/stack restoration. Child services are callbacks; the user-facing meanings and retail reachability remain unknown.
+
+Full strict-warning aggregate after this addition: **172 direct C harnesses + 3 dedicated C harnesses + 1 resource-codec smoke (176 programs total) passed**.
