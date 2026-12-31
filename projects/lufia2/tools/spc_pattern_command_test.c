@@ -490,6 +490,26 @@ int main(void) {
                            "out-of-range extended command leaves checked state unchanged");
     }
 
+    const uint8_t disabled_commands[] = {0xf5u, 0xf8u, 0xf9u, 0xfau};
+    for (unsigned i = 0; i < sizeof(disabled_commands); ++i) {
+        const uint8_t cursor = (uint8_t)(0xe5u + i * 3u);
+        const unsigned offset = 197u + i * 3u;
+        tracks->pattern_lo[0] = cursor;
+        vars->track_wait[0] = 0u;
+        aram[pattern + offset] = disabled_commands[i];
+        aram[pattern + offset + 1u] = 0xf3u;
+        aram[pattern + offset + 2u] = 1u;
+        SpcProcessTrackEvents(&driver, 0);
+        failures |= !Check(tracks->pattern_lo[0] == (uint8_t)(cursor + 3u) &&
+                           vars->track_wait[0] == 1u,
+                           "disabled command advances one byte before the next wait");
+        failures |= !Check(settings->echo_delay == 0x44u &&
+                           settings->echo_feedback == 0x55u &&
+                           vars->echo_phase_flags == 0x84u &&
+                           vars->track_flags[0] == 0x83u,
+                           "disabled command does not alter checked extended-command state");
+    }
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;

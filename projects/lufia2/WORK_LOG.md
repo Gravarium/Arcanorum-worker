@@ -3010,3 +3010,8 @@ Extended parser fixtures cover `$FF` subcommands 21–30 and the no-op routes 5�
 ## SPC extended-command bounds
 
 Added boundary fixtures for `$FF` subcommand values `$1F`, `$20`, and `$FF`. Since the native parser dispatches only values below `EXT_COUNT` (`$1F`), these values skip the command switch while still advancing three bytes and continuing through the next wait command. Tests verify unchanged echo, phase/track flags, and feedback DSP state. Focused SPC pattern-command checks now pass 55; the full strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). This establishes source behavior for the tested boundary values only, not authored stream presence.
+
+
+## SPC disabled command-byte route
+
+Added fixtures for pattern bytes `$F5` and `$F8–$FA`, which the source comments identify as stack-corrupting commands unused by songs. The port parser's default route advances one byte; tests confirm that it then processes the next wait and leaves sampled echo/track flags unchanged. Focused SPC command checks now pass 63; the full strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). This is a source-level behavior check, not evidence about whether retail streams contain these bytes.
