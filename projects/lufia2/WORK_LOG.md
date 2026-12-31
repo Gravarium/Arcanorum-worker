@@ -2181,3 +2181,8 @@ Followed `$83:C079` from `$83:C07B` through its shared helpers. The source store
 Follow-up added `field_push_destination_gate_test.c` for the two branches with a bounded fixture: no matching secondary actor plus destination attribute `$80` returns carry set; an active slot whose fine position rounds to the candidate tile returns carry clear. This exercises the real public validator but bypasses ground/tile validation. The fixture uses a synthetic zero-width map/index setup and does not represent an authored map.
 
 Ran the complete strict-warning aggregate after adding the fixture: all 84 C harnesses and the resource-codec smoke program passed (85 programs total).
+
+
+## Push validator metatile-attribute fixture
+
+Expanded `tools/field_push_destination_gate_test.c` from two bypass/actor cases to six calls through `$83:C079`. The synthetic fixture seeds the indirect metatile-attribute table base and uniform metatile ID 1. It checks field-attribute `$80` bypass, active slot `$1F` rejection, metatile attributes `$01` and `$09` accepted, `$07` rejected, and a field-cell collision bit rejected. Source review confirms `$83:FB71` resolves the metatile attribute; these bytes are not asserted to be authored tile IDs or retail map contents. All passing cases use equal origin/candidate heights. Height mismatch and pending-object metatile lookup remain untested. Updated the movement report, coverage ledger, and project state. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total).

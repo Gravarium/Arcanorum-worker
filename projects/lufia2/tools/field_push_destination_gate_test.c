@@ -23,7 +23,8 @@ static void Write16(Bus *bus, uint32_t address, uint16_t value) {
     Write(bus, address + 1u, (uint8_t)(value >> 8));
 }
 
-static int Run(uint8_t actor_blocks, uint8_t expected_carry) {
+static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
+               uint8_t metatile_attribute, uint8_t expected_carry) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -38,9 +39,16 @@ static int Run(uint8_t actor_blocks, uint8_t expected_carry) {
     Write(&bus, PROBE_Y, 5u);
     Write(&bus, WRAM_FIELD_SECTION_WIDTH, 0u); /* synthetic zero product */
     Write16(&bus, 0x83fb1au, 0xfb22u); /* direction 0 -> $83:FB22 (Y+1) */
+    Write16(&bus, 0x83d8a3u, 0xd8abu); /* down collision body */
     Write(&bus, 0x7f0001u, 0u); /* flat initial/candidate height */
+    Write16(&bus, WRAM_FIELD_METATILE_ATTRIBUTE_BASE, 0x3000u);
+    Write(&bus, 0x7f3001u, metatile_attribute);
     for (uint16_t cell = 0u; cell < 0x1000u; ++cell)
-        Write(&bus, WRAM_FIELD_MAP_ATTRIBUTES + cell, 0x80u);
+        Write(&bus, WRAM_FIELD_MAP_ATTRIBUTES + cell, attribute_fill);
+    for (uint16_t cell = 0u; cell < 0x1000u; ++cell) {
+        Write(&bus, 0x7f0000u + 2u * cell, 1u); /* synthetic metatile ID */
+        Write(&bus, 0x7f0001u + 2u * cell, 0u);
+    }
     if (actor_blocks) {
         Write16(&bus, 0x7e0000u | (WRAM_OBJECT_STATE + 0x1fu), 0x0080u);
         Write16(&bus, WRAM_OBJECT_FINE_X + 0x3eu, 0x0040u);
@@ -68,12 +76,16 @@ static int Run(uint8_t actor_blocks, uint8_t expected_carry) {
 }
 
 int main(void) {
-    const unsigned passed = (unsigned)Run(0u, 1u) +
-        (unsigned)Run(1u, 0u);
-    if (passed != 2u) {
-        fprintf(stderr, "push destination gate checks: %u/2 passed\n", passed);
+    const unsigned passed = (unsigned)Run(0u, 0x80u, 0u, 1u) +
+        (unsigned)Run(1u, 0x80u, 0u, 0u) +
+        (unsigned)Run(0u, 0u, 1u, 1u) +
+        (unsigned)Run(0u, 0u, 9u, 1u) +
+        (unsigned)Run(0u, 0u, 7u, 0u) +
+        (unsigned)Run(0u, 1u, 1u, 0u);
+    if (passed != 6u) {
+        fprintf(stderr, "push destination gate checks: %u/6 passed\n", passed);
         return 1;
     }
-    printf("push destination gate checks: 2 passed (attribute bypass allowed; matching secondary actor rejected)\n");
+    printf("push destination gate checks: 6 passed (attribute bypass, actor rejection, tile 1/9 acceptance, tile rejection, blocked collision)\n");
     return 0;
 }
