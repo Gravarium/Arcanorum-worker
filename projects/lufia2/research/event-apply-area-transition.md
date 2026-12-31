@@ -59,10 +59,14 @@ continuations against ROM data.
 
 `tools/event_area_transition_integration_test.c` additionally composes the
 actual `$80:E50B` event handler, `$80:E8B9` operand reader, `$80:BFAA` header
-record finder, `$83:B76E` transition helper, and actor-slot save/restore. One
-synthetic key `$03` is found through the `$7E:F006` list offset at `$F020`; the
-chosen record supplies parameters `$02`, destination `$34/$56`, and no map
-override. The test checks all five child targets in order, the prepared map,
-coordinates and reload flags, the one-byte script-cursor advance, and restored
-stack/DBR. This proves the local integration for one constructed record only;
-missing-key behavior and authored record contents remain open.
+record finder, `$83:B76E` transition helper, and actor-slot save/restore. Two
+synthetic routes pass. For matching key `$03`, the finder resolves `$F020` via
+the `$7E:F006` list offset; the record supplies parameters `$02`, destination
+`$34/$56`, and no map override. For missing key `$04`, the finder stops at an
+`$FF` record key. The `$80:E50B` handler does not branch on the finder's carry
+before calling `$83:B76E`; it consumes the terminator record's `+5..+8` bytes.
+With those synthetic bytes zero, the prepared destination map/coordinates and
+parameters are zero and reload flags become `$02` through the non-`$FF` map
+override path. Both routes check all five child targets, cursor advance and
+stack/DBR restoration. This shows local control flow only; authored terminator
+payload and missing-key reachability are unknown.

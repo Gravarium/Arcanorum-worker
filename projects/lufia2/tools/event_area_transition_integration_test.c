@@ -81,21 +81,25 @@ static uint8_t child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 
-int main(void) {
+static int run_case(uint8_t key, uint8_t record_key,
+                    uint8_t parameters, uint8_t x, uint8_t y,
+                    uint8_t map_override, uint8_t expected_map,
+                    uint8_t expected_x, uint8_t expected_y,
+                    uint8_t expected_parameters, uint8_t expected_reload) {
     TestBus bus = {0};
     bus.bytes = calloc(BUS_SIZE, 1u);
     if (!bus.bytes)
-        return 2;
+        return 0;
     Lufia2Memory memory = {read_byte, write_byte, &bus, NULL, NULL};
     bus.memory = &memory;
 
-    bus.bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = HEADER_KEY;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = key;
     Write16Long(&memory, 0x7ef006u, HEADER_OFFSET);
-    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET] = HEADER_KEY;
-    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 5u] = 0x02u;
-    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 6u] = 0x34u;
-    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 7u] = 0x56u;
-    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 8u] = 0xffu;
+    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET] = record_key;
+    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 5u] = parameters;
+    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 6u] = x;
+    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 7u] = y;
+    bus.bytes[0x7e0000u + 0xf000u + HEADER_OFFSET + 8u] = map_override;
     bus.bytes[0x7e0000u + 0x05acu] = 0x04u;
 
     Lufia2CpuState cpu;
@@ -114,27 +118,38 @@ int main(void) {
         result.pc == 0x80cc35u && cpu.y == SCRIPT_START + 1u &&
         cpu.stack == 0x1ff0u && cpu.data_bank == SCRIPT_BANK &&
         bus.calls == 5u &&
-        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_MAP] == 0x04u &&
-        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_X] == 0x34u &&
-        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_Y] == 0x56u &&
-        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_PARAMETERS] == 0x02u &&
-        bus.bytes[0x7e0000u + WRAM_FIELD_RELOAD_FLAGS] == 0x06u;
+        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_MAP] == expected_map &&
+        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_X] == expected_x &&
+        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_Y] == expected_y &&
+        bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_PARAMETERS] == expected_parameters &&
+        bus.bytes[0x7e0000u + WRAM_FIELD_RELOAD_FLAGS] == expected_reload;
     for (unsigned i = 0u; i < 5u; ++i)
         ok = ok && bus.targets[i] == expected[i];
     if (!ok) {
         fprintf(stderr,
-                "area transition integration flow=%u pc=$%06X Y=$%04X S=$%04X DB=$%02X calls=%u dest=$%02X/$%02X/$%02X/%02X reload=$%02X\n",
-                (unsigned)result.flow, result.pc, cpu.y, cpu.stack,
-                cpu.data_bank, bus.calls,
+                "area transition key=$%02X record=$%02X flow=%u pc=$%06X Y=$%04X S=$%04X DB=$%02X calls=%u dest=$%02X/$%02X/$%02X/%02X reload=$%02X\n",
+                key, record_key, (unsigned)result.flow, result.pc, cpu.y,
+                cpu.stack, cpu.data_bank, bus.calls,
                 bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_MAP],
                 bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_X],
                 bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_Y],
                 bus.bytes[0x7e0000u + WRAM_FIELD_DESTINATION_PARAMETERS],
                 bus.bytes[0x7e0000u + WRAM_FIELD_RELOAD_FLAGS]);
-        free(bus.bytes);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
+int main(void) {
+    const int found = run_case(HEADER_KEY, HEADER_KEY, 0x02u, 0x34u, 0x56u,
+                               0xffu, 0x04u, 0x34u, 0x56u, 0x02u, 0x06u);
+    const int missing = run_case(0x04u, 0xffu, 0x00u, 0x00u, 0x00u,
+                                 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x02u);
+    if (!found || !missing) {
+        fprintf(stderr, "event $1A exit integration: found=%d missing=%d\n",
+                found, missing);
         return 1;
     }
-    printf("event $1A exit integration: 1 passed (operand, $80:BFAA header search, $83:B76E prepare, five child routes)\n");
-    free(bus.bytes);
+    puts("event $1A exit integration: 2 passed (matching key and $FF terminator miss, operand/header search/transition)");
     return 0;
 }
