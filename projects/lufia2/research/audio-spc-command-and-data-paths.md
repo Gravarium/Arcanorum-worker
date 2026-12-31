@@ -52,6 +52,8 @@ The host upload source and the rebuilt SPC receiver establish an end-to-end comm
 
 This ties header interpretation, instrument/directory setup, payload transport, and completion together across host and SPC source. It does not validate the available bank-$98 resource table or any sound bytes against an exact ROM, and no live SPC transfer or audio output was exercised.
 
+`tools/spc_sample_upload_receiver_test.c` executes the actual public `Lufia2SpcDriverRun` receiver for command `$14` with synthetic CPU ports and ARAM. It sends an eight-byte header (length 4, loop 1, four instrument bytes), two payload pairs, and the final `$2143=$FF` marker, then verifies the instrument at slot 2, directory entry 2, allocation end `$3004`, payload bytes at `$3000`, and completion acknowledgement (11 checks). The fixture calls `Lufia2SpcDriverStart` for initialization and clears its queued startup sequence to isolate command `$14`; it models the host wire protocol manually rather than executing the host sender, and does not test SPC startup, timing, ROM data, DSP audio, or cross-implementation parity.
+
 ## Open work
 
 - The host-to-SPC sample header and payload path is now joined above; remaining source gaps are authored resource bytes, full sound request inventory from ROM-backed data, and runtime/PCM comparison.

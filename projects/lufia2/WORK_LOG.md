@@ -2859,3 +2859,8 @@ Extended `battle_script_vm_action_request_test.c` with two end-to-end synthetic 
 ## Host-to-SPC sample upload join
 
 Joined the host resource slot path (`$14` request, eight-byte header, paired payload) with the rebuilt SPC receiver. Source confirms the header's first four bytes decode sample length/loop, the last four bytes populate the current instrument record, directory allocation starts at the current sample end, and payload bytes advance the transfer cursor until the host writes `$FF` to `$2143`. Added this cross-layer contract to the audio report and updated the project state. Resource bytes and live/PCM parity remain unverified because no exact ROM or SPC reference run is available in this workspace.
+
+
+## SPC command `$14` receiver harness
+
+Added `tools/spc_sample_upload_receiver_test.c` to execute `Lufia2SpcDriverRun` against synthetic CPU/APU ports and ARAM. The 11 checks cover command acknowledgement, the eight-byte header countdown, instrument bytes, directory start/loop and allocation advance, two payload pairs, end marker, and completion. Startup work is cleared after `Lufia2SpcDriverStart` so the fixture isolates `$14`; the host protocol is driven manually and the real host sender, authored resources, SPC timing, and PCM are not tested. Refreshed the strict-warning aggregate to 157 harnesses plus resource smoke (158 C programs total).
