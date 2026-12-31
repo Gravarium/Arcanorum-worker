@@ -25,7 +25,7 @@ typedef struct Calls {
     unsigned sprites;
     unsigned frames;
     uint8_t popup_args[2];
-    uint8_t effect_arg;
+    uint8_t effect_args[2];
 } Calls;
 
 static uint8_t Read(void *context, uint32_t address) {
@@ -47,7 +47,8 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
             calls->popup_args[calls->popups] = (uint8_t)cpu->accumulator;
         ++calls->popups;
     } else if (target == EFFECT) {
-        calls->effect_arg = (uint8_t)cpu->accumulator;
+        if (calls->effects < 2u)
+            calls->effect_args[calls->effects] = (uint8_t)cpu->accumulator;
         ++calls->effects;
     } else if (target == SPRITES) {
         ++calls->sprites;
@@ -61,11 +62,11 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 }
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory, uint8_t effect_id,
-                   int expect_pause) {
-    Calls calls = {0u, 0u, 0u, 0u, {0u, 0u}, 0u};
+                   uint8_t target_count, int expect_pause) {
+    Calls calls = {0u, 0u, 0u, 0u, {0u, 0u}, {0u, 0u}};
     Lufia2CpuState cpu = {0};
     bus->bytes[EFFECT_ID] = effect_id;
-    bus->bytes[TARGET_COUNT] = 0u;
+    bus->bytes[TARGET_COUNT] = target_count;
     bus->bytes[FRAME_MARKER] = 0u;
     cpu.program_bank = 0x81u;
     cpu.data_bank = 0x97u;
@@ -76,19 +77,22 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory, uint8_t effect_id,
         memory, &cpu, Child, &calls);
     const unsigned expected_sprites = expect_pause ? 60u : 0u;
     const unsigned expected_frames = expect_pause ? 60u : 0u;
+    const unsigned expected_effects = (target_count ? 1u : 0u) +
+        (expect_pause ? 0u : 1u);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x81b173u && calls.popups == 2u &&
         calls.popup_args[0] == 1u && calls.popup_args[1] == 3u &&
-        calls.effects == (expect_pause ? 0u : 1u) &&
+        calls.effects == expected_effects &&
         calls.sprites == expected_sprites && calls.frames == expected_frames &&
-        (expect_pause || calls.effect_arg == effect_id) &&
+        (!target_count || calls.effect_args[0] == 0x9au) &&
+        (expect_pause || calls.effect_args[target_count ? 1u : 0u] == effect_id) &&
         bus->bytes[FRAME_MARKER] == (expect_pause ? 0xffu : 0u) &&
         cpu.program_bank == 0x81u && cpu.data_bank == 0x97u &&
         cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit == 1u &&
         cpu.index_is_8_bit == 0u && cpu.direct_page == 0u;
     if (!ok)
-        fprintf(stderr, "FAIL effect=$%02X pause=%d result=%u/$%06X popups=%u effects=%u sprites=%u frames=%u stack=$%04X\n",
-            effect_id, expect_pause, result.flow, result.pc, calls.popups,
+        fprintf(stderr, "FAIL effect=$%02X targets=%u pause=%d result=%u/$%06X popups=%u effects=%u sprites=%u frames=%u stack=$%04X\n",
+            effect_id, target_count, expect_pause, result.flow, result.pc, calls.popups,
             calls.effects, calls.sprites, calls.frames, cpu.stack);
     return ok;
 }
@@ -99,14 +103,16 @@ int main(void) {
         return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
-    checks += (unsigned)RunCase(&bus, &memory, 0xffu, 1);
-    checks += (unsigned)RunCase(&bus, &memory, 0x72u, 0);
+    checks += (unsigned)RunCase(&bus, &memory, 0xffu, 0u, 1);
+    checks += (unsigned)RunCase(&bus, &memory, 0x72u, 0u, 0);
+    checks += (unsigned)RunCase(&bus, &memory, 0xffu, 2u, 1);
+    checks += (unsigned)RunCase(&bus, &memory, 0x72u, 2u, 0);
     free(bus.bytes);
-    if (checks != 2u) {
-        fprintf(stderr, "Capsule action-effect checks: %u/2 passed\n", checks);
+    if (checks != 4u) {
+        fprintf(stderr, "Capsule action-effect checks: %u/4 passed\n", checks);
         return 1;
     }
-    puts("Capsule action-effect checks: 2 passed (FF pause vs effect ID)");
+    puts("Capsule action-effect checks: 4 passed (target-count branch, FF pause vs effect ID)");
     return 0;
 }
 

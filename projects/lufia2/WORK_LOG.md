@@ -2926,3 +2926,7 @@ Added `map_logic_call_return_test.c` around the real field-script dispatcher and
 ## Capsule action-effect sentinel handoff
 
 Extended the Capsule action audit through the actual shared `$81:B139` effect runner. The Capsule handler maps a zero lookup high byte to `$FF`; nonzero tested values `$01/$72/$F0` pass through. The shared runner uses `$FF` to skip its ordinary effect child and perform 60 sprite/frame-input iterations, writing `$FF` to frame marker `$7E:12F3`; a non-`$FF` ID calls the effect child. Added `battle_capsule_effect_pause_test.c`; with target count zero, its synthetic `$FF` and `$72` cases pass, including popup order/arguments and caller CPU/stack state. Child services are callbacks; authored table values, target-present entry, retail reachability, and visible timing remain unverified. The full strict-warning aggregate passes **170 direct harnesses + 3 dedicated harnesses + 1 resource-codec smoke (174 programs total)**.
+
+## Capsule action-effect target-count follow-up
+
+Expanded `battle_capsule_effect_pause_test.c` to cross effect IDs `$FF/$72` with target counts 0/2. The actual shared runner calls effect `$9A` first for a nonzero target count, then enters the 60-frame `$FF` pause or calls the selected effect ID. All **4 cases** pass. Re-ran the complete strict-warning aggregate after this expansion: **170 direct + 3 dedicated C harnesses + resource-codec smoke, 174 programs total**.
