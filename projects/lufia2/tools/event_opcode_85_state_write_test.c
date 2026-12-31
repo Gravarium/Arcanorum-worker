@@ -157,8 +157,14 @@ static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
     bus->bytes[OPCODE_TABLE + 2u * 0x85u + 1u] = (uint8_t)(HANDLER_85 >> 8u);
     WriteWord(bus, OPCODE_TABLE, HANDLER_END);
     WriteWord(bus, 0x7ef022u, list);
-    bus->bytes[VALUE_GLOBALS] = (uint8_t)(0x20u + actor_id);
-    for (unsigned id = 0u; id < 128u; ++id) {
+    const uint8_t actor_selector = actor_id < 128u
+        ? (uint8_t)(0x20u + actor_id)
+        : actor_id < 160u ? (uint8_t)(0xa0u + actor_id - 128u)
+                          : (uint8_t)(0xc0u + actor_id - 160u);
+    bus->bytes[VALUE_GLOBALS] = operand == 0xa0u ? actor_selector : 0u;
+    if (operand == 0xa0u && actor_selector >= 0xa0u && actor_selector <= 0xbfu)
+        bus->bytes[VALUE_GLOBALS + actor_selector - 0xa0u] = actor_selector;
+    for (unsigned id = 0u; id < 192u; ++id) {
         const uint16_t record = (uint16_t)(list + id * 3u);
         bus->bytes[0x7ef000u + record] = (uint8_t)id;
         bus->bytes[0x7ef000u + record + 1u] =
@@ -228,18 +234,22 @@ int main(void) {
         }
         checks += 2u;
     }
-    for (unsigned actor_id = 0u; actor_id < 128u; ++actor_id) {
+    for (unsigned actor_id = 0u; actor_id < 192u; ++actor_id) {
         const uint8_t x = (uint8_t)(actor_id * 37u + 0x81u);
         const uint8_t y = (uint8_t)(actor_id * 53u + 0x7fu);
         const uint8_t trailing = (uint8_t)(actor_id * 19u + 0xa5u);
-        if (!RunActorCase(&bus, &memory, (uint8_t)actor_id,
-                          (uint8_t)(0x20u + actor_id), x, y, trailing) ||
+        const uint8_t actor_operand = actor_id < 128u
+            ? (uint8_t)(0x20u + actor_id)
+            : actor_id < 160u ? 0u : (uint8_t)(0xc0u + actor_id - 160u);
+        if (((actor_id < 128u || actor_id >= 160u) &&
+             !RunActorCase(&bus, &memory, (uint8_t)actor_id,
+                           actor_operand, x, y, trailing)) ||
             !RunActorCase(&bus, &memory, (uint8_t)actor_id, 0xa0u,
                           x, y, trailing)) {
             free(bus.bytes);
             return 1;
         }
-        checks += 2u;
+        checks += actor_id < 128u || actor_id >= 160u ? 2u : 1u;
     }
     printf("event $85 state-write checks: %u passed (current-slot, point, and actor positions)\n",
            checks);

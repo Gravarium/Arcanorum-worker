@@ -4,6 +4,12 @@
 
 The `$85` VM harness now initializes DP actor-slot `$A7` through its canonical `$7E:00A7` WRAM mirror. The prior zero-filled fixture also behaved as slot zero, but its write targeted the noncanonical bus address `$00:00A7`; correcting it makes the fixture's intent explicit. The focused `$85` test (591 cases) and full strict-warning aggregate (147 harnesses plus resource smoke, 148 programs) pass. No game-source code changed.
 
+## `$85` slot-selector source resolution chain
+
+Traced the operand path before adding more local-selector fixtures. `$85` calls `$80:E9ED` (value resolution) and `$80:EA09` (position resolution); the former can resolve `$FC..$FF` into a slot value and then resolve a returned `$A0..$BF` through the global table, while the latter resolves the result again before choosing current slot, point, or actor. `$FF` reaches the adjacent slot-X array in the first resolver. Added the concrete source contract and test limits to the field VM report. No new runtime claims or test cases were added; the 591-case `$85` harness and 148-program aggregate remain the latest passing runs.
+
+Extended the `$85` synthetic actor-list sweep to all 192 list keys `$00..$BF`. Direct operands `$20..$9F` cover keys `$00..$7F`; `$C0..$DF` cover `$A0..$BF`; the middle keys `$80..$9F` are reached through the `$A0` global-value selector with a controlled second lookup. The focused harness now passes 687 cases and the full aggregate passes 147 harnesses plus resource smoke (148 programs). The two-stage slot-local `$FC..$FF` chain remains explicitly unverified.
+
 ## Field numeric actor opcode `$85`
 
 Extended `tools/event_opcode_85_state_write_test.c` through the actual field VM to cover current-slot positions, all 27 direct point operands `$E0..$FA` plus global-value-indirected inputs, and all 128 direct actor IDs `$20..$9F` plus global-value-indirected inputs against synthetic actor-list records. The harness now passes 591 checks, including every byte copied to `$7E:05BF`, coordinate boundaries, stair-reset state, and VM return state. The full strict-warning aggregate also passed: 147 harnesses plus resource smoke (148 programs). Slot-local indirection, authored event data, ROM behavior, and the semantic meaning of `$05BD..$05BF` remain open.
