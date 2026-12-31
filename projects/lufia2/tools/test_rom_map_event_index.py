@@ -43,8 +43,15 @@ class RomMapEventIndexTests(unittest.TestCase):
         self.assertEqual(row["map_parameter"], 0x4567)
         self.assertEqual(row["header_pointer"], 0xABCD)
         self.assertEqual(row["header_bank"], 0x96)
-        self.assertEqual(row["primary_resource_id"], 0x126)
+        self.assertEqual(row["primary_resource_id"], 0x8C)
         self.assertEqual(row["second_resource_id"], 0x163)
+
+    def test_primary_resource_is_original_map_id_plus_three_f(self):
+        rom = bytes(ROM_BYTES)
+        for map_id, expected in ((0, 0x03F), (0x4D, 0x08C), (0xE7, 0x126),
+                                 (0xEB, 0x12A), (0xFF, 0x13E)):
+            with self.subTest(map_id=map_id):
+                self.assertEqual(map_row(rom, map_id)["primary_resource_id"], expected)
 
     def test_missing_event_base_sentinel_and_header_normalization(self):
         rom = bytearray(ROM_BYTES)

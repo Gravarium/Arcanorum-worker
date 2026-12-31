@@ -86,7 +86,7 @@ def map_row(rom: bytes, map_id: int) -> dict[str, Any]:
         "header_table_entry": f"CF:{header_entry:04X}",
         "header_pointer": header_pointer,
         "header_bank": header_bank,
-        "primary_resource_id": map_id * 3 + 0x3F,
+        "primary_resource_id": map_id + 0x3F,
         "second_section_gate": section_gate,
         "second_section_flag_index": section_flag_index if section_gate else None,
         "second_section_flags": section_flags,
