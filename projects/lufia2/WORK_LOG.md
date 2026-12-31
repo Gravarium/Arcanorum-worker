@@ -2173,3 +2173,7 @@ Added `field_direction_collision_test.c` for the four directional collision rout
 Added `field_height_probe_test.c` for the lower-height diagonal helpers. Six strict-warning source-execution cases verify right-down/left-down/three-down coordinate offsets, the early `$03` and direct-page scratch matches, and the final height filter where 8/9 leave carry clear and 7 sets carry. The `$83:F988` / `$83:FB71` children return fixture values, so no map lookup or authored terrain meaning is claimed. Updated movement report, coverage, project state, and README index.
 
 Reran the full strict-warning C aggregate after adding the fixture: all 83 C harnesses and the resource-codec smoke program passed (84 programs total).
+
+# 2026-12-30 — Push destination validator source trace
+
+Followed `$83:C079` from `$83:C07B` through its shared helpers. The source stores the original height in DP `$56`, steps the candidate, scans 32 active secondary-actor slots using state bit `$80` and fine-coordinate >>4 comparisons, then checks the field attribute bit `$80`. If ground validation runs, it calls the blocked-step helper, advances again, checks map tile values `$09/$01` and optional pending-object tiles, and finally allows only candidate height equal to the saved origin height. This is source-level flow only: semantic names, authored table rows, and integration behavior remain unverified. No harness was added because the path needs a jointly seeded actor/map/pending-object fixture.
