@@ -1164,3 +1164,8 @@ Extended the prompt-tick harness to nine scenarios. Newly pressed A (`$80`) and 
 ## Exhaustive dialogue timer byte-domain check
 
 The prompt tick fixture now covers every timer/elapsed byte pair (65,536 combinations) by calling the actual handler and checking elapsed mutation, expected wait-versus-close result, stack and program-bank return. Timer zero preserves elapsed and waits absent a matching newly pressed button; nonzero timers increment modulo 256 and take the source comparison branch. Separate fixtures check A/L acceptance and X rejection. The dedicated harness reports 10 groups passed; the full aggregate passed 182 programs. This exhausts this handler's byte-domain decision table only; it does not establish authored timer values, scripts, or original runtime data.
+
+
+## Battle effect yield boundary
+
+Added `tools/battle_effect_yield_test.c` with two actual-handler cases. It verifies resume cursor save from DP `$C3`, reload delay to frame timer, accumulator composition, DBR restoration and opcode-call-frame drop returning to `$81:8C59`; the zero-delay fixture also preserves timer zero. Full synthetic C aggregate: 179 direct harnesses + 3 dedicated runners + resource-codec smoke, 183 programs total. Authored effect operands, command table contents and original visual timing remain open without ROM data.

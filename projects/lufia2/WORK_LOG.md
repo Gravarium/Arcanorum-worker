@@ -3139,3 +3139,8 @@ Added actual-handler cases for the zero-timer input branch: held and newly press
 ## Exhaustive prompt timer byte pairs
 
 Added an all-pairs actual-handler loop for timer and elapsed bytes (65,536 input pairs). It verifies 8-bit elapsed progression, zero-timer behavior, wait/close selection, and return state. The dedicated harness reports 10 groups passed and the full synthetic C aggregate remains green at 182 programs. Updated dialogue coverage/report with the bounded scope and synthetic-data limitation.
+
+
+## Battle effect yield handler fixture
+
+Added two direct actual-source tests for the effect VM yield handler: ordinary delay reload and zero delay with a `$FFFF` cursor. Both confirm resume pointer, timer field, accumulator, DBR and stack landing. The strict-warning C aggregate passed 183 programs. Updated the effect VM report and coverage ledger; authored data/runtime timing remain unverified.

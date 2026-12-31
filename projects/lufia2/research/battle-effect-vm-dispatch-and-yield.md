@@ -28,6 +28,8 @@ Actor command handlers add stationary and moving actor presets: default, half-tu
 
 The yield handler stores the already-advanced stream pointer back at slot offset `+3`, copies the reload delay at `+2` into the frame timer at `+1`, drops the current command call frame, and returns to the effect frame loop. On subsequent passes, the slot timer is decremented; the command stream resumes when the timer reaches zero. The top-level effect loop visits script slots before actor slots, then executes upload/render changes. This establishes slot scheduling order and cursor persistence, but not a fixed visual duration without actual per-slot delay values and outer battle-loop timing.
 
+`tools/battle_effect_yield_test.c` calls the actual `$81:9169` yield handler. Two synthetic cases verify that the long-pointer cursor at DP `$C3/$C4` is copied into the slot resume word at `+$03`, reload delay at `+$02` is copied into frame timer at `+$01`, A is composed from the cursor high byte and delay, and the opcode JSR frame is dropped before returning to `$81:8C59`. The ordinary case uses delay 5 over timer 9; a zero-delay case uses stream `$FFFF` and confirms timer zero is retained. DBR and stack return are checked. The selected script slot and stream pointer are fixtures; no authored effect stream or visual frame is inferred.
+
 Repeat state is kept in slot offsets `+7` (count) and `+8` (target pointer). The repeat handler decrements the byte count; while the result is nonzero it restores the stream pointer from `+8`, otherwise it continues after the command. No script data was available to validate count conventions or nested-loop use.
 
 ## Root stream lifetime and active-effect count
