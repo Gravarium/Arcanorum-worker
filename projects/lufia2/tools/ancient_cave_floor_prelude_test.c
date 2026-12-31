@@ -1,0 +1,112 @@
+#include "lufia2/ancient_cave.h"
+#include "lufia2/execution.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum {
+    BUS_SIZE = 1u << 24,
+    CAVE_FLOOR_ADDRESS = 0x7fe696u,
+    RANDOM_TABLE = 0x800521u,
+    RANDOM_INDEX = 0x800559u,
+    NMI_FRAME_COUNTER = 0x000040u,
+    FIELD_MAP_ID = 0x7e05acu,
+    FIELD_DESTINATION_X = 0x7e05b0u,
+    FIELD_DESTINATION_Y = 0x7e05b1u,
+    FIELD_DESTINATION_PARAMETERS = 0x7e05b2u,
+    FIELD_MAP_FLAGS = 0x7e05b6u
+};
+
+typedef struct TestBus {
+    uint8_t *bytes;
+} TestBus;
+
+static uint32_t CanonicalAddress(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint32_t bank = address >> 16u;
+    const uint32_t offset = address & 0xffffu;
+    if ((bank <= 0x3fu || (bank >= 0x80u && bank <= 0xbfu)) && offset < 0x2000u)
+        return 0x7e0000u | offset;
+    return address;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    TestBus *bus = context;
+    return bus->bytes[CanonicalAddress(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    TestBus *bus = context;
+    bus->bytes[CanonicalAddress(address)] = value;
+}
+
+static uint8_t UnexpectedChild(void *context, Lufia2CpuState *cpu,
+                               uint32_t target, uint32_t site,
+                               uint8_t frame_size) {
+    unsigned *calls = context;
+    (void)cpu;
+    (void)target;
+    (void)site;
+    (void)frame_size;
+    ++*calls;
+    return 0u;
+}
+
+int main(void) {
+    TestBus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes)
+        return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    unsigned checks = 0u;
+
+    for (unsigned frame = 0u; frame < 256u; ++frame) {
+        memset(bus.bytes, 0, BUS_SIZE);
+        Write(&bus, CAVE_FLOOR_ADDRESS, 99u);
+        Write(&bus, NMI_FRAME_COUNTER, (uint8_t)frame);
+        Write(&bus, RANDOM_INDEX, 54u);
+        for (unsigned i = 0u; i < 55u; ++i)
+            Write(&bus, RANDOM_TABLE + i, (uint8_t)(i * 17u + frame));
+        Write(&bus, FIELD_MAP_FLAGS, 0x21u);
+
+        Lufia2CpuState cpu = {0};
+        cpu.program_bank = 0x83u;
+        cpu.data_bank = 0x7eu;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator_is_8_bit = 1u;
+        unsigned child_calls = 0u;
+        const Lufia2ExecutionResult result = Lufia2AncientCaveGenerateFloor(
+            &memory, &cpu, UnexpectedChild, &child_calls);
+        const unsigned draws = (frame & 0x1fu) + 1u;
+        const uint8_t expected_index = (uint8_t)((54u + draws) % 55u);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED ||
+            result.pc != 0x839ea1u || child_calls != 0u ||
+            Read(&bus, RANDOM_INDEX) != expected_index ||
+            Read(&bus, CAVE_FLOOR_ADDRESS) != 99u ||
+            Read(&bus, FIELD_DESTINATION_X) != 0x0bu ||
+            Read(&bus, FIELD_DESTINATION_Y) != 0x2eu ||
+            Read(&bus, FIELD_DESTINATION_PARAMETERS) != 0x40u ||
+            Read(&bus, FIELD_MAP_ID) != 0xf1u ||
+            Read(&bus, FIELD_MAP_FLAGS) != 0x20u ||
+            cpu.stack != 0x1ff0u || cpu.data_bank != 0x7eu) {
+            fprintf(stderr,
+                    "floor-99 prelude mismatch frame=$%02x draws=%u index=$%02x expected=$%02x floor=%u dest=%02x/%02x/%02x low=%02x/%02x/%02x map=%02x flags=%02x flow=%u pc=$%06x children=%u DB=$%02x S=$%04x\n",
+                    frame, draws, Read(&bus, RANDOM_INDEX), expected_index,
+                    Read(&bus, CAVE_FLOOR_ADDRESS), Read(&bus, FIELD_DESTINATION_X),
+                    Read(&bus, FIELD_DESTINATION_Y),
+                    Read(&bus, FIELD_DESTINATION_PARAMETERS), Read(&bus, 0x05b0u),
+                    Read(&bus, 0x05b1u), Read(&bus, 0x05b2u), Read(&bus, FIELD_MAP_ID),
+                    Read(&bus, FIELD_MAP_FLAGS), (unsigned)result.flow, result.pc, child_calls,
+                    cpu.data_bank, cpu.stack);
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+
+    printf("Ancient Cave floor-entry prelude: %u frame-byte cases passed (1-32 RNG draws, index wrap/refill, floor-99 return)\n",
+           checks);
+    free(bus.bytes);
+    return 0;
+}

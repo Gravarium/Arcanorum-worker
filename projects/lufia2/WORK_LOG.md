@@ -1,5 +1,9 @@
 # Work log
 
+## Ancient Cave floor-entry RNG prelude
+
+Added `tools/ancient_cave_floor_prelude_test.c` around actual `$83:9E31`. All 256 DP `$40` bytes at floor 99 verify `(frame & $1F)+1` main-RNG calls via index advancement, including refill from starting index 54; the early map `$F1` destination, cleared map-flag bit 0, no-child return, S, and DBR are checked. Focused 256-case test passes. This is a synthetic floor-99 prelude check, not a complete generated-floor or ROM runtime test. Updated the Ancient Cave report, coverage ledger, and project state.
+
 ## Default initializer tail-service integration
 
 Removed the remaining three callback stubs from the default-initializer paths in `save_state_restore_recovery_test.c`. `$81:F1C5` now executes the item-record loader; `$82:994E` executes full equipment/stat rebuilding and nested slot/item/modifier children; `$82:C261` executes Capsule-stat loading. Added separate counters to assert each service runs once per initializer invocation, both pre-check and mismatch-fallback. The four focused routes pass; the full aggregate passes 140 C harnesses plus resource-codec smoke (141 programs). `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` also passes. All data tables and default bytes remain synthetic; this is composition evidence, not original-ROM parity.

@@ -133,7 +133,7 @@ The `$83:9E31` floor entry performs a random-byte prelude before its floor-99 (`
 
 For ordinary floors, the entry then selects floor-band parameters and header/music fields, may issue a music child call when the selected music differs from `$099D`, always calls the field/session child at `$83:B5D3`, and then enters the builder. The builder's source order is fixed: clear room/shape grids; collect floor-eligible item lists; attempt story/scroll chest; generate ordinary chest contents; place rooms; link and deduplicate them; place the start; attempt treasure room; place objects/chests; shape cells; prepare/draw tile map; read/apply tile sets; read/apply decorations; finish/pack generated sections. Each phase has internal conditional draws and child calls, so fixed phase order alone is not a fixed total draw count. On successful return, the floor byte increments once; failed tile-set or decoration reads hand off before that increment.
 
-Evidence is pinned-source control flow in `cave/ancient_cave.c` around `$83:9E31`, `$83:9013`, and `$83:99C7`. The role of DP `$40` is now identified as the NMI frame counter; its exact value at floor-entry, data-table values, child-side RNG use, and total generator draw count remain unresolved. No ROM, deterministic seed fixture, or runtime generator test was used.
+Evidence is pinned-source control flow in `cave/ancient_cave.c` around `$83:9E31`, `$83:9013`, and `$83:99C7`. The role of DP `$40` is now identified as the NMI frame counter; its exact value at floor-entry, data-table values, child-side RNG use, and total generator draw count remain unresolved. A synthetic floor-99 entry test now executes the actual prelude and early return; no original ROM, authored floor fixture, or complete generated-floor runtime test was used.
 
 ## Floor-entry caller and DP `$40` boundary
 
@@ -147,6 +147,12 @@ The field-player route is traced further: `$83:C1B4`'s `Lufia2PlayerSlotStandard
 
 Evidence: `field/field_session_setup.c` `LoadSessionMap` (`$83:B26D` callsite), `system/wram.h` (`DP_NMI_FRAME_COUNTER = $40`), `system/nmi.c` `RestoreNmiFrame`, and `cave/ancient_cave.c` `Lufia2AncientCaveGenerateFloor` (`$83:9E31` prelude). Source callsite search found the direct recovered call; no ROM-backed call graph or runtime register capture was available.
 
+
+## Floor-99 prelude source-execution test
+
+`tools/ancient_cave_floor_prelude_test.c` executes actual `$83:9E31` for all 256 byte values of DP `$40`, with floor `$63` (99). The floor-entry prelude makes `(DP $40 & $1F) + 1` calls to the actual shared random-byte routine, then takes the early `$839EA1` return before the builder and any child call. With the synthetic RNG index seeded at 54, every case crosses the `$36` refill boundary on its first draw and the final index is checked against `(54 + draws) mod 55`. The test also checks destination `$0B/$2E/$40`, map `$F1`, clearing map-flag bit 0, unchanged floor, zero child calls, and restored S/DBR. All 256 cases pass.
+
+This isolates the NMI-byte-to-RNG-count contract and its index wrap/refill; it does not validate random table bytes, authored floor values, ordinary generated floors, phase-level total draws, or original-ROM runtime behavior.
 
 ## Synthetic generated-header builder test
 
