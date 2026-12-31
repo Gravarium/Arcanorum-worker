@@ -4,6 +4,10 @@
 
 Expanded the `$A9/$AA` call-frame boundary note using the actual local handler write order. `map_logic_call_depth_overlap_test.c` runs 13 nested synthetic calls, then executes `$AA` with a condition-clobbered depth tag that matches no frame. Three checks confirm the 13th frame tag, unmatched return, and zero-tag write at offset `$82` (`$D4E8`) beyond the `$80` clear/scan span. Strict C11 warnings-as-errors compile/run passes. This confirms source-model behavior; authored nesting reachability and retail effects remain unknown without ROM/map data. No mechanics were changed.
 
+## Map-logic condition and depth lifetime cross-check
+
+Confirmed `$7F:D19B` is the last condition/value operand byte, not a second result byte: several condition paths resolve a value operand and store it there before branching. Since frame 13 saves `$D19B` over slot-1 depth and `$D19A` over slot-0 depth, actual operands and thread nesting determine any retail effect. Extended `field_map_event_initialization_test.c` to confirm `$80:E844` clears the 128-byte frame span but leaves depth slot 0 outside it, while `$80:E733` resets the selected thread's depth from D on start; strict-warning focused run passes all three cases. Synthetic D is zero. Full session and authored-script values remain unverified.
+
 ## Execute successful text party membership changes
 
 Added `text_party_command_membership_integration_test.c`. It executes the real text add/remove handlers, script operand reader, menu party helpers, character-pointer refresh, and five-slot scene-list updates for adding ID 2 and removing ID 1. It also confirms two synthetic boundary cases: menu-capacity rejection does not stop append into scene slot 4, and a full five-ID scene list overwrites slot 0. The render-heavy actor-rebuild child alone is replaced by a test stub. Strict C11 warnings-as-errors build/run passes; this does not validate authored membership scripts or full actor presentation.

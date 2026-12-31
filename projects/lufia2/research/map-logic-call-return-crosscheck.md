@@ -30,6 +30,14 @@ increments per-slot depth before writing the frame; the thirteenth frame's
 condition bytes then overwrite depth slots 0 and 1. Reachability from authored
 scripts is unknown.
 
+The saved two-byte “condition” is more specifically the condition result at
+`$7F:D19A` plus the last condition/value operand at `$7F:D19B`; the condition
+module names `$D19B` `EVENT_CONDITION_OPERAND` and multiple condition handlers
+write `Lufia2EventValue` results there. Thus the overlap aliases depth bytes
+with condition scratch state, not two bytes of a wide condition result. The
+operand range after value-variable resolution and authored nesting remain
+unverified against the US ROM.
+
 `tools/map_logic_call_depth_overlap_test.c` runs the actual local `$A9` handler
 through 13 nested synthetic calls, then executes `$AA` at the leaf. Its three
 assertions confirm 14 dispatches, the thirteenth tag at frame offset `$78`, and
