@@ -1,5 +1,9 @@
 # Work log
 
+## Shared sound-command caller census
+
+Rechecked references to `$80:953B` and the world-map wrapper `$86:D378`. Eleven world-map callsites stage eight fixed values: `$2B`, `$2C`, `$53`, `$6B`, `$73`, `$74`, `$81`, and `$8E`. The text immediate-sound path consumes a one-byte text operand; battle effects read from DP `$C3` and increment that 24-bit stream pointer after the child returns; field-event sound uses the immediate/shared wrapper path. Updated the audio report and project state. This is static source evidence only; authored sound IDs, data-driven values, audible mappings, and ROM/runtime behavior remain open.
+
 ## Full strict-warning aggregate after actor sweep
 
 Re-ran `tools/run_synthetic_c_harnesses.py` against the existing decomp/resource libraries after expanding the field actor capacity helper test. All 148 C harnesses and the resource-codec smoke passed (149 programs total). In particular, `field_actor_capacity_alias_test.c` passes 651 checks in the aggregate. Updated the latest workspace validation lines; no ROM runtime comparison was performed.

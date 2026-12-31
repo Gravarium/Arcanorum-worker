@@ -28,10 +28,23 @@ The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from
 
 `tools/sound_reply_handshake_test.c` calls the actual `Lufia2WaitSoundDriverReply` with a controlled port bus. Five cases cover `$CD` on `$2142` followed by `$EF` on `$2143` and then both ports clearing, plus a timeout in each of those four polling stages. Each individual poll stops after 65,536 reads and returns a distinct handoff PC (`$809A0F`, `$809A17`, `$809A26`, or `$809A2C`). A timeout leaves the saved status byte on the stack, while the successful path restores it. This confirms bounded host-side port polling; it does not emulate SPC timing or firmware behavior.
 
+## Source caller and sound-byte provenance census
+
+The checked decomp source has four caller families feeding the shared `$80:953B`/`Lufia2SendSoundCommand` path:
+
+| Caller path | Sound-byte source established by source | Evidence boundary |
+| --- | --- | --- |
+| Text-system immediate-sound command `$84:B8BD` | Calls `Lufia2TextNextByte` at `$84:B8BF` before invoking `$84:8775` (`Lufia2SendImmediateSound`). | This identifies a one-byte text-command operand. Its authored values and audible mapping need the text/ROM data. |
+| Field-event legacy sound route | `SendLegacyEventSound` enters `Lufia2SendImmediateSound`; the event sound child routes `$80:953B` through the shared sender. | Source establishes the wrapper chain, not authored event IDs or a specific reachable event. |
+| World-map sound wrapper `$86:D378` | Eleven fixed caller sites in `world_scene.c`, `world_scene_timed_windows.c`, `world_scene_group_windows.c`, `world_scene_motion.c`, and `world_scene_window_frames.c` stage eight distinct values: `$2B,$2C,$53,$6B,$73,$74,$81,$8E`. Specifically: `$86:9B3A=$81`, `$86:9B73=$74`, `$86:B26E=$74`, `$86:B2E3=$73`, `$86:B34C=$2C`, `$86:B0C4=$8E`, `$86:B102=$2B`, `$86:B965=$6B`, `$86:B9DE=$53`, `$86:BAF6=$8E`, and `$86:B7F3=$8E`. | These are source constants passed in A to the wrapper. Caller labels and scene context do not identify their audible meaning; authored ROM effect/story references remain unavailable. |
+| Battle-effect command `$81:9E13` | `Lufia2BattleEffectSendSoundCommand` reads the byte at the 24-bit effect-stream pointer DP `$C3`, invokes `$80:953B`, then increments that pointer by one after a returned child. | This establishes an effect-stream operand and cursor update; effect-stream bytes and authored command reachability are unavailable. |
+
+These routes show there is no single static sound-ID list in the C caller layer: world-map scene code contributes the eight fixed values above, while text/event operands and battle-effect stream bytes add data-driven values. `Lufia2SendSoundCommand` gates values at the source threshold and writes accepted values to `$2140`, then requests mode `$04`; it does not itself identify the sound or track represented by the byte. The finite set of authored sound IDs, their callsites in ROM data, and their audible results remain unknown without the exact data payload and runtime comparison. This is a source call-graph census, not a complete ROM-backed ID inventory.
+
 ## Open work
 
-- Reconfirm source locations for each command, upload, sample-header, and ARAM path at the pinned revisions.
-- Inventory all original sound request IDs and their callers from ROM-backed data.
+- Source caller census for the shared sound-command helper is recorded above; source locations for remaining upload, sample-header, and ARAM paths still need consolidation.
+- Inventory all original sound request IDs and data-driven callers from ROM-backed text, events, and battle-effect streams.
 - Record driver/track/sample address ranges and transfer sizes with exact evidence.
 - Validate command ordering, timing, port handshakes, sample paging, and reset/reinitialization.
 - Compare PCM only from an exact ROM and documented deterministic input/replay.
