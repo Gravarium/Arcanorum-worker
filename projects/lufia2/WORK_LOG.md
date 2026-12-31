@@ -1,5 +1,9 @@
 # Work log
 
+## Netplay guest SRAM routing
+
+Traced the guest save-root switch and shutdown path in the pinned runtime. A guest redirects SRAM and savestate files to `saves/netplay`; shutdown flushes the guest-side SRAM there, switches back to `saves`, clears the in-memory SRAM, and reloads the personal file. The clear prevents sandbox SRAM from surviving when the personal file is missing, since `RtlReadSram` is then a no-op. Added the bounded call flow and evidence limits to the persistence report; no live session or injected file failure was run.
+
 ## Host SRAM short-read initialization
 
 Followed `RtlReadSram` into the pinned runner's cartridge allocation and Lufia desktop startup order. On a fresh ROM-backed `SnesInit`, `cart_load` zeroes the entire SRAM allocation before `RtlReadSram`; the netplay shutdown caller also explicitly clears SRAM before rereading the personal file. The generic helper preserves an unread suffix, but both inspected desktop call paths begin with zeroed bytes. Recorded the source paths and limits in `research/game-save-sram-and-state-separation.md`; this was static source inspection, not an injected I/O test.
