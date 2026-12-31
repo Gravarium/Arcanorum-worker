@@ -1,0 +1,86 @@
+#include "spc/spc_driver_internal.h"
+#include "spc/spc_ram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+
+typedef struct Hardware { uint8_t ports[4]; uint8_t dsp[128]; } Hardware;
+static uint8_t ReadPort(void *context, unsigned port) {
+    return ((Hardware *)context)->ports[port & 3u];
+}
+static void WritePort(void *context, unsigned port, uint8_t value) {
+    ((Hardware *)context)->ports[port & 3u] = value;
+}
+static uint8_t ReadDsp(void *context, uint8_t reg) {
+    return ((Hardware *)context)->dsp[reg & 0x7fu];
+}
+static void WriteDsp(void *context, uint8_t reg, uint8_t value) {
+    ((Hardware *)context)->dsp[reg & 0x7fu] = value;
+}
+static void Delay(void *context, unsigned cycles) {
+    (void)context; (void)cycles;
+}
+static void WriteControl(void *context, uint8_t value) {
+    (void)context; (void)value;
+}
+static void WriteTimerTarget(void *context, unsigned timer, uint8_t value) {
+    (void)context; (void)timer; (void)value;
+}
+static uint8_t ReadTimer(void *context, unsigned timer) {
+    (void)context; (void)timer; return 0u;
+}
+
+static unsigned checks;
+static int Check(int condition, const char *label) {
+    ++checks;
+    if (condition) return 1;
+    fprintf(stderr, "FAIL %s\n", label);
+    return 0;
+}
+
+int main(void) {
+    static uint8_t aram[0x10000];
+    Hardware state = {0};
+    const Lufia2SpcHardware hardware = {
+        &state, ReadPort, WritePort, ReadDsp, WriteDsp, Delay,
+        WriteControl, WriteTimerTarget, ReadTimer
+    };
+    Lufia2SpcDriver driver;
+    Lufia2SpcDriverStart(&driver, aram, &hardware);
+    SpcRam *ram = (SpcRam *)aram;
+    SpcVariables *vars = &ram->layout.vars;
+    SpcTracks *tracks = &ram->layout.tracks;
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    tracks->mixed_volume[0] = 128u;
+    tracks->pan[0] = 0x40u;
+    ram->layout.settings.music_fade = 0xffu;
+    int failures = 0;
+
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 63u && state.dsp[1] == 63u,
+                       "center pan halves faded track level to both DSP channels");
+
+    tracks->pan[0] = 0x20u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 96u && state.dsp[1] == 31u,
+                       "left-biased pan uses byte-scaled right and complement left");
+
+    tracks->pan[0] = 0x7fu;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 1u && state.dsp[1] == 126u,
+                       "right-biased pan preserves the source's byte rounding");
+
+    vars->output_options = SPC_OUTPUT_MONO;
+    vars->track_flags[0] |= SPC_TRACK_INVERT_LEFT | SPC_TRACK_INVERT_RIGHT;
+    tracks->pan[0] = 0x20u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 63u && state.dsp[1] == 63u,
+                       "mono mode centers channels and skips stereo inversion");
+
+    if (failures) {
+        fprintf(stderr, "SPC volume-pan checks: %u with failures\n", checks);
+        return 1;
+    }
+    printf("SPC volume-pan checks: %u passed (fade, pan, mono, inversion)\n", checks);
+    return 0;
+}

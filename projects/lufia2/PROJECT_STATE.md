@@ -1122,3 +1122,7 @@ Added `tools/spc_note_pitch_test.c`, executing actual `SpcSetNotePitch` against 
 ## SPC scaled and modulated pitch output
 
 Added `tools/spc_pitch_output_test.c` around actual `SpcWritePitches`. Five checks cover `$80` pitch scale with low-nibble clearing, zero scale's 16-bit doubling, a nontrivial split-byte scale, positive/negative sign-magnitude vibrato deltas, and emitted DSP pitch bytes for an active voice. Fixtures are synthetic and do not establish authored tables or audible equivalence. The strict-warning aggregate passes 165 C harnesses plus resource-codec smoke (166 programs).
+
+## SPC volume and pan output
+
+Added `tools/spc_volume_pan_output_test.c` around actual `SpcWriteVolumes`. Four checks verify music fade truncation, center-pan halving, left/right biased pan byte rounding, mono channel output, and suppression of stereo inversion in mono mode. Synthetic active-track and mixer settings only; authored volume/pan values and audible parity remain unknown. Aggregate strict-warning C run passes 166 harnesses plus resource-codec smoke (167 programs).
