@@ -3159,3 +3159,8 @@ Added three actual-source repeat cases covering final iteration, repeat-target r
 ## Battle effect jump and counted loop
 
 Added actual-handler tests for the 16-bit stream jump and the counted LOOP_START→Repeat path. The separate uncounted REPEAT_START/REPEAT_JUMP pair is documented as a distinct cursor field at slot offset `+$05` and remains a future test gap. All 185 aggregate C programs passed.
+
+
+## Battle effect uncounted repeat pair fixture
+
+Added and verified the source-mapped REPEAT_START→REPEAT_JUMP contract: the 16-bit target replaces the stream cursor, the post-operand cursor is saved at slot `+$05`, and the repeat jump restores it. The complete C aggregate passed all 185 programs. Updated effect documentation to remove the prior untested-pair note.

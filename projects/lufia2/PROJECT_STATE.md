@@ -1184,3 +1184,8 @@ Added an actual-handler three-case test for effect repeat: count 1 decrements to
 ## Battle effect jump and counted loop
 
 Added a two-route actual-handler fixture: the word JUMP replaces the DP `$C3/$C4` stream cursor with its 16-bit operand; counted LOOP_START consumes its 8-bit count, records the post-count cursor at slot offsets `+$07/+08`, and the first Repeat decrements the counter and restores that saved cursor. The uncounted REPEAT_START/REPEAT_JUMP pair is source-mapped separately at slot offset `+$05` and has not yet received an actual-handler fixture. Full strict-warning C aggregate: 181 direct + 3 dedicated + 1 resource-codec smoke (185 programs).
+
+
+## Battle effect uncounted repeat pair
+
+Extended the effect flow fixture to directly execute REPEAT_START and REPEAT_JUMP. The synthetic stream word `$9000` becomes the live cursor, the cursor after the two-byte operand (`$8125`) is saved at slot offset `+$05`, and REPEAT_JUMP restores `$8125`. Combined with the counted-loop and word-jump cases, the effect control fixture now has three passing routes; aggregate remains 185 C programs. Both effect loop families now have actual-handler fixtures, though authored table/stream values are still unknown.

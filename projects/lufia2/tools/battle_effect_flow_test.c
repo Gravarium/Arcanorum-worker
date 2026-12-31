@@ -66,13 +66,36 @@ static int RunCountedLoop(void) {
     return began && repeated;
 }
 
+static int RunUncountedRepeat(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    const uint16_t slot = 0x4f8fu;
+    Init(&cpu, slot);
+    Write(&bus, STREAM, 0x23u); Write(&bus, STREAM + 1u, 0x81u); Write(&bus, STREAM + 2u, 0x95u);
+    Write(&bus, 0x958123u, 0x00u); Write(&bus, 0x958124u, 0x90u);
+    const Lufia2ExecutionResult begin = Lufia2BattleEffectRepeatStart(&memory, &cpu);
+    const int started = begin.flow == LUFIA2_EXECUTION_RETURNED && begin.pc == 0x8191acu &&
+        Read(&bus, STREAM) == 0x00u && Read(&bus, STREAM + 1u) == 0x90u &&
+        Read(&bus, EFFECT_POOL + slot + 5u) == 0x25u &&
+        Read(&bus, EFFECT_POOL + slot + 6u) == 0x81u;
+    const Lufia2ExecutionResult repeat = Lufia2BattleEffectRepeatJump(&memory, &cpu);
+    const int returned = repeat.flow == LUFIA2_EXECUTION_RETURNED && repeat.pc == 0x8191b6u &&
+        Read(&bus, STREAM) == 0x25u && Read(&bus, STREAM + 1u) == 0x81u &&
+        Read(&bus, STREAM + 2u) == 0x95u && cpu.data_bank == 0x7eu;
+    free(bus.bytes);
+    return started && returned;
+}
+
 int main(void) {
     const int jump = RunJump();
     const int counted = RunCountedLoop();
-    if (!jump || !counted) {
-        fprintf(stderr, "battle effect flow checks: jump=%d counted-loop-start/repeat=%d\n", jump, counted);
+    const int uncounted = RunUncountedRepeat();
+    if (!jump || !counted || !uncounted) {
+        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d\n", jump, counted, uncounted);
         return 1;
     }
-    puts("battle effect flow checks: 2 passed (word jump and counted-loop target frame)");
+    puts("battle effect flow checks: 3 passed (word jump, counted loop, uncounted repeat)");
     return 0;
 }
