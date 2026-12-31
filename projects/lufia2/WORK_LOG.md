@@ -2251,3 +2251,8 @@ Revisited the parser sections already present in the persistence report against 
 ## Refreshed source validation
 
 Reran the complete synthetic C aggregate: all 86 harnesses and the resource-codec smoke program passed (87 programs total), including 65,548 SPC progress checks. Python unittest discovery passed all 41 tests. The configured Linux `Lufia2Recomp` target built successfully with `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp`. These checks validate the pinned source/build, not retail-ROM data or runtime parity.
+
+
+## Event timer same-tick cross-slot start
+
+Extended `tools/event_timer_tick_dispatch_test.c` to execute opcode `$63` (`$80:DDE3`) inside `Lufia2FieldEventTimerTick`. Slot 0 starts the list script in slot 1 and ends; slot 1 then runs in the same ascending pass, starts the script into already-passed slot 0, and ends. The six new grouped assertions verify timer write order, retained pointer, final `$81/0` slot timers, return PC and stack. The focused strict-warning build/run passed. This establishes synthetic source-path ordering only; authored use and retail timing remain unknown.
