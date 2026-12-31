@@ -2167,3 +2167,9 @@ Strengthened the empty-target assertion with a nonzero `$A55A` destination senti
 # 2026-12-30 — Directional field collision harness
 
 Added `field_direction_collision_test.c` for the four directional collision routines. Ten actual-source cases exercise down/left/right/up masks, probe-coordinate updates, the span-2 extra-cell and second-plane paths, child call counts, and caller CPU/stack restoration. The child fixture supplies synthetic map indices/attributes; it does not claim authored map coverage or test real map-index lookup/height semantics. The full aggregate passes 82 strict-warning C harnesses plus resource smoke (83 programs). Updated the movement report, coverage ledger, project state, and README index.
+
+# 2026-12-30 — Lower-height probe cases
+
+Added `field_height_probe_test.c` for the lower-height diagonal helpers. Six strict-warning source-execution cases verify right-down/left-down/three-down coordinate offsets, the early `$03` and direct-page scratch matches, and the final height filter where 8/9 leave carry clear and 7 sets carry. The `$83:F988` / `$83:FB71` children return fixture values, so no map lookup or authored terrain meaning is claimed. Updated movement report, coverage, project state, and README index.
+
+Reran the full strict-warning C aggregate after adding the fixture: all 83 C harnesses and the resource-codec smoke program passed (84 programs total).

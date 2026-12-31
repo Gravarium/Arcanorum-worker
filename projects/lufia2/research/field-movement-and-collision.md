@@ -72,3 +72,7 @@ For each candidate inside the box, `PrimaryApproachProbe` chooses an axis order 
 ## Directional collision source-execution fixture
 
 Added `tools/field_direction_collision_test.c` for the four directional probe routines. Ten synthetic cases execute down, left, right, and up paths against controlled WRAM attribute bytes. They check the down `$9B` mask and optional second attribute plane, left `$20` then prior-cell `$8B`, right `$AB` and its span-dependent extra X step, and up `$10` followed by prior-Y `$8B`; probe coordinates, child-call count, return flow, and caller CPU/stack state are also checked. The fixture's cell-attribute child supplies synthetic map indices and does not exercise the real map-index lookup, authored map bytes, semantic meanings of flags, height transitions, or live movement. The focused test passes 10 cases; the aggregate runner passes 82 C harnesses plus resource smoke (83 programs).
+
+## Lower-height probe source-execution fixture
+
+Added `tools/field_height_probe_test.c` for `$83:BE3B/$BE3F/$BE43`. Six synthetic cases confirm the probe offsets (right-down `X+1,Y+2`; left-down `X-1,Y+2`; three-down `Y+3`), the early `$03` and direct-page scratch equality branches, and the final height check: tile-attribute values 8 and 9 leave carry clear while 7 sets carry. A decimal-mode context is rejected before a child call. Child results for `$83:F988` and `$83:FB71` are synthetic; this does not exercise the real metatile/height lookup, prove semantic names for values 8/9, or establish authored transition reachability.
