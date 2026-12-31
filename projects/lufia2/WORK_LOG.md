@@ -6,6 +6,12 @@ Added `tools/party_unpack_bare_integration_test.c` around actual `Lufia2PartyUnp
 
 After adding the final overlap assertion, the strict-warning aggregate passes all 135 C harnesses plus the resource-codec smoke program (136 C programs total). The configured `Lufia2Recomp` target builds, and `git diff --check` passes. No retail ROM/runtime comparison was involved.
 
+## Stored member-unpack integration
+
+Added `tools/party_unpack_stored_integration_test.c` around actual `Lufia2PartyUnpackMember`. Thirty-five strict-warning fixture checks pass for three header words, identity/name, seven copied equipment words, the trailing `$BC` word, preserved bonus inputs `$74/$76`, and shared base-stat/experience/derived-stat/full HP/MP initialization. Together with the bare harness, both unpack entrypoints now have source-level integration coverage. Authored records, table values, equipment meaning and runtime parity remain unknown.
+
+Validation after adding both member integration programs: all 136 strict-warning C harnesses and the resource-codec smoke passed (137 programs total); `Lufia2Recomp` built and `git diff --check` passed. No ROM runtime test was run.
+
 ## Stored and bare party member initialization
 
 Traced `Lufia2PartyUnpackMember` (`$81:ED8E`) and `Lufia2PartyUnpackMemberBare` (`$81:EE94`) through the shared `MemberFinish` tail in `party/stats.c`. The stored form restores three header words, variable-length identity/name/trailer fields, seven equipment words and a trailing source word. The bare form starts identity at the source cursor, clears seven equipment words, copies nine bonus words at `$74..$84`, and copies one source byte to `$BC`. Both calculate base stats and the 24-bit experience threshold from the record's stored level, derive totals, and set current HP/MP from max HP/MP. Updated the party calculation report, coverage matrix and project state. This trace is verified against checked-in source only; authored records/tables and end-to-end unpack execution remain open.
