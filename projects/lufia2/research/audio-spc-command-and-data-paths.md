@@ -168,3 +168,8 @@ Evidence: `src/system/music.c` (`MusicLoadSamples`, `MusicClearSampleCache`, `Lu
 ## SPC percussion note lookup
 
 For an unmuted track with `SPC_TRACK_PERCUSSION` and nonzero gate time, `PlayPercussion` queues key-on before scanning the zero-terminated note list at `$3C10`. On a match it reads pitch-low/high, pan, and instrument from the four parallel tables beginning at `$3C1A`, `$3C23`, `$3C2C`, and `$3C35`, installs the instrument through `SpcSetInstrument`, and starts duration/gate timing. This direct DSP/tuning load does not update `tracks.instrument`. If the list reaches note 0 without a match, the queued key-on remains, but the function returns without starting timing or replacing the prior pitch/pan/instrument. These source-order effects are tested with synthetic table bytes in the 17-check note harness; real percussion table entries and authored note usage remain unverified.
+
+
+## SPC volume fade, channel inversion and effect-track output
+
+`SpcWriteVolumes` filters inactive/effect-muted tracks before per-voice DSP writes, applies `music_fade` to music tracks but not effect tracks, then performs pan and (in stereo mode) per-channel two’s-complement inversion. Echo channels receive the fade separately and their inversion flags are also ignored in mono mode. The eight-check synthetic output harness now exercises stereo left/right track inversion, independent echo inversion after fade, muted-track DSP preservation, and an effect track mapped onto DSP voice 0 bypassing music fade. These arithmetic/dispatch cases do not establish the authored mix, runtime track overlap, or PCM parity.

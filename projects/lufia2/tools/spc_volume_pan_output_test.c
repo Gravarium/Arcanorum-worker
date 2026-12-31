@@ -77,6 +77,42 @@ int main(void) {
     failures |= !Check(state.dsp[0] == 63u && state.dsp[1] == 63u,
                        "mono mode centers channels and skips stereo inversion");
 
+    vars->output_options = 0u;
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    tracks->pan[0] = 0x40u;
+    tracks->mixed_volume[0] = 128u;
+    vars->echo_phase_flags = SPC_ECHO_INVERT_LEFT;
+    ram->layout.settings.music_fade = 0x80u;
+    ram->layout.settings.echo_volume_right = 128u;
+    ram->layout.settings.echo_volume_left = 64u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 32u && state.dsp[1] == 32u &&
+                       state.dsp[0x3cu] == 64u && state.dsp[0x2cu] == 224u,
+                       "stereo echo inversion negates only selected echo channel after fade");
+
+    vars->track_flags[0] |= SPC_TRACK_INVERT_LEFT | SPC_TRACK_INVERT_RIGHT;
+    vars->echo_phase_flags = SPC_ECHO_INVERT_LEFT | SPC_ECHO_INVERT_RIGHT;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 224u && state.dsp[1] == 224u &&
+                       state.dsp[0x3cu] == 192u && state.dsp[0x2cu] == 224u,
+                       "stereo track and echo inversion use byte two's-complement on both channels");
+
+    vars->track_flags[0] = SPC_TRACK_ACTIVE | SPC_TRACK_MUTED_BY_EFFECT;
+    vars->echo_phase_flags = 0u;
+    state.dsp[0] = 0x55u;
+    state.dsp[1] = 0x66u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 0x55u && state.dsp[1] == 0x66u,
+                       "effect-muted active track skips per-voice DSP volume writes");
+
+    vars->track_flags[0] = 0u;
+    vars->track_flags[8] = SPC_TRACK_ACTIVE;
+    tracks->pan[8] = 0x40u;
+    tracks->mixed_volume[8] = 128u;
+    SpcWriteVolumes(&driver);
+    failures |= !Check(state.dsp[0] == 64u && state.dsp[1] == 64u,
+                       "effect track bypasses music fade when sharing DSP voice zero");
+
     if (failures) {
         fprintf(stderr, "SPC volume-pan checks: %u with failures\n", checks);
         return 1;

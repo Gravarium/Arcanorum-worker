@@ -3030,3 +3030,8 @@ Expanded the note harness to capture DSP writes while running `SpcMusicTick`. A 
 ## SPC percussion lookup path
 
 Added matched and sentinel-miss percussion cases to the actual note-event harness. A matched transposed note selects parallel synthetic pitch/pan/instrument records, writes DSP source/ADSR and tuning directly without updating the normal track instrument ID, then starts note timers. A miss queues key-on before scanning but preserves previous pitch/pan/DSP instrument and does not start timing. Focused note checks pass 17; full C aggregate passes 178 direct + 3 dedicated runners + 1 codec smoke (182 total). Table contents and authored percussion streams remain unknown without ROM-backed data.
+
+
+## SPC stereo inversion and effect-track fade
+
+Expanded `spc_volume_pan_output_test.c` from four to eight checks. New cases verify stereo per-track left/right inversion, independent echo-channel inversion after the music fade, two’s-complement output bytes, effect-muted per-voice DSP-write suppression, and that an effect track sharing DSP voice 0 bypasses music fade. The focused volume harness and complete 182-program C aggregate pass. All levels and state are synthetic; retail mix/overlap and PCM fidelity remain unverified.
