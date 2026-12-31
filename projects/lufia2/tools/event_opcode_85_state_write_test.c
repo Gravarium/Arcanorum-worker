@@ -1,0 +1,126 @@
+#include "lufia2/event_script.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+enum {
+    BUS_SIZE = 1u << 24,
+    SCRIPT_BANK = 0x90u,
+    SCRIPT_START = 0x9000u,
+    OPCODE_TABLE = 0x80e5a4u,
+    HANDLER_85 = 0xdaf2u,
+    HANDLER_END = 0xcc42u,
+    SLOT_X = 0x7fd17cu,
+    SLOT_Y = 0x7fd184u,
+    SLOT_VARIABLES = 0x7fd15cu,
+    SLOT_BITS = 0x7fd14cu,
+    STAIR_RESET = 0x7fd0bfu,
+    POSITION_X = 0x7e05bdu,
+    POSITION_Y = 0x7e05beu,
+    POSITION_BYTE = 0x7e05bfu
+};
+
+typedef struct TestBus { uint8_t *bytes; } TestBus;
+
+static uint32_t CanonicalAddress(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint32_t bank = address >> 16u;
+    const uint32_t offset = address & 0xffffu;
+    if ((bank <= 0x3fu || (bank >= 0x80u && bank <= 0xbfu)) &&
+        offset < 0x2000u)
+        return 0x7e0000u | offset;
+    return address;
+}
+
+static uint8_t ReadByte(void *context, uint32_t address) {
+    const TestBus *bus = context;
+    return bus->bytes[CanonicalAddress(address)];
+}
+
+static void WriteByte(void *context, uint32_t address, uint8_t value) {
+    TestBus *bus = context;
+    bus->bytes[CanonicalAddress(address)] = value;
+}
+
+static void WriteWord(TestBus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[CanonicalAddress(address)] = (uint8_t)value;
+    bus->bytes[CanonicalAddress(address + 1u)] = (uint8_t)(value >> 8u);
+}
+
+static int RunCase(TestBus *bus, const Lufia2Memory *memory,
+                   uint8_t x, uint8_t y, uint8_t trailing) {
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 1u)] = 0xfbu;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 2u)] = trailing;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 3u)] = 0u;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u] = (uint8_t)HANDLER_85;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u + 1u] = (uint8_t)(HANDLER_85 >> 8u);
+    WriteWord(bus, OPCODE_TABLE, HANDLER_END);
+    bus->bytes[SLOT_X] = x;
+    bus->bytes[SLOT_Y] = y;
+    bus->bytes[SLOT_VARIABLES] = 0x44u;
+    bus->bytes[SLOT_BITS] = 0x5au;
+    bus->bytes[POSITION_X - 1u] = 0x39u;
+    bus->bytes[POSITION_BYTE + 1u] = 0xa7u;
+    bus->bytes[STAIR_RESET] = 0x12u;
+    bus->bytes[0x00a7u] = 0u;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.y = SCRIPT_START;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result =
+        Lufia2FieldRunEventScript(memory, &cpu, NULL, NULL);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80cc49u ||
+        result.dispatches != 2u || cpu.y != SCRIPT_START + 4u ||
+        cpu.stack != 0x1ff0u || bus->bytes[POSITION_X] != x ||
+        bus->bytes[POSITION_Y] != y || bus->bytes[POSITION_BYTE] != trailing ||
+        bus->bytes[STAIR_RESET] != 0xffu ||
+        bus->bytes[SLOT_VARIABLES] != 0x44u || bus->bytes[SLOT_BITS] != 0x5au ||
+        bus->bytes[POSITION_X - 1u] != 0x39u ||
+        bus->bytes[POSITION_BYTE + 1u] != 0xa7u) {
+        fprintf(stderr,
+                "$85 X/Y/data=$%02X/$%02X/$%02X -> $%02X/$%02X/$%02X stair=$%02X flow=%u pc=$%06X Y=$%04X\n",
+                x, y, trailing, bus->bytes[POSITION_X], bus->bytes[POSITION_Y],
+                bus->bytes[POSITION_BYTE], bus->bytes[STAIR_RESET],
+                (unsigned)result.flow, result.pc, cpu.y);
+        fprintf(stderr,
+                "dispatch=%u stack=$%04X slotvar=$%02X bits=$%02X sentinels=$%02X/$%02X\n",
+                result.dispatches, cpu.stack, bus->bytes[SLOT_VARIABLES],
+                bus->bytes[SLOT_BITS], bus->bytes[POSITION_X - 1u],
+                bus->bytes[POSITION_BYTE + 1u]);
+        return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    TestBus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {ReadByte, WriteByte, &bus, NULL, NULL};
+    unsigned checks = 0u;
+    for (unsigned trailing = 0u; trailing <= 0xffu; ++trailing) {
+        if (!RunCase(&bus, &memory, 0x23u, 0xd4u, (uint8_t)trailing)) {
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+    static const uint8_t coordinates[] = {0x00u, 0x01u, 0x7fu, 0x80u, 0xffu};
+    for (unsigned xi = 0u; xi < sizeof(coordinates); ++xi) {
+        for (unsigned yi = 0u; yi < sizeof(coordinates); ++yi) {
+            if (!RunCase(&bus, &memory, coordinates[xi], coordinates[yi], 0x5au)) {
+                free(bus.bytes);
+                return 1;
+            }
+            ++checks;
+        }
+    }
+    printf("event $85 state-write checks: %u passed (all trailing bytes and coordinate boundaries)\n",
+           checks);
+    free(bus.bytes);
+    return 0;
+}

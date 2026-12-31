@@ -1,5 +1,9 @@
 # Work log
 
+## Field numeric actor opcode `$85`
+
+Added `tools/event_opcode_85_state_write_test.c` and executed actual `$85` through the field VM with a synthetic current-slot position. The strict-warning harness passes 281 checks: every byte value copied to `$7E:05BF`, 25 combinations of X/Y in `{00,01,7F,80,FF}`, `$7F:D0BF = $FF`, adjacent sentinels, and cursor/stack return. This confirms only the current-slot position branch and source writes; other position-resolution branches, authored event data, ROM behavior, and the semantic meaning of `$05BD..$05BF` remain open. The full strict-warning aggregate passed 147 harnesses plus the resource-codec smoke program (148 total).
+
 ## Field small-state opcodes `$79/$AB/$B5/$B8`
 
 Added `tools/event_small_state_opcode_test.c` and ran the actual field VM for every byte input to `$79`, `$AB`, `$B5`, and `$B8` (1,024 cases). It confirms `$79` stores the operand at `$7F:E316`, `$AB` writes `$FF` to `$7F:D0BF`, `$B5` clears only bit 3 of screen effects, and `$B8` sets only bit 0 at DP `$72`; adjacent sentinels and return cursor/stack are checked. The fixture models bank-$90 WRAM mirroring. Focused strict-warning run passed; these are source-path effects, not authored-use or semantic labels.
