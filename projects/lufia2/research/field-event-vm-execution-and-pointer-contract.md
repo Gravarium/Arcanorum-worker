@@ -127,6 +127,8 @@ These are source effects from `field_event_script.c`, `event_script_internal.h`,
 `tools/event_flag_or_cell_goto_test.c` runs actual opcode `$14` through `Lufia2FieldRunEventScript` with synthetic flag `$00` set. Three checks establish that the set flag takes the relative goto and executes END at the target without running the fallback cell evaluator. This validates only the set-flag branch; the cell-at/box/list branches, authored operands, and ROM dispatch row remain data/runtime-unverified.
 
 
+`tools/event_slot_bit_branch_test.c` executes `$19`, `$1E`, and `$2B` through the actual VM for all four combinations of slot bits 0 and 7 (12 cases). It checks the selected relative target versus word-skip path, the `$1E` second-target branch, END cursor, dispatch count, slot disarm, and restored stack. These are synthetic branch fixtures; the bit meanings and authored opcode reachability remain unconfirmed.
+
 ## More byte-level behavior for numeric actor opcodes
 
 | Opcode | Confirmed source effect | Remaining uncertainty |

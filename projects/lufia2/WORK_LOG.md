@@ -1,5 +1,9 @@
 # Work log
 
+## Field slot-bit branch opcodes
+
+Added `tools/event_slot_bit_branch_test.c` for actual event VM opcodes `$19`, `$1E`, and `$2B`. Twelve combinations cover every pair of bit-0/bit-7 values, asserting branch target versus operand skip, `$1E`'s first/second target selection, END cursor, slot disarm, and CPU stack return. Focused strict C11 warnings-as-errors run passed. These cases validate the source formulas, not authored flag meanings or ROM script reachability.
+
 ## Field opcode `$14` flag-or-cell branch
 
 Added `tools/event_flag_or_cell_goto_test.c`, which runs the actual `$14` event handler through the field VM with synthetic script flag 0 set. The three checks confirm the handler resolves the flag/value operand, takes the relative goto, reaches END at the target, and does not enter the cell-evaluation branch. The source report now records the full branch family: selector `<$60` uses cell-at, `$60..$7F` cell-box, and `≥$80` cell-list before the false-goto tail. Focused strict C11 warnings-as-errors run passed. This is synthetic source execution; authored uses and the false-flag cell paths remain open.

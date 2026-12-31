@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Field slot-bit branches: new actual-VM harness covers `$19/$1E/$2B` for all four combinations of slot bits 0 and 7 (12 cases), including the two-word `$1E` target choice and fallthrough cursor. Synthetic path checks only; flag semantics and authored use remain unknown.
 - Field event opcode `$14`: new actual-VM harness proves the set-script-flag branch takes its relative goto and skips cell evaluation, with three synthetic checks. Operand meanings, false-flag cell paths, and authored event data remain open.
 - Field event VM budget edge: `tools/event_vm_budget_boundary_test.c` executes the actual interpreter across the exact 4,096-unit limit. Fourteen checks cover the 4,097th opcode fetch, pre-handler handoff to `$80:CC3F`, post-fetch Y, doubled X table index, shared total across due slots, the six-byte native continuation frame, and remaining budget across a nested `$27` fork. Full strict-warning aggregate passes 142 C harnesses plus resource smoke (143 programs total); synthetic source execution only, no authored event or ROM runtime.
 - Host persistence follow-up: enumerated every Lufia-local startup read in `LoadVisualConfig` and the Lufia feature/VSync startup block, with its missing/invalid outcome and accepted overrides. This confirms the distinction between console Ctrl+R, absent-file recreation, and per-key startup fallbacks; generic host-parser per-key conversions and injected filesystem failures remain open. See the [host settings/reset report](research/host-settings-console-reset-persistence.md).
