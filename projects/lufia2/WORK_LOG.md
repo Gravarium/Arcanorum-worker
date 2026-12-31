@@ -4,6 +4,10 @@
 
 Added `event_center_layers_byte_wrap_test.c`, which executes the actual `$DB9D` center-layers handler with the actual local reader flow and controlled scroll/sprite child returns. Three boundary cases confirm 8-bit modular addition, zero-extended cell inputs, exactly two operand fetches, one scroll setup and one sprite refresh, plus cursor/stack/DBR restoration. This conflicts with the external catalog's “signed offset” description if that means sign-extended 16-bit arithmetic; the local source does not sign-extend. Exact authored inputs and intended edge behavior remain unverified without ROM map data.
 
+## Execute area-transition mode preparation
+
+Added `map_area_transition_mode_test.c` around the actual `$83:B76E` helper. Six source-execution cases verify normal parameter propagation, dynamic high-nibble substitution, explicit map override and reload flags, mode-0 deferred sound gating, mode-7 child selection, and map-$F0 reload handling. The child body and map records are synthetic; the parent event operand fetch and `$80:BFAA` authored record search remain untested here.
+
 ## Refresh external map-logic audit handoff
 
 Updated the external map-logic reference's next-work section: the local timer/resume/dispatch comparison is already complete in `map-logic-thread-scheduler-crosscheck.md`; exact `$E5A4` pointer checking remains ROM-dependent. This prevents the project handoff from repeating a completed audit and keeps the exact missing-ROM requirement explicit.

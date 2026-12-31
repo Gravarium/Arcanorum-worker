@@ -43,3 +43,16 @@ The event handler saves the direct-page actor-slot value before lookup/transitio
 **Confirmed from pinned source:** one byte operand; a 16-bit list offset selected through header field `$7E:F006`; key lookup from the selected `$7E:F000 + offset` with stride 9; the record fields at `+5..+8`; source/destination map and reload-flag writes; the high-nibble substitution rule; and the low-nibble 0/1/7 branches and their child targets.
 
 **Unresolved:** script opcode byte ID; key-to-record matches; actual record fields and destinations; the meaning of the dynamic parameter and mode values; child continuation behavior on the original runtime; and whether a particular area-transition path executes for any authored map. No ROM-backed event record or gameplay run was available.
+
+## Synthetic mode test
+
+`tools/map_area_transition_mode_test.c` executes the actual local `$83:B76E`
+transition-preparation body with synthetic map/header records and a child
+callback. Six cases confirm ordinary parameter/map propagation, the `$F` high
+nibble substitution, map-override reload flags, the gated mode-0 deferred
+sound call, the mode-7 menu-selection child, and the map-$F0 reload-flag
+special case. It checks the first child target/A, destination X/Y/map/params,
+reload flags, field transition flag, and stack/DBR return state. These fixtures
+test local mode arithmetic and dispatch; they do not execute the `$80:BFAA`
+record search, establish authored exit keys/records, or verify scene/transition
+continuations against ROM data.
