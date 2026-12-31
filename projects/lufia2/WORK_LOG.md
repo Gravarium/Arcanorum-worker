@@ -3108,3 +3108,7 @@ Extended target-average opcodes `$13` and `$15` with destination selector `$82`.
 ## Battle `$12` divisor-width boundaries
 
 Added `$12` global-selector cases for divisor values `$0100`, `$03E8`, and `$FFFF`, with dividend `$FFFF`, plus `0/1→0`. The actual VM returns `$FF`, `$41`, `$01`, and `$00`, respectively; the previous zero-divisor route remains a separately recorded source behavior. The expanded focused strict-warning Battle VM harness passes 775 scenarios. These fixtures check 16-bit divisor ingestion, quotient truncation at `$FF`, and zero input under synthetic operands; retail operand ranges remain unknown.
+
+## Host-port build check
+
+Rechecked the cached Linux runtime-GL target with `cmake --build build/audit-linux-runtime-gl --parallel 3`; CMake completed successfully and regenerated the build-identity header. The resulting `Lufia2Recomp` is an x86-64 ELF, and `ldd` found no missing shared libraries. This confirms the existing configured host target remains buildable in this workspace; it does not provide a ROM-backed game run.
