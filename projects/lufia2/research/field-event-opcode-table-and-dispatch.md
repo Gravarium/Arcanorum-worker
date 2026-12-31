@@ -1,5 +1,7 @@
 # Field event opcode table lookup and dispatch
 
+> **Semantic scope correction:** the public disassembly `verdite-project/lufia-2-disasm` identifies `$80:CBAE–EA5B` and the `$80:E5A4` handler table as the **map-logic VM**, separate from narrative scripts at `$80:9C72–CBAE`. The pinned local source calls its `$E5A4` loop `EventScriptOpcode`/`EventRunScript`, so this report preserves local identifiers, but the `$E5A4` commands should be described as map-logic commands unless a narrower caller proves another use. The external command catalog resolves the 17 byte IDs that this source enum left unannotated. See [the reconciliation report](external-map-logic-reference.md).
+
 ## Scope and evidence
 
 This note follows one fetched event byte from the pinned decompilation into the $80:E5A4 handler table and through the source dispatcher. It is based on the pinned checkout recorded in [SOURCE_BASIS.md](../SOURCE_BASIS.md), specifically:

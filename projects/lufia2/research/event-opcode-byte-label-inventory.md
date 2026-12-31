@@ -1,5 +1,7 @@
 # Event opcode byte-label inventory
 
+> **Scope correction:** these are byte IDs for the local `$80:E5A4` dispatcher, which the external map-logic disassembly identifies as `LogicCommandTable`, not evidence of narrative event-script IDs. The external catalog resolves the remaining 17 IDs; see [the map-logic reconciliation](external-map-logic-reference.md).
+
 ## Result
 
 Ran [`tools/event_opcode_inventory.py`](../tools/event_opcode_inventory.py) against the pinned checkout identified in [SOURCE_BASIS.md](../SOURCE_BASIS.md). It inspects only the `EventOpcodeHandler` enum and its inline byte-ID comments.

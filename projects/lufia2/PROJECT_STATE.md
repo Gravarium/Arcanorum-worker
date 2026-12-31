@@ -2,7 +2,7 @@
 
 ## Latest reference audit
 
-Read the public `verdite-project/lufia-2-disasm` map-logic and script documentation. It describes the dungeon-puzzle/map-logic VM separately from narrative scripts and the local `$80:E5A4` event dispatcher. The local pinned decomp tree has no dedicated map-logic interpreter/table module in the targeted search; this is a source-coverage gap, not proof that shared code has no overlap. External counts are not locally ROM-verified. The `$E5A4` handler-ID gap remains open because its pointer words are absent from the local listing and no exact ROM is mounted. Provenance and exact limits: [external map-logic reference](research/external-map-logic-reference.md).
+Correction from external disassembly comparison: the `$80:E5A4` table modeled locally under `EventScriptOpcode` is identified by `verdite-project/lufia-2-disasm` as the map-logic `LogicCommandTable`; its command IDs now resolve across all 191 `$00..$BE` slots, including the prior 17 comment gaps. The local source name does not prove narrative-script semantics. Exact table pointer words, local handler-target joins for those 17 IDs, and per-map runtime reachability remain unverified because the exact ROM is absent. See [the reconciliation report](research/external-map-logic-reference.md).
 
 ## Latest bounded work
 

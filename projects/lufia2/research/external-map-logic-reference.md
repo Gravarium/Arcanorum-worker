@@ -1,39 +1,49 @@
-# External reference: map logic versus event scripts
+# External reference: map logic and local opcode audit
 
 ## Confirmed from the public disassembly documentation
 
-The public repository [verdite-project/lufia-2-disasm](https://github.com/verdite-project/lufia-2-disasm) documents two distinct map-side bytecode systems:
+The public repository [verdite-project/lufia-2-disasm](https://github.com/verdite-project/lufia-2-disasm) documents two bytecode systems:
 
-- Narrative/event scripts use the bank-$80 interpreter at `$80:9C72–CBAE`; the documentation counts 1,322 map scripts plus 242 enter scripts, 28,736 commands, and 5,452 text blocks.
-- Map logic handles switches, doors, movable pillars, bridges, traps, and dungeon riddles. Its interpreter is `$80:CBAE–EA5B`; programs are in `$8F:8000–$90:BE64`. Documentation counts 146 of 242 maps with programs, 825 table entries, and 13,162 commands; 145 of 181 command types are used.
+- Narrative scripts use the bank-$80 interpreter at `$80:9C72–CBAE`; its docs count 1,322 map scripts plus 242 entry scripts, 28,736 commands, and 5,452 text blocks.
+- Map logic handles switches, doors, movable pillars, bridges, traps, and dungeon riddles. Its interpreter is `$80:CBAE–EA5B`; programs are in `$8F:8000–$90:BE64`. Its docs count 146 of 242 maps with programs, 825 table entries, and 13,162 commands; 145 of 181 command types are used.
 
-The map-logic command page describes one-byte command operands and two-byte labels (offsets from the map block), plus thread continuations (`next`, jump, wait, condition, end). It documents flag, variable, place, area, door, map-piece, object, person, and cell operand families. These facts are useful for classifying puzzle behavior and VM state, but they are claims of that external project, not independently verified against the local raw ROM in this workspace.
+The map-logic command page describes one-byte command operands and two-byte labels (offsets from the map block), plus thread continuations (`next`, jump, wait, condition, end). It documents flag, variable, place, area, door, map-piece, object, person, and cell operand families. These are claims from that external analysis, not locally reproduced from raw ROM bytes.
 
-## Relevance to the local audit
+## Reconciliation with the local `$E5A4` table
 
-This VM is distinct from the local report's `$80:E5A4` field-event opcode dispatch. Therefore its command counts and opcode definitions do not fill the missing `$E5A4` pointer payload and cannot be joined to the 17 unannotated event IDs. The external docs do provide a clear next comparison target: compare each interpreter's entry/exit and state conventions with the pinned native source, then reconcile map-logic handler definitions and generated per-map programs if the exact source material becomes available.
+Correction to the earlier local audit: map logic is **not separate** from the dispatcher at `$80:E5A4`. The external disassembly identifies `Logic_Run` at `$80:CBAE` and `LogicCommandTable` at `$80:E5A4`; its command-number domain is `$00..$BE` (191 slots). The pinned local code also models a dispatcher at `$80:E5A4` in `field_event_script.c`, under the source-level name `EventScriptOpcode`. That local name does not establish that this is the narrative script VM. The external docs put narrative scripts in `$80:9C72–CBAE` and map logic in `$80:CBAE–EA5B`.
 
-An additional local-source search found no map-logic interpreter module or command-table implementation in the pinned `lib/lufia2-decomp/src` tree; `$80:CBAE` appears in an internal comment as the event-slot timer boundary. The available local project therefore does not currently implement or expose this map-logic VM as a separately named subsystem. Reproduce this bounded inventory check with:
+Cross-checking the external `tools/formats/logic/commands.txt` with the local enum's inline byte annotations gives an exact set reconciliation:
+
+- The external command catalog has 181 unique command IDs.
+- The local enum explicitly annotates 174 distinct byte IDs and lists ten additional IDs as aliases of its `end` handler.
+- The 17 external IDs missing from the local annotations are exactly the 17 previously unannotated candidates: `$06 put`, `$0B sound`, `$0E put_above`, `$1A exit`, `$1F put_xy`, `$7A put_plain`, `$8C persons_step`, `$8D copy_area`, `$8E copy_block`, `$8F chest`, `$90 redraw_area`, `$91 put_hidden`, `$92 copy_area_hidden`, `$A8 put_var`, `$B9 free_picture`, `$BB story`, and `$BE camera_party`.
+- The ten local extra IDs `$07,$2C,$2D,$2E,$56,$62,$93,$9B,$AC,$AD` are documented by the external command page as behaving like `end`.
+
+Thus all 191 IDs in the `$00..$BE` domain are accounted for by external command rows and local annotations/aliases. The earlier claim that the 17 IDs could not be joined to map logic was incorrect. Command IDs and documented names are now resolved through the external catalog. This does not recover or independently verify the pointer words in this workspace's absent ROM image, prove authored map-program reachability, or join each of those 17 IDs to a particular local C handler target.
+
+An additional local-source search found no module called map logic. Instead, the pinned source models the dispatcher and timer/script machinery under `field_event_script.c`, with enum `EventOpcodeHandler`. This is a naming and coverage boundary; source filenames alone cannot distinguish semantic subsystems.
+
+Reproduce the local naming search with:
 
 ```sh
 rg -ni 'map.?logic|riddle|puzzle interpreter|door.*switch' projects/lufia2 --glob '!upstream/**'
-rg -n 'CBAE|EA5B|logic' projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src
+rg -n 'CBAE|EA5B|logic|E5A4' projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src
 ```
-
-This establishes a local source/documentation gap, not proof that every map-logic behavior is absent from all runtime code: shared or partially reconstructed code may still overlap it.
 
 ## Provenance and limits
 
-Read-only public documentation fetched from:
+Read-only public documentation and command catalog:
 
 - `docs/map-logic.md` — https://github.com/verdite-project/lufia-2-disasm/blob/main/docs/map-logic.md
 - `docs/logic-commands.md` — https://github.com/verdite-project/lufia-2-disasm/blob/main/docs/logic-commands.md
 - `docs/script.md` — https://github.com/verdite-project/lufia-2-disasm/blob/main/docs/script.md
+- `tools/formats/logic/commands.txt` — https://github.com/verdite-project/lufia-2-disasm/blob/main/tools/formats/logic/commands.txt
 
-The repository README identifies its work as a WIP ca65 disassembly that can rebuild byte-identically from a headerless USA ROM with SHA-1 `a89931c1f29b161b8be717dfab4a4adb54b42b84`. The matching ROM is not present in the workspace, so no byte-identity comparison was performed. No ROM, game asset, or recording was fetched; only documentation was read. Treat the counts and address ranges above as externally documented, not locally reproduced.
+The external repository README identifies its WIP ca65 disassembly as byte-identical when built from a headerless USA ROM with SHA-1 `a89931c1f29b161b8be717dfab4a4adb54b42b84`. That ROM is not present here, so the claim and table words were not independently checked. No ROM, game asset, or recording was fetched.
 
 ## Next work
 
-1. Determine whether any generic event handlers cover map-logic behavior despite the missing dedicated module.
-2. Audit whether checked-in local source/data can support reproducible per-command coverage without the ROM.
-3. Keep `$E5A4` unresolved until its actual pointer words or a verified ROM-derived table become available.
+1. Join the 17 newly identified command IDs to local handler semantics using source evidence and mark uncertain pairings.
+2. Compare local `$80:CBAE` timer/resume/dispatch behavior with the external map-logic interpreter description.
+3. Keep the actual `$E5A4` pointer words and authored per-map runtime reachability marked unverified until exact ROM bytes are available.

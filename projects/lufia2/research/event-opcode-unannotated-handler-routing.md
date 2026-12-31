@@ -1,8 +1,8 @@
-# Event handlers without byte-ID annotations
+# Map-logic handlers without local byte-ID annotations
 
 ## Result
 
-The enum inventory in [the byte-label report](event-opcode-byte-label-inventory.md) has 17 handler constants without an inline script-byte annotation. Their source handler targets and native dispatcher routes can still be joined from `event_script_internal.h` and `field_event_script.c`. The address column is a handler target, not a script opcode ID.
+The enum inventory in [the byte-label report](event-opcode-byte-label-inventory.md) has 17 handler constants without an inline command-byte annotation. Their source handler targets and local dispatcher routes can still be joined from `event_script_internal.h` and `field_event_script.c`. The address column is a handler target, not a command ID.
 
 | Handler constant | Target | Source dispatcher route |
 | --- | ---: | --- |
@@ -26,22 +26,22 @@ The enum inventory in [the byte-label report](event-opcode-byte-label-inventory.
 
 `EventScriptOpcode` explicitly recognizes the first 14 entries above before its actor/object fallback. The last three are explicit cases in `Lufia2EventActorOpcode`. This confirms that the constants have source-level consumers; it does not establish that each is reachable from a retail script byte.
 
-## Evidence boundary
+## Evidence boundary and external ID resolution
 
-The main ROM-side dispatcher is `JMP ($E5A4,X)` at `$80:E5A4`; the checked-in USA listing shows the instruction at `recomp/program/usa.asm:8066`, immediately after `TAX`. The source model computes the table offset as the byte opcode multiplied by two and reads a 16-bit handler from bank `$80` (`field_event_script.c`, `PrepareEventOpcode` and `EventOpcodeHandler`). This establishes the dispatch mechanism, but not the table's payload.
+The local listing shows `JMP ($E5A4,X)` at `$80:E5A4` (`recomp/program/usa.asm:8066`), and local C computes the command-table offset as byte ID multiplied by two. The independent public disassembly `verdite-project/lufia-2-disasm` explicitly identifies this same address as `LogicCommandTable`, with map-logic interpreter `Logic_Run` at `$80:CBAE` and byte-ID domain `$00..$BE`. This corrects the earlier categorization of the local dispatcher as narrative event-script dispatch: the local source name `EventScriptOpcode` is not sufficient evidence for narrative-script semantics.
 
-The pinned listing has no data rows for the pointer payload at `$80:E5A4`, and the targeted metadata/docs/source search found no separate event dispatch table definition. The separate pinned game-data layout does provide a structural boundary: using its LoROM offset formula, `$80:E5A4` maps to image offset `$0065A4`, inside type-6 (`tables.dat`) run 87, which starts at `$00659E` and ends at `$006722`. From the dispatch-table base to that run boundary is `$017E` bytes, or 191 two-byte slots. This is **inferred capacity**, not verified table extent; type 6 identifies table data generally and the raw bytes are absent.
+The pinned listing has no data rows for the pointer payload. Its separate pinned game-data layout places `$80:E5A4` inside type-6 (`tables.dat`) run 87, yielding an inferred 191 two-byte slots. The external command catalog independently documents a `$00..$BE` (191-slot) map-logic domain, strongly matching that extent. Neither source provides the absent workspace ROM bytes for independent verification.
 
-The opcode comments explicitly annotate 174 distinct IDs, all inside candidate range `$00..$BE`. Taking the 191-slot capacity as the candidate domain leaves these 17 byte IDs without comments: `$06`, `$0B`, `$0E`, `$1A`, `$1F`, `$7A`, `$8C..$92`, `$A8`, `$B9`, `$BB`, `$BE`. There are also 17 handler constants without byte annotations. The matching counts do not prove a one-to-one pairing: the raw pointer words are needed to join each candidate ID to a handler target, establish actual table extent, or prove authored-script reachability. Existing path reports for area transition, immediate sound, center layers, and object-region operations document behavior for selected handlers independently.
+The external catalog resolves the 17 unannotated IDs by name: `$06 put`, `$0B sound`, `$0E put_above`, `$1A exit`, `$1F put_xy`, `$7A put_plain`, `$8C persons_step`, `$8D copy_area`, `$8E copy_block`, `$8F chest`, `$90 redraw_area`, `$91 put_hidden`, `$92 copy_area_hidden`, `$A8 put_var`, `$B9 free_picture`, `$BB story`, `$BE camera_party`. The ten additional IDs in local comments (`$07,$2C,$2D,$2E,$56,$62,$93,$9B,$AC,$AD`) match external documentation that those IDs behave as `end`. This resolves command ID/name coverage for all 191 slots. The 17 local handler constants still cannot be paired one-to-one with those command names based on matching counts alone; exact pointer words are still needed for that handler-target join and for retail reachability.
 
-This check is reproducible with:
+The original local source check is reproducible with:
 
 ```sh
 rg -n 'E5A4|e5a4|EventScriptOpcode' projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/{metadata,docs,src}
 rg -n 'org \$80E5|\$80:E5A4|JMP \(\$E5A4,X\)' projects/lufia2/upstream/Lufia2SNESRecomp -g '*.asm' -g '*.txt' -g '*.csv'
 ```
 
-The searches locate the source dispatcher and the single listing instruction; they do not read or synthesize ROM bytes. Run-table arithmetic and comment-hole listing are reproduced by:
+The searches locate the local dispatcher and listing instruction; they do not read ROM bytes. Run-table arithmetic and local comment-hole listing are reproduced by:
 
 ```sh
 python3 projects/lufia2/tools/event_opcode_data_span.py

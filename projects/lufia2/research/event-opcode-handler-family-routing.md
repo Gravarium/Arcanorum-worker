@@ -1,5 +1,7 @@
 # Event opcode handler-family routing
 
+> **Scope correction:** this local route inventory follows `$80:E5A4`, which the external disassembly identifies as the map-logic command table. Local source names such as `EventScriptOpcode` are retained when referring to code symbols, but this report does not describe the separate narrative-script interpreter. See [the command-ID reconciliation](external-map-logic-reference.md).
+
 ## Result
 
 A new [route inventory tool](../tools/event_opcode_route_inventory.py) compares the 162 `EVENT_OP_*` enum target constants against the field VM's three dispatch functions and two table-driven groups. On the pinned source checkout it finds every named constant in at least one route:
