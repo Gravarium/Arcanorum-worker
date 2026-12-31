@@ -1896,9 +1896,10 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 765u, 0u, 255u);
     passed += (unsigned)RunLongDivide(3u, 771u, 0u, 255u);
     passed += (unsigned)RunLongDivide(0u, 10u, 0u, 255u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 728u) {
+    passed += (unsigned)RunLongDivide(3u, 20u, 1u, 6u);
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 729u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 728u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 729u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

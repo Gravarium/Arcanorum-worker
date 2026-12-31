@@ -3089,3 +3089,10 @@ Added 256 `$F1` volume-command fixtures to `spc_pattern_command_test.c`. Each op
 Extended the actual Battle VM average-actor-stat fixture with all six mask bits set and six synthetic `$FFFF` values. The handler accumulates `$05FFFA` in its 24-bit sum and divides by six through the modeled SNES divider, writing `$FFFF` to the destination. This closes a helper-level input-width gap left by earlier one-/two-member tests. The battle VM harness now passes 765 scenarios. The values and actor records are synthetic; authored group sizes/data and retail VM parity remain open.
 
 The six-member `$4E` audit now also includes a varied-value case: `$FFFF,$FFFE,$FFFD,$FFFC,$FFFB,$FFFA` sums to `$05FFEB`; the actual VM route divides by six and truncates to `$FFFC`. This distinguishes the high-word path and nonzero remainder from the earlier exact all-`$FFFF` mean. Focused battle VM checks pass 766 scenarios total.
+
+
+## Battle `$12` divider scratch correction
+
+Cross-checked the `$12` operand report against the current source and `dp_scratch.h`. `BattleOpLongDivide` writes the first variable to `DP_SCRATCH_E=$58` (not `$5E`), writes the second variable at `$65/$66`, and uses a 16-bit zero store at `$63`, which clears both `$63` and `$64`. Corrected both report references and made explicit that the opcode does not provide a nonzero `$63/$64` word to the shared 32/16 helper; helper behavior from its other caller is separate evidence. The original-ROM table/bytes and authored operands remain unverified.
+
+The `$12` VM harness now uses its `scratch_high` fixture parameter to seed `$64=$0001` before execution and expects `20/3→6`. The case passes, confirming that the handler’s 16-bit zero store to `$63/$64` clears stale high-word state before entering the shared divide helper. This is a cleanup/boundary check, not a nonzero-high-dividend test. The Battle VM harness now passes 767 scenarios.
