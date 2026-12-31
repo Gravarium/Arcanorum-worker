@@ -1,5 +1,11 @@
 # Work log
 
+## Battle vitals to saved party record
+
+Followed target-record resolution through `battle_target_action.c`: current HP and MP updates write record offsets `$11/$13`, and status updates write `$0F`. Joined the standard and scenario-selected battle-party pointers to `$85:CA22`'s later save pack, which reads HP, MP and experience `$5F-$61` from the party record and stores status as `status & $05`. Updated the battle outcome report and project state. Existing HP arithmetic and save-pack harnesses cover source helpers separately; no full damage-to-SRAM integration or retail runtime was exercised.
+
+Validation for this update: the `Lufia2Recomp` target built, and focused status-tick, party-record-pack, and special-encounter harnesses passed (4, 10, and 20 checks). `git diff --check` passed. The aggregate runner reached `capsule_reset_gate_test` and did not finish within the observation window; that unrelated harness was stopped, so this turn does not claim a fresh aggregate pass.
+
 ## Battle result to field/save lifecycle
 
 Joined `battle_outcome.c`, `battle_loop_internal.c`, `battle_results.c`, `field_battle_transition.c`, and the existing save-pack report. Confirmed source flow: result 0 enters reward processing; eligible party records receive 24-bit experience and threshold-driven level/stat updates, Capsule experience is separate, gold is added, and `$0B74` battle count only stores the sum when 16-bit carry is clear. Battle finish then follows result/source-specific field-record writeback, fade, contact rescan, event selector 6, Cave defeat, or game-over handoff. The return routine has no direct SRAM writer call; later save packing is a separate path. Updated the battle report and project state. This remains a source join; no retail/runtime data confirms all record pointer aliases or reward values.
