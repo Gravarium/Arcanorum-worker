@@ -26,6 +26,8 @@ The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from
 
 `tools/sound_command_threshold_test.c` exercises `Lufia2SendSoundCommand` at `$00`, `$8E`, `$8F`, and `$FF`. The first two write the supplied byte to `$2140`, send driver mode `$04` to `$2142/$2143`, and invoke the `$80:9A0A` wait child once. The latter two preserve seeded port values and skip the wait child. All four cases preserve the input accumulator and stack across the source helper. The child itself is stubbed at the mapped boundary; this checks host-side request gating and writes, not SPC acknowledgement timing or audible output.
 
+`tools/sound_reply_handshake_test.c` calls the actual `Lufia2WaitSoundDriverReply` with a controlled port bus. Five cases cover `$CD` on `$2142` followed by `$EF` on `$2143` and then both ports clearing, plus a timeout in each of those four polling stages. Each individual poll stops after 65,536 reads and returns a distinct handoff PC (`$809A0F`, `$809A17`, `$809A26`, or `$809A2C`). A timeout leaves the saved status byte on the stack, while the successful path restores it. This confirms bounded host-side port polling; it does not emulate SPC timing or firmware behavior.
+
 ## Open work
 
 - Reconfirm source locations for each command, upload, sample-header, and ARAM path at the pinned revisions.
