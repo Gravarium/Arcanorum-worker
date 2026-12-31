@@ -1,5 +1,9 @@
 # Work log
 
+## Save-restore child entrypoint inventory
+
+Resolved the address-only entries in the save restore parent against source definitions: `$81:F789` → `Lufia2PartyPointersFar`, `$82:994E` → `Lufia2PartyRebuildAllEquipmentStats`, `$82:C515` → `Lufia2CapsuleSetForms`, `$82:C261` → `Lufia2CapsuleLoadStats`, and `$81:F4E9` → `Lufia2PartyStatTotalsFar`. Updated the save/load report and project state so address identity is separated from still-open authored data and full runtime effects. Source-only audit; no test was added for this naming pass.
+
 ## Save-menu direct-page boundary
 
 Checked the normal title/field save-menu roots through their wrapper contracts. The wrappers require A8/X16 and decimal clear but neither guard nor normalize D; descendants access direct-page bytes `$22` and `$5F`. Documented that D=0 synthetic fixtures establish only the fixture state and that ordinary menu caller D remains unknown. The diagnostic D=0 result is kept separate. Source-only refinement; no runtime behavior changed.
