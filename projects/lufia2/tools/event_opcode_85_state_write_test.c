@@ -15,6 +15,8 @@ enum {
     SLOT_Y = 0x7fd184u,
     SLOT_VARIABLES = 0x7fd15cu,
     SLOT_BITS = 0x7fd14cu,
+    POINT_X = 0x7fd1a3u,
+    POINT_Y = 0x7fd1e3u,
     STAIR_RESET = 0x7fd0bfu,
     POSITION_X = 0x7e05bdu,
     POSITION_Y = 0x7e05beu,
@@ -97,6 +99,95 @@ static int RunCase(TestBus *bus, const Lufia2Memory *memory,
     return 1;
 }
 
+static int RunPointCase(TestBus *bus, const Lufia2Memory *memory,
+                        uint8_t point, uint8_t x, uint8_t y,
+                        uint8_t trailing) {
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 1u)] =
+        (uint8_t)(0xe0u + point);
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 2u)] = trailing;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 3u)] = 0u;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u] = (uint8_t)HANDLER_85;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u + 1u] = (uint8_t)(HANDLER_85 >> 8u);
+    WriteWord(bus, OPCODE_TABLE, HANDLER_END);
+    bus->bytes[POINT_X + point] = x;
+    bus->bytes[POINT_Y + point] = y;
+    bus->bytes[SLOT_VARIABLES] = 0x44u;
+    bus->bytes[SLOT_BITS] = 0x5au;
+    bus->bytes[STAIR_RESET] = 0x12u;
+    bus->bytes[0x00a7u] = 0u;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.y = SCRIPT_START;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result =
+        Lufia2FieldRunEventScript(memory, &cpu, NULL, NULL);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80cc49u ||
+        result.dispatches != 2u || cpu.y != SCRIPT_START + 4u ||
+        cpu.stack != 0x1ff0u || bus->bytes[POSITION_X] != x ||
+        bus->bytes[POSITION_Y] != y || bus->bytes[POSITION_BYTE] != trailing ||
+        bus->bytes[STAIR_RESET] != 0xffu ||
+        bus->bytes[SLOT_VARIABLES] != 0x44u || bus->bytes[SLOT_BITS] != 0x5au) {
+        fprintf(stderr,
+                "$85 point %u ($%02X,$%02X,$%02X) -> ($%02X,$%02X,$%02X), flow=%u pc=$%06X Y=$%04X\n",
+                point, x, y, trailing, bus->bytes[POSITION_X],
+                bus->bytes[POSITION_Y], bus->bytes[POSITION_BYTE],
+                (unsigned)result.flow, result.pc, cpu.y);
+        return 0;
+    }
+    return 1;
+}
+
+static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
+                        uint8_t actor_id, uint8_t x, uint8_t y,
+                        uint8_t trailing) {
+    const uint16_t list = 0x0100u;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 1u)] =
+        (uint8_t)(0x20u + actor_id);
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 2u)] = trailing;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 3u)] = 0u;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u] = (uint8_t)HANDLER_85;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u + 1u] = (uint8_t)(HANDLER_85 >> 8u);
+    WriteWord(bus, OPCODE_TABLE, HANDLER_END);
+    WriteWord(bus, 0x7ef022u, list);
+    for (unsigned id = 0u; id < 128u; ++id) {
+        const uint16_t record = (uint16_t)(list + id * 3u);
+        bus->bytes[0x7ef000u + record] = (uint8_t)id;
+        bus->bytes[0x7ef000u + record + 1u] =
+            id == actor_id ? x : (uint8_t)(id * 11u + 3u);
+        bus->bytes[0x7ef000u + record + 2u] =
+            id == actor_id ? y : (uint8_t)(id * 17u + 5u);
+    }
+    bus->bytes[STAIR_RESET] = 0x12u;
+    bus->bytes[0x00a7u] = 0u;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.y = SCRIPT_START;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result =
+        Lufia2FieldRunEventScript(memory, &cpu, NULL, NULL);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80cc49u ||
+        result.dispatches != 2u || cpu.y != SCRIPT_START + 4u ||
+        cpu.stack != 0x1ff0u || bus->bytes[POSITION_X] != x ||
+        bus->bytes[POSITION_Y] != y || bus->bytes[POSITION_BYTE] != trailing ||
+        bus->bytes[STAIR_RESET] != 0xffu) {
+        fprintf(stderr,
+                "$85 actor %u position ($%02X,$%02X,$%02X) -> ($%02X,$%02X,$%02X), flow=%u pc=$%06X Y=$%04X\n",
+                actor_id, x, y, trailing, bus->bytes[POSITION_X], bus->bytes[POSITION_Y],
+                bus->bytes[POSITION_BYTE], (unsigned)result.flow,
+                result.pc, cpu.y);
+        return 0;
+    }
+    return 1;
+}
+
 int main(void) {
     TestBus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -119,7 +210,27 @@ int main(void) {
             ++checks;
         }
     }
-    printf("event $85 state-write checks: %u passed (all trailing bytes and coordinate boundaries)\n",
+    for (unsigned point = 0u; point < 27u; ++point) {
+        const uint8_t x = (uint8_t)(point * 37u + 0x81u);
+        const uint8_t y = (uint8_t)(point * 53u + 0x7fu);
+        const uint8_t trailing = (uint8_t)(point * 19u + 0xa5u);
+        if (!RunPointCase(&bus, &memory, (uint8_t)point, x, y, trailing)) {
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+    for (unsigned actor_id = 0u; actor_id < 128u; ++actor_id) {
+        const uint8_t x = (uint8_t)(actor_id * 37u + 0x81u);
+        const uint8_t y = (uint8_t)(actor_id * 53u + 0x7fu);
+        const uint8_t trailing = (uint8_t)(actor_id * 19u + 0xa5u);
+        if (!RunActorCase(&bus, &memory, (uint8_t)actor_id, x, y, trailing)) {
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+    printf("event $85 state-write checks: %u passed (current-slot, point, and actor positions)\n",
            checks);
     free(bus.bytes);
     return 0;

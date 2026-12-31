@@ -2,7 +2,7 @@
 
 ## Field numeric actor opcode `$85`
 
-Added `tools/event_opcode_85_state_write_test.c` and executed actual `$85` through the field VM with a synthetic current-slot position. The strict-warning harness passes 281 checks: every byte value copied to `$7E:05BF`, 25 combinations of X/Y in `{00,01,7F,80,FF}`, `$7F:D0BF = $FF`, adjacent sentinels, and cursor/stack return. This confirms only the current-slot position branch and source writes; other position-resolution branches, authored event data, ROM behavior, and the semantic meaning of `$05BD..$05BF` remain open. The full strict-warning aggregate passed 147 harnesses plus the resource-codec smoke program (148 total).
+Extended `tools/event_opcode_85_state_write_test.c` to exercise all three direct `Lufia2EventPosition` paths through the actual field VM: current slot, 27 direct point operands `$E0..$FA`, and 128 direct actor IDs `$20..$9F` against synthetic actor-list records. The harness now passes 436 checks, including every byte copied to `$7E:05BF`, coordinate boundaries, stair-reset state, and VM return state. The full strict-warning aggregate passed 147 harnesses plus resource smoke (148 programs). Variable-resolved position operands, actors reached through global value indirection, authored event data, ROM behavior, and the semantic meaning of `$05BD..$05BF` remain open.
 
 ## Field small-state opcodes `$79/$AB/$B5/$B8`
 
