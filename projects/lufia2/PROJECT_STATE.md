@@ -1118,3 +1118,7 @@ Added `tools/spc_pattern_loop_end_test.c` around native `$FB/$FC/$FD` handling. 
 ## SPC note-to-pitch arithmetic
 
 Added `tools/spc_note_pitch_test.c`, executing actual `SpcSetNotePitch` against synthetic ARAM tables. Three checks cover semitone table lookup, an octave-7 right shift from a fixture base value, the source behavior when octave is 8 (repeated shifts reach zero), and a zero-high-byte table entry that bypasses octave shifting. Synthetic tune bytes `$01/$00` preserve the selected pitch in this fixture; this does not identify the meaning or authored values of instrument tuning bytes. The exact ROM pitch tables are unavailable for comparison. Aggregate strict-warning C run passes 164 harnesses plus resource-codec smoke (165 programs).
+
+## SPC scaled and modulated pitch output
+
+Added `tools/spc_pitch_output_test.c` around actual `SpcWritePitches`. Five checks cover `$80` pitch scale with low-nibble clearing, zero scale's 16-bit doubling, a nontrivial split-byte scale, positive/negative sign-magnitude vibrato deltas, and emitted DSP pitch bytes for an active voice. Fixtures are synthetic and do not establish authored tables or audible equivalence. The strict-warning aggregate passes 165 C harnesses plus resource-codec smoke (166 programs).
