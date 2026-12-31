@@ -91,6 +91,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         ++trace->capsule_calls;
         trace->capsule_context_after_field_restore = Read((void *)trace->memory->context,
                                                            0x7e0a7fu);
+        (void)Lufia2SaveUnpackCapsuleRecord(trace->memory, cpu);
     } else if (target == 0x85c932u) {
         ++trace->mismatch_calls;
         (void)Lufia2SaveFlagPartyLevelMismatch(trace->memory, cpu);
