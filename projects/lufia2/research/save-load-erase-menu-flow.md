@@ -66,6 +66,10 @@ The all-zero result is now established from the checksum implementation and a sy
 
 The exact menu prompt wording, label-to-row mapping, and persistence of these memory-mapped SRAM writes to a host file remain separate questions.
 
+### Save-menu processor-state boundary
+
+The source wrappers for the normal save-menu paths add another precise limit to the CPU-state evidence. `SelectionCallerSupported` in `menu_selection_callers.c` and the local `SaveMenuSupported` checks in `save_menu_parent.c` and `menu_save_erase.c` require A8, X16, and decimal mode clear, but do not check or normalize the direct-page register. The mapped wrappers (`Lufia2MenuOpenAlternateSaveSelection` → `$82:E8B2`, and `Lufia2SaveOpenMenu` → `$82:E9D5`) do not themselves set D before entering descendants. Those descendants use direct-page offsets including `$22` for the save-member byte and `$5F` for text-bank staging. Consequently, the synthetic harnesses' D=0 setup confirms behavior under that fixture only; it does not prove the ordinary caller's live D value. The available source trace therefore still leaves ordinary menu save/load D unresolved, while the diagnostic caller's D=0 proof remains separate.
+
 ### Load caller and record decode
 
 In `Lufia2SaveRunSlotActions`, the menu probes the selected slot with `$80:905F`. The probe tests the slot header's high nibble against `$F0`: carry set means the slot is marked empty, matching `Lufia2ClearGameFile`'s empty-header byte `$F0`. That branch enters the name-entry action chain. When carry is clear, the routine reaches `$80:9099` (`Lufia2LoadGameFile`) with the selected menu slot index.

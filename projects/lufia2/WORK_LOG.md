@@ -1,5 +1,9 @@
 # Work log
 
+## Save-menu direct-page boundary
+
+Checked the normal title/field save-menu roots through their wrapper contracts. The wrappers require A8/X16 and decimal clear but neither guard nor normalize D; descendants access direct-page bytes `$22` and `$5F`. Documented that D=0 synthetic fixtures establish only the fixture state and that ordinary menu caller D remains unknown. The diagnostic D=0 result is kept separate. Source-only refinement; no runtime behavior changed.
+
 ## Capsule reset test runtime bound
 
 The active reset test fixture now sets a valid monster index before `CapsuleRefresh`, then samples presence values 0, 1, 2, `$80`, and `$FF` at each of seven slots. This keeps the full source path while avoiding the prohibitively slow 291-run sweep; the 255 non-`$07` mode gate cases remain exhaustive. The focused harness passes 2,250 checks in about 7.5 seconds. Authored Capsule records and retail stat/visual refresh remain unverified.
