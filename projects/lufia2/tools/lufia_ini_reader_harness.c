@@ -1,0 +1,85 @@
+#define main Lufia2EmbeddedProgramMain
+#include "../upstream/Lufia2SNESRecomp/src/main.c"
+#undef main
+
+#include <unistd.h>
+
+static unsigned checks;
+
+static int Check(int condition, const char *label) {
+    ++checks;
+    if (condition) return 1;
+    fprintf(stderr, "FAIL %s\n", label);
+    return 0;
+}
+
+static int WriteConfig(const char *path, const char *contents) {
+    FILE *file = fopen(path, "wb");
+    if (!file) return 0;
+    const size_t length = strlen(contents);
+    const int wrote = fwrite(contents, 1u, length, file) == length;
+    const int closed = fclose(file) == 0;
+    return wrote && closed;
+}
+
+int main(void) {
+    char path[] = "build/lufia2-ini-reader-XXXXXX";
+    const int fd = mkstemp(path);
+    if (fd < 0) {
+        perror("mkstemp");
+        return 2;
+    }
+    close(fd);
+    int failures = 0;
+    char text[32];
+    char missing_path[sizeof(path) + sizeof(".missing")];
+    snprintf(missing_path, sizeof(missing_path), "%s.missing", path);
+    (void)remove(missing_path);
+
+    failures |= !WriteConfig(path,
+        "[Graphics]\n Value = First ; ignored\nvalue=Second\n");
+    failures |= !Check(ReadIniText(path, "graphics", "VALUE", text,
+                                   sizeof(text)) && strcmp(text, "First") == 0,
+                       "case-insensitive first text match and semicolon comment");
+
+    failures |= !WriteConfig(path,
+        "[Features]\nEnabled = off\nenabled=on\nHash = before#after\n");
+    failures |= !Check(!ReadIniBool(path, "features", "ENABLED", true),
+                       "first matching boolean key wins");
+    failures |= !Check(ReadIniText(path, "Features", "Hash", text,
+                                   sizeof(text)) && strcmp(text, "before") == 0,
+                       "hash truncates value text");
+
+    failures |= !WriteConfig(path, "[Features]\nEmpty=\nInvalid=perhaps\n");
+    text[0] = 'x';
+    failures |= !Check(ReadIniText(path, "Features", "Empty", text,
+                                   sizeof(text)) && text[0] == '\0',
+                       "empty text value is a match");
+    failures |= !Check(ReadIniBool(path, "Features", "Empty", true),
+                       "empty boolean returns caller fallback");
+    failures |= !Check(!ReadIniBool(path, "Features", "Invalid", false),
+                       "invalid boolean returns caller fallback");
+
+    failures |= !WriteConfig(path, "[Features]\nLong=abcdef\n");
+    char short_text[4];
+    failures |= !Check(ReadIniText(path, "Features", "Long", short_text,
+                                   sizeof(short_text)) &&
+                       strcmp(short_text, "abc") == 0,
+                       "text truncation still reports a match");
+    failures |= !Check(!ReadIniText(missing_path,
+                                    "Features", "Long", text, sizeof(text)),
+                       "unreadable text file reports no match");
+    failures |= !Check(ReadIniBool(missing_path,
+                                   "Features", "Long", true),
+                       "unreadable boolean file returns fallback");
+
+    if (remove(path) != 0) failures |= 1;
+    if (failures) {
+        fprintf(stderr, "Lufia INI reader checks: %u completed with failures\n",
+                checks);
+        return 1;
+    }
+    printf("Lufia INI local-reader checks: %u passed (first match, comments, empty/invalid values, truncation, open failure)\n",
+           checks);
+    return 0;
+}

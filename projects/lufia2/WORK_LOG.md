@@ -2303,3 +2303,8 @@ Added `tools/event_object_bit_slot_x_alias_test.c`, invoking the actual `$A0` ob
 ## Event-bit to field-save transfer integration
 
 Extended `tools/event_object_bit_slot_x_alias_test.c` to call the actual `$A0` handler, then `Lufia2CaptureFieldSaveState` and `Lufia2RestoreSavedFieldState`. Two synthetic cases set object-bit masks `$01/$80` via slot-X selector `$40/$47`, capture scene-first-byte fixtures `$5A/$C3` at the overlapping destination `$7E:3BAA`, then restore those scene values into `$7F:D09D`. This verifies the actual source-call composition and order. It does not establish that authored scripts use operand `$FF` or that the scene-byte/object-bit alias is intentional. The full aggregate passes 89 C harnesses plus resource-codec smoke (90 programs).
+
+
+## Lufia local INI reader harness
+
+Added `tools/lufia_ini_reader_harness.c` and `tools/run_lufia_ini_reader_harness.py`. The harness includes pinned `src/main.c` and calls the actual static `ReadIniText`/`ReadIniBool` helpers. Nine checks pass for case-insensitive lookup, first duplicate, semicolon/hash comments, empty text, empty/invalid boolean fallback, text truncation success, and unreadable files. Its runner reuses compiler defines/includes from the configured Ninja target and stores the temporary fixture under the workspace build tree. Long-line chunking, injected `ferror`, all key-specific defaults, and the generic parser remain open. No gameplay or ROM runtime was used.
