@@ -71,6 +71,11 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     bus->bytes[CanonicalAddress(address)] = value;
 }
 
+static void Write16(TestBus *bus, uint32_t address, uint16_t value) {
+    Write(bus, address, (uint8_t)value);
+    Write(bus, address + 1u, (uint8_t)(value >> 8u));
+}
+
 static uint8_t UnexpectedChild(void *context, Lufia2CpuState *cpu,
                                uint32_t target, uint32_t site,
                                uint8_t frame_size) {
@@ -214,7 +219,54 @@ int main(void) {
         ++checks;
     }
 
-    printf("Ancient Cave floor-entry prelude: %u cases passed (floor-99, floor-1 across all frame bytes, floors 1-98 band selection, session-child handoff, 1-32 RNG draws, index wrap/refill)\n",
+    for (unsigned band = 0u; band < 10u; ++band) {
+        memset(bus.bytes, 0, BUS_SIZE);
+        bus.dividend = 0u;
+        bus.quotient = 0u;
+        bus.divisor = 0u;
+        const unsigned floor = 1u + 10u * band;
+        Write(&bus, CAVE_FLOOR_ADDRESS, (uint8_t)floor);
+        Write(&bus, NMI_FRAME_COUNTER, 0x1fu);
+        Write(&bus, RANDOM_INDEX, 54u);
+        Write(&bus, 0x7e099du, 0u);
+        for (unsigned i = 0u; i < 55u; ++i)
+            Write(&bus, RANDOM_TABLE + i, (uint8_t)(i * 11u + band));
+        for (unsigned row = 0u; row < 10u; ++row) {
+            Write(&bus, 0x839f4fu + row, (uint8_t)(0x30u + row));
+            Write(&bus, 0x839f65u + 2u * row, 0u);
+            Write(&bus, 0x839f66u + 2u * row, 0u);
+        }
+        Write16(&bus, 0x839f65u + 2u * (0x30u + band),
+                (uint16_t)(band + 1u));
+
+        Lufia2CpuState cpu = {0};
+        cpu.program_bank = 0x83u;
+        cpu.data_bank = 0x7eu;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator_is_8_bit = 1u;
+        ChildTrace trace = {0};
+        const Lufia2ExecutionResult result = Lufia2AncientCaveGenerateFloor(
+            &memory, &cpu, UnexpectedChild, &trace);
+        if (result.flow != LUFIA2_EXECUTION_CHILD_UNWOUND ||
+            result.pc != 0x839f2au || trace.calls != 1u ||
+            trace.target != 0x8093feu || trace.site != 0x839f2au ||
+            trace.frame_size != 3u || Read(&bus, RANDOM_INDEX) != 31u ||
+            Read(&bus, 0x7fe697u) != (uint8_t)(0x30u + band) ||
+            bus.dividend != (uint16_t)(floor - 1u) || bus.divisor != 0x0au ||
+            Read(&bus, CAVE_FLOOR_ADDRESS) != (uint8_t)floor ||
+            cpu.data_bank != 0x7eu) {
+            fprintf(stderr,
+                    "music-child band mismatch band=%u floor=%u selected=$%02x child=$%06x site=$%06x frame-size=%u rng-index=$%02x flow=%u pc=$%06x DB=$%02x\n",
+                    band, floor, Read(&bus, 0x7fe697u), trace.target,
+                    trace.site, trace.frame_size, Read(&bus, RANDOM_INDEX),
+                    (unsigned)result.flow, result.pc, cpu.data_bank);
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+
+    printf("Ancient Cave floor-entry prelude: %u cases passed (floor-99, floor-1 across all frame bytes, floors 1-98 band selection, session/music child handoffs, 1-32 RNG draws, index wrap/refill)\n",
            checks);
     free(bus.bytes);
     return 0;
