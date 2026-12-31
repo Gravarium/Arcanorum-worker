@@ -2186,3 +2186,8 @@ Ran the complete strict-warning aggregate after adding the fixture: all 84 C har
 ## Push validator metatile-attribute fixture
 
 Expanded `tools/field_push_destination_gate_test.c` from two bypass/actor cases to six calls through `$83:C079`. The synthetic fixture seeds the indirect metatile-attribute table base and uniform metatile ID 1. It checks field-attribute `$80` bypass, active slot `$1F` rejection, metatile attributes `$01` and `$09` accepted, `$07` rejected, and a field-cell collision bit rejected. Source review confirms `$83:FB71` resolves the metatile attribute; these bytes are not asserted to be authored tile IDs or retail map contents. All passing cases use equal origin/candidate heights. Height mismatch and pending-object metatile lookup remain untested. Updated the movement report, coverage ledger, and project state. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total).
+
+
+## Push validator height mismatch case
+
+Extended `tools/field_push_destination_gate_test.c` to seven actual-source cases. The fixture now models the SNES 8×8 multiply registers used to compute row offsets, with a 16-cell synthetic row; source and destination heights can therefore differ at distinct map cells. A target height of 1 versus origin height 0 is rejected while matching heights remain accepted in the existing metatile-attribute cases. The focused strict-warning build passes all seven cases. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total). Fixture values remain synthetic; pending-object tile lookup is still open.
