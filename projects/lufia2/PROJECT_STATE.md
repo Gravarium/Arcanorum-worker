@@ -1149,3 +1149,8 @@ Re-ran `run_lufia_ini_reader_harness.py` (22 checks), `run_lufia_ini_writer_harn
 ## INI default-file flush error handling
 
 The local INI reader harness now passes 70 checks, including injected buffered write failures for both compiled-default creators. These checks first failed against the pinned source because both functions ignored `fclose` errors; the local source change now reports failure when buffered output cannot flush. Writer harness passes 5 checks, console-reset harness passes 8, and the Linux host build links successfully. The source is a pinned Git submodule, so this Walker repository records the change as [`patches/host-ini-flush-error.patch`](patches/host-ini-flush-error.patch); the local submodule checkout used for the successful build is modified but no upstream/submodule commit was created. Applying it requires the submodule at its pinned revision and `git -C projects/lufia2/upstream/Lufia2SNESRecomp apply ../../patches/host-ini-flush-error.patch`. This is a host configuration error-reporting correction, outside the SNES game logic.
+
+
+## Dialogue prompt timer strict-expiry case
+
+Expanded `tools/text_prompt_tick_test.c` from five to six actual-handler scenarios. The new timer 3 / elapsed 3 / state `$08` fixture confirms the increment to 4 crosses the unsigned compare, clears the close-request text state, and returns with stack and program bank restored. The equality case remains a wait; the `$FF` elapsed wrap and the documented `$FF` timer stall are still synthetic source observations, with authored script usage unknown. Full aggregate: 178 direct harnesses, three dedicated harnesses, and one codec smoke program passed (182 programs total).

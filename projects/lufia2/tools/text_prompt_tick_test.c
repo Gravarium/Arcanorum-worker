@@ -66,16 +66,44 @@ static int RunNoButtonWait(void) {
     return ok;
 }
 
+static int RunTimerExpiryClosesWindow(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 1u;
+    Write(&bus, PROMPT_TIMER, 3u);
+    Write(&bus, PROMPT_ELAPSED, 3u);
+    Write(&bus, 0x7e099bu, 0x08u);
+    const Lufia2ExecutionResult seed = ExecutionReturned(0x809db2u);
+    const Lufia2ExecutionResult result = Lufia2TextPromptTickWithServices(
+        &memory, &cpu, seed, NULL, NULL);
+    const int ok = result.flow == seed.flow && result.pc == seed.pc &&
+        Read(&bus, PROMPT_ELAPSED) == 4u && Read(&bus, 0x7e099bu) == 0u &&
+        cpu.stack == 0x1ff0u && cpu.program_bank == 0x80u;
+    if (!ok) {
+        fprintf(stderr, "timer expiry timer=$03 elapsed=$03 => elapsed=$%02X state=$%02X result=%u/$%06X\\n",
+                Read(&bus, PROMPT_ELAPSED), Read(&bus, 0x7e099bu), result.flow, result.pc);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     const unsigned passed = (unsigned)RunTimerWait(3u, 0u, 1u) +
         (unsigned)RunTimerWait(1u, 0u, 1u) +
         (unsigned)RunTimerWait(0xffu, 0xfeu, 0xffu) +
         (unsigned)RunTimerWait(0xffu, 0xffu, 0u) +
-        (unsigned)RunNoButtonWait();
-    if (passed != 5u) {
-        fprintf(stderr, "text prompt tick checks: %u/5 passed\n", passed);
+        (unsigned)RunNoButtonWait() +
+        (unsigned)RunTimerExpiryClosesWindow();
+    if (passed != 6u) {
+        fprintf(stderr, "text prompt tick checks: %u/6 passed\n", passed);
         return 1;
     }
-    puts("text prompt tick checks: 5 passed (timer wait, equality, 8-bit increment wrap, no-button wait)");
+    puts("text prompt tick checks: 6 passed (timer wait, equality, 8-bit increment wrap, no-button wait, strict expiry close)");
     return 0;
 }

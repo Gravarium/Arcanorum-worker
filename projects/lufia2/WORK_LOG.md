@@ -3124,3 +3124,8 @@ Expanded the source-including Lufia INI harness to read back all 46 `config.ini`
 ## INI default-file flush failure
 
 Added a buffered `fopencookie` write-error fixture for both `EnsureDefaultConfig` and `EnsureDefaultPlatformConfig`. The fixture initially failed against the source because each function ignored `fclose` and reported success after the final buffered write failed. Both creators now combine the `fwrite` result with the `fclose` result. The regression fixture fails against the prior implementation and passes with the change; the reader harness now passes 70 checks. The writer harness still passes 5 and the console-reset harness 8. This only changes host config error reporting, not game behavior.
+
+
+## Dialogue timer strict-expiry regression
+
+Added an actual-source prompt tick fixture for timer 3 / elapsed 3 with close-request state `$08`. The tick increments elapsed to 4, takes the expiry branch, clears the state, and restores CPU stack/bank. Updated the dialogue report and coverage ledger to six cases. The full strict-warning C aggregate passed: 178 direct harnesses, three dedicated runners, and one resource-codec smoke (182 programs total). This remains a synthetic source-level check; authored script operands and retail runtime behavior are open.
