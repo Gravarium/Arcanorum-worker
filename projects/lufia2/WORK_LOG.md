@@ -2,7 +2,7 @@
 
 ## Restore active-stat pointer input
 
-Compared `$85:C70E` with the pinned bank-$81 `$F4E9` routine: the restore loop loads each candidate pointer into Y and skips zero, but the far helper is `JSR $F4ED; RTL`, and `$F4ED` loads its record pointer from DP `$C1`. There is no Y-to-C1 write in that loop. The preceding party-stat rebuild leaves C1 from its final `$81:F4D5` call; the capsule stat loader can replace it only on its context-7 path. Extended the restore harness to execute actual `$81:F4E9` under a controlled C1 fixture and assert that Y-selected `$0C6B/$0BAD` calls update `$1021`. Documented the coupling as unresolved intent/parity, not as a confirmed defect.
+Compared `$85:C70E` with the pinned bank-$81 `$F4E9` routine: the restore loop loads each candidate pointer into Y and skips zero, but the far helper is `JSR $F4ED; RTL`, and `$F4ED` loads its record pointer from DP `$C1`. There is no Y-to-C1 write in that loop. Extended the harness to execute actual `$82:994E` and its seven `$81:F4D5` calls (record pointers `$0BAD` through `$1021`), then actual `$81:F4E9` under the resulting DP state. In the fixture Y-selected `$0C6B/$0BAD` calls update `$1021`; the C1 coupling remains an unresolved intent/parity question, not a confirmed defect. `$82:F846` equipment modifier, checksum, unpack, and Capsule children remain controlled stubs. Focused restore harness: 3 routes passed. Refreshed aggregate: 138 strict-warning harnesses plus resource-codec smoke (139 C programs total). `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` and `git diff --check` passed.
 
 ## Save restore recovery parent integration
 

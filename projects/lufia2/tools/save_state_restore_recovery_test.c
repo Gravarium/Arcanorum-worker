@@ -24,6 +24,10 @@ typedef struct Trace {
     unsigned party_total_calls;
     uint16_t party_total_records[4];
     uint16_t party_total_dp_records[4];
+    unsigned equipment_rebuild_calls;
+    unsigned equipment_modifier_calls;
+    unsigned derived_stat_calls;
+    uint16_t derived_stat_records[7];
     unsigned child_calls;
 } Trace;
 
@@ -75,9 +79,15 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
         (void)Lufia2PartyPointersFar(trace->memory, cpu);
     } else if (target == 0x82994eu) {
-        /* The seven-record stat-preparation child ends on its last record. */
-        Write((void *)trace->memory->context, 0x0000c1u, 0x21u);
-        Write((void *)trace->memory->context, 0x0000c2u, 0x10u);
+        ++trace->equipment_rebuild_calls;
+        (void)Lufia2PartyRebuildAllEquipmentStats(trace->memory, cpu, Child, context);
+    } else if (target == 0x82f846u) {
+        ++trace->equipment_modifier_calls;
+    } else if (target == 0x81f4d5u) {
+        if (trace->derived_stat_calls < 7u)
+            trace->derived_stat_records[trace->derived_stat_calls] = cpu->x;
+        ++trace->derived_stat_calls;
+        (void)Lufia2PartyDerivedStats(trace->memory, cpu);
     } else if (target == 0x81f4e9u) {
         if (trace->party_total_calls < 4u) {
             trace->party_total_records[trace->party_total_calls] = cpu->y;
@@ -148,14 +158,22 @@ static int RunCase(int mismatch, int checksum_valid) {
         trace.capsule_calls == (expected_restore ? 1u : 0u) &&
         trace.mismatch_calls == (expected_restore ? 7u : 0u) &&
         trace.party_total_calls == (expected_restore ? 2u : 0u) &&
+        trace.equipment_rebuild_calls == (expected_restore ? 1u : 0u) &&
+        trace.equipment_modifier_calls == (expected_restore ? 7u : 0u) &&
+        trace.derived_stat_calls == (expected_restore ? 7u : 0u) &&
         (!expected_restore ||
          (trace.party_total_records[0] == 0x0c6bu &&
           trace.party_total_records[1] == 0x0badu &&
           trace.party_total_dp_records[0] == 0x1021u &&
           trace.party_total_dp_records[1] == 0x1021u &&
+          trace.derived_stat_records[0] == 0x0badu &&
+          trace.derived_stat_records[1] == 0x0c6bu &&
+          trace.derived_stat_records[2] == 0x0d29u &&
+          trace.derived_stat_records[3] == 0x0de7u &&
+          trace.derived_stat_records[4] == 0x0ea5u &&
+          trace.derived_stat_records[5] == 0x0f63u &&
+          trace.derived_stat_records[6] == 0x1021u &&
           Read16(&bus, 0x7e1021u + 0x25u) == 54u &&
-          Read16(&bus, 0x7e0badu + 0x25u) == 0xa0a0u &&
-          Read16(&bus, 0x7e0c6bu + 0x25u) == 0xb0b0u &&
           Read(&bus, 0x7e0a7au) == 2u &&
           Read16(&bus, 0x7e0a80u) == 0x0badu &&
           Read16(&bus, 0x7e0a82u) == 0u &&
@@ -164,10 +182,12 @@ static int RunCase(int mismatch, int checksum_valid) {
         cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu;
     if (!okay)
         fprintf(stderr,
-                "restore mismatch=%d checksum_valid=%d flow=%u pc=$%06x defaults=%u checksum=%u unpack=%u capsule=%u mismatch_checks=%u party_totals=%u children=%u S=$%04x DB=$%02x\n",
+                "restore mismatch=%d checksum_valid=%d flow=%u pc=$%06x defaults=%u checksum=%u unpack=%u capsule=%u mismatch_checks=%u party_totals=%u rebuild=%u modifiers=%u derived=%u children=%u S=$%04x DB=$%02x\n",
                 mismatch, checksum_valid, (unsigned)result.flow, result.pc,
                 trace.default_init_calls, trace.checksum_calls, trace.unpack_calls,
                 trace.capsule_calls, trace.mismatch_calls, trace.party_total_calls,
+                trace.equipment_rebuild_calls, trace.equipment_modifier_calls,
+                trace.derived_stat_calls,
                 trace.child_calls,
                 cpu.stack, cpu.data_bank);
     if (!okay)
