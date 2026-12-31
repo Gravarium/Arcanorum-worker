@@ -63,6 +63,13 @@ The full desktop host now configures and builds from the archived submodule usin
 
 CMake completed configuration and Ninja built/linked `Lufia2Recomp` (1,062 reported build steps). `file` confirms an x86-64 ELF executable, and `ldd` found no unresolved shared-library dependency; the executable links `libGL.so.1`, `libGLX.so.0`, and the built SDL3 shared library. `ctest --test-dir build/audit-linux-runtime-gl --output-on-failure` exited 0 but reported that no tests are registered. No game runtime test was possible because no ROM is mounted in this workspace. The generated build tree is ignored and remains a local reproducible cache, not project source.
 
+Fresh-build recheck on 2026-12-31 used a separate empty build directory and completed the full configure, compilation, and link:
+
+    cmake -S projects/lufia2/upstream/Lufia2SNESRecomp -B build/audit-linux-clean-gl -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_UNIX_CONSOLE_BUILD=ON -DOPENGL_opengl_LIBRARY=/usr/lib/x86_64-linux-gnu/libOpenGL.so.0 -DOPENGL_glx_LIBRARY=/usr/lib/x86_64-linux-gnu/libGLX.so.0 -DOPENGL_gl_LIBRARY=/usr/lib/x86_64-linux-gnu/libGL.so.1 -DOPENGL_INCLUDE_DIR=/usr/include -DOpenGL_GL_PREFERENCE=LEGACY
+    cmake --build build/audit-linux-clean-gl --parallel 3 --target Lufia2Recomp
+
+Ninja completed 1,494 build actions including the `Lufia2Recomp` link. `file` identified an x86-64 ELF PIE executable. `ldd` showed the locally built `libSDL3.so.0` and system `libGL.so.1`/`libGLX.so.0`; no `not found` dependency was reported. C++ compilation emitted the non-fatal warning that `-Wno-implicit-function-declaration` is a C-only option. This clean build validates host compilation/linking only; it does not run the game, consume the generated SNES-shaped code image as a verified retail ROM, or establish gameplay fidelity. The build directory is ignored and local.
+
 Separately, a clean static-library configure/build succeeded with:
 
     cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF

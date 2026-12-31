@@ -2,7 +2,7 @@
 
 ## Latest bounded work
 
-Current host-build recheck: `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp` completed successfully from the existing configured Release build tree. This is incremental rather than a clean configure/build and does not exercise ROM-backed gameplay. The exact US ROM remains absent from this workspace.
+Current host-build recheck: a fresh Release configure in `build/audit-linux-clean-gl` and full `Lufia2Recomp` build completed successfully (1,494 Ninja actions including the link). The resulting x86-64 ELF has no unresolved shared-library dependencies; it loads the local SDL3 build and system GL/GLX runtime libraries. This proves a clean host build, not ROM-backed gameplay or parity. The exact US ROM remains absent from this workspace. Exact commands and limitations are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md).
 
 Current workspace verification: the strict-warning aggregate passes **167 C harnesses plus the resource-codec smoke program (168 programs total)**; the Python inventory/extractor suite passes 42 tests. The config reader and writer harnesses pass 22 and 5 checks, and the pinned generic config round-trip passes. These are source/synthetic checks, not ROM-runtime comparisons. Source-confirmed roster capacities are four active menu/battle party slots, seven stored member records, five scene-party positions, 40 field actor slots, and a separate battle Capsule slot plus six enemy pointers; authored per-scene occupancy and NPC identities remain unknown. No verified ROM matching the embedded L2RD checksum is available; the build-generated code listing image fails that reference hash.
 
