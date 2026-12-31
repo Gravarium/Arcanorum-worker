@@ -24,6 +24,8 @@ The code records the protocol and bounds in the host reconstruction; no live SPC
 
 The pinned `SPC_DRIVER.md` describes an `tests/spc_driver` comparison suite from the game repository, but a whole-checkout file search found no such harness here, and this checkout registers no SPC-specific CTest. A separate synthetic harness now exercises the public sound header/payload progress helpers over a fake 24-bit bus; 12 checks pass for cursor/count progression, bank wrap, pair thresholds, and sequence-byte wrap. It does not test the SPC driver handshake, uploaded code/data, or PCM. The exact ROM/audio payload remains unavailable in this workspace.
 
+`tools/sound_command_threshold_test.c` exercises `Lufia2SendSoundCommand` at `$00`, `$8E`, `$8F`, and `$FF`. The first two write the supplied byte to `$2140`, send driver mode `$04` to `$2142/$2143`, and invoke the `$80:9A0A` wait child once. The latter two preserve seeded port values and skip the wait child. All four cases preserve the input accumulator and stack across the source helper. The child itself is stubbed at the mapped boundary; this checks host-side request gating and writes, not SPC acknowledgement timing or audible output.
+
 ## Open work
 
 - Reconfirm source locations for each command, upload, sample-header, and ARAM path at the pinned revisions.
