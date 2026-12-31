@@ -3209,3 +3209,8 @@ Added a successful first-free moving-actor allocation case. It verifies sign ext
 ## Targeted battle effect script allocation
 
 Added two wrapper-level cases for selected-target script spawning: zero targets and one synthesized enemy. The nonzero case invokes the actual slot finder and validates initialized child fields and counter; all authored target data remain open.
+
+
+## Two-target script iteration
+
+Expanded the target-spawn fixture to two sequential enemies and slots. It verifies 11-byte enemy record stepping, both child initializations and two count increments; the zero-target case remains. Inputs are synthetic; authored lists are unavailable.

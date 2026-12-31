@@ -46,12 +46,12 @@ static int NoTargets(void) {
     return ok;
 }
 
-static int OneTarget(void) {
+static int TwoTargets(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory; Lufia2CpuState cpu;
     Init(&memory, &bus, &cpu);
-    Write(&bus, TARGET_COUNT, 1u);
+    Write(&bus, TARGET_COUNT, 2u);
     Write(&bus, SCRIPT_SLOTS, 1u); Write(&bus, ACTIVE_COUNT, 1u);
     Write16(&bus, SCRIPT_SLOTS + 0x13u, 0x1111u);
     Write16(&bus, SCRIPT_SLOTS + 0x15u, 0x2222u);
@@ -61,28 +61,39 @@ static int OneTarget(void) {
     Write(&bus, FIRST_ENEMY + 1u, 0xfeu);
     Write(&bus, FIRST_ENEMY + 2u, 0x35u);
     Write(&bus, FIRST_ENEMY + 10u, 5u);
+    Write(&bus, FIRST_ENEMY + 11u, 0x12u);
+    Write(&bus, FIRST_ENEMY + 12u, 0x34u);
+    Write(&bus, FIRST_ENEMY + 13u, 0x56u);
+    Write(&bus, FIRST_ENEMY + 21u, 3u);
     const Lufia2ExecutionResult result = Lufia2BattleEffectSpawnScriptsForTargets(&memory, &cpu);
-    const uint32_t child = SCRIPT_SLOTS + SCRIPT_STRIDE;
-    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x81929du &&
+    const uint32_t first = SCRIPT_SLOTS + SCRIPT_STRIDE;
+    const uint32_t second = SCRIPT_SLOTS + 2u * SCRIPT_STRIDE;
+    const int common = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x81929du &&
         Read(&bus, STREAM) == 0x25u && Read(&bus, STREAM + 1u) == 0x81u &&
-        Read(&bus, ACTIVE_COUNT) == 2u && Read(&bus, child) == 1u &&
-        Read16(&bus, child + 3u) == 0x4321u &&
-        Read16(&bus, child + 0x13u) == 0x1111u && Read16(&bus, child + 0x15u) == 0x2222u &&
-        Read16(&bus, child + 0x17u) == 0x3333u && Read16(&bus, child + 0x19u) == 0x4444u &&
-        Read16(&bus, child + 0x1fu) == 0x80u && Read16(&bus, child + 0x21u) == 0xfeu &&
-        Read16(&bus, child + 0x23u) == 0x35u && Read(&bus, child + 0x25u) == 4u &&
-        Read(&bus, child + 1u) == 1u && cpu.y == 0x4f8fu && cpu.stack == 0x1ff0u;
+        Read(&bus, ACTIVE_COUNT) == 3u && cpu.y == 0x4f8fu && cpu.stack == 0x1ff0u;
+    const int first_ok = Read(&bus, first) == 1u && Read(&bus, first + 1u) == 1u &&
+        Read16(&bus, first + 3u) == 0x4321u &&
+        Read16(&bus, first + 0x13u) == 0x1111u && Read16(&bus, first + 0x15u) == 0x2222u &&
+        Read16(&bus, first + 0x17u) == 0x3333u && Read16(&bus, first + 0x19u) == 0x4444u &&
+        Read16(&bus, first + 0x1fu) == 0x80u && Read16(&bus, first + 0x21u) == 0xfeu &&
+        Read16(&bus, first + 0x23u) == 0x35u && Read(&bus, first + 0x25u) == 4u;
+    const int second_ok = Read(&bus, second) == 1u && Read(&bus, second + 1u) == 1u &&
+        Read16(&bus, second + 3u) == 0x4321u &&
+        Read16(&bus, second + 0x13u) == 0x1111u && Read16(&bus, second + 0x15u) == 0x2222u &&
+        Read16(&bus, second + 0x17u) == 0x3333u && Read16(&bus, second + 0x19u) == 0x4444u &&
+        Read16(&bus, second + 0x1fu) == 0x12u && Read16(&bus, second + 0x21u) == 0x34u &&
+        Read16(&bus, second + 0x23u) == 0x56u && Read(&bus, second + 0x25u) == 2u;
     free(bus.bytes);
-    return ok;
+    return common && first_ok && second_ok;
 }
 
 int main(void) {
     const int zero = NoTargets();
-    const int one = OneTarget();
-    if (!zero || !one) {
-        fprintf(stderr, "target script spawn checks: zero-target=%d single-target=%d\n", zero, one);
+    const int multiple = TwoTargets();
+    if (!zero || !multiple) {
+        fprintf(stderr, "target script spawn checks: zero-target=%d two-targets=%d\n", zero, multiple);
         return 1;
     }
-    puts("target script spawn checks: 2 passed (zero target and one synthesized enemy target)");
+    puts("target script spawn checks: 2 passed (zero targets and two synthesized enemy targets)");
     return 0;
 }

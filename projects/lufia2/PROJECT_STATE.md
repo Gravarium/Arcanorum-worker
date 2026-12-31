@@ -1229,3 +1229,8 @@ Added an actual successful moving-actor spawn fixture at the first free actor sl
 ## Battle effect scripts for selected targets
 
 Added actual-source zero-target and single-target fixtures for `Lufia2BattleEffectSpawnScriptsForTargets`, including the real free-slot finder. The one-target case checks child script pointer, copied parameters, signed-byte position bytes, adjustment, target record byte minus one, active count, and caller Y/stack. The zero-target route consumes its script operand but allocates nothing. All target/enemy bytes are synthetic; authored target lists remain unknown.
+
+
+## Multi-target effect script iteration
+
+Expanded the selected-target script test to synthesize two enemy records. The actual wrapper and slot finder allocate the first two free script slots, increment the shared count twice, step enemy records by 11 bytes, and copy both records' positions/adjustments and decremented target bytes, while preserving parent parameters and returning the caller Y/stack. Zero-target path remains covered. No authored target count/list is inferred.
