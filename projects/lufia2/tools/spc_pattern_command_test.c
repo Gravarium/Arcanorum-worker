@@ -4,7 +4,12 @@
 #include <stdint.h>
 #include <stdio.h>
 
-typedef struct Hardware { uint8_t ports[4]; } Hardware;
+typedef struct Hardware {
+    uint8_t ports[4];
+    uint8_t timer_targets[4];
+    uint8_t controls[4];
+    unsigned control_count;
+} Hardware;
 static uint8_t ReadPort(void *context, unsigned port) {
     return ((Hardware *)context)->ports[port & 3u];
 }
@@ -21,10 +26,15 @@ static void Delay(void *context, unsigned cycles) {
     (void)context; (void)cycles;
 }
 static void WriteControl(void *context, uint8_t value) {
-    (void)context; (void)value;
+    Hardware *hardware = context;
+    if (hardware->control_count < sizeof(hardware->controls))
+        hardware->controls[hardware->control_count] = value;
+    ++hardware->control_count;
 }
 static void WriteTimerTarget(void *context, unsigned timer, uint8_t value) {
-    (void)context; (void)timer; (void)value;
+    Hardware *hardware = context;
+    if (timer < sizeof(hardware->timer_targets))
+        hardware->timer_targets[timer] = value;
 }
 static uint8_t ReadTimer(void *context, unsigned timer) {
     (void)context; (void)timer; return 0u;
@@ -40,7 +50,7 @@ static int Check(int condition, const char *label) {
 
 int main(void) {
     static uint8_t aram[0x10000];
-    Hardware state = {{0}};
+    Hardware state = {0};
     const Lufia2SpcHardware hardware = {
         &state, ReadPort, WritePort, ReadDsp, WriteDsp, Delay,
         WriteControl, WriteTimerTarget, ReadTimer
@@ -82,11 +92,38 @@ int main(void) {
     failures |= !Check(tracks->pattern_lo[0] == 0x2cu && vars->track_wait[0] == 3u,
                        "zero wait chains into the next wait command");
 
+    tracks->pattern_lo[0] = 0x2cu;
+    vars->track_wait[0] = 0u;
+    tracks->vibrato_phase[0] = 9u;
+    tracks->tremolo_phase[0] = 7u;
+    tracks->vibrato_amount[0] = 0u;
+    aram[pattern + 12u] = 0xf0u; /* vibrato: immediate, amount $22 */
+    aram[pattern + 13u] = 0u;
+    aram[pattern + 14u] = 0x22u;
+    aram[pattern + 15u] = 0xf4u; /* tempo: immediate, target $99 */
+    aram[pattern + 16u] = 0u;
+    aram[pattern + 17u] = 0x99u;
+    aram[pattern + 18u] = 0xf6u; /* pitch scale: wait 2, value $A0 */
+    aram[pattern + 19u] = 2u;
+    aram[pattern + 20u] = 0xa0u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->vibrato_amount[0] == 0x22u &&
+                       tracks->vibrato_phase[0] == 0u &&
+                       tracks->tremolo_phase[0] == 0u &&
+                       tracks->pitch_scale[0] == 0xa0u &&
+                       tracks->pattern_lo[0] == 0x35u && vars->track_wait[0] == 2u,
+                       "vibrato and pitch-scale commands update track state and cursor");
+    failures |= !Check(state.timer_targets[SPC_TIMER_TEMPO] == 0x99u &&
+                       state.timer_targets[SPC_TIMER_EFFECTS] == 0x7du &&
+                       state.control_count == 2u && state.controls[0] == 0u &&
+                       state.controls[1] == 3u,
+                       "tempo command reloads tempo/effect timers and reenables them");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;
     }
-    printf("SPC pattern-command checks: %u passed (volume, pan, wait chaining)\n",
+    printf("SPC pattern-command checks: %u passed (volume, pan, wait, vibrato, tempo, scale)\n",
            checks);
     return 0;
 }
