@@ -29,6 +29,9 @@ typedef struct Trace {
     uint16_t expected_checksum;
     uint16_t observed_checksum;
     unsigned default_init_calls;
+    unsigned default_item_service_calls;
+    unsigned default_equipment_service_calls;
+    unsigned default_capsule_service_calls;
     int initializing_defaults;
     unsigned checksum_calls;
     unsigned unpack_calls;
@@ -206,7 +209,10 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
         (void)Lufia2PartyPointersFar(trace->memory, cpu);
     } else if (target == 0x82994eu) {
-        if (!trace->initializing_defaults) {
+        if (trace->initializing_defaults) {
+            ++trace->default_equipment_service_calls;
+            (void)Lufia2PartyRebuildAllEquipmentStats(trace->memory, cpu, Child, context);
+        } else {
             ++trace->equipment_rebuild_calls;
             (void)Lufia2PartyRebuildAllEquipmentStats(trace->memory, cpu, Child, context);
         }
@@ -218,7 +224,10 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         trace->capsule_context_after_forms = Read((void *)trace->memory->context,
                                                    0x7e0a7fu);
     } else if (target == 0x82c261u) {
-        if (!trace->initializing_defaults) {
+        if (trace->initializing_defaults) {
+            ++trace->default_capsule_service_calls;
+            (void)Lufia2CapsuleLoadStats(trace->memory, cpu);
+        } else {
             ++trace->capsule_stat_calls;
             trace->capsule_context_before_stats = Read((void *)trace->memory->context,
                                                         0x820a7fu);
@@ -229,7 +238,8 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
             trace->capsule_dbr_after = cpu->data_bank;
         }
     } else if (target == 0x82f846u) {
-        ++trace->equipment_modifier_calls;
+        if (!trace->initializing_defaults)
+            ++trace->equipment_modifier_calls;
         (void)Lufia2PartyRebuildEquipmentModifiers(trace->memory, cpu, Child, context);
     } else if (target == 0x82f6a4u) {
         (void)Lufia2PartyClearSecondaryModifiers(trace->memory, cpu);
@@ -240,7 +250,10 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     } else if (target == 0x82f722u) {
         (void)Lufia2PartyAccumulateEquipmentModifiers(trace->memory, cpu);
     } else if (target == 0x81f1c5u) {
-        if (!trace->initializing_defaults) {
+        if (trace->initializing_defaults) {
+            ++trace->default_item_service_calls;
+            (void)Lufia2LoadItemRecord(trace->memory, cpu);
+        } else {
             if (trace->equipment_item_load_calls < 4u)
                 trace->equipment_item_ids[trace->equipment_item_load_calls] =
                     Read16((Bus *)trace->memory->context, ITEM_ID);
@@ -248,9 +261,11 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
             (void)Lufia2LoadItemRecord(trace->memory, cpu);
         }
     } else if (target == 0x81f4d5u) {
-        if (trace->derived_stat_calls < 7u)
-            trace->derived_stat_records[trace->derived_stat_calls] = cpu->x;
-        ++trace->derived_stat_calls;
+        if (!trace->initializing_defaults) {
+            if (trace->derived_stat_calls < 7u)
+                trace->derived_stat_records[trace->derived_stat_calls] = cpu->x;
+            ++trace->derived_stat_calls;
+        }
         (void)Lufia2PartyDerivedStats(trace->memory, cpu);
     } else if (target == 0x81f4e9u) {
         if (trace->party_total_calls < 4u) {
@@ -354,6 +369,9 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     const int okay = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x85c753u &&
         trace.default_init_calls == (unsigned)(1 + expected_fallback) &&
+        trace.default_item_service_calls == (unsigned)(1 + expected_fallback) &&
+        trace.default_equipment_service_calls == (unsigned)(1 + expected_fallback) &&
+        trace.default_capsule_service_calls == (unsigned)(1 + expected_fallback) &&
         trace.checksum_calls == 1u &&
         trace.observed_checksum == trace.expected_checksum &&
         trace.unpack_calls == (expected_restore ? 7u : 0u) &&
