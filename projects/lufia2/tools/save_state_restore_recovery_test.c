@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/item.h"
 #include "lufia2/party.h"
 #include "lufia2/system.h"
 
@@ -79,6 +80,25 @@ static uint16_t Read16(Bus *bus, uint32_t address) {
     return (uint16_t)(Read(bus, address) | ((uint16_t)Read(bus, address + 1u) << 8u));
 }
 
+static void SeedEquipmentItem(Bus *bus, uint16_t item_id) {
+    const uint32_t pointer = 0x96cf69u + 2u * item_id;
+    const uint32_t record = 0x96d000u + 0x40u * (item_id - 5u);
+    const uint32_t name = 0x9ec7e8u + 12u * item_id;
+    Write16(bus, pointer, (uint16_t)(record - 0x96cf69u));
+    for (unsigned i = 0u; i < 12u; ++i)
+        Write(bus, name + i, (uint8_t)('A' + (item_id + i) % 26u));
+    for (unsigned i = 0u; i < 9u; ++i)
+        Write(bus, record + i, (uint8_t)(item_id + i));
+    /* Slots 4..10 map to the seven modifier words read by $82:F846. */
+    Write(bus, record + 9u, 0xf0u);
+    Write(bus, record + 10u, 0x07u);
+    Write(bus, record + 11u, 0u);
+    Write(bus, record + 12u, 0u);
+    for (unsigned modifier = 0u; modifier < 7u; ++modifier)
+        Write16(bus, record + 13u + 2u * modifier,
+                (uint16_t)(item_id + 10u * modifier));
+}
+
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     Trace *trace = context;
@@ -143,11 +163,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
             trace->equipment_item_ids[trace->equipment_item_load_calls] =
                 Read16((Bus *)trace->memory->context, ITEM_ID);
         ++trace->equipment_item_load_calls;
-        for (unsigned modifier = 0u; modifier < 7u; ++modifier)
-            Write16((Bus *)trace->memory->context,
-                    ITEM_BUFFER + 0x1eu + 2u * modifier,
-                    (uint16_t)(Read16((Bus *)trace->memory->context, ITEM_ID) +
-                               10u * modifier));
+        (void)Lufia2LoadItemRecord(trace->memory, cpu);
     } else if (target == 0x81f4d5u) {
         if (trace->derived_stat_calls < 7u)
             trace->derived_stat_records[trace->derived_stat_calls] = cpu->x;
@@ -196,6 +212,8 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
         if (mismatch && member == 1u)
             Write16(&bus, record + 0x68u, 9u);
     }
+    SeedEquipmentItem(&bus, 5u);
+    SeedEquipmentItem(&bus, 9u);
     Write16(&bus, 0x7e1021u + 0x51u, 50u);
     Write16(&bus, 0x7e1021u + 0x74u, 4u);
     Write16(&bus, 0x7e0badu + 0x25u, 0xa0a0u);
