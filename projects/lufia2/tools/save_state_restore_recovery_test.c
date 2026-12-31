@@ -38,6 +38,9 @@ typedef struct Trace {
     uint8_t capsule_context_before_stats;
     uint8_t capsule_context_after_field_restore;
     unsigned mismatch_calls;
+    uint8_t mismatch_decoded_level;
+    uint32_t mismatch_decoded_experience;
+    uint32_t mismatch_decoded_threshold;
     unsigned party_total_calls;
     uint16_t party_total_records[4];
     uint16_t party_total_dp_records[4];
@@ -80,6 +83,12 @@ static uint16_t Read16(Bus *bus, uint32_t address) {
     return (uint16_t)(Read(bus, address) | ((uint16_t)Read(bus, address + 1u) << 8u));
 }
 
+static uint32_t Read24(Bus *bus, uint32_t address) {
+    return (uint32_t)Read(bus, address) |
+        ((uint32_t)Read(bus, address + 1u) << 8u) |
+        ((uint32_t)Read(bus, address + 2u) << 16u);
+}
+
 static void SeedEquipmentItem(Bus *bus, uint16_t item_id) {
     const uint32_t pointer = 0x96cf69u + 2u * item_id;
     const uint32_t record = 0x96d000u + 0x40u * (item_id - 5u);
@@ -112,8 +121,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         trace->observed_checksum = Read16((Bus *)trace->memory->context, DP_CHECKSUM);
     } else if (target == 0x85c754u) {
         ++trace->unpack_calls;
-        if (!trace->mismatch_fixture)
-            (void)Lufia2SaveUnpackPartyRecord(trace->memory, cpu);
+        (void)Lufia2SaveUnpackPartyRecord(trace->memory, cpu);
     } else if (target == 0x85c8cfu) {
         ++trace->capsule_calls;
         trace->capsule_context_after_field_restore = Read((void *)trace->memory->context,
@@ -121,6 +129,15 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         (void)Lufia2SaveUnpackCapsuleRecord(trace->memory, cpu);
     } else if (target == 0x85c932u) {
         ++trace->mismatch_calls;
+        if (cpu->y == 0x0de7u) {
+            const uint32_t record = 0x7e0000u + cpu->y;
+            trace->mismatch_decoded_level = Read((Bus *)trace->memory->context,
+                                                   record + 0x0eu);
+            trace->mismatch_decoded_experience = Read24(
+                (Bus *)trace->memory->context, record + 0x5fu);
+            trace->mismatch_decoded_threshold = Read24(
+                (Bus *)trace->memory->context, record + 0x62u);
+        }
         (void)Lufia2SaveFlagPartyLevelMismatch(trace->memory, cpu);
     } else if (target == 0x81f789u) {
         Write((void *)trace->memory->context, 0x7e0a7bu, 1u);
@@ -220,6 +237,17 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     Write16(&bus, 0x7e0c6bu + 0x25u, 0xb0b0u);
     Write(&bus, 0x7e3bcdu, capsule_context); /* second header span writes byte 5 to $0A7F */
     Write(&bus, 0x7ff1a3u, 1u);
+    if (mismatch) {
+        const uint32_t first_packed_member = 0x7e3dbcu;
+        const uint32_t second_packed_member = first_packed_member + 0x3du;
+        const uint32_t packed_member = first_packed_member + 3u * 0x3du;
+        Write(&bus, first_packed_member + 5u, 5u);
+        Write(&bus, second_packed_member + 5u, 9u);
+        Write(&bus, packed_member + 2u, 0u);
+        Write(&bus, packed_member + 3u, 0u);
+        Write(&bus, packed_member + 4u, 1u); /* saved experience = $010000 */
+        Write(&bus, packed_member + 53u, 40u); /* packed level = 20 after LSR */
+    }
     Write24(&bus, 0x00002au, 0x7e3bc8u);
     Write16(&bus, 0x000026u, 0x0435u);
 
@@ -281,7 +309,10 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
             Read16(&bus, 0x7e0badu + 0x86u) == 5u &&
             Read16(&bus, 0x7e0badu + 0x88u) == 15u &&
             Read16(&bus, 0x7e0c6bu + 0x86u) == 9u &&
-            Read16(&bus, 0x7e0c6bu + 0x88u) == 19u)) &&
+            Read16(&bus, 0x7e0c6bu + 0x88u) == 19u &&
+            trace.mismatch_decoded_level == 20u &&
+            trace.mismatch_decoded_experience == 0x010000u &&
+            trace.mismatch_decoded_threshold == 0x010000u)) &&
           trace.derived_stat_records[0] == 0x0badu &&
           trace.derived_stat_records[1] == 0x0c6bu &&
           trace.derived_stat_records[2] == 0x0d29u &&
@@ -330,6 +361,6 @@ int main(void) {
     if (!RunCase(0, 1, 6u) || !RunCase(0, 1, 7u) ||
         !RunCase(1, 1, 6u) || !RunCase(1, 0, 6u))
         return 1;
-    puts("save restore recovery checks: 4 passed (target-bank dispatch, four-slot pointer scan, Capsule gate, mismatch fallback, checksum-fail early return)");
+    puts("save restore recovery checks: 4 passed (real party unpack on all routes, decoded mismatch boundary, four-slot pointer scan, Capsule gate, checksum-fail early return)");
     return 0;
 }

@@ -1,5 +1,9 @@
 # Work log
 
+## Packed mismatch route in restore parent
+
+Removed the final `$85:C754` stub from the mismatch route in `save_state_restore_recovery_test.c`. All checksum-valid routes now execute the actual party unpacker from the parent payload cursor `$7E:3DBC`. The mismatch fixture writes the three-byte saved experience and packed level byte at member 3 in its 61-byte payload, and seeds equipment bytes for members 0/1. At `$85:C932`, the harness observes decoded member-3 values: level 20, experience `$010000`, and threshold `$010000`; the actual unsigned mismatch helper then triggers the parent's default-record fallback. Four focused routes pass, including the checksum-fail early return. Data remains synthetic, and `$85:CBDC` threshold restoration remains a controlled child, so this validates decode-to-check composition under the fixture rather than authored save compatibility.
+
 ## Default-record initialization path
 
 Added `tools/default_records_initialize_test.c` around actual `$81:EC56`. Its bus models the SNES WRAM data/address port used to clear the default workspace. Synthetic bank-$85 data drives four actual `$81:F7BD` table lookups and seven actual `$81:ED8E` member unpack calls; assertions cover the child sequence, party IDs, seven destination pointers, capsule work pointer and `$FF` sentinel, gold/inventory staging, and stack return. The final item-record, equipment-stat, and Capsule-stat services are deliberately controlled child boundaries, so no authored defaults or item values are claimed. The focused test and full strict-warning aggregate pass (140 harnesses plus resource-codec smoke, 141 programs); the `Lufia2Recomp` target and `git diff --check` pass.
@@ -14,7 +18,7 @@ Replaced the `$85:DE6C` callback stub in `save_state_restore_recovery_test.c` wi
 
 ## Party record unpack in restore parent
 
-Extended the save-restore parent harness to execute actual `$85:C754` party unpack and `$85:C8CF` Capsule unpack for the two clean checksum-valid routes, using zero-filled synthetic packed bytes at the parent's advancing `$7E:3BD2` cursor. The mismatch recovery route keeps `$85:C754` stubbed so its predecoded party record remains at the deliberate `$C932` threshold boundary. Existing behavior passes in all four routes, including active Capsule modes 6 and 7. This adds parent-plus-unpack composition coverage but does not validate authored save records. Focused strict-warning restore harness passes; aggregate passes 139 harnesses plus resource-codec smoke (140 programs total), the `Lufia2Recomp` target builds, and `git diff --check` passes.
+Extended the save-restore parent harness to execute actual `$85:C754` party unpack and `$85:C8CF` Capsule unpack on clean checksum-valid routes, using synthetic packed bytes at the parent's advancing `$7E:3DBC` party cursor. The mismatch route initially retained a direct predecoded fixture; the later packed-mismatch follow-through below replaces that stub. Existing behavior passes in all four routes, including active Capsule modes 6 and 7. This adds parent-plus-unpack composition coverage but does not validate authored save records. Focused strict-warning restore harness passes; aggregate passes 139 harnesses plus resource-codec smoke (140 programs total), the `Lufia2Recomp` target builds, and `git diff --check` passes.
 
 ## Capsule restore parent integration
 
