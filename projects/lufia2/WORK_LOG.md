@@ -1,5 +1,9 @@
 # Work log
 
+## Ancient Cave party reset versus fresh initialization
+
+Corrected the reset audit after comparing `$81:ED35` (`Lufia2PartyResetDefaultRecords`) with `$81:EC56` (`Lufia2InitializeDefaultRecords`). The Cave reset unpacks seven default party records and calls two refresh services but does not clear `$09F0..$11D7`; that clear belongs to fresh default initialization. Added `ancient_cave_reset_test.c` to verify the child order, stack/DBR restoration, and that representative seeded bytes remain untouched. Full aggregate passes 75 strict-warning C harnesses plus resource smoke (76 programs total). The callback and memory contents are synthetic; original default-record payloads remain unavailable.
+
 ## Last free battle-effect script slot
 
 Extended `battle_effect_script_spawn_test.c` with the last-free-slot boundary: 29 active script slots plus 64 active actor slots seed count 93; the spawn allocates script slot 29 and advances the shared count to 94 (`$5E`). The test checks slot activation, pointer/position fields, return boundary, and stack restoration. The complete aggregate passes 74 strict-warning C harnesses plus resource smoke (75 C programs total). Static source execution only; no authored stream or retail runtime case is claimed.
