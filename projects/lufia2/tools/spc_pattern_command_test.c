@@ -49,6 +49,15 @@ static int Check(int condition, const char *label) {
     return 0;
 }
 
+static void WriteExtendedWait(uint8_t *aram, uint16_t pattern, unsigned offset,
+                              uint8_t command, uint8_t value) {
+    aram[pattern + offset] = 0xffu;
+    aram[pattern + offset + 1u] = command;
+    aram[pattern + offset + 2u] = value;
+    aram[pattern + offset + 3u] = 0xf3u;
+    aram[pattern + offset + 4u] = 1u;
+}
+
 int main(void) {
     static uint8_t aram[0x10000];
     Hardware state = {0};
@@ -303,6 +312,80 @@ int main(void) {
                        "extended envelope stores marker plus masked five-bit setting");
     failures |= !Check(tracks->pattern_lo[0] == 0x6du && vars->track_wait[0] == 1u,
                        "extended envelope consumes parameters and following wait");
+
+    settings->master_volume = 0x80u;
+    tracks->pattern_lo[0] = 0x6du;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 77u, 13u, 0xa5u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(settings->echo_volume_right == 0xa5u &&
+                       settings->echo_volume_left == 0xa5u,
+                       "extended echo-volume scales and assigns both channels");
+    failures |= !Check(tracks->pattern_lo[0] == 0x72u && vars->track_wait[0] == 1u,
+                       "extended echo-volume consumes parameters and following wait");
+
+    tracks->pattern_lo[0] = 0x72u;
+    vars->track_wait[0] = 0u;
+    settings->echo_volume_right = 0x11u;
+    settings->echo_volume_left = 0x22u;
+    WriteExtendedWait(aram, pattern, 82u, 14u, 0x37u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(settings->echo_volume_right == 0x37u &&
+                       settings->echo_volume_left == 0x22u,
+                       "extended right echo-volume changes only the right channel");
+
+    tracks->pattern_lo[0] = 0x77u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 87u, 15u, 0x49u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(settings->echo_volume_right == 0x37u &&
+                       settings->echo_volume_left == 0x49u,
+                       "extended left echo-volume changes only the left channel");
+
+    tracks->pattern_lo[0] = 0x7cu;
+    vars->track_wait[0] = 0u;
+    settings->dsp_flags = 0xa0u;
+    WriteExtendedWait(aram, pattern, 92u, 16u, 0xffu);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(settings->dsp_flags == 0xbfu && state.dsp[0x6cu] == 0xbfu,
+                       "extended noise-clock updates only the low five DSP flag bits");
+
+    tracks->pattern_lo[0] = 0x81u;
+    vars->track_wait[0] = 0u;
+    vars->music_owned_voices = 0x0fu;
+    vars->music_noise_voices = 0x80u;
+    vars->effect_noise_voices = 0x02u;
+    WriteExtendedWait(aram, pattern, 97u, 17u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->music_noise_voices == 0x81u &&
+                       vars->effect_noise_voices == 0x02u && state.dsp[0x3du] == 0x03u,
+                       "extended noise-on sets owned music voice and preserves effect mask");
+
+    tracks->pattern_lo[0] = 0x86u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 102u, 18u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->music_noise_voices == 0x80u &&
+                       vars->effect_noise_voices == 0x02u && state.dsp[0x3du] == 0x02u,
+                       "extended noise-off clears music voice and retains effect mask");
+
+    tracks->pattern_lo[0] = 0x8bu;
+    vars->track_wait[0] = 0u;
+    vars->music_pitch_mod_voices = 0x80u;
+    vars->effect_pitch_mod_voices = 0x01u;
+    WriteExtendedWait(aram, pattern, 107u, 19u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->music_pitch_mod_voices == 0x81u &&
+                       vars->effect_pitch_mod_voices == 0x01u && state.dsp[0x2du] == 0x01u,
+                       "extended pitch-modulation-on applies owned voice mask");
+
+    tracks->pattern_lo[0] = 0x90u;
+    vars->track_wait[0] = 0u;
+    WriteExtendedWait(aram, pattern, 112u, 20u, 0u);
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(vars->music_pitch_mod_voices == 0x80u &&
+                       vars->effect_pitch_mod_voices == 0x01u && state.dsp[0x2du] == 0x01u,
+                       "extended pitch-modulation-off clears music voice and keeps effect mask");
 
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);

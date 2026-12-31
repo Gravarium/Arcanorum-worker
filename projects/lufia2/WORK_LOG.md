@@ -2995,3 +2995,8 @@ Expanded `spc_pattern_command_test.c` with `$FF` subcommands 0–2. Delay stores
 ## SPC extended envelope commands
 
 Expanded the SPC pattern harness with `$FF` subcommands 8–12. Synthetic DSP state verifies attack low-nibble replacement, decay nibble swap and ADSR mode bit, sustain-level upper-field mapping, sustain-rate low-five-bit replacement, and the envelope marker/value byte. Each case also checks pattern-cursor advance and wait state. The focused harness passes 31 checks; the complete strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). These tests execute the pinned source against synthetic patterns/DSP state and do not establish authored command reachability or PCM parity.
+
+
+## SPC echo volume, noise and pitch-modulation commands
+
+Added actual-parser fixtures for `$FF` subcommands 13–20. They check master-scaled combined/per-channel echo volume, preservation of the nonselected channel, the noise-clock five-bit mask, and noise/pitch-modulation on/off masks using the same `(music & owned) | effects` rule as the DSP writers. The focused SPC pattern harness passes 40 checks; the full strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). Synthetic values exercise source arithmetic and state transitions, not authored song data or PCM parity.
