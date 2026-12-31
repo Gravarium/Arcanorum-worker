@@ -1104,3 +1104,7 @@ Lufia host config follow-up: `run_lufia_ini_reader_harness.py` compiles against 
 ## SPC pattern note decoding
 
 Added `tools/spc_pattern_note_test.c`, which runs the native `SpcMusicTick` and `SpcProcessTrackEvents` path on a synthetic pattern. Five checks confirm a four-byte long-note event, a one-byte short-note event that reuses prior duration/gate/velocity, transpose addition, pattern cursor movement, and track wait scheduling. Gate time is zero in this fixture so no note-on is queued; this isolates event decoding and does not test pitch-table/audio output or authored patterns. The strict-warning aggregate passes 161 C harnesses plus resource-codec smoke (162 programs total).
+
+## SPC pattern command sequencing
+
+Added `tools/spc_pattern_command_test.c` around the native `SpcProcessTrackEvents` parser. Four checks confirm `$F1` volume and `$F2` pan values, their command widths, `$F3` wait duration, and immediate chaining when a command writes zero wait. A sequence of zero-wait volume/pan/wait commands advances from the first to the positive-wait command in source order. Synthetic bytes only; authored pattern inventory and audio output remain unknown. The strict-warning aggregate passes 162 C harnesses plus resource-codec smoke (163 programs total).
