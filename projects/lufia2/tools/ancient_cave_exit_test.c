@@ -22,6 +22,14 @@ typedef struct ChildTrace {
     unsigned count;
 } ChildTrace;
 
+static uint32_t NormalizeAddress(uint32_t address) {
+    const uint32_t bank = (address >> 16) & 0xffu;
+    const uint32_t offset = address & 0xffffu;
+    if ((bank <= 0x3fu || (bank >= 0x80u && bank <= 0xbfu)) && offset < 0x2000u)
+        return 0x7e0000u | offset;
+    return address & 0xffffffu;
+}
+
 static uint8_t Read(void *context, uint32_t address) {
     TestBus *bus = (TestBus *)context;
     if ((address & 0xffffu) == 0x2180u) {
@@ -34,11 +42,22 @@ static uint8_t Read(void *context, uint32_t address) {
         if (!bus->wram_port_low) bus->wram_port_high ^= 1u;
         return bus->bytes[address & 0xffffffu];
     }
-    return bus->bytes[address & 0xffffffu];
+    return bus->bytes[NormalizeAddress(address)];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     TestBus *bus = (TestBus *)context;
+    if ((address & 0xffffu) == 0x2180u) {
+        const uint32_t offset = bus->wram_port_low |
+            ((uint32_t)(bus->wram_port_high & 1u) << 16);
+        const uint32_t target = offset < 0x10000u
+            ? 0x7e0000u | offset
+            : 0x7f0000u | (offset - 0x10000u);
+        bus->bytes[target & 0xffffffu] = value;
+        bus->wram_port_low = (uint16_t)(bus->wram_port_low + 1u);
+        if (!bus->wram_port_low) bus->wram_port_high ^= 1u;
+        return;
+    }
     switch (address & 0xffffu) {
     case 0x2181u:
         bus->wram_port_low = (uint16_t)((bus->wram_port_low & 0xff00u) | value);
@@ -53,7 +72,7 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     default:
         break;
     }
-    bus->bytes[address & 0xffffffu] = value;
+    bus->bytes[NormalizeAddress(address)] = value;
 }
 
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
@@ -63,9 +82,9 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (frame_size != 3u || trace->count >= 8u)
         return 0u;
     trace->targets[trace->count++] = target;
-    if (target == 0x82e746u && trace->bus->bytes[0x000030u] == 4u) {
+    if (target == 0x82e746u && trace->bus->bytes[0x7e0030u] == 4u) {
         if (trace->item_calls >= 4u) return 0u;
-        trace->quantities[trace->item_calls++] = trace->bus->bytes[0x8409cdu];
+        trace->quantities[trace->item_calls++] = trace->bus->bytes[0x7e09cdu];
     }
     cpu->stack = (uint16_t)(cpu->stack + frame_size);
     return 1u;
@@ -126,7 +145,54 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("ancient cave exit checks: 1 passed (two snapshot rows, saved-item route, zero quantity preserved, child order, CPU return state)");
+    puts("ancient cave exit saved-item checks: 1 passed (two snapshot rows, zero quantity preserved, child order, CPU return state)");
+
+    memset(bus.bytes, 0, BUS_SIZE);
+    bus.wram_port_low = 0u;
+    bus.wram_port_high = 0u;
+    trace = (ChildTrace){&bus, {0u}, {0u}, 0u, 0u};
+    memset(&cpu, 0, sizeof cpu);
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x84u;
+    cpu.data_bank = 0x7eu;
+    cpu.accumulator_is_8_bit = 1u;
+    bus.bytes[SNAPSHOT_TABLE] = 0xffu;
+    bus.bytes[SNAPSHOT_TABLE + 1u] = 0xffu;
+    bus.bytes[WRAM_ANCIENT_CAVE_INVENTORY_MODE] = 0u;
+    bus.bytes[0x7e0a8du] = 1u;
+    for (unsigned i = 0u; i < 9u; ++i) {
+        bus.bytes[0x91ffcau + 2u * i] = 0xffu;
+        bus.bytes[0x91ffcau + 2u * i + 1u] = 1u;
+    }
+    for (unsigned i = 0u; i < 41u; ++i) {
+        bus.bytes[0x94eea0u + 2u * i] = 0xffu;
+        bus.bytes[0x94eea0u + 2u * i + 1u] = 1u;
+    }
+    bus.bytes[0x94eea0u] = 1u;
+    bus.bytes[0x94eea0u + 1u] = 0u;
+
+    const Lufia2ExecutionResult carry_result =
+        Lufia2AncientCaveExit(&memory, &cpu, Child, &trace);
+    const uint32_t carry_expected[] = {0x82e746u, 0x82c515u, 0x82c261u, 0x82e746u};
+    ok = carry_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        carry_result.pc == 0x848af3u && trace.count == 4u && trace.item_calls == 1u &&
+        trace.quantities[0] == 1u && bus.bytes[WRAM_ANCIENT_CAVE_CARRY_COUNT] == 2u &&
+        bus.bytes[WRAM_ANCIENT_CAVE_CARRY_ITEMS] == 1u &&
+        cpu.stack == 0x1ff0u && cpu.data_bank == 0x84u;
+    for (unsigned i = 0u; i < 4u && ok; ++i)
+        ok = trace.targets[i] == carry_expected[i];
+    if (!ok) {
+        fprintf(stderr, "Cave exit carry-item checks failed: flow=%u pc=$%06x children=%u items=%u qty0=%u carry_count=%u item_bytes=%02x,%02x S=$%04x DBR=$%02x\n",
+                (unsigned)carry_result.flow, carry_result.pc, trace.count,
+                trace.item_calls, trace.quantities[0],
+                bus.bytes[WRAM_ANCIENT_CAVE_CARRY_COUNT],
+                bus.bytes[WRAM_ANCIENT_CAVE_CARRY_ITEMS],
+                bus.bytes[WRAM_ANCIENT_CAVE_CARRY_ITEMS + 1u],
+                cpu.stack, cpu.data_bank);
+        free(bus.bytes);
+        return 1;
+    }
+    puts("ancient cave exit carry-item checks: 1 passed (blue-item scan, doubled byte count, quantity floor, restore and child order)");
     free(bus.bytes);
     return 0;
 }
