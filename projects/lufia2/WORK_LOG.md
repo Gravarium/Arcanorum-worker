@@ -3082,3 +3082,8 @@ Extended `spc_pattern_command_test.c` with 256 fixtures that feed each possible 
 ## SPC volume command to DSP output integration
 
 Added 256 `$F1` volume-command fixtures to `spc_pattern_command_test.c`. Each operand runs through the native parser, `SpcUpdateTrackVolume`, music fade, and `SpcWriteVolumes`; assertions check the stored raw volume, group/velocity mixed volume, next wait/cursor, and both centered DSP channels. The command harness now passes 1,087 focused checks after the existing 256 pan integration cases. Inputs use synthetic settings and velocity; authored patterns and PCM remain unverified.
+
+
+## Battle `$4E` full-width group sum
+
+Extended the actual Battle VM average-actor-stat fixture with all six mask bits set and six synthetic `$FFFF` values. The handler accumulates `$05FFFA` in its 24-bit sum and divides by six through the modeled SNES divider, writing `$FFFF` to the destination. This closes a helper-level input-width gap left by earlier one-/two-member tests. The battle VM harness now passes 765 scenarios. The values and actor records are synthetic; authored group sizes/data and retail VM parity remain open.
