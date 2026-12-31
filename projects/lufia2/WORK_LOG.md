@@ -1,5 +1,9 @@
 # Work log
 
+## Field-flag setter opcodes `$86/$A2`
+
+Added `tools/event_field_flag_set_test.c` around the actual field VM. The harness covers all 256 initial field-flag bytes for `$86` and `$A2`, each with four reload-flag patterns (2,048 cases); it checks the expected OR masks, unrelated byte preservation, END/cursor/stack state, and SNES WRAM mirroring from DBR bank `$90`. The focused strict C11 warnings-as-errors run passed. This validates source bit operations and the explicit mirror model, not authored meaning or gameplay reachability.
+
 ## Field slot-bit branch opcodes
 
 Added `tools/event_slot_bit_branch_test.c` for actual event VM opcodes `$19`, `$1E`, and `$2B`. Twelve combinations cover every pair of bit-0/bit-7 values, asserting branch target versus operand skip, `$1E`'s first/second target selection, END cursor, slot disarm, and CPU stack return. Focused strict C11 warnings-as-errors run passed. These cases validate the source formulas, not authored flag meanings or ROM script reachability.

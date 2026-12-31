@@ -129,6 +129,8 @@ These are source effects from `field_event_script.c`, `event_script_internal.h`,
 
 `tools/event_slot_bit_branch_test.c` executes `$19`, `$1E`, and `$2B` through the actual VM for all four combinations of slot bits 0 and 7 (12 cases). It checks the selected relative target versus word-skip path, the `$1E` second-target branch, END cursor, dispatch count, slot disarm, and restored stack. These are synthetic branch fixtures; the bit meanings and authored opcode reachability remain unconfirmed.
 
+`tools/event_field_flag_set_test.c` executes `$86` and `$A2` across all 256 initial field-flag bytes and four initial reload-flag patterns each (2,048 cases). It checks `$86` ORs `$80` into field flags and `$08` into reload flags, while `$A2` ORs `$20` into field flags and leaves reload flags alone. Neighbor bytes are sentinels. The fixture models SNES WRAM mirrors from banks `$80-$BF` to `$7E:0000-$1FFF`, because these handlers use DBR-relative absolute accesses while the script runs in bank `$90`. This verifies bit preservation and the modeled bus alias for synthetic state; gameplay meaning and authored use remain unknown.
+
 ## More byte-level behavior for numeric actor opcodes
 
 | Opcode | Confirmed source effect | Remaining uncertainty |
