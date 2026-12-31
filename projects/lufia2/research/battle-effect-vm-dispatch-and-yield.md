@@ -78,5 +78,7 @@ Actor command wrappers read a two-byte source word, prepare preset components, t
 
 `tools/battle_effect_script_command_test.c` composes the actual zero-position and centered script-spawn wrappers through a synthetic full 30-slot pool. It verifies the source word, zero position or centered X `$80` plus one stream Y byte, pointer advancement by two or three bytes, unchanged active count, and the `$81:8FC2` full-pool handoff. No child script is allocated in these full-pool cases; authored script IDs/positions remain unavailable.
 
+`tools/battle_effect_target_scripts_test.c` composes the target-script wrapper through the actual slot finder for zero-target and one-target cases. The nonzero fixture verifies allocation into the first free child script slot, copied four parent parameter words, two position bytes and adjustment from the enemy record, target byte minus one, source pointer, active count, and restored Y/stack. A zero-target case confirms the stream pointer advances over the script word without allocating a slot. All inputs are synthetic; this does not identify the authored enemy target list or prove retail reachability.
+
 Still open: table contents and byte IDs; full operand-width catalog for all targets; exact effect stream and graphic payload values; detailed data semantics of the four copied parameter words; child-routed handler targets; and runtime order relative to battle input, NMI, and visible frames.
 

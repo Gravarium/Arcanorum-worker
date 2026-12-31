@@ -3204,3 +3204,8 @@ Added actual-handler fixtures for both script-spawn wrappers, verifying source w
 ## Moving actor allocation fixture
 
 Added a successful first-free moving-actor allocation case. It verifies sign extension of `$80/$FF` to `$FF80/$FFFF`, copied effect parameters, script pointer, attributes, zero positions and combined active count. No original stream values or rendered motion are claimed.
+
+
+## Targeted battle effect script allocation
+
+Added two wrapper-level cases for selected-target script spawning: zero targets and one synthesized enemy. The nonzero case invokes the actual slot finder and validates initialized child fields and counter; all authored target data remain open.

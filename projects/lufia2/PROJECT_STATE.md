@@ -1224,3 +1224,8 @@ Added two actual-wrapper fixtures for zero-position and centered script spawning
 ## Moving actor allocation and signed velocity
 
 Added an actual successful moving-actor spawn fixture at the first free actor slot. Synthetic input bytes `$80/$FF` sign-extend to 16-bit velocities `$FF80/$FFFF`; copied parent parameters, script pointer, attributes, initial zero positions and active-count increment are verified. This establishes source-level storage behavior, not authored stream values or visible motion.
+
+
+## Battle effect scripts for selected targets
+
+Added actual-source zero-target and single-target fixtures for `Lufia2BattleEffectSpawnScriptsForTargets`, including the real free-slot finder. The one-target case checks child script pointer, copied parameters, signed-byte position bytes, adjustment, target record byte minus one, active count, and caller Y/stack. The zero-target route consumes its script operand but allocates nothing. All target/enemy bytes are synthetic; authored target lists remain unknown.
