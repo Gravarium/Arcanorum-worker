@@ -1,5 +1,9 @@
 # Work log
 
+## Save restore recovery parent integration
+
+Added `tools/save_state_restore_recovery_test.c` around actual `$85:C60E`. Three routes verify that checksum mismatch returns before party/capsule unpack, a valid checksum with clean party thresholds completes without a second default-init call, and one saved member at threshold triggers the seven-record check pass plus a second `$81:EC56` default-init call. The test stubs checksum, unpack, and preparation children; the actual `$85:C932` helper runs for each synthetic record. This establishes parent ordering and branch behavior only, not full payload decode or retail compatibility. The refreshed aggregate passes 138 C harnesses plus resource-codec smoke (139 programs total); the configured port target builds and `git diff --check` passes.
+
 ## Save-load party threshold validation
 
 Added `tools/save_party_level_mismatch_test.c` around actual `$85:C932`. Six cases test the low 24-bit borrow boundary, exact and above threshold, level 99 versus synthetic level 100, and 8-bit direct-page counter wrap. The parent clears the counter and checks only seven records before taking the default-record fallback. Updated the save/load report, coverage ledger, and project state; no authored save or retail load was tested. Focused strict-warning compile/run passed. The refreshed aggregate passes all 137 C harnesses plus resource-codec smoke (138 programs total); `Lufia2Recomp` builds and `git diff --check` passes.
