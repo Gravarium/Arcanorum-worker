@@ -1,5 +1,13 @@
 # Work log
 
+## Battle result to field/save lifecycle
+
+Joined `battle_outcome.c`, `battle_loop_internal.c`, `battle_results.c`, `field_battle_transition.c`, and the existing save-pack report. Confirmed source flow: result 0 enters reward processing; eligible party records receive 24-bit experience and threshold-driven level/stat updates, Capsule experience is separate, gold is added, and `$0B74` battle count only stores the sum when 16-bit carry is clear. Battle finish then follows result/source-specific field-record writeback, fade, contact rescan, event selector 6, Cave defeat, or game-over handoff. The return routine has no direct SRAM writer call; later save packing is a separate path. Updated the battle report and project state. This remains a source join; no retail/runtime data confirms all record pointer aliases or reward values.
+
+Followed the standard battle party pointer producer through `BattleCopyPartyFormation`: active member offsets are placed directly in `WRAM_BATTLE_PARTY_RECORDS`, and result processing dereferences those entries when writing experience. Formation helpers reorder pointers rather than producing a distinct reward record. The report limits this conclusion to the recovered standard route; alternate/scripted setup remains open.
+
+The existing focused `field_battle_return_test.c` was recompiled with strict C11 warnings and passed all 28 checks after the report update. `git diff --check` passes. No new executable behavior changed in this work unit; no ROM/runtime comparison was possible.
+
 ## Bare member-unpack integration
 
 Added `tools/party_unpack_bare_integration_test.c` around actual `Lufia2PartyUnpackMemberBare` with synthetic member bytes/tables, a `$97` low-WRAM mirror and SNES multiply-register fixture. Forty checks pass across record decode, equipment zeroing, nine bonus words, base-stat/experience/derived helper composition, full HP/MP initialization and CPU return state. Tracing the final record confirms that `MemberFinish` writes the 24-bit experience threshold at `$62-$64`, replacing the high byte of the trailer word at `$61-$62`; the test asserts this source-level overlap without assigning it an authored meaning. This closes a source-helper integration gap for the bare path; the stored-equipment entry and authored data are not covered. The strict-warning harness passes standalone.
