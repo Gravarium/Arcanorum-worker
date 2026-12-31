@@ -19,6 +19,7 @@ The matching addresses and three-byte resume pointers support the identification
 - The `$80:CBAE` timer body scans eight slots. If a slot has its high bit set, it decrements the low-seven-bit countdown; reaching zero resumes that slot.
 - Resume loads the slot's 16-bit PC and bank from `$7F:D134 + 3*slot`, restores the actor-slot context, and runs the command loop.
 - `$11 wait` reads a byte, stores the current script cursor/bank, sets the high bit, and yields. A nonzero wait resumes after its countdown. A zero wait stores `$80`, which ages to `$7F`, disarms, and never resumes, matching the external “wait 0 never goes on” description.
+- Actor waits `$5F/$68/$6B` are different: they poll movement once per scheduler pass. `$5F` maps its selector through `$7F:D72C`, `$68` uses its direct actor operand, and `$6B` checks actor slot 0. Busy `$5F/$68` rewind the command byte plus their one operand; busy `$6B` rewinds only the command byte. Each then sleeps for one frame, so the saved cursor points to the opcode and the whole handler is re-entered next pass. When the actor is idle, the handler returns `next` and execution proceeds.
 - The command loop continues through ordinary `next` handlers in the same invocation; it returns on end/yield or hands off at the local 4,096-opcode per-tick cap.
 - Slot countdown updates and resumed commands can touch shared state before later slots are checked, so per-frame ordering matters. The exact authored command interleavings remain unverified.
 
@@ -44,6 +45,8 @@ Two existing strict-warning synthetic harnesses were recompiled and run against 
 
 - `event_timer_step_test.c`: **2,060 checks passed**, covering the timer-step boundary, due/decrement/disarm behavior, slot scanning, and continuation handoffs.
 - `event_timer_tick_dispatch_test.c`: **18 checks passed**, covering all eight due slots, a same-tick cross-slot start, and wait/resume dispatch.
+
+The new `event_wait_actor_reexecute_test.c` runs three additional actual-source VM/scheduler routes: wait on a listed actor (`$5F`), direct actor (`$68`), and leader (`$6B`). Each starts busy, yields with timer `$81` and a saved pointer to `$80:8000`, then resumes after the actor becomes idle and executes the following end command. All three pass with synthetic dispatch-table words and actor-state bytes. This verifies local cursor rewind/resume behavior, not the retail `$E5A4` words or authored person-list data.
 
 These fixtures verify local C behavior under synthetic memory. They do not establish retail map contents, exact frame cadence of a real run, audio/visual output, or parity against a mounted ROM.
 
