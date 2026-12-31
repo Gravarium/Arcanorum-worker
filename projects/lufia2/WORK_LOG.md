@@ -1,5 +1,9 @@
 # Work log
 
+## Execute field party scene slot loop
+
+Added `field_party_scene_slots_test.c` around the actual `Lufia2FieldRebuildPartyActors` implementation. With controlled child-service returns, a five-ID list causes actor initialization at slots 0–4; a sparse list with `$FF` holes initializes only its two nonnegative IDs. Both strict C11 warnings-as-errors cases pass. The test does not claim authored scene occupancy or graphics/movement parity.
+
 ## Field scene party slot-count correction
 
 Rechecked the prior four-plus-terminator description against `field_scene_reset.c`, `actor/party_scene.c`, and `text_party_commands.c`. The source declares five scene actor-ID slots: reset fills all five with `$FF` and sets slot 0 to ID 0; rebuild scans slots 0–4 and initializes each nonnegative byte. Text add/remove also scan five slots, and removal writes `$FF` at slot 4 after compaction. Therefore slot 4 is not a fixed terminator. The add routine's full-list fallback writes slot 0, and the command does not test the menu helper's carry/status before continuing; authored reachability and the relation between five field slots and four menu/battle records are unresolved. Corrected current coverage summaries and the roster report without changing game logic.

@@ -34,6 +34,8 @@ This report is source evidence only. It does not derive original character names
 | Battle capsule record | separate pointer | WRAM `$0A6C` stores a capsule record pointer. Battle turn queue checks this pointer independently and queues a capsule actor only when its record is present and it passes the turn-status gate. |
 | Battle enemy records | 6 pointer slots | WRAM `$0A6E` has count 6, traversed independently from party and capsule. |
 
+`tools/field_party_scene_slots_test.c` executes the actual `Lufia2FieldRebuildPartyActors` loop with stubbed child services. A synthetic scene list `[0,1,2,3,4]` reaches all five actor slots and stores each ID at the matching actor index; `[0,$FF,2,$FF,$FF]` initializes only slots 0 and 2. Both strict C11 cases pass. This proves five-slot loop behavior and `$FF` hole skipping in the source routine; it does not establish any authored scene's population or complete actor presentation behavior.
+
 ## Important flow distinctions
 
 - The text party membership command consumes a character ID operand, calls the menu party add/remove routine, then separately scans the five scene-party actor-ID slots. Add checks for an existing ID and writes the first high-bit/free slot; remove compacts later IDs and writes `$FF` at index 4. If a five-entry scene list has no free slot, the add scan resets X to 0 and writes there. The command does not branch on the menu helper's carry/status before continuing the scene-list operation. Successful mutations call the field party-actor rebuild. These source paths establish separate capacities, but the actual relation between the four menu records and five scene actor slots, and the authored reachability of a full-list add, remain unknown.
