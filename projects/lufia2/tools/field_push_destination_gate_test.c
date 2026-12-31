@@ -31,7 +31,7 @@ static void Write16(Bus *bus, uint32_t address, uint16_t value) {
 
 static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
                uint8_t metatile_attribute, uint8_t target_height,
-               uint8_t direction, uint8_t pending_tile,
+               uint8_t direction, uint8_t pending_mode,
                uint8_t expected_carry) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -62,10 +62,12 @@ static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
     }
     /* Origin (4,5) and destination (4,6) use offsets 168 and 200. */
     Write(&bus, 0x7f00c9u, target_height);
-    if (pending_tile) {
+    if (pending_mode) {
+        const uint8_t type = pending_mode == 2u ? 1u : 0u;
+        if (pending_mode == 3u) Write(&bus, 0x7f3002u, 7u);
         Write(&bus, WRAM_FIELD_PENDING_RECORD_X, 4u);
         Write(&bus, WRAM_FIELD_PENDING_RECORD_Y, 5u);
-        Write(&bus, WRAM_FIELD_PENDING_OBJECT_RECORD, 0u);
+        Write(&bus, WRAM_FIELD_PENDING_OBJECT_RECORD, type);
         Write(&bus, 0x7fd7fcu, 1u); /* type 0 selects pending-tile rule */
         Write16(&bus, WRAM_FIELD_PENDING_OBJECT_TILES, 2u);
     }
@@ -78,7 +80,7 @@ static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
     const Lufia2ExecutionResult result = Lufia2FieldCanPushObject(&memory, &cpu);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         cpu.carry == expected_carry && Read(&bus, PROBE_X) == 4u &&
-        Read(&bus, PROBE_Y) == (pending_tile ? 5u : (direction == 4u ? 4u : 6u)) && Read(&bus, 0x7fd2a4u) == 4u &&
+        Read(&bus, PROBE_Y) == (direction == 4u ? 5u : 6u) && Read(&bus, 0x7fd2a4u) == 4u &&
         Read(&bus, 0x7fd2a5u) == 5u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x83u && cpu.data_bank == 0x7eu &&
         cpu.accumulator_is_8_bit && !cpu.index_is_8_bit;
@@ -104,11 +106,14 @@ int main(void) {
         (unsigned)Run(0u, 1u, 1u, 0u, 0u, 0u, 0u);
     const unsigned height_mismatch = (unsigned)Run(0u, 0u, 1u, 0x40u, 0u, 0u, 0u);
     const unsigned pending_tile = (unsigned)Run(0u, 0u, 0u, 0u, 4u, 1u, 1u);
-    if (passed + height_mismatch + pending_tile != 8u) {
-        fprintf(stderr, "push destination gate checks: %u/8 passed\n",
-                passed + height_mismatch + pending_tile);
+    const unsigned missing_pending = (unsigned)Run(0u, 0u, 0u, 0u, 4u, 0u, 1u);
+    const unsigned unmatched_type = (unsigned)Run(0u, 0u, 0u, 0u, 4u, 2u, 1u);
+    const unsigned blocked_pending_tile = (unsigned)Run(0u, 0u, 0u, 0u, 4u, 3u, 0u);
+    if (passed + height_mismatch + pending_tile + missing_pending + unmatched_type + blocked_pending_tile != 11u) {
+        fprintf(stderr, "push destination gate checks: %u/11 passed\n",
+                passed + height_mismatch + pending_tile + missing_pending + unmatched_type + blocked_pending_tile);
         return 1;
     }
-    printf("push destination gate checks: 8 passed (attribute bypass, actor rejection, tile 1/9 acceptance, tile rejection, blocked collision, height mismatch, pending tile)\n");
+    printf("push destination gate checks: 11 passed (attribute bypass, actor rejection, tile 1/9 acceptance, tile rejection, blocked collision, height mismatch, pending tile allow/reject, missing pending slot, unmatched pending type)\n");
     return 0;
 }

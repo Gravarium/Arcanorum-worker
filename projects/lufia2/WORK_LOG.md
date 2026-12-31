@@ -2196,3 +2196,8 @@ Extended `tools/field_push_destination_gate_test.c` to seven actual-source cases
 ## Push validator pending-object tile case
 
 Expanded `tools/field_push_destination_gate_test.c` to eight source-execution cases. For the `$94==$04` path, the fixture seeds a pending object at the saved origin coordinate, a type-0 selector byte of 1, pending tile ID 2, and metatile attribute `$09`; with ordinary map-cell metatile attribute zero, `$83:C079` takes the pending-object tile branch and permits the push. The case also asserts the probe Y ends at the saved origin value after the helper's restore. The focused strict-warning build passes all eight cases. These bytes and records are synthetic; other type/missing-slot branches and authored data remain unverified. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total).
+
+
+## Pending-object push boundary cases
+
+Expanded `tools/field_push_destination_gate_test.c` to eleven strict-warning source-execution cases. In addition to the passing pending metatile attribute `$09`, a `$07` pending metatile is rejected; a missing pending slot and one unmatched type byte both fall through to equal-height validation and are allowed. The test confirms the direction-$04 probe restore in these paths. These are bounded synthetic fixtures, not authored objects; other pending type bytes and retail reachability remain unknown. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total).
