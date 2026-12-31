@@ -2912,3 +2912,9 @@ Joined external map-logic storage names to local addresses: 20-byte flags `$D100
 ## Call-record count interpretation correction
 
 Followed `WRAM_FIELD_EVENT_CALL_RECORDS_COUNT` to its only use in map initialization. The value 32 is multiplied by a four-byte clear stride, zeroing `$80` bytes at `$D466..$D4E5`; it is not a count of 32 ten-byte call frames. The VM uses 10-byte records and an `$80`-byte scan boundary, so the 13th candidate frame still overlaps depth at `$D4E6/$D4E7`. Added this distinction to the WRAM cross-check to prevent the public macro name from being read as a safety bound.
+
+## Map-logic flag persistence and aggregate test-runner repair
+
+Cross-checked the external rule for flag lifetime with local reset/session writes. The map reset helper TDC-writes `$D104–$D133`, so it preserves `$D100–$D103` but only clears the written ranges when caller D is zero. `EnterWorldMap` later TDC-writes `$D100/$D102`, likewise conditional on D being zero. Corrected the initial documentation to leave caller D on the full session path explicitly unresolved and linked the existing reset-scope report. The new `map_logic_flag_persistence_reset_test.c` confirms the helper with D=0 (six checks).
+
+The full aggregate initially exposed that two host/core-specific C harnesses were being compiled with insufficient include flags. Updated `run_synthetic_c_harnesses.py` to route `console_reset_test`, `spc_boot_step_test`, and `sound_boot_upload_integration` through their dedicated build-flag runners. Re-run result: **168 direct C harnesses + 3 dedicated C harnesses + 1 resource-codec smoke passed (172 programs total)**. Python unittest suite: **42 passed**. The suite remains synthetic/source-level and is not a ROM runtime comparison.

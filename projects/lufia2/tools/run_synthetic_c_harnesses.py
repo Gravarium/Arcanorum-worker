@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import shlex
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -38,7 +39,14 @@ def main() -> int:
             f"missing decomp libraries in {library_dir}; configure/build lufia2_decomp first"
         )
     build_dir.mkdir(parents=True, exist_ok=True)
-    sources = sorted((archive / "tools").glob("*_test.c"))
+    dedicated_runners = [
+        ("console_reset_test.c", "run_console_reset_test.py"),
+        ("spc_boot_step_test.c", "run_spc_boot_step_test.py"),
+        ("sound_boot_upload_integration.c", "run_sound_boot_upload_integration.py"),
+    ]
+    dedicated_sources = {source for source, _runner in dedicated_runners}
+    sources = [source for source in sorted((archive / "tools").glob("*_test.c"))
+               if source.name not in dedicated_sources]
     sources.append(archive / "tools/resource_codec_smoke.c")
     failures: list[str] = []
 
@@ -60,12 +68,28 @@ def main() -> int:
         detail = (result.stdout + result.stderr).strip().replace("\n", " | ")
         print(f"PASS {source.name}" + (f": {detail}" if detail else ""))
 
+    for source, runner in dedicated_runners:
+        runner_path = archive / "tools" / runner
+        result = run([sys.executable, str(runner_path)], repo)
+        if result.returncode:
+            failures.append(
+                f"{source}: dedicated runner {runner} failed\n"
+                f"{result.stdout}{result.stderr}"
+            )
+            continue
+        detail = (result.stdout + result.stderr).strip().replace("\n", " | ")
+        print(f"PASS {source} via {runner}" + (f": {detail}" if detail else ""))
+
     if failures:
         print(f"failed C harnesses: {len(failures)}")
         for failure in failures:
             print(failure)
         return 1
-    print(f"C test harnesses passed: {len(sources) - 1}; resource-codec smoke passed: 1; total C programs: {len(sources)}")
+    print(
+        f"C test harnesses passed: {len(sources) - 1} direct + "
+        f"{len(dedicated_runners)} dedicated; resource-codec smoke passed: 1; "
+        f"total C programs: {len(sources) + len(dedicated_runners)}"
+    )
     return 0
 
 

@@ -6,7 +6,7 @@ The external map-logic docs and pinned local source align on several state regio
 
 | Address/range | External map-logic docs | Local source | Finding |
 |---|---|---|---|
-| `$7F:D100–D113` | 160 `logicFlags` (flags `$00..$9F`) | `EVENT_SCRIPT_FLAGS` base `$7F:D100` | Same 20-byte flag storage. External docs explicitly distinguish this from narrative script flags at `$7E:077E`; local name is too broad. |
+| `$7F:D100–D113` | 160 `logicFlags` (flags `$00..$9F`) | `EVENT_SCRIPT_FLAGS` base `$7F:D100` | Same 20-byte flag storage. External docs explicitly distinguish this from narrative script flags at `$7E:077E`; local name is too broad. Local per-map reset TDC-writes `$D104–$D113`; the world-map entry path TDC-writes `$D100–$D103`. These are zero clears only when caller D is zero (details in [flag lifetime](map-logic-flag-lifetime.md)). |
 | `$7F:D114–D133` | 32 `logicVariables` (`$A0..$BF`) | `WRAM_FIELD_EVENT_VALUE_VARIABLES` at `$D114`, declared count 31; `$D133` is separately named unknown | Base matches. The external count includes `$D133`; local label/count leaves that final byte unresolved. |
 | `$7F:D134–D14B` | Eight `threadPlace` resume triplets | `EVENT_SLOT_POINTERS`, 3 bytes × 8 | Exact span and size match. |
 | `$7F:D14C–D153` | Eight `threadAnswer` bytes | `EVENT_SLOT_BITS` | Exact eight-slot span; local handlers read answer/new-answer bits. |

@@ -1,0 +1,31 @@
+# Map-logic flag lifetime and reset paths
+
+## Source trace
+
+External map-logic docs describe 160 flags in `$7F:D100–D113`: IDs `$00..$1F` persist while moving between maps in a dungeon and clear upon reaching the world map; IDs `$20..$9F` clear on each map.
+
+The pinned local source has the same address split, with an important Direct-Page caveat:
+
+1. `Lufia2FieldResetMapEventState` (`field_event_reset.c`, entry `$83:B581`) performs TDC and writes the resulting D-register value across 48 bytes starting at `$7F:D104`. With `D=0`, that clears `$D104–$D113` (the upper 128 flag IDs) and `$D114–$D133` (the 32 variables). It does not write `$D100–$D103`, the first 32 flags.
+2. The same routine writes the TDC value into four 64-byte point/area coordinate arrays at `$D1A3`, `$D1E3`, `$D223`, and `$D263`.
+3. `EnterWorldMap` in `field_session_setup.c` calls the reset routine at `$83:B5AD`, then later executes two 16-bit TDC stores at `$7F:D100` and `$D102`. Together these write the current D value to all four bytes `$D100–$D103`; they are zero stores only when D is zero.
+4. `Lufia2FieldResumeSessionSetup` also calls `$83:B5AD` while setting up the resumed map. The reset routine itself leaves `$D100–$D103` alone, but the full caller's D state and subsequent writes must be traced before making a whole-path persistence claim.
+
+The address boundaries match the external persistence rule if the relevant call paths use `D=0`: per-map reset covers flags `$20..$9F`, while world-map setup also writes `$00..$1F`. The local helper's D-register dependence means this lifetime rule is not fully confirmed by these source paths alone. The call-state proof for relevant map/session callers remains open.
+
+## Harness evidence
+
+`tools/map_logic_flag_persistence_reset_test.c` executes the actual `Lufia2FieldResetMapEventState` function with a synthetic WRAM bus and deliberately seeds `D=0`. Six checks pass:
+
+- the first 32 flag bytes remain seeded;
+- the following 128 flag bytes and 32 variables clear;
+- thread pointer/state storage is not touched by this routine;
+- all four 64-byte point/area arrays clear;
+- an adjacent byte remains intact; and
+- execution returns at `$83:B5AC`.
+
+This fixture confirms only the helper's writes under `D=0`; it does not execute the full session setup or world-map branch. The low-32 TDC stores are supported by static source trace through `EnterWorldMap`, not a session-setup harness; whether D is zero there is unproved here.
+
+## Reproduction and limits
+
+Compile using strict C11 warnings-as-errors against the pinned `lufia2_decomp` library; `run_synthetic_c_harnesses.py` includes this file automatically. External persistence semantics come from `docs/map-logic.md` in [verdite-project/lufia-2-disasm](https://github.com/verdite-project/lufia-2-disasm). The exact USA ROM is absent here, so the external rule was not independently verified from local retail bytes. Actual per-map values, caller D states, and authored flag use remain unknown. See the [existing map-change reset audit](map-change-field-event-reset-scope.md), which documents the Direct-Page caveat.
