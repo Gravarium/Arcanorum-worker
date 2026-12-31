@@ -2261,3 +2261,8 @@ Extended `tools/event_timer_tick_dispatch_test.c` to execute opcodes `$63` (`$80
 ## Full save checksum-span perturbation
 
 Expanded `tools/save_record_checksum_tail_test.c` from 36 tail-byte probes to independent probes of all 1,077 offsets in the `$0435` checksum span, then compared 36 deterministic payloads (including all `$FF`, ramps, and LCG patterns) against a byte-level ADC/XBA reference model. Five register/stack checks remain. The focused strict-warning run passes 1,118 checks, and the complete aggregate passes all 86 C harnesses plus resource smoke (87 programs total). This is not exhaustive over every payload and does not resolve who initializes the 36-byte serializer gap.
+
+
+## Save-buffer tail address cross-check
+
+Recomputed payload-relative `$0411..$0434` as WRAM `$7E:3FD9..$3FFC` from buffer base `$7E:3800` and packed record start `$7E:3BC8`. Cross-checked the reader's full `$04..$7FF` decrypt loop, the packer's end at `$0410`, and named aliases in save-menu preview, field-state capture, and battle staging. Those explicit non-save paths stop below the tail; dynamic pointer aliases and unbound runtime writers remain outside this bounded text search.

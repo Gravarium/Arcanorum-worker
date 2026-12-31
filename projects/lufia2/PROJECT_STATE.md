@@ -2,6 +2,7 @@
 
 ## Latest bounded work
 
+- Cross-checked the save tail address: payload `$0411..$0434` is WRAM `$7E:3FD9..$3FFC`, inside the SRAM decrypt loop's `$04..$7FF` write span. Named save-menu preview, field-state, and battle staging aliases use explicit offsets below that range. This narrows the source map but does not prove absence of all dynamic writers.
 - Expanded `save_record_checksum_tail_test.c` across all 1,077 byte offsets in the `$0435` checksum span, then compared 36 deterministic payloads against a byte-level ADC/XBA reference. Five CPU/stack checks remain. The focused run passes 1,118 assertions. This is not exhaustive over all payloads and uses no real save contents.
 - Extended `event_timer_tick_dispatch_test.c` through actual opcode `$63` (`$80:DDE3`) and `$11` (`$80:D319`) paths. Its 18 grouped checks cover same-tick later-slot dispatch, next-tick earlier-slot dispatch, WAIT delay `$82→$81→$80`, the saved 24-bit cursor, timer writes and stack restoration. Authored schedule/reachability remains unknown.
 - Revalidated the current branch after the parser audit: all 86 strict-warning C harnesses plus the resource-codec smoke program passed (87 programs total), all 41 Python inventory tests passed, and `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp` succeeded. These remain source/synthetic checks, not ROM runtime validation.
