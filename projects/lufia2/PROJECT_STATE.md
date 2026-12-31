@@ -1,5 +1,9 @@
 # Project state
 
+## Latest reference audit
+
+Read the public `verdite-project/lufia-2-disasm` map-logic and script documentation. It describes the dungeon-puzzle/map-logic VM separately from narrative scripts and the local `$80:E5A4` event dispatcher. Its counts are external claims, not locally ROM-verified. The `$E5A4` handler-ID gap remains open because its pointer words are absent from the local listing and no exact ROM is mounted. Provenance and exact limits: [external map-logic reference](research/external-map-logic-reference.md).
+
 ## Latest bounded work
 
 Current host-build recheck: a fresh Release configure in `build/audit-linux-clean-gl` and full `Lufia2Recomp` build completed successfully (1,494 Ninja actions including the link). The resulting x86-64 ELF has no unresolved shared-library dependencies; it loads the local SDL3 build and system GL/GLX runtime libraries. This proves a clean host build, not ROM-backed gameplay or parity. The exact US ROM remains absent from this workspace. Exact commands and limitations are recorded in [SOURCE_BASIS.md](SOURCE_BASIS.md).

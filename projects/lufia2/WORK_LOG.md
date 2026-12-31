@@ -2884,3 +2884,7 @@ Added `tools/spc_boot_step_test.c` and its runner. Twelve strict-warning checks 
 ## Host/SPC boot-upload integration
 
 Added `tools/sound_boot_upload_integration.c` with a dedicated runner. It calls the actual `Lufia2UploadBootSoundBlocks` from the pinned decomp library and the actual `Lufia2SpcBootStep` over a synthetic `$2140..$2143` bridge. A synthetic four-byte block header requests `$3000` bytes at `$5030`; the deterministic 12,288-byte payload passes through 96 page handshakes, then a zero-count header terminates and transfers control to `$5030`. All destination bytes, host stack restoration, returned host PC, and final SPC PC pass. The bridge advances one SPC instruction per host port read and is not cycle-accurate; no original sound image or audio output was used. Exact findings are in the audio/SPC report.
+
+## External map-logic reference boundary
+
+Read the public `verdite-project/lufia-2-disasm` docs for map logic, logic commands, and narrative scripts. They identify separate VMs and document 146/242 maps with puzzle/map-logic programs (13,162 commands), separately from 1,322 scripts plus 242 entry scripts (28,736 commands). Added `research/external-map-logic-reference.md` and linked it from project state. These are external-doc claims, not locally verified against raw ROM bytes. This does not resolve the local `$80:E5A4` pointer table or its 17 unannotated event IDs; the exact USA ROM remains absent. No ROM or game assets were downloaded.
