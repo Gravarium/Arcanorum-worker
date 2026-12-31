@@ -971,3 +971,6 @@ Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$8
 
 
 Latest bounded save-path work: `field_save_state_transfer_test.c` passes 1,892 synthetic checks over all five field-state spans, scalar fields, CPU restoration, and the one-byte `$7E:3BAA` overlap. The full aggregate passes 87 C harnesses plus resource smoke (88 programs). The overlap’s source behavior is established; its intent is not.
+
+
+Field save overlap refinement: the object-bit handler's literal selectors 0..58 address only bytes `$7F:D095..$D09C`; dynamic slot-variable selectors are not bounded locally after load. The ninth copied byte `$D09D` is not reachable through the fixed operand encoding, but authored dynamic reachability remains unresolved.

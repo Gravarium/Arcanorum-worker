@@ -2271,3 +2271,8 @@ Recomputed payload-relative `$0411..$0434` as WRAM `$7E:3FD9..$3FFC` from buffer
 ## Field save transfer spans and overlap
 
 Added `tools/field_save_state_transfer_test.c` around the actual field-state capture and restore routines. The strict C11 harness checks all five copied spans byte-for-byte, scalar save fields, the `$7E:3BAA` shared destination byte, and CPU return-state behavior: 1,892 checks passed. Source order confirms that the later `$7E:09DF..09E7` copy overwrites the final byte of the preceding `$7F:D095..D09D` copy, and restore reads the shared byte into both destinations. This is not labeled a defect; semantic intent and retail values are unknown. The full aggregate now passes 87 C harnesses plus resource-codec smoke (88 programs total). No ROM runtime was used.
+
+
+## Object-bit selector boundary at field-save overlap
+
+Followed the `$7F:D095..D09D` object-state source through the event object-bit handler. Literal script operands `$C0..$FA` decode to selectors 0..58, so their byte index (`selector >> 3`) is 0..7 and they address `$D095..$D09C`. `$FB..$FF` load a selector from the active event-slot variable area; values `$C0..$DF` are normalized by subtracting `$C0`, and there is no later selector bounds check. Thus the literal path does not reach the ninth copied byte `$D09D`, while variable-driven reachability remains data-dependent and unresolved. Updated the field actor/save report and coverage. This is source-only tracing; event records and ROM runtime were unavailable.
