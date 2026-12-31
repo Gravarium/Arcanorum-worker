@@ -1,5 +1,9 @@
 # Work log
 
+## Capsule stats context gate
+
+Added `tools/capsule_stats_context_gate_test.c` around actual `$82:C515` and `$82:C261`. A context-6 fixture preserves DP `$C1=$1234`; a context-7 fixture reaches Capsule stat construction and leaves `$C1=$10DF`. The test also records that `$82:C261` leaves DBR `$82`, and uses saved Capsule level 1 to keep the synthetic growth walk bounded. An attempt to substitute these helpers into the save-restore parent harness was reverted after it changed parent control flow; caller PB/DBR state remains unresolved there. Focused strict-warning harness passes 2 routes. Full aggregate passes 139 strict-warning harnesses plus resource-codec smoke (140 programs total); `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` and `git diff --check` pass.
+
 ## Restore active-stat pointer input
 
 Compared `$85:C70E` with the pinned bank-$81 `$F4E9` routine: the restore loop loads each candidate pointer into Y and skips zero, but the far helper is `JSR $F4ED; RTL`, and `$F4ED` loads its record pointer from DP `$C1`. There is no Y-to-C1 write in that loop. Extended the harness to execute actual `$82:994E` and its seven `$81:F4D5` calls (record pointers `$0BAD` through `$1021`), then actual `$81:F4E9` under the resulting DP state. In the fixture Y-selected `$0C6B/$0BAD` calls update `$1021`; the C1 coupling remains an unresolved intent/parity question, not a confirmed defect. `$82:F846` equipment modifier, checksum, unpack, and Capsule children remain controlled stubs. Focused restore harness: 3 routes passed. Refreshed aggregate: 138 strict-warning harnesses plus resource-codec smoke (139 C programs total). `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` and `git diff --check` passed.

@@ -59,6 +59,8 @@ The battle setup consumer narrows this byte's role without making it a Capsule I
 
 Other menu code uses this same WRAM byte as a menu/scene mode or copies a menu selection value into it. The source therefore shows a context-dependent shared field: battle setup treats `$FF` as no Capsule and `7` as the Capsule-enabled case, but the general-purpose meaning is not a permanent per-Capsule identity. The actual selected Capsule ID is held separately at `$7E:11A3`. Do not rename `$0A7F` globally to “Capsule present” or “Capsule ID” without including its menu aliases and transition lifetime.
 
+`tools/capsule_stats_context_gate_test.c` now executes the actual `$82:C515` and `$82:C261` helpers with synthetic memory. Context 6 returns from `$82:C261` at `$82:C26A` and preserves the seeded DP `$C1=$1234`; context 7 reaches the Capsule build path, returns at `$82:C2AD`, and leaves `$C1=$10DF`, the Capsule stats block pointer. The routine also leaves DBR `$82` in this source fixture. A level-one saved Capsule input bounds the growth loop; record/table bytes are zero-filled synthetic values, so this test verifies branch and pointer effects only, not authored Capsule growth values or the post-call parent state used during a retail restore.
+
 **Evidence class:** writers and consumers are source-confirmed; the normal battle-state value domain beyond the explicit `$FF` and `7` paths, and its behavior through every save/menu transition, remain open.
 
 ### Successful learn result and message handoff
