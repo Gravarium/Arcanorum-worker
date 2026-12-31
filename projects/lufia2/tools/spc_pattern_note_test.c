@@ -158,6 +158,57 @@ int main(void) {
                        state.dsp[0x5cu] == 1u && vars->pending_key_off == 0u,
                        "gate expiry writes DSP key-off before note duration ends");
 
+    vars->track_flags[0] = SPC_TRACK_ACTIVE | SPC_TRACK_PERCUSSION;
+    vars->music_voice_enable = 1u;
+    tracks->transpose[0] = 1u;
+    aram[0x3c10u] = 5u;
+    aram[0x3c11u] = 7u;
+    aram[0x3c12u] = 0u;
+    aram[0x3c1au] = 0x34u;
+    aram[0x3c1bu] = 0x56u;
+    aram[0x3c23u] = 0x12u;
+    aram[0x3c24u] = 0x78u;
+    aram[0x3c2cu] = 0x66u;
+    aram[0x3c2du] = 0x22u;
+    aram[0x3c35u] = 0x23u;
+    aram[0x3c36u] = 0x24u;
+    ram->layout.instruments[0x23u] = (SpcInstrument){0x91u, 0x72u, 0x34u, 0x12u};
+    tracks->instrument[0] = 0x17u;
+    tracks->pattern_lo[0] = 0x35u;
+    aram[pattern + 21u] = 4u;
+    aram[pattern + 22u] = 6u;
+    aram[pattern + 23u] = 3u;
+    aram[pattern + 24u] = 0x50u;
+    vars->pending_key_on = 0u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->note[0] == 5u && vars->track_pitch_lo[0] == 0x34u &&
+                       vars->track_pitch_hi[0] == 0x12u && tracks->pan[0] == 0x66u,
+                       "percussion note lookup applies transpose and fixed pitch/pan tuple");
+    failures |= !Check(tracks->instrument[0] == 0x17u && state.dsp[0x04u] == 0x23u &&
+                       state.dsp[0x05u] == 0x91u && state.dsp[0x06u] == 0x72u &&
+                       tracks->tune_lo[0] == 0x34u && tracks->tune_hi[0] == 0x12u,
+                       "percussion lookup installs DSP instrument record without changing track ID");
+    failures |= !Check(vars->pending_key_on == 1u && vars->track_wait[0] == 6u &&
+                       vars->track_gate[0] == 3u,
+                       "matched percussion note queues key-on and starts note timing");
+
+    vars->pending_key_on = 0u;
+    vars->track_wait[0] = 0xa1u;
+    vars->track_gate[0] = 0xb2u;
+    tracks->pattern_lo[0] = 0x39u;
+    aram[pattern + 25u] = 9u; /* transposed to 10, absent before table sentinel */
+    aram[pattern + 26u] = 2u;
+    aram[pattern + 27u] = 1u;
+    aram[pattern + 28u] = 0x30u;
+    SpcProcessTrackEvents(&driver, 0);
+    failures |= !Check(tracks->note[0] == 10u && vars->pending_key_on == 1u &&
+                       vars->track_wait[0] == 0xa1u && vars->track_gate[0] == 0xb2u,
+                       "unmatched percussion note queues key-on before sentinel and leaves timing unchanged");
+    failures |= !Check(state.dsp[0x04u] == 0x23u && state.dsp[0x05u] == 0x91u &&
+                       state.dsp[0x06u] == 0x72u && tracks->pan[0] == 0x66u &&
+                       vars->track_pitch_lo[0] == 0x34u && vars->track_pitch_hi[0] == 0x12u,
+                       "unmatched percussion note leaves prior DSP instrument, pan and pitch values");
+
     if (failures) {
         fprintf(stderr, "SPC pattern-note checks: %u with failures\n", checks);
         return 1;

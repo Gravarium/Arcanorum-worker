@@ -3025,3 +3025,8 @@ Expanded `spc_pattern_note_test.c` through actual `SpcProcessTrackEvents` and `S
 ## SPC gate countdown and DSP key-off timing
 
 Expanded the note harness to capture DSP writes while running `SpcMusicTick`. A synthetic duration-4/gate-2 note queues key-on on its first tick, remains keyed through tick 2, and writes DSP `$5C` key-off on tick 3 while the duration counter still has 2 ticks left; the same tick also consumes the following wait event. Focused note checks pass 12 and the full C aggregate passes 178 direct harnesses + 3 dedicated runners + 1 codec smoke (182 total). The timing route and pitch values are source-tested with synthetic data; original song timing/audio parity remains open.
+
+
+## SPC percussion lookup path
+
+Added matched and sentinel-miss percussion cases to the actual note-event harness. A matched transposed note selects parallel synthetic pitch/pan/instrument records, writes DSP source/ADSR and tuning directly without updating the normal track instrument ID, then starts note timers. A miss queues key-on before scanning but preserves previous pitch/pan/DSP instrument and does not start timing. Focused note checks pass 17; full C aggregate passes 178 direct + 3 dedicated runners + 1 codec smoke (182 total). Table contents and authored percussion streams remain unknown without ROM-backed data.
