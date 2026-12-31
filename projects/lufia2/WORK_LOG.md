@@ -2,7 +2,7 @@
 
 ## Host SRAM short-read initialization
 
-Followed `RtlReadSram` into the pinned runner's cartridge allocation and Lufia desktop startup order. On a fresh ROM-backed `SnesInit`, `cart_load` allocates SRAM and zeroes the entire allocation before `g_sram` is assigned and before desktop `RtlReadSram`; a short file therefore leaves a zero suffix on this cold-start path. A later `RtlReadSram` call on the same allocation leaves the suffix unchanged. Recorded the source paths and limits in `research/game-save-sram-and-state-separation.md`; this was static source inspection, not an injected I/O test.
+Followed `RtlReadSram` into the pinned runner's cartridge allocation and Lufia desktop startup order. On a fresh ROM-backed `SnesInit`, `cart_load` zeroes the entire SRAM allocation before `RtlReadSram`; the netplay shutdown caller also explicitly clears SRAM before rereading the personal file. The generic helper preserves an unread suffix, but both inspected desktop call paths begin with zeroed bytes. Recorded the source paths and limits in `research/game-save-sram-and-state-separation.md`; this was static source inspection, not an injected I/O test.
 
 ## Arek/Daos candidate map cross-check
 
