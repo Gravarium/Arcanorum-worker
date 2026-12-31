@@ -2849,3 +2849,8 @@ Added `tools/poker_hand_classification_test.c` and a bounded source-map report s
 ## Poker hand-order source harness
 
 Added `tools/poker_rank_hand_order_test.c` to execute the actual `Lufia2PokerRankHands` ordering loop. Three synthetic fixtures pass 36 checks for descending rank/value order and child-call sequence. The fixture `[10,10,20,0]` with equal secondary values demonstrates a non-stable result: the later rank-20 candidate swaps ahead and reverses the two rank-10 seats. Prepare/classify child routines are stubbed at their call boundary; authored hand inputs and runtime parity remain unverified. Updated the poker report and current state/coverage totals.
+
+
+## Battle selector retry-cap source checks
+
+Extended `battle_script_vm_action_request_test.c` with two end-to-end synthetic VM cases for selector targets `$BBCD` and `$BC73`. With zeroed battler-selection masks and random lookup data, each retries exactly 4,096 times, then reaches its own low-level continuation (`$85:BBDC` or `$85:BC80`). The checks also verify script cursor `$8002`, random-table next index 26 (`4096 mod 55`), and the VM's suspended stack `$1FE8`. Authored reachability and retail RNG/data remain unknown.

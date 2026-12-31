@@ -1140,6 +1140,40 @@ static int RunSelectBattlers(uint16_t choice, int handoff) {
     return ok;
 }
 
+static int RunSelectBattlersRandomLimit(uint16_t choice,
+                                        uint32_t expected_resume) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
+    Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
+    Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
+    Write(&bus, SCRIPT_ADDRESS, 0x32u);
+    Write(&bus, SCRIPT_ADDRESS + 1u, 0u); /* selector index 0 */
+    Write16(&bus, HANDLER_TABLE, 0xb473u);
+    Write16(&bus, HANDLER_TABLE + 2u * 0x32u, 0xbba2u);
+    Write16(&bus, 0x85bbb6u, choice);
+    /* All-zero random bytes and lookup entries cannot satisfy the selected mask. */
+    Write(&bus, 0x7e0559u, 0u);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        result.pc == expected_resume && cpu.resume_pc == expected_resume &&
+        Read16(&bus, 0x7e00bbu) == 0x8002u &&
+        Read(&bus, 0x7e0559u) == (uint8_t)(4096u % 55u) &&
+        cpu.stack == 0x1fe8u && cpu.program_bank == 0x85u &&
+        cpu.data_bank == 0x85u;
+    if (!ok) fprintf(stderr,
+        "battle VM selector random cap failed: table=$%04X flow=%u pc=$%06X resume=$%06X index=%u stack=$%04X\n",
+        choice, result.flow, result.pc, cpu.resume_pc, Read(&bus, 0x7e0559u),
+        cpu.stack);
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunF42EBranch(uint16_t condition, int taken) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -1776,6 +1810,8 @@ int main(void) {
     passed += (unsigned)RunSet0A62IfCondition(1u, 0x34u, 0x12u, 0x1234u);
     passed += (unsigned)RunSelectBattlers(0xbbcau, 0);
     passed += (unsigned)RunSelectBattlers(0xbeefu, 1);
+    passed += (unsigned)RunSelectBattlersRandomLimit(0xbbcdu, 0x85bbdcu);
+    passed += (unsigned)RunSelectBattlersRandomLimit(0xbc73u, 0x85bc80u);
     passed += (unsigned)RunF42EBranch(0u, 0);
     passed += (unsigned)RunF42EBranch(1u, 1);
     passed += (unsigned)RunCompareJump(0x06u, 5u, 5u, 1, 0);
@@ -1827,9 +1863,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 0u, 6u);
     passed += (unsigned)RunLongDivide(3u, 255u, 0u, 85u);
     passed += (unsigned)RunLongDivide(3u, 0xffffu, 0u, 0xffu);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 719u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 721u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 719u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 721u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
