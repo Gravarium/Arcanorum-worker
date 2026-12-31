@@ -1,5 +1,9 @@
 # Work log
 
+## Music sample-list bounds
+
+Added `music_sample_list_bounds_test.c` around the actual `MusicLoadSamples` source body. A full 32-entry high-bit sample list returns at X=32 without reading index 32; a first-byte `$FF` list returns at X=0 without reading later entries. Both focused strict C11 warnings-as-errors cases pass. The synthetic lookup table is terminated immediately, so these cases validate only the list bound/sentinel path and make no claim about authored sample lookup results. The full strict-warning aggregate now has 149 C harnesses plus one resource-codec smoke program (150 programs total).
+
 ## Current host build recheck
 
 Ran `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` from the existing configured Release tree. Ninja completed successfully and refreshed the generated build-identity header. This is an incremental target build, not a clean configure/build; no ROM-backed gameplay or runtime comparison was available.
