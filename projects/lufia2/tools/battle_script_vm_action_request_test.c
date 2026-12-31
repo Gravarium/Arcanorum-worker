@@ -446,6 +446,7 @@ static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
     Write16(&bus, 0x7e0a80u, 0x1000u);
     Write16(&bus, 0x7e0a82u, 0x1100u);
     Write16(&bus, 0x859e47u + 2u * 7u, 0x0020u);
+    Write16(&bus, 0x7ff40eu, 0xa55au); /* destination must survive empty group */
     Write16(&bus, 0x7e1020u, first);
     Write16(&bus, 0x7e1120u, second);
 
@@ -454,6 +455,7 @@ static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
     const int ok = expect_handoff
         ? result.flow == LUFIA2_EXECUTION_BOUNDARY &&
           result.pc == 0x85c23eu && cpu.resume_pc == 0x85c23eu &&
+          Read16(&bus, 0x7ff40eu) == 0xa55au &&
           Read16(&bus, 0x7e00bbu) == 0x8003u &&
           Read(&bus, 0x7e00bdu) == 0x96u
         : result.flow == LUFIA2_EXECUTION_RETURNED &&

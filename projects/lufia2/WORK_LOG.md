@@ -2161,3 +2161,5 @@ Corrected a stale sentence in `research/battle-script-control-and-math-operands.
 # 2026-12-30 — Battle target-average empty-group case
 
 Extended `battle_script_vm_action_request_test.c` with opcode `$13` and target mask `$00`. The actual VM consumes the one-byte destination selector, hands off at `$85:C23E` with cursor `$8003`, and leaves the selected global unchanged. The focused case is included in a fresh aggregate run: all 81 strict-warning C harnesses and the resource-codec smoke program passed (82 programs). Inputs are synthetic; no authored empty-target script occurrence is established.
+
+Strengthened the empty-target assertion with a nonzero `$A55A` destination sentinel, proving the handoff does not overwrite an existing global value. The focused harness was rebuilt with strict C11 warnings-as-errors and passes all 757 grouped checks.
