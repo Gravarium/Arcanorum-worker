@@ -9,7 +9,11 @@
 
 enum { BUS_SIZE = 0x1000000u, SNAPSHOT_TABLE = 0x848b20u };
 
-typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct TestBus {
+    uint8_t *bytes;
+    uint16_t wram_port_low;
+    uint8_t wram_port_high;
+} TestBus;
 typedef struct ChildTrace {
     TestBus *bus;
     uint32_t targets[8];
@@ -20,11 +24,35 @@ typedef struct ChildTrace {
 
 static uint8_t Read(void *context, uint32_t address) {
     TestBus *bus = (TestBus *)context;
+    if ((address & 0xffffu) == 0x2180u) {
+        const uint32_t offset = bus->wram_port_low |
+            ((uint32_t)(bus->wram_port_high & 1u) << 16);
+        const uint32_t address = offset < 0x10000u
+            ? 0x7e0000u | offset
+            : 0x7f0000u | (offset - 0x10000u);
+        bus->wram_port_low = (uint16_t)(bus->wram_port_low + 1u);
+        if (!bus->wram_port_low) bus->wram_port_high ^= 1u;
+        return bus->bytes[address & 0xffffffu];
+    }
     return bus->bytes[address & 0xffffffu];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     TestBus *bus = (TestBus *)context;
+    switch (address & 0xffffu) {
+    case 0x2181u:
+        bus->wram_port_low = (uint16_t)((bus->wram_port_low & 0xff00u) | value);
+        break;
+    case 0x2182u:
+        bus->wram_port_low = (uint16_t)((bus->wram_port_low & 0x00ffu) |
+                                       ((uint16_t)value << 8));
+        break;
+    case 0x2183u:
+        bus->wram_port_high = value;
+        break;
+    default:
+        break;
+    }
     bus->bytes[address & 0xffffffu] = value;
 }
 
@@ -57,8 +85,23 @@ int main(void) {
     cpu.data_bank = 0x7eu;
     cpu.accumulator_is_8_bit = 1u;
 
-    bus.bytes[SNAPSHOT_TABLE] = 0xffu;
-    bus.bytes[SNAPSHOT_TABLE + 1u] = 0xffu;
+    bus.bytes[SNAPSHOT_TABLE] = 0x34u;
+    bus.bytes[SNAPSHOT_TABLE + 1u] = 0x12u;
+    bus.bytes[SNAPSHOT_TABLE + 2u] = 0x7eu;
+    bus.bytes[SNAPSHOT_TABLE + 3u] = 2u;
+    bus.bytes[SNAPSHOT_TABLE + 4u] = 0u;
+    bus.bytes[SNAPSHOT_TABLE + 5u] = 0xa0u;
+    bus.bytes[SNAPSHOT_TABLE + 6u] = 0u;
+    bus.bytes[SNAPSHOT_TABLE + 7u] = 0x7fu;
+    bus.bytes[SNAPSHOT_TABLE + 8u] = 3u;
+    bus.bytes[SNAPSHOT_TABLE + 9u] = 0u;
+    bus.bytes[SNAPSHOT_TABLE + 10u] = 0xffu;
+    bus.bytes[SNAPSHOT_TABLE + 11u] = 0xffu;
+    bus.bytes[0x7fb000u] = 0x31u;
+    bus.bytes[0x7fb001u] = 0x32u;
+    bus.bytes[0x7fb002u] = 0x41u;
+    bus.bytes[0x7fb003u] = 0x42u;
+    bus.bytes[0x7fb004u] = 0x43u;
     bus.bytes[WRAM_ANCIENT_CAVE_INVENTORY_MODE] = 0xffu;
     bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS] = 1u;
     bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 1u] = 1u;
@@ -70,6 +113,9 @@ int main(void) {
     const uint32_t expected[] = {0x82e746u, 0x82c515u, 0x82c261u, 0x82e746u};
     int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x848af3u &&
         trace.count == 4u && trace.item_calls == 1u && trace.quantities[0] == 0u &&
+        bus.bytes[0x7e1234u] == 0x31u && bus.bytes[0x7e1235u] == 0x32u &&
+        bus.bytes[0x7f00a0u] == 0x41u && bus.bytes[0x7f00a1u] == 0x42u &&
+        bus.bytes[0x7f00a2u] == 0x43u &&
         cpu.stack == 0x1ff0u && cpu.data_bank == 0x84u;
     for (unsigned i = 0u; i < 4u && ok; ++i)
         ok = trace.targets[i] == expected[i];
@@ -80,7 +126,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("ancient cave exit checks: 1 passed (saved-item route, zero quantity preserved, child order, CPU return state)");
+    puts("ancient cave exit checks: 1 passed (two snapshot rows, saved-item route, zero quantity preserved, child order, CPU return state)");
     free(bus.bytes);
     return 0;
 }
