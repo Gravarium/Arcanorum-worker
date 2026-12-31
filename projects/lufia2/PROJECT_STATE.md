@@ -970,10 +970,9 @@ Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$8
 `$81:FCE2` masks the byte ID in 16-bit A, doubles it to a 0..`$01FE` table byte offset, reads a 16-bit bank-$96 relative word, and adds `$85C0` with 16-bit arithmetic. It has no local table/ID/pointer bound check and restores Y/DBR; the actual relative words remain unavailable. New `bank96_character_pointer_test.c` checks the actual helper for all 256 synthetic IDs and register/stack state (1,792 assertions); it does not validate authored data.
 
 
-Latest bounded save-path work: `field_save_state_transfer_test.c` passes 1,892 synthetic checks over all five field-state spans, scalar fields, CPU restoration, and the one-byte `$7E:3BAA` overlap. The full aggregate passes 87 C harnesses plus resource smoke (88 programs). The overlap’s source behavior is established; its intent is not.
+## Latest save and event-variable work
 
-
-Field save overlap refinement: the object-bit handler's literal selectors 0..58 address only bytes `$7F:D095..$D09C`; dynamic slot-variable selectors are not bounded locally after load. The ninth copied byte `$D09D` is not reachable through the fixed operand encoding, but authored dynamic reachability remains unresolved.
-
-
-Field save window aliases: `$7E:09DF..$09E7` is documented as raw copied state with context-specific world-map, text-command, and scene-reset uses; `$09E5` remains unidentified. The copied bytes persist as-is, but ownership at each save point is not established.
+- `field_save_state_transfer_test.c` passes 1,892 synthetic checks over the five field-state spans, scalar copies, CPU restoration, and the `$7E:3BAA` destination overlap. Source intent is unresolved.
+- The raw `$7E:09DF..$09E7` save window has context-specific world-map, text-command, and field-reset uses; `$09E5` remains unidentified.
+- `event_slot_variable_operand_normalization_test.c` passes 35 source-execution checks. `$FB..$FE` read four declared variable planes; `$FF` computes `$7F:D17C`, the event-slot X array. A synthetic `$40` result maps to object-bit byte index 8 and reaches the overlapping ninth saved byte; authored use remains unknown.
+- The full aggregate passes 88 C harnesses plus resource-codec smoke (89 programs). No ROM runtime was used.

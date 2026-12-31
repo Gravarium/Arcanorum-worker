@@ -2281,3 +2281,15 @@ Followed the `$7F:D095..D09D` object-state source through the event object-bit h
 ## Field save nine-byte WRAM window aliases
 
 Cross-checked the captured `$7E:09DF..$09E7` span against pinned world-map, text-command, and field-reset source. `$09DF..$09E4` have context-specific target/motion/text/reset uses; `$09E6..$09E7` are world-region cell coordinates; no semantic use for `$09E5` was established. The save routines still copy the whole span verbatim, but this does not prove all aliases are live simultaneously or identify ownership at every save point. Updated the field actor/save report, coverage, and project state. Source-only trace; no authored data or runtime capture.
+
+
+## Event-variable object-bit boundary harness
+
+Added `tools/event_slot_variable_operand_normalization_test.c`, calling the actual `$80:E9BC` variable resolver under strict C11 warnings. Its multiply-register bus model checks all operands `$FB..$FF` against seven values each (35 passes): `$C0..$DF` subtract `$C0`, with other values unchanged. The address arithmetic confirms `$FF` computes `$7F:D17C`, the first event-slot X byte, beyond the four declared eight-slot variable planes at `$D15C..$D17B`. A synthetic `$40` result maps to object-bit byte index 8, the ninth byte participating in the field-save overlap. This is a reachable source-level arithmetic path only; no authored operand or live X value is claimed. Updated the field actor/save report, project state and coverage.
+
+
+## Event-variable object-bit boundary harness
+
+Added `tools/event_slot_variable_operand_normalization_test.c`, calling the actual `$80:E9BC` variable resolver under strict C11 warnings. Its multiply-register bus model checks all operands `$FB..$FF` against seven values each (35 passes): `$C0..$DF` subtract `$C0`, with other values unchanged. The address arithmetic confirms `$FF` computes `$7F:D17C`, the first event-slot X byte, beyond the four declared eight-slot variable planes at `$D15C..$D17B`. A synthetic `$40` result maps to object-bit byte index 8, the ninth byte participating in the field-save overlap. This is a reachable source-level arithmetic path only; no authored operand or live X value is claimed. Updated the field actor/save report, project state and coverage.
+
+The full synthetic C aggregate now passes 88 harnesses plus the resource-codec smoke program (89 total), including the new event-variable test. No ROM runtime was used.
