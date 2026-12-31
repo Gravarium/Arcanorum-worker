@@ -47,8 +47,9 @@ int main(void) {
 
     table_handler(&bus, 0x00u, 0xcc42u);
     table_handler(&bus, 0xa9u, 0xd79bu);
-    /* Build root -> 13 nested calls. The final script ends without returning,
-       leaving all call records available for inspection. */
+    table_handler(&bus, 0xaau, 0xd849u);
+    /* Build root -> 13 nested calls. The final synthetic $AA sees a depth
+       value with no matching tag, exercising the local no-match return path. */
     for (unsigned level = 0u; level < 13u; ++level) {
         const uint32_t script = (uint32_t)SCRIPT_BANK << 16 |
                                 (SCRIPT_BASE + 0x100u * level);
@@ -59,12 +60,13 @@ int main(void) {
         bus.bytes[script + 3u] = (uint8_t)(target >> 8);
         bus.bytes[script + 4u] = 0x00u;
     }
-    bus.bytes[((uint32_t)SCRIPT_BANK << 16) + SCRIPT_BASE + 0x0d00u] = 0x00u;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) + SCRIPT_BASE + 0x0d00u] = 0xaau;
     bus.bytes[0x7fd194u] = (uint8_t)SCRIPT_BASE;
     bus.bytes[0x7fd195u] = (uint8_t)(SCRIPT_BASE >> 8);
     bus.bytes[0x7fd196u] = SCRIPT_BANK;
+    bus.bytes[CALL_DEPTH + 2u] = 0x77u;
     bus.bytes[0x7fd19au] = 0x35u;
-    bus.bytes[0x7fd19bu] = 0x5au;
+    bus.bytes[0x7fd19bu] = 0xffu;
 
     Lufia2Memory memory = {read_byte, write_byte, &bus, NULL, NULL};
     Lufia2CpuState cpu;
@@ -78,12 +80,13 @@ int main(void) {
     const Lufia2ExecutionResult result =
         Lufia2FieldRunEventScript(&memory, &cpu, NULL, NULL);
     unsigned checks = 0u;
-    checks += (unsigned)check("13 nested calls reach the synthetic leaf",
-        result.flow == LUFIA2_EXECUTION_RETURNED && result.dispatches == 14u);
+    checks += (unsigned)check("13 nested calls return through the synthetic leaf",
+        result.flow == LUFIA2_EXECUTION_RETURNED && result.dispatches == 15u);
     checks += (unsigned)check("13th record begins at frame offset $78",
         bus.bytes[CALL_FRAMES + 0x78u] == 0xd0u);
-    checks += (unsigned)check("saved condition overwrites slot-0 depth",
-        bus.bytes[CALL_DEPTH] == 0x5au && bus.bytes[CALL_DEPTH + 1u] == 0x35u);
+    checks += (unsigned)check("unmatched return advances past $80 and clears $D4E8",
+        bus.bytes[CALL_DEPTH] == 0xfeu && bus.bytes[CALL_DEPTH + 2u] == 0u &&
+        cpu.y == 0x8000u);
 
     free(bus.bytes);
     printf("map logic call-depth overlap checks: %u passed\n", checks);
