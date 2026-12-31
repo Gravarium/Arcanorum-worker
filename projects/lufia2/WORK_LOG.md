@@ -2293,3 +2293,8 @@ Added `tools/event_slot_variable_operand_normalization_test.c`, calling the actu
 Added `tools/event_slot_variable_operand_normalization_test.c`, calling the actual `$80:E9BC` variable resolver under strict C11 warnings. Its multiply-register bus model checks all operands `$FB..$FF` against seven values each (35 passes): `$C0..$DF` subtract `$C0`, with other values unchanged. The address arithmetic confirms `$FF` computes `$7F:D17C`, the first event-slot X byte, beyond the four declared eight-slot variable planes at `$D15C..$D17B`. A synthetic `$40` result maps to object-bit byte index 8, the ninth byte participating in the field-save overlap. This is a reachable source-level arithmetic path only; no authored operand or live X value is claimed. Updated the field actor/save report, project state and coverage.
 
 The full synthetic C aggregate now passes 88 harnesses plus the resource-codec smoke program (89 total), including the new event-variable test. No ROM runtime was used.
+
+
+## Object-bit handler integration at slot-X alias
+
+Added `tools/event_object_bit_slot_x_alias_test.c`, invoking the actual `$A0` object-bit set handler through its variable resolver and bit setter. With synthetic slot-X values `$40` and `$47`, it writes masks `$01` and `$80` to byte 8 at `$7F:D09D` in two cases. The mask lookup table is fixture data; this validates the composed source path, not authored values or runtime use. The full aggregate passes 89 C harnesses plus resource-codec smoke (90 programs total).
