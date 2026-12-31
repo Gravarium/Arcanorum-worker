@@ -87,6 +87,66 @@ int main(void) {
     failures |= !Check(ReadIniText(path, "Graphics", "VisualPreset", text,
                                    sizeof(text)) && strcmp(text, "CleanHD") == 0,
                        "created config contains compiled visual default");
+    static const struct {
+        const char *section;
+        const char *key;
+        const char *expected;
+    } defaults[] = {
+        {"General", "SkipLauncher", "0"},
+        {"General", "DisplayPerfInTitle", "0"},
+        {"General", "DisableFrameDelay", "0"},
+        {"Graphics", "WindowScale", "3"},
+        {"Graphics", "Fullscreen", "0"},
+        {"Graphics", "IgnoreAspectRatio", "0"},
+        {"Graphics", "DisplayAspect", "4:3"},
+        {"Graphics", "OutputMethod", "OpenGL"},
+        {"Graphics", "LinearFiltering", "0"},
+        {"Graphics", "Shader", ""},
+        {"Graphics", "VisualPreset", "CleanHD"},
+        {"Graphics", "HDMode7", "2x"},
+        {"Graphics", "HDMode7Filter", "Off"},
+        {"Graphics", "HDMode7Perspective", "On"},
+        {"Graphics", "HideBottomScanline", "On"},
+        {"Graphics", "MotionInterpolation", "Off"},
+        {"Graphics", "PresentRate", "Guest"},
+        {"Graphics", "PresentRateHz", "0"},
+        {"Graphics", "NewRenderer", "0"},
+        {"Graphics", "NoSpriteLimits", "0"},
+        {"Graphics", "Widescreen", "1"},
+        {"Sound", "EnableAudio", "1"},
+        {"Sound", "AudioFreq", "32040"},
+        {"Sound", "AudioChannels", "2"},
+        {"Sound", "AudioSamples", "512"},
+        {"Lufia2Features", "FixSoundMenu", "1"},
+        {"Lufia2Features", "AchievementKey", "F10"},
+        {"GamepadMap", "EnableGamepad1", "true"},
+        {"GamepadMap", "EnableGamepad2", "false"},
+        {"GamepadMap", "GamepadDeadzone", "10000"},
+        {"KeyMap", "Load", ""},
+        {"KeyMap", "Save", ""},
+        {"KeyMap", "Reset", "Ctrl+r"},
+        {"KeyMap", "ToggleWidescreen", ""},
+        {"KeyMap", "Fullscreen", "Alt+Return"},
+        {"KeyMap", "Pause", "Shift+p"},
+        {"KeyMap", "PauseDimmed", "p"},
+        {"KeyMap", "Turbo", "Tab"},
+        {"KeyMap", "DisplayPerf", "f"},
+        {"KeyMap", "ToggleRenderer", "r"},
+        {"KeyMap", "WindowBigger", ""},
+        {"KeyMap", "WindowSmaller", ""},
+        {"KeyMap", "VolumeUp", ""},
+        {"KeyMap", "VolumeDown", ""},
+        {"KeyMap", "SaveStateMenu", "F11"},
+        {"KeyMap", "Rewind", "F12"},
+    };
+    for (size_t i = 0u; i < sizeof(defaults) / sizeof(defaults[0]); ++i) {
+        char label[128];
+        snprintf(label, sizeof(label), "compiled default %s.%s",
+                 defaults[i].section, defaults[i].key);
+        failures |= !Check(ReadIniText(path, defaults[i].section,
+                                       defaults[i].key, text, sizeof(text)) &&
+                           strcmp(text, defaults[i].expected) == 0, label);
+    }
 
     failures |= !WriteConfig(path,
         "[Graphics]\nVisualPreset = Original\nunknown partial line\n");

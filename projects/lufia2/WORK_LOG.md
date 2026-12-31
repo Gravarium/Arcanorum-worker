@@ -3116,3 +3116,7 @@ Rechecked the cached Linux runtime-GL target with `cmake --build build/audit-lin
 ## Ancient Cave item-price cutoff edge
 
 Made the strict price comparison's threshold discontinuity explicit in the generator report. For floor 59 the cutoff is 60,000 (`$EA60`) and equal price is excluded; at floor 60 the source switches to `$FFFF`, admitting `$FFFE` while still excluding `$FFFF`. This is a source/arithmetic deduction from `CaveCollectItems`, not authored catalog evidence or a ROM-backed fixture.
+
+## INI first-run template checks
+
+Expanded the source-including Lufia INI harness to read back all 46 `config.ini` key/value defaults after `EnsureDefaultConfig` creates the file. Empty defaults are checked as successful matches too. The focused harness now passes 68 checks, including the existing-file-preservation and config/platform creation cases. This verifies the compiled template through the actual static reader; it does not add a live whole-file reset action or test the generic launcher parser.
