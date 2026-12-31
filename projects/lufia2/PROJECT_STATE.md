@@ -1100,3 +1100,7 @@ Lufia host config follow-up: `run_lufia_ini_reader_harness.py` compiles against 
 ## SPC song-start command
 
 `tools/spc_song_start_test.c` executes the native SPC driver command `$02` with a synthetic song header and order list. Seven checks confirm host acknowledgement, MUSIC_PLAYING/idle return, active percussion-track setup, transpose/order cursor advancement into the selected pattern, initial track wait state, tempo/effect timer targets, and acknowledgement clear. Fixture values are explicit; boot handshake is isolated and no authored song header, original timing, or PCM output is established. The strict-warning aggregate now passes 160 C harnesses plus resource-codec smoke (161 programs total). Exact-ROM runtime comparison remains blocked by the unavailable matching ROM image.
+
+## SPC pattern note decoding
+
+Added `tools/spc_pattern_note_test.c`, which runs the native `SpcMusicTick` and `SpcProcessTrackEvents` path on a synthetic pattern. Five checks confirm a four-byte long-note event, a one-byte short-note event that reuses prior duration/gate/velocity, transpose addition, pattern cursor movement, and track wait scheduling. Gate time is zero in this fixture so no note-on is queued; this isolates event decoding and does not test pitch-table/audio output or authored patterns. The strict-warning aggregate passes 161 C harnesses plus resource-codec smoke (162 programs total).
