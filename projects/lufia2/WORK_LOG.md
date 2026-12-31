@@ -1,5 +1,9 @@
 # Work log
 
+## Save-load party threshold validation
+
+Added `tools/save_party_level_mismatch_test.c` around actual `$85:C932`. Six cases test the low 24-bit borrow boundary, exact and above threshold, level 99 versus synthetic level 100, and 8-bit direct-page counter wrap. The parent clears the counter and checks only seven records before taking the default-record fallback. Updated the save/load report, coverage ledger, and project state; no authored save or retail load was tested. Focused strict-warning compile/run passed. The refreshed aggregate passes all 137 C harnesses plus resource-codec smoke (138 programs total); `Lufia2Recomp` builds and `git diff --check` passes.
+
 ## Save-restore child entrypoint inventory
 
 Resolved the address-only entries in the save restore parent against source definitions: `$81:F789` → `Lufia2PartyPointersFar`, `$82:994E` → `Lufia2PartyRebuildAllEquipmentStats`, `$82:C515` → `Lufia2CapsuleSetForms`, `$82:C261` → `Lufia2CapsuleLoadStats`, and `$81:F4E9` → `Lufia2PartyStatTotalsFar`. Updated the save/load report and project state so address identity is separated from still-open authored data and full runtime effects. Source-only audit; no test was added for this naming pass.
