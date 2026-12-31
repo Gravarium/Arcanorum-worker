@@ -8,7 +8,9 @@ After adding the final overlap assertion, the strict-warning aggregate passes al
 
 ## Stored member-unpack integration
 
-Added `tools/party_unpack_stored_integration_test.c` around actual `Lufia2PartyUnpackMember`. Thirty-five strict-warning fixture checks pass for three header words, identity/name, seven copied equipment words, the trailing `$BC` word, preserved bonus inputs `$74/$76`, and shared base-stat/experience/derived-stat/full HP/MP initialization. Together with the bare harness, both unpack entrypoints now have source-level integration coverage. Authored records, table values, equipment meaning and runtime parity remain unknown.
+Added `tools/party_unpack_stored_integration_test.c` around actual `Lufia2PartyUnpackMember`. The harness now chains actual `Lufia2PartyRebuildEquipmentModifiers` and `Lufia2PartyDerivedStats`; its controlled item-record child supplies seven synthetic words per loaded ID. Fifty-nine strict-warning checks pass for header/name, seven copied equipment words, `$BC`, preserved `$74/$76`, 9-bit ID masking, empty-slot skips, seven modifier sums, seven derived outputs and HP/MP. This mirrors the source-mapped save-restore sequence, where `$82:994E` rebuilds equipment after `$85:CBDC` restores base stats. It is not a full save restore and uses synthetic item vectors rather than authored item records. The bare path retains its separate 40-check integration harness; original values and runtime parity remain unknown.
+
+Final validation after composing stored equipment through derived stats: aggregate passes all 136 C harnesses plus resource-codec smoke (137 programs total); `Lufia2Recomp` builds and `git diff --check` passes. No retail ROM or runtime session was used.
 
 Validation after adding both member integration programs: all 136 strict-warning C harnesses and the resource-codec smoke passed (137 programs total); `Lufia2Recomp` built and `git diff --check` passed. No ROM runtime test was run.
 

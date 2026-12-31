@@ -11,6 +11,9 @@ enum {
     MEMBER_WORK = 0x9709fau,
     BASE_TABLE = 0x97b93cu,
     EXPERIENCE_START = 0x97b99eu,
+    EQUIPMENT_MEMBER_DP = 0x002au,
+    ITEM_ID = 0x7e0a06u,
+    ITEM_BUFFER = 0x7e0b77u,
 };
 
 typedef struct Bus {
@@ -54,6 +57,52 @@ static uint16_t Get16(Bus *bus, uint32_t address) {
                       ((uint16_t)Read(bus, address + 1u) << 8u));
 }
 
+typedef struct EquipmentFixture {
+    Bus *bus;
+    const Lufia2Memory *memory;
+    uint16_t loaded_ids[6];
+    unsigned loaded_count;
+} EquipmentFixture;
+
+static uint8_t EquipmentChild(void *context, Lufia2CpuState *cpu,
+                              uint32_t target, uint32_t site, uint8_t frame) {
+    EquipmentFixture *fixture = context;
+    Lufia2ExecutionResult result;
+    cpu->program_bank = (uint8_t)(target >> 16u);
+    switch (target) {
+    case 0x82f6a4u:
+        result = Lufia2PartyClearSecondaryModifiers(fixture->memory, cpu);
+        break;
+    case 0x82f703u:
+        result = Lufia2PartySelectEquipmentSlot(fixture->memory, cpu);
+        break;
+    case 0x82f710u:
+        result = Lufia2PartyLoadEquipmentItem(
+            fixture->memory, cpu, EquipmentChild, fixture);
+        break;
+    case 0x82f722u:
+        result = Lufia2PartyAccumulateEquipmentModifiers(fixture->memory, cpu);
+        break;
+    case 0x81f1c5u: {
+        const uint16_t id = Get16(fixture->bus, ITEM_ID);
+        if (fixture->loaded_count >= 6u || frame != 3u) return 0u;
+        fixture->loaded_ids[fixture->loaded_count++] = id;
+        for (unsigned i = 0u; i < 7u; ++i)
+            Put16(fixture->bus, ITEM_BUFFER + 0x1eu + 2u * i,
+                  (uint16_t)(id + 10u * i));
+        result = (Lufia2ExecutionResult){
+            LUFIA2_EXECUTION_RETURNED, 0x81f1c8u, 0u};
+        break;
+    }
+    default:
+        return 0u;
+    }
+    if (result.flow != LUFIA2_EXECUTION_RETURNED) return 0u;
+    cpu->stack = (uint16_t)(cpu->stack + frame);
+    cpu->program_bank = (uint8_t)(site >> 16u);
+    return 1u;
+}
+
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -70,8 +119,10 @@ int main(void) {
     bus.bytes[source + 11u] = 0xffu;
     Put16(&bus, source + 12u, 0x5678u);
     Put16(&bus, source + 14u, 0x9abcu);
-    for (unsigned i = 0u; i < 7u; ++i)
-        Put16(&bus, source + 15u + 2u * i, (uint16_t)(0x400u + i));
+    static const uint16_t equipped_ids[6] = {5u, 0u, 9u, 5u, 0x0207u, 0u};
+    for (unsigned i = 0u; i < 6u; ++i)
+        Put16(&bus, source + 15u + 2u * i, equipped_ids[i]);
+    Put16(&bus, source + 27u, 0x7777u); /* seventh copied equipment word */
     Put16(&bus, source + 29u, 0xc35au);
 
     bus.bytes[MEMBER_WORK] = 0u;
@@ -107,7 +158,8 @@ int main(void) {
     CHECK(Read(&bus, record + 0x97u) == 0xffu);
     CHECK(Get16(&bus, record + 0x5fu) == 0x5678u);
     for (unsigned i = 0u; i < 7u; ++i) {
-        CHECK(Get16(&bus, record + 0x66u + 2u * i) == (uint16_t)(0x400u + i));
+        const uint16_t expected_equipment = i < 6u ? equipped_ids[i] : 0x7777u;
+        CHECK(Get16(&bus, record + 0x66u + 2u * i) == expected_equipment);
         CHECK(Get16(&bus, record + 0x51u + 2u * i) == (uint16_t)(20u + i));
     }
     CHECK(Get16(&bus, record + 0xbcu) == 0xc35au);
@@ -118,9 +170,42 @@ int main(void) {
     CHECK(Get16(&bus, record + 0x11u) == 22u);
     CHECK(Get16(&bus, record + 0x13u) == 24u);
     CHECK(Read(&bus, 0x7e0a2au) == 10u);
+    CHECK(cpu.y == 0x0013u);
+
+    /* Saved item IDs feed the actual six-slot modifier rebuild; the item
+       loader is a controlled child that supplies seven synthetic words. */
+    Write(&bus, EQUIPMENT_MEMBER_DP, (uint8_t)RECORD);
+    Write(&bus, EQUIPMENT_MEMBER_DP + 1u, (uint8_t)(RECORD >> 8u));
+    cpu.program_bank = 0x82u;
+    cpu.accumulator_is_8_bit = 0u;
+    cpu.index_is_8_bit = 0u;
+    EquipmentFixture fixture = {.bus = &bus, .memory = &memory};
+    const Lufia2ExecutionResult rebuild = Lufia2PartyRebuildEquipmentModifiers(
+        &memory, &cpu, EquipmentChild, &fixture);
+    CHECK(rebuild.flow == LUFIA2_EXECUTION_RETURNED);
+    CHECK(rebuild.pc == 0x82f863u);
+    CHECK(fixture.loaded_count == 4u);
+    static const uint16_t expected_ids[4] = {5u, 9u, 5u, 7u};
+    for (unsigned i = 0u; i < 4u; ++i)
+        CHECK(fixture.loaded_ids[i] == expected_ids[i]);
+    for (unsigned i = 0u; i < 7u; ++i)
+        CHECK(Get16(&bus, record + 0x86u + 2u * i) ==
+              (uint16_t)(26u + 40u * i));
+    cpu.program_bank = 0x81u;
+    cpu.x = RECORD;
+    const Lufia2ExecutionResult derived = Lufia2PartyDerivedStats(&memory, &cpu);
+    CHECK(derived.flow == LUFIA2_EXECUTION_RETURNED);
+    CHECK(Get16(&bus, record + 0x25u) == 22u);
+    CHECK(Get16(&bus, record + 0x27u) == 24u);
+    CHECK(Get16(&bus, record + 0x29u) == 154u);
+    CHECK(Get16(&bus, record + 0x2bu) == 214u);
+    CHECK(Get16(&bus, record + 0x2du) == 128u);
+    CHECK(Get16(&bus, record + 0x2fu) == 169u);
+    CHECK(Get16(&bus, record + 0x31u) == 210u);
+    CHECK(Get16(&bus, record + 0x33u) == 199u);
+    CHECK(Get16(&bus, record + 0x35u) == 292u);
     CHECK(cpu.data_bank == 0x7eu);
     CHECK(cpu.stack == 0x1ff0u);
-    CHECK(cpu.y == 0x0013u);
     printf("party stored unpack integration: %u checks passed (synthetic stored record, real unpack/base/experience/derived source path)\n", checks);
     free(bus.bytes);
     return 0;
