@@ -974,5 +974,5 @@ Added `tools/battle_script_vm_action_request_test.c`, which calls the actual `$8
 
 - `field_save_state_transfer_test.c` passes 1,892 synthetic checks over the five field-state spans, scalar copies, CPU restoration, and the `$7E:3BAA` destination overlap. Source intent is unresolved.
 - The raw `$7E:09DF..$09E7` save window has context-specific world-map, text-command, and field-reset uses; `$09E5` remains unidentified.
-- `event_slot_variable_operand_normalization_test.c` passes 35 source-execution checks. `$FB..$FE` read four declared variable planes; `$FF` computes `$7F:D17C`, the event-slot X array. `event_object_bit_slot_x_alias_test.c` invokes the actual `$A0` handler and writes two fixture masks to byte 8 at `$7F:D09D`. This verifies a source-level path, not authored use.
+- `event_slot_variable_operand_normalization_test.c` passes 35 source-execution checks. `$FB..$FE` read four declared variable planes; `$FF` computes `$7F:D17C`, the event-slot X array. `event_object_bit_slot_x_alias_test.c` invokes the actual `$A0` handler, then capture and restore: fixture masks at `$7F:D09D` are overwritten at `$7E:3BAA` by `$7E:09DF` and restored as that scene byte. This verifies the composed source path, not authored use or intent.
 - The full aggregate passes 89 C harnesses plus resource-codec smoke (90 programs). No ROM runtime was used.

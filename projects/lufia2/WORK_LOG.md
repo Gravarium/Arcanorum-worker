@@ -2298,3 +2298,8 @@ The full synthetic C aggregate now passes 88 harnesses plus the resource-codec s
 ## Object-bit handler integration at slot-X alias
 
 Added `tools/event_object_bit_slot_x_alias_test.c`, invoking the actual `$A0` object-bit set handler through its variable resolver and bit setter. With synthetic slot-X values `$40` and `$47`, it writes masks `$01` and `$80` to byte 8 at `$7F:D09D` in two cases. The mask lookup table is fixture data; this validates the composed source path, not authored values or runtime use. The full aggregate passes 89 C harnesses plus resource-codec smoke (90 programs total).
+
+
+## Event-bit to field-save transfer integration
+
+Extended `tools/event_object_bit_slot_x_alias_test.c` to call the actual `$A0` handler, then `Lufia2CaptureFieldSaveState` and `Lufia2RestoreSavedFieldState`. Two synthetic cases set object-bit masks `$01/$80` via slot-X selector `$40/$47`, capture scene-first-byte fixtures `$5A/$C3` at the overlapping destination `$7E:3BAA`, then restore those scene values into `$7F:D09D`. This verifies the actual source-call composition and order. It does not establish that authored scripts use operand `$FF` or that the scene-byte/object-bit alias is intentional. The full aggregate passes 89 C harnesses plus resource-codec smoke (90 programs).
