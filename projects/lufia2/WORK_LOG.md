@@ -2201,3 +2201,13 @@ Expanded `tools/field_push_destination_gate_test.c` to eight source-execution ca
 ## Pending-object push boundary cases
 
 Expanded `tools/field_push_destination_gate_test.c` to eleven strict-warning source-execution cases. In addition to the passing pending metatile attribute `$09`, a `$07` pending metatile is rejected; a missing pending slot and one unmatched type byte both fall through to equal-height validation and are allowed. The test confirms the direction-$04 probe restore in these paths. These are bounded synthetic fixtures, not authored objects; other pending type bytes and retail reachability remain unknown. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total).
+
+
+## Movement report count correction
+
+Reconciled the push-gate paragraph with the current fixture: it now describes eleven cases, the 16-cell synthetic row and multiply-register model, plus pending-tile allow/reject and fallback inputs. The prior wording still described an earlier six-case zero-width fixture. No source or test code changed in this documentation correction.
+
+
+## Event-script push operand contract
+
+Followed `Lufia2EventOpPushObject` through the event dispatcher and generic event-value resolver. Opcode IDs `$5A..$5D` select raw direction bytes `{4,0,2,6}`; the first following script byte is resolved through `Lufia2EventValue` and stored as the pending-object index, while the next byte is copied raw to DP `$22`. The inspected resolver substitutes global-variable operands `$A0..$BF` and slot-variable operands `$FB..$FF`; other byte values pass through as literals. Normal child return restores Y and advances the opcode; a child handoff propagates its PC. Updated the movement report. This is a static source trace and does not establish authored operands or map reachability.
