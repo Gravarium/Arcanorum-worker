@@ -3100,3 +3100,7 @@ The `$12` VM harness now uses its `scratch_high` fixture parameter to seed `$64=
 ## Battle `$12` local selector
 
 Added actual-VM `$12` fixtures with local selectors `$80/$81`. Distinct synthetic battler IDs resolve local bases `$0200/$0300` through `$0A80`; `$0A:52=0` and `$0A:52=1` exercise the `$BE` and `$C1` paths. Both cases read divisor 3 and dividend 20, store quotient 6 only to the selected battler's local slot 0, and preserve slot 1 plus the other battler's sentinel words. The focused strict-warning Battle VM harness passes 769 scenarios. This confirms both local-base branches under controlled fixtures, not authored local operand usage or retail runtime reachability.
+
+## Battle `$13` local result selector
+
+Extended the target-average `$13` fixture with destination selector `$82`. With `$0A:52=0`, the source resolves it through `$BE` at local base `$1000` to `$7E:1029`; the two-target mean 10 is stored there, and the global destination sentinel is preserved. The focused strict-warning Battle VM harness passes 770 scenarios. The fixture confirms selector/write behavior with synthetic group records, not authored operand usage or retail runtime reachability.
