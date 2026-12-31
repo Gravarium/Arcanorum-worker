@@ -3129,3 +3129,8 @@ Added a buffered `fopencookie` write-error fixture for both `EnsureDefaultConfig
 ## Dialogue timer strict-expiry regression
 
 Added an actual-source prompt tick fixture for timer 3 / elapsed 3 with close-request state `$08`. The tick increments elapsed to 4, takes the expiry branch, clears the state, and restores CPU stack/bank. Updated the dialogue report and coverage ledger to six cases. The full strict-warning C aggregate passed: 178 direct harnesses, three dedicated runners, and one resource-codec smoke (182 programs total). This remains a synthetic source-level check; authored script operands and retail runtime behavior are open.
+
+
+## Dialogue prompt button gate
+
+Added actual-handler cases for the zero-timer input branch: held and newly pressed A or L closes a pending prompt, while X leaves it open. This follows the source mask `$80|$20` rather than assuming all face buttons advance. The strict-warning aggregate passed all 182 C programs. Evidence is synthetic and limited to the tick's button gate and close path.

@@ -1154,3 +1154,8 @@ The local INI reader harness now passes 70 checks, including injected buffered w
 ## Dialogue prompt timer strict-expiry case
 
 Expanded `tools/text_prompt_tick_test.c` from five to six actual-handler scenarios. The new timer 3 / elapsed 3 / state `$08` fixture confirms the increment to 4 crosses the unsigned compare, clears the close-request text state, and returns with stack and program bank restored. The equality case remains a wait; the `$FF` elapsed wrap and the documented `$FF` timer stall are still synthetic source observations, with authored script usage unknown. Full aggregate: 178 direct harnesses, three dedicated harnesses, and one codec smoke program passed (182 programs total).
+
+
+## Dialogue prompt button gating
+
+Extended the prompt-tick harness to nine scenarios. Newly pressed A (`$80`) and L (`$20`) with corresponding held bits take the close path; X (`$40`) with held/pressed bits stays waiting. The timer-expiry and modulo-wrap cases remain covered. These checks call the actual prompt handler with synthetic direct-page input state; they do not establish authored scripts or retail input timing. The strict-warning aggregate passed 178 direct harnesses, three dedicated runners, and one resource-codec smoke program (182 programs total).
