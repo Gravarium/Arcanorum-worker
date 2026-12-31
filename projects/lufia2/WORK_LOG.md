@@ -2153,3 +2153,7 @@ Extended `battle_enemy_script_route_test.c` with direct `$81:FAC9` fixtures. Sev
 # 2026-12-30 — Capsule action pipeline harness
 
 Added `battle_capsule_action_pipeline_test.c` to call `$81:AD3B` with synthetic banked lookup/message fixtures and real child routines for `$81:F476`, `$85:95C6`, and `$81:FAC9`. Four high-byte cases verify `$00→$FF` and nonzero preservation, the indexed message, pointer+2/bank cursor and call-state restoration. The final `$81:B057` action runner is stubbed. Focused four-case test passed; aggregate runner passes 71 C harnesses plus resource smoke (72 programs). No ROM or authored data was used.
+
+# 2026-12-30 — Battle VM coverage report correction
+
+Corrected a stale sentence in `research/battle-script-control-and-math-operands.md`: the `$14` and `$15` actual-VM fixtures were already implemented in `battle_script_vm_action_request_test.c`, and the coverage ledger already described them. Reran `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py`; all 81 strict-warning C harnesses and the resource-codec smoke program passed (82 programs). The fixtures use synthetic records and do not establish authored stat-table contents or retail script reachability.
