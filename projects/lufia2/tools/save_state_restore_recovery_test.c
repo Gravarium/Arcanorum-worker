@@ -23,6 +23,7 @@ typedef struct Trace {
     unsigned mismatch_calls;
     unsigned party_total_calls;
     uint16_t party_total_records[4];
+    uint16_t party_total_dp_records[4];
     unsigned child_calls;
 } Trace;
 
@@ -37,6 +38,11 @@ static void Write(void *context, uint32_t address, uint8_t value) {
 static void Write24(Bus *bus, uint32_t address, uint32_t value) {
     for (unsigned byte = 0u; byte < 3u; ++byte)
         Write(bus, address + byte, (uint8_t)(value >> (8u * byte)));
+}
+
+static void Write16(Bus *bus, uint32_t address, uint16_t value) {
+    Write(bus, address, (uint8_t)value);
+    Write(bus, address + 1u, (uint8_t)(value >> 8u));
 }
 
 static uint16_t Read16(Bus *bus, uint32_t address) {
@@ -68,10 +74,19 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         Write((void *)trace->memory->context, 0x7e0a7du, 2u);
         Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
         (void)Lufia2PartyPointersFar(trace->memory, cpu);
+    } else if (target == 0x82994eu) {
+        /* The seven-record stat-preparation child ends on its last record. */
+        Write((void *)trace->memory->context, 0x0000c1u, 0x21u);
+        Write((void *)trace->memory->context, 0x0000c2u, 0x10u);
     } else if (target == 0x81f4e9u) {
-        if (trace->party_total_calls < 4u)
+        if (trace->party_total_calls < 4u) {
             trace->party_total_records[trace->party_total_calls] = cpu->y;
+            trace->party_total_dp_records[trace->party_total_calls] =
+                (uint16_t)(Read((void *)trace->memory->context, 0x0000c1u) |
+                    ((uint16_t)Read((void *)trace->memory->context, 0x0000c2u) << 8u));
+        }
         ++trace->party_total_calls;
+        (void)Lufia2PartyStatTotalsFar(trace->memory, cpu);
     }
 
     if (frame_size == 2u)
@@ -105,6 +120,10 @@ static int RunCase(int mismatch, int checksum_valid) {
         Write24(&bus, record + 0x62u, flagged ? 0x010000u : 1u);
         Write(&bus, record + 0x0eu, flagged ? 20u : 1u);
     }
+    Write16(&bus, 0x7e1021u + 0x51u, 50u);
+    Write16(&bus, 0x7e1021u + 0x74u, 4u);
+    Write16(&bus, 0x7e0badu + 0x25u, 0xa0a0u);
+    Write16(&bus, 0x7e0c6bu + 0x25u, 0xb0b0u);
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x85u;
@@ -132,6 +151,11 @@ static int RunCase(int mismatch, int checksum_valid) {
         (!expected_restore ||
          (trace.party_total_records[0] == 0x0c6bu &&
           trace.party_total_records[1] == 0x0badu &&
+          trace.party_total_dp_records[0] == 0x1021u &&
+          trace.party_total_dp_records[1] == 0x1021u &&
+          Read16(&bus, 0x7e1021u + 0x25u) == 54u &&
+          Read16(&bus, 0x7e0badu + 0x25u) == 0xa0a0u &&
+          Read16(&bus, 0x7e0c6bu + 0x25u) == 0xb0b0u &&
           Read(&bus, 0x7e0a7au) == 2u &&
           Read16(&bus, 0x7e0a80u) == 0x0badu &&
           Read16(&bus, 0x7e0a82u) == 0u &&
@@ -162,6 +186,6 @@ static int RunCase(int mismatch, int checksum_valid) {
 int main(void) {
     if (!RunCase(0, 1) || !RunCase(1, 1) || !RunCase(1, 0))
         return 1;
-    puts("save restore recovery checks: 3 passed (clean record, mismatch triggers default init, checksum mismatch skips restore)");
+    puts("save restore recovery checks: 3 passed (four-slot pointer scan, DP $C1 stat target, mismatch fallback, checksum-fail early return)");
     return 0;
 }

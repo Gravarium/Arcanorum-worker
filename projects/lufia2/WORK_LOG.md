@@ -1,5 +1,9 @@
 # Work log
 
+## Restore active-stat pointer input
+
+Compared `$85:C70E` with the pinned bank-$81 `$F4E9` routine: the restore loop loads each candidate pointer into Y and skips zero, but the far helper is `JSR $F4ED; RTL`, and `$F4ED` loads its record pointer from DP `$C1`. There is no Y-to-C1 write in that loop. The preceding party-stat rebuild leaves C1 from its final `$81:F4D5` call; the capsule stat loader can replace it only on its context-7 path. Extended the restore harness to execute actual `$81:F4E9` under a controlled C1 fixture and assert that Y-selected `$0C6B/$0BAD` calls update `$1021`. Documented the coupling as unresolved intent/parity, not as a confirmed defect.
+
 ## Save restore recovery parent integration
 
 Added `tools/save_state_restore_recovery_test.c` around actual `$85:C60E`. Three routes verify that checksum mismatch returns before party/capsule unpack, a valid checksum with clean party thresholds completes without a second default-init call, and one saved member at threshold triggers the seven-record check pass plus a second `$81:EC56` default-init call. The test stubs checksum, unpack, Capsule, equipment/stat preparation, and active-stat-total children; it runs actual `Lufia2PartyPointersFar` with two synthetic IDs/table rows, checks four pointer entries and two nonempty stat-total calls in reverse slot order, and runs the actual `$85:C932` helper for each synthetic record. This establishes parent ordering and pointer scan behavior only, not full payload decode or retail compatibility. The refreshed aggregate passes 138 C harnesses plus resource-codec smoke (139 programs total); the configured port target builds and `git diff --check` passes.
