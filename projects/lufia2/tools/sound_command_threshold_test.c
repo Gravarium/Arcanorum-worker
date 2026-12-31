@@ -42,7 +42,6 @@ static int CheckCommand(TestBus *bus, const Lufia2Memory *memory, uint8_t comman
     Lufia2CpuState cpu;
     ChildTrace trace = {0u, 0u, 0u, 0u};
     memset(&cpu, 0, sizeof cpu);
-    memset(bus->bytes, 0, BUS_SIZE);
     bus->bytes[COMMAND_PORT] = 0xa5u;
     bus->bytes[MODE_PORT] = 0xb6u;
     bus->bytes[MODE_MIRROR_PORT] = 0xc7u;
@@ -86,14 +85,16 @@ int main(void) {
     bus.bytes = (uint8_t *)calloc(BUS_SIZE, 1u);
     if (!bus.bytes) return 2;
     memory = (Lufia2Memory){Read, Write, &bus, NULL, NULL};
-    const uint8_t cases[] = {0x00u, 0x8eu, 0x8fu, 0xffu};
-    for (unsigned i = 0u; i < sizeof cases / sizeof cases[0]; ++i) {
-        if (!CheckCommand(&bus, &memory, cases[i])) {
+    unsigned checks = 0u;
+    for (unsigned command = 0u; command <= 0xffu; ++command) {
+        if (!CheckCommand(&bus, &memory, (uint8_t)command)) {
             free(bus.bytes);
             return 1;
         }
+        ++checks;
     }
-    puts("sound command threshold checks: 4 passed (accepted $00/$8E, rejected $8F/$FF, ports, callback and CPU return)");
+    printf("sound command threshold checks: %u passed (all byte values; $00-$8E accepted, $8F-$FF rejected)\n",
+           checks);
     free(bus.bytes);
     return 0;
 }

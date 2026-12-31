@@ -1,5 +1,13 @@
 # Work log
 
+## Full strict-warning aggregate after sound gate sweep
+
+Re-ran `tools/run_synthetic_c_harnesses.py` after expanding the sound command boundary fixture. All 148 C harnesses and the resource-codec smoke passed (149 programs total), including all 256 sound request byte values. This is synthetic source-level coverage and does not test SPC timing, original sound tables, or audible output.
+
+## Exhaustive sound command byte gate
+
+Expanded `sound_command_threshold_test.c` from four boundary examples to all 256 input bytes. It verifies 143 accepted values `$00..$8E` write `$2140` and mode `$04` to `$2142/$2143` and invoke the wait child; 113 rejected values `$8F..$FF` preserve seeded ports and skip that child. Every case checks accumulator and stack restoration. Strict C11 warnings-as-errors compile/run passed. The wait child remains a stub, so SPC acknowledgement timing and audible output remain outside this test.
+
 ## Shared sound-command caller census
 
 Rechecked references to `$80:953B` and the world-map wrapper `$86:D378`. Eleven world-map callsites stage eight fixed values: `$2B`, `$2C`, `$53`, `$6B`, `$73`, `$74`, `$81`, and `$8E`. The text immediate-sound path consumes a one-byte text operand; battle effects read from DP `$C3` and increment that 24-bit stream pointer after the child returns; field-event sound uses the immediate/shared wrapper path. Updated the audio report and project state. This is static source evidence only; authored sound IDs, data-driven values, audible mappings, and ROM/runtime behavior remain open.
