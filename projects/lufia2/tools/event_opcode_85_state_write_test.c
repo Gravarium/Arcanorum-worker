@@ -1,4 +1,5 @@
 #include "lufia2/event_script.h"
+#include "lufia2/field.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -25,7 +26,11 @@ enum {
     POSITION_BYTE = 0x7e05bfu
 };
 
-typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct TestBus {
+    uint8_t *bytes;
+    uint8_t multiply_a;
+    uint16_t multiply_result;
+} TestBus;
 
 static uint32_t CanonicalAddress(uint32_t address) {
     address &= 0x00ffffffu;
@@ -38,13 +43,23 @@ static uint32_t CanonicalAddress(uint32_t address) {
 }
 
 static uint8_t ReadByte(void *context, uint32_t address) {
-    const TestBus *bus = context;
+    TestBus *bus = context;
+    if ((address & 0xffffu) == 0x4216u)
+        return (uint8_t)bus->multiply_result;
+    if ((address & 0xffffu) == 0x4217u)
+        return (uint8_t)(bus->multiply_result >> 8u);
     return bus->bytes[CanonicalAddress(address)];
 }
 
 static void WriteByte(void *context, uint32_t address, uint8_t value) {
     TestBus *bus = context;
-    bus->bytes[CanonicalAddress(address)] = value;
+    const uint32_t canonical = CanonicalAddress(address);
+    bus->bytes[canonical] = value;
+    if ((address & 0xffffu) == 0x4202u) {
+        bus->multiply_a = value;
+    } else if ((address & 0xffffu) == 0x4203u) {
+        bus->multiply_result = (uint16_t)bus->multiply_a * value;
+    }
 }
 
 static void WriteWord(TestBus *bus, uint32_t address, uint16_t value) {
@@ -198,6 +213,50 @@ static int RunActorCase(TestBus *bus, const Lufia2Memory *memory,
     return 1;
 }
 
+static int RunSlotLocalCase(TestBus *bus, const Lufia2Memory *memory,
+                            uint8_t selector, uint8_t resolved,
+                            uint8_t x, uint8_t y) {
+    const uint8_t point = (uint8_t)(resolved - 0xe0u);
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_START] = 0x85u;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 1u)] = selector;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 2u)] = 0x6du;
+    bus->bytes[((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + 3u)] = 0u;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u] = (uint8_t)HANDLER_85;
+    bus->bytes[OPCODE_TABLE + 2u * 0x85u + 1u] = (uint8_t)(HANDLER_85 >> 8u);
+    WriteWord(bus, OPCODE_TABLE, HANDLER_END);
+    const uint32_t variable_base =
+        SLOT_VARIABLES + (uint32_t)(selector - 0xfbu) * 8u;
+    for (unsigned slot = 0u; slot < 8u; ++slot)
+        bus->bytes[variable_base + slot] = resolved;
+    bus->bytes[POINT_X + point] = x;
+    bus->bytes[POINT_Y + point] = y;
+    bus->bytes[SLOT_BITS] = 0x5au;
+    bus->bytes[STAIR_RESET] = 0x12u;
+    bus->bytes[DP_ACTOR_SLOT] = 0u;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.y = SCRIPT_START;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result =
+        Lufia2FieldRunEventScript(memory, &cpu, NULL, NULL);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80cc49u ||
+        result.dispatches != 2u || cpu.y != SCRIPT_START + 4u ||
+        cpu.stack != 0x1ff0u || bus->bytes[POSITION_X] != x ||
+        bus->bytes[POSITION_Y] != y || bus->bytes[POSITION_BYTE] != 0x6du ||
+        bus->bytes[STAIR_RESET] != 0xffu || bus->bytes[SLOT_BITS] != 0x5au) {
+        fprintf(stderr,
+                "$85 slot selector $%02X->$%02X point=%u wrote $%02X/$%02X expected $%02X/$%02X flow=%u pc=$%06X\n",
+                selector, resolved, point, bus->bytes[POSITION_X],
+                bus->bytes[POSITION_Y], x, y,
+                (unsigned)result.flow, result.pc);
+        return 0;
+    }
+    return 1;
+}
+
 
 int main(void) {
     TestBus bus = {.bytes = calloc(BUS_SIZE, 1u)};
@@ -251,6 +310,14 @@ int main(void) {
         }
         checks += actor_id < 128u || actor_id >= 160u ? 2u : 1u;
     }
+    if (!RunSlotLocalCase(&bus, &memory, 0xfcu, 0xe5u, 0x31u, 0x42u) ||
+        !RunSlotLocalCase(&bus, &memory, 0xfdu, 0xe8u, 0x56u, 0x78u) ||
+        !RunSlotLocalCase(&bus, &memory, 0xfeu, 0xe9u, 0x9au, 0xbcu) ||
+        !RunSlotLocalCase(&bus, &memory, 0xffu, 0xe8u, 0xdeu, 0xf0u)) {
+        free(bus.bytes);
+        return 1;
+    }
+    checks += 4u;
     printf("event $85 state-write checks: %u passed (current-slot, point, and actor positions)\n",
            checks);
     free(bus.bytes);
