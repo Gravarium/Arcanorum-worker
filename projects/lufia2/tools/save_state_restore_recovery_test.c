@@ -6,7 +6,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { BUS_SIZE = 1u << 24, DP_CHECKSUM = 0x22u, SAVE_CHECKSUM = 0x7e3ffdu };
+enum {
+    BUS_SIZE = 1u << 24,
+    DP_CHECKSUM = 0x22u,
+    SAVE_CHECKSUM = 0x7e3ffdu,
+    ITEM_ID = 0x7e0a06u,
+    ITEM_BUFFER = 0x7e0b77u
+};
 
 static const uint16_t kPartyRecords[7] = {
     0x0badu, 0x0c6bu, 0x0d29u, 0x0de7u, 0x0ea5u, 0x0f63u, 0x1021u
@@ -36,6 +42,8 @@ typedef struct Trace {
     uint16_t party_total_dp_records[4];
     unsigned equipment_rebuild_calls;
     unsigned equipment_modifier_calls;
+    unsigned equipment_item_load_calls;
+    uint16_t equipment_item_ids[4];
     unsigned derived_stat_calls;
     uint16_t derived_stat_records[7];
     unsigned child_calls;
@@ -121,6 +129,25 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         trace->capsule_dbr_after = cpu->data_bank;
     } else if (target == 0x82f846u) {
         ++trace->equipment_modifier_calls;
+        (void)Lufia2PartyRebuildEquipmentModifiers(trace->memory, cpu, Child, context);
+    } else if (target == 0x82f6a4u) {
+        (void)Lufia2PartyClearSecondaryModifiers(trace->memory, cpu);
+    } else if (target == 0x82f703u) {
+        (void)Lufia2PartySelectEquipmentSlot(trace->memory, cpu);
+    } else if (target == 0x82f710u) {
+        (void)Lufia2PartyLoadEquipmentItem(trace->memory, cpu, Child, context);
+    } else if (target == 0x82f722u) {
+        (void)Lufia2PartyAccumulateEquipmentModifiers(trace->memory, cpu);
+    } else if (target == 0x81f1c5u) {
+        if (trace->equipment_item_load_calls < 4u)
+            trace->equipment_item_ids[trace->equipment_item_load_calls] =
+                Read16((Bus *)trace->memory->context, ITEM_ID);
+        ++trace->equipment_item_load_calls;
+        for (unsigned modifier = 0u; modifier < 7u; ++modifier)
+            Write16((Bus *)trace->memory->context,
+                    ITEM_BUFFER + 0x1eu + 2u * modifier,
+                    (uint16_t)(Read16((Bus *)trace->memory->context, ITEM_ID) +
+                               10u * modifier));
     } else if (target == 0x81f4d5u) {
         if (trace->derived_stat_calls < 7u)
             trace->derived_stat_records[trace->derived_stat_calls] = cpu->x;
@@ -164,6 +191,10 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
         Write24(&bus, record + 0x5fu, flagged ? 0x010000u : 0u);
         Write24(&bus, record + 0x62u, flagged ? 0x010000u : 1u);
         Write(&bus, record + 0x0eu, flagged ? 20u : 1u);
+        if (mismatch && member == 0u)
+            Write16(&bus, record + 0x66u, 5u);
+        if (mismatch && member == 1u)
+            Write16(&bus, record + 0x68u, 9u);
     }
     Write16(&bus, 0x7e1021u + 0x51u, 50u);
     Write16(&bus, 0x7e1021u + 0x74u, 4u);
@@ -215,6 +246,7 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
         trace.party_total_calls == (expected_restore ? 2u : 0u) &&
         trace.equipment_rebuild_calls == (expected_restore ? 1u : 0u) &&
         trace.equipment_modifier_calls == (expected_restore ? 7u : 0u) &&
+        trace.equipment_item_load_calls == (expected_restore && mismatch ? 2u : 0u) &&
         trace.derived_stat_calls == (expected_restore ? 7u : 0u) &&
         (!expected_restore ||
          (trace.capsule_context_after_field_restore == capsule_context &&
@@ -226,6 +258,12 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
           trace.party_total_records[1] == 0x0badu &&
           trace.party_total_dp_records[0] == (capsule_context == 7u ? 0x10dfu : 0x1021u) &&
           trace.party_total_dp_records[1] == (capsule_context == 7u ? 0x10dfu : 0x1021u) &&
+          (!mismatch ||
+           (trace.equipment_item_ids[0] == 5u && trace.equipment_item_ids[1] == 9u &&
+            Read16(&bus, 0x7e0badu + 0x86u) == 5u &&
+            Read16(&bus, 0x7e0badu + 0x88u) == 15u &&
+            Read16(&bus, 0x7e0c6bu + 0x86u) == 9u &&
+            Read16(&bus, 0x7e0c6bu + 0x88u) == 19u)) &&
           trace.derived_stat_records[0] == 0x0badu &&
           trace.derived_stat_records[1] == 0x0c6bu &&
           trace.derived_stat_records[2] == 0x0d29u &&
