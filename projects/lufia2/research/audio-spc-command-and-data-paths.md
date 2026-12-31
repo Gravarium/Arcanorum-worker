@@ -22,7 +22,7 @@ The code records the protocol and bounds in the host reconstruction; no live SPC
 
 ## SPC ROM boot-step source harness
 
-`tools/spc_boot_step_test.c`, run by `tools/run_spc_boot_step_test.py`, includes the actual `Lufia2SpcBootStep` source and advances it against a synthetic APU-port bus. Seven checks cover stopped/unreadable holds, stack initialization, the zero-page clear boundary, `AA/BB` readiness, `CC` start request, command-address receipt/acknowledgement, and the no-block jump to the supplied entry address. The source loop decrements X from `$EF` and branches out once it reaches zero, so it clears `$01..$EF`; `$00` and `$F0..$FF` retain their seeded values. This is source behavior exercised in isolation. The test does not transfer a boot block through the complete host/guest handshake, use original SPC bytes, or validate timing and PCM.
+`tools/spc_boot_step_test.c`, run by `tools/run_spc_boot_step_test.py`, includes the actual `Lufia2SpcBootStep` source and advances it against a synthetic APU-port bus. Ten checks cover stopped/unreadable holds, stack initialization, the zero-page clear boundary, `AA/BB` readiness, `CC` start request, command-address receipt/acknowledgement, the no-block jump, and the first two indexed bytes of a synthetic data block. The source loop decrements X from `$EF` and branches out once it reaches zero, so it clears `$01..$EF`; `$00` and `$F0..$FF` retain their seeded values. This is source behavior exercised in isolation. The test does not transfer a complete boot block through the host/guest handshake, test the page-boundary/end sentinel, use original SPC bytes, or validate timing and PCM.
 
 ## Validation caveat
 

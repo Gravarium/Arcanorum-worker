@@ -93,8 +93,56 @@ int main(void) {
     failures += !Check(apu.outPorts[0] == 0u,
                        "command kind is acknowledged on the SPC output port");
 
+    Apu block_apu;
+    Spc block_spc;
+    memset(&block_apu, 0, sizeof(block_apu));
+    memset(&block_spc, 0, sizeof(block_spc));
+    block_apu.spc = &block_spc;
+    block_apu.romReadable = true;
+    block_spc.pc = LUFIA2_SPC_BOOT_ENTRY;
+    memset(block_apu.ram, 0x5a, sizeof(block_apu.ram));
+    unsigned block_steps = 0;
+    while (block_spc.pc != 0xffc9u && block_steps < 2048u) {
+        if (!Lufia2SpcBootStep(&block_apu)) break;
+        ++block_steps;
+    }
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    block_apu.inPorts[0] = 0xccu;
+    while (block_spc.pc != 0xffefu && block_steps < 2056u) {
+        if (!Lufia2SpcBootStep(&block_apu)) break;
+        ++block_steps;
+    }
+    block_apu.inPorts[2] = 0x00u;
+    block_apu.inPorts[3] = 0x20u;
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    block_apu.inPorts[0] = 0u;
+    block_apu.inPorts[1] = 1u;
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    (void)Lufia2SpcBootStep(&block_apu);
+    failures += !Check(block_spc.pc == 0xffd6u,
+                       "nonzero command kind enters indexed data-block receive");
+
+    block_apu.inPorts[0] = 0u;
+    block_apu.inPorts[1] = 0xa1u;
+    for (unsigned i = 0; i < 9u; ++i) (void)Lufia2SpcBootStep(&block_apu);
+    failures += !Check(block_apu.ram[0x2000u] == 0xa1u &&
+                       block_apu.outPorts[0] == 0u && block_spc.y == 1u,
+                       "first indexed block byte is stored and acknowledged");
+
+    block_apu.inPorts[0] = 1u;
+    block_apu.inPorts[1] = 0xb2u;
+    for (unsigned i = 0; i < 7u; ++i) (void)Lufia2SpcBootStep(&block_apu);
+    failures += !Check(block_apu.ram[0x2001u] == 0xb2u &&
+                       block_apu.outPorts[0] == 1u && block_spc.y == 2u,
+                       "next indexed block byte advances destination and sequence");
+
     if (failures) return 1;
-    printf("SPC boot-step checks: %u passed (%u steps to ready, clear bounds, AA/BB, CC, command address/jump)\n",
+    printf("SPC boot-step checks: %u passed (%u steps to ready, clear bounds, AA/BB/CC, no-block jump, first two data bytes)\n",
            checks, steps);
     return 0;
 }
