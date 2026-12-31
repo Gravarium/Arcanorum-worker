@@ -1,5 +1,9 @@
 # Work log
 
+## Battle turn queue capacity boundary
+
+Joined the `$85:937A` insertion fixture with the declared pointer capacities: 4 party, 1 capsule, and 6 enemy records. The 12 three-byte queue slots therefore hold the declared 11 actor records plus a zero-actor terminator when each record is queued once. The existing synthetic harness inserts 11 entries and confirms the last slot stays zero; its strict C11 warnings-as-errors rebuild/run passed 23 checks. `BattleInsertTurnBody` does not guard an extra insertion: with 11 nonzero entries it selects slot 11, while its Y-decrement-before-compare loop cannot reach insertion offset `$21` until 16-bit wrap. This over-capacity edge is not exercised and remains outside the declared pointer capacity. No ROM/runtime behavior was claimed.
+
 ## Item-record and Ancient Cave filter cross-reference
 
 Followed `CaveCollectItems` into the raw bank-$96 record layout and compared its direct fields with the common `$81:F1C5` decoder. Raw offsets `$00/$01/$05..$06/$07..$08` correspond to common decoded buffer offsets `+$0D/+$0E/+$12/+$14`. The Ancient Cave filter requires raw byte `$00` bit `$02`, rejects bit `$20` in raw `$00` or `$01`, excludes prices `>= 1000*(floor+1)` below floor `$3C`, and sends raw word `$07` bit `$0001` to list B. At floor `$3C+`, it uses the `$FFFF` limit. The loop scans 466 two-byte pointer entries and appends IDs from `Y >> 1`. Updated the item-record and Ancient Cave reports plus project state. These are source-only findings; no authored ROM rows or Cave build output were available for validation.
