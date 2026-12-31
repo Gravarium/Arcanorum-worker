@@ -552,6 +552,39 @@ int main(void) {
                            "parsed pan operand reaches expected stereo DSP channel levels");
     }
 
+    /* Compose every native volume operand through mixing, fade, and DSP output. */
+    tracks->velocity[0] = 0xffu;
+    tracks->pan[0] = 0x40u;
+    settings->music_volume = 0xffu;
+    settings->music_fade = 0xffu;
+    for (unsigned raw_volume = 0; raw_volume < 256u; ++raw_volume) {
+        tracks->pattern_hi[0] = (uint8_t)(pan_pattern >> 8);
+        tracks->pattern_lo[0] = (uint8_t)pan_pattern;
+        vars->track_wait[0] = 0u;
+        aram[pan_pattern] = 0xf1u;
+        aram[pan_pattern + 1u] = 0u;
+        aram[pan_pattern + 2u] = (uint8_t)raw_volume;
+        aram[pan_pattern + 3u] = 0xf3u;
+        aram[pan_pattern + 4u] = 1u;
+
+        SpcProcessTrackEvents(&driver, 0);
+        SpcWriteVolumes(&driver);
+
+        const uint8_t odd_volume = (uint8_t)((raw_volume << 1) | 1u);
+        const uint8_t scaled_velocity = (uint8_t)((0xffu * 0xffu) >> 8);
+        const uint8_t mixed_volume =
+            (uint8_t)(((uint16_t)odd_volume * scaled_velocity) >> 8);
+        const uint8_t faded_volume = (uint8_t)(((uint16_t)mixed_volume * 0xffu) >> 8);
+        const uint8_t expected_channel = (uint8_t)(faded_volume >> 1);
+        failures |= !Check(tracks->volume[0] == (uint8_t)raw_volume &&
+                           tracks->mixed_volume[0] == mixed_volume &&
+                           tracks->pattern_lo[0] == 5u && vars->track_wait[0] == 1u,
+                           "all volume operands update track, mix, and following wait cursor");
+        failures |= !Check(state.dsp[0] == expected_channel &&
+                           state.dsp[1] == expected_channel,
+                           "parsed volume reaches centered faded DSP channel levels");
+    }
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;

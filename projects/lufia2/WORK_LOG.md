@@ -3078,3 +3078,7 @@ Added direct `SpcUpdateModulation` coverage using deterministic synthetic sine b
 ## SPC pan command to DSP output integration
 
 Extended `spc_pattern_command_test.c` with 256 fixtures that feed each possible native `$F2` pan operand through `SpcProcessTrackEvents`, including the following `$F3` wait, then call `SpcWriteVolumes` and assert the two DSP volume channels. This joins operand consumption, pan state, cursor/wait progression, and stereo output in one source-execution path. The focused command harness passes 575 checks; the aggregate C suite is rerun for this update. All pattern values and fixed mixed volume are synthetic, so authored pan usage and PCM remain unverified.
+
+## SPC volume command to DSP output integration
+
+Added 256 `$F1` volume-command fixtures to `spc_pattern_command_test.c`. Each operand runs through the native parser, `SpcUpdateTrackVolume`, music fade, and `SpcWriteVolumes`; assertions check the stored raw volume, group/velocity mixed volume, next wait/cursor, and both centered DSP channels. The command harness now passes 1,087 focused checks after the existing 256 pan integration cases. Inputs use synthetic settings and velocity; authored patterns and PCM remain unverified.
