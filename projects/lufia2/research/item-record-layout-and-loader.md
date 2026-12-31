@@ -53,6 +53,19 @@ A source-wide `WRAM_RECORD_BUFFER` reference census found no named fixed-offset 
 
 The item name and decoded fields share a scratch region in WRAM but use separate base offsets: the name starts at $0B77, and decoded fields start at $0B84. Do not treat the scratch buffer as a permanent per-item object.
 
+### Ancient Cave direct-table consumers
+
+`CaveCollectItems` in `lib/lufia2-decomp/src/cave/ancient_cave.c` reads the bank-$96 item pointer table at `$CF69` directly instead of calling `$81:F1C5`. Its source field offsets map to the common decoded layout because the decoder copies the first nine record bytes to `WRAM_RECORD_BUFFER + $0D`:
+
+| Raw item-record offset | Common decoded offset | Ancient Cave use |
+| --- | --- | --- |
+| `+$00` | `WRAM_RECORD_BUFFER + $0D` | Requires bit `$02` (`ITEM_FLAG_FIELD_USABLE`) and rejects bit `$20` (`ITEM_FLAG_EXCLUDED`). |
+| `+$01` | `WRAM_RECORD_BUFFER + $0E` | Rejects bit `$20` (`ITEM_FLAG_EXCLUDED`). |
+| `+$05..+$06` | `WRAM_RECORD_BUFFER + $12..+$13` | Unsigned 16-bit price; candidates with `price >= floor_limit` are skipped. |
+| `+$07..+$08` | `WRAM_RECORD_BUFFER + $14..+$15` | Bit `$0001` of the 16-bit word routes the item to list B; clear routes it to list A. This is one consumer-specific use of the same word whose other consumers derive equipment masks. |
+
+The scan visits 466 pointer entries in two-byte steps (`Y = $0000..$03A2`) and appends the selected item ID (`Y >> 1`) as a word. For floors below `$3C`, the limit is `1000 * (floor + 1)`; at floor `$3C` and above the limit is `$FFFF`. Since the comparison rejects carry-set `price >= limit`, a record exactly equal to the finite limit is excluded. This is a direct source contract, not confirmation of table contents or the actual item IDs used by a generated floor. The dedicated Ancient Cave report also records list selection and the later narrowed chest-list count behavior.
+
 ### Battle command-list raw field consumers
 
 `Lufia2BattleItemCommands` (`$81:BF3F`) loads each eligible item through `$81:F1C5`, then emits a record through the PPU data port. In addition to its name, item ID, and quantity-derived characters, it sends record byte `+$10` to `$2118` before the name bytes and byte `+$0F` after the quantity/unit bytes. The menu string VM's `MenuItemName` at `$80:8B73` independently reads `$0B87` (record `+$10`) under the source constant `ITEM_ICON` and stores it in the low byte of the output tile. This supports the same icon/tile role in the battle list, although the original icon table and tile artwork remain unavailable. The earlier byte `+$0D` contributes a separate high-bit gate to the first stream byte.

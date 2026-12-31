@@ -11,7 +11,7 @@ Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, es
 
 ## Item selection and floor rules
 
-The item catalog is read from bank `$96`. A candidate item must be field-usable, not excluded by either flag field, and within the floor price limit. For floors below the unlimited-price threshold `$3C`, the code computes a limit of 1,000 per floor step; at/above that threshold it sets the two-byte price limit to `$FFFF`. Items are split into two lists based on the item-use flag.
+The item catalog is read from bank `$96` directly by `CaveCollectItems`. The loop visits 466 two-byte pointer entries and reads raw record offsets `+$00`, `+$01`, `+$05..+$06`, and `+$07..+$08`. A candidate must have field-usable bit `$02` in raw byte `+$00`, must not have excluded bit `$20` in either raw byte `+$00` or `+$01`, and must have a 16-bit price strictly below the floor limit. Below floor `$3C`, that limit is `1000 * (floor + 1)`; floor `$3C` and above use `$FFFF`. Bit `$0001` in raw word `+$07` assigns list B; otherwise the item goes to list A. These raw offsets correspond to common decoded WRAM offsets `+$0D`, `+$0E`, `+$12`, and `+$14` respectively; see the [item-record consumer inventory](item-record-layout-and-loader.md#ancient-cave-direct-table-consumers). The precise filter and boundary follow source; no authored table rows are present here.
 
 The source also defines a 16-bit chest payload and marks the different categories in its high bits. A story chest can be gated by a once-only seen flag; a scroll-chest path has its own floor threshold and probability check. Exact contents still come from ROM tables and game state.
 

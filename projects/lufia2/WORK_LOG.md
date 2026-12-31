@@ -1,5 +1,9 @@
 # Work log
 
+## Item-record and Ancient Cave filter cross-reference
+
+Followed `CaveCollectItems` into the raw bank-$96 record layout and compared its direct fields with the common `$81:F1C5` decoder. Raw offsets `$00/$01/$05..$06/$07..$08` correspond to common decoded buffer offsets `+$0D/+$0E/+$12/+$14`. The Ancient Cave filter requires raw byte `$00` bit `$02`, rejects bit `$20` in raw `$00` or `$01`, excludes prices `>= 1000*(floor+1)` below floor `$3C`, and sends raw word `$07` bit `$0001` to list B. At floor `$3C+`, it uses the `$FFFF` limit. The loop scans 466 two-byte pointer entries and appends IDs from `Y >> 1`. Updated the item-record and Ancient Cave reports plus project state. These are source-only findings; no authored ROM rows or Cave build output were available for validation.
+
 ## Aggregate verification and status correction
 
 Re-ran the repository's strict-warning aggregate against the existing `build/lufia2-decomp` libraries. All 148 C harnesses and the resource-codec smoke program passed (149 C programs total), including the 65,539-case world-map region search, 1,285 leader-occupancy checks, and 691 field opcode `$85` checks. Updated the README's older aggregate count from 74/75 to the verified 148/149. This validates the source harnesses only; it does not establish ROM-backed behavior or whole-game completeness.
