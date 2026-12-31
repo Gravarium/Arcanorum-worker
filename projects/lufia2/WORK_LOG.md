@@ -2246,3 +2246,8 @@ Expanded the host-settings report with bounded `ReadIniText` / `ReadIniBool` edg
 ## Generic host INI parser boundary refresh
 
 Revisited the parser sections already present in the persistence report against the pinned `mmx_config.c` and `util.c`. Added exact `#` versus `;` comment behavior, full-file buffer use, key split/trimming, invalid-section and malformed-line continuation, key-specific permissive conversions, assignment ordering, and fatal `ReadWholeFile` allocation/short-read paths. Corrected stale wording that had called these parser paths wholly unknown. Exhaustive per-key fallbacks and injected I/O failures remain untested; no dependency test is claimed as run.
+
+
+## Refreshed source validation
+
+Reran the complete synthetic C aggregate: all 86 harnesses and the resource-codec smoke program passed (87 programs total), including 65,548 SPC progress checks. Python unittest discovery passed all 41 tests. The configured Linux `Lufia2Recomp` target built successfully with `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp`. These checks validate the pinned source/build, not retail-ROM data or runtime parity.
