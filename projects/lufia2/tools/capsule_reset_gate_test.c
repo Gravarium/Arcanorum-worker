@@ -1,0 +1,60 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "lufia2/execution.h"
+#include "lufia2/party.h"
+
+enum { BUS_SIZE = 0x1000000u, MODE = 0x7e0a7fu };
+
+typedef struct TestBus { uint8_t *bytes; } TestBus;
+
+static uint8_t Read(void *context, uint32_t address) {
+    TestBus *bus = (TestBus *)context;
+    return bus->bytes[address & 0xffffffu];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    TestBus *bus = (TestBus *)context;
+    bus->bytes[address & 0xffffffu] = value;
+}
+
+int main(void) {
+    TestBus bus = {0};
+    Lufia2Memory memory;
+    unsigned checks = 0u;
+    bus.bytes = (uint8_t *)calloc(BUS_SIZE, 1u);
+    if (!bus.bytes) return 2;
+    memory = (Lufia2Memory){Read, Write, &bus, NULL, NULL};
+
+    for (unsigned mode = 0u; mode <= 255u; ++mode) {
+        if (mode == 7u) continue;
+        Lufia2CpuState cpu;
+        memset(&cpu, 0, sizeof(cpu));
+        cpu.stack = 0x1ff0u;
+        cpu.program_bank = 0x82u;
+        cpu.data_bank = 0x7eu;
+        cpu.accumulator_is_8_bit = 1u;
+        bus.bytes[MODE] = (uint8_t)mode;
+        bus.bytes[0x7ff1a3u] = 0x91u;
+        bus.bytes[0x7ff1aau] = 0x92u;
+        bus.bytes[0x7e11bbu] = 0x93u;
+        const Lufia2ExecutionResult result = Lufia2CapsuleReset(&memory, &cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82c351u ||
+            cpu.stack != 0x1ff0u ||
+            bus.bytes[0x7ff1a3u] != 0x91u ||
+            bus.bytes[0x7ff1aau] != 0x92u ||
+            bus.bytes[0x7e11bbu] != 0x93u) {
+            fprintf(stderr, "capsule reset gate mismatch: mode=$%02x flow=%u pc=$%06x level=$%02x exp=$%02x flag=$%02x\n",
+                    mode, (unsigned)result.flow, result.pc,
+                    bus.bytes[0x7ff1a3u], bus.bytes[0x7ff1aau], bus.bytes[0x7e11bbu]);
+            free(bus.bytes);
+            return 1;
+        }
+        checks++;
+    }
+    printf("capsule reset gate checks: %u non-reset modes passed (only $07 enters reset body)\n", checks);
+    free(bus.bytes);
+    return 0;
+}

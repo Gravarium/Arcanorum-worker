@@ -1,5 +1,9 @@
 # Work log
 
+## Capsule reset gate boundary
+
+Added `capsule_reset_gate_test.c` for `$82:C2FD`. It runs the actual reset helper for every byte mode except `$07` and confirms all 255 cases return before changing representative level, experience, or flag bytes. The `$07` body is mapped from source but is not executed by this harness because it enters data-dependent Capsule refresh routines. The aggregate passes 76 strict-warning C harnesses plus resource smoke (77 programs total). No authored Capsule data or ROM runtime was used.
+
 ## Ancient Cave party reset versus fresh initialization
 
 Corrected the reset audit after comparing `$81:ED35` (`Lufia2PartyResetDefaultRecords`) with `$81:EC56` (`Lufia2InitializeDefaultRecords`). The Cave reset unpacks seven default party records and calls two refresh services but does not clear `$09F0..$11D7`; that clear belongs to fresh default initialization. Added `ancient_cave_reset_test.c` to verify the child order, stack/DBR restoration, and that representative seeded bytes remain untouched. Full aggregate passes 75 strict-warning C harnesses plus resource smoke (76 programs total). The callback and memory contents are synthetic; original default-record payloads remain unavailable.
