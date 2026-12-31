@@ -2942,3 +2942,9 @@ The strict-warning aggregate including that parent-presentation harness passes *
 Added `battle_capsule_effect72_result_count_test.c` around the actual `$81:B08A` presentation path. With `$72` and special-result byte zero, synthetic starting counters `$0000`, `$FFFE`, and `$FFFF` produce `$0001`, `$FFFF`, and `$FFFF`. Each case checks result-state byte `$7F:F8A2=$02`, message index `$F1E7`, sound `$31`, 60 sprite/frame-input calls, boundary handoff `$81:8855`, and CPU/stack restoration. Child services are callbacks; the user-facing meanings and retail reachability remain unknown.
 
 Full strict-warning aggregate after this addition: **172 direct C harnesses + 3 dedicated C harnesses + 1 resource-codec smoke (176 programs total) passed**.
+
+## Action-special-result encounter producers
+
+Searched the pinned decomp for all named and numeric `$11DD` references. In battle setup, the source-zero/generated field encounter route clears `WRAM_BATTLE_ACTION_SPECIAL_RESULT`, and special-source encounter loading sets it to `$FF`; the special encounter harness already confirms the latter. Added `battle_field_encounter_result_reset_test.c`, which calls the real field encounter loader with six synthetic record entries and a preseeded `$77`, verifies zeroing and six dimension-service calls, and checks return state. The same WRAM address is reused by field/world systems for other values, so this is an encounter-lifetime finding, not a stable global semantic label. Actual special rows and authored Capsule reachability remain unverified.
+
+Full strict-warning aggregate after this addition: **173 direct C harnesses + 3 dedicated harnesses + 1 resource-codec smoke (177 programs total) passed**.
