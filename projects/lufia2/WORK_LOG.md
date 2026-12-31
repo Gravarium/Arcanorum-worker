@@ -1,5 +1,9 @@
 # Work log
 
+## Host SRAM short-read initialization
+
+Followed `RtlReadSram` into the pinned runner's cartridge allocation and Lufia desktop startup order. On a fresh ROM-backed `SnesInit`, `cart_load` allocates SRAM and zeroes the entire allocation before `g_sram` is assigned and before desktop `RtlReadSram`; a short file therefore leaves a zero suffix on this cold-start path. A later `RtlReadSram` call on the same allocation leaves the suffix unchanged. Recorded the source paths and limits in `research/game-save-sram-and-state-separation.md`; this was static source inspection, not an injected I/O test.
+
 ## Arek/Daos candidate map cross-check
 
 Compared the shrine resource group against the primary map-resource formula in `Lufia2FieldLoadMapResources` and the host L2RD directory keys. Resource IDs `$126` and `$129` yield candidate runtime map IDs `$4D/$4E`; the corresponding L2RD keys 76/77 are absent. This narrows the metadata cross-check but does not identify shrine map assignments or event content: the other resource IDs do not fit the primary formula, and the exact map/resource/event rows require the absent US ROM. Added this distinction and its limits to the Arek evidence report. Verified by source inspection and a deterministic CSV key lookup; no ROM or runtime comparison.
