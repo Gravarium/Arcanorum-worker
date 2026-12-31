@@ -120,6 +120,41 @@ static int RunButtonPrompt(uint8_t held, uint8_t pressed, int should_close) {
     return ok;
 }
 
+static int RunAllTimerBytePairs(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    for (unsigned timer = 0u; timer < 256u; ++timer) {
+        for (unsigned elapsed = 0u; elapsed < 256u; ++elapsed) {
+            Lufia2CpuState cpu = {0};
+            cpu.program_bank = 0x80u;
+            cpu.data_bank = 0x7eu;
+            cpu.stack = 0x1ff0u;
+            cpu.accumulator_is_8_bit = 1u;
+            cpu.index_is_8_bit = 1u;
+            Write(&bus, PROMPT_TIMER, (uint8_t)timer);
+            Write(&bus, PROMPT_ELAPSED, (uint8_t)elapsed);
+            Write(&bus, 0x7e099bu, 0x08u);
+            const Lufia2ExecutionResult seed = ExecutionReturned(0x809db2u);
+            const Lufia2ExecutionResult result = Lufia2TextPromptTickWithServices(
+                &memory, &cpu, seed, NULL, NULL);
+            const uint8_t next = timer ? (uint8_t)(elapsed + 1u) : (uint8_t)elapsed;
+            const int should_close = timer != 0u && timer < next;
+            const int closed = Read(&bus, 0x7e099bu) == 0u;
+            if (result.flow != seed.flow || result.pc != seed.pc ||
+                Read(&bus, PROMPT_ELAPSED) != next || closed != should_close ||
+                cpu.stack != 0x1ff0u || cpu.program_bank != 0x80u) {
+                fprintf(stderr, "timer pair failed timer=$%02X elapsed=$%02X next=$%02X closed=%d expected=%d\\n",
+                        timer, elapsed, Read(&bus, PROMPT_ELAPSED), closed, should_close);
+                free(bus.bytes);
+                return 0;
+            }
+        }
+    }
+    free(bus.bytes);
+    return 1;
+}
+
 int main(void) {
     const unsigned passed = (unsigned)RunTimerWait(3u, 0u, 1u) +
         (unsigned)RunTimerWait(1u, 0u, 1u) +
@@ -129,11 +164,12 @@ int main(void) {
         (unsigned)RunTimerExpiryClosesWindow() +
         (unsigned)RunButtonPrompt(0x80u, 0x80u, 1) +
         (unsigned)RunButtonPrompt(0x20u, 0x20u, 1) +
-        (unsigned)RunButtonPrompt(0x40u, 0x40u, 0);
-    if (passed != 9u) {
-        fprintf(stderr, "text prompt tick checks: %u/9 passed\n", passed);
+        (unsigned)RunButtonPrompt(0x40u, 0x40u, 0) +
+        (unsigned)RunAllTimerBytePairs();
+    if (passed != 10u) {
+        fprintf(stderr, "text prompt tick checks: %u/10 passed\n", passed);
         return 1;
     }
-    puts("text prompt tick checks: 9 passed (timer wait, equality, 8-bit wrap, strict expiry, A/L advance, X ignored)");
+    puts("text prompt tick checks: 10 passed; timer/elapsed comparison exhaustive over 65,536 byte pairs");
     return 0;
 }

@@ -3134,3 +3134,8 @@ Added an actual-source prompt tick fixture for timer 3 / elapsed 3 with close-re
 ## Dialogue prompt button gate
 
 Added actual-handler cases for the zero-timer input branch: held and newly pressed A or L closes a pending prompt, while X leaves it open. This follows the source mask `$80|$20` rather than assuming all face buttons advance. The strict-warning aggregate passed all 182 C programs. Evidence is synthetic and limited to the tick's button gate and close path.
+
+
+## Exhaustive prompt timer byte pairs
+
+Added an all-pairs actual-handler loop for timer and elapsed bytes (65,536 input pairs). It verifies 8-bit elapsed progression, zero-timer behavior, wait/close selection, and return state. The dedicated harness reports 10 groups passed and the full synthetic C aggregate remains green at 182 programs. Updated dialogue coverage/report with the bounded scope and synthetic-data limitation.

@@ -1159,3 +1159,8 @@ Expanded `tools/text_prompt_tick_test.c` from five to six actual-handler scenari
 ## Dialogue prompt button gating
 
 Extended the prompt-tick harness to nine scenarios. Newly pressed A (`$80`) and L (`$20`) with corresponding held bits take the close path; X (`$40`) with held/pressed bits stays waiting. The timer-expiry and modulo-wrap cases remain covered. These checks call the actual prompt handler with synthetic direct-page input state; they do not establish authored scripts or retail input timing. The strict-warning aggregate passed 178 direct harnesses, three dedicated runners, and one resource-codec smoke program (182 programs total).
+
+
+## Exhaustive dialogue timer byte-domain check
+
+The prompt tick fixture now covers every timer/elapsed byte pair (65,536 combinations) by calling the actual handler and checking elapsed mutation, expected wait-versus-close result, stack and program-bank return. Timer zero preserves elapsed and waits absent a matching newly pressed button; nonzero timers increment modulo 256 and take the source comparison branch. Separate fixtures check A/L acceptance and X rejection. The dedicated harness reports 10 groups passed; the full aggregate passed 182 programs. This exhausts this handler's byte-domain decision table only; it does not establish authored timer values, scripts, or original runtime data.
