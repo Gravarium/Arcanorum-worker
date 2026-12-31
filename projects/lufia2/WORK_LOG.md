@@ -2221,3 +2221,8 @@ Added `tools/event_push_object_operand_test.c`. Two actual-wrapper cases call `$
 ## Linux PC-port build checkpoint
 
 Built `Lufia2Recomp` successfully with `cmake --build build/audit-linux-runtime-gl --parallel 2 --target Lufia2Recomp`. `ctest --test-dir build/audit-linux-runtime-gl -N` reports zero registered CTest tests for this configured build. The separate `run_synthetic_c_harnesses.py` aggregate passed 85 C harnesses and one resource-codec smoke program (86 total). This verifies compilation and synthetic source paths only; no ROM/runtime comparison was made.
+
+
+## Scene text dictionary expansion fixture
+
+Added `tools/text_scene_dictionary_expand_test.c` for `Lufia2TextExpandSceneString` at `$80:C9C0`. Three strict-warning cases check literal copy, a two-byte dictionary expansion and a 17-byte expansion with a high pointer nibble masked out. The fixture confirms exact checked-source cursor behavior: the helper restores X to the third metadata byte, then the outer loop rereads that byte (NUL ends the minimal case; `$F0` is copied as a literal in the maximum case). Output NUL and CPU/stack restoration are also checked. This behavior is not confirmed against original bytes: the available USA listing omits `$80:C9C0`, and no exact ROM/dictionary data is mounted. The full aggregate passed 86 C harnesses plus the resource-codec smoke program (87 programs total).
