@@ -3045,3 +3045,8 @@ Extended `spc_pitch_output_test.c` to execute actual `SpcUpdateModulation`. Synt
 ## SPC modulation output overflow boundaries
 
 Added a positive vibrato case where `$FFF0 + delta` wraps to `$1FEE` in the 16-bit pitch output. The volume harness now checks positive and negative tremolo offsets, a post-addition high-bit clamp to `$7F`, and maximal input where 8-bit addition wraps to a low-bit result and bypasses that clamp. Focused checks pass: pitch 10, volume 12; full aggregate passes 178 direct + 3 dedicated C harnesses + codec smoke (182 total). These are synthetic arithmetic cases and not evidence of authored mix or pitch values.
+
+
+## SPC shared music/effect pitch routing
+
+Added two `SpcWritePitches` cases that follow a shared DSP voice during effect takeover and return. When music track 0 is effect-muted, active effect track 8 supplies the computed pitch to DSP voice 0 and the muted music output buffer remains untouched. Clearing the music mute route sends track 0’s pitch back to that DSP voice while track 8’s own computed buffer remains stored. Focused pitch checks pass 12; the complete C aggregate passes 178 direct + 3 dedicated runners + 1 codec smoke (182 total). Track pitches are synthetic and authored takeover timing remains open.

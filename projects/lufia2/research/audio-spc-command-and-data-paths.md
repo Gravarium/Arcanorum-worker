@@ -178,3 +178,8 @@ For an unmuted track with `SPC_TRACK_PERCUSSION` and nonzero gate time, `PlayPer
 ## SPC modulation oscillator state
 
 `SpcEffectsTick` calls `SpcUpdateModulation` before pitch and volume output. For each track with nonzero `vibrato_amount`, `StepOscillator` performs an 8-bit `carry + speed`, saves bit 0 as the next carry, increments phase by the remaining seven bits with byte wrap, reads the sine byte at `phase & $7F`, multiplies by depth and takes the high product byte; phase bit 7 supplies sign-magnitude polarity. Vibrato steps first; tremolo steps only when `tremolo_depth != 0`. A zero vibrato amount skips both oscillator states. The nine-check pitch/output harness now includes a positive carry plus sign-phase crossing, tremolo phase wrap, depth suppression and amount suppression using synthetic sine-table bytes. Positive pitch vibrato is also checked at 16-bit overflow; the scaled pitch is already nibble-cleared before vibrato, so vibrato can produce nonzero low pitch bits. Original sine table values and musical period/amplitude are still unverified.
+
+
+## SPC effect takeover pitch routing
+
+`SpcWritePitches` first computes output pitch for active, non-muted tracks, including effect tracks 8–15. Its DSP pass addresses only voices 0–7: a music voice muted by an effect selects the corresponding effect track at `voice + 8`; otherwise an active music track selects itself, and an inactive/unmuted voice is skipped. The 12-check pitch harness now verifies synthetic takeover of DSP voice 0 by effect track 8 and return to music track 0 after its effect-muted flag clears. The effect output buffer and shared voice registers are source-tested; real effect/music overlap timing and authored pitch values remain unverified.

@@ -152,6 +152,33 @@ int main(void) {
                        tracks->tremolo_value[0] == 0x77u,
                        "zero vibrato amount suppresses both oscillator state updates");
 
+    vars->track_flags[0] = SPC_TRACK_ACTIVE | SPC_TRACK_MUTED_BY_EFFECT;
+    vars->track_flags[8] = SPC_TRACK_ACTIVE;
+    SetInputPitch(vars, 0x1110u);
+    vars->track_pitch_lo[8] = 0x30u;
+    vars->track_pitch_hi[8] = 0x22u;
+    tracks->pitch_scale[0] = 0x80u;
+    tracks->pitch_scale[8] = 0x80u;
+    tracks->vibrato_amount[0] = 0u;
+    tracks->vibrato_amount[8] = 0u;
+    vars->track_output_pitch_lo[0] = 0x77u;
+    vars->track_output_pitch_hi[0] = 0x66u;
+    SpcWritePitches(&driver);
+    failures |= !Check(vars->track_output_pitch_lo[0] == 0x77u &&
+                       vars->track_output_pitch_hi[0] == 0x66u &&
+                       vars->track_output_pitch_lo[8] == 0x30u &&
+                       vars->track_output_pitch_hi[8] == 0x22u &&
+                       state.dsp[2] == 0x30u && state.dsp[3] == 0x22u,
+                       "effect takeover writes effect-track pitch to muted music DSP voice");
+
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    SetInputPitch(vars, 0x3450u);
+    SpcWritePitches(&driver);
+    failures |= !Check(state.dsp[2] == 0x50u && state.dsp[3] == 0x34u &&
+                       vars->track_output_pitch_lo[8] == 0x30u &&
+                       vars->track_output_pitch_hi[8] == 0x22u,
+                       "music pitch retakes shared DSP voice when music track is unmuted");
+
     if (failures) {
         fprintf(stderr, "SPC pitch-output checks: %u with failures\n", checks);
         return 1;
