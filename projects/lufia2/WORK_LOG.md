@@ -2191,3 +2191,8 @@ Expanded `tools/field_push_destination_gate_test.c` from two bypass/actor cases 
 ## Push validator height mismatch case
 
 Extended `tools/field_push_destination_gate_test.c` to seven actual-source cases. The fixture now models the SNES 8×8 multiply registers used to compute row offsets, with a 16-cell synthetic row; source and destination heights can therefore differ at distinct map cells. A target height of 1 versus origin height 0 is rejected while matching heights remain accepted in the existing metatile-attribute cases. The focused strict-warning build passes all seven cases. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total). Fixture values remain synthetic; pending-object tile lookup is still open.
+
+
+## Push validator pending-object tile case
+
+Expanded `tools/field_push_destination_gate_test.c` to eight source-execution cases. For the `$94==$04` path, the fixture seeds a pending object at the saved origin coordinate, a type-0 selector byte of 1, pending tile ID 2, and metatile attribute `$09`; with ordinary map-cell metatile attribute zero, `$83:C079` takes the pending-object tile branch and permits the push. The case also asserts the probe Y ends at the saved origin value after the helper's restore. The focused strict-warning build passes all eight cases. These bytes and records are synthetic; other type/missing-slot branches and authored data remain unverified. The complete strict-warning aggregate passed all 84 C harnesses plus the resource-codec smoke program (85 programs total).

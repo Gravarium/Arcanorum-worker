@@ -31,6 +31,7 @@ static void Write16(Bus *bus, uint32_t address, uint16_t value) {
 
 static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
                uint8_t metatile_attribute, uint8_t target_height,
+               uint8_t direction, uint8_t pending_tile,
                uint8_t expected_carry) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -41,15 +42,18 @@ static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
-    cpu.accumulator = 0u; /* down */
+    cpu.accumulator = direction;
     Write(&bus, PROBE_X, 4u);
     Write(&bus, PROBE_Y, 5u);
     Write(&bus, WRAM_FIELD_SECTION_WIDTH, 16u); /* synthetic 16-cell row */
-    Write16(&bus, 0x83fb1au, 0xfb22u); /* direction 0 -> $83:FB22 (Y+1) */
-    Write16(&bus, 0x83d8a3u, 0xd8abu); /* down collision body */
+    Write16(&bus, 0x83fb1au, 0xfb22u); /* direction 0 -> Y+1 */
+    Write16(&bus, 0x83fb1eu, 0xfb28u); /* direction 4 -> Y-1 */
+    Write16(&bus, 0x83d8a3u, 0xd8abu); /* direction 0 collision body */
+    Write16(&bus, 0x83d8a7u, 0xd8abu); /* direction 4 fixture body */
     Write(&bus, 0x7f0001u, 0u); /* flat initial/candidate height */
     Write16(&bus, WRAM_FIELD_METATILE_ATTRIBUTE_BASE, 0x3000u);
     Write(&bus, 0x7f3001u, metatile_attribute);
+    Write(&bus, 0x7f3002u, 9u); /* synthetic pending-tile attribute */
     for (uint16_t cell = 0u; cell < 0x1000u; ++cell)
         Write(&bus, WRAM_FIELD_MAP_ATTRIBUTES + cell, attribute_fill);
     for (uint16_t cell = 0u; cell < 0x1000u; ++cell) {
@@ -58,6 +62,13 @@ static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
     }
     /* Origin (4,5) and destination (4,6) use offsets 168 and 200. */
     Write(&bus, 0x7f00c9u, target_height);
+    if (pending_tile) {
+        Write(&bus, WRAM_FIELD_PENDING_RECORD_X, 4u);
+        Write(&bus, WRAM_FIELD_PENDING_RECORD_Y, 5u);
+        Write(&bus, WRAM_FIELD_PENDING_OBJECT_RECORD, 0u);
+        Write(&bus, 0x7fd7fcu, 1u); /* type 0 selects pending-tile rule */
+        Write16(&bus, WRAM_FIELD_PENDING_OBJECT_TILES, 2u);
+    }
     if (actor_blocks) {
         Write16(&bus, 0x7e0000u | (WRAM_OBJECT_STATE + 0x1fu), 0x0080u);
         Write16(&bus, WRAM_OBJECT_FINE_X + 0x3eu, 0x0040u);
@@ -67,7 +78,7 @@ static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
     const Lufia2ExecutionResult result = Lufia2FieldCanPushObject(&memory, &cpu);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         cpu.carry == expected_carry && Read(&bus, PROBE_X) == 4u &&
-        Read(&bus, PROBE_Y) == 6u && Read(&bus, 0x7fd2a4u) == 4u &&
+        Read(&bus, PROBE_Y) == (pending_tile ? 5u : (direction == 4u ? 4u : 6u)) && Read(&bus, 0x7fd2a4u) == 4u &&
         Read(&bus, 0x7fd2a5u) == 5u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x83u && cpu.data_bank == 0x7eu &&
         cpu.accumulator_is_8_bit && !cpu.index_is_8_bit;
@@ -85,18 +96,19 @@ static int Run(uint8_t actor_blocks, uint8_t attribute_fill,
 }
 
 int main(void) {
-    const unsigned passed = (unsigned)Run(0u, 0x80u, 0u, 0u, 1u) +
-        (unsigned)Run(1u, 0x80u, 0u, 0u, 0u) +
-        (unsigned)Run(0u, 0u, 1u, 0u, 1u) +
-        (unsigned)Run(0u, 0u, 9u, 0u, 1u) +
-        (unsigned)Run(0u, 0u, 7u, 0u, 0u) +
-        (unsigned)Run(0u, 1u, 1u, 0u, 0u);
-    const unsigned height_mismatch = (unsigned)Run(0u, 0u, 1u, 0x40u, 0u);
-    if (passed + height_mismatch != 7u) {
-        fprintf(stderr, "push destination gate checks: %u/7 passed\n",
-                passed + height_mismatch);
+    const unsigned passed = (unsigned)Run(0u, 0x80u, 0u, 0u, 0u, 0u, 1u) +
+        (unsigned)Run(1u, 0x80u, 0u, 0u, 0u, 0u, 0u) +
+        (unsigned)Run(0u, 0u, 1u, 0u, 0u, 0u, 1u) +
+        (unsigned)Run(0u, 0u, 9u, 0u, 0u, 0u, 1u) +
+        (unsigned)Run(0u, 0u, 7u, 0u, 0u, 0u, 0u) +
+        (unsigned)Run(0u, 1u, 1u, 0u, 0u, 0u, 0u);
+    const unsigned height_mismatch = (unsigned)Run(0u, 0u, 1u, 0x40u, 0u, 0u, 0u);
+    const unsigned pending_tile = (unsigned)Run(0u, 0u, 0u, 0u, 4u, 1u, 1u);
+    if (passed + height_mismatch + pending_tile != 8u) {
+        fprintf(stderr, "push destination gate checks: %u/8 passed\n",
+                passed + height_mismatch + pending_tile);
         return 1;
     }
-    printf("push destination gate checks: 7 passed (attribute bypass, actor rejection, tile 1/9 acceptance, tile rejection, blocked collision, height mismatch)\n");
+    printf("push destination gate checks: 8 passed (attribute bypass, actor rejection, tile 1/9 acceptance, tile rejection, blocked collision, height mismatch, pending tile)\n");
     return 0;
 }
