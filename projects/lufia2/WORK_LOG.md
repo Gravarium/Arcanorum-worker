@@ -1,5 +1,9 @@
 # Work log
 
+## Field scene party slot-count correction
+
+Rechecked the prior four-plus-terminator description against `field_scene_reset.c`, `actor/party_scene.c`, and `text_party_commands.c`. The source declares five scene actor-ID slots: reset fills all five with `$FF` and sets slot 0 to ID 0; rebuild scans slots 0–4 and initializes each nonnegative byte. Text add/remove also scan five slots, and removal writes `$FF` at slot 4 after compaction. Therefore slot 4 is not a fixed terminator. The add routine's full-list fallback writes slot 0, and the command does not test the menu helper's carry/status before continuing; authored reachability and the relation between five field slots and four menu/battle records are unresolved. Corrected current coverage summaries and the roster report without changing game logic.
+
 ## Menu-party duplicate ID byte sweep
 
 Expanded `party_menu_membership_capacity_test.c` from 27 to 411 source-execution checks. It runs the actual add helper with every existing ID byte `$00..$7F`, confirming duplicate status 2 and preservation of count, ID list, and record pointers. The source branches on the existing ID's sign before equality, so high-bit bytes take the empty-slot branch; this harness does not assign them to the authored ID domain. Focused strict C11 warnings-as-errors build/run passed.

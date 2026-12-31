@@ -27,7 +27,7 @@ This report is source evidence only. It does not derive original character names
 | --- | ---: | --- |
 | Menu active party | 4 IDs | `party_records.c` defines `MENU_PARTY_CAPACITY=4`; add/remove checks this bound and updates `WRAM_MENU_PARTY_MEMBER_COUNT`. |
 | Party records traversed for equipment-stat rebuild | 7 records | `party_equipment.c` starts at `$0BAD`, uses record stride `$BE`, and the all-record routine iterates `PARTY_RECORD_COUNT=7`. This is a storage traversal count, not a claim that seven members can be active. |
-| Scene party actor ID list | 4 member IDs + 1 terminator byte | WRAM `$0926-$092A`; reset clears all five to `$FF`, then sets entry 0 to 0. The text party add/remove path operates on indexes 0 through 3 and restores index 4 to `$FF`; scene party rebuild scans indexes 0 through 4. |
+| Scene party actor ID list | 5 scanned slots | WRAM `$0926-$092A`; scene reset clears all five to `$FF`, then sets entry 0 to 0. Field party rebuild scans all five slots and initializes each entry whose high bit is clear. Text party membership add/remove also scans indexes 0 through 4; removal compacts later entries and writes `$FF` to index 4. `$FF` marks an unused entry when the list has fewer than five occupants; slot 4 is not a fixed terminator. |
 | Follow-slot link array | 5 bytes | WRAM `$09A1-$09A5`; clear routine initializes five links to `$FF`. Actor movement logic shifts links through this array. Exact member-to-link interpretation remains partially named. |
 | General actor state / ID arrays | 40 slots | WRAM declarations use 40 entries; field contact scanning starts at actor slot 8 and runs up to, but not including, slot 40. Scene rebuild also accepts 40 actor slots. |
 | Battle party records | 4 pointer slots | WRAM `$0A64` has count 4. Battle setup copies the active menu party count and loops all four ID/record pointer slots. |
@@ -36,7 +36,7 @@ This report is source evidence only. It does not derive original character names
 
 ## Important flow distinctions
 
-- The text party membership command consumes a character ID operand, calls the menu party add/remove routine, and mirrors a successful change into the first four scene-party ID entries. Add checks for duplicates and writes the first `$FF` slot; remove shifts later IDs left and writes `$FF` at index 4. Both successful changes call the field party-actor rebuild. This links script-controlled membership to field actor reconstruction, but not to a concrete story scene without the script data.
+- The text party membership command consumes a character ID operand, calls the menu party add/remove routine, then separately scans the five scene-party actor-ID slots. Add checks for an existing ID and writes the first high-bit/free slot; remove compacts later IDs and writes `$FF` at index 4. If a five-entry scene list has no free slot, the add scan resets X to 0 and writes there. The command does not branch on the menu helper's carry/status before continuing the scene-list operation. Successful mutations call the field party-actor rebuild. These source paths establish separate capacities, but the actual relation between the four menu records and five scene actor slots, and the authored reachability of a full-list add, remain unknown.
 - The menu add helper reads each existing ID into Y and checks its sign bit before comparing it with the requested ID. Thus an existing ID in `$00..$7F` reaches duplicate comparison; `$80..$FF` takes the source's empty-slot branch. The 411-check membership harness sweeps all 128 nonnegative values and confirms duplicate status 2 leaves count, IDs, and all four record pointers unchanged. This pins the byte-level branch boundary only; authored ID values and high-bit operand behavior remain unknown.
 - Adding/removing menu party members changes the four-entry active-party ID array and member count. It does not resize the seven-record equipment-stat scan.
 - Battle setup copies the active count into a separate battle count and copies all four party ID/pointer slots. The capsule uses its own pointer; it is not a fifth active party record in that array.
@@ -45,9 +45,9 @@ This report is source evidence only. It does not derive original character names
 
 ## Classification
 
-- **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; the scene party array has four member positions plus an `$FF` terminator; the follow trail has five bytes; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.
+- **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; the field scene actor-ID array has five scanned slots, with `$FF` serving as the free-entry marker; the follow trail has five bytes; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.
 - **Inference:** scene reset's actor ID 0 is likely the field leader, but the inspected code does not name that role explicitly. The exact mapping from each party ID to its actor slot and follower trail element remains incomplete; the session descriptor scan also has a 63-to-40 source/destination capacity boundary documented below.
-- **Unknown:** original names/IDs for the seven records; exact story/script rules that populate the four scene member IDs; whether every scene uses all four; edge cases when battle party count is below four; runtime parity against the ROM.
+- **Unknown:** original names/IDs for the seven records; the actual number and identity of populated field party actor slots per scene; how those five field slots relate to four menu/battle records; authored ID domain; full-scene add edge reachability; edge cases when battle party count is below four; runtime parity against the ROM.
 
 ## Next bounded closure
 
