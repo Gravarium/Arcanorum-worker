@@ -64,6 +64,10 @@ int main(void) {
     bus.bytes[MODE] = 7u;
     memset(&bus.bytes[0x7ff1a3u], 0x99, 7u);
     memset(&bus.bytes[0x7ff1aau], 0x77, 21u);
+    bus.bytes[0x7e11a5u] = 0xaau;
+    memset(&bus.bytes[0x7e11c2u], 0xaau, 20u);
+    const uint8_t present_before[7] = {0u, 1u, 2u, 0x80u, 0xffu, 0u, 9u};
+    memcpy(&bus.bytes[0x7e11bbu], present_before, sizeof(present_before));
     const Lufia2ExecutionResult active = Lufia2CapsuleReset(&memory, &cpu);
     if (active.flow != LUFIA2_EXECUTION_RETURNED || active.pc != 0x82c351u ||
         cpu.stack != 0x1ff0u) {
@@ -85,6 +89,31 @@ int main(void) {
         if (bus.bytes[0x7ff1aau + i] != 0u) {
             fprintf(stderr, "capsule reset experience[%u]=$%02x expected $00\n", i,
                     bus.bytes[0x7ff1aau + i]);
+            free(bus.bytes);
+            return 1;
+        }
+        checks++;
+    }
+    if (bus.bytes[0x7e11a5u] != 0u) {
+        fprintf(stderr, "capsule reset ANY flag was not cleared\n");
+        free(bus.bytes);
+        return 1;
+    }
+    checks++;
+    for (unsigned i = 0u; i < 20u; ++i) {
+        if (bus.bytes[0x7e11c2u + i] != 0u) {
+            fprintf(stderr, "capsule reset learned-flag byte[%u]=$%02x expected $00\n",
+                    i, bus.bytes[0x7e11c2u + i]);
+            free(bus.bytes);
+            return 1;
+        }
+        checks++;
+    }
+    for (unsigned i = 0u; i < 7u; ++i) {
+        const uint8_t expected = present_before[i] == 0u ? 0u : 1u;
+        if (bus.bytes[0x7e11bbu + i] != expected) {
+            fprintf(stderr, "capsule reset presence[%u]=$%02x expected $%02x\n",
+                    i, bus.bytes[0x7e11bbu + i], expected);
             free(bus.bytes);
             return 1;
         }
