@@ -2177,3 +2177,7 @@ Reran the full strict-warning C aggregate after adding the fixture: all 83 C har
 # 2026-12-30 — Push destination validator source trace
 
 Followed `$83:C079` from `$83:C07B` through its shared helpers. The source stores the original height in DP `$56`, steps the candidate, scans 32 active secondary-actor slots using state bit `$80` and fine-coordinate >>4 comparisons, then checks the field attribute bit `$80`. If ground validation runs, it calls the blocked-step helper, advances again, checks map tile values `$09/$01` and optional pending-object tiles, and finally allows only candidate height equal to the saved origin height. This is source-level flow only: semantic names, authored table rows, and integration behavior remain unverified. No harness was added because the path needs a jointly seeded actor/map/pending-object fixture.
+
+Follow-up added `field_push_destination_gate_test.c` for the two branches with a bounded fixture: no matching secondary actor plus destination attribute `$80` returns carry set; an active slot whose fine position rounds to the candidate tile returns carry clear. This exercises the real public validator but bypasses ground/tile validation. The fixture uses a synthetic zero-width map/index setup and does not represent an authored map.
+
+Ran the complete strict-warning aggregate after adding the fixture: all 84 C harnesses and the resource-codec smoke program passed (85 programs total).
