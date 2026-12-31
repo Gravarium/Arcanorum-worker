@@ -2,7 +2,7 @@
 
 ## Execute successful text party membership changes
 
-Added `text_party_command_membership_integration_test.c`. It executes the real text add/remove handlers, script operand reader, menu party helpers, character-pointer refresh, and five-slot scene-list updates for adding ID 2 and removing ID 1. Both operations preserve the script cursor/stack/bank and invoke the actor-rebuild child; that render-heavy child alone is replaced by a test stub. The focused strict C11 warnings-as-errors compile/run passes. This does not validate authored membership scripts or full actor presentation.
+Added `text_party_command_membership_integration_test.c`. It executes the real text add/remove handlers, script operand reader, menu party helpers, character-pointer refresh, and five-slot scene-list updates for adding ID 2 and removing ID 1. It also confirms two synthetic boundary cases: menu-capacity rejection does not stop append into scene slot 4, and a full five-ID scene list overwrites slot 0. The render-heavy actor-rebuild child alone is replaced by a test stub. Strict C11 warnings-as-errors build/run passes; this does not validate authored membership scripts or full actor presentation.
 
 ## Execute text party command early returns
 

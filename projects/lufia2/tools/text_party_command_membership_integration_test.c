@@ -77,6 +77,52 @@ static int RunCommand(const Lufia2Memory *memory, Lufia2CpuState *cpu,
         cpu->stack == 0x1ff0u && cpu->program_bank == 0x80u;
 }
 
+static int RunFullMenuAdd(unsigned scene_count) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x80u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    bus.bytes[WRAM + MENU_COUNT] = 4u;
+    for (unsigned slot = 0u; slot < 4u; ++slot)
+        bus.bytes[WRAM + MENU_IDS + slot] = (uint8_t)(slot + 1u);
+    for (unsigned slot = 0u; slot < 5u; ++slot)
+        bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + slot] =
+            slot < scene_count ? (uint8_t)(slot + 1u) : 0xffu;
+    g_rebuild_calls = 0u;
+
+    int ok = RunCommand(&memory, &cpu, ADD_HANDLER, 6u) &&
+        bus.bytes[WRAM + MENU_COUNT] == 4u && g_rebuild_calls == 1u;
+    for (unsigned slot = 0u; slot < 4u; ++slot)
+        ok = ok && bus.bytes[WRAM + MENU_IDS + slot] == slot + 1u;
+    if (scene_count == 4u) {
+        for (unsigned slot = 0u; slot < 4u; ++slot)
+            ok = ok && bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + slot] == slot + 1u;
+        ok = ok && bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 4u] == 6u;
+    } else {
+        ok = ok && bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS] == 6u;
+        for (unsigned slot = 1u; slot < 5u; ++slot)
+            ok = ok && bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + slot] == slot + 1u;
+    }
+    if (!ok)
+        fprintf(stderr,
+                "full-menu add scene-count=%u count=%u menu=[%02X,%02X,%02X,%02X] scene=[%02X,%02X,%02X,%02X,%02X] rebuild=%u\n",
+                scene_count, bus.bytes[WRAM + MENU_COUNT],
+                bus.bytes[WRAM + MENU_IDS], bus.bytes[WRAM + MENU_IDS + 1u],
+                bus.bytes[WRAM + MENU_IDS + 2u], bus.bytes[WRAM + MENU_IDS + 3u],
+                bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS],
+                bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 1u],
+                bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 2u],
+                bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 3u],
+                bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 4u], g_rebuild_calls);
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -123,7 +169,7 @@ int main(void) {
                 bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 1u],
                 bus.bytes[WRAM + WRAM_SCENE_PARTY_IDS + 2u], g_rebuild_calls);
     free(bus.bytes);
-    if (!ok) return 1;
-    puts("text party membership integration: add/remove passed (lists, pointers, two rebuilds)");
+    if (!ok || !RunFullMenuAdd(4u) || !RunFullMenuAdd(5u)) return 1;
+    puts("text party membership integration: add/remove plus full-menu append and full-scene slot-0 overwrite passed");
     return 0;
 }
