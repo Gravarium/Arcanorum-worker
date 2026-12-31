@@ -80,7 +80,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildTrace *trace = (ChildTrace *)context;
     (void)site;
-    if (frame_size != 3u || trace->count >= 512u)
+    if ((frame_size != 2u && frame_size != 3u) || trace->count >= 512u)
         return 0u;
     if (trace->count < 8u)
         trace->targets[trace->count] = target;
@@ -246,6 +246,68 @@ int main(void) {
         return 1;
     }
     puts("ancient cave exit count-wrap checks: 1 passed (synthetic overlapping lookup entries: 192 collected, 128 byte-count after 8-bit doubling, 64 returned)");
+
+    memset(bus.bytes, 0, BUS_SIZE);
+    bus.wram_port_low = 0u;
+    bus.wram_port_high = 0u;
+    memset(&trace, 0, sizeof trace);
+    trace.bus = &bus;
+    memset(&cpu, 0, sizeof cpu);
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x84u;
+    cpu.data_bank = 0x7eu;
+    cpu.accumulator_is_8_bit = 1u;
+    bus.bytes[SNAPSHOT_TABLE] = 0x34u;
+    bus.bytes[SNAPSHOT_TABLE + 1u] = 0x12u;
+    bus.bytes[SNAPSHOT_TABLE + 2u] = 0x7eu;
+    bus.bytes[SNAPSHOT_TABLE + 3u] = 3u;
+    bus.bytes[SNAPSHOT_TABLE + 4u] = 0u;
+    bus.bytes[SNAPSHOT_TABLE + 5u] = 0xffu;
+    bus.bytes[SNAPSHOT_TABLE + 6u] = 0xffu;
+    bus.bytes[0x7e1234u] = 0xa1u;
+    bus.bytes[0x7e1235u] = 0xb2u;
+    bus.bytes[0x7e1236u] = 0xc3u;
+    bus.bytes[0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT] = 0xffu;
+    bus.bytes[(0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT) + 1u] = 0xffu;
+    bus.bytes[0x7e0a8du] = 1u;
+    for (unsigned i = 0u; i < 4u; ++i)
+        bus.bytes[0x7e0a7bu + i] = 0xffu;
+    for (unsigned i = 0u; i < 41u; ++i) {
+        bus.bytes[0x94eea0u + 2u * i] = 0xffu;
+        bus.bytes[0x94eea0u + 2u * i + 1u] = 1u;
+    }
+    bus.bytes[0x94eea0u] = 1u;
+    bus.bytes[0x94eea0u + 1u] = 0u;
+
+    const Lufia2ExecutionResult entry_result =
+        Lufia2AncientCaveEnter(&memory, &cpu, Child, &trace);
+    ok = entry_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        entry_result.pc == 0x848861u && trace.count == 1u &&
+        trace.targets[0] == 0x848888u &&
+        bus.bytes[0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT] == 0xffu &&
+        bus.bytes[(0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT) + 1u] == 0xffu &&
+        bus.bytes[WRAM_ANCIENT_CAVE_INVENTORY_MODE] == 0u &&
+        bus.bytes[0x7e0a8du] == 0u && bus.bytes[0x7e0a8eu] == 0u &&
+        bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS] == 1u &&
+        bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 1u] == 0u &&
+        bus.bytes[0x7fb000u] == 0xa1u && bus.bytes[0x7fb001u] == 0xb2u &&
+        bus.bytes[0x7fb002u] == 0xc3u && cpu.stack == 0x1ff0u &&
+        cpu.data_bank == 0x84u;
+    if (!ok) {
+        fprintf(stderr, "Cave entry checks failed: flow=%u pc=$%06x children=%u target=$%06x count=%02x%02x inventory=%02x%02x saved=%02x%02x backup=%02x%02x%02x S=$%04x DBR=$%02x\n",
+                (unsigned)entry_result.flow, entry_result.pc, trace.count,
+                trace.count ? trace.targets[0] : 0u,
+                bus.bytes[(0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT) + 1u],
+                bus.bytes[0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT],
+                bus.bytes[0x7e0a8du], bus.bytes[0x7e0a8eu],
+                bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS],
+                bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 1u],
+                bus.bytes[0x7fb000u], bus.bytes[0x7fb001u],
+                bus.bytes[0x7fb002u], cpu.stack, cpu.data_bank);
+        free(bus.bytes);
+        return 1;
+    }
+    puts("ancient cave entry checks: 1 passed (entry count saturation, blue-item extraction, snapshot write, reset child)");
     free(bus.bytes);
     return 0;
 }
