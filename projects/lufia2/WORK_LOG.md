@@ -2854,3 +2854,8 @@ Added `tools/poker_rank_hand_order_test.c` to execute the actual `Lufia2PokerRan
 ## Battle selector retry-cap source checks
 
 Extended `battle_script_vm_action_request_test.c` with two end-to-end synthetic VM cases for selector targets `$BBCD` and `$BC73`. With zeroed battler-selection masks and random lookup data, each retries exactly 4,096 times, then reaches its own low-level continuation (`$85:BBDC` or `$85:BC80`). The checks also verify script cursor `$8002`, random-table next index 26 (`4096 mod 55`), and the VM's suspended stack `$1FE8`. Authored reachability and retail RNG/data remain unknown.
+
+
+## Host-to-SPC sample upload join
+
+Joined the host resource slot path (`$14` request, eight-byte header, paired payload) with the rebuilt SPC receiver. Source confirms the header's first four bytes decode sample length/loop, the last four bytes populate the current instrument record, directory allocation starts at the current sample end, and payload bytes advance the transfer cursor until the host writes `$FF` to `$2143`. Added this cross-layer contract to the audio report and updated the project state. Resource bytes and live/PCM parity remain unverified because no exact ROM or SPC reference run is available in this workspace.

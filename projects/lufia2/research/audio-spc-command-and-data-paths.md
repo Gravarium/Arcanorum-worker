@@ -41,9 +41,20 @@ The checked decomp source has four caller families feeding the shared `$80:953B`
 
 These routes show there is no single static sound-ID list in the C caller layer: world-map scene code contributes the eight fixed values above, while text/event operands and battle-effect stream bytes add data-driven values. `Lufia2SendSoundCommand` gates values at the source threshold and writes accepted values to `$2140`, then requests mode `$04`; it does not itself identify the sound or track represented by the byte. The finite set of authored sound IDs, their callsites in ROM data, and their audible results remain unknown without the exact data payload and runtime comparison. This is a source call-graph census, not a complete ROM-backed ID inventory.
 
+## Joined sample-resource upload contract
+
+The host upload source and the rebuilt SPC receiver establish an end-to-end command/data contract, without requiring sample payload bytes:
+
+1. `Lufia2UploadSoundResourceSlot` (`system/sound_queue.c`) sends command `$14`, then calls the resource-header sender at `$80:98A5`, then the payload sender at `$80:9945`. The generic `$14` receiver queues acknowledgement, header receive, acknowledgement, block receive, and final acknowledgement in that order (`spc/spc_driver.c`, `RunCommand`).
+2. The header sender reads its resource cursor from the bank-$98 upload table and transfers eight bytes. Each byte goes through CPU/APU port `$2140`; the host places the byte sequence on `$2142` and checks the driver's sequence-plus-`$80` reply. It then sends `$FF` on `$2142` as the header end marker and waits for the driver handshake.
+3. The SPC header receiver consumes command-port values 8 down to 1 and reads each byte from argument port 0. Bytes 0–3 form little-endian sample length and loop offset. Bytes 4–7 are written to the instrument record at `$08D2 + instrument_offset`. It installs the directory start at the current sample allocation, advances allocation by the decoded length, stores `start + loop`, advances the instrument offset by four, and sets the transfer cursor to the new sample start. These are source-model effects; exact authored header bytes and bounds are unavailable.
+4. The host payload sender sends low/high data bytes on `$2140/$2141`, advances its sequence byte by two, publishes the sequence on `$2142`, and waits for the high-bit acknowledgement. The SPC receiver writes both bytes through the transfer cursor, advances its 8-bit index (and cursor high byte on wrap), and ends when `$2143` is `$FF`. The command `$14` path then acknowledges completion.
+
+This ties header interpretation, instrument/directory setup, payload transport, and completion together across host and SPC source. It does not validate the available bank-$98 resource table or any sound bytes against an exact ROM, and no live SPC transfer or audio output was exercised.
+
 ## Open work
 
-- Source caller census for the shared sound-command helper is recorded above; source locations for remaining upload, sample-header, and ARAM paths still need consolidation.
+- The host-to-SPC sample header and payload path is now joined above; remaining source gaps are authored resource bytes, full sound request inventory from ROM-backed data, and runtime/PCM comparison.
 - Inventory all original sound request IDs and data-driven callers from ROM-backed text, events, and battle-effect streams.
 - Record driver/track/sample address ranges and transfer sizes with exact evidence.
 - Validate command ordering, timing, port handshakes, sample paging, and reset/reinitialization.
