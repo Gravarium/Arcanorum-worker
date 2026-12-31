@@ -55,6 +55,8 @@ Do not treat the Cave inventory-mode write as the `$0A7F` Capsule/session gate. 
 
 The Cave exit has a distinct mode test: `Lufia2AncientCaveExit` first collects Cave carry-items only when inventory mode is zero, restores the backed-up game ranges, and calls `ReturnCaveItems`. That helper returns the saved pre-Cave item list when mode is nonzero, otherwise it returns the Cave carry list. Thus `$FF` selects the saved-item branch if/when this exit routine runs; it does not select the carry-item branch. This is a source-level branch relationship and does not establish whether every defeat route reaches normal Cave exit without runtime/map data.
 
+The exit also maintains Cave totals separately from the live session fields. It snapshots the current play-time hour/minute bytes into `$7F:E756..E757`, adds them to cumulative Cave time `$0B68..$0B69`, subtracting 60 minutes and incrementing hours when the minute sum reaches 60. Hour addition saturates at `$FF` on 8-bit carry. It adds the current Cave counter `$0B5B..$0B5C` to cumulative `$0B72..$0B73` as a 16-bit sum and saturates at `$FFFF` on carry. After inventory return, it sets then clears bit `$80` in the play-time frame byte while adding the saved Cave duration back to the live play-time fields. It then calls state-refresh children `$82:C515` and `$82:C261`; the final `$82:E746` call receives mode 8. These are source-level widths, branch and saturation behaviors; counter meanings, display formatting, and whether all normal exits reach this handler remain unconfirmed.
+
 
 ## Source-derived generation thresholds (pinned decomp)
 
