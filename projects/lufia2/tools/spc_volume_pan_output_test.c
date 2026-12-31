@@ -73,6 +73,34 @@ int main(void) {
     failures |= !Check(tracks->mixed_volume[1] == 0u,
                        "oddified raw volume bytes wrap at eight bits before products");
 
+    /* Exhaust velocity and group bytes through the actual mixed-volume writer. */
+    tracks->volume[2] = 0xffu;
+    for (unsigned raw_velocity = 0; raw_velocity < 256u; ++raw_velocity) {
+        tracks->velocity[2] = (uint8_t)raw_velocity;
+        const uint8_t odd_velocity = (uint8_t)((raw_velocity << 1) | 1u);
+        for (unsigned group = 0; group < 256u; ++group) {
+            ram->layout.settings.music_volume = (uint8_t)group;
+            SpcUpdateTrackVolume(&driver, 2);
+            const uint8_t scaled_velocity =
+                (uint8_t)(((uint16_t)odd_velocity * group) >> 8);
+            const uint8_t expected = (uint8_t)((0xffu * scaled_velocity) >> 8);
+            failures |= !Check(tracks->mixed_volume[2] == expected,
+                               "all raw velocity/group byte pairs match mixed-volume scaling");
+        }
+    }
+    tracks->velocity[2] = 0x7fu;
+    ram->layout.settings.music_volume = 0xd3u;
+    const uint8_t scaled_velocity =
+        (uint8_t)(((uint16_t)0xffu * 0xd3u) >> 8);
+    for (unsigned raw_volume = 0; raw_volume < 256u; ++raw_volume) {
+        tracks->volume[2] = (uint8_t)raw_volume;
+        SpcUpdateTrackVolume(&driver, 2);
+        const uint8_t odd_volume = (uint8_t)((raw_volume << 1) | 1u);
+        const uint8_t expected = (uint8_t)(((uint16_t)odd_volume * scaled_velocity) >> 8);
+        failures |= !Check(tracks->mixed_volume[2] == expected,
+                           "all raw track-volume bytes match final mixed-volume scaling");
+    }
+
     /* Exercise every byte-valued pan position through the real DSP writer. */
     vars->track_flags[8] = SPC_TRACK_ACTIVE;
     tracks->vibrato_amount[8] = 0u;
