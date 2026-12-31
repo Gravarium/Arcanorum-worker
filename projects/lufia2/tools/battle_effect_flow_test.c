@@ -115,6 +115,22 @@ static int RunUncountedRepeat(void) {
     return started && returned;
 }
 
+static int RunSkipArgument(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    Init(&cpu, 0x4f8fu);
+    Write(&bus, STREAM, 0x23u); Write(&bus, STREAM + 1u, 0x81u); Write(&bus, STREAM + 2u, 0x95u);
+    Write(&bus, 0x958123u, 0x7au);
+    const Lufia2ExecutionResult result = Lufia2BattleEffectSkipArgument(&memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x819babu &&
+        Read(&bus, STREAM) == 0x24u && Read(&bus, STREAM + 1u) == 0x81u &&
+        Read(&bus, STREAM + 2u) == 0x95u && cpu.accumulator_is_8_bit;
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunFieldBranch(uint8_t field, uint16_t expected_stream) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -148,12 +164,13 @@ int main(void) {
                                        16u, 0x81953eu, 0x81958eu);
     const int field_match = RunFieldBranch(0x42u, 0x9000u);
     const int field_miss = RunFieldBranch(0x41u, 0x8127u);
+    const int skip = RunSkipArgument();
     if (!jump || !counted || !uncounted || !level2 || !level3 || !level4 ||
-        !field_match || !field_miss) {
-        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d levels=%d%d%d field=%d%d\n",
-                jump, counted, uncounted, level2, level3, level4, field_match, field_miss);
+        !field_match || !field_miss || !skip) {
+        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d levels=%d%d%d field=%d%d skip=%d\n",
+                jump, counted, uncounted, level2, level3, level4, field_match, field_miss, skip);
         return 1;
     }
-    puts("battle effect flow checks: 8 passed (word jump, both repeat families, four counted levels, field-branch match/miss)");
+    puts("battle effect flow checks: 9 passed (jump, repeats, four counted levels, field branch, byte skip)");
     return 0;
 }

@@ -3174,3 +3174,8 @@ Extended the actual-handler effect flow harness to cover count-slot and cursor b
 ## Battle effect field branch fixture
 
 Added actual-handler conditional-field branch tests for equal and unequal field bytes. Equal selects the staged branch pointer; unequal restores the saved continuation cursor. Updated the effect VM report and coverage ledger; all 185 C aggregate programs passed. The fixture does not identify authored field semantics or branch values.
+
+
+## Battle effect skip-argument fixture
+
+Verified that the effect skip-argument handler consumes one byte and advances the DP `$C3/$C4` cursor by one. Updated flow documentation. The source fixture uses synthetic stream bytes; authored data remains unknown.

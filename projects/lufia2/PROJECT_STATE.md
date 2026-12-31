@@ -1199,3 +1199,8 @@ Expanded `battle_effect_flow_test.c` to exercise all four independent counted-lo
 ## Battle effect field-conditional branch
 
 Extended the actual effect-flow harness with equality/mismatch cases for `$81:91B7`. It verifies the staged branch target, selector-plus-slot field address, low-byte compare, branch to `$9000` on equality, and saved continuation `$8127` on mismatch, plus return stack/DBR. Values are synthetic; the compared slot byte's gameplay meaning and authored stream fields are unknown. The full aggregate passes 181 direct + 3 dedicated + 1 codec smoke (185 programs).
+
+
+## Battle effect skip-argument operand
+
+Added an actual-handler check for `$81:9BA3`: the synthetic effect stream operand byte is consumed once, moving the cursor from `$8123` to `$8124`; return PC and accumulator-width restoration are verified. The broader flow harness now has nine route groups. No authored operand stream is claimed.
