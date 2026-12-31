@@ -1,0 +1,37 @@
+# ROM image availability and checksum check
+
+## Finding
+
+There is no mounted `.sfc` or `.smc` file under `/workspace`. A build-generated image is present inside the pinned upstream build directory:
+
+`upstream/Lufia2SNESRecomp/build/audit-linux/generated/program/usa.bin`
+
+Observed file facts:
+
+| Property | Value |
+|---|---|
+| File size | 2,621,440 bytes (`0x280000`) |
+| `file` identification | Super NES ROM image, LoROM, FastROM; title field says `Lufia II(Estpolis II)` (USA) |
+| SHA-256 | `977d95faa962a2389ba9c958078a9014b3f06a96601894e4497acac27ce50b92` |
+| L2RD v6 embedded ROM reference | `7c34ecb16c10f551120ed7b86cfbc947042f479b52ee74bb3c40e92fdd192b3a` |
+| Reference match | **No** |
+
+The checked-in L2RD asset itself remains SHA-256 `e670e56c7403da2d89221a925150cd097090ce9dbd204b3dc0d724ba4652cac3`, with a valid internal CRC. Its embedded reference is an explicit ROM identity check in `rom_map_event_index.py`.
+
+## Verification performed
+
+Ran:
+
+```sh
+python3 projects/lufia2/tools/rom_map_event_index.py \
+  projects/lufia2/upstream/Lufia2SNESRecomp/build/audit-linux/generated/program/usa.bin \
+  --map-id 0x4d --map-id 0x4e
+```
+
+The tool reported the hash mismatch. It also printed zero-valued map-parameter, event-offset, and header-pointer fields for these IDs. Those extracted values are **not accepted as retail findings** because the image failed the identity check. The resource IDs produced from source formulas (`$126` and `$129`) are separately source-backed and do not depend on those bytes.
+
+## Evidence boundary
+
+The build provenance is now confirmed in `cmake/Lufia2Program.cmake` and `scripts/program_listing.py`: CMake assembles the `recomp/program/usa.asm` listing into this image; the assembler fills only listed program code and deliberately leaves graphics, text, maps, and sound zero-filled. The script's module documentation explicitly says the image cannot run the game. This explains why the binary is ROM-shaped but fails the L2RD retail-image reference. Do not use it for authored map counts, event/script extraction, graphics/audio payloads, runtime parity, or Arek/Daos trigger conclusions.
+
+This updates the earlier shorthand “no ROM file is present”: a ROM-shaped code-listing image exists, but no original/hash-matching reference ROM is available in this workspace. The original uploaded `.sfc` from another chat is not automatically mounted here.
