@@ -1,5 +1,9 @@
 # Work log
 
+## Arek/Daos candidate map cross-check
+
+Compared the shrine resource group against the primary map-resource formula in `Lufia2FieldLoadMapResources` and the host L2RD directory keys. Resource IDs `$126` and `$129` yield candidate runtime map IDs `$4D/$4E`; the corresponding L2RD keys 76/77 are absent. This narrows the metadata cross-check but does not identify shrine map assignments or event content: the other resource IDs do not fit the primary formula, and the exact map/resource/event rows require the absent US ROM. Added this distinction and its limits to the Arek evidence report. Verified by source inspection and a deterministic CSV key lookup; no ROM or runtime comparison.
+
 ## Base-stat restoration in restore parent
 
 Replaced the `$85:CBDC` callback stub with actual `Lufia2SaveRestorePartyBaseStats`. The harness seeds synthetic growth/base-stat tables and a SNES multiply-register model, then dispatches actual `$81:F87F` and `$81:F9E9` children under the actual parent. Seven records receive computed base stats and three-byte thresholds. For member 3, level 20 produces threshold `$000194` and the packed record supplies experience `$010000`; the real `$85:C932` comparison triggers fallback. Assertions verify seven calls of each actual child type, decoded level, computed threshold, and representative base-stat output. The focused restore test and full strict-warning aggregate pass (140 harnesses plus resource-codec smoke, 141 programs); `Lufia2Recomp` builds and `git diff --check` passes. Table bytes are synthetic, with no authored growth values or retail parity claimed.
