@@ -1214,3 +1214,8 @@ Added an actual-handler 18-case fixture for `$81:94C1`: all 4 target-slot indice
 ## Stationary battle effect actor presets
 
 Expanded `battle_effect_actor_preset_test.c` to cover ten actual stationary/moving actor command wrappers under a 94-slot full-pool fixture: default, half-turn, stream angle, diagonal, rightward `$10`, upward `$F0`, and stream vertical speed `$37`. It verifies the spawn-script word, staged bytes, stream cursor, unchanged active count and allocator boundary. This does not test successful render/animation or authored values.
+
+
+## Battle effect script spawn wrappers
+
+Added two actual-wrapper fixtures for zero-position and centered script spawning. Each consumes the script ID; zero-position writes `(0,0)`, centered writes `(x=$80,y=stream byte)`, and both reach the expected full 30-slot handoff without changing the active count. The centered form advances by one extra operand byte. This does not verify successful allocation or authored script IDs/positions.

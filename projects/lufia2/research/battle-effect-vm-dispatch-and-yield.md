@@ -76,5 +76,7 @@ Actor command wrappers read a two-byte source word, prepare preset components, t
 
 `tools/battle_effect_flow_test.c` also exercises the actual field-conditional branch at `$81:91B7` with synthetic data. The handler stages its branch word from the stream, computes a field offset by adding the one-byte selector to slot Y, compares the selected WRAM byte to the next stream word's low byte, and selects either the staged branch cursor on equality or the saved post-operand cursor on mismatch. The fixture verifies equality to `$9000` and mismatch continuation at `$8127`, along with stack/DBR return. The exact authored field selector, branch target/data bytes, and semantic meaning of the compared slot byte are unknown.
 
+`tools/battle_effect_script_command_test.c` composes the actual zero-position and centered script-spawn wrappers through a synthetic full 30-slot pool. It verifies the source word, zero position or centered X `$80` plus one stream Y byte, pointer advancement by two or three bytes, unchanged active count, and the `$81:8FC2` full-pool handoff. No child script is allocated in these full-pool cases; authored script IDs/positions remain unavailable.
+
 Still open: table contents and byte IDs; full operand-width catalog for all targets; exact effect stream and graphic payload values; detailed data semantics of the four copied parameter words; child-routed handler targets; and runtime order relative to battle input, NMI, and visible frames.
 

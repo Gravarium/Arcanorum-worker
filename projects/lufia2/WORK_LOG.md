@@ -3194,3 +3194,8 @@ Added four actual-handler fixtures for stationary, half-turn, stream-angle and d
 ## Moving actor preset wrapper coverage
 
 Expanded the actor preset harness from four to ten actual wrappers by adding unshifted moving, moving half-turn, rightward, upward, stream-angle moving and stream-vertical-speed presets. All use a controlled full-pool handoff and check staged fields, cursor, script pointer and active count. Synthetic-only preset data; successful rendering remains unverified.
+
+
+## Zero and centered effect-script spawn commands
+
+Added actual-handler fixtures for both script-spawn wrappers, verifying source word, position staging, operand consumption and full-pool boundary. The created script data is synthetic; allocation-to-render behavior remains a separate path.
