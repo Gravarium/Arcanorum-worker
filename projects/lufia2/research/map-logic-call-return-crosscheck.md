@@ -41,13 +41,16 @@ unverified against the US ROM.
 `tools/map_logic_call_depth_overlap_test.c` runs the actual local `$A9` handler
 through 13 nested synthetic calls, then executes `$AA` at the leaf. Its three
 assertions confirm 14 dispatches, the thirteenth tag at frame offset `$78`, and
-the unmatched-return path after the saved condition-high byte `$FF` overwrites
-depth slot 0. With no `$F0` tag, `$AA` scans past the `$80` range: the 10-byte
+the unmatched-return path after the saved condition-operand byte `$E0`
+overwrites depth slot 0. `$E0` is a raw value literal accepted by the local
+`Lufia2EventValueBody`; the value helper has no small upper clamp. With the
+resulting `$00` tag absent, `$AA` scans past the `$80` range: the 10-byte
 stride makes the final candidate increment land at offset `$82`, and the
 handler writes a zero tag at `$D4E8` (the test seeds this byte with `$77`). It
 then resumes at synthetic cursor `$8000`, not a saved caller. This is local
 C-handler behavior under constructed scripts/state only; it does not show
-retail-authored scripts reach depth 13 or produce that condition byte.
+retail-authored scripts reach depth 13 or invoke a condition that leaves `$E0`
+in `$D19B` immediately before that call.
 
 Reproduce with:
 

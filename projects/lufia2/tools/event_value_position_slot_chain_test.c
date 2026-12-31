@@ -107,6 +107,27 @@ static int ResolvePoint(Bus *bus, const Lufia2Memory *memory,
     return 1;
 }
 
+static int ResolveLiteral(const Lufia2Memory *memory, uint8_t literal) {
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.accumulator = literal;
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x80u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.stack = 0x1ff0u;
+    const Lufia2ExecutionResult result = Lufia2FieldResolveEventValue(
+        memory, &cpu, ResolveVariableChild, (void *)memory);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED ||
+        (uint8_t)cpu.accumulator != literal || cpu.stack != 0x1ff0u) {
+        fprintf(stderr,
+                "literal value $%02X resolved to $%02X, flow=%u stack=$%04X\n",
+                literal, (uint8_t)cpu.accumulator, (unsigned)result.flow,
+                cpu.stack);
+        return 0;
+    }
+    return 1;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u), 0u, 0u};
     if (!bus.bytes) return 2;
@@ -134,7 +155,15 @@ int main(void) {
         return 1;
     }
     checks += 2u;
-    printf("event value/position slot-chain checks: %u passed\n", checks);
+    for (unsigned literal = 0xe0u; literal <= 0xfau; ++literal) {
+        if (!ResolveLiteral(&memory, (uint8_t)literal)) {
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+    printf("event value/position slot-chain checks: %u passed (including raw $E0-$FA value literals)\n",
+           checks);
     free(bus.bytes);
     return 0;
 }

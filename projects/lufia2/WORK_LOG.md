@@ -6,7 +6,7 @@ Expanded the `$A9/$AA` call-frame boundary note using the actual local handler w
 
 ## Map-logic condition and depth lifetime cross-check
 
-Confirmed `$7F:D19B` is the last condition/value operand byte, not a second result byte: several condition paths resolve a value operand and store it there before branching. Since frame 13 saves `$D19B` over slot-1 depth and `$D19A` over slot-0 depth, actual operands and thread nesting determine any retail effect. Extended `field_map_event_initialization_test.c` to confirm `$80:E844` clears the 128-byte frame span but leaves depth slot 0 outside it, while `$80:E733` resets the selected thread's depth from D on start; strict-warning focused run passes all three cases. Synthetic D is zero. Full session and authored-script values remain unverified.
+Confirmed `$7F:D19B` is the last condition/value operand byte, not a second result byte: several condition paths resolve a value operand and store it there. The local value helper passes raw literal `$E0–$FA` through unchanged; extended `event_value_position_slot_chain_test.c` to check all 27 literals. Changed the call-depth overlap fixture to use `$E0`, yielding unmatched tag `$00` without depending on a `$FF` coordinate. Since frame 13 saves `$D19B` over slot-1 depth and `$D19A` over slot-0 depth, actual operands and thread nesting determine any retail effect. Extended `field_map_event_initialization_test.c` to confirm `$80:E844` clears the 128-byte frame span but leaves depth slot 0 outside it, while `$80:E733` resets the selected thread's depth from D on start; strict-warning focused runs pass. Synthetic D is zero. Full session and authored-script values remain unverified.
 
 ## Execute successful text party membership changes
 

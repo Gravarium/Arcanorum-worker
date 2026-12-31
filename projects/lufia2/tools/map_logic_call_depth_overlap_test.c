@@ -66,7 +66,7 @@ int main(void) {
     bus.bytes[0x7fd196u] = SCRIPT_BANK;
     bus.bytes[CALL_DEPTH + 2u] = 0x77u;
     bus.bytes[0x7fd19au] = 0x35u;
-    bus.bytes[0x7fd19bu] = 0xffu;
+    bus.bytes[0x7fd19bu] = 0xe0u;
 
     Lufia2Memory memory = {read_byte, write_byte, &bus, NULL, NULL};
     Lufia2CpuState cpu;
@@ -85,7 +85,7 @@ int main(void) {
     checks += (unsigned)check("13th record begins at frame offset $78",
         bus.bytes[CALL_FRAMES + 0x78u] == 0xd0u);
     checks += (unsigned)check("unmatched return advances past $80 and clears $D4E8",
-        bus.bytes[CALL_DEPTH] == 0xfeu && bus.bytes[CALL_DEPTH + 2u] == 0u &&
+        bus.bytes[CALL_DEPTH] == 0xdfu && bus.bytes[CALL_DEPTH + 2u] == 0u &&
         cpu.y == 0x8000u);
 
     free(bus.bytes);
