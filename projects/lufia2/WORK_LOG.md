@@ -1,5 +1,9 @@
 # Work log
 
+## Execute successful text party membership changes
+
+Added `text_party_command_membership_integration_test.c`. It executes the real text add/remove handlers, script operand reader, menu party helpers, character-pointer refresh, and five-slot scene-list updates for adding ID 2 and removing ID 1. Both operations preserve the script cursor/stack/bank and invoke the actor-rebuild child; that render-heavy child alone is replaced by a test stub. The focused strict C11 warnings-as-errors compile/run passes. This does not validate authored membership scripts or full actor presentation.
+
 ## Execute text party command early returns
 
 Added `text_party_command_early_return_test.c` to call the actual public text party handlers with synthetic script operands. Duplicate add and missing remove both return the next-command sentinel without changing scene/menu IDs or count, and preserve stack, program bank, and the incremented script cursor. Strict C11 warnings-as-errors compile/run passed both cases. Successful mutation/rebuild and five-slot-full behavior remain source-traced but not integrated in this harness.
