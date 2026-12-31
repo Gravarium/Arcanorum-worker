@@ -1,5 +1,9 @@
 # Work log
 
+## Ancient Cave defeat handler boundary cases
+
+Added `ancient_cave_defeat_test.c` for `$84:8B9C`. Four synthetic boundary cases confirm mode `$FF`, reset marker `$F0`, ORed reset/reload flags, party-then-Capsule child order, and defeat-count saturation at `$FFFF` for inputs 0, 1, `$FFFE`, and `$FFFF`. The child implementations are stubbed at their mapped call boundary. The full aggregate passes 77 strict-warning C harnesses plus resource smoke (78 programs total). No ROM tables or retail runtime were used.
+
 ## Capsule reset gate boundary
 
 Added `capsule_reset_gate_test.c` for `$82:C2FD`. It runs the actual reset helper for every byte mode except `$07` and confirms all 255 cases return before changing representative level, experience, or flag bytes. The `$07` body is mapped from source but is not executed by this harness because it enters data-dependent Capsule refresh routines. The aggregate passes 76 strict-warning C harnesses plus resource smoke (77 programs total). No authored Capsule data or ROM runtime was used.
