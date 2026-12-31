@@ -25,7 +25,10 @@ This verifies the local code path with constructed bytes. It does not establish
 that any authored retail map invokes these opcodes, prove ROM table pointer
 words, or validate runtime behavior against the exact US ROM. The matching ROM
 is not mounted in the workspace. Call-frame capacity still has the separately
-documented 13th-frame overlap with call-depth bytes `$D4E6/$D4E7`.
+documented 13th-frame overlap with call-depth bytes `$D4E6/$D4E7`. `$A9`
+increments per-slot depth before writing the frame; the thirteenth frame's
+condition bytes then overwrite depth slots 0 and 1. Reachability from authored
+scripts is unknown.
 
 Reproduce with:
 

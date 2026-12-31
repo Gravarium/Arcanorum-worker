@@ -1,5 +1,9 @@
 # Work log
 
+## Map-logic call-frame overlap write-order audit
+
+Expanded the `$A9` call-frame boundary note using the actual local handler write order. The candidate 13th record starts at `$7F:D4DE`; its condition-high and condition-low stores land at `$D4E6/$D4E7`, the first two per-slot call-depth bytes. `$A9` increments depth first, then stores the frame condition, so a slot-0 call at that boundary replaces its incremented depth with the saved condition-high byte. This is confirmed local-source behavior; authored nesting reachability and exact runtime effects remain unknown without ROM/map data. No mechanics were changed and no new test was needed for this documentation-only audit.
+
 ## Execute successful text party membership changes
 
 Added `text_party_command_membership_integration_test.c`. It executes the real text add/remove handlers, script operand reader, menu party helpers, character-pointer refresh, and five-slot scene-list updates for adding ID 2 and removing ID 1. It also confirms two synthetic boundary cases: menu-capacity rejection does not stop append into scene slot 4, and a full five-ID scene list overwrites slot 0. The render-heavy actor-rebuild child alone is replaced by a test stub. Strict C11 warnings-as-errors build/run passes; this does not validate authored membership scripts or full actor presentation.
