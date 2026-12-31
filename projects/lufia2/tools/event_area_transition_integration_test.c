@@ -143,13 +143,18 @@ static int run_case(uint8_t key, uint8_t record_key,
 int main(void) {
     const int found = run_case(HEADER_KEY, HEADER_KEY, 0x02u, 0x34u, 0x56u,
                                0xffu, 0x04u, 0x34u, 0x56u, 0x02u, 0x06u);
-    const int missing = run_case(0x04u, 0xffu, 0x00u, 0x00u, 0x00u,
-                                 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x02u);
-    if (!found || !missing) {
-        fprintf(stderr, "event $1A exit integration: found=%d missing=%d\n",
-                found, missing);
+    const int missing_zero_payload = run_case(
+        0x04u, 0xffu, 0x00u, 0x00u, 0x00u, 0x00u,
+        0x00u, 0x00u, 0x00u, 0x00u, 0x02u);
+    const int missing_nonzero_payload = run_case(
+        0x04u, 0xffu, 0x02u, 0x34u, 0x56u, 0xffu,
+        0x04u, 0x34u, 0x56u, 0x02u, 0x06u);
+    if (!found || !missing_zero_payload || !missing_nonzero_payload) {
+        fprintf(stderr,
+                "event $1A exit integration: found=%d miss-zero=%d miss-data=%d\n",
+                found, missing_zero_payload, missing_nonzero_payload);
         return 1;
     }
-    puts("event $1A exit integration: 2 passed (matching key and $FF terminator miss, operand/header search/transition)");
+    puts("event $1A exit integration: 3 passed (matching key; $FF terminator miss with zero and nonzero payload)");
     return 0;
 }

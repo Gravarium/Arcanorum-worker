@@ -10,7 +10,7 @@ Added `map_area_transition_mode_test.c` around the actual `$83:B76E` helper. Six
 
 ## Integrate the map exit operand and header lookup
 
-Added `event_area_transition_integration_test.c` to run the actual `$1A` handler through the actual byte reader and `$80:BFAA` record finder, then through `$83:B76E` and actor-slot restoration. Both a matching key and an `$FF` terminator miss pass. The miss case confirms the handler does not branch on the finder's carry and continues by consuming the terminator record payload; its test bytes produce map/coordinates/parameters zero and reload flags `$02`. This is source-local behavior with constructed header data, not evidence about authored terminator payload or reachability.
+Added `event_area_transition_integration_test.c` to run the actual `$1A` handler through the actual byte reader and `$80:BFAA` record finder, then through `$83:B76E` and actor-slot restoration. The matching key and two `$FF` terminator-miss cases pass. With zero terminator payload bytes, the route prepares zero map/coordinates/parameters and reload flags `$02`; with payload `$02,$34,$56,$FF`, it prepares current map `$04`, coordinates `$34/$56`, parameters `$02`, and reload flags `$06`. The handler does not branch on the finder's carry and consumes the terminator payload. This is source-local behavior with constructed header data, not evidence about authored terminator payload or reachability.
 
 ## Refresh external map-logic audit handoff
 
