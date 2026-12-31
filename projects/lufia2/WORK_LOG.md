@@ -3087,3 +3087,5 @@ Added 256 `$F1` volume-command fixtures to `spc_pattern_command_test.c`. Each op
 ## Battle `$4E` full-width group sum
 
 Extended the actual Battle VM average-actor-stat fixture with all six mask bits set and six synthetic `$FFFF` values. The handler accumulates `$05FFFA` in its 24-bit sum and divides by six through the modeled SNES divider, writing `$FFFF` to the destination. This closes a helper-level input-width gap left by earlier one-/two-member tests. The battle VM harness now passes 765 scenarios. The values and actor records are synthetic; authored group sizes/data and retail VM parity remain open.
+
+The six-member `$4E` audit now also includes a varied-value case: `$FFFF,$FFFE,$FFFD,$FFFC,$FFFB,$FFFA` sums to `$05FFEB`; the actual VM route divides by six and truncates to `$FFFC`. This distinguishes the high-word path and nonzero remainder from the earlier exact all-`$FFFF` mean. Focused battle VM checks pass 766 scenarios total.

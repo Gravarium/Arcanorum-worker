@@ -450,10 +450,17 @@ static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
     Write16(&bus, 0x7e1020u, first);
     Write16(&bus, 0x7e1120u, second);
     if (six_member_group) {
-        for (unsigned member = 2u; member < 6u; ++member) {
-            const uint16_t record = (uint16_t)(0x1200u + (member - 2u) * 0x100u);
+        static const uint16_t varied_values[6] = {
+            0xffffu, 0xfffeu, 0xfffdu, 0xfffcu, 0xfffbu, 0xfffau
+        };
+        for (unsigned member = 0u; member < 6u; ++member) {
+            const uint16_t record = member < 2u
+                ? (uint16_t)(0x1000u + member * 0x100u)
+                : (uint16_t)(0x1200u + (member - 2u) * 0x100u);
             Write16(&bus, 0x7e0a80u + 2u * member, record);
-            Write16(&bus, 0x7e0000u + record + 0x20u, first);
+            const uint16_t value = six_member_group == 2
+                ? varied_values[member] : first;
+            Write16(&bus, 0x7e0000u + record + 0x20u, value);
         }
     }
 
@@ -1757,6 +1764,8 @@ int main(void) {
     passed += (unsigned)RunAverageActorStatCase(0x15u, 0x02u, 1u, 10u, 11u, 11u, 0, 0);
     passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x3fu, 0u,
         0xffffu, 0xffffu, 0xffffu, 0, 1);
+    passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x3fu, 0u,
+        0u, 0u, 0xfffcu, 0, 2);
     passed += (unsigned)RunWriteTargetStatCase(0x2du);
     passed += (unsigned)RunEndFF();
     passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
@@ -1887,9 +1896,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 765u, 0u, 255u);
     passed += (unsigned)RunLongDivide(3u, 771u, 0u, 255u);
     passed += (unsigned)RunLongDivide(0u, 10u, 0u, 255u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 727u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 728u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 727u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 728u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
