@@ -3120,3 +3120,7 @@ Made the strict price comparison's threshold discontinuity explicit in the gener
 ## INI first-run template checks
 
 Expanded the source-including Lufia INI harness to read back all 46 `config.ini` key/value defaults after `EnsureDefaultConfig` creates the file. Empty defaults are checked as successful matches too. The focused harness now passes 68 checks, including the existing-file-preservation and config/platform creation cases. This verifies the compiled template through the actual static reader; it does not add a live whole-file reset action or test the generic launcher parser.
+
+## INI default-file flush failure
+
+Added a buffered `fopencookie` write-error fixture for both `EnsureDefaultConfig` and `EnsureDefaultPlatformConfig`. The fixture initially failed against the source because each function ignored `fclose` and reported success after the final buffered write failed. Both creators now combine the `fwrite` result with the `fclose` result. The regression fixture fails against the prior implementation and passes with the change; the reader harness now passes 70 checks. The writer harness still passes 5 and the console-reset harness 8. This only changes host config error reporting, not game behavior.

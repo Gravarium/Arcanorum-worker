@@ -31,7 +31,21 @@ static ssize_t InjectedIniRead(void *context, char *buffer, size_t requested) {
     return (ssize_t)count;
 }
 
+static ssize_t InjectedIniWrite(void *context, const char *buffer,
+                                size_t requested) {
+    (void)context;
+    (void)buffer;
+    (void)requested;
+    errno = EIO;
+    return -1;
+}
+
 static FILE *ReadHarnessFopen(const char *path, const char *mode) {
+    if (strcmp(path, "__lufia_ini_write_failure") == 0) {
+        if (mode[0] == 'r') return NULL;
+        const cookie_io_functions_t io = {.write = InjectedIniWrite};
+        return fopencookie(NULL, "w", io);
+    }
     if (strcmp(path, "__lufia_ini_short_chunks") != 0 &&
         strcmp(path, "__lufia_ini_partial_error") != 0)
         return fopen(path, mode);
@@ -167,6 +181,11 @@ int main(void) {
     failures |= !Check(!EnsureDefaultConfig(failed_path) &&
                        !EnsureDefaultPlatformConfig(failed_path),
                        "both default creators report open failure");
+    failures |= !Check(!EnsureDefaultConfig("__lufia_ini_write_failure"),
+                       "config creator reports fwrite failure");
+    failures |= !Check(!EnsureDefaultPlatformConfig(
+                           "__lufia_ini_write_failure"),
+                       "platform creator reports fwrite failure");
 
     failures |= !WriteConfig(path,
         "[Graphics]\n Value = First ; ignored\nvalue=Second\n");
