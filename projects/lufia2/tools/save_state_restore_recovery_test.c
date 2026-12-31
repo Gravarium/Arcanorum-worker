@@ -24,7 +24,6 @@ typedef struct Trace {
     const Lufia2Memory *memory;
     uint16_t expected_checksum;
     uint16_t observed_checksum;
-    int mismatch_fixture;
     unsigned default_init_calls;
     unsigned checksum_calls;
     unsigned unpack_calls;
@@ -41,6 +40,9 @@ typedef struct Trace {
     uint8_t mismatch_decoded_level;
     uint32_t mismatch_decoded_experience;
     uint32_t mismatch_decoded_threshold;
+    unsigned restore_base_stat_calls;
+    unsigned restore_threshold_calls;
+    uint8_t restored_levels[7];
     unsigned party_total_calls;
     uint16_t party_total_records[4];
     uint16_t party_total_dp_records[4];
@@ -139,10 +141,26 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                 (Bus *)trace->memory->context, record + 0x62u);
         }
         (void)Lufia2SaveFlagPartyLevelMismatch(trace->memory, cpu);
+    } else if (target == 0x85cbdcu) {
+        (void)Lufia2SaveRestorePartyBaseStats(trace->memory, cpu, Child, context);
+    } else if (target == 0x81f87fu) {
+        const uint8_t member = Read((Bus *)trace->memory->context, 0x0009fau);
+        if (trace->restore_base_stat_calls < 7u)
+            trace->restored_levels[trace->restore_base_stat_calls] =
+                Read((Bus *)trace->memory->context, 0x0009feu);
+        ++trace->restore_base_stat_calls;
+        for (unsigned stat = 0u; stat < 7u; ++stat)
+            Write16((Bus *)trace->memory->context, 0x000a1cu + 2u * stat,
+                    (uint16_t)(100u * member + stat + 1u));
+    } else if (target == 0x81f9e9u) {
+        const uint8_t level = Read((Bus *)trace->memory->context, 0x0009feu);
+        ++trace->restore_threshold_calls;
+        Write24((Bus *)trace->memory->context, 0x000a2au,
+                level == 20u ? 0x010000u : 1u);
     } else if (target == 0x81f789u) {
-        Write((void *)trace->memory->context, 0x7e0a7bu, 1u);
+        Write((void *)trace->memory->context, 0x7e0a7bu, 0u);
         Write((void *)trace->memory->context, 0x7e0a7cu, 0xffu);
-        Write((void *)trace->memory->context, 0x7e0a7du, 2u);
+        Write((void *)trace->memory->context, 0x7e0a7du, 1u);
         Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
         (void)Lufia2PartyPointersFar(trace->memory, cpu);
     } else if (target == 0x82994eu) {
@@ -213,17 +231,11 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     if (!bus.bytes)
         return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    Write(&bus, 0x859ebcu, 0xadu);
-    Write(&bus, 0x859ebdu, 0x0bu);   /* ID 1 -> record $0BAD */
-    Write(&bus, 0x859ebeu, 0x6bu);
-    Write(&bus, 0x859ebfu, 0x0cu);   /* ID 2 -> record $0C6B */
+    for (unsigned member = 0u; member < 7u; ++member)
+        Write16(&bus, 0x859ebau + 2u * member, kPartyRecords[member]);
 
     for (unsigned member = 0u; member < 7u; ++member) {
         const uint32_t record = 0x7e0000u + kPartyRecords[member];
-        const int flagged = mismatch && member == 3u;
-        Write24(&bus, record + 0x5fu, flagged ? 0x010000u : 0u);
-        Write24(&bus, record + 0x62u, flagged ? 0x010000u : 1u);
-        Write(&bus, record + 0x0eu, flagged ? 20u : 1u);
         if (mismatch && member == 0u)
             Write16(&bus, record + 0x66u, 5u);
         if (mismatch && member == 1u)
@@ -271,8 +283,7 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     Write(&bus, SAVE_CHECKSUM + 1u, (uint8_t)(saved_checksum >> 8u));
     Trace trace = {
         .memory = &memory,
-        .expected_checksum = stored_checksum,
-        .mismatch_fixture = mismatch
+        .expected_checksum = stored_checksum
     };
     const Lufia2ExecutionResult result =
         Lufia2SaveRestoreState(&memory, &cpu, Child, &trace);
@@ -289,6 +300,8 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
         trace.capsule_form_calls == (expected_restore ? 1u : 0u) &&
         trace.capsule_stat_calls == (expected_restore ? 1u : 0u) &&
         trace.mismatch_calls == (expected_restore ? 7u : 0u) &&
+        trace.restore_base_stat_calls == (expected_restore ? 7u : 0u) &&
+        trace.restore_threshold_calls == (expected_restore ? 7u : 0u) &&
         trace.party_total_calls == (expected_restore ? 2u : 0u) &&
         trace.equipment_rebuild_calls == (expected_restore ? 1u : 0u) &&
         trace.equipment_modifier_calls == (expected_restore ? 7u : 0u) &&
@@ -312,7 +325,10 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
             Read16(&bus, 0x7e0c6bu + 0x88u) == 19u &&
             trace.mismatch_decoded_level == 20u &&
             trace.mismatch_decoded_experience == 0x010000u &&
-            trace.mismatch_decoded_threshold == 0x010000u)) &&
+            trace.mismatch_decoded_threshold == 0x010000u &&
+            trace.restored_levels[3] == 20u &&
+            Read16(&bus, 0x7e0de7u + 0x51u) == 301u &&
+            Read24(&bus, 0x7e0de7u + 0x5fu) == 0x010000u)) &&
           trace.derived_stat_records[0] == 0x0badu &&
           trace.derived_stat_records[1] == 0x0c6bu &&
           trace.derived_stat_records[2] == 0x0d29u &&
@@ -361,6 +377,6 @@ int main(void) {
     if (!RunCase(0, 1, 6u) || !RunCase(0, 1, 7u) ||
         !RunCase(1, 1, 6u) || !RunCase(1, 0, 6u))
         return 1;
-    puts("save restore recovery checks: 4 passed (real party unpack on all routes, decoded mismatch boundary, four-slot pointer scan, Capsule gate, checksum-fail early return)");
+    puts("save restore recovery checks: 4 passed (real party unpack and base-stat restore, decoded threshold mismatch, four-slot pointer scan, Capsule gate, checksum-fail early return)");
     return 0;
 }

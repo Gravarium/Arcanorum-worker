@@ -1,8 +1,12 @@
 # Work log
 
+## Base-stat restoration in restore parent
+
+Replaced the `$85:CBDC` callback stub with actual `Lufia2SaveRestorePartyBaseStats`. The harness seeds the seven synthetic record pointers and dispatches the actual parent, while controlling its `$81:F87F` base-stat and `$81:F9E9` experience-curve children. Seven records now receive synthetic base-stat work and three-byte thresholds in the actual parent sequence. The member-3 mismatch fixture supplies level 20/experience `$010000`; the controlled threshold child returns `$010000`, and the real `$85:C932` comparison triggers fallback. Assertions verify seven calls of each child type, decoded level, rebuilt threshold, and representative base-stat output. Focused restore test passes; child algorithms still depend on authored growth tables, and no retail values/parity are claimed.
+
 ## Packed mismatch route in restore parent
 
-Removed the final `$85:C754` stub from the mismatch route in `save_state_restore_recovery_test.c`. All checksum-valid routes now execute the actual party unpacker from the parent payload cursor `$7E:3DBC`. The mismatch fixture writes the three-byte saved experience and packed level byte at member 3 in its 61-byte payload, and seeds equipment bytes for members 0/1. At `$85:C932`, the harness observes decoded member-3 values: level 20, experience `$010000`, and threshold `$010000`; the actual unsigned mismatch helper then triggers the parent's default-record fallback. Four focused routes pass, including the checksum-fail early return. Data remains synthetic, and `$85:CBDC` threshold restoration remains a controlled child, so this validates decode-to-check composition under the fixture rather than authored save compatibility.
+Removed the final `$85:C754` stub from the mismatch route in `save_state_restore_recovery_test.c`. All checksum-valid routes now execute the actual party unpacker from the parent payload cursor `$7E:3DBC`. The mismatch fixture writes the three-byte saved experience and packed level byte at member 3 in its 61-byte payload, and seeds equipment bytes for members 0/1. At `$85:C932`, the harness observes decoded member-3 values: level 20, experience `$010000`, and threshold `$010000`; the actual unsigned mismatch helper then triggers the parent's default-record fallback. Four focused routes pass, including the checksum-fail early return. Data remains synthetic; the later base-stat restoration entry in this log records replacing the `$85:CBDC` stub with the actual parent and controlled growth/experience children, completing decode-to-threshold-to-check composition without claiming authored save compatibility.
 
 ## Default-record initialization path
 
