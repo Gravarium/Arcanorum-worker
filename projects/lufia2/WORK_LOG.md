@@ -2,7 +2,7 @@
 
 ## Map-logic call-frame overlap write-order audit
 
-Expanded the `$A9` call-frame boundary note using the actual local handler write order. The candidate 13th record starts at `$7F:D4DE`; its condition-high and condition-low stores land at `$D4E6/$D4E7`, the first two per-slot call-depth bytes. `$A9` increments depth first, then stores the frame condition, so a slot-0 call at that boundary replaces its incremented depth with the saved condition-high byte. This is confirmed local-source behavior; authored nesting reachability and exact runtime effects remain unknown without ROM/map data. No mechanics were changed and no new test was needed for this documentation-only audit.
+Expanded the `$A9` call-frame boundary note using the actual local handler write order. Added `map_logic_call_depth_overlap_test.c`, which runs 13 nested synthetic calls through the real local `$A9` handler and confirms the 13th frame tag at offset `$78`, plus its condition bytes overwriting depth slots 0/1. Strict C11 warnings-as-errors compile/run passes all three checks. This confirms source-model behavior; authored nesting reachability and retail runtime effects remain unknown without ROM/map data. No mechanics were changed.
 
 ## Execute successful text party membership changes
 

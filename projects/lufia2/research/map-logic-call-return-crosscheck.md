@@ -30,6 +30,14 @@ increments per-slot depth before writing the frame; the thirteenth frame's
 condition bytes then overwrite depth slots 0 and 1. Reachability from authored
 scripts is unknown.
 
+`tools/map_logic_call_depth_overlap_test.c` runs the actual local `$A9` handler
+through 13 nested synthetic calls, then stops at a synthetic leaf `$00`. Its
+three assertions confirm 14 dispatches (13 calls and the leaf), the thirteenth
+tag at frame offset `$78`, and the configured condition bytes `$5A/$35` now
+occupying depth slots 0/1. This demonstrates the write alias through execution
+of the local C handler, with constructed scripts and condition state only; it
+does not show that retail-authored scripts reach depth 13.
+
 Reproduce with:
 
 ```sh
