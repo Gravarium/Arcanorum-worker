@@ -1219,3 +1219,8 @@ Expanded `battle_effect_actor_preset_test.c` to cover ten actual stationary/movi
 ## Battle effect script spawn wrappers
 
 Added two actual-wrapper fixtures for zero-position and centered script spawning. Each consumes the script ID; zero-position writes `(0,0)`, centered writes `(x=$80,y=stream byte)`, and both reach the expected full 30-slot handoff without changing the active count. The centered form advances by one extra operand byte. This does not verify successful allocation or authored script IDs/positions.
+
+
+## Moving actor allocation and signed velocity
+
+Added an actual successful moving-actor spawn fixture at the first free actor slot. Synthetic input bytes `$80/$FF` sign-extend to 16-bit velocities `$FF80/$FFFF`; copied parent parameters, script pointer, attributes, initial zero positions and active-count increment are verified. This establishes source-level storage behavior, not authored stream values or visible motion.

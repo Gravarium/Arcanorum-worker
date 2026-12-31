@@ -3199,3 +3199,8 @@ Expanded the actor preset harness from four to ten actual wrappers by adding uns
 ## Zero and centered effect-script spawn commands
 
 Added actual-handler fixtures for both script-spawn wrappers, verifying source word, position staging, operand consumption and full-pool boundary. The created script data is synthetic; allocation-to-render behavior remains a separate path.
+
+
+## Moving actor allocation fixture
+
+Added a successful first-free moving-actor allocation case. It verifies sign extension of `$80/$FF` to `$FF80/$FFFF`, copied effect parameters, script pointer, attributes, zero positions and combined active count. No original stream values or rendered motion are claimed.
