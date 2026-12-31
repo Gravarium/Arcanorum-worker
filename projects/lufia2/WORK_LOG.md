@@ -6,6 +6,10 @@ Joined `battle_outcome.c`, `battle_loop_internal.c`, `battle_results.c`, `field_
 
 Followed the standard battle party pointer producer through `BattleCopyPartyFormation`: active member offsets are placed directly in `WRAM_BATTLE_PARTY_RECORDS`, and result processing dereferences those entries when writing experience. Formation helpers reorder pointers rather than producing a distinct reward record. The report limits this conclusion to the recovered standard route; alternate/scripted setup remains open.
 
+Followed `BattleApplyScenario` and extended `battle_special_encounter_test.c` with the source's selector-1 layout alongside selector 2 and selector 3. Selectors 1/2 replace the battle pointer list with fixed party-record offsets `$0BAD/$0EA5` and `$0D29/$0C6B`; selector 3 sets an encounter flag and leaves the pointer list as set by preceding setup. The focused strict-warning test now passes 20 assertions. This maps the two recovered scenario layouts, not the authored encounter distribution or every scripted battle entry.
+
+Refreshed full validation: 136 strict-warning C harnesses and resource-codec smoke passed (137 programs total), the configured port target built, and `git diff --check` passed. No retail ROM or runtime session was used.
+
 The existing focused `field_battle_return_test.c` was recompiled with strict C11 warnings and passed all 28 checks after the report update. `git diff --check` passes. No new executable behavior changed in this work unit; no ROM/runtime comparison was possible.
 
 ## Bare member-unpack integration

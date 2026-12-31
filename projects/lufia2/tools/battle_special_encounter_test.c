@@ -84,12 +84,19 @@ int main(void) {
           Read16(&bus,0x0a64u)==0x0d29u && Read16(&bus,0x0a66u)==0x0c6bu &&
           Read16(&bus,0x0a68u)==0u && Read16(&bus,0x0a6au)==0u &&
           Read(&bus,0x1542u)==Read(&bus,0x0d38u) && Read(&bus,0x1543u)==Read(&bus,0x0c7au));
+    Write(&bus,0x11e0u,1u);
+    BattleApplyScenario(&battle);
+    CHECK("scenario 1 layout", Read(&bus,0x153cu)==2u && Read(&bus,0x153du)==0u &&
+          Read(&bus,0x153eu)==4u && Read(&bus,0x153fu)==0xffu && Read(&bus,0x1540u)==0xffu &&
+          Read16(&bus,0x0a64u)==0x0badu && Read16(&bus,0x0a66u)==0x0ea5u &&
+          Read16(&bus,0x0a68u)==0u && Read16(&bus,0x0a6au)==0u &&
+          Read(&bus,0x1542u)==Read(&bus,0x0bbcu) && Read(&bus,0x1543u)==Read(&bus,0x0eb4u));
     Write(&bus,0x11e0u,3u);
     BattleApplyScenario(&battle);
     CHECK("scenario 3 encounter flag", Read(&bus,0x7ff8a5u)==1u);
     CHECK("return state", cpu.stack==0x1ff0u && cpu.data_bank==0u);
 #undef CHECK
-    if (!failures) puts("battle special encounter checks: 19 passed");
+    if (!failures) puts("battle special encounter checks: 20 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }
