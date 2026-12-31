@@ -2426,6 +2426,10 @@ Extended the existing group-stat VM fixture to `$13` (`AVERAGE_TARGET_STAT`). Wi
 
 Expanded actual-VM `$14` (`WRITE_TARGET_STAT`) coverage to all six target slots. With source value `$1234`, sparse mask `$2D`, and synthetic offset table entry `$20`, the handler updates slots 0, 2, 3, and 5 while preserving slots 1 and 4 plus every adjacent word. The focused Battle VM harness passes 763 scenarios. The full strict-warning aggregate passes 178 direct harnesses, 3 dedicated runners, and 1 resource-codec smoke program (182 total).
 
+## Battle action-work nonzero fill
+
+Expanded the `$1D` clear test into two explicit contexts: the actual VM dispatch path with D=`$0000`, and the actual `Lufia2BattleClearActionWork` helper called directly with D=`$5AA5`. The helper writes low/high bytes `$A5/$5A` over all 132 bytes and preserves both neighboring sentinels. A full VM run with nonzero D was not treated as an opcode test because the interpreter itself uses D-relative direct-page state. The Battle VM harness passes 764 scenarios; the complete C aggregate passes 178 direct harnesses, 3 dedicated runners, and 1 resource-codec smoke program (182 total).
+
 Closed the `$15` local-side branch fixture. With `$0A:52=0`, the opcode selects `$7F:F44E` mask `$01` and returns the stat from record 0; with `$0A:52=1`, it selects `$7F:F450` mask `$02` and returns record 1's stat. Both one-member means are written to global variable 0; the suite now passes 104 battle-VM scenarios and the 51-harness aggregate plus resource smoke. Authored local contexts and masks remain open.
 
 Extended actual-VM variable operations to `$16–$18` (AND/OR/XOR). Fixtures verify 16-bit in-place results `$F0F0 & $0FF0=$00F0`, `$F0F0 | $0FF0=$FFF0`, and `$AAAA ^ $0F0F=$A5A5`; XOR reads its right operand through the tagged-variable path. All cursor and CPU-state checks pass. Battle VM total is now 107 scenarios; the aggregate passes all 51 C harnesses plus resource smoke.

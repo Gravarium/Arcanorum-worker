@@ -931,12 +931,13 @@ static int RunActionRecordFieldSetup(uint8_t opcode, uint8_t first,
     return ok;
 }
 
-static int RunClearActionWorkOpcode(void) {
+static int RunClearActionWorkOpcode(uint16_t fill) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
+    cpu.direct_page = fill;
     cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
     Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);
     Write16(&bus, 0x7e0a42u, 0x8000u); Write(&bus, 0x7e0a44u, 0x96u);
@@ -948,22 +949,29 @@ static int RunClearActionWorkOpcode(void) {
     for (uint16_t offset = 0u; offset < 0x84u; ++offset)
         Write(&bus, 0x7ff452u + offset, 0xa5u);
     Write(&bus, 0x7ff4d6u, 0x5au);
-    const Lufia2ExecutionResult result =
-        Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
-    int cleared = 1;
-    for (uint16_t offset = 0u; offset < 0x84u; ++offset)
-        if (Read(&bus, 0x7ff452u + offset) != 0u) cleared = 0;
+    const Lufia2ExecutionResult result = fill == 0u
+        ? Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL)
+        : Lufia2BattleClearActionWork(&memory, &cpu);
+    int filled = 1;
+    for (uint16_t offset = 0u; offset < 0x84u; ++offset) {
+        const uint8_t expected = (offset & 1u)
+            ? (uint8_t)(fill >> 8u) : (uint8_t)fill;
+        if (Read(&bus, 0x7ff452u + offset) != expected) filled = 0;
+    }
+    const uint32_t expected_pc = fill == 0u ? 0x85b482u : 0x85cce2u;
+    const uint16_t expected_cursor = fill == 0u ? 0x8002u : 0x8000u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x85b482u && cleared &&
+        result.pc == expected_pc && filled &&
         Read(&bus, 0x7ff451u) == 0x5au && Read(&bus, 0x7ff4d6u) == 0x5au &&
-        Read16(&bus, 0x7e00bbu) == 0x8002u &&
+        Read16(&bus, 0x7e00bbu) == expected_cursor &&
         Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
+        cpu.direct_page == fill &&
         cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
     if (!ok)
         fprintf(stderr,
-            "battle VM CLEAR_ACTION_WORK failed: flow=%u pc=$%06X cleared=%d cursor=$%04X\n",
-            result.flow, result.pc, cleared, Read16(&bus, 0x7e00bbu));
+            "battle VM CLEAR_ACTION_WORK failed: fill=$%04X flow=%u pc=$%06X filled=%d cursor=$%04X\n",
+            fill, result.flow, result.pc, filled, Read16(&bus, 0x7e00bbu));
     free(bus.bytes);
     return ok;
 }
@@ -1795,7 +1803,8 @@ int main(void) {
         0x1234u, 0xa5u, 0x5au);
     passed += (unsigned)RunActionRecordFieldSetup(0x20u, 0x34u, 0xc5u,
         0xdeadu, 0x34u, 0xc5u);
-    passed += (unsigned)RunClearActionWorkOpcode();
+    passed += (unsigned)RunClearActionWorkOpcode(0u);
+    passed += (unsigned)RunClearActionWorkOpcode(0x5aa5u);
     passed += (unsigned)RunSideLeader(0x80u, 0u, 0x15feu, 0x07u);
     passed += (unsigned)RunSideLeader(0x01u, 0u, 0x0a7au, 0x03u);
     passed += (unsigned)RunSideLeader(0x01u, 1u, 0x153cu, 0x09u);
@@ -1869,9 +1878,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 765u, 0u, 255u);
     passed += (unsigned)RunLongDivide(3u, 771u, 0u, 255u);
     passed += (unsigned)RunLongDivide(0u, 10u, 0u, 255u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 725u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 726u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 725u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 726u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",
