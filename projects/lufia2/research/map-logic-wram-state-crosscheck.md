@@ -1,0 +1,30 @@
+# Map-logic WRAM state cross-check
+
+## Address matches and local naming
+
+The external map-logic docs and pinned local source align on several state regions. Addresses are stronger evidence than the current C names, some of which still call this subsystem “event script”.
+
+| Address/range | External map-logic docs | Local source | Finding |
+|---|---|---|---|
+| `$7F:D100–D113` | 160 `logicFlags` (flags `$00..$9F`) | `EVENT_SCRIPT_FLAGS` base `$7F:D100` | Same 20-byte flag storage. External docs explicitly distinguish this from narrative script flags at `$7E:077E`; local name is too broad. |
+| `$7F:D114–D133` | 32 `logicVariables` (`$A0..$BF`) | `WRAM_FIELD_EVENT_VALUE_VARIABLES` at `$D114`, declared count 31; `$D133` is separately named unknown | Base matches. The external count includes `$D133`; local label/count leaves that final byte unresolved. |
+| `$7F:D134–D14B` | Eight `threadPlace` resume triplets | `EVENT_SLOT_POINTERS`, 3 bytes × 8 | Exact span and size match. |
+| `$7F:D14C–D153` | Eight `threadAnswer` bytes | `EVENT_SLOT_BITS` | Exact eight-slot span; local handlers read answer/new-answer bits. |
+| `$7F:D15C–D17B` | `threadTested` plus per-thread arguments | `EVENT_SLOT_VARIABLES`, 4 variables × 8 slots, stride 8 | Exact 32-byte span. Local `$A0..$A3` per-thread state is directly supported; external docs describe the argument/thread fields in this area. |
+| `$7F:D17C–D183` and `$D184–D18B` | `threadX`, `threadY` | `WRAM_FIELD_EVENT_SLOT_X/Y`, 8 bytes each | Exact eight-slot position arrays. |
+| `$7F:D18C–D193` | Eight-byte `threadState` | `EVENT_SLOT_TIMERS`, 8 bytes | Bit 7 armed plus low-seven wait counter in local code, matching external active/wait description. |
+| `$7F:D194/$D196` | `logicBase` / `logicBank` | `WRAM_FIELD_EVENT_BASE` / `_BASE_BANK` | Exact program base/bank pair. |
+| `$7F:D1A3`, `$D1E3`, `$D223`, `$D263` | `areaLeft`, `areaTop`, `areaRight`, `areaBottom`, 64-byte-separated | Local event point X/Y and copy X/Y arrays, each 64 bytes | Exact four-array layout. The external docs state 27 RAM areas use this storage; local source exposes 64 point slots, so used-domain vs storage capacity remain distinct. |
+| `$7F:D466` onward | `logicCalls`, 10-byte call records | `EVENT_CALL_FRAMES`, 10-byte records | The same frame format is locally traced for `$A9 call`/`$AA return`; see boundary below. |
+
+## Call-frame overlap boundary
+
+Local source declares 10-byte frames and uses a scan boundary at offset `$80`. Candidate frame starts are offsets `0,$0A,$14,...,$78` (13 starts). The thirteenth frame begins at `$7F:D4DE`; its final two bytes, `$7F:D4E6–D4E7`, overlap the first two per-slot call-depth bytes beginning at `$7F:D4E6`. The external docs independently warn that a thirteenth 10-byte record reaches into `callDepth` and that the call path does not enforce a free-record bound.
+
+The local implementation scans for an unused tag and, after exhausting the range, falls back to frame offset zero. That behavior does not make the thirteenth record safe: frame tags, saved variables, and condition bytes in the final record can still alias call-depth storage. The number of records reachable in ordinary authored maps remains unknown; no out-of-capacity claim is made about actual play.
+
+## Evidence and limits
+
+Local definitions and behavior are in `src/system/wram.h`, `src/field/event_script_internal.h`, `src/field/field_event_script.c`, and `src/field/field_event_reset.c`. The external names/counts come from `docs/map-logic.md` in `verdite-project/lufia-2-disasm`.
+
+These address joins are source-layout evidence. Since the exact USA ROM is not mounted here, the external mapping and retail data values have not been independently checked against local ROM bytes. The local `$D133` meaning, full authored variable/area usage, actual call-depth maxima, and live aliasing effects remain open.
