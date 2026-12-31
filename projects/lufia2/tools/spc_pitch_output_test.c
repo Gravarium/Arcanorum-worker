@@ -97,6 +97,53 @@ int main(void) {
     failures |= !Check(OutputPitch(vars) == 0x0e00u,
                        "negative sign-magnitude vibrato subtracts the same delta");
 
+    tracks->vibrato_amount[0] = 0x80u;
+    tracks->vibrato_phase[0] = 0x7fu;
+    tracks->vibrato_carry[0] = 1u;
+    tracks->vibrato_speed[0] = 3u;
+    tracks->vibrato_depth[0] = 0x80u;
+    tracks->tremolo_phase[0] = 0xffu;
+    tracks->tremolo_carry[0] = 1u;
+    tracks->tremolo_speed[0] = 1u;
+    tracks->tremolo_depth[0] = 0x80u;
+    aram[0x437au] = 0x80u;
+    aram[0x437bu] = 0xc0u;
+    SpcUpdateModulation(&driver);
+    failures |= !Check(tracks->vibrato_phase[0] == 0x81u &&
+                       tracks->vibrato_carry[0] == 0u &&
+                       tracks->vibrato_value[0] == 0xe0u,
+                       "vibrato oscillator carries speed, crosses sign phase and scales sine byte");
+    failures |= !Check(tracks->tremolo_phase[0] == 0u &&
+                       tracks->tremolo_carry[0] == 0u &&
+                       tracks->tremolo_value[0] == 0x40u,
+                       "tremolo oscillator wraps phase at byte boundary and scales independently");
+
+    tracks->tremolo_phase[0] = 0x33u;
+    tracks->tremolo_carry[0] = 1u;
+    tracks->tremolo_value[0] = 0x44u;
+    tracks->tremolo_depth[0] = 0u;
+    SpcUpdateModulation(&driver);
+    failures |= !Check(tracks->tremolo_phase[0] == 0x33u &&
+                       tracks->tremolo_carry[0] == 1u &&
+                       tracks->tremolo_value[0] == 0x44u,
+                       "zero tremolo depth suppresses tremolo oscillator step");
+
+    tracks->vibrato_phase[0] = 0x22u;
+    tracks->vibrato_carry[0] = 1u;
+    tracks->vibrato_value[0] = 0x55u;
+    tracks->tremolo_phase[0] = 0x66u;
+    tracks->tremolo_carry[0] = 1u;
+    tracks->tremolo_value[0] = 0x77u;
+    tracks->vibrato_amount[0] = 0u;
+    SpcUpdateModulation(&driver);
+    failures |= !Check(tracks->vibrato_phase[0] == 0x22u &&
+                       tracks->vibrato_carry[0] == 1u &&
+                       tracks->vibrato_value[0] == 0x55u &&
+                       tracks->tremolo_phase[0] == 0x66u &&
+                       tracks->tremolo_carry[0] == 1u &&
+                       tracks->tremolo_value[0] == 0x77u,
+                       "zero vibrato amount suppresses both oscillator state updates");
+
     if (failures) {
         fprintf(stderr, "SPC pitch-output checks: %u with failures\n", checks);
         return 1;

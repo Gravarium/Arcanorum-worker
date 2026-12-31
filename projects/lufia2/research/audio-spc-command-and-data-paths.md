@@ -173,3 +173,8 @@ For an unmuted track with `SPC_TRACK_PERCUSSION` and nonzero gate time, `PlayPer
 ## SPC volume fade, channel inversion and effect-track output
 
 `SpcWriteVolumes` filters inactive/effect-muted tracks before per-voice DSP writes, applies `music_fade` to music tracks but not effect tracks, then performs pan and (in stereo mode) per-channel two’s-complement inversion. Echo channels receive the fade separately and their inversion flags are also ignored in mono mode. The eight-check synthetic output harness now exercises stereo left/right track inversion, independent echo inversion after fade, muted-track DSP preservation, and an effect track mapped onto DSP voice 0 bypassing music fade. These arithmetic/dispatch cases do not establish the authored mix, runtime track overlap, or PCM parity.
+
+
+## SPC modulation oscillator state
+
+`SpcEffectsTick` calls `SpcUpdateModulation` before pitch and volume output. For each track with nonzero `vibrato_amount`, `StepOscillator` performs an 8-bit `carry + speed`, saves bit 0 as the next carry, increments phase by the remaining seven bits with byte wrap, reads the sine byte at `phase & $7F`, multiplies by depth and takes the high product byte; phase bit 7 supplies sign-magnitude polarity. Vibrato steps first; tremolo steps only when `tremolo_depth != 0`. A zero vibrato amount skips both oscillator states. The nine-check pitch/output harness now includes a positive carry plus sign-phase crossing, tremolo phase wrap, depth suppression and amount suppression using synthetic sine-table bytes. Original sine table values and musical period/amplitude are still unverified.

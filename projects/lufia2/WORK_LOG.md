@@ -3035,3 +3035,8 @@ Added matched and sentinel-miss percussion cases to the actual note-event harnes
 ## SPC stereo inversion and effect-track fade
 
 Expanded `spc_volume_pan_output_test.c` from four to eight checks. New cases verify stereo per-track left/right inversion, independent echo-channel inversion after the music fade, two’s-complement output bytes, effect-muted per-voice DSP-write suppression, and that an effect track sharing DSP voice 0 bypasses music fade. The focused volume harness and complete 182-program C aggregate pass. All levels and state are synthetic; retail mix/overlap and PCM fidelity remain unverified.
+
+
+## SPC modulation oscillator carry and phase
+
+Extended `spc_pitch_output_test.c` to execute actual `SpcUpdateModulation`. Synthetic fixtures verify odd-speed carry propagation, vibrato crossing into the sign phase, tremolo 8-bit phase wrap, high-byte sine×depth scaling, zero-tremolo-depth suppression, and zero-vibrato-amount suppression of both oscillator updates. Focused pitch/output checks pass 9; the complete strict-warning C aggregate passes 178 direct harnesses + 3 dedicated runners + 1 codec smoke (182 total). Authored sine data and musical modulation parity remain unverified.
