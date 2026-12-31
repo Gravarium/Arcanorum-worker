@@ -3074,3 +3074,7 @@ Extended `spc_pitch_output_test.c` across all 256 vibrato values × all 256 amou
 ## SPC oscillator phase and depth byte domains
 
 Added direct `SpcUpdateModulation` coverage using deterministic synthetic sine bytes. The harness exhausts 256 phases × 256 speeds × both carry states at depth `$D7`, then all 256 phases × all 256 depth bytes with zero speed/carry. It checks phase byte wrap, the 7-bit table index, sign bit, carry update, and high-byte sine/depth product. These 196,608 oscillator cases bring the pitch harness to 919,564 focused checks. This establishes the tested source behavior under synthetic table data, not the retail sine table or audible modulation.
+
+## SPC pan command to DSP output integration
+
+Extended `spc_pattern_command_test.c` with 256 fixtures that feed each possible native `$F2` pan operand through `SpcProcessTrackEvents`, including the following `$F3` wait, then call `SpcWriteVolumes` and assert the two DSP volume channels. This joins operand consumption, pan state, cursor/wait progression, and stereo output in one source-execution path. The focused command harness passes 575 checks; the aggregate C suite is rerun for this update. All pattern values and fixed mixed volume are synthetic, so authored pan usage and PCM remain unverified.

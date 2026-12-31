@@ -510,6 +510,48 @@ int main(void) {
                            "disabled command does not alter checked extended-command state");
     }
 
+    /* Compose every native pan operand through the parser and DSP volume writer. */
+    const uint16_t pan_pattern = 0x4600u;
+    for (unsigned track = 0; track < SPC_TRACK_COUNT; ++track)
+        vars->track_flags[track] = 0u;
+    vars->track_flags[0] = SPC_TRACK_ACTIVE;
+    vars->output_options = 0u;
+    tracks->mixed_volume[0] = 128u;
+    tracks->vibrato_amount[0] = 0u;
+    tracks->tremolo_value[0] = 0u;
+    settings->music_fade = 0xffu;
+    for (unsigned raw_pan = 0; raw_pan < 256u; ++raw_pan) {
+        tracks->pattern_hi[0] = (uint8_t)(pan_pattern >> 8);
+        tracks->pattern_lo[0] = (uint8_t)pan_pattern;
+        vars->track_wait[0] = 0u;
+        aram[pan_pattern] = 0xf2u;
+        aram[pan_pattern + 1u] = 0u;
+        aram[pan_pattern + 2u] = (uint8_t)raw_pan;
+        aram[pan_pattern + 3u] = 0xf3u;
+        aram[pan_pattern + 4u] = 1u;
+
+        SpcProcessTrackEvents(&driver, 0);
+        SpcWriteVolumes(&driver);
+
+        const uint8_t pan = (uint8_t)raw_pan;
+        uint8_t expected_left;
+        uint8_t expected_right;
+        if (pan == 0x40u) {
+            expected_left = 63u;
+            expected_right = 63u;
+        } else {
+            const uint8_t doubled_pan = (uint8_t)(pan << 1);
+            expected_right = (uint8_t)(((uint16_t)doubled_pan * 127u) >> 8);
+            const uint8_t borrow = (pan & 0x80u) ? 0u : 1u;
+            expected_left = (uint8_t)(127u - expected_right - (1u - borrow));
+        }
+        failures |= !Check(tracks->pan[0] == pan && tracks->pattern_lo[0] == 5u &&
+                           vars->track_wait[0] == 1u,
+                           "all pan operands parse and advance through following wait");
+        failures |= !Check(state.dsp[0] == expected_left && state.dsp[1] == expected_right,
+                           "parsed pan operand reaches expected stereo DSP channel levels");
+    }
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;
