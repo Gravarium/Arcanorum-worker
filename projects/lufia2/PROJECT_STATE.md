@@ -1194,3 +1194,8 @@ Extended the effect flow fixture to directly execute REPEAT_START and REPEAT_JUM
 ## All counted effect loop levels
 
 Expanded `battle_effect_flow_test.c` to exercise all four independent counted-loop levels: each actual `LOOP_START` variant consumes the count byte, writes its separate count/target slot span, and each corresponding next handler decrements and restores the loop cursor on a nonzero count. The existing level-1 path uses `Lufia2BattleEffectRepeat`; levels 2–4 use their dedicated next handlers. The harness now has six route groups including word JUMP and uncounted repeat start/jump. The 185-program aggregate passed.
+
+
+## Battle effect field-conditional branch
+
+Extended the actual effect-flow harness with equality/mismatch cases for `$81:91B7`. It verifies the staged branch target, selector-plus-slot field address, low-byte compare, branch to `$9000` on equality, and saved continuation `$8127` on mismatch, plus return stack/DBR. Values are synthetic; the compared slot byte's gameplay meaning and authored stream fields are unknown. The full aggregate passes 181 direct + 3 dedicated + 1 codec smoke (185 programs).

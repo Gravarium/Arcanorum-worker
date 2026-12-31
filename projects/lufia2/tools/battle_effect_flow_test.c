@@ -115,6 +115,27 @@ static int RunUncountedRepeat(void) {
     return started && returned;
 }
 
+static int RunFieldBranch(uint8_t field, uint16_t expected_stream) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    const uint16_t slot = 0x4f8fu;
+    Init(&cpu, slot);
+    Write(&bus, STREAM, 0x23u); Write(&bus, STREAM + 1u, 0x81u); Write(&bus, STREAM + 2u, 0x95u);
+    Write(&bus, 0x958123u, 0x00u); Write(&bus, 0x958124u, 0x90u);
+    Write(&bus, 0x958125u, 0x01u);
+    Write(&bus, 0x958126u, 0x42u); Write(&bus, 0x958127u, 0x99u);
+    Write(&bus, 0x7e4f90u, field);
+    const Lufia2ExecutionResult result = Lufia2BattleEffectBranchIfField(&memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x8191f1u &&
+        Read(&bus, STREAM) == (uint8_t)expected_stream &&
+        Read(&bus, STREAM + 1u) == (uint8_t)(expected_stream >> 8) &&
+        Read(&bus, STREAM + 2u) == 0x95u && cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu;
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     const int jump = RunJump();
     const int counted = RunCountedLoop();
@@ -125,11 +146,14 @@ int main(void) {
                                        13u, 0x819529u, 0x81957au);
     const int level4 = RunCountedLevel(Lufia2BattleEffectLoopStart4, Lufia2BattleEffectLoopNext4,
                                        16u, 0x81953eu, 0x81958eu);
-    if (!jump || !counted || !uncounted || !level2 || !level3 || !level4) {
-        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d levels=%d%d%d\n",
-                jump, counted, uncounted, level2, level3, level4);
+    const int field_match = RunFieldBranch(0x42u, 0x9000u);
+    const int field_miss = RunFieldBranch(0x41u, 0x8127u);
+    if (!jump || !counted || !uncounted || !level2 || !level3 || !level4 ||
+        !field_match || !field_miss) {
+        fprintf(stderr, "battle effect flow checks: jump=%d counted=%d uncounted=%d levels=%d%d%d field=%d%d\n",
+                jump, counted, uncounted, level2, level3, level4, field_match, field_miss);
         return 1;
     }
-    puts("battle effect flow checks: 6 passed (word jump, both repeat families, all four counted-loop levels)");
+    puts("battle effect flow checks: 8 passed (word jump, both repeat families, four counted levels, field-branch match/miss)");
     return 0;
 }

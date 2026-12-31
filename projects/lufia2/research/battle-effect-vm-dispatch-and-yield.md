@@ -70,5 +70,7 @@ The conditional sound command at `$81:9F8B` finds the first inactive script slot
 
 Actor command wrappers read a two-byte source word, prepare preset components, then call the actor-slot allocator. The allocator searches for the first inactive actor slot and returns a handoff if none is free. Script-spawn commands similarly allocate from the 30-slot script pool. Actor spawn and self-motion fields, signed axis initialization, and 0–63 self-index mapping are recorded in the sprite/OAM report.
 
+`tools/battle_effect_flow_test.c` also exercises the actual field-conditional branch at `$81:91B7` with synthetic data. The handler stages its branch word from the stream, computes a field offset by adding the one-byte selector to slot Y, compares the selected WRAM byte to the next stream word's low byte, and selects either the staged branch cursor on equality or the saved post-operand cursor on mismatch. The fixture verifies equality to `$9000` and mismatch continuation at `$8127`, along with stack/DBR return. The exact authored field selector, branch target/data bytes, and semantic meaning of the compared slot byte are unknown.
+
 Still open: table contents and byte IDs; full operand-width catalog for all targets; exact effect stream and graphic payload values; detailed data semantics of the four copied parameter words; child-routed handler targets; and runtime order relative to battle input, NMI, and visible frames.
 

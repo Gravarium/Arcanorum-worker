@@ -3169,3 +3169,8 @@ Added and verified the source-mapped REPEAT_START→REPEAT_JUMP contract: the 16
 ## All four battle effect loop levels
 
 Extended the actual-handler effect flow harness to cover count-slot and cursor back-edge behavior for all four counted loop levels. Together with word JUMP and the uncounted repeat pair, the six route groups pass. The complete aggregate remains green at 185 C programs.
+
+
+## Battle effect field branch fixture
+
+Added actual-handler conditional-field branch tests for equal and unequal field bytes. Equal selects the staged branch pointer; unequal restores the saved continuation cursor. Updated the effect VM report and coverage ledger; all 185 C aggregate programs passed. The fixture does not identify authored field semantics or branch values.
