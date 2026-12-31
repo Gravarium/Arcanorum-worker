@@ -974,3 +974,6 @@ Latest bounded save-path work: `field_save_state_transfer_test.c` passes 1,892 s
 
 
 Field save overlap refinement: the object-bit handler's literal selectors 0..58 address only bytes `$7F:D095..$D09C`; dynamic slot-variable selectors are not bounded locally after load. The ninth copied byte `$D09D` is not reachable through the fixed operand encoding, but authored dynamic reachability remains unresolved.
+
+
+Field save window aliases: `$7E:09DF..$09E7` is documented as raw copied state with context-specific world-map, text-command, and scene-reset uses; `$09E5` remains unidentified. The copied bytes persist as-is, but ownership at each save point is not established.

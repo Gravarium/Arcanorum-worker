@@ -53,6 +53,21 @@ The title/startup load caller order is also visible. `RunSessionSelection` calls
 
 The in-field save-menu load path also avoids the descriptor reload in the traced continuation. `Lufia2FieldRunSaveMenu` clears field reload flags after the title-state dispatch, calls `$83:85DC` (`Lufia2FieldReloadMap`), then fades in at `$83:AFCD`. The reload routine calls `$83:B062` (field display restore), `$83:B5D3` (map-header load), `$8E:BA81` (presentation reset), `$83:AB61` (sprite-allocation reset), `$80:EF8E` (scene-graphics load), then `$83:A76D` (scene-actor rebuild). It does not call `$83:ADCA` or another `Lufia2FieldResetScene` entry. The scene-actor rebuild consumes the descriptor arrays after the save restore. This closes the direct in-field save-menu load chain at source level; it does not prove which actor commands appear in authored scripts or validate runtime save data.
 
+The saved nine-byte range at `$7E:09DF..$09E7` is a raw shared WRAM window, not nine fields with one established semantic record type. Pinned source uses give these examples:
+
+| Address | Observed source aliases / use | Evidence boundary |
+|---|---|---|
+| `$09DF` | World target mode; text byte-store handler `$7C`; scene reset writes `$02` | These are source contexts, not proven simultaneous meanings. |
+| `$09E0` | World target state / motion mode; text handler `$7E`; scene reset writes `$FF` | Context-specific aliases. |
+| `$09E1` | World target pending / motion state; text handler `$7F`; scene reset clears it | Context-specific aliases. |
+| `$09E2` | World target pose; text handler `$80`; scene reset clears it | Context-specific aliases. |
+| `$09E3` | World target tile X / motion arrival X; scene reset writes `$20` | Context-specific aliases. |
+| `$09E4` | World target tile Y / motion arrival Y; scene reset writes `$CC` | Context-specific aliases. |
+| `$09E5` | No semantic use established in this bounded pass | Unknown. |
+| `$09E6..$09E7` | World-map region cell X/Y | World-map source names. |
+
+The save and restore routines copy all nine bytes verbatim. This confirms persistence of the current raw window on those paths, but does not show which subsystem owns each byte at every save point or whether all aliases are live together.
+
 ### Transfer-order check and overlap
 
 The focused `tools/field_save_state_transfer_test.c` calls the actual capture and restore routines with synthetic WRAM. It verifies all five block transfers byte-for-byte, the scalar fields, and the preserved CPU return state (1,892 checks). The source order gives these destination spans in the save buffer:

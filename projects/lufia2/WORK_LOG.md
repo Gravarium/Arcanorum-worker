@@ -2276,3 +2276,8 @@ Added `tools/field_save_state_transfer_test.c` around the actual field-state cap
 ## Object-bit selector boundary at field-save overlap
 
 Followed the `$7F:D095..D09D` object-state source through the event object-bit handler. Literal script operands `$C0..$FA` decode to selectors 0..58, so their byte index (`selector >> 3`) is 0..7 and they address `$D095..$D09C`. `$FB..$FF` load a selector from the active event-slot variable area; values `$C0..$DF` are normalized by subtracting `$C0`, and there is no later selector bounds check. Thus the literal path does not reach the ninth copied byte `$D09D`, while variable-driven reachability remains data-dependent and unresolved. Updated the field actor/save report and coverage. This is source-only tracing; event records and ROM runtime were unavailable.
+
+
+## Field save nine-byte WRAM window aliases
+
+Cross-checked the captured `$7E:09DF..$09E7` span against pinned world-map, text-command, and field-reset source. `$09DF..$09E4` have context-specific target/motion/text/reset uses; `$09E6..$09E7` are world-region cell coordinates; no semantic use for `$09E5` was established. The save routines still copy the whole span verbatim, but this does not prove all aliases are live simultaneously or identify ownership at every save point. Updated the field actor/save report, coverage, and project state. Source-only trace; no authored data or runtime capture.
