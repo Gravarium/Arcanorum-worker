@@ -1,4 +1,5 @@
 #include "lufia2/event_script.h"
+#include "lufia2/field.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -72,8 +73,59 @@ int main(void) {
     failures |= !Check(cpu.data_bank == SCRIPT_BANK && cpu.stack == 0x1ff0u,
                        "handoff preserves script bank and stack");
 
+    /* Slot 0 consumes the remaining 4096th unit and ends. Slot 1 is due in
+     * the same timer scan, so its first opcode must see the shared total. */
+    memset(bus.bytes, 0, BUS_SIZE);
+    const uint16_t first_script = 0x9200u;
+    const uint16_t second_script = 0xb000u;
+    for (unsigned i = 0u; i < EXPECTED_NOP_COUNT - 1u; ++i)
+        bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (first_script + i)] = NOP_OPCODE;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) |
+              (first_script + EXPECTED_NOP_COUNT - 1u)] = 0x00u;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) | second_script] = NOP_OPCODE;
+    const uint32_t end_entry = EVENT_OPCODE_TABLE;
+    bus.bytes[end_entry] = 0x42u;
+    bus.bytes[end_entry + 1u] = 0xccu;
+    bus.bytes[handler_entry] = (uint8_t)NOP_HANDLER;
+    bus.bytes[handler_entry + 1u] = (uint8_t)(NOP_HANDLER >> 8);
+    bus.bytes[0x7fd134u] = (uint8_t)first_script;
+    bus.bytes[0x7fd135u] = (uint8_t)(first_script >> 8);
+    bus.bytes[0x7fd136u] = SCRIPT_BANK;
+    bus.bytes[0x7fd137u] = (uint8_t)second_script;
+    bus.bytes[0x7fd138u] = (uint8_t)(second_script >> 8);
+    bus.bytes[0x7fd139u] = SCRIPT_BANK;
+    bus.bytes[0x7fd18cu] = 0x81u;
+    bus.bytes[0x7fd18du] = 0x81u;
+
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult shared_result =
+        Lufia2FieldEventTimerTick(&memory, &cpu);
+    failures |= !Check(shared_result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                       shared_result.pc == EVENT_LIMIT_HANDOFF,
+                       "due slots share budget and hand off in slot 1");
+    failures |= !Check(cpu.y == (uint16_t)(second_script + 1u) &&
+                       bus.bytes[0x00a7u] == 1u,
+                       "shared-budget handoff is after slot 1 opcode fetch");
+    failures |= !Check(bus.bytes[0x7fd18cu] == 0u &&
+                       bus.bytes[0x7fd18du] == 0x80u,
+                       "slot 0 ends before slot 1 reaches shared limit");
+    failures |= !Check(shared_result.dispatches == EXPECTED_NOP_COUNT,
+                       "timer boundary reports completed passes from slot 0");
+    failures |= !Check(cpu.stack == 0x1feau,
+                       "cross-slot handoff retains six-byte native call frame");
+    if (failures)
+        fprintf(stderr, "shared budget: flow=%u pc=%06x dispatches=%u y=%04x slot=%u timers=%02x/%02x stack=%04x\n",
+                (unsigned)shared_result.flow, (unsigned)shared_result.pc,
+                (unsigned)shared_result.dispatches, cpu.y,
+                bus.bytes[0x00a7u], bus.bytes[0x7fd18cu], bus.bytes[0x7fd18du],
+                cpu.stack);
+
     if (!failures)
-        puts("event VM budget boundary: 6 checks passed (4096 NOPs execute; 4097th dispatch hands off)");
+        puts("event VM budget boundary: 11 checks passed (single-script limit and shared two-slot budget)");
     free(bus.bytes);
     return failures ? 1 : 0;
 }

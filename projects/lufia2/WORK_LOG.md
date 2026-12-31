@@ -2,7 +2,7 @@
 
 ## Field event VM budget boundary
 
-Added `tools/event_vm_budget_boundary_test.c` and executed the actual event interpreter with synthetic NOP bytes through its exact `$1000` work limit. Six checks verify the 4,097th opcode is fetched, handoff occurs before its handler at `$80:CC3F`, Y points beyond that byte, X retains `$00AE`, and stack/DBR are preserved. Focused strict C11 warnings-as-errors compile/run passed; the full strict-warning aggregate passed 142 C harnesses plus resource-codec smoke (143 total). This is source execution with synthetic script bytes, not authored-event or ROM-runtime validation.
+Added `tools/event_vm_budget_boundary_test.c` and executed the actual event interpreter with synthetic NOP bytes through its exact `$1000` work limit. Eleven checks verify the 4,097th opcode is fetched, handoff occurs before its handler at `$80:CC3F`, Y points beyond that byte, X retains `$00AE`, and DBR/stack match the standalone and timer-slot continuation contracts. A two-slot fixture confirms the same budget persists after slot 0 completes, so slot 1 hands off at its first opcode with the six-byte native frame intact. Focused strict C11 warnings-as-errors compile/run passed; the full strict-warning aggregate passed 142 C harnesses plus resource-codec smoke (143 total). This is source execution with synthetic script bytes, not authored-event or ROM-runtime validation.
 
 ## Lufia-local INI startup fallback inventory
 
