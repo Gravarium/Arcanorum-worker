@@ -1825,6 +1825,7 @@ int main(void) {
     passed += (unsigned)RunAverageActorStatCase(0x13u, 0x03u, 0u, 0x82u, 10u, 11u, 10u, 0, 0);
     passed += (unsigned)RunAverageActorStatCase(0x15u, 0x01u, 0u, 0u, 10u, 11u, 10u, 0, 0);
     passed += (unsigned)RunAverageActorStatCase(0x15u, 0x02u, 1u, 0u, 10u, 11u, 11u, 0, 0);
+    passed += (unsigned)RunAverageActorStatCase(0x15u, 0x02u, 1u, 0x82u, 10u, 11u, 11u, 0, 0);
     passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x3fu, 0u, 0u,
         0xffffu, 0xffffu, 0xffffu, 0, 1);
     passed += (unsigned)RunAverageActorStatCase(0x4eu, 0x3fu, 0u, 0u,
@@ -1962,9 +1963,9 @@ int main(void) {
     passed += (unsigned)RunLongDivide(3u, 20u, 1u, 6u);
     passed += (unsigned)RunLongDivideLocal(0u, 3u, 20u, 6u);
     passed += (unsigned)RunLongDivideLocal(1u, 3u, 20u, 6u);
-    if (passed != sizeof(cases) / sizeof(cases[0]) + 732u) {
+    if (passed != sizeof(cases) / sizeof(cases[0]) + 733u) {
         fprintf(stderr, "battle VM synthetic checks: %u/%zu passed\n",
-                passed, sizeof(cases) / sizeof(cases[0]) + 732u);
+                passed, sizeof(cases) / sizeof(cases[0]) + 733u);
         return 1;
     }
     printf("battle VM synthetic checks: %u passed (action, variables, leader-ID copy, action-work clear, action-record field setup, call/return, wait, repeat, popup, masks, result flags, group-stat average/write, end marker, unsigned/signed/long divide, multiply, random scale, bitwise and unary operations, timer, scale-action, modifier clears, Capsule abilities, selector dispatch, condition/comparison/random jumps, variable set/add/subtract, conditional writes, and state bytes)\n",

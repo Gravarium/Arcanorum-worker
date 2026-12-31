@@ -3103,4 +3103,4 @@ Added actual-VM `$12` fixtures with local selectors `$80/$81`. Distinct syntheti
 
 ## Battle `$13` local result selector
 
-Extended the target-average `$13` fixture with destination selector `$82`. With `$0A:52=0`, the source resolves it through `$BE` at local base `$1000` to `$7E:1029`; the two-target mean 10 is stored there, and the global destination sentinel is preserved. The focused strict-warning Battle VM harness passes 770 scenarios. The fixture confirms selector/write behavior with synthetic group records, not authored operand usage or retail runtime reachability.
+Extended target-average opcodes `$13` and `$15` with destination selector `$82`. `$13` uses `$0A:52=0`, resolving through `$BE` at local base `$1000` to `$7E:1029`; the two-target mean 10 is stored there. `$15` uses `$0A:52=1`, resolving through `$C1` at local base `$1100` to `$7E:1129`; its selected one-target mean 11 is stored there. Both preserve the global destination sentinel. The focused strict-warning Battle VM harness passes 771 scenarios. These fixtures confirm selector/write behavior with synthetic group records, not authored operand usage or retail runtime reachability.
