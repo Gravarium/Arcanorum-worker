@@ -1,5 +1,9 @@
 # Work log
 
+## Current host build recheck
+
+Ran `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` from the existing configured Release tree. Ninja completed successfully and refreshed the generated build-identity header. This is an incremental target build, not a clean configure/build; no ROM-backed gameplay or runtime comparison was available.
+
 ## Exhaustive music sample-cache helper domains
 
 Expanded `music_sample_cache_test.c` from 39 examples to 9,351 checks. All 32 clear start slots are swept with every slot and both surrounding sentinels checked. `Lufia2MusicFindSample` is checked for all 32 starting slots × 256 byte values against a descending reference scan; explicit duplicate, slot-zero, miss, and `$FF`-equals-empty cases remain. Strict C11 warnings-as-errors compile/run passed. The test is synthetic cache-helper validation, not authored sample-list, SPC, or PCM validation.

@@ -2,6 +2,8 @@
 
 ## Latest bounded work
 
+Current host-build recheck: `ninja -C build/audit-linux-runtime-gl Lufia2Recomp` completed successfully from the existing configured Release build tree. This verifies the current target and generated build identity, but it is incremental rather than a clean configure/build and does not exercise ROM-backed gameplay. The exact US ROM remains absent from this workspace.
+
 Current workspace verification: the strict-warning aggregate was rerun after expanding the sound-command threshold harness; all 148 C harnesses and the resource-codec smoke program passed (149 programs total), including the 651-case field actor capacity sweep and the 256-value sound command test. The music sample-cache helper now has 9,351 exhaustive synthetic checks across clear-start and search-start/sample-byte domains. The region-search harness has 65,539 checks, leader occupancy 1,285, and field opcode `$85` 691. These are synthetic/source-execution checks, not ROM-runtime comparisons. The exact US ROM is not present in this workspace.
 
 - Audio command source census: eleven world-map wrapper call sites stage eight fixed bytes (`$2B,$2C,$53,$6B,$73,$74,$81,$8E`). Text immediate sound passes a one-byte text operand; battle-effect sound reads a byte from the DP `$C3` stream pointer and advances it on return; field event sound uses the immediate/shared wrapper route. Authored IDs and audible mapping remain unknown without ROM-backed data.
