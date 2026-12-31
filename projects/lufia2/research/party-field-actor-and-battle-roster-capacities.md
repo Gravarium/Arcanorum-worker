@@ -45,6 +45,21 @@ This report is source evidence only. It does not derive original character names
 - Field scene setup reads a five-byte scene-party ID array and a separate five-byte follow-link array. The membership script uses the first four array entries for IDs and keeps the fifth as an `$FF` terminator; successful add/remove operations rebuild field party actors. The actor-primary party rebuild path separately clears the five follow links, and actor movement shifts entries 0–3 into 1–4 before writing a new leading link. This is a movement trail operation, not evidence for five active party members.
 - The general actor table has 40 slots. The presence of 40 actor slots does not mean 40 party members: it is the shared field actor capacity used by player/party actors, NPCs and other actor records.
 
+## Text command outcome paths
+
+`Lufia2TextExecutePartyCommand` dispatches add handler `$A5C8` and remove handler `$A5FF` into the shared membership routine. It reads the ID operand through `Lufia2TextNextByte` / `Lufia2SceneScriptReadOperand`, saves the operand, then calls the four-slot menu add/remove helper before touching the five-slot scene actor-ID array.
+
+| Path | Source result |
+| --- | --- |
+| Menu helper child unwinds | Returns the child handoff immediately; the scene-ID array is not changed by this parent path. |
+| Add ID already in the scene list | Reverse scan 4→0 finds it and returns; the actor rebuild is skipped. |
+| Add ID absent from scene list | Scans slots 0→4 for a high-bit/free byte and writes the ID there. If all five bytes are nonnegative, the source resets X to 0 and overwrites slot 0. |
+| Remove ID absent from scene list | Scan 0→4 misses and returns; the actor rebuild is skipped. |
+| Remove ID present | Shifts subsequent bytes left through slot 4, writes `$FF` to slot 4, then calls the actor rebuild. |
+| Actor rebuild child unwinds | Returns the handoff after the scene-array mutation has already occurred; no rollback is present in this text handler. |
+
+The text parent does not branch on the menu helper's carry/status after that helper returns. Thus the menu helper can reject an add for its four-record capacity while the independent scene-list logic still proceeds. The five-slot-full overwrite and cross-list divergence are source-visible paths, but whether authored scripts can reach them is unknown. Existing tests cover the menu capacity/duplicate helper (411 checks) and field actor rebuild iteration (two controlled-child cases), not this entire text-command composition. No mechanics were changed.
+
 ## Classification
 
 - **Confirmed:** active menu party capacity 4; equipment-stat rebuild traverses 7 records at stride `$BE`; the field scene actor-ID array has five scanned slots, with `$FF` serving as the free-entry marker; the follow trail has five bytes; field actor arrays hold 40 entries; battle has four party pointers, a separate capsule pointer, and six enemy pointers.

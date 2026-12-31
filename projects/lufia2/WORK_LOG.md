@@ -1,5 +1,9 @@
 # Work log
 
+## Text party command list handoff trace
+
+Mapped the add/remove command's ordering from operand fetch through the four-slot menu helper and five-slot field scene-ID list. Documented menu-child unwind, scene duplicate/miss early returns, add-slot selection, full-list slot-0 overwrite, removal compaction, and post-mutation actor-rebuild unwind. The text parent does not branch on the menu helper's carry/status before scene-list work. This is pinned-source control flow; whole-command composition, authored list values, and reachability remain unverified. No game logic changed.
+
 ## Execute field party scene slot loop
 
 Added `field_party_scene_slots_test.c` around the actual `Lufia2FieldRebuildPartyActors` implementation. With controlled child-service returns, a five-ID list causes actor initialization at slots 0–4; a sparse list with `$FF` holes initializes only its two nonnegative IDs. Both strict C11 warnings-as-errors cases pass. The test does not claim authored scene occupancy or graphics/movement parity.
