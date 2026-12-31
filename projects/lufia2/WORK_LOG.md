@@ -2216,3 +2216,8 @@ Followed `Lufia2EventOpPushObject` through the event dispatcher and generic even
 ## Event push operand cursor harness
 
 Added `tools/event_push_object_operand_test.c`. Two actual-wrapper cases call `$5A` through `Lufia2EventOpPushObject`: one reads ordinary bytes; the other reads its selector from `$90:$FFFF` and the following raw byte after the Reader advances to `$91:$8000`. Both verify the resolved selector, raw DP `$22` byte, final bank/Y cursor, saved stack and the deliberate `$80:DCDA` child stack-guard handoff. This validates only operand and return-boundary state; the shared push body and authored scripts are not executed. The complete strict-warning aggregate passed all 85 C harnesses plus the resource-codec smoke program (86 programs total).
+
+
+## Linux PC-port build checkpoint
+
+Built `Lufia2Recomp` successfully with `cmake --build build/audit-linux-runtime-gl --parallel 2 --target Lufia2Recomp`. `ctest --test-dir build/audit-linux-runtime-gl -N` reports zero registered CTest tests for this configured build. The separate `run_synthetic_c_harnesses.py` aggregate passed 85 C harnesses and one resource-codec smoke program (86 total). This verifies compilation and synthetic source paths only; no ROM/runtime comparison was made.
