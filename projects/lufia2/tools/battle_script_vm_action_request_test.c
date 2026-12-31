@@ -472,7 +472,7 @@ static int RunAverageActorStatCase(uint8_t opcode, uint8_t battler_mask,
     return ok;
 }
 
-static int RunWriteTargetStatCase(void) {
+static int RunWriteTargetStatCase(uint8_t target_mask) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -487,35 +487,37 @@ static int RunWriteTargetStatCase(void) {
     Write(&bus, SCRIPT_ADDRESS + 3u, 0x00u);
     Write16(&bus, HANDLER_TABLE, 0xb473u);
     Write16(&bus, HANDLER_TABLE + 2u * 0x14u, 0xb7a8u);
-    Write(&bus, 0x7ff450u, 0x03u); /* target slots 0 and 1 */
+    Write(&bus, 0x7ff450u, target_mask);
     Write16(&bus, 0x7ff40eu, 0x1234u);
-    Write16(&bus, 0x7e0a80u, 0x1000u);
-    Write16(&bus, 0x7e0a82u, 0x1100u);
-    Write16(&bus, 0x7e0a84u, 0x1200u);
     Write16(&bus, 0x859e47u + 2u * 7u, 0x0020u);
-    Write16(&bus, 0x7e1020u, 10u);
-    Write16(&bus, 0x7e1120u, 11u);
-    Write16(&bus, 0x7e1220u, 12u); /* excluded target */
-    Write16(&bus, 0x7e1022u, 0xa5a5u);
-    Write16(&bus, 0x7e1122u, 0x5a5au);
+    for (unsigned slot = 0u; slot < 6u; ++slot) {
+        const uint16_t record = (uint16_t)(0x1000u + slot * 0x0100u);
+        Write16(&bus, 0x7e0a80u + 2u * slot, record);
+        Write16(&bus, 0x7e0000u + record + 0x20u,
+                (uint16_t)(0x0100u + slot));
+        Write16(&bus, 0x7e0000u + record + 0x22u,
+                (uint16_t)(0xa500u + slot));
+    }
     const Lufia2ExecutionResult result =
         Lufia2BattleScriptWithChildren(&memory, &cpu, NULL, NULL);
-    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+    int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x85b482u && Read16(&bus, 0x7e1020u) == 0x1234u &&
-        Read16(&bus, 0x7e1120u) == 0x1234u &&
-        Read16(&bus, 0x7e1220u) == 12u &&
-        Read16(&bus, 0x7e1022u) == 0xa5a5u &&
-        Read16(&bus, 0x7e1122u) == 0x5a5au &&
         Read16(&bus, 0x7e00bbu) == 0x8004u &&
         Read(&bus, 0x7e00bdu) == 0x96u && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
         cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    for (unsigned slot = 0u; slot < 6u; ++slot) {
+        const uint32_t record = 0x7e0000u + 0x1000u + slot * 0x0100u;
+        const uint16_t expected = (target_mask & (uint8_t)(1u << slot))
+            ? 0x1234u : (uint16_t)(0x0100u + slot);
+        ok = ok && Read16(&bus, record + 0x20u) == expected &&
+            Read16(&bus, record + 0x22u) == (uint16_t)(0xa500u + slot);
+    }
     if (!ok) {
         fprintf(stderr,
-            "battle VM WRITE_TARGET_STAT failed: flow=%u pc=$%06X targets=$%04X/$%04X/$%04X cursor=$%04X\n",
-            result.flow, result.pc, Read16(&bus, 0x7e1020u),
-            Read16(&bus, 0x7e1120u), Read16(&bus, 0x7e1220u),
-            Read16(&bus, 0x7e00bbu));
+            "battle VM WRITE_TARGET_STAT failed: mask=$%02X flow=%u pc=$%06X slot0=$%04X slot5=$%04X cursor=$%04X\n",
+            target_mask, result.flow, result.pc, Read16(&bus, 0x7e1020u),
+            Read16(&bus, 0x7e1520u), Read16(&bus, 0x7e00bbu));
     }
     free(bus.bytes);
     return ok;
@@ -1738,7 +1740,7 @@ int main(void) {
     passed += (unsigned)RunAverageActorStatCase(0x13u, 0x00u, 0u, 10u, 11u, 0u, 1);
     passed += (unsigned)RunAverageActorStatCase(0x15u, 0x01u, 0u, 10u, 11u, 10u, 0);
     passed += (unsigned)RunAverageActorStatCase(0x15u, 0x02u, 1u, 10u, 11u, 11u, 0);
-    passed += (unsigned)RunWriteTargetStatCase();
+    passed += (unsigned)RunWriteTargetStatCase(0x2du);
     passed += (unsigned)RunEndFF();
     passed += (unsigned)RunUnsignedDivideCase(20u, 3u, 6u);
     passed += (unsigned)RunUnsignedDivideCase(65535u, 1u, 65535u);
