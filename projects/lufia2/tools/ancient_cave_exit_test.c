@@ -17,8 +17,9 @@ typedef struct TestBus {
 typedef struct ChildTrace {
     TestBus *bus;
     uint32_t targets[8];
-    uint8_t quantities[4];
+    uint8_t quantities[256];
     unsigned item_calls;
+    unsigned special_calls;
     unsigned count;
 } ChildTrace;
 
@@ -79,11 +80,15 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildTrace *trace = (ChildTrace *)context;
     (void)site;
-    if (frame_size != 3u || trace->count >= 8u)
+    if (frame_size != 3u || trace->count >= 512u)
         return 0u;
-    trace->targets[trace->count++] = target;
+    if (trace->count < 8u)
+        trace->targets[trace->count] = target;
+    ++trace->count;
+    if (target == 0x80be1au)
+        ++trace->special_calls;
     if (target == 0x82e746u && trace->bus->bytes[0x7e0030u] == 4u) {
-        if (trace->item_calls >= 4u) return 0u;
+        if (trace->item_calls >= 256u) return 0u;
         trace->quantities[trace->item_calls++] = trace->bus->bytes[0x7e09cdu];
     }
     cpu->stack = (uint16_t)(cpu->stack + frame_size);
@@ -94,7 +99,9 @@ int main(void) {
     TestBus bus = {0};
     Lufia2Memory memory;
     Lufia2CpuState cpu;
-    ChildTrace trace = {&bus, {0u}, {0u}, 0u, 0u};
+    ChildTrace trace;
+    memset(&trace, 0, sizeof trace);
+    trace.bus = &bus;
     bus.bytes = (uint8_t *)calloc(BUS_SIZE, 1u);
     if (!bus.bytes) return 2;
     memory = (Lufia2Memory){Read, Write, &bus, NULL, NULL};
@@ -150,7 +157,8 @@ int main(void) {
     memset(bus.bytes, 0, BUS_SIZE);
     bus.wram_port_low = 0u;
     bus.wram_port_high = 0u;
-    trace = (ChildTrace){&bus, {0u}, {0u}, 0u, 0u};
+    memset(&trace, 0, sizeof trace);
+    trace.bus = &bus;
     memset(&cpu, 0, sizeof cpu);
     cpu.stack = 0x1ff0u;
     cpu.program_bank = 0x84u;
@@ -193,6 +201,51 @@ int main(void) {
         return 1;
     }
     puts("ancient cave exit carry-item checks: 1 passed (blue-item scan, doubled byte count, quantity floor, restore and child order)");
+
+    memset(bus.bytes, 0, BUS_SIZE);
+    bus.wram_port_low = 0u;
+    bus.wram_port_high = 0u;
+    memset(&trace, 0, sizeof trace);
+    trace.bus = &bus;
+    memset(&cpu, 0, sizeof cpu);
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x84u;
+    cpu.data_bank = 0x7eu;
+    cpu.accumulator_is_8_bit = 1u;
+    bus.bytes[SNAPSHOT_TABLE] = 0xffu;
+    bus.bytes[SNAPSHOT_TABLE + 1u] = 0xffu;
+    bus.bytes[WRAM_ANCIENT_CAVE_INVENTORY_MODE] = 0u;
+    for (unsigned i = 0u; i < 9u; ++i) {
+        bus.bytes[0x91ffcau + 2u * i] = 0xffu;
+        bus.bytes[0x91ffcau + 2u * i + 1u] = 1u;
+    }
+    for (unsigned i = 0u; i < 41u; ++i) {
+        bus.bytes[0x94eea0u + 2u * i] = 0xffu;
+        bus.bytes[0x94eea0u + 2u * i + 1u] = 1u;
+    }
+    bus.bytes[0x91ffcau] = 1u;
+    bus.bytes[0x91ffcau + 1u] = 0u;
+    bus.bytes[0x94eea0u] = 1u;
+    bus.bytes[0x94eea0u + 1u] = 0u;
+    for (unsigned i = 0u; i < 96u; ++i)
+        bus.bytes[0x7e0a8du + 2u * i] = 1u;
+
+    const Lufia2ExecutionResult overflow_result =
+        Lufia2AncientCaveExit(&memory, &cpu, Child, &trace);
+    ok = overflow_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        overflow_result.pc == 0x848af3u && trace.special_calls == 96u &&
+        trace.item_calls == 64u && bus.bytes[WRAM_ANCIENT_CAVE_CARRY_COUNT] == 128u &&
+        cpu.stack == 0x1ff0u && cpu.data_bank == 0x84u;
+    if (!ok) {
+        fprintf(stderr, "Cave exit count-wrap checks failed: flow=%u pc=$%06x special=%u returned=%u stored_count=%u children=%u S=$%04x DBR=$%02x\n",
+                (unsigned)overflow_result.flow, overflow_result.pc,
+                trace.special_calls, trace.item_calls,
+                bus.bytes[WRAM_ANCIENT_CAVE_CARRY_COUNT], trace.count,
+                cpu.stack, cpu.data_bank);
+        free(bus.bytes);
+        return 1;
+    }
+    puts("ancient cave exit count-wrap checks: 1 passed (synthetic overlapping lookup entries: 192 collected, 128 byte-count after 8-bit doubling, 64 returned)");
     free(bus.bytes);
     return 0;
 }
