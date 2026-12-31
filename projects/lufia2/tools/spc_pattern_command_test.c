@@ -467,6 +467,29 @@ int main(void) {
                        vars->echo_phase_flags == 0x84u && vars->track_flags[0] == 0x83u,
                        "extended no-op commands consume operands without state changes");
 
+    settings->echo_delay = 0x44u;
+    settings->echo_feedback = 0x55u;
+    vars->echo_phase_flags = 0x84u;
+    vars->track_flags[0] = 0x83u;
+    state.dsp[0x0du] = 0x66u;
+    const uint8_t invalid_extended[] = {31u, 32u, 0xffu};
+    for (unsigned i = 0; i < sizeof(invalid_extended); ++i) {
+        const uint8_t cursor = (uint8_t)(0xd6u + i * 5u);
+        tracks->pattern_lo[0] = cursor;
+        vars->track_wait[0] = 0u;
+        WriteExtendedWait(aram, pattern, 182u + i * 5u,
+                          invalid_extended[i], (uint8_t)(0xa0u + i));
+        SpcProcessTrackEvents(&driver, 0);
+        failures |= !Check(tracks->pattern_lo[0] == (uint8_t)(cursor + 5u) &&
+                           vars->track_wait[0] == 1u,
+                           "out-of-range extended command consumes its operand and next wait");
+        failures |= !Check(settings->echo_delay == 0x44u &&
+                           settings->echo_feedback == 0x55u &&
+                           vars->echo_phase_flags == 0x84u &&
+                           vars->track_flags[0] == 0x83u && state.dsp[0x0du] == 0x66u,
+                           "out-of-range extended command leaves checked state unchanged");
+    }
+
     if (failures) {
         fprintf(stderr, "SPC pattern-command checks: %u with failures\n", checks);
         return 1;

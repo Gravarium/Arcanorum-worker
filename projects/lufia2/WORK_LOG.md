@@ -3005,3 +3005,8 @@ Added actual-parser fixtures for `$FF` subcommands 13–20. They check master-sc
 ## SPC modulation and phase-inversion commands
 
 Extended parser fixtures cover `$FF` subcommands 21–30 and the no-op routes 5–7. Checks confirm raw tremolo/vibrato depth and speed stores, independent left/right track inversion bits, independent left/right echo inversion bits, preservation of unrelated flags, and no-op operand consumption without state changes. The focused SPC command harness passes 49 checks; the complete strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). All are synthetic command-stream/state tests, not authored-song or PCM validation.
+
+
+## SPC extended-command bounds
+
+Added boundary fixtures for `$FF` subcommand values `$1F`, `$20`, and `$FF`. Since the native parser dispatches only values below `EXT_COUNT` (`$1F`), these values skip the command switch while still advancing three bytes and continuing through the next wait command. Tests verify unchanged echo, phase/track flags, and feedback DSP state. Focused SPC pattern-command checks now pass 55; the full strict-warning aggregate passes 178 direct C harnesses + 3 dedicated runners + 1 resource-codec smoke program (182 total). This establishes source behavior for the tested boundary values only, not authored stream presence.
