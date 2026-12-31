@@ -2869,3 +2869,8 @@ Added `tools/spc_sample_upload_receiver_test.c` to execute `Lufia2SpcDriverRun` 
 ## Host/SPC sample upload integration harness
 
 Added `tools/sound_sample_upload_end_to_end_test.c`. It calls the actual host `Lufia2UploadSoundResourceSlot`, header sender, payload sender, and wait routine, coupled to actual `Lufia2SpcDriverRun` with shared synthetic CPU/SPC ports. The fixture passes a synthetic bank-$98 table record, 8-byte header, and 4-byte sample payload; it verifies instrument/directory allocation, payload placement, all three handshakes, completion, and host stack restoration. The SPC startup queue is cleared to isolate the resource command, and the source bytes are synthetic. The full strict-warning aggregate now passes 158 C harnesses plus resource smoke (159 C programs total).
+
+
+## SPC startup handshake harness
+
+Added `tools/spc_startup_handshake_test.c` to execute the actual queued startup path in `Lufia2SpcDriverRun`. With a synthetic reset-table terminator and 15 synthetic tempo ticks, six checks pass for DSP-reset progression, `$AB/$CD` signature, `$67/$89` host reply, effect timer enable, `$CD/$EF` acknowledgement, and transition to idle after port clear. It does not execute the host boot-block uploader or verify SPC firmware/timing. The strict-warning aggregate now passes 159 harnesses plus resource smoke (160 C programs total).
