@@ -2888,3 +2888,7 @@ Added `tools/sound_boot_upload_integration.c` with a dedicated runner. It calls 
 ## External map-logic reference boundary
 
 Read the public `verdite-project/lufia-2-disasm` docs for map logic, logic commands, and narrative scripts. They identify separate VMs and document 146/242 maps with puzzle/map-logic programs (13,162 commands), separately from 1,322 scripts plus 242 entry scripts (28,736 commands). Added `research/external-map-logic-reference.md` and linked it from project state. These are external-doc claims, not locally verified against raw ROM bytes. This does not resolve the local `$80:E5A4` pointer table or its 17 unannotated event IDs; the exact USA ROM remains absent. No ROM or game assets were downloaded.
+
+## Local map-logic source inventory
+
+Searched the pinned decomp source and archive for a dedicated map-logic/puzzle VM, table, and handler implementation. No named module/table surfaced in the bounded search; the local `$80:CBAE` hit is an event-slot timer boundary comment. Recorded the source-coverage gap and exact reproduction commands in `research/external-map-logic-reference.md` and `PROJECT_STATE.md`. This is not proof that shared code contains no overlapping behavior. No implementation was invented without ROM-backed command IDs or map programs.

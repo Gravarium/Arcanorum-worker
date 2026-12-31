@@ -13,6 +13,15 @@ The map-logic command page describes one-byte command operands and two-byte labe
 
 This VM is distinct from the local report's `$80:E5A4` field-event opcode dispatch. Therefore its command counts and opcode definitions do not fill the missing `$E5A4` pointer payload and cannot be joined to the 17 unannotated event IDs. The external docs do provide a clear next comparison target: compare each interpreter's entry/exit and state conventions with the pinned native source, then reconcile map-logic handler definitions and generated per-map programs if the exact source material becomes available.
 
+An additional local-source search found no map-logic interpreter module or command-table implementation in the pinned `lib/lufia2-decomp/src` tree; `$80:CBAE` appears in an internal comment as the event-slot timer boundary. The available local project therefore does not currently implement or expose this map-logic VM as a separately named subsystem. Reproduce this bounded inventory check with:
+
+```sh
+rg -ni 'map.?logic|riddle|puzzle interpreter|door.*switch' projects/lufia2 --glob '!upstream/**'
+rg -n 'CBAE|EA5B|logic' projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src
+```
+
+This establishes a local source/documentation gap, not proof that every map-logic behavior is absent from all runtime code: shared or partially reconstructed code may still overlap it.
+
 ## Provenance and limits
 
 Read-only public documentation fetched from:
@@ -25,6 +34,6 @@ The repository README identifies its work as a WIP ca65 disassembly that can reb
 
 ## Next work
 
-1. Inspect local map-logic interpreter source and compare control-flow/state contracts with the external command reference.
-2. Audit whether any checked-in local map logic source/data can support reproducible per-command coverage without the ROM.
+1. Determine whether any generic event handlers cover map-logic behavior despite the missing dedicated module.
+2. Audit whether checked-in local source/data can support reproducible per-command coverage without the ROM.
 3. Keep `$E5A4` unresolved until its actual pointer words or a verified ROM-derived table become available.
