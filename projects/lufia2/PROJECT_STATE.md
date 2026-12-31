@@ -2,7 +2,7 @@
 
 ## Latest reference audit
 
-Correction from external disassembly comparison: the `$80:E5A4` table modeled locally under `EventScriptOpcode` is identified by `verdite-project/lufia-2-disasm` as the map-logic `LogicCommandTable`; its command IDs now resolve across all 191 `$00..$BE` slots, including the prior 17 comment gaps. The local source name does not prove narrative-script semantics. Exact table pointer words, local handler-target joins for those 17 IDs, and per-map runtime reachability remain unverified because the exact ROM is absent. See [the reconciliation report](research/external-map-logic-reference.md).
+Correction from external disassembly comparison: the `$80:E5A4` table modeled locally under `EventScriptOpcode` is identified by `verdite-project/lufia-2-disasm` as the map-logic `LogicCommandTable`; its command IDs now resolve across all 191 `$00..$BE` slots, including the prior 17 comment gaps. Seven IDs have strong semantic matches to local handlers; ten map-placement/copy commands are only joined at handler-family level. Exact table pointer words and per-map runtime reachability remain unverified because the exact ROM is absent. Details: [command ID reconciliation](research/external-map-logic-reference.md) and [semantic crosswalk](research/map-logic-command-handler-crosswalk.md).
 
 ## Latest bounded work
 
