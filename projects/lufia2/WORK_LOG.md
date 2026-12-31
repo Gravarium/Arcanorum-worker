@@ -1,5 +1,9 @@
 # Work log
 
+## Default initializer fixture-boundary diagnosis
+
+Revisited the temporary initializer trace. The WRAM stack-address writes came from `MemberRecordByte` during identity restoration; the synthetic harness initializes the lookup-pointer table but leaves returned member-source bytes zero-filled. Because the identity decoder scans until `$FF`, the missing source terminator is now the leading explanation for the oversized destination-field writes. This remains a fixture-defect hypothesis: the trace did not capture dynamic source/field offsets, and no original ROM is available. Updated the save/load report and project state; next step is a minimally terminated synthetic source payload plus exact argument capture. No production code changed and no test was rerun in this documentation-only update.
+
 ## Default initializer register-boundary follow-up
 
 Instrumented temporary copies of `default_records_initialize_test.c` while checking whether actual `$81:EC56` can be composed into the `$85:C60E` restore harness. With the synthetic fixture entering DBR `$7E`, the current helper reaches its first bounded tail-service callback at DBR `$FF` (S returns to `$1FF0`); the standalone harness does not assert this register postcondition. The tail services are stubs and the exact ROM is unavailable, so this is recorded as a current helper/fixture observation, not an original-game guarantee. The parent integration attempt was reverted after its route expectations failed. Added the open register/stack boundary to `research/save-load-erase-menu-flow.md`; further work must localize the writes before treating the value as correct.
