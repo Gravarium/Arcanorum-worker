@@ -1,5 +1,9 @@
 # Work log
 
+## Full strict-warning aggregate after actor sweep
+
+Re-ran `tools/run_synthetic_c_harnesses.py` against the existing decomp/resource libraries after expanding the field actor capacity helper test. All 148 C harnesses and the resource-codec smoke passed (149 programs total). In particular, `field_actor_capacity_alias_test.c` passes 651 checks in the aggregate. Updated the latest workspace validation lines; no ROM runtime comparison was performed.
+
 ## Field actor capacity helper sweep
 
 Expanded `field_actor_capacity_alias_test.c` from destination-40 examples to all 64 destination values 0–63 for both `Lufia2FieldRestoreSessionActor` and `Lufia2FieldRestoreReservedActor`. The strict C11 warnings-as-errors compile and run passed 651 checks total, including all source/destination mask and sprite writes for normal actors and reserved `$FD` identity/sprite/tile/state effects. This covers the helper destination arithmetic across the entire descriptor-index range but does not execute `InstallSessionActors` or identify any authored map population.

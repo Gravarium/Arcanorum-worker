@@ -2,7 +2,7 @@
 
 ## Latest bounded work
 
-Current workspace verification: the strict-warning aggregate was rerun at commit `6b93269`; all 148 C harnesses and the resource-codec smoke program passed (149 programs total). The focused region-search harness has 65,539 checks, leader occupancy 1,285, and field opcode `$85` 691. These are synthetic/source-execution checks, not ROM-runtime comparisons. The exact US ROM is not present in this workspace.
+Current workspace verification: the strict-warning aggregate was rerun at commit `60e7d60`; all 148 C harnesses and the resource-codec smoke program passed (149 programs total), including the 651-case field actor capacity sweep. The region-search harness has 65,539 checks, leader occupancy 1,285, and field opcode `$85` 691. These are synthetic/source-execution checks, not ROM-runtime comparisons. The exact US ROM is not present in this workspace.
 
 - Field actor capacity follow-up: `field_actor_capacity_alias_test.c` now sweeps destination indices 0–63 through actual normal and reserved actor-restore helpers. The strict C11 warnings-as-errors build/run passes 651 checks, covering the valid array range and all helper alias destinations through the 63-entry source scan. It does not run the complete descriptor scanner or prove authored scenes exceed 40 actors.
 
