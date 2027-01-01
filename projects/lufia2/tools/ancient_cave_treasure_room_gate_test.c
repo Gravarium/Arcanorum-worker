@@ -113,7 +113,87 @@ static int CheckSuccess(Bus *bus, const Lufia2Memory *memory) {
                 bus->bytes[0x7f0000u | CAVE_TREASURE_CELL],
                 bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT],
                 bus->bytes[0x7f0000u | CAVE_CHEST_COUNT], bus->bytes[RANDOM_INDEX]);
+        for (unsigned i = 0u; i < bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT]; ++i) fprintf(stderr, " O%u=(%u,%u) size=%u\n", i, bus->bytes[0x7f0000u | (CAVE_OBJECT_COLUMNS+i)], bus->bytes[0x7f0000u | (CAVE_OBJECT_ROWS+i)], bus->bytes[0x7f0000u | (CAVE_OBJECT_SIZES+i)]);
+        for (unsigned i = 0u; i < bus->bytes[0x7f0000u | CAVE_CHEST_COUNT]; ++i) fprintf(stderr, " C%u=(%u,%u)\n", i, bus->bytes[0x7f0000u | (CAVE_CHEST_COLUMNS+i)], bus->bytes[0x7f0000u | (CAVE_CHEST_ROWS+i)]);
         return 0;
+    }
+    return 1;
+}
+
+static int CheckMaximumSuccess(Bus *bus, const Lufia2Memory *memory) {
+    static const uint8_t column_steps[4] = {0u, 2u, 4u, 6u};
+    static const uint8_t row_steps[4] = {0u, 2u, 4u, 6u};
+    static const uint8_t chest_column_raw[4] = {0u, 74u, 147u, 220u};
+    static const uint8_t chest_row_raw[2] = {0u, 86u};
+    uint8_t draws[44] = {0u};
+    unsigned draw_count = 0u;
+
+    draws[draw_count++] = 0u; /* treasure-room odds */
+    draws[draw_count++] = 0u; /* candidate-cell odds */
+    for (unsigned object = 0u; object < CAVE_TREASURE_OBJECTS; ++object) {
+        draws[draw_count++] = (uint8_t)(column_steps[object % 4u] * 32u);
+        draws[draw_count++] = (uint8_t)(row_steps[object / 4u] * 32u);
+    }
+    for (unsigned chest = 0u; chest < CAVE_TREASURE_CHESTS; ++chest) {
+        draws[draw_count++] = chest_column_raw[chest % 4u];
+        draws[draw_count++] = chest_row_raw[chest / 4u];
+    }
+    if (draw_count != sizeof(draws)) return 0;
+
+    memset(bus->bytes, 0, BUS_SIZE);
+    bus->m7a = 0u;
+    bus->m7b = 0u;
+    bus->m7a_high_next = false;
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7fu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x11u)] = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x12u)] = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x21u)] = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x22u)] = 1u;
+    bus->bytes[0x7f0000u | CAVE_FLOOR] = 1u;
+    bus->bytes[0x7f0000u | CAVE_START_COLUMN] = 0x70u;
+    bus->bytes[0x7f0000u | CAVE_START_ROW] = 0x70u;
+    bus->bytes[0x7f0000u | CAVE_STAIR_COLUMN] = 0x90u;
+    bus->bytes[0x7f0000u | CAVE_STAIR_ROW] = 0x90u;
+    bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT] = 20u;
+    for (unsigned object = 0u; object < 20u; ++object) {
+        bus->bytes[0x7f0000u | (CAVE_OBJECT_COLUMNS + object)] =
+            (uint8_t)(100u + object);
+        bus->bytes[0x7f0000u | (CAVE_OBJECT_ROWS + object)] = 100u;
+    }
+    for (unsigned index = 0u; index < draw_count; ++index)
+        bus->bytes[RANDOM_TABLE + index + 1u] = draws[index];
+    bus->bytes[RANDOM_INDEX] = 0u;
+
+    CaveTreasureRoom(memory, &cpu);
+
+    if (bus->bytes[0x7f0000u | CAVE_TREASURE_CELL] != 0x11u ||
+        bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT] != 20u ||
+        bus->bytes[0x7f0000u | CAVE_CHEST_COUNT] != CAVE_TREASURE_CHESTS ||
+        bus->bytes[RANDOM_INDEX] != sizeof(draws) || cpu.stack != 0x1ff0u ||
+        cpu.program_bank != 0x83u || cpu.data_bank != 0x7fu) {
+        fprintf(stderr, "maximum treasure fixture mismatch: cell=$%02X objects=%u chests=%u RNG=%u\n",
+                bus->bytes[0x7f0000u | CAVE_TREASURE_CELL],
+                bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT],
+                bus->bytes[0x7f0000u | CAVE_CHEST_COUNT], bus->bytes[RANDOM_INDEX]);
+        for (unsigned i = 0u; i < bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT]; ++i) fprintf(stderr, " O%u=(%u,%u) size=%u\n", i, bus->bytes[0x7f0000u | (CAVE_OBJECT_COLUMNS+i)], bus->bytes[0x7f0000u | (CAVE_OBJECT_ROWS+i)], bus->bytes[0x7f0000u | (CAVE_OBJECT_SIZES+i)]);
+        for (unsigned i = 0u; i < bus->bytes[0x7f0000u | CAVE_CHEST_COUNT]; ++i) fprintf(stderr, " C%u=(%u,%u)\n", i, bus->bytes[0x7f0000u | (CAVE_CHEST_COLUMNS+i)], bus->bytes[0x7f0000u | (CAVE_CHEST_ROWS+i)]);
+        return 0;
+    }
+    for (unsigned chest = 0u; chest < CAVE_TREASURE_CHESTS; ++chest) {
+        const uint8_t expected_column = (uint8_t)(8u + (chest % 4u) * 2u);
+        const uint8_t expected_row = (uint8_t)(4u + (chest / 4u) * 2u);
+        if (bus->bytes[0x7f0000u | (CAVE_CHEST_COLUMNS + chest)] != expected_column ||
+            bus->bytes[0x7f0000u | (CAVE_CHEST_ROWS + chest)] != expected_row) {
+            fprintf(stderr, "chest placement mismatch at %u: got=(%u,%u) expected=(%u,%u)\n",
+                    chest, bus->bytes[0x7f0000u | (CAVE_CHEST_COLUMNS + chest)],
+                    bus->bytes[0x7f0000u | (CAVE_CHEST_ROWS + chest)], expected_column,
+                    expected_row);
+            return 0;
+        }
     }
     return 1;
 }
@@ -133,8 +213,10 @@ int main(void) {
     ++checks; /* Candidate roll fails after finding the synthetic square. */
     if (!CheckSuccess(&bus, &memory)) goto fail;
     ++checks;
+    if (!CheckMaximumSuccess(&bus, &memory)) goto fail;
+    ++checks;
 
-    printf("ancient cave treasure-room: %u checks passed (three gates/failures plus successful synthetic 2x2 room with object/chest placement)\n",
+    printf("ancient cave treasure-room: %u cases passed (three gates/failures; successful one-object fixture and capacity-capped eight-chest placement)\n",
            checks);
     free(bus.bytes);
     return 0;
