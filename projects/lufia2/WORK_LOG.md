@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Trace scene object-list sentinel
 
-Added a strict-warning synthetic harness for `$80:F058`. It confirms both `SceneTestObjectUsesTiles` masks, the false path, tileset resource/destination, VRAM `$4000` DMA setup, a direct `$FF` slot exit, and a non-graphics record skipped by 10 bytes to the next `$FF`; DBR/stack return is checked in both list cases. Graphics-positive record assembly and metatile composition remain open.
+Added a strict-warning synthetic harness for `$80:F058` and `AssembleReadRecord`. Five width/height pairs confirm the byte-wrapped shape formula `(height-1) | (2*(width-1))`, dimensions, and slot-count lookup; additional checks cover both tile-use masks, tileset DMA, `$FF` end, and 10-byte non-graphics skip. DBR/stack return is checked. Graphics-positive record assembly and metatile composition remain open.
 
 ## 2027-01-01 — Exercise scene-graphics selectors
 

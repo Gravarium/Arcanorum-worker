@@ -48,6 +48,46 @@ int main(void) {
     bus.memory = &memory;
 
     static const struct {
+        uint8_t width;
+        uint8_t height;
+    } shape_cases[] = {
+        {1u, 1u}, {3u, 2u}, {0u, 1u}, {1u, 0u}, {0u, 0u},
+    };
+    for (unsigned i = 0u; i < sizeof(shape_cases) / sizeof(shape_cases[0]); ++i) {
+        const uint8_t width_minus_one = (uint8_t)(shape_cases[i].width - 1u);
+        const uint8_t height_minus_one = (uint8_t)(shape_cases[i].height - 1u);
+        const uint8_t width_bits = (uint8_t)(width_minus_one << 1u);
+        const uint8_t shape = (uint8_t)(height_minus_one | width_bits);
+        const uint8_t slot = 3u;
+        bus.bytes[0x7ef000u] = slot;
+        bus.bytes[0x7ef004u] = shape_cases[i].width;
+        bus.bytes[0x7ef005u] = shape_cases[i].height;
+        bus.bytes[OBJECT_SPRITE_SLOT_COUNTS + shape] = (uint8_t)(0x80u | shape);
+        Lufia2CpuState probe = {0};
+        probe.program_bank = 0x80u;
+        probe.data_bank = 0x7eu;
+        probe.stack = 0x1ff0u;
+        probe.accumulator_is_8_bit = 1u;
+        probe.index_is_8_bit = 0u;
+        probe.y = 0u;
+        AssembleReadRecord(&memory, &probe);
+        if (bus.bytes[WRAM_FIELD_OBJECT_GRAPHICS_SHAPE + slot] != shape ||
+            bus.bytes[0xa3u] != shape_cases[i].width || bus.bytes[0xa4u] != 0u ||
+            bus.bytes[0xa5u] != shape_cases[i].height || bus.bytes[0xa6u] != 0u ||
+            probe.accumulator != (uint8_t)(0x80u | shape) ||
+            probe.stack != 0x1feeu || probe.y != 0u) {
+            fprintf(stderr, "FAIL sprite shape %u: w=%u h=%u expected=%02x "
+                    "stored=%02x dimensions=%02x%02x/%02x%02x A=%02x S=%04x\n",
+                    i, shape_cases[i].width, shape_cases[i].height, shape,
+                    bus.bytes[WRAM_FIELD_OBJECT_GRAPHICS_SHAPE + slot],
+                    bus.bytes[0xa4u], bus.bytes[0xa3u], bus.bytes[0xa6u],
+                    bus.bytes[0xa5u], probe.accumulator, probe.stack);
+            free(bus.bytes);
+            return 1;
+        }
+    }
+
+    static const struct {
         uint8_t flags_a;
         uint8_t flags_b;
         uint8_t uses_tiles;
@@ -127,6 +167,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 6 passed (tile-flag gate, sentinel, non-graphics 10-byte skip; DBR/stack restored)");
+    puts("scene object-list checks: 11 passed (five sprite shapes, tile-flag gate, sentinel, non-graphics 10-byte skip)");
     return 0;
 }

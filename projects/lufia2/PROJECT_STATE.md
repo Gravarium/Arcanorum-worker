@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Extended `field_scene_graphics_object_list_test.c` to six checks. Four directly run `SceneTestObjectUsesTiles` for both false bits and each positive mask path (`+$07 & $0C`, then conditional `+$08 & $08`). Two full list paths verify tileset load/DMA, direct `$FF` termination, and a non-graphics record skipped by 10 bytes to the next sentinel at `$80:F1EE`; DBR/stack restore in both. The full aggregate passes 258 direct harnesses + 11 dedicated runners + 1 resource-codec smoke (270 programs). Graphics-positive assembly remains open.
+Extended `field_scene_graphics_object_list_test.c` to eleven checks. Five call `AssembleReadRecord` for width/height shape values including byte-underflow cases, verify the shape index `(height-1) | (2*(width-1))`, dimensions and sprite-count table lookup. Four directly exercise tile-use flag masks `$0C/$08`; two full list paths verify tileset load/DMA, direct `$FF` termination, and 10-byte non-graphics skip to `$80:F1EE`, with DBR/stack restoration. The full aggregate passes 258 direct harnesses + 11 dedicated runners + 1 resource-codec smoke (270 programs). Graphics-positive assembly remains open.
 
 ## Current continuation — 2027-01-01
 
