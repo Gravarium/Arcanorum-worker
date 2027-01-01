@@ -87,10 +87,10 @@ Upstream decomp status records historical routine-level original-ROM comparisons
 
 ## Next bounded work
 
-1. Extract the table schemas and all seven capsule records/forms with addresses and lengths, then compare them to an exact ROM.
-2. Trace the full feeding caller from inventory selection through item consumption, food meter, growth/level-up, and save packing.
-3. Build a deterministic fixture matrix over form, level, experience carry, food categories, ability flags, and save bit packing.
-4. Map battle action/effect behavior separately from menu and growth logic.
+1. Compare the bounded seven-ID table schemas and authored values against the exact US ROM; that binary is still absent from the workspace.
+2. The source call-order trace from item selection through item removal, tier handling, meter application, form threshold, and save path is complete. The all-seven-ID special-food fixture and the ordinary particle-animation pipeline fixture now cover two concrete slices.
+3. Continue the deterministic matrix with the ordinary `Lufia2CapsuleFeedItem` caller: tier-boundary selection, packed item counter, meter saturation, and the `$20` form-advance handoff. Current animation tests use synthetic amounts/tables and do not establish reachable retail values.
+4. Continue the separate battle-side Capsule audit across actor selection, active Capsule pointer setup, effect/result presentation, learned skills, and save-state handoff; authored records remain ROM-dependent.
 
 ## Feeding caller and inventory/threshold state
 
@@ -169,3 +169,7 @@ The source-defined ordinary feeding continuation is now joined across `$82:C683`
 5. After the accepted-food animation returns, `$82:C758`/`$82:C784` refresh the menu path, `$82:C492` resolves the selected Capsule's meter byte, and the caller checks for exact equality with `$20`. Only that equality takes `$82:C78E` (advance form) followed by child `$82:D13A`; the cursor-reset child at `$82:C5A2` follows. This proves the source-level check order but does not prove frame-by-frame timing or that a user sees the form advance on the same frame as the final particle.
 
 This closes the earlier static call-order gap between tier acceptance, food-message/particle calls, meter cap, and the form-threshold check. It does not establish table contents, all menu-state reachability, original string/effect output, or runtime equivalence. Evidence is the pinned `capsule_feed_actions.c`, `capsule_feeding.c`, and `capsule_feed_particles.c`; no new ROM/runtime fixture or test was run for this trace.
+
+### Ordinary food animation pipeline fixture
+
+`tools/capsule_food_animation_pipeline_test.c` composes actual `$82:CB10` (`Lufia2CapsuleAnimateFood`), `$82:CB8C` (`Lufia2CapsuleStepFoodParticles`), `$82:CBAF` (`Lufia2CapsuleApplyFoodUnit`), and `$82:C492` (meter-address resolution). Fifty-five fixtures cover staged amounts 0–10 against initial meters `$00,$08,$10,$18,$20`. They check the particle count `min(4*amount+4,$20)`, the odd-count food-unit applications, amount depletion, meter saturation, four tail particle-step calls, the four frame-wait calls inside each step, and child/CPU return state. Sprite spawn and frame-advance children are controlled stubs, and all values are synthetic. This establishes source loop counts and state changes, not original visual timing or authored food amounts.

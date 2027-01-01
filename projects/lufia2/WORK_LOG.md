@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Integrate ordinary Capsule food animation
+
+Added `capsule_food_animation_pipeline_test.c` to compose actual `$82:CB10` food animation, `$82:CB8C` particle stepping, `$82:CBAF` unit application, and `$82:C492` meter-address resolution. Fifty-five cases cover staged amounts 0–10 against five initial meter values from `$00` through `$20`; checks include the capped `4*amount+4` particle count, odd-count applications, amount depletion, meter saturation, four post-loop steps, nested frame-wait call counts, and CPU return state. Sprite spawn and frame advancement are controlled children. Focused strict-warning compile/run passes, and the refreshed full strict-warning aggregate passes 206 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (210 total). No authored ROM values or rendered timing are established.
+
 ## 2027-01-01 — Exercise Capsule special-food form transitions
 
 Added `capsule_special_food_transition_test.c` for the actual `$82:CC58` special-food routine, composing the actual `$82:C482` status-address child with synthetic table and UI/inventory children. Twenty-one fixtures cover evolution, reversion, and mismatch for all seven IDs; they verify state-byte transitions (`$01→$09`, `$0D→$05`), selected-form output, exactly-once versus no item removal, child target/site/frame order, and stack restoration. The fixture revealed and corrects the report's `$8E:E4B6` indexing: the source indexes its one-byte reversion-form entries at `2*CapsuleID`, yielding seven populated source positions in a 14-byte span. This is a synthetic source check; the original table bytes and retail behavior remain unknown.
