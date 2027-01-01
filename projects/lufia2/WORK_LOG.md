@@ -3312,3 +3312,8 @@ Expanded `tools/world_map_vehicle_restore_test.c` to 65,536 runs through the act
 ## 2027-01-01 — Exhaust world-map scene-input alignment gate
 
 Added `tools/world_map_scene_input_gate_test.c` around `$86:96BC` with all 65,536 position-byte pairs. It confirms both low nibbles must equal 8 to continue; the centered fixture reaches the expected mode-0 child and off-center inputs return before it. Focused strict-warning test passes. This verifies source-level alignment gating only, not frame timing or retail input reachability.
+
+
+## 2027-01-01 — Exhaust maybe-read input map-mode gate
+
+Added `tools/world_map_maybe_input_gate_test.c` around `$86:9758`. All 256 map-mode bytes execute; values with bit 7 set skip `$86:9766`, while other values dispatch it. The harness verifies return PC, stack, DBR and width state. Strict-warning focused run passes. This establishes only the source bit gate, not the map-mode meaning or authored runtime states.
