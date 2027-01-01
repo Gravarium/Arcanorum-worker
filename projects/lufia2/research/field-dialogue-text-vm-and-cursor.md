@@ -1,5 +1,9 @@
 # Field dialogue text VM and cursor path
 
+### Text-state no-op dispatch
+
+The `$80:B33E` switch case returns handled without reading operands or writing memory. A source-inclusion harness covers all 256 accumulator low-byte values with varied legal CPU flags, DBR, X/Y and stack values; the full CPU-state struct remains unchanged and the bus write count stays zero. An unrecognized handler address returns false. This proves only the checked-in C dispatch contract, not which scripts use the branch.
+
 ### Text mosaic-transition state command
 
 The `$80:BA00` branch of `Lufia2TextExecuteStateCommand` consumes no script bytes and writes fixed values to five state bytes: `$F8` to `$7F:D0F2`, `$00` to `$7F:D0F3`, `$01` to `$7E:09AA`, `$00` to `$7E:0582`, and `$88` to `$7E:0581`. A source-inclusion harness checked all 256 initial-byte patterns and canaries around those destinations. This establishes the checked-in C behavior only. Battle transition code separately uses `$C4` for its fade-control write; the values are distinct and no equivalence is inferred. The visual transition, authored command bytes, and exact retail runtime path remain unverified.

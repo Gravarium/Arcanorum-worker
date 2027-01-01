@@ -1,3 +1,7 @@
+## 2027-01-02 — Verify text state no-op dispatch
+
+Added `text_state_noop_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:B33E`. All 256 accumulator low-byte patterns with varying legal CPU flags, DBR, X/Y and stack values preserve the complete CPU-state struct and produce zero bus writes; an unknown handler is rejected without writes. This is a dispatcher/source contract check and does not establish authored script usage. Focused strict-warning compile/run and full aggregate pass: 292 direct + 13 dedicated + 1 resource smoke = 306 C programs.
+
 ## 2027-01-01 — Verify text mosaic-transition state writes
 
 Added `text_mosaic_transition_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:BA00`. Across 256 initial-byte patterns, it confirms writes of `$F8` to `$7F:D0F2`, `$00` to `$7F:D0F3`, `$01` to mirrored `$7E:09AA`, `$00` to `$7E:0582`, and `$88` to `$7E:0581`; surrounding canaries and CPU/stack return state are checked. The handler consumes no script operands. The separately implemented battle transition uses a different fade-control constant (`$C4`), so `$88` is documented only as this handler's source value. These are synthetic source-model checks, not ROM runtime or visual parity. Full aggregate pending.

@@ -1,6 +1,8 @@
 ## Current continuation — 2027-01-01
 
-Added `text_mosaic_transition_test.c` for actual `$80:BA00`. A 256-pattern source harness confirms five fixed WRAM writes, surrounding canaries, and CPU/stack state. The text handler writes fade-control `$88`; the distinct battle-transition source writes `$C4`. Full aggregate passes: 291 direct + 13 dedicated + 1 resource smoke = 305 C programs.
+Added `text_state_noop_test.c` for `$80:B33E`: 256 valid CPU-state patterns preserve the full CPU struct and issue no bus writes; an unknown handler is rejected. Full aggregate passes: 292 direct + 13 dedicated + 1 resource smoke = 306 C programs. The configured `audit-linux-runtime-gl` PC-port build completed successfully.
+
+Previous continuation: `text_mosaic_transition_test.c` for actual `$80:BA00` confirms five fixed WRAM writes, surrounding canaries, and CPU/stack state across 256 initial-byte patterns. The text handler writes fade-control `$88`; the distinct battle-transition source writes `$C4`.
 
 Previous continuation: `text_layer_section_test.c` exhaustively covered all 16,777,216 selector/two-byte payload combinations at `$80:B67D`. It confirms first operand → X and writes to `$7F:D020 + X` and `+X+1`. The named array count is four, but this handler has no range guard; authored reachability of out-of-range values remains unknown.
 
