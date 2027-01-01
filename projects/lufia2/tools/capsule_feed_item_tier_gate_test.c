@@ -10,7 +10,9 @@ enum { BUS_SIZE = 1 << 24, CAPSULE_ID = 2u, ITEM_ID = 0x40u,
        ITEM_FIELDS = WRAM_RECORD_BUFFER + 0x0du,
        ITEM_VALUE = WRAM_RECORD_BUFFER + 0x12u,
        INVENTORY_SLOT = 3u, INVENTORY_SLOT_OFFSET = INVENTORY_SLOT * 2u,
-       INITIAL_ITEM_QUANTITY = 2u };
+       INITIAL_ITEM_QUANTITY = 2u, ITEM_POINTER_TABLE = 0x96cf69u,
+       ITEM_NAME_TABLE = 0x9ec7e8u, ITEM_RECORD_ADDRESS = 0x96d000u,
+       ITEM_RECORD_OFFSET = 0xd000u };
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
@@ -60,6 +62,8 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
     case 0x81f1c5u:
         if (site != 0x82fbfeu || frame_size != 3u) goto bad;
         state->selected_item = Read16((Bus *)state->memory->context, 0x7e0a06u);
+        result = Lufia2LoadItemRecord(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
         ++state->record_load;
         SimulateRtlFrame(state->memory, cpu);
         return 1u;
@@ -179,6 +183,22 @@ typedef struct Fixture {
     uint8_t reduction_amount;
 } Fixture;
 
+static void PrepareItemRecord(Bus *bus, const Fixture *fixture) {
+    static const uint8_t name[12] = {
+        'F', 'E', 'E', 'D', ' ', 'T', 'E', 'S', 'T', ' ', ' ', ' '
+    };
+    const uint32_t pointer = ITEM_POINTER_TABLE + 2u * ITEM_ID;
+    const uint32_t name_address = ITEM_NAME_TABLE + 12u * ITEM_ID;
+    const uint16_t record_pointer = (uint16_t)(ITEM_RECORD_OFFSET - 0xcf69u);
+    Write16(bus, pointer, record_pointer);
+    for (unsigned i = 0u; i < sizeof(name); ++i)
+        Write(bus, name_address + i, name[i]);
+    Write(bus, ITEM_RECORD_ADDRESS, 0u);
+    Write(bus, ITEM_RECORD_ADDRESS + 1u,
+          fixture->item_counter_gate ? 0x80u : 0u);
+    Write16(bus, ITEM_RECORD_ADDRESS + 5u, fixture->value);
+}
+
 static int RunCase(const Fixture *fixture) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -192,10 +212,7 @@ static int RunCase(const Fixture *fixture) {
     Write16(&bus, 0x7e0a06u, ITEM_ID);
     Write16(&bus, 0x7e0000u + WRAM_INVENTORY_PACKED_ITEMS + INVENTORY_SLOT_OFFSET,
             (uint16_t)(ITEM_ID | (INITIAL_ITEM_QUANTITY << 9u)));
-    Write(&bus, 0x7e0000u + ITEM_FIELDS, 0u);
-    Write(&bus, 0x7e0000u + ITEM_FIELDS + 1u,
-          fixture->item_counter_gate ? 0x80u : 0u);
-    Write16(&bus, 0x7e0000u + ITEM_VALUE, fixture->value);
+    PrepareItemRecord(&bus, fixture);
     Write16(&bus, 0x8ee4acu, 0x44u);
     static const uint16_t thresholds[] = {
         100u, 200u, 300u, 500u, 1000u, 2000u, 4000u, 8000u,
