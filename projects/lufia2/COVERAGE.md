@@ -65,7 +65,7 @@ Ancient Cave room-link deduplication: `ancient_cave_dedupe_links_test.c` execute
 
 Ancient Cave start/stairs: `ancient_cave_place_start_test.c` composes the actual cell-count, random-pick, coordinate, link-mark, stair-offset and cleanup helpers for a five-cell synthetic grid. It verifies distinct valid start/stair positions, destination coordinates, final marker bytes, the RNG cursor and CPU return state. One fixture only; authored floor output remains unverified.
 
-Ancient Cave treasure room: `ancient_cave_treasure_room_gate_test.c` covers the odds rejection, no-candidate scan, candidate-roll rejection, one accepted all-zero room, and a capacity-capped room that places all eight chests at distinct synthetic coordinates. Five cases exercise real object/chest helpers, sentinel and cleanup behavior, and RNG advancement; authored tables, the thirteen-object insertion loop to capacity, and retail floor distribution remain open.
+Ancient Cave treasure room: `ancient_cave_treasure_room_gate_test.c` covers three gate failures, one accepted all-zero room, the full 13-object insertion cap, and a separate object-capacity-capped room that places all eight chests at distinct synthetic coordinates. Six cases exercise real object/chest helpers, sentinel and cleanup behavior, and RNG advancement. The 13-object fixture consumes 57 draws, crosses the 55-byte random-table cycle, ends at index 2 and leaves seven chests in its synthetic layout; the separate 44-draw fixture reaches eight chests. Authored tables, generated-floor distribution and retail output remain unverified.
 
 ## Evidence categories
 
