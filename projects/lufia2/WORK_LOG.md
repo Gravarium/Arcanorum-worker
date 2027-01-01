@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify card-table paired-line marking
+
+Added `card_table_mark_paired_lines_test.c` for actual `Lufia2CardTableMarkPairedLines`. Four strict-warning cases verify scan lengths 1/3/5 from selection values 1/2/3, type-2 plus nonzero-symbol gating, 16-bit line-counter wrap, preserved CPU state, and the X8 entry handoff before memory reads. Focused test and complete aggregate pass: 275 direct + 13 dedicated + 1 resource-codec smoke program (289 C programs). This is synthetic source execution, not authored round or ROM parity.
+
 ## 2027-01-01 — Verify card-table stake payment
 
 Added `card_table_stake_payment_test.c` for actual `Lufia2CardTableTryPayStake`. Four strict-warning fixtures cover ordinary subtraction, borrow from a nonzero high word, exact balance, and the insufficient-balance early return. They check balance preservation/mutation, service and text-mode gating, the child target/site/frame, and CPU/stack restoration. Focused test and complete aggregate pass: 274 direct + 13 dedicated + 1 resource-codec smoke program (288 C programs). This is synthetic source execution; authored economy values and retail parity remain open.
