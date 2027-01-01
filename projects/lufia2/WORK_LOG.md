@@ -3254,3 +3254,8 @@ Extended the inventory tool to group native-manifest rejection reasons and join 
 ## Function source-folder inventory
 
 Extended the metadata counter to validate source references and summarize the first `src/` directory. All 2,307 entries have source paths across 565 distinct files; no referenced path is absent. Folder counts: menu 607, battle 538, field 411, world 297, party 121, system 121, actor 77, item 46, cave 39, text 29, title 21. Explicitly labeled these as source-location counts, since they do not equal feature-completeness totals. The focused test now builds temporary source files and verifies grouping/path existence; the full Python suite passes 45 tests.
+
+
+## Full PC-port build recheck
+
+Rebuilt the configured Linux Release tree with `cmake --build build/audit-linux-clean-gl --parallel 2`; CMake completed successfully and linked `Lufia2Recomp`. `file` identifies it as an x86-64 ELF, and `ldd` reports no missing shared libraries. `ctest --test-dir build/audit-linux-clean-gl -N` reports zero registered tests, so the existing synthetic harness results remain the available test evidence. No ROM was mounted and no gameplay session was started; this confirms buildability only, not original-ROM parity.
