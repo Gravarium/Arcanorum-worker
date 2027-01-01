@@ -3574,3 +3574,7 @@ Added `tools/ancient_cave_cell_origin_test.c` around actual `$83:9B48`. All 88 v
 ## Ancient Cave stair offset arithmetic
 
 Added `tools/ancient_cave_stair_offset_test.c` around actual `$83:9B3C`. All 65,536 packed coordinate words pass: the high byte increases by 2 and low byte by 3, with independent 8-bit wrap. Return PC/PB/stack also pass. This establishes helper arithmetic, not the displayed stair placement. The full strict-warning aggregate passes 226 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (234 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
+
+## Ancient Cave packed cell index
+
+Added `tools/ancient_cave_cell_index_test.c` around actual `$83:9CCB`. All 65,536 row/column byte pairs pass the source formula `((row & $0F) << 4) | column`, including high-column-nibble overlap, with A byte and zero-extended X16 checked. This confirms packing arithmetic; valid caller ranges and correspondence with rendered cell-origin coordinates remain unknown. The full strict-warning aggregate passes 227 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (235 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.

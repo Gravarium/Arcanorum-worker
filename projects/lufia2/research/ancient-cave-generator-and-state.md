@@ -117,6 +117,8 @@ The `$83:9B48` packed-cell origin helper maps cell `(column,row)` into a packed 
 
 The `$83:9B3C` stair-position helper increments the packed high coordinate by 2 and the low coordinate by 3 using 8-bit accumulator operations around XBA. `tools/ancient_cave_stair_offset_test.c` checks every 16-bit input word (65,536 cases); both bytes wrap independently and all outputs match `(uint8_t)(X+2), (uint8_t)(Y+3)`. This confirms helper arithmetic and return context, not the visible stair tile alignment.
 
+The `$83:9CCB` cell-index helper packs DP row/column bytes as `((row & $0F) << 4) | column` in 8-bit A, then transfers the byte result to X16. `tools/ancient_cave_cell_index_test.c` executes all 65,536 row/column byte pairs and checks both A and zero-extended X. The four-bit row truncation and full-byte column OR, including overlap when column's high nibble is set, match source behavior. This alone does not establish the valid runtime ranges or relationship to the cell-origin helper's tile-coordinate inputs.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit
