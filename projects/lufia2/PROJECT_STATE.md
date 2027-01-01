@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Corrected the event-area extent description: `ObjectRegionContext` requires M=8, and `$80:CE7E` subtracts byte endpoints in 8-bit mode; width and height are single-byte WRAM fields. The focused direct-helper harness passes ordinary, equal, and modulo-wrap endpoints (`$FA` to `$05` gives `$0B`) and confirms the neighboring field stays unchanged. The complete strict-warning aggregate passes: 254 direct + 8 dedicated + 1 resource-codec smoke program (263 total).
+
+## Current continuation — 2027-01-01
+
 Traced object-flag provenance across the copy callers: scene text uses default `$33` or an upload operand; object-area/size event readers store one literal stream byte directly to `WRAM_FIELD_OBJECT_FLAGS`; object-record paths load the byte at record offset 1; animation-region save/restore preserves the existing byte. Shared update/copy handlers therefore have multiple possible incoming sources. Authored values and exact map usage remain unavailable. Extended the connected `copy_block` harness to pass stream flags `$01/$10/$11` through the actual event handler and copier against listing masks `$11/$22/$44/$88`, checking tile-only, attribute-only, and full modes. The full strict-warning aggregate passes: 253 direct + 8 dedicated + 1 resource-codec smoke program (262 total).
 
 ## Current continuation — 2027-01-01

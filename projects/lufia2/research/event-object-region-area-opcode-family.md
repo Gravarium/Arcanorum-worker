@@ -21,7 +21,7 @@ All listed opcodes are charged 255 units by the source event work scheduler befo
 | `DRAW_OBJECT_AREA` | Reads byte-plus-value, then an event area. | Copies Source-X/Y into pending X/Y and calls the layer-pair renderer. It does not call the update-region routine in this handler. |
 | `COPY_OBJECT_RECORD` | Reads a position into pending X/Y, then byte-plus-variable into the region record ID. | Loads the selected object header, normalizes origin, copies object tiles, optionally refreshes attributes, then renders the layer pair. |
 
-The shared event-position reader has multiple encoded forms: it can use the current event slot's own position for selector `$FB`, resolve an actor position for one operand range, or use an event-point position for another range. The event-area reader supplies four coordinates; the object-area helper stores the first pair as Source-X/Y and stores 16-bit end-minus-start differences as Width/Height. Inclusive bounds, wrap behavior, or game-facing meanings are not inferred from these reader contracts alone. `EventValue` and `EventVariable` are distinct readers; the former has its own `$A0-$BF` variable indirection rules.
+The shared event-position reader has multiple encoded forms: it can use the current event slot's own position for selector `$FB`, resolve an actor position for one operand range, or use an event-point position for another range. The event-area reader supplies four byte coordinates; the object-area helper stores the first pair as Source-X/Y and computes Width/Height with 8-bit `end - start` arithmetic (carry is set before SBC), so equal endpoints produce zero and descending endpoints wrap modulo 256. The operation does not add one; whether authored coordinates represent inclusive or exclusive bounds is unknown. `tools/field_event_area_arithmetic_test.c` executes the helper for ordinary endpoints, X wrap (`$FA` to `$05` gives width `$0B`), and equal endpoints, and checks the one-byte width/height fields and adjacent field preservation. `EventValue` and `EventVariable` are distinct readers; the former has its own `$A0-$BF` variable indirection rules.
 
 ## Shared update and copy behavior
 
@@ -33,7 +33,7 @@ The copy helper normalizes the origin, copies object tiles, and applies the same
 
 - Handler constants and their target addresses come from reconstructed source metadata; original `$80:E5A4` table words and authored script reachability are not checked.
 - The concrete data behind region/header records, event position and area operands, and per-map object lists is unavailable in this workspace.
-- Arithmetic is represented as 8-bit/16-bit CPU operations in the pinned source. The area helper performs 16-bit endpoint subtraction; this report does not relabel those values as inclusive dimensions.
+- The area helper runs with the caller context M=8, stores byte-sized endpoint differences, and wraps subtraction modulo 256. Authored endpoint conventions remain unknown; see the executable boundary cases above.
 - No changes to gameplay code, ROM-backed test, or runtime event test were made.
 
 ## Reproduction
