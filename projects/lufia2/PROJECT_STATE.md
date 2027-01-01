@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Corrected the event-area extent description: `ObjectRegionContext` requires M=8, and `$80:CE7E` subtracts byte endpoints in 8-bit mode; width and height are single-byte WRAM fields. The focused direct-helper harness passes ordinary, equal, and modulo-wrap endpoints (`$FA` to `$05` gives `$0B`) and confirms the neighboring field stays unchanged. The complete strict-warning aggregate passes: 254 direct + 8 dedicated + 1 resource-codec smoke program (263 total). Expanded the harness across all 31 `$E0-$FF` event-point selectors except `$FB`, the active-slot `$FB` path, all 64 `$20-$5F` actor selectors, and all 128 `$60-$DF` event-list keys. `$00-$1F` actor-ID wrap and event-list misses remain open.
+Corrected the event-area extent description: `ObjectRegionContext` requires M=8, and `$80:CE7E` subtracts byte endpoints in 8-bit mode; width and height are single-byte WRAM fields. The focused direct-helper harness passes ordinary, equal, and modulo-wrap endpoints (`$FA` to `$05` gives `$0B`) and confirms the neighboring field stays unchanged. The complete strict-warning aggregate passes: 254 direct + 8 dedicated + 1 resource-codec smoke program (263 total). Expanded the harness across all 31 `$E0-$FF` event-point selectors except `$FB`, the active-slot `$FB` path, all 64 `$20-$5F` actor selectors, and all 128 `$60-$DF` event-list keys. `$00-$1E` wrapped actor selectors and a `$DF` list miss are now exercised; `$1F` maps to sentinel key `$FF` and is left as a documented boundary.
 
 ## Current continuation — 2027-01-01
 

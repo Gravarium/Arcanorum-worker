@@ -130,6 +130,55 @@ static int RunActorAreaCase(Bus *bus, const Lufia2Memory *memory) {
     return 1;
 }
 
+static int RunWrappedActorAreaSelectors(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    const uint16_t records_offset = 0x0030u;
+    Write16(bus, EVENT_LIST_RECORD + 0x22u, records_offset);
+    for (unsigned index = 0u; index < 31u; ++index) {
+        const uint32_t record = EVENT_LIST_RECORD + records_offset + (64u + index) * 3u;
+        Write(bus, record, (uint8_t)(0xe0u + index));
+        Write(bus, record + 1u, (uint8_t)(index * 9u + 7u));
+        Write(bus, record + 2u, (uint8_t)(index * 5u + 3u));
+    }
+
+    for (unsigned index = 0u; index < 31u; ++index) {
+        const uint8_t source_x = (uint8_t)(index * 9u + 7u);
+        const uint8_t source_y = (uint8_t)(index * 5u + 3u);
+        const uint8_t width = (uint8_t)(index % 13u);
+        const uint8_t height = (uint8_t)(index % 10u);
+        const uint8_t end_x = (uint8_t)(source_x + width);
+        const uint8_t end_y = (uint8_t)(source_y + height);
+        Write(bus, 0x00a1u, end_x);
+        Write(bus, 0x00a2u, end_y);
+        Lufia2CpuState cpu = {0};
+        cpu.program_bank = 0x80u;
+        cpu.data_bank = 0x7fu;
+        cpu.accumulator_is_8_bit = 1u;
+        cpu.index_is_8_bit = 0u;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator = (uint16_t)index; /* $00-$1E subtracts $20 to $E0-$FE. */
+        const Lufia2ExecutionResult result = Lufia2FieldReadObjectRegionArea(memory, &cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80ce9fu ||
+            cpu.data_bank != 0x7fu || cpu.stack != 0x1ff0u ||
+            Read(bus, WRAM_FIELD_OBJECT_SOURCE_X) != source_x ||
+            Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y) != source_y ||
+            Read(bus, WRAM_FIELD_OBJECT_WIDTH) != width ||
+            Read(bus, WRAM_FIELD_OBJECT_HEIGHT) != height) {
+            fprintf(stderr,
+                "wrapped actor selector $%02X: flow=%u PC=$%06X DB=$%02X S=$%04X start=$%02X/$%02X size=$%02Xx%02X expected=$%02X/$%02X + %02Xx%02X\n",
+                (unsigned)index, (unsigned)result.flow, result.pc,
+                cpu.data_bank, cpu.stack,
+                Read(bus, WRAM_FIELD_OBJECT_SOURCE_X),
+                Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y),
+                Read(bus, WRAM_FIELD_OBJECT_WIDTH),
+                Read(bus, WRAM_FIELD_OBJECT_HEIGHT), source_x, source_y,
+                width, height);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static int RunListAreaSelectors(Bus *bus, const Lufia2Memory *memory) {
     memset(bus->bytes, 0, BUS_SIZE);
     const uint16_t records_offset = 0x0040u;
@@ -183,6 +232,45 @@ static int RunListAreaSelectors(Bus *bus, const Lufia2Memory *memory) {
     return 1;
 }
 
+static int RunListAreaMiss(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    const uint16_t records_offset = 0x0040u;
+    Write16(bus, EVENT_LIST_RECORD + 0x24u, records_offset);
+    for (unsigned index = 0u; index < 127u; ++index) {
+        const uint32_t record = EVENT_LIST_RECORD + records_offset + index * 5u;
+        Write(bus, record, (uint8_t)index);
+    }
+    Write(bus, EVENT_LIST_RECORD + records_offset + 127u * 5u, 0xffu);
+    /* The list miss leaves this pre-existing box in DP $9F-$A2. */
+    Write(bus, 0x009fu, 4u);
+    Write(bus, 0x00a0u, 10u);
+    Write(bus, 0x00a1u, 9u);
+    Write(bus, 0x00a2u, 13u);
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x7fu;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator = 0xdfu; /* Lookup key $7F, absent before sentinel. */
+    const Lufia2ExecutionResult result = Lufia2FieldReadObjectRegionArea(memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x80ce9fu && cpu.data_bank == 0x7fu && cpu.stack == 0x1ff0u &&
+        Read(bus, WRAM_FIELD_OBJECT_SOURCE_X) == 4u &&
+        Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y) == 10u &&
+        Read(bus, WRAM_FIELD_OBJECT_WIDTH) == 5u &&
+        Read(bus, WRAM_FIELD_OBJECT_HEIGHT) == 3u &&
+        Read(bus, 0x009fu) == 4u && Read(bus, 0x00a0u) == 10u &&
+        Read(bus, 0x00a1u) == 9u && Read(bus, 0x00a2u) == 13u;
+    if (!ok)
+        fprintf(stderr,
+            "event-list miss: flow=%u PC=$%06X DB=$%02X S=$%04X start=$%02X/$%02X size=$%02Xx%02X\n",
+            (unsigned)result.flow, result.pc, cpu.data_bank, cpu.stack,
+            Read(bus, WRAM_FIELD_OBJECT_SOURCE_X), Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y),
+            Read(bus, WRAM_FIELD_OBJECT_WIDTH), Read(bus, WRAM_FIELD_OBJECT_HEIGHT));
+    return ok;
+}
+
 int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -209,9 +297,11 @@ int main(void) {
         passed = RunCase(&bus, &memory, 0xfbu, 0xffu, 0xfeu, 0u, 0u, 1u, 1u,
             "current event-slot selector");
     if (passed) passed = RunActorAreaCase(&bus, &memory);
+    if (passed) passed = RunWrappedActorAreaSelectors(&bus, &memory);
     if (passed) passed = RunListAreaSelectors(&bus, &memory);
+    if (passed) passed = RunListAreaMiss(&bus, &memory);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("event area: point, event-slot, actor-position, and all 128 event-list selectors passed");
+    puts("event area: point, slot, actor, wrapped actor, list selectors, and miss scratch behavior passed");
     return 0;
 }
