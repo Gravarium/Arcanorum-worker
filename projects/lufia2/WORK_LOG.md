@@ -3488,3 +3488,7 @@ Replaced the synthetic runner residue callback with pinned runner `common_rtl.c`
 ## Field vehicle-transition caller fixture
 
 Extended `field_vehicle_transition_test.c` to eight cases for actual `$8E:BBAF` behavior. Synthetic `$83:FB71` child replies check both required terrain attributes `$06`; the `$83:FB12` child now invokes actual `Lufia2ActorMovementStep` using the four direction-table words present in the checked-in USA listing at `$83:FB1A` (not independently checksum-verified against retail). Coverage includes first/second-cell rejection, saved-map mismatch, saved-coordinate mismatch, all four directional steps, and accepted `$49` actor-update queueing, including carry and return state. The focused strict-warning executable, full 216-program aggregate, and configured `Lufia2Recomp` build pass.
+
+### Shared push occupied-target path
+
+Added `tools/field_push_occupied_target_test.c` around actual `$80:DCDA` and `$83:C079`. The synthetic flat-map fixture uses the real map-cell/height and direction-step helpers plus an SNES multiplier model; actor slot 31 occupies destination `(4,6)` for a pending object at `(4,5)`. The routine returns at `$80:DD05` without claiming/updating the pushed actor. Strict-warning aggregate passes 209 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (217 total). Inputs are synthetic; no retail map/runtime parity is established.

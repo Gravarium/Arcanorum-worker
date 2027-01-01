@@ -90,3 +90,7 @@ Added `tools/field_direction_collision_test.c` for the four directional probe ro
 ## Lower-height probe source-execution fixture
 
 Added `tools/field_height_probe_test.c` for `$83:BE3B/$BE3F/$BE43`. Six synthetic cases confirm the probe offsets (right-down `X+1,Y+2`; left-down `X-1,Y+2`; three-down `Y+3`), the early `$03` and direct-page scratch equality branches, and the final height check: tile-attribute values 8 and 9 leave carry clear while 7 sets carry. A decimal-mode context is rejected before a child call. Child results for `$83:F988` and `$83:FB71` are synthetic; this does not exercise the real metatile/height lookup, prove semantic names for values 8/9, or establish authored transition reachability.
+
+## Shared pending-object push with occupied destination
+
+`tools/field_push_occupied_target_test.c` executes the actual `$80:DCDA` pending-object push entry and actual `$83:C079` destination validator. One synthetic 16-cell-wide flat-map fixture runs the real map-cell/height lookup and direction-step helpers with an SNES multiplier model; active secondary actor slot 31 occupies destination `(4,6)` from pending object `(4,5)`. The routine returns at `$80:DD05` and leaves actor tile coordinates/timer and pending coordinates unchanged, confirming this occupied-target refusal happens before actor claim/update. This is source-execution evidence only, not authored map data or retail runtime parity.
