@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_formation_cursor_layout_test.c`, which directly executes `FormationLoadCursorLayout` for the four direction selector values. Synthetic held-button bytes exercise the right-shift/two-bit mask, and distinct table fixtures verify the selected 16-bit cursor offset, layout bytes at DP 0/8/9, the first layout byte minus eight, and stack preservation. All four strict-warning cases pass. The full aggregate passes 265 direct + 13 dedicated + 1 smoke (279 programs).
+
+## Current continuation — 2027-01-01
+
 Added `battle_formation_member_redraw_test.c` for actual party-value staging and the four indexed member-child calls, plus `battle_formation_redraw_flow_test.c` for the whole `BattleRedrawFormation` orchestrator with synthetic child returns. The flow harness checks all 18 child calls in source order and with exact target/site/frame sizes, including three command-layout draws and four indexed member draws; it also validates staged member values, the final sprite rebuild request, and restored stack. Both focused strict-warning tests pass. These validate orchestration and synthetic inputs, not rendered pixels or the children’s full behavior. The full aggregate passes 264 direct + 13 dedicated + 1 smoke (278 programs).
 
 ## Current continuation — 2027-01-01

@@ -3948,3 +3948,7 @@ Included `battle_commands.c` directly and executed `BattleSwapFormationBlocks` f
 
 Added one focused fixture for `FormationStageMembers` and `FormationDrawMembers`, then a full synthetic fixture for `BattleRedrawFormation`. It seeds a nontrivial party-ID order and distinct member values, then the actual orchestrator executes 18 child calls. The callback validates each target, site, JSR/JSL frame, and the 0–3 member draw input order; the fixture also checks the staged WRAM values, final sprite-rebuild request, and stack restoration. Both strict-warning focused harnesses pass. The child implementations and rendered pixels remain outside this check; full aggregate passes 264 direct + 13 dedicated + 1 smoke (278 programs).
 
+## 2027-01-01 — Test the formation cursor layout selector
+
+Included `battle_commands.c` directly and ran `FormationLoadCursorLayout` for all four values produced by the button-field shift and two-bit mask. Each fixture supplies a synthetic cursor-offset word and three layout bytes, then checks the 16-bit X/DP cursor offset, Y selector, DP 0/8/9 staging, byte subtraction by eight, and stack preservation. All four strict-warning cases pass. This validates selector arithmetic and table consumption, not the authored layout table values or rendered cursor graphics. The full aggregate passes 265 direct + 13 dedicated + 1 smoke (279 programs).
+

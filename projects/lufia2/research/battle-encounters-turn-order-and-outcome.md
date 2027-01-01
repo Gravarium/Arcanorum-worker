@@ -240,6 +240,8 @@ At `$81:C89E`, the formation path requests target mode `$23` from `$81:D4E0`, th
 
 `battle_formation_member_redraw_test.c` executes the actual value staging and four-member draw loop with IDs `{3,1,6,2}`. It checks each ID-indexed value at the 13-byte stage stride and child inputs 0,1,2,3. `battle_formation_redraw_flow_test.c` runs the full `BattleRedrawFormation` function with synthetic child returns and checks the 18-call sequence, target/site/frame sizes, all four member-child calls, staged values, final rebuild request, and stack. This establishes the source orchestrator and its call order; actual child effects and rendered pixel parity remain untested.
 
+`battle_formation_cursor_layout_test.c` executes `FormationLoadCursorLayout` for button-derived selectors 0–3. Each case checks the loaded 16-bit X offset, the DP cursor-position word, the selected three-byte layout staging, and the first layout byte’s `-8` adjustment. This proves selector and staging behavior with synthetic tables; it does not identify the authored cursor positions/layout records or prove pixel placement.
+
 
 ## Command-selection versus turn-execution masks
 
