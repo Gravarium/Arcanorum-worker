@@ -3932,3 +3932,7 @@ Built a dedicated runner that links the real host app objects (without `main`), 
 
 Included `battle_commands.c` directly in a strict C11 harness to call its actual static `BattlePickSwapMembers` helper for all 256 input bytes. The harness models the helper’s four-clear-bit budget, records expected first/second selected positions, and checks handoff `$81:C8BC`, A/Y/X/C, pick bytes, and residual mask. All masks pass. The exhaustive cases show high bits can extend the scan beyond four positions if supplied; cross-reading `$81:D4E0` shows the normal `$23` target mode publishes from four party records plus an unavailable Capsule record, limiting the source-produced mask to the low four bits. This is source-level behavior only; authored child outputs and exact retail bytes remain unknown. The full aggregate passes 259 direct + 13 dedicated + 1 smoke (273 programs).
 
+## 2027-01-01 — Verify party target-mask publication
+
+Included `battle_targets.c` in a strict C11 harness and executed the actual `TargetPublishSelectionMask` for all 16 selections of four party slots. The selected bits are preserved in slot order; the fifth record’s unavailable flag suppresses its selected byte even when that byte is `$FF`. This directly validates the normal child output range used by the formation-swap scan and supports the prior static join to `$81:C8BC`. Focused test passes; full aggregate passes 260 direct + 13 dedicated + 1 smoke (274 programs).
+

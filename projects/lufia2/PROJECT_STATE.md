@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_party_target_mask_publish_test.c`, which runs the actual `TargetPublishSelectionMask` on all 16 subsets of the four party slots. It confirms the published mask preserves slot bits and that the fifth target record (Capsule), marked unavailable by `TargetFinishPartyRecords`, contributes no bit even when its synthetic selected byte is nonzero. This gives direct source-test evidence for the normal `$81:D4E0` mask range used by the formation-swap helper. Focused test passes. The full aggregate passes 260 direct + 13 dedicated + 1 smoke (274 programs).
+
+## Current continuation — 2027-01-01
+
 Added `battle_formation_swap_mask_test.c`, which includes and runs the actual static `BattlePickSwapMembers` helper for every byte mask under strict C11 warnings. The source path is exhaustive: two set bits return the first two positions; four clear bits hand off at `$81:C8BC`, preserving the residual mask, selected count, picks, and CPU state. It also exposes that synthetic high bits can extend the scan beyond four party positions; the target-selection source marks the fifth (Capsule) record unavailable, so normal published masks are limited to four party bits. Focused test passes all 256 masks. The full aggregate passes 259 direct + 13 dedicated + 1 smoke (273 programs).
 
 ## Current continuation — 2027-01-01
