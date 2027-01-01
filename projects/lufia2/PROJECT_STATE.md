@@ -34,6 +34,10 @@ Completed the direct caller join for active Capsule-stat refresh. Every mapped p
 
 ## Current continuation — 2027-01-01
 
+Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
+
+## Current continuation — 2027-01-01
+
 Joined the LLE-only manifest variant `$81:895E` to its verified semantic function metadata, generated bridge binding, C implementation, and seven direct USA-listing callers. It is `Lufia2BattlePlayEffect`, with 301 manifest instructions and 304 AOT-exact demands, yet remains LLE-only for `truncated_call_continuation`. This shows that a manifest LLE classification is not by itself proof that the gameplay behavior lacks a C implementation; the analyzer's truncation reason remains unexplained and the classification was left unchanged. Documented the distinction and evidence in [native coverage inventory](research/native-coverage-inventory.md). No source behavior changed; prior build and test results remain the latest executed validation.
 
 ## Current continuation — 2027-01-01
