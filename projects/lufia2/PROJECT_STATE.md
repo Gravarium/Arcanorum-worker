@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_sound_suppression_test.c` for actual handler `$80:AC73`. Exhaustive synthetic coverage of all 256 map-flag bytes × all 256 operand bytes (65,536 cases) confirms `$FF` clears flag bit `$02` and `$00-$FE` set it, with normal Y/stack/bank return state. The fixtures start at Y `$8100`, so the pointer stays in its current script bank; exact authored opcode use and bank-wrap composition remain open. Full aggregate passes: 286 direct + 13 dedicated + 1 codec smoke = 300 C programs.
+
+## Current continuation — 2027-01-01
+
 Expanded `text_next_scene_actor_test.c` to five cases: both reload-bit routes plus a forced unwind at each of its three child sites. The harness verifies exact unwind PC, call count, outstanding frame, and unchanged actor-slot state. Full aggregate passes: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
 
 ## Current continuation — 2027-01-01

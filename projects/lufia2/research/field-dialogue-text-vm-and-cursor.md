@@ -44,6 +44,10 @@ Relevant WRAM fields identified in `text_internal.h` and `text_engine.c` include
 - `$1257/$1259/$125A`: return pointer/bank/count work state
 - `$126A-$126E`: choice index, table pointer/bank, and entry count
 
+### Sound-suppression state command
+
+`Lufia2TextExecuteStateCommand` dispatches `$80:AC73` to the sound-suppression updater. It consumes one byte through `Lufia2TextNextByte`, then applies `SEC; SBC #$FF`: only operand `$FF` leaves carry set and clears map-flag bit `$02`; every other byte produces borrow and sets that bit. `tools/text_sound_suppression_test.c` checks all 256 initial map-flag bytes × all 256 operand bytes, including normal script-pointer advance from Y `$8100` to `$8101` and stack/DBR return. It does not assert an opcode-table byte or authored-script reachability. Pointer bank rollover remains a separately tested reader path and is not composed through this command fixture.
+
 ### Actor-control state command and unresolved script byte
 
 The source names a text-state command handler `SET_ACTOR_CONTROL` at native entry `$80:ADEC`. `Lufia2TextExecuteStateCommand` is called by the text interpreter after its specialized opcode handlers; the command then calls `Lufia2TextNextByte` with continuation address `$80:ADEE`, so it consumes one byte operand from the current banked text script. A zero operand sets bit 0 of `$7E:09A6`; every nonzero byte clears that bit. Field actor movement code consults this gate when updating the five-byte action-history trail (see the actor capacity report).

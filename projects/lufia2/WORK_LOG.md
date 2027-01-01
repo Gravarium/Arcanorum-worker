@@ -1,3 +1,7 @@
+## 2027-01-01 — Sweep text sound-suppression command
+
+Added `text_sound_suppression_test.c` for actual `Lufia2TextExecuteStateCommand` at `$80:AC73`. All 256 starting map-flag bytes crossed with all 256 operand bytes pass (65,536 cases): operand `$FF` clears map flag bit `$02`; `$00-$FE` set it. Each case checks script pointer advance, stack/width/bank return state. At Y `$8100`, the pointer advances to `$8101`; bank-wrap behavior is not used by these fixtures and remains covered separately by the shared operand-reader harness. Focused strict-warning compile/run and full aggregate pass: 286 direct + 13 dedicated + 1 codec smoke = 300 C programs.
+
 ## 2027-01-01 — Cover next-scene actor child unwinds
 
 Expanded `text_next_scene_actor_test.c` from two to five cases. It retains both reload-bit routes and now forces an unwind at all three child sites (the one new-slot route and both existing-actor lookups), checking exact PC, call count, and outstanding JSR frame. The focused strict-warning run and full aggregate pass: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs. Actual map reload records and actor values remain unavailable.
