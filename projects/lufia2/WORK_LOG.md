@@ -3956,3 +3956,7 @@ Included `battle_commands.c` directly and ran `FormationLoadCursorLayout` for al
 
 Traced the cursor helper’s table operands through `FormationLoadCursorLayout`, `BattleDrawCommands`, and `battle_command.c`. `$B576,Y` uses current DBR; `$97:B55E + X` supplies the three layout bytes, and post-selection command rows begin at `$97:B567`. The USA listing has references but no `org $97`; the generated image at LoROM `$0BB55E` and the next 48 bytes is zero-filled. Recorded this as missing authored data, not original zeros, and documented that synthetic cursor tests prove arithmetic/staging only. No gameplay code changed.
 
+## 2027-01-01 — Trace the listed-actor step script reload
+
+Followed event opcodes `$97-$9A` through `EventOpStepActor` and `$83:D416`. The handler stores selector `$20` in `$7E:070A`, stages the one-cell candidate coordinates, resets actor state/timer, then reloads the selected actor's primary script. `$83:D416` doubles selector `$20`, reads the corresponding word at `$91:A214` from the primary-script offset table rooted at `$91:A1D4`, adds `$A1D4` in 16-bit arithmetic, and stores the resulting bank-$91 pointer into the selected actor slot's primary-script record. Authored table/script bytes are missing, so later movement and collision behavior remain unresolved. Updated the event dispatch report with this exact source chain; no gameplay code or tests changed.
+
