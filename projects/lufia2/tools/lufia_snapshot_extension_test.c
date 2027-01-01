@@ -283,6 +283,44 @@ static void TestLufiaExtensionLoadAndApply(void) {
         Lufia2ResumePc());
 }
 
+static void TestLegacySnapshotWithoutApuClock(void) {
+  ResetState();
+  g_ppu->vramPointer = 0x2468;
+  g_ppu->vramIncrement = 32;
+  SaveExtension();
+  test_apu_frame_clock = (RtlApuFrameClock){101, 202, 303, 404};
+  test_extended_apu_timing = true;
+  const size_t removed_size = 48;
+  memmove(buffer + apu_clock_chunk_offset,
+          buffer + apu_clock_chunk_offset + removed_size,
+          buffer_size - apu_clock_chunk_offset - removed_size);
+  buffer_size -= removed_size;
+  g_ppu->vramPointer = 0xAAAA;
+
+  TestIo io = {.sli = {.func = TestFunc, .peek = TestPeek},
+               .bytes = buffer, .size = buffer_size};
+  Lufia2LoadExecutionState(&io.sli, 9);
+  CHECK(!io.failed && io.position == buffer_size,
+        "legacy snapshot without an APU clock record still loads PPU state (failed=%u pos=%zu/%zu)",
+        io.failed, io.position, buffer_size);
+  CHECK(g_ppu->vramPointer == 0xAAAA,
+        "legacy PPU latches remain staged before state application");
+  Lufia2ApplyExecutionState(9);
+  CHECK(!g_fail && g_ppu->vramPointer == 0x2468,
+        "legacy fallback applies PPU state without shifting its record (fail=%u vram=%x)",
+        g_fail, g_ppu->vramPointer);
+  CHECK(!test_extended_apu_timing && test_apu_frame_clock.start_master == 101 &&
+        test_apu_frame_clock.start_guest == 202 &&
+        test_apu_frame_clock.next_guest == 303 &&
+        test_apu_frame_clock.last_duration == 404,
+        "legacy fallback clock outcome (extended=%u clock=%llu/%llu/%llu/%llu)",
+        test_extended_apu_timing,
+        (unsigned long long)test_apu_frame_clock.start_master,
+        (unsigned long long)test_apu_frame_clock.start_guest,
+        (unsigned long long)test_apu_frame_clock.next_guest,
+        (unsigned long long)test_apu_frame_clock.last_duration);
+}
+
 static void TestInvalidPpuStateRefusesResume(void) {
   ResetState();
   SaveExtension();
@@ -438,6 +476,7 @@ static void TestRunnerExecutionResidueValidation(void) {
 
 int main(void) {
   TestLufiaExtensionLoadAndApply();
+  TestLegacySnapshotWithoutApuClock();
   TestInvalidPpuStateRefusesResume();
   TestInvalidMsuStateRefusesResume();
   TestNativeApuClockRejectsInvalidHeader();
