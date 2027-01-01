@@ -3570,3 +3570,7 @@ Added `tools/ancient_cave_room_component_merge_test.c` for actual `$83:9BDD`. On
 ## Ancient Cave cell origin mapping
 
 Added `tools/ancient_cave_cell_origin_test.c` around actual `$83:9B48`. All 88 valid room-grid cells in columns 1–8 and rows 4–14 pass the source-derived packed-coordinate expectation `(6*column, 6*(row-1))`, with return PC/PB/stack checked. The helper arithmetic is confirmed under synthetic registers; renderer alignment and original floor data remain unknown. The full strict-warning aggregate passes 225 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (233 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
+
+## Ancient Cave stair offset arithmetic
+
+Added `tools/ancient_cave_stair_offset_test.c` around actual `$83:9B3C`. All 65,536 packed coordinate words pass: the high byte increases by 2 and low byte by 3, with independent 8-bit wrap. Return PC/PB/stack also pass. This establishes helper arithmetic, not the displayed stair placement. The full strict-warning aggregate passes 226 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (234 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
