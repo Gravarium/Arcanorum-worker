@@ -2,6 +2,14 @@
 
 ## Current continuation — 2027-01-01
 
+The event slot-variable resolver follow-up is recorded in `tools/event_variable_exhaustive_test.c`: actual `$80:E9BC` passes 10,240 synthetic cases across selectors `$FB..$FF`, eight slot IDs, and all 256 slot bytes. The updated full strict-warning aggregate passes 245 direct C harnesses + 8 dedicated runners + 1 codec smoke (254 programs). The Python suite remains at 48 passing tests. `$85` has four combined slot-selector fixtures; authored scripts and exact-ROM/runtime validation remain open.
+
+## Current continuation — 2027-01-01
+
+Added `tools/event_variable_exhaustive_test.c` for actual `$80:E9BC`. It covers selectors `$FB..$FF` × eight event slots × all 256 loaded-byte values (10,240 cases), including the `$FF`/slot-X overlap, `$C0..$DF` reduction to `$00..$1F`, preservation of other bytes, and CPU return-state checks. Focused strict C11 build/run passes. This exhausts the slot-variable helper in isolation; the four composed `$85` VM fixtures and authored event operands remain separate limits.
+
+## Current continuation — 2027-01-01
+
 Full validation refresh after the opcode-inventory regression addition: Python unittest discovery passes 48 tests, including the generated-manifest/listing crosswalk; the complete strict-warning aggregate passes 244 direct C harnesses + 8 dedicated runners + 1 codec smoke (253 C programs). No new ROM or gameplay runtime evidence is added.
 
 ## Current continuation — 2027-01-01

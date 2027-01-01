@@ -3747,3 +3747,9 @@ Cross-checked the battle-effect opcode table inventory against the generated nat
 
 
 Revalidated the current project after adding the effect-table/native-manifest crosswalk regression. Full Python unittest discovery passes 48 tests. The complete strict-warning synthetic C aggregate passes 244 direct harnesses, 8 dedicated runners, and 1 resource-codec smoke program (253 C programs). These checks validate the current source/build fixtures and do not establish retail ROM or gameplay parity. Updated current aggregate counts in README and COVERAGE.
+
+
+Added `tools/event_variable_exhaustive_test.c` around actual `$80:E9BC`. Synthetic memory loops over selectors `$FB..$FF`, all eight event slots, and all 256 loaded-byte values (10,240 cases); the fixture models SNES multiply ports and checks `$C0..$DF`→`$00..$1F`, all other byte preservation, `$FF` overlap at `$7F:D17C+slot`, and return PC/DBR/Y/stack/width. Focused strict C11 compile/run passes. The helper domain is now exhaustive in isolation; `$85` VM integration still has four composed slot-selector cases and authored event data remain unavailable. Full aggregate is pending this addition.
+
+
+The full strict-warning aggregate now passes 245 direct harnesses + 8 dedicated runners + 1 resource-codec smoke program (254 total) after adding the event-variable exhaustive harness. Updated the latest counts in README, COVERAGE and PROJECT_STATE. The 48-test Python suite was unchanged by this C-only addition; the authored event data and runtime path remain unverified.
