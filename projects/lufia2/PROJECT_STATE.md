@@ -6,7 +6,7 @@ Resolved the `$83:8B6A` multi-row probe. The test had initialized `WRAM_FIELD_SE
 
 ## Current continuation — 2027-01-01
 
-Traced the local `$8E copy_block` candidate beyond operand parsing: the handler stores source position and byte-valued width/height, enters the shared object-region updater, then calls the actual `$83:8B6A` object-tile copier. Added `field_copy_object_tile_rectangle_test.c` for a synthetic 1×2 rectangle. It verifies horizontal two-byte tile stride, source-to-destination bits excluding the preserved `$3000` priority bits, an adjacent sentinel, and CPU DB/stack return. The complete strict-warning aggregate passes 251 direct + 8 dedicated + 1 resource-codec smoke program (260 total). Multi-row behavior and the command's own operand reader remain source-traced, with authored values and ROM output unverified.
+Initial `$8E copy_block` continuation established the local handler-to-`$83:8B6A` tile-copy path and a one-row fixture; this entry is superseded by the later 2×2 correction above. The local operand order is now recorded at source-call-site level in the map-logic crosswalk. Authored event bytes and ROM pointer-word reachability remain unverified.
 
 ## Current continuation — 2027-01-01
 
