@@ -3598,3 +3598,7 @@ Added `tools/ancient_cave_object_probe_test.c` for actual `$83:99D3`. It passes 
 ## Ancient Cave object insertion
 
 Added `tools/ancient_cave_object_add_test.c` for actual `$83:9A1C`. All twenty valid insertion indexes pass against controlled tables, checking candidate coordinate writes, count increment, one RNG byte per insertion, the indexed selector/size table chain, CPU X/stack restoration, and return PC. At count 20 the routine is a no-op and consumes no RNG. Results establish the source path with synthetic rows only; authored table meaning and floor data remain unknown.
+
+## Ancient Cave nearby-chest probe
+
+Added `tools/ancient_cave_near_chest_test.c` for actual `$83:9A6B` composed with the actual chest-list scan. Seven cases confirm probe order and final coordinates: center, column−1, column+2, row−1, row+2, plus-one exclusion, and empty-list miss. The saved loop/index and stack return are checked. This establishes the source path with synthetic chest rows only; generated floor positions remain unknown.

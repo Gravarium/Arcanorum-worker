@@ -129,6 +129,8 @@ The `$83:99D3` object-placement probe accepts a start-neighborhood tile only whe
 
 The adjacent `$83:9A1C` object append routine refuses insertion when the 16-bit object count is at least 20; the rejected path performs no RNG draw or object write. Otherwise it writes the current candidate column and row at the count index, computes `2*(floor-1) + randomBelow(6)`, and follows indexed data reads from `$94:D95C`, `$94:DDF6`, `$CF:F000`, and `$CF:0000`; the final byte is masked with 3 and stored in `$7F:E216+count`, then the count increments. `tools/ancient_cave_object_add_test.c` exercises all 20 insertion indices with controlled tables and checks the capacity-20 no-op, one RNG advance per insertion, output arrays, return state, and the synthetic selector/size result. Table meanings and actual authored rows remain unknown without ROM data.
 
+The `$83:9A6B` nearby-chest probe checks the original coordinate, then column minus one, column plus two, row minus one, and row plus two; it does not test the intermediate plus-one positions. Each position is checked against the current chest list by exact column/row equality. `tools/ancient_cave_near_chest_test.c` executes each of the five accepted positions and checks a plus-one miss and an empty list. Those synthetic cases establish the probe order and boundary offsets, not which positions are actually generated on authored floors.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit
