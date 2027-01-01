@@ -3284,3 +3284,8 @@ Expanded `world_map_motion_records_test.c` with all three invalid M/X-width comb
 ## Exhaustive world tile-class lookup
 
 Expanded `world_map_tile_class_lookup_test.c` from eight representatives to 2,048 actual-source cases crossing all 256 tile IDs, both primary/secondary list branches, and all four coordinate parities. Synthetic class bytes cover every byte value per branch/parity; the helper's `$F0` mask, index arithmetic, return PC, DBR and stack all pass. This validates the byte-domain lookup mechanics, not retail class-table contents or terrain meaning.
+
+
+## Exhaustive world-map move gate
+
+Expanded `world_map_move_gate_test.c` to 5,376 actual-source cases. The sweep crosses all staged class bytes with active state, zero/nonzero vehicle kind, special-state zero/nonzero, and button bit `$80`; separate domain sweeps cover every vehicle-kind byte, special-state byte, and button byte in the relevant branches. The test checks the east-step coordinate, accepted/rejected carry/PC, moving flag, child-call count and stack restoration. A child stub returns the actual restore routine boundary on one path, so that child's internals are not included. Inputs are synthetic; the tile-class table and gameplay class meanings remain unknown.
