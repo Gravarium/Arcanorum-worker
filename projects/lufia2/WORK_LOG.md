@@ -2,6 +2,8 @@
 
 Reran the focused host-persistence fixtures: the Lufia INI reader/default creator passed 70 checks, the INI writer passed 7, the production `ResetConsole` integration passed 9, and the generic config round-trip/parser semantics runner passed 37. The parser and reset failure diagnostics were emitted by intentional negative fixtures. These tests use synthetic files/snapshots and do not exercise a live desktop or a game ROM. Updated the reset coverage and host-config report's parser-check count.
 
+Reran the complete strict-warning C aggregate: 266 direct harnesses, 13 dedicated runners, and one resource-codec smoke program passed (280 C programs total). This refreshes the aggregate count in `COVERAGE.md`; it still measures source/host fixtures rather than whole-game or ROM-runtime parity.
+
 ## 2027-01-01 — Anchor actor-loader direct page at startup
 
 Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. `CallChildWithFrame` passes the same mutable CPU state to children, and a source-tree census found boot initialization is the only explicit assignment to `cpu->direct_page`. The actor-scene caller additionally requires D=0 at entry; its immediate children are all `verified/selected` in the build manifest, so they do not take direct missing-entry fallback. Deeper handoffs remain unclosed. Recorded this boundary in the actor primary-script loader report and project state. No tests were needed for this documentation-only change.
