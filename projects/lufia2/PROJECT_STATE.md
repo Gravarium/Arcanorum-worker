@@ -30,6 +30,10 @@ Resolved the `$85:8A03` target via `FUNCTION_INDEX.md`, `functions.toml`, the br
 
 ## Current continuation — 2027-01-01
 
+Completed the direct caller join for active Capsule-stat refresh. Every mapped path that sets or restores `$0A7F=7` then runs the loader before returning: session setup uses `$82:C352 -> CapsuleRefresh -> $82:C261`; inventory Capsule activation calls `$82:C261`; Capsule menu return and save-state restoration also call it. This supports fresh `$10DF` data on those enumerated paths, while universal battle-entry freshness and indirect/malformed-state paths remain unverified. Corrected the previous state note accordingly; see [Capsule monster battle link and turn eligibility](research/capsule-monster-battle-link-and-turn.md).
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01
