@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Expand generic host-config conversion coverage
+
+Expanded `generic_config_semantics_test.c` from 23 to 37 checks for WindowSize, adaptive/off VSync, OutputMethod, DisplayAspect aliases, graphics/audio booleans, controller sources/gestures, rewind fields, Netplay PlayerName, and Video/Emulation RunAhead aliases. The new invalid duplicate source case confirms a valid `SourceP1` value survives a later invalid assignment within the same parse. A failed first draft expected the value to survive across two `ParseConfigFile` calls; source inspection showed player sources are explicitly reseeded to keyboard/none before every call, unlike unseeded fields such as Fullscreen. Corrected the fixture to match that source order. The focused runner and full strict-warning aggregate pass; the aggregate remains at 207 direct harnesses + 4 dedicated runners + 1 codec smoke program (212 total). The other generic parser keys/ranges and injected filesystem failures remain open; no game logic or port behavior changed.
+
 ## 2027-01-01 — Revalidate aggregate harnesses and port build
 
 After routing `generic_config_semantics_test.c` through its host-parser runner, the complete strict-warning aggregate passes 207 direct harnesses, four dedicated runners, and one resource-codec smoke program (212 C programs total). Python unittest discovery passes all 47 tests, and `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp` succeeds. The aggregate now exercises the parser fixture instead of attempting to compile it with decomp-only include paths. These are source/tool/build checks; the exact US ROM is absent and no gameplay runtime was exercised.

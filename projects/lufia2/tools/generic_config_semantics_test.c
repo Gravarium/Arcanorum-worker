@@ -103,6 +103,73 @@ static void TestInlineIncludeAndOverrideOrder(void) {
   remove(kIncludePath);
 }
 
+static void TestSettingFamiliesAndAliases(void) {
+  WriteFile(kMainPath,
+      "[Graphics]\n"
+      "WindowSize = 640x480\n"
+      "VSync = Adaptive\n"
+      "OutputMethod = OpenGL\n"
+      "DisplayAspect = SquarePixels\n"
+      "NewRenderer = yes\n"
+      "IgnoreAspectRatio = no\n"
+      "LinearFiltering = true\n"
+      "NoSpriteLimits = 1\n"
+      "Widescreen = false\n"
+      "[Sound]\nEnableAudio = off\n"
+      "[Controller]\nSourceP1 = 2\nSourceP2 = 1\n"
+      "RewindGesture = Select+R3\nLauncherGesture = Select+L3\n"
+      "[Video]\nRunAhead = 3\n"
+      "[Emulation]\nRunAhead = 4\n"
+      "[Rewind]\nEnabled = true\nDepth = 120\nInterval = -2\n"
+      "[Netplay]\nPlayerName = AuditFixture\n");
+  ParseConfigFile(kMainPath);
+
+  CHECK(g_config.window_width == 640 && g_config.window_height == 480,
+        "WindowSize parses width and height, got %dx%d",
+        g_config.window_width, g_config.window_height);
+  CHECK(g_config.vsync == kSnesVSync_Adaptive,
+        "VSync accepts adaptive, got %u", (unsigned)g_config.vsync);
+  CHECK(g_config.output_method == kOutputMethod_OpenGL,
+        "OutputMethod selects OpenGL, got %u",
+        (unsigned)g_config.output_method);
+  CHECK(g_config.display_aspect == kSnesDisplayAspect_SquarePixels8x7,
+        "DisplayAspect accepts SquarePixels alias, got %u",
+        (unsigned)g_config.display_aspect);
+  CHECK(g_config.new_renderer && !g_config.ignore_aspect_ratio,
+        "graphics booleans parse yes/no spellings");
+  CHECK(g_config.linear_filtering && g_config.no_sprite_limits &&
+        !g_config.widescreen,
+        "graphics booleans parse true/1/false spellings");
+  CHECK(!g_config.enable_audio, "EnableAudio parses off");
+  CHECK(g_config.player_src[0] == 2 && g_config.player_src[1] == 1,
+        "controller sources parse gamepad/keyboard IDs, got %d/%d",
+        g_config.player_src[0], g_config.player_src[1]);
+  CHECK(strcmp(g_config.rewind_gesture, "Select+R3") == 0 &&
+        strcmp(g_config.launcher_gesture, "Select+L3") == 0,
+        "controller gesture strings are copied");
+  CHECK(g_config.run_ahead == 4,
+        "later Emulation alias assignment overrides Video, got %d",
+        g_config.run_ahead);
+  CHECK(g_config.rewind_enabled && g_config.rewind_depth == 120 &&
+        g_config.rewind_interval == -2,
+        "rewind fields retain source integer/bool conversions");
+  CHECK(strcmp(g_config.netplay_player_name, "AuditFixture") == 0,
+        "Netplay PlayerName is copied");
+
+  WriteFile(kMainPath, "[Video]\nVSync = Off\n");
+  ParseConfigFile(kMainPath);
+  CHECK(g_config.vsync == kSnesVSync_Off,
+        "Video VSync alias writes the off value, got %u",
+        (unsigned)g_config.vsync);
+
+  WriteFile(kMainPath,
+      "[Controller]\nSourceP1 = 2\nSourceP1 = 9\n");
+  ParseConfigFile(kMainPath);
+  CHECK(g_config.player_src[0] == 2,
+        "invalid controller source retains previous valid value, got %d",
+        g_config.player_src[0]);
+}
+
 static void TestMissingFileSeedsHostDefaults(void) {
   remove(kMainPath);
   g_config.fullscreen = 2;
@@ -136,6 +203,7 @@ static void TestMissingFileSeedsHostDefaults(void) {
 int main(void) {
   TestNarrowingAndInvalidValues();
   TestInlineIncludeAndOverrideOrder();
+  TestSettingFamiliesAndAliases();
   TestMissingFileSeedsHostDefaults();
   remove(kMainPath);
   if (g_failures) {
@@ -143,7 +211,7 @@ int main(void) {
             g_failures, g_checks);
     return 1;
   }
-  printf("generic config semantics: %u checks passed (numeric narrowing, invalid-value retention, inline includes, override order, seeded defaults, partial reset semantics)\n",
+  printf("generic config semantics: %u checks passed (numeric narrowing, setting families, aliases, invalid-value retention, includes, seeded defaults, partial reset semantics)\n",
          g_checks);
   return 0;
 }
