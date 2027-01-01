@@ -1,5 +1,9 @@
 # Field dialogue text VM and cursor path
 
+### Text-state palette-word commands
+
+The `$80:B7A6`, `$80:B7B4` and `$80:B7C2` handlers share a three-byte read: selector, low data byte and high data byte. The selector is doubled in 8-bit A, transferred to 16-bit X, and used as a byte offset into the CGRAM buffer. Add and subtract use 16-bit accumulator arithmetic; set loads the full DP word. A test covering 879,616 source-level cases checks all selectors against six boundary word values, every 16-bit payload for add/sub against four current values, and every set payload at five selectors. It also checks the `$73` update, exactly the selected output word, cursor advance and CPU/stack return. Decimal mode is clear in these fixtures. This does not identify authored operand values, original palette contents or rendered colors.
+
 ### Text-state glyph-offset command
 
 `Lufia2TextExecuteStateCommand` `$80:B7EF` reads two bytes. The first is shifted left once while A is 8-bit and stored in DP `$54`; the second is written to Mode-7 register `$211B`, followed by zero to the same register, then `$40` to `$211C`. The routine reads the low word of the Mode-7 product, adds the stored 8-bit doubled selector with carry clear, and stores the 16-bit sum at `$7E:125D`. It then clears typing-sound state and returns after consuming two bytes. The source-inclusion harness exhausts all 65,536 operand pairs using a synthetic register stub for precisely those writes and the product read. Since the shift is 8-bit, selector bit 7 is discarded. This is source-level arithmetic evidence; the stub is not a hardware timing model, and authored operands/rendered glyph offsets remain unknown.
