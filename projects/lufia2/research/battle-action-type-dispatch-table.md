@@ -47,6 +47,15 @@ The checked-in USA listing places 64 table bytes immediately after `JMP ($A867,X
 - The recovered party-command producers write types `1` (attack), `2` (spell), `3` (item), `4` (defend), and `8` (IP); the table maps them to Attack, BeginSpell, BeginItem, Defend, and IP handlers respectively. `$0F`, written by the selected-turn route, maps to `Lufia2BattleFollowupAction`.
 - `NONE=0` maps to Skip. The table masks to five bits, so any high bits in the staged action byte do not select a different row.
 
+## Special-action BRK handoffs
+
+The native CFG for dispatcher `$81:A832` remains LLE-only in its analyzed `M1X0` context (635 instructions), with structural poison at `$81:AB6A` and `$81:AD8C`. Both sites join to explicit guards in `battle_special_actions.c`:
+
+- Types `$08/$18` select `Lufia2BattleIpAction` at `$81:AB0C`. It reads the 16-bit action parameter at `$7F:F45C` and hands off to `$81:AB6A` when the value is zero.
+- Types `$0B/$1B` select `Lufia2BattleCapsuleAction` at `$81:AD3B`. It reads the actor marker at `$7F:F454` and hands off to `$81:AD8C` when the byte is negative or is not the Capsule marker `$10`.
+
+The new [special-action guard harness](../tools/battle_special_action_guard_test.c) runs the IP zero-parameter case and Capsule actor values `$0F` and `$80`; all three return the matching boundary before any child call. This verifies the mapped C guards only. It does not establish authored action records or retail/runtime reachability for invalid states.
+
 ## Reproduce
 
 From the archive root:

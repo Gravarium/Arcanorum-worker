@@ -20,7 +20,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Battle sprite OAM construction](research/battle-sprite-oam-construction.md)
 - [Battle effect VM dispatch and yield](research/battle-effect-vm-dispatch-and-yield.md), including root stream startup, script allocation/lifetime and boundary tests
 - [Battle-effect opcode table from the USA listing](research/battle-effect-opcode-table-listing-and-handler-join.md) and [inventory tool](tools/battle_effect_opcode_table_inventory.py)
-- [Battle action-type table](research/battle-action-type-dispatch-table.md), [inventory tool](tools/battle_action_dispatch_table.py), and [table tests](tools/test_battle_action_dispatch_table.py)
+- [Battle action-type table](research/battle-action-type-dispatch-table.md), [inventory tool](tools/battle_action_dispatch_table.py), [table tests](tools/test_battle_action_dispatch_table.py), and [special-action guard harness](tools/battle_special_action_guard_test.c)
 - [Actor and object script lifecycles](research/actor-and-object-script-lifecycles.md)
 - [Field condition indirect table](research/field-condition-indirect-table.md) and [listing inventory](tools/field_condition_dispatch_table.py)
 - [Audio SPC command and data paths](research/audio-spc-command-and-data-paths.md)

@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Mapped both BRK poison sites inside dispatcher `$81:A832` to their C handler guards: IP action `$08/$18` hands off at `$81:AB6A` for a zero parameter, and Capsule action `$0B/$1B` hands off at `$81:AD8C` for a negative or non-Capsule actor marker. Added `battle_special_action_guard_test.c`; it passes three strict-warning checks with no child calls on the tested boundary paths. The complete C harness run passes **256 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (266 programs)**. Invalid-state authorship and retail reachability remain unverified.
+
+## Current continuation — 2027-01-01
+
 Traced the `$81:C739` battle-command LLE node's poison site `$81:C8BC` to the formation-swap selector path. The source scans four party slots for two set bits; if a non-cancel child result has fewer than two, it returns a handoff to `$81:C8BC`. In the USA listing the success branch at `$81:C8B6` targets `$81:C8BD`, immediately after the BRK opcode and operand. This explains the exceptional boundary and unusual successful continuation in the listing-derived source model. No dedicated full caller harness or exact retail evidence is available, so child reachability remains open. Added the finding to [native coverage inventory](research/native-coverage-inventory.md); no behavior change.
 
 ## Current continuation — 2027-01-01
@@ -22,7 +26,7 @@ Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefre
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **255 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (265 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
+Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **256 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (266 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
 
 ## Current continuation — 2027-01-01
 

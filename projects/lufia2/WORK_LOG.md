@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise special-action guard boundaries
+
+Mapped the `$81:A832` dispatcher poison sites `$81:AB6A/$81:AD8C` to the IP-zero-parameter and Capsule-actor-marker guards. Added a strict-warning harness for zero IP parameter, wrong Capsule marker `$0F`, and negative marker `$80`; all three pass before child dispatch. The full aggregate passes 256 direct C harnesses, 9 dedicated runners, and the resource-codec smoke (266 C programs total). Authored state occurrence and retail behavior remain unverified.
+
 ## 2027-01-01 — Trace battle formation-selection LLE boundary
 
 Joined `$81:C739`'s `$81:C8BC` BRK to the party formation selection scan. The source accepts the first two set bits across four party positions; a non-cancel result with fewer than two hands off at the BRK. The listing's successful branch targets `$81:C8BD`, inside the BRK operand continuation. The selector's malformed-mask reachability and exact retail bytes remain open; no test or source behavior changed.
