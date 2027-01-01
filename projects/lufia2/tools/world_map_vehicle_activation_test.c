@@ -64,7 +64,6 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory,
                    uint8_t vehicle_kind, uint8_t song) {
-    memset(bus->bytes, 0, BUS_SIZE);
     bus->bytes[ACTIVE_OBJECT] = 0x44u;
     bus->bytes[ACTIVE_OBJECT + 1u] = 0x01u;
     bus->bytes[VEHICLE_KIND] = vehicle_kind;
@@ -106,14 +105,16 @@ int main(void) {
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
-    checks += (unsigned)RunCase(&bus, &memory, 0u, 0x31u);
-    checks += (unsigned)RunCase(&bus, &memory, 5u, 0x74u);
-    if (checks != 2u) {
-        fprintf(stderr, "world-map vehicle activation checks: %u/2 passed\n", checks);
-        free(bus.bytes);
-        return 1;
+    for (unsigned kind = 0u; kind <= 0xffu; ++kind) {
+        const uint8_t song = (uint8_t)(kind ^ 0xa5u);
+        if (!RunCase(&bus, &memory, (uint8_t)kind, song)) {
+            fprintf(stderr, "world-map vehicle activation checks: %u/256 passed\n", checks);
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
     }
-    printf("world-map vehicle activation checks: %u passed\n", checks);
+    printf("world-map vehicle activation checks: %u passed (all byte selectors)\n", checks);
     free(bus.bytes);
     return 0;
 }

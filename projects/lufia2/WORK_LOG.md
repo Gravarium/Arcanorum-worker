@@ -3297,3 +3297,8 @@ Extended `tools/world_map_region_gate_test.c` from two examples to all 65,536 by
 ## 2027-01-01 — Exhaust world-map object index byte IDs
 
 Added `tools/world_map_object_index_test.c` around actual `$86:E709` and `$86:E6F3`. All 256 possible 8-bit IDs are checked against the source-derived `$1469 + ID * $1D` address, including X-vs-DP output placement and return PC, stack, DBR and width postconditions. The focused test now passes 512 checks. The strict-warning focused test passed. This verifies the helper arithmetic only; it does not establish that every ID points to an authored/valid object record.
+
+
+## 2027-01-01 — Exhaust vehicle activation selector byte
+
+Expanded `tools/world_map_vehicle_activation_test.c` from two examples to all 256 byte values at `$86:A1C5`. Each test supplies a synthetic song byte at `$86:A410 + selector` and verifies the selected value reaches `$86:D35D`, alongside player-object Y, active selector, phase and flag writes. The strict-warning focused test passed all 256 cases. This does not identify valid authored vehicle kinds or original song-table contents.

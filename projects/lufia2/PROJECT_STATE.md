@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-World-map region guard `$86:9E4F` has exhaustive synthetic coverage of all 65,536 pending/state byte pairs. A new object-index harness checks both `$86:E709` and `$86:E6F3` for all 256 byte IDs against `$1469 + ID * $1D`, including X/DP output placement and CPU return state. The focused checks and full strict-warning C aggregate pass (190 direct harnesses, 3 dedicated runners, 1 resource-codec smoke; 194 programs). These are source-level synthetic checks only. No exact hash-matching US ROM is mounted, so authored region/object data and retail runtime reachability remain unverified.
+World-map region guard `$86:9E4F` has exhaustive synthetic coverage of all 65,536 pending/state byte pairs. A new object-index harness checks both `$86:E709` and `$86:E6F3` for all 256 byte IDs against `$1469 + ID * $1D`, including X/DP output placement and CPU return state. The focused checks and full strict-warning C aggregate pass (190 direct harnesses, 3 dedicated runners, 1 resource-codec smoke; 194 programs). Vehicle activation `$86:A1C5` also now passes 256 synthetic selector cases, confirming the byte-indexed `$86:A410` read and activation writes; authored table values and valid vehicle-kind meanings remain unknown. These are source-level synthetic checks only. No exact hash-matching US ROM is mounted, so authored region/object data and retail runtime reachability remain unverified.
 
 ## Latest reference audit
 
