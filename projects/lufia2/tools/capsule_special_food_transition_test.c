@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { BUS_SIZE = 1 << 24, CAPSULE_ID = 3u, ITEM_ID = 0x123u };
+enum { BUS_SIZE = 1 << 24, ITEM_ID = 0x123u };
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
@@ -69,7 +69,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return state->bad ? 0u : 1u;
 }
 
-static int RunCase(uint8_t reverting, uint8_t matches) {
+static int RunCase(uint8_t capsule_id, uint8_t reverting, uint8_t matches) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -80,16 +80,16 @@ static int RunCase(uint8_t reverting, uint8_t matches) {
         ? (reverting ? 5u : 9u) : initial_state;
     const uint8_t expected_form = matches
         ? (reverting ? reversion_form : 5u) : selected_form;
-    Write(&bus, 0x7e11a3u, CAPSULE_ID);
+    Write(&bus, 0x7e11a3u, capsule_id);
     Write(&bus, 0x7e11a4u, selected_form);
-    Write(&bus, 0x7e11beu, initial_state);
+    Write(&bus, 0x7e11bbu + capsule_id, initial_state);
     Write16(&bus, 0x7e0a06u, ITEM_ID);
     Write(&bus, 0x7e14afu, 4u);
-    Write16(&bus, 0x8ee49au + 2u * CAPSULE_ID,
+    Write16(&bus, 0x8ee49au + 2u * capsule_id,
             !reverting && matches ? ITEM_ID : 0x222u);
-    Write16(&bus, 0x8ee4a8u + 2u * CAPSULE_ID,
+    Write16(&bus, 0x8ee4a8u + 2u * capsule_id,
             reverting && matches ? ITEM_ID : 0x222u);
-    Write(&bus, 0x8ee4b6u + 2u * CAPSULE_ID,
+    Write(&bus, 0x8ee4b6u + 2u * capsule_id,
           reverting ? reversion_form : selected_form);
 
     Lufia2CpuState cpu = {0};
@@ -103,23 +103,26 @@ static int RunCase(uint8_t reverting, uint8_t matches) {
     const unsigned expected_calls = matches ? 10u : 2u;
     int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&
         child.calls == expected_calls && child.consumes == (matches ? 1u : 0u) &&
-        Read(&bus, 0x7e11beu) == expected_state &&
+        Read(&bus, 0x7e11bbu + capsule_id) == expected_state &&
         Read(&bus, 0x7e11a4u) == expected_form &&
         cpu.stack == 0x1ff0u && cpu.program_bank == 0x82u;
     if (!ok)
-        fprintf(stderr, "special-food transition failed: reverting=%u matches=%u flow=%u calls=%u consume=%u state=$%02X form=%u item=$%04X evo=$%04X rev=$%04X formtbl=%u saved=%u x=%04X db=%02X bad=%u\n",
-            reverting, matches, result.flow, child.calls, child.consumes,
-            Read(&bus, 0x7e11beu), Read(&bus, 0x7e11a4u),
-            (unsigned)(Read(&bus, 0x7e0a06u) | (Read(&bus, 0x7e0a07u) << 8)),
-            (unsigned)(Read(&bus, 0x8ee4a0u) | (Read(&bus, 0x8ee4a1u) << 8)),
-            (unsigned)(Read(&bus, 0x8ee4aeu) | (Read(&bus, 0x8ee4afu) << 8)),
-            Read(&bus, 0x8ee4bcu), Read(&bus, 0u), cpu.x, cpu.data_bank, child.bad);
+        fprintf(stderr, "special-food transition failed: id=%u reverting=%u matches=%u flow=%u calls=%u/%u consume=%u state=$%02X/$%02X form=%u/%u stack=$%04X pb=$%02X bad=%u\n",
+            capsule_id, reverting, matches, result.flow, child.calls,
+            expected_calls, child.consumes, (unsigned)Read(&bus, 0x7e11bbu + capsule_id),
+            expected_state, (unsigned)Read(&bus, 0x7e11a4u), expected_form,
+            cpu.stack, cpu.program_bank, child.bad);
     free(bus.bytes);
     return ok;
 }
 
 int main(void) {
-    if (!RunCase(0u, 1u) || !RunCase(1u, 1u) || !RunCase(0u, 0u)) return 1;
-    puts("Capsule special-food transitions: 3 cases passed (evolution, reversion, mismatch/no consumption)");
+    unsigned cases = 0u;
+    for (uint8_t id = 0u; id < 7u; ++id) {
+        if (!RunCase(id, 0u, 1u) || !RunCase(id, 1u, 1u) ||
+            !RunCase(id, 0u, 0u)) return 1;
+        cases += 3u;
+    }
+    printf("Capsule special-food transitions: %u cases passed (seven IDs; evolution, reversion, mismatch/no consumption)\n", cases);
     return 0;
 }
