@@ -1,3 +1,7 @@
+## 2027-01-01 — Exhaust text actor-control state
+
+Added `text_actor_control_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:ADEC`. All 65,536 combinations of the actor-control byte and operand byte pass: operand zero sets bit 0; any nonzero operand clears bit 0; all other state bits are preserved. Each case checks script pointer, DBR/stack and CPU-width return. Full aggregate passes: 289 direct + 13 dedicated + 1 codec smoke = 303 C programs. Script opcode mapping and authored uses remain unverified.
+
 ## 2027-01-01 — Exhaust text region-coordinate selector
 
 Added `text_region_coordinates_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:ABF9`. All 65,536 selector/next-byte pairs pass. Selector `$00/$01` clears `$7E:09E7` and stores the second byte at `$7E:09E6`; `$02-$FF` stores the pair at `$7E:05C0/$05C1`. Both routes consume two bytes and preserve caller bank/stack/width state. Full aggregate passes: 288 direct + 13 dedicated + 1 codec smoke = 302 C programs. These field names and values are source facts; user-facing meaning and authored use remain unknown.

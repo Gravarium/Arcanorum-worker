@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_actor_control_test.c` for actual `$80:ADEC`. Exhaustive 65,536 control-byte/operand-byte cases confirm operand 0 sets actor-control bit 0, nonzero operands clear it, and other bits remain untouched. Script pointer and caller state return are checked. Full aggregate passes: 289 direct + 13 dedicated + 1 codec smoke = 303 C programs. Opcode-table mapping and authored-script reachability remain unknown.
+
+## Current continuation — 2027-01-01
+
 Added `text_region_coordinates_test.c` for actual `$80:ABF9`. It exhausts all 65,536 first/second operand-byte pairs and confirms the selector split at 2, both memory write routes, two-byte script cursor advance, and CPU/stack return state. Full aggregate passes: 288 direct + 13 dedicated + 1 codec smoke = 302 C programs. Semantic labels and authored use for the destination fields remain unverified.
 
 ## Current continuation — 2027-01-01
