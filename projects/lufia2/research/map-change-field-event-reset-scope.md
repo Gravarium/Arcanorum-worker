@@ -29,6 +29,8 @@ Der Value-Variablenbereich liegt innerhalb des zuvor gelöschten 48-Byte-Bereich
 
 Der Reset-Harness prüft den Füllwert direkt: Mit synthetischem D=`$12A5` und M=8 schreibt die Routine `$A5` in alle drei Löschbereiche und erhält `$7F:D100-$7F:D103`. Außerdem prüft er beide Native-Mode-Guards: M=16 oder X=8 liefert die `$83:B581`-Boundary, bevor sich ein geprüftes Byte ändert. Das belegt TDC-Low-Byte-Verhalten und Eintrittsbedingungen der Routine; der tatsächliche D-Wert an den Mapinstall-Aufrufstellen bleibt offen.
 
+Der reguläre Caller ist jetzt enger eingegrenzt: `Lufia2FieldInstallMap` ruft den Reset bei `$83:B572` per simuliertem JSR auf, nachdem `$80:EAE7` Ressourcen installiert hat, einen TDC-basierten Mapattribute-Store ausgeführt hat und M wieder auf 8 gesetzt wurde. `field_map_install.c` schreibt D selbst nirgends; deshalb ist `$83:B581`-A8/X16 als Callzustand belegt und D wird aus diesem Body nicht abgeleitet. Die tieferen Ressourcen-Child-Aufrufe liegen zwischen Installer-Eintritt und Reset und deren vollständiger D-Erhalt ist in diesem Pfad nicht nachgewiesen. Folglich bleibt der reale Füllwert offen.
+
 ## Andere Eventdaten und ihre Behandlung
 
 `Lufia2FieldInitializeMapEvents` bei `$80:E844` löscht separat 32 Event-Call-Records mit 4-Byte-Schrittweite und baut anschließend anhand der Map-ID den Scriptbasiszeiger auf.
