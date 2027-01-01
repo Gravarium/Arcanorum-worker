@@ -87,7 +87,27 @@ int main(void) {
         return 1;
     }
 
+    bus.bytes[0x7e0000u + WRAM_FIELD_MAP_FLAGS] = 1u;
+    Write16(&bus, WRAM_FIELD_AUXILIARY_TABLE_OFFSET, 0x1234u);
+    Write16(&bus, WRAM_FIELD_PALETTE_SKIP_BYTES, 0x5678u);
+    bus.bytes[0x28u] = 0xaau;
+    bus.bytes[0x29u] = 0xbbu;
+    InitCpu(&cpu);
+    Lufia2ExecutionResult result = LoadAuxiliaryGraphics(&memory, &cpu, NULL, NULL);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80f2b6u ||
+        Read16(&bus, WRAM_FIELD_AUXILIARY_TABLE_OFFSET) != 0xffffu ||
+        Read16(&bus, WRAM_FIELD_PALETTE_SKIP_BYTES) != 0x0030u ||
+        bus.bytes[0x28u] != 0u || bus.bytes[0x29u] != 0u) {
+        fprintf(stderr, "FAIL cave auxiliary reset: flow=%u pc=%06x table=%04x "
+                "skip=%04x aux=%02x%02x\n", result.flow, result.pc,
+                Read16(&bus, WRAM_FIELD_AUXILIARY_TABLE_OFFSET),
+                Read16(&bus, WRAM_FIELD_PALETTE_SKIP_BYTES),
+                bus.bytes[0x29u], bus.bytes[0x28u]);
+        free(bus.bytes);
+        return 1;
+    }
+
     free(bus.bytes);
-    puts("scene graphics selector checks: 4 passed (normal/cave tileset and palette)");
+    puts("scene graphics selector checks: 5 passed (normal/cave tileset and palette; cave auxiliary reset)");
     return 0;
 }
