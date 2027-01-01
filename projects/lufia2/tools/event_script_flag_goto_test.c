@@ -22,20 +22,34 @@ enum {
     HANDLER_GOTO_IF_NOT_FLAG = 0xcc61u
 };
 
-typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct TestBus {
+    uint8_t *bytes;
+    uint8_t multiply_a;
+    uint16_t multiply_result;
+} TestBus;
 
 static uint8_t ReadByte(void *context, uint32_t address) {
     const TestBus *bus = context;
+    if ((address & 0xffffu) == 0x4216u)
+        return (uint8_t)bus->multiply_result;
+    if ((address & 0xffffu) == 0x4217u)
+        return (uint8_t)(bus->multiply_result >> 8u);
     return bus->bytes[address & 0x00ffffffu];
 }
 
 static void WriteByte(void *context, uint32_t address, uint8_t value) {
     TestBus *bus = context;
-    bus->bytes[address & 0x00ffffffu] = value;
+    address &= 0x00ffffffu;
+    bus->bytes[address] = value;
+    if ((address & 0xffffu) == 0x4202u)
+        bus->multiply_a = value;
+    else if ((address & 0xffffu) == 0x4203u)
+        bus->multiply_result = (uint16_t)bus->multiply_a * value;
 }
 
 static int RunCase(TestBus *bus, const Lufia2Memory *memory,
-                   uint8_t opcode, uint16_t handler, unsigned flag,
+                   uint8_t opcode, uint16_t handler, uint8_t operand,
+                   unsigned flag,
                    int flag_set) {
     const uint32_t script = ((uint32_t)SCRIPT_BANK << 16) | SCRIPT_START;
     const unsigned flag_byte = flag >> 3;
@@ -49,7 +63,7 @@ static int RunCase(TestBus *bus, const Lufia2Memory *memory,
     bus->bytes[script + 4u] = 0u;
     bus->bytes[script + SCRIPT_TARGET - SCRIPT_START] = 0u;
     bus->bytes[script] = opcode;
-    bus->bytes[script + 1u] = (uint8_t)flag;
+    bus->bytes[script + 1u] = operand;
     bus->bytes[script + 2u] = (uint8_t)(SCRIPT_TARGET - SCRIPT_START);
     bus->bytes[script + 3u] = 0u;
     bus->bytes[script + 4u] = 0x00u; /* END immediately after the operand */
@@ -63,6 +77,8 @@ static int RunCase(TestBus *bus, const Lufia2Memory *memory,
     bus->bytes[EVENT_BASE + 1u] = (uint8_t)(SCRIPT_START >> 8);
     bus->bytes[EVENT_BASE_BANK] = SCRIPT_BANK;
     bus->bytes[DP_ACTOR_SLOT] = 0u;
+    if (operand >= 0xfbu)
+        bus->bytes[0x7fd15cu + 8u * (operand - 0xfbu)] = (uint8_t)flag;
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -94,8 +110,10 @@ int main(void) {
     /* $FB-$FF are variable selectors, not literal flag indices. */
     for (unsigned flag = 0u; flag < 0xfbu; ++flag) {
         for (unsigned set = 0u; set < 2u; ++set) {
-            if (!RunCase(&bus, &memory, 0x01u, HANDLER_GOTO_IF_FLAG, flag, (int)set) ||
-                !RunCase(&bus, &memory, 0x0cu, HANDLER_GOTO_IF_NOT_FLAG, flag, (int)set)) {
+            if (!RunCase(&bus, &memory, 0x01u, HANDLER_GOTO_IF_FLAG,
+                         (uint8_t)flag, flag, (int)set) ||
+                !RunCase(&bus, &memory, 0x0cu, HANDLER_GOTO_IF_NOT_FLAG,
+                         (uint8_t)flag, flag, (int)set)) {
                 fprintf(stderr, "FAIL flag goto: flag=%u state=%u\n", flag, set);
                 free(bus.bytes);
                 return 1;
@@ -103,7 +121,24 @@ int main(void) {
             checks += 2u;
         }
     }
-    printf("event $01/$0C flag-goto checks: %u passed (literal indices $00-$FA, both states)\n", checks);
+    for (unsigned selector = 0xfbu; selector <= 0xffu; ++selector) {
+        for (unsigned sample = 0u; sample < 2u; ++sample) {
+            const unsigned flag = sample == 0u ? 7u : 250u;
+            for (unsigned set = 0u; set < 2u; ++set) {
+                if (!RunCase(&bus, &memory, 0x01u, HANDLER_GOTO_IF_FLAG,
+                             (uint8_t)selector, flag, (int)set) ||
+                    !RunCase(&bus, &memory, 0x0cu, HANDLER_GOTO_IF_NOT_FLAG,
+                             (uint8_t)selector, flag, (int)set)) {
+                    fprintf(stderr, "FAIL variable flag goto: selector=%u flag=%u state=%u\n",
+                            selector, flag, set);
+                    free(bus.bytes);
+                    return 1;
+                }
+                checks += 2u;
+            }
+        }
+    }
+    printf("event $01/$0C flag-goto checks: %u passed (literal $00-$FA; $FB-$FF selector branches)\n", checks);
     free(bus.bytes);
     return 0;
 }
