@@ -2,7 +2,15 @@
 
 ## Current continuation — 2027-01-01
 
-Cross-system dataflow narrows the `$85` WRAM fields: `$05BD/$05BE` are used as session/actor tile X/Y staging and are saved/restored; `$05BF` reaches actor facing and `$066A`, while session and vehicle paths also produce it. `$7F:D0BF` is a separate byte with mapped C writers but no mapped C reader found in the source census, so the old “stair reset” label is not treated as verified semantics. Authored `$85` scripts, legal facing values, and any native/data consumer of `$D0BF` remain open.
+The `$7F:D0BF` direct-reader gap is corrected: actual `$83:B66E` (`Lufia2FieldStairRects`) reads and updates the stair/slope rectangle state. The new eight-case `field_stair_rect_state_test.c` passes against that routine. The full strict-warning aggregate passes 246 direct C harnesses + 8 dedicated runners + 1 codec smoke (255 C programs). This supersedes the earlier macro-name-only “no reader” note.
+
+## Current continuation — 2027-01-01
+
+Correction and follow-up: USA listing inspection found actual `$7F:D0BF` reads in the `$83:B66E` stair/slope rectangle routine; its C reconstruction uses the numeric address, so the prior macro-name-only source search missed it. The state byte stores the active rectangle ID in bits 0–6 and an endpoint phase latch in bit 7. New eight-case `field_stair_rect_state_test.c` passes against the actual routine and checks ID reset, endpoint alternation, destination/facing publication, nonmatch, and stair gate. `$85/$AB` `$FF` writes are confirmed latch resets. Authored reachability and record data remain open.
+
+## Current continuation — 2027-01-01
+
+Cross-system dataflow narrows the `$85` WRAM fields: `$05BD/$05BE` are used as session/actor tile X/Y staging and are saved/restored; `$05BF` reaches actor facing and `$066A`, while session and vehicle paths also produce it. `$7F:D0BF` is a distinct stair/slope rectangle state byte read by `$83:B66E`; its low seven bits track rectangle ID, and bit 7 is an endpoint phase latch. `$85/$AB` `$FF` stores reset that latch. Authored `$85` scripts and legal facing values remain open.
 
 ## Current continuation — 2027-01-01
 

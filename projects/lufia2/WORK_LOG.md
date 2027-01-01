@@ -3756,3 +3756,9 @@ The full strict-warning aggregate now passes 245 direct harnesses + 8 dedicated 
 
 
 Traced `$85` output bytes beyond the event handler. `$7E:05BD/$05BE` are copied by session setup into active tile X/Y, consumed by transition setup as actor tile coordinates, staged by vehicle transition from DP probe coordinates, and captured/restored by field save-state code. `$05BF` is consumed as actor facing plus `$066A` state, while session-start and vehicle paths also produce facing there; text scene transition and `$85` store script bytes to that slot. A whole-source direct C census finds `$7F:D0BF` writers but no C reader; corrected the current report's prior “stair reset” interpretation to an unknown shared state byte. This establishes source-level storage/consumer roles, not authored `$85` use, valid values, or native/data-driven D0BF behavior.
+
+
+Corrected the `$7F:D0BF` reader inventory after direct USA-listing search found `$83:B66E` reads. The numeric-address implementation is `Lufia2FieldStairRects`, which searches stair/slope rectangle lists; bits 0–6 track the rectangle ID and bit 7 alternates at endpoint transitions. `$85/$AB` `$FF` writes reset this latch. Added `tools/field_stair_rect_state_test.c` around the actual C routine; eight synthetic cases pass for initial reset, both endpoint phase changes, mismatch reinitialization, interior/outside paths, and the stair-record gate. It verifies the pending destination/facing writes and field bit `$20`. This corrects the previous “no C reader” statement; exact authored data, invoking event scripts, and runtime reachability remain unverified.
+
+
+The full strict-warning C aggregate passes with the new stair-state fixture: 246 direct harnesses + 8 dedicated runners + 1 resource-codec smoke (255 programs total). Updated the current coverage and README totals. This supersedes the prior current-state sentence that no mapped C reader of `$7F:D0BF` existed; `$83:B66E` is that reader.
