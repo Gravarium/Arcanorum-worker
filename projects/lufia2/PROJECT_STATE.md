@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Expanded `text_place_actor_from_script_test.c` to nine cases: four successful actor/sprite/SBC fixtures and forced unwind at each of its five child sites. Every unwind returns `CHILD_UNWOUND` with the matching site and the expected outstanding frame. Full aggregate passes: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs.
+
+## Current continuation — 2027-01-01
+
 Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes cover both branches: mode bit 2 clear does not upload the palette; set copies 32 bytes to `$A6:0500`, stages upload `$80`, and calls the second service. Child order/frame, window state, Y, DBR and stack restoration pass. Full aggregate: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. Original palette contents and authored mode values remain data-bound.
 
 ## Current continuation — 2027-01-01

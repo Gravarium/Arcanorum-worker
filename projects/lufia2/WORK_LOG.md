@@ -1,3 +1,7 @@
+## 2027-01-01 — Cover scripted actor child unwinds
+
+Expanded `text_place_actor_from_script_test.c` from four to nine cases. Each of the five child-call positions now has a forced-unwind fixture that checks `CHILD_UNWOUND`, the exact caller site, and the still-pushed JSR/JSL frame depth; the four successful ID/write/carry cases remain. Focused strict-warning compile/run and the full aggregate pass (284 direct + 13 dedicated + 1 codec smoke = 298 C programs). The callbacks are synthetic and do not establish original scene reachability.
+
 ## 2027-01-01 — Verify text window-mode dispatch
 
 Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes verify the bit-2 branch: the clear path makes one selector call; the set path copies 32 bytes from `$00:BFE0` to `$A6:0500`, sets the upload request to `$80`, and makes the second service call. Both check saved window mode, child order/site/frame, Y/DBR/stack restoration. Full aggregate passes: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. The palette source bytes and authored scene mode values are synthetic.
