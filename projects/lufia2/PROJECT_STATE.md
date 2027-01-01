@@ -1,6 +1,8 @@
 ## Current continuation — 2027-01-01
 
-Added `text_layer_section_test.c` for actual `$80:B67D`. The 16,777,216-case sweep confirms the first script byte becomes X and the next two bytes write to `$7F:D020 + X` and `+X+1`, across all selector and payload values. The named array count is four, but this handler has no range guard; out-of-range destinations follow direct source arithmetic in the harness, not proven authored usage. Full aggregate passes: 290 direct + 13 dedicated + 1 codec smoke = 304 C programs.
+Added `text_mosaic_transition_test.c` for actual `$80:BA00`. A 256-pattern source harness confirms five fixed WRAM writes, surrounding canaries, and CPU/stack state. The text handler writes fade-control `$88`; the distinct battle-transition source writes `$C4`. Full aggregate passes: 291 direct + 13 dedicated + 1 resource smoke = 305 C programs.
+
+Previous continuation: `text_layer_section_test.c` exhaustively covered all 16,777,216 selector/two-byte payload combinations at `$80:B67D`. It confirms first operand → X and writes to `$7F:D020 + X` and `+X+1`. The named array count is four, but this handler has no range guard; authored reachability of out-of-range values remains unknown.
 
 ## Current continuation — 2027-01-01
 

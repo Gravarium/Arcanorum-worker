@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify text mosaic-transition state writes
+
+Added `text_mosaic_transition_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:BA00`. Across 256 initial-byte patterns, it confirms writes of `$F8` to `$7F:D0F2`, `$00` to `$7F:D0F3`, `$01` to mirrored `$7E:09AA`, `$00` to `$7E:0582`, and `$88` to `$7E:0581`; surrounding canaries and CPU/stack return state are checked. The handler consumes no script operands. The separately implemented battle transition uses a different fade-control constant (`$C4`), so `$88` is documented only as this handler's source value. These are synthetic source-model checks, not ROM runtime or visual parity. Full aggregate pending.
+
 ## 2027-01-01 — Exhaust text layer-section writes
 
 Added `text_layer_section_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:B67D`. All 16,777,216 selector/two-byte payload combinations pass. The first operand becomes 16-bit X, then the next two bytes are written to `$7F:D020 + X` and the following address; Y advances by three and CPU/stack state returns. Source declares a four-word layer-section area but the handler contains no selector range guard; writes outside indices 0–3 are confirmed in the synthetic source model, while authored reachability is unknown. Full aggregate passes: 290 direct + 13 dedicated + 1 codec smoke = 304 C programs.

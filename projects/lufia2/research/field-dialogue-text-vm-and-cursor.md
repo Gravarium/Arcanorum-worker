@@ -1,5 +1,9 @@
 # Field dialogue text VM and cursor path
 
+### Text mosaic-transition state command
+
+The `$80:BA00` branch of `Lufia2TextExecuteStateCommand` consumes no script bytes and writes fixed values to five state bytes: `$F8` to `$7F:D0F2`, `$00` to `$7F:D0F3`, `$01` to `$7E:09AA`, `$00` to `$7E:0582`, and `$88` to `$7E:0581`. A source-inclusion harness checked all 256 initial-byte patterns and canaries around those destinations. This establishes the checked-in C behavior only. Battle transition code separately uses `$C4` for its fade-control write; the values are distinct and no equivalence is inferred. The visual transition, authored command bytes, and exact retail runtime path remain unverified.
+
 Status: bounded source-level mapping. This report does not claim that all dialogue scripts, text strings, or opcode meanings have been recovered.
 
 ## Evidence basis
