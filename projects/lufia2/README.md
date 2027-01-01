@@ -673,7 +673,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 242 direct `*_test.c` harnesses, 7 dedicated runners, and the resource-codec smoke program (250 executables total). The current Python inventory suite also passes 47 tests with the command below. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 243 direct `*_test.c` harnesses, 7 dedicated runners, and the resource-codec smoke program (251 executables total). The current Python inventory suite also passes 47 tests with the command below. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
@@ -688,7 +688,13 @@ python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v
 
 `tools/event_chest_matched_object_service_test.c` runs the actual conditional-object service and condition selector/resolver against a synthetic three-byte-list entry. Six fixtures cover ordinary and extended condition selectors, each with its flag set and clear, plus two matches beginning at a nonzero list offset after two preceding three-byte entries. The extended path shifts the selected event-flag byte by 32; each case checks the coordinate pair copied to the region-update boundary, child order, selected ID, cursor, DBR, and stack. Header and region-update children are stubs; authored records and rendered output remain unverified.
 
-Focused strict C11 run: 6 cases pass. The latest aggregate passes 242 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (250 total).
+Focused strict C11 run: 6 cases pass. The latest aggregate passes 243 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (251 total).
+
+## Event object-region update path
+
+`tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update on a synthetic empty region with no child stubs. It checks the saved pending position, source X, width, object flags, the layer-copy/render return at `$80:D111`, and restoration of PB/DB, stack, Y, and M/X width state. Pending X and Y are adjacent bytes at `$7F:D046/$7F:D047`; the save routine reads them together as the word `$3542` in the fixture. Empty dimensions/flags skip authored tile and attribute behavior, so this does not verify visible rendering or retail region data.
+
+Focused strict C11 run: 1 case passes.
 
 ## Reproducible Capsule growth arithmetic checks
 
@@ -710,7 +716,7 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-battle-capsule-reward-loop-test
 ```
 
-Focused run: four scenarios pass. The latest aggregate run passes 242 direct C harnesses, 7 dedicated runners, and one resource-codec smoke program (250 total).
+Focused run: four scenarios pass. The latest aggregate run passes 243 direct C harnesses, 7 dedicated runners, and one resource-codec smoke program (251 total).
 
 ## Reproducible Capsule level-threshold checks
 
@@ -721,4 +727,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current focused run passed all 600 assertions. The latest full aggregate run passes 242 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (250 executables total).
+The current focused run passed all 600 assertions. The latest full aggregate run passes 243 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (251 executables total).
