@@ -242,6 +242,8 @@ At `$81:C89E`, the formation path requests target mode `$23` from `$81:D4E0`, th
 
 `battle_formation_cursor_layout_test.c` executes `FormationLoadCursorLayout` for button-derived selectors 0–3. Each case checks the loaded 16-bit X offset, the DP cursor-position word, the selected three-byte layout staging, and the first layout byte’s `-8` adjustment. This proves selector and staging behavior with synthetic tables; it does not identify the authored cursor positions/layout records or prove pixel placement.
 
+The data dependency is bounded separately. `FormationLoadCursorLayout` shifts held-button byte `$47` right twice and masks to selector 0–3, then reads a 16-bit offset from absolute `$B576,Y` using the current DBR and reads three bytes from long table `$97:B55E + X`. It stores the first byte minus eight at DP `$00`, the next bytes at `$08/$09`, and the selected X at DP `$26`. `BattleDrawCommands` and `battle_command.c` consume the same `$97:B55E` table, with a second layout starting at `$97:B567` for the post-selection command rows. The checked-in USA listing contains references to `$97:B55E` but no `org $97` data segment; the generated image is zero-filled at LoROM offset `$0BB55E` (and the next 48 bytes are all zero). Those zeros are omitted-data fill, not authored layout values. `$B576` is a DB-relative address in the caller’s bank, not a fixed `$81:B576` ROM pointer; the cursor tests use a synthetic DBR `$7E` table. Exact positions, tiles and layout bytes require the missing authored data or exact ROM.
+
 
 ## Command-selection versus turn-execution masks
 

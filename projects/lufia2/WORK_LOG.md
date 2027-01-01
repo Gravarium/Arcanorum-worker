@@ -3952,3 +3952,7 @@ Added one focused fixture for `FormationStageMembers` and `FormationDrawMembers`
 
 Included `battle_commands.c` directly and ran `FormationLoadCursorLayout` for all four values produced by the button-field shift and two-bit mask. Each fixture supplies a synthetic cursor-offset word and three layout bytes, then checks the 16-bit X/DP cursor offset, Y selector, DP 0/8/9 staging, byte subtraction by eight, and stack preservation. All four strict-warning cases pass. This validates selector arithmetic and table consumption, not the authored layout table values or rendered cursor graphics. The full aggregate passes 265 direct + 13 dedicated + 1 smoke (279 programs).
 
+## 2027-01-01 — Bound formation cursor/layout data availability
+
+Traced the cursor helper’s table operands through `FormationLoadCursorLayout`, `BattleDrawCommands`, and `battle_command.c`. `$B576,Y` uses current DBR; `$97:B55E + X` supplies the three layout bytes, and post-selection command rows begin at `$97:B567`. The USA listing has references but no `org $97`; the generated image at LoROM `$0BB55E` and the next 48 bytes is zero-filled. Recorded this as missing authored data, not original zeros, and documented that synthetic cursor tests prove arithmetic/staging only. No gameplay code changed.
+

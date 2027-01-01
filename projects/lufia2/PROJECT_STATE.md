@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Bounded the missing formation cursor/layout data. `$B576,Y` is DB-relative, while `$97:B55E + X` supplies the three layout bytes used by cursor and command drawing. The USA listing has references but no `$97` data segment; the generated image is zero-filled at LoROM offset `$0BB55E` for the checked 48-byte span. These zeros are missing-data fill, not original values. Cursor tests therefore establish only source arithmetic and staging; exact position/layout values and rendered pixels remain data-bound.
+
+## Current continuation — 2027-01-01
+
 Added `battle_formation_cursor_layout_test.c`, which directly executes `FormationLoadCursorLayout` for the four direction selector values. Synthetic held-button bytes exercise the right-shift/two-bit mask, and distinct table fixtures verify the selected 16-bit cursor offset, layout bytes at DP 0/8/9, the first layout byte minus eight, and stack preservation. All four strict-warning cases pass. The full aggregate passes 265 direct + 13 dedicated + 1 smoke (279 programs).
 
 ## Current continuation — 2027-01-01
