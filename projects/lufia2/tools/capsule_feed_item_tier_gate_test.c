@@ -14,6 +14,7 @@ typedef struct ChildState {
     unsigned consume;
     unsigned packed_count;
     unsigned describe;
+    unsigned cache_toggle;
     unsigned form_advance;
     unsigned cursor_reset;
     unsigned finish_menu;
@@ -93,7 +94,8 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     case 0x82c784u:
-        if (site != 0x82c758u || frame_size != 2u) goto bad;
+        if ((site != 0x82c758u && site != 0x82c747u) || frame_size != 2u) goto bad;
+        ++state->cache_toggle;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     case 0x82c492u:
@@ -148,12 +150,15 @@ bad:
 typedef struct Fixture {
     uint16_t value;
     uint8_t initial_tier;
+    uint8_t form;
     uint8_t item_counter_gate;
     uint8_t meter;
     uint8_t expected_tier;
     uint8_t accepted;
     uint8_t advance;
     uint8_t counter_increment;
+    uint8_t cache_toggle;
+    uint8_t reduction_amount;
 } Fixture;
 
 static int RunCase(const Fixture *fixture) {
@@ -161,8 +166,8 @@ static int RunCase(const Fixture *fixture) {
     if (!bus.bytes) return 0;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Write(&bus, 0x7e11a3u, CAPSULE_ID);
-    Write(&bus, 0x7e11a4u, 1u);
-    Write(&bus, 0x7e11bbu + CAPSULE_ID, 1u);
+    Write(&bus, 0x7e11a4u, fixture->form);
+    Write(&bus, 0x7e11bbu + CAPSULE_ID, fixture->form);
     Write(&bus, 0x7e11a6u + CAPSULE_ID, fixture->initial_tier);
     Write(&bus, 0x7e11c2u + CAPSULE_ID, fixture->meter);
     Write(&bus, 0x7e14afu, 3u);
@@ -176,29 +181,35 @@ static int RunCase(const Fixture *fixture) {
     Write16(&bus, 0x8ee468u, 200u);
     Write16(&bus, 0x8ee46au, 300u);
     Write16(&bus, 0x8ee46cu, 500u);
+    if (fixture->initial_tier != 0u && fixture->value < 0x00c8u) {
+        const unsigned reduced_tier = fixture->initial_tier - 1u;
+        const unsigned amount_index = 4u * (fixture->form - 1u) + (reduced_tier >> 2u);
+        Write(&bus, 0x8ee48au + amount_index, fixture->reduction_amount);
+    }
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x82u;
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
     const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
         &memory, &cpu, Ret, &child);
     const unsigned form_after = Read(&bus, 0x7e11a6u + CAPSULE_ID);
     const unsigned expected_advances = fixture->advance ? 1u : 0u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&
         child.consume == 1u && child.packed_count == fixture->counter_increment &&
-        child.describe == fixture->accepted && child.form_advance == expected_advances &&
+        child.describe == fixture->accepted && child.cache_toggle == fixture->cache_toggle &&
+        child.form_advance == expected_advances &&
         child.cursor_reset == 1u && child.finish_menu == 1u &&
         form_after == fixture->expected_tier && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x82u && !cpu.carry;
     if (!ok)
         fprintf(stderr,
-            "feed tier failed: value=%u tier=%u→%u expected=%u meter=%u flow=%u remove=%u count=%u describe=%u advance=%u cursor=%u finish=%u bad=%u stack=$%04X\n",
-            fixture->value, fixture->initial_tier, form_after,
+            "feed tier failed: value=%u form=%u tier=%u→%u expected=%u meter=%u flow=%u remove=%u count=%u describe=%u cache=%u advance=%u cursor=%u finish=%u bad=%u stack=$%04X\n",
+            fixture->value, fixture->form, fixture->initial_tier, form_after,
             fixture->expected_tier, fixture->meter, result.flow, child.consume,
-            child.packed_count, child.describe, child.form_advance,
+            child.packed_count, child.describe, child.cache_toggle, child.form_advance,
             child.cursor_reset, child.finish_menu, child.bad, cpu.stack);
     free(bus.bytes);
     return ok;
@@ -206,14 +217,17 @@ static int RunCase(const Fixture *fixture) {
 
 int main(void) {
     static const Fixture fixtures[] = {
-        {199u, 0u, 0u, 16u, 0u, 0u, 0u, 1u},
-        {200u, 0u, 0u, 32u, 1u, 1u, 1u, 1u},
-        {201u, 0u, 1u, 31u, 2u, 1u, 0u, 0u},
-        {200u, 1u, 1u, 10u, 1u, 1u, 0u, 0u}
+        {199u, 0u, 1u, 0u, 16u, 0u, 0u, 0u, 1u, 0u, 0u},
+        {200u, 0u, 1u, 0u, 32u, 1u, 1u, 1u, 1u, 1u, 0u},
+        {201u, 0u, 1u, 1u, 31u, 2u, 1u, 0u, 0u, 1u, 0u},
+        {200u, 1u, 1u, 1u, 10u, 1u, 1u, 0u, 0u, 1u, 0u},
+        {199u, 5u, 2u, 1u, 10u, 4u, 0u, 0u, 0u, 1u, 1u},
+        {199u, 5u, 2u, 1u, 10u, 5u, 0u, 0u, 0u, 0u, 0u},
+        {199u, 4u, 2u, 1u, 10u, 3u, 0u, 0u, 0u, 1u, 1u}
     };
     for (unsigned i = 0u; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i)
         if (!RunCase(&fixtures[i])) return 1;
-    printf("Capsule FeedItem tier gates: %zu cases passed (minimum value, threshold equality/above, equal tier, counter gate and form handoff)\n",
+    printf("Capsule FeedItem tier gates: %zu cases passed (minimum/threshold gates, counter gate, nonzero-tier decrement and zero-amount restore, form handoff)\n",
         sizeof(fixtures) / sizeof(fixtures[0]));
     return 0;
 }
