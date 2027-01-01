@@ -1239,3 +1239,8 @@ Expanded the selected-target script test to synthesize two enemy records. The ac
 ## Target-script full-pool boundary
 
 Added a 30-active-script fixture for selected-target spawning. It verifies handoff at `$81:8FC2`, preserves the staged stream pointer and leaves the active count at 30. The zero-target and two-target routes remain passing.
+
+
+## Enemy battle-effect script loop count boundary
+
+The separate `Lufia2BattleEffectSpawnEnemyScripts` source path reads the target byte at `+$0A` in 11-byte enemy records and uses an 8-bit do/while counter. Its actual-source harness confirms count 1 reads one row and a synthetic count 0 wraps through 256 rows, without allocating children when every target byte is zero. Authored count values, valid WRAM extent for the wrapped path, and retail reachability are unknown. See the battle-effect VM report and `tools/battle_effect_enemy_script_loop_test.c`.

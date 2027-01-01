@@ -82,3 +82,9 @@ Actor command wrappers read a two-byte source word, prepare preset components, t
 
 Still open: table contents and byte IDs; full operand-width catalog for all targets; exact effect stream and graphic payload values; detailed data semantics of the four copied parameter words; child-routed handler targets; and runtime order relative to battle input, NMI, and visible frames.
 
+
+## Enemy script iteration counter boundary
+
+`Lufia2BattleEffectSpawnEnemyScripts` is a separate loop from selected-target spawning. It consumes a two-byte child script pointer from the effect stream, loads `$7E:4F0A` as an 8-bit target count, then reads the target byte at offset `+$0A` of each 11-byte enemy record beginning at `$7E:4F0B`. The loop is a do/while: it examines a row before decrementing the 8-bit remaining count and exits only when that decrement reaches zero. Consequently, an input count of zero wraps to `$FF` after the first row and runs 256 iterations total, ending with the original Y and stack restored. With all synthetic target bytes zero, no child slots are allocated and `$7E:1BEC` is unchanged. `tools/battle_effect_enemy_script_loop_test.c` executes the actual source routine and counts target-byte reads for both count 1 and count 0, confirming one and 256 reads respectively.
+
+This establishes the source-level zero-count boundary only. It does not show that an authored battle state supplies a zero count, nor that real WRAM beyond the six known enemy slots is safe or populated for such a loop. Authored target counts and retail runtime behavior remain unverified.

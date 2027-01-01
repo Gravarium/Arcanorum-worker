@@ -3219,3 +3219,8 @@ Expanded the target-spawn fixture to two sequential enemies and slots. It verifi
 ## Target-script pool exhaustion
 
 Added full-pool target-script allocation coverage: all 30 slots active yields the source boundary `$81:8FC2` without incrementing the count. This complements the zero and two-target cases; all inputs remain synthetic.
+
+
+## Enemy battle-effect script loop boundary
+
+Added `battle_effect_enemy_script_loop_test.c` for the distinct enemy-script dispatch path. Actual source execution confirms one target count reads one 11-byte record's target field; a zero byte count wraps in the do/while decrement and reads 256 synthetic no-target rows. The harness checks stream consumption, Y/stack restoration, no child calls and unchanged active count. This is an abnormal synthetic boundary, not evidence of authored zero-count data or retail reachability; the target records past the known six slots are intentionally not assigned game semantics.
