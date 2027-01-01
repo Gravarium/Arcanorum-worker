@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_free_actor_slot_test.c` for actual `Lufia2TextFindFreeActorSlot`. All 40 first-free positions and the full-table path pass (41 focused cases), checking scan order, carry/result PC, DP `$A7`, 2×/3× actor record offsets and caller-state restoration. The focused strict-warning compile/run and complete aggregate passed: 282 direct + 13 dedicated + 1 codec smoke = 296 C programs. Scene actor populations and authored slot meanings remain unknown.
+
+## Current continuation — 2027-01-01
+
 Added `text_next_scene_actor_test.c` for actual `Lufia2TextPlaceNextSceneActor`. With synthetic WRAM, it verifies the `$10` reload-bit branch, the new actor placement call and DP `$A7` increment versus the two existing-actor lookups, exact child order/targets/sites/frames, and CPU/stack restoration. Full aggregate: 281 direct + 13 dedicated + 1 resource-codec smoke = 295 C programs. This confirms the source path only; authored scene records and retail reachability remain unknown.
 
 ## Current continuation — 2027-01-01

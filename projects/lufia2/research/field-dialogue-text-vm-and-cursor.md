@@ -133,6 +133,8 @@ Position events have a separate caller that enters the same event start routine 
 
 `Lufia2TextPlaceNextSceneActor` (`$80:BC3D`) branches on bit `$10` of `WRAM_FIELD_RELOAD_FLAGS`. With the bit clear, it calls `$80:BC98` to place the next scene actor and increments the DP `$A7` actor-slot cursor. With the bit set, it calls `$80:C0B7` twice to perform the existing-actor lookup path and leaves that cursor unchanged. `tools/text_next_scene_actor_test.c` executes both branches with synthetic WRAM and checks child order, target/site/frame, slot state, and CPU/stack return state. This confirms a source routine contract, not which branch any authored scene takes.
 
+`Lufia2TextFindFreeActorSlot` (`$80:C1C3`) scans the 40-byte actor-sprite table at `$7E:05D2` in ascending X order for `$FF`. If it finds a free slot, it stores X at DP `$A7`, enters `$84:82D5` to prepare actor offsets, and returns with carry clear at `$80:C1DE`; if all 40 entries are occupied it returns carry set at `$80:C1D6` without storing a new slot. The offset helper computes DP `$A9 = 2 * slot` and DP `$AB = 3 * slot` for the tested valid range 0–39. `tools/text_free_actor_slot_test.c` checks every first-free index and the full-table route against the actual source. This describes allocation arithmetic only; it does not identify scene populations or actor meanings.
+
 ## Next bounded closure
 
 Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.

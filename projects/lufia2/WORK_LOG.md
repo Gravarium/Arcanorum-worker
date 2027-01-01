@@ -1,3 +1,7 @@
+## 2027-01-01 — Sweep text actor-slot allocation
+
+Added `text_free_actor_slot_test.c` for actual `Lufia2TextFindFreeActorSlot`. A focused strict-warning run passes 41 cases: each of the 40 actor sprite slots as the first free slot plus the full-table path. It checks slot scan order, carry/result PC on full, DP `$A7`, 2× and 3× slot-offset preparation, JSL stack restoration, and caller CPU widths/banks. The complete aggregate passes: 282 direct + 13 dedicated + 1 codec smoke = 296 C programs. These synthetic cases do not establish authored scene actor populations or user-facing slot meaning.
+
 ## 2027-01-01 — Verify next scene actor selection
 
 Added `text_next_scene_actor_test.c` for actual `Lufia2TextPlaceNextSceneActor`. Two synthetic cases verify the reload-bit split: bit `$10` clear calls the new-actor path then increments DP `$A7`; bit `$10` set performs two actor lookups and leaves the slot unchanged. Both check ordered child targets/sites/JSR frames, return bank, stack, and actor-slot state. Full strict-warning aggregate passes: 281 direct + 13 dedicated + 1 codec smoke = 295 C programs. Actual map/scene records and retail reachability remain unavailable.
