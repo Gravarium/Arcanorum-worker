@@ -81,7 +81,38 @@ int main(void) {
     checks += (unsigned)check("neighbor after point arrays stays intact",
         bus.bytes[POINT_END] == 0xa5u);
 
+    memset(bus.bytes + FLAGS_BASE, 0x3cu, POINT_END - FLAGS_BASE + 1u);
+    cpu.direct_page = 0x12a5u;
+    const Lufia2ExecutionResult patterned =
+        Lufia2FieldResetMapEventState(&memory, &cpu);
+    checks += (unsigned)check("TDC low byte fills map-local reset spans",
+        patterned.flow == LUFIA2_EXECUTION_RETURNED &&
+        all_value(&bus, FIRST_MAP_LOCAL_FLAG, VARIABLES_END - FIRST_MAP_LOCAL_FLAG, 0xa5u) &&
+        all_value(&bus, POINT_X, POINT_COUNT, 0xa5u) &&
+        all_value(&bus, POINT_Y, POINT_COUNT, 0xa5u) &&
+        all_value(&bus, POINT_COPY_X, POINT_COUNT, 0xa5u) &&
+        all_value(&bus, POINT_COPY_Y, POINT_COUNT, 0xa5u));
+    checks += (unsigned)check("TDC fill preserves first four flag bytes",
+        all_value(&bus, FLAGS_BASE, FIRST_MAP_LOCAL_FLAG - FLAGS_BASE, 0x3cu));
+
+    memset(bus.bytes + FLAGS_BASE, 0x5au, POINT_END - FLAGS_BASE + 1u);
+    cpu.accumulator_is_8_bit = 0u;
+    const Lufia2ExecutionResult wide_accumulator =
+        Lufia2FieldResetMapEventState(&memory, &cpu);
+    checks += (unsigned)check("16-bit accumulator hands off without writes",
+        wide_accumulator.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        wide_accumulator.pc == 0x83b581u &&
+        all_value(&bus, FLAGS_BASE, POINT_END - FLAGS_BASE + 1u, 0x5au));
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 1u;
+    const Lufia2ExecutionResult narrow_index =
+        Lufia2FieldResetMapEventState(&memory, &cpu);
+    checks += (unsigned)check("8-bit index hands off without writes",
+        narrow_index.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        narrow_index.pc == 0x83b581u &&
+        all_value(&bus, FLAGS_BASE, POINT_END - FLAGS_BASE + 1u, 0x5au));
+
     free(bus.bytes);
-    printf("map logic flag persistence reset checks: %u passed\n", checks);
-    return checks == 6u ? 0 : 1;
+    printf("map logic flag persistence reset checks: %u passed (TDC fill and CPU-mode guards included)\n", checks);
+    return checks == 10u ? 0 : 1;
 }

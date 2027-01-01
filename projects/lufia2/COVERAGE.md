@@ -231,6 +231,8 @@ Event VM source follow-up: `$85`, `$B6`, and `$B7` now have explicit operand/wri
 
 Event flag branches: actual `$01/$0C` handlers now pass 6,124 synthetic cases: literal flag indices `$00-$FA` across both states, plus all 256 stored byte values for each `$FB-$FF` variable selector and both states. The checks establish the inverse branch conditions, byte index `n >> 3`, mask-table selector `n & 7`, taken relative goto, and untaken two-byte target skip. Mask bytes are synthetic; retail table contents, authored scripts, and map reachability remain open. See the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
 
+Map-event reset: the actual reset harness now passes 10 cases. In addition to the previously checked reset ranges and preserved bytes, it proves that TDC with D=`$12A5` fills the reset spans with `$A5`, and that unsupported M=16 or X=8 entry modes hand off at `$83:B581` without writes. The real caller D value remains unknown; see the [map-reset report](research/map-change-field-event-reset-scope.md).
+
 
 Event-slot state follow-up: `$7F:D14C` slot-byte write/read paths now include allocation, condition storage, call/fork setup, branch tests, condition-to-flag behavior, and END disarm semantics. Bit meanings remain context-specific; see the [event VM report](research/field-event-vm-execution-and-pointer-contract.md).
 

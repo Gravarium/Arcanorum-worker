@@ -27,6 +27,8 @@ Der Value-Variablenbereich liegt innerhalb des zuvor gelöschten 48-Byte-Bereich
 
 `TransferDirectToA` bedeutet hier TDC (D → A), nicht „A bleibt unverändert“ und nicht das Laden eines WRAM-Bytewerts. Ob der Storewert im konkreten Mapinstallationspfad null ist, erfordert den vollständigen CPU-Callzustand samt D-Register; dieser Bericht behauptet es nicht.
 
+Der Reset-Harness prüft den Füllwert direkt: Mit synthetischem D=`$12A5` und M=8 schreibt die Routine `$A5` in alle drei Löschbereiche und erhält `$7F:D100-$7F:D103`. Außerdem prüft er beide Native-Mode-Guards: M=16 oder X=8 liefert die `$83:B581`-Boundary, bevor sich ein geprüftes Byte ändert. Das belegt TDC-Low-Byte-Verhalten und Eintrittsbedingungen der Routine; der tatsächliche D-Wert an den Mapinstall-Aufrufstellen bleibt offen.
+
 ## Andere Eventdaten und ihre Behandlung
 
 `Lufia2FieldInitializeMapEvents` bei `$80:E844` löscht separat 32 Event-Call-Records mit 4-Byte-Schrittweite und baut anschließend anhand der Map-ID den Scriptbasiszeiger auf.
