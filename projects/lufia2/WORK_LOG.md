@@ -3634,3 +3634,7 @@ Reconciled the Capsule feeding report with the source call boundaries. Native li
 ## 2027-01-01 — Exercise Capsule growth-factor wrap boundary
 
 Expanded the Capsule experience threshold fixture factor set to `$00,$01,$7F,$FE,$FF`; the last value makes the source 8-bit `factor + 1` wrap to zero before multiplication. The actual threshold builder, experience-range routine, and level-up/save branches pass 600 strict-warning assertions (80 threshold, 50 range, four branch fixtures). Updated the README, coverage ledger, and Capsule report. Fixture data remains synthetic and does not establish retail growth factors or authored thresholds.
+
+## 2027-01-01 — Trace Capsule post-battle award sequence
+
+Documented the exact source path in `ResultAwardCapsuleExperience`: negative `$0A7F` and downed-record skips; 24-bit Capsule experience addition through `$0A88` + record offsets `$5F..$61` with shared 9,999,999 clamp; repeated `$82:CD83` level-up/stat display loop; one `$82:CD1F` learn attempt after all levels; and final remaining-experience subtraction/display. Flagged that there is not yet a full `Lufia2BattleResults` integration harness. Static source audit only; authored reward/growth values and runtime behavior remain unknown.

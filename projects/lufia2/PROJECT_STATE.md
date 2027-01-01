@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Capsule post-battle award trace: documented the source sequence from the `$0A7F`/downed gates through 24-bit reward addition and cap, repeated `$82:CD83` level-up plus stat messages, one post-loop `$82:CD1F` learn attempt, and the remaining-experience display. Marked that the full `Lufia2BattleResults` parent path still lacks an integration fixture; existing tests cover the level/threshold routines separately.
+
+## Current continuation — 2027-01-01
+
 Capsule experience threshold boundary follow-up: expanded `capsule_experience_threshold_test.c` from fixture factors `$00/$FE` to `$00,$01,$7F,$FE,$FF`. The `$FF` case checks the source’s 8-bit `factor+1` wrap before the hardware-multiplier path. Focused strict-warning run passes 600 assertions (80 threshold, 50 range, four level-up cases). Updated coverage, README, and Capsule report; all ROM table values and retail threshold parity remain unknown.
 
 ## Current continuation — 2027-01-01
