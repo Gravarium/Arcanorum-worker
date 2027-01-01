@@ -438,3 +438,5 @@ Refreshed strict-warning aggregate: 123 C harnesses plus resource-codec smoke (1
 
 `Lufia2RunBootSequence` has composed controller traces for both sound-signature branches, exact `$3000` title-button routing (adjacent `$2FFF/$3001` do not dispatch), nonresponding-SRAM reset handoff, a persistent NMI-bank flag that yields at `$80:8084` after 4,096 reads, and first-child unwind at `$80:8040`. Child internals remain stubs and this does not simulate hardware timing.
 Refreshed strict-warning aggregate: 124 C harnesses plus resource-codec smoke (125 C programs total).
+
+Latest aggregate: 244 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program pass (252 C programs total). The object-region update fixture now also verifies its save/restore pair after the real `$02` attribute-refresh route; this remains synthetic source validation without ROM or emulator runtime evidence.

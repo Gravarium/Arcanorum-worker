@@ -88,7 +88,7 @@ static int RunCase(uint8_t flags, unsigned *attribute_writes) {
     cpu.accumulator_is_8_bit = 1u;
     const Lufia2ExecutionResult result =
         Lufia2FieldUpdateEventObjectRegion(&memory, &cpu);
-    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+    int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x80d111u && cpu.program_bank == 0x80u &&
         cpu.data_bank == 0x90u && cpu.stack == 0x1ff0u && cpu.y == 0x4567u &&
         cpu.accumulator_is_8_bit && !cpu.index_is_8_bit &&
@@ -109,6 +109,35 @@ static int RunCase(uint8_t flags, unsigned *attribute_writes) {
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SOURCE),
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE),
         bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS]);
+    if (ok) {
+        bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] = 0xaau;
+        bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = 0xbbu;
+        Put16(&bus, WRAM_FIELD_OBJECT_SOURCE_X, 0xffffu);
+        bus.bytes[WRAM_FIELD_OBJECT_WIDTH] = 0xccu;
+        bus.bytes[WRAM_FIELD_OBJECT_HEIGHT] = 0xddu;
+        bus.bytes[WRAM_FIELD_OBJECT_FLAGS] = 0xeeu;
+        const Lufia2ExecutionResult restored =
+            Lufia2FieldRestoreObjectRegion(&memory, &cpu);
+        ok = restored.flow == LUFIA2_EXECUTION_RETURNED &&
+            restored.pc == 0x80d18bu && cpu.program_bank == 0x80u &&
+            cpu.data_bank == 0x90u && cpu.stack == 0x1ff0u &&
+            bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] == x &&
+            bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] == y &&
+            Read(&bus, 0x00008fu) == x && Read(&bus, 0x000091u) == y &&
+            Get16(&bus, WRAM_FIELD_OBJECT_SOURCE_X) == 0x0210u &&
+            Get16(&bus, WRAM_FIELD_OBJECT_WIDTH) ==
+                (uint16_t)(((uint16_t)extent << 8u) | extent) &&
+            bus.bytes[WRAM_FIELD_OBJECT_FLAGS] == flags;
+        if (!ok) fprintf(stderr,
+            "object-region restore: flow=%u pc=$%06X PB/DB=$%02X/$%02X S=$%04X pending=$%02X/$%02X DP=$%02X/$%02X source=$%04X size=$%04X flags=$%02X\n",
+            (unsigned)restored.flow, restored.pc, cpu.program_bank,
+            cpu.data_bank, cpu.stack,
+            bus.bytes[WRAM_FIELD_PENDING_OBJECT_X],
+            bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y], Read(&bus, 0x00008fu),
+            Read(&bus, 0x000091u), Get16(&bus, WRAM_FIELD_OBJECT_SOURCE_X),
+            Get16(&bus, WRAM_FIELD_OBJECT_WIDTH),
+            bus.bytes[WRAM_FIELD_OBJECT_FLAGS]);
+    }
     *attribute_writes = bus.attribute_writes;
     free(bus.bytes);
     return ok;
@@ -120,6 +149,6 @@ int main(void) {
     if (!RunCase(0u, &baseline_attribute_writes) ||
         !RunCase(2u, &marked_attribute_writes) ||
         marked_attribute_writes <= baseline_attribute_writes) return 1;
-    printf("event object-region update: 2 passed (empty baseline and 1x1 $02 region; actual attribute write $7E:4062=$57; CPU restore)\n");
+    printf("event object-region update: 2 passed (empty baseline and 1x1 $02 region; actual attribute write $7E:4062=$57; save/restore pair, CPU restore)\n");
     return 0;
 }
