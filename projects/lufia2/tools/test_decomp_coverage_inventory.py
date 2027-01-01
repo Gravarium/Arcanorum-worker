@@ -10,11 +10,17 @@ class DecompCoverageInventoryTests(unittest.TestCase):
     def test_keeps_function_and_cfg_inventories_separate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            functions = root / "functions.toml"
+            metadata = root / "metadata"
+            metadata.mkdir()
+            (root / "src" / "menu").mkdir(parents=True)
+            (root / "src" / "field").mkdir(parents=True)
+            (root / "src" / "menu" / "sample.c").write_text("", encoding="utf-8")
+            (root / "src" / "field" / "sample.c").write_text("", encoding="utf-8")
+            functions = metadata / "functions.toml"
             manifest = root / "manifest.json"
             functions.write_text(
-                'format = 1\n[[function]]\naddress = "80:8000"\nstatus = "verified"\n'
-                '[[function]]\naddress = "80:8010"\nstatus = "draft"\n',
+                'format = 1\n[[function]]\naddress = "80:8000"\nstatus = "verified"\nsource = "src/menu/sample.c"\n'
+                '[[function]]\naddress = "80:8010"\nstatus = "draft"\nsource = "src/field/sample.c"\n',
                 encoding="utf-8",
             )
             manifest.write_text(json.dumps({
@@ -35,6 +41,9 @@ class DecompCoverageInventoryTests(unittest.TestCase):
 
         self.assertEqual(result["function_metadata"]["entry_count"], 2)
         self.assertEqual(result["function_metadata"]["status_counts"], {"draft": 1, "verified": 1})
+        self.assertEqual(result["function_metadata"]["source_group_entry_counts"], {"field": 1, "menu": 1})
+        self.assertEqual(result["function_metadata"]["distinct_source_file_count"], 2)
+        self.assertEqual(result["function_metadata"]["missing_source_file_paths"], [])
         native = result["native_program_manifest"]
         self.assertEqual(native["cfg_variant_count"], 3)
         self.assertEqual(native["disposition_counts"], {"aot_eligible": 2, "lle_only": 1})

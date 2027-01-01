@@ -32,6 +32,22 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
     if len(addresses) != len(set(addresses)):
         raise ValueError("function metadata contains duplicate addresses")
     normalized_metadata_addresses = {address.replace(":", "").upper() for address in addresses}
+    source_root = functions_path.parent.parent
+    source_group_counts: collections.Counter[str] = collections.Counter()
+    source_paths: set[str] = set()
+    missing_source_paths: set[str] = set()
+    entries_without_source = 0
+    for row in functions:
+        source = row.get("source")
+        if not isinstance(source, str) or not source:
+            entries_without_source += 1
+            continue
+        source_paths.add(source)
+        parts = Path(source).parts
+        group = parts[1] if len(parts) > 2 and parts[0] == "src" else "<other>"
+        source_group_counts[group] += 1
+        if not (source_root / source).is_file():
+            missing_source_paths.add(source)
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     nodes = manifest.get("nodes")
@@ -104,6 +120,10 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
             "status_counts": dict(sorted(collections.Counter(
                 row.get("status", "<missing>") for row in functions
             ).items())),
+            "source_group_entry_counts": dict(sorted(source_group_counts.items())),
+            "distinct_source_file_count": len(source_paths),
+            "entries_without_source_path": entries_without_source,
+            "missing_source_file_paths": sorted(missing_source_paths),
         },
         "native_program_manifest": {
             "path": str(manifest_path),

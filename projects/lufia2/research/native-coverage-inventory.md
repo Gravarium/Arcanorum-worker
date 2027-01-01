@@ -52,3 +52,23 @@ Reason families overlap. Across the 31 variants, 27 have `structural_poison` (26
 Several LLE-only entry addresses still match semantic function metadata, including the field event tick, text engine step, battle script, actor updates, and Ancient Cave generator. Therefore LLE-only here describes the native CFG/AOT manifest classification for those width contexts; it does not establish that the named game-level C routines are absent. The nine one-instruction BRK nodes also must not be promoted to authored or reachable retail code without an exact-ROM comparison.
 
 The tool reports reason-family counts and matched/unmatched metadata addresses. It does not guess whether a reason can be resolved, whether a context is reachable, or whether a semantic C function replaces that native path at runtime.
+
+## Function entry metadata by source folder
+
+The same tool groups the 2,307 metadata entries by the first directory under `lib/lufia2-decomp/src/` and checks each referenced source path. All entries have a source path, the paths point to 565 distinct files, and none is missing from the pinned checkout:
+
+| Source folder | Metadata entries |
+|---|---:|
+| `menu` | 607 |
+| `battle` | 538 |
+| `field` | 411 |
+| `world` | 297 |
+| `party` | 121 |
+| `system` | 121 |
+| `actor` | 77 |
+| `item` | 46 |
+| `cave` | 39 |
+| `text` | 29 |
+| `title` | 21 |
+
+These are folder-based counts from the `source` field. They are not canonical gameplay subsystem counts: shared services and Capsule-related functions may live in other source folders, and an entry count does not measure algorithm size or feature completeness.

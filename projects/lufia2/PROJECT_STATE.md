@@ -1264,3 +1264,8 @@ Added a small inventory tool and report based on the active source pins. `functi
 ## LLE-only native CFG boundary details
 
 The 31 LLE-only mode variants group into 30 entry addresses; 21 match named `functions.toml` entries and nine are one-instruction BRK nodes absent from that function metadata. Overlapping analyzer reasons include structural poison/BRK sites (27 variants), truncated call continuation (10), unproven callee exit/direct-call edge (9), and suppressed indirect-call edges (2). In the pinned analyzer, AOT is refused for structural poison, unproven callee exits, unstable exit facts, or truncated continuations; the suppressed indirect edge alone is not a refusal condition. This is native CFG status, not a claim of missing semantic C or reachable retail behavior. The inventory tool now prints these families and address matches; exact-ROM validation remains open.
+
+
+## Function metadata source-file inventory
+
+The reproducible inventory groups the 2,307 metadata entries by source folder: menu 607, battle 538, field 411, world 297, party/system 121 each, actor 77, item 46, cave 39, text 29, title 21. All 2,307 entries specify a path spanning 565 distinct files; every path exists in the pinned decomp source checkout. These are source-folder counts, not canonical gameplay-system coverage. See `research/native-coverage-inventory.md` and `tools/decomp_coverage_inventory.py`.

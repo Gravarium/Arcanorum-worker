@@ -3249,3 +3249,8 @@ Added `tools/decomp_coverage_inventory.py` and fixtures. Against the pinned chec
 ## LLE-only CFG reason breakdown
 
 Extended the inventory tool to group native-manifest rejection reasons and join their entry addresses to function metadata. In the current 31 LLE-only variants, 27 have structural poison/BRK-site reasons, 10 have truncated call continuations, 9 have unproven callee exits/direct-call edges, and 2 carry suppressed indirect-call edges; categories overlap. They group to 30 entry addresses, 21 with named metadata and nine one-instruction BRK entries without a metadata function. Checked pinned `snesrecomp` analyzer logic: structural poison, unproven callee exit, unstable exit, or truncated continuation selects LLE-only; suppressed indirect edge is not sufficient alone. These are generated CFG/AOT reasons, not missing-feature counts. Updated the fixture to use the manifest's actual six-hex-digit address key form after the first run exposed a format mismatch; the final full Python suite passes 45 tests.
+
+
+## Function source-folder inventory
+
+Extended the metadata counter to validate source references and summarize the first `src/` directory. All 2,307 entries have source paths across 565 distinct files; no referenced path is absent. Folder counts: menu 607, battle 538, field 411, world 297, party 121, system 121, actor 77, item 46, cave 39, text 29, title 21. Explicitly labeled these as source-location counts, since they do not equal feature-completeness totals. The focused test now builds temporary source files and verifies grouping/path existence; the full Python suite passes 45 tests.
