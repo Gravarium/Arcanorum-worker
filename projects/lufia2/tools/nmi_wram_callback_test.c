@@ -1,5 +1,7 @@
 #include "core/cpu_internal.h"
 #include "lufia2/nmi_calls.h"
+#include "lufia2/system.h"
+#include "system/scene_nmi_internal.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -69,11 +71,52 @@ static int CheckCallback(Bus *bus, const Lufia2Memory *memory,
     return failures;
 }
 
+static int CheckRuntimeTemplates(Bus *bus, const Lufia2Memory *memory) {
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x80u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    Write(bus, 0x7e0068u, 0x34u);
+    Write(bus, 0x7e0069u, 0x12u);
+    Write(bus, 0x7e006du, 0x78u);
+    Write(bus, 0x7e006eu, 0x56u);
+
+    const Lufia2ExecutionResult initialized =
+        Lufia2InitializeRuntimeDefaults(memory, &cpu);
+    int failures = 0;
+    failures |= Check(initialized.flow == LUFIA2_EXECUTION_RETURNED &&
+                      initialized.pc == 0x808116u &&
+                      Read(bus, 0x800067u) == 0x22u &&
+                      Read(bus, 0x80006bu) == 0x60u &&
+                      Read(bus, 0x80006cu) == 0x22u &&
+                      Read(bus, 0x800070u) == 0x60u &&
+                      Read(bus, 0x80006au) == 0u &&
+                      Read(bus, 0x80006fu) == 0u,
+                      "runtime init installs disabled JSL/RTS stub templates");
+
+    Lufia2InstallSceneNmi(memory, &cpu, 0x9fa9u, 0x83u);
+    failures |= Check(Read(bus, 0x800067u) == 0x22u &&
+                      Read(bus, 0x800068u) == 0xa9u &&
+                      Read(bus, 0x800069u) == 0x9fu &&
+                      Read(bus, 0x80006au) == 0x83u &&
+                      Read(bus, 0x80006bu) == 0x60u,
+                      "scene NMI installer publishes target and bank");
+    failures |= Check(Read(bus, 0x80006cu) == 0x22u &&
+                      Read(bus, 0x80006du) == 0x78u &&
+                      Read(bus, 0x80006eu) == 0x56u &&
+                      Read(bus, 0x80006fu) == 0u &&
+                      Read(bus, 0x800070u) == 0x60u,
+                      "scene install leaves auxiliary stub disabled");
+    return failures;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     int failures = 0;
+    failures |= CheckRuntimeTemplates(&bus, &memory);
     failures |= CheckCallback(&bus, &memory, 0x808650u, 0x800067u,
                               0x9234u, 0x83u, 0x80006bu, 0x808653u);
     failures |= CheckCallback(&bus, &memory, 0x808657u, 0x80006cu,
@@ -93,7 +136,7 @@ int main(void) {
     failures |= Check(invalid_bank.flow == LUFIA2_EXECUTION_BOUNDARY &&
                       invalid_bank.pc == 0x800067u && cpu.stack == 0x1ff0u,
                       "wrong program bank rejects callback dispatch");
-    if (!failures) puts("NMI WRAM callback checks: 8 passed");
+    if (!failures) puts("NMI WRAM callback checks: 11 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }
