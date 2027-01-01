@@ -111,12 +111,50 @@ static int CheckRuntimeTemplates(Bus *bus, const Lufia2Memory *memory) {
     return failures;
 }
 
+static int CheckCallbackGates(Bus *bus, const Lufia2Memory *memory) {
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 1u;
+    int failures = 0;
+
+    Write(bus, 0x7e006au, 0x82u);
+    Write(bus, 0x7e006fu, 0u);
+    Write(bus, 0x7e0071u, 0u);
+    Lufia2ExecutionResult result =
+        Lufia2MainNmiResume(memory, &cpu, 0x80864cu, NULL, NULL);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                      result.pc == 0x808650u,
+                      "$6A nonzero enters the primary NMI stub");
+
+    Write(bus, 0x7e006au, 0u);
+    result = Lufia2MainNmiResume(memory, &cpu, 0x80864cu, NULL, NULL);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                      result.pc == 0x808661u,
+                      "$6A zero skips primary callback");
+
+    Write(bus, 0x7e006fu, 0x86u);
+    result = Lufia2MainNmiResume(memory, &cpu, 0x808653u, NULL, NULL);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                      result.pc == 0x808657u,
+                      "$6F nonzero enters the secondary NMI stub");
+
+    Write(bus, 0x7e006fu, 0u);
+    result = Lufia2MainNmiResume(memory, &cpu, 0x808653u, NULL, NULL);
+    failures |= Check(result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                      result.pc == 0x808661u,
+                      "$6F zero skips secondary callback");
+    return failures;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     int failures = 0;
     failures |= CheckRuntimeTemplates(&bus, &memory);
+    failures |= CheckCallbackGates(&bus, &memory);
     failures |= CheckCallback(&bus, &memory, 0x808650u, 0x800067u,
                               0x9234u, 0x83u, 0x80006bu, 0x808653u);
     failures |= CheckCallback(&bus, &memory, 0x808657u, 0x80006cu,
@@ -136,7 +174,7 @@ int main(void) {
     failures |= Check(invalid_bank.flow == LUFIA2_EXECUTION_BOUNDARY &&
                       invalid_bank.pc == 0x800067u && cpu.stack == 0x1ff0u,
                       "wrong program bank rejects callback dispatch");
-    if (!failures) puts("NMI WRAM callback checks: 13 passed");
+    if (!failures) puts("NMI WRAM callback checks: 17 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }
