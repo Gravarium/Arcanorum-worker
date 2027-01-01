@@ -33,16 +33,21 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     bus->bytes[Canonical(address)] = value;
 }
 
-static int RunCase(Bus *bus, const Lufia2Memory *memory) {
+static int RunCase(Bus *bus, const Lufia2Memory *memory,
+                   uint8_t width_operand, uint8_t height_operand,
+                   uint8_t expected_width, uint8_t expected_height) {
     memset(bus->bytes, 0, BUS_SIZE);
     /* flags, destination point, source point, width and height operands */
-    const uint8_t script[5] = {0x00u, 0xe0u, 0xe1u, 0x02u, 0x02u};
+    const uint8_t script[5] = {
+        0x00u, 0xe0u, 0xe1u, width_operand, height_operand};
     for (unsigned i = 0u; i < sizeof(script); ++i)
         Write(bus, ((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + i), script[i]);
     Write(bus, WRAM_FIELD_EVENT_POINT_X, 0x11u);
     Write(bus, WRAM_FIELD_EVENT_POINT_Y, 0x33u);
     Write(bus, WRAM_FIELD_EVENT_POINT_X + 1u, 0x22u);
     Write(bus, WRAM_FIELD_EVENT_POINT_Y + 1u, 0x44u);
+    Write(bus, WRAM_FIELD_EVENT_VALUE_VARIABLES, 0x03u);
+    Write(bus, WRAM_FIELD_EVENT_VALUE_VARIABLES + 1u, 0x04u);
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -62,8 +67,8 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory) {
         Read(bus, WRAM_FIELD_PENDING_OBJECT_Y) == 0x33u &&
         Read(bus, WRAM_FIELD_OBJECT_SOURCE_X) == 0x22u &&
         Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y) == 0x44u &&
-        Read(bus, WRAM_FIELD_OBJECT_WIDTH) == 2u &&
-        Read(bus, WRAM_FIELD_OBJECT_HEIGHT) == 2u;
+        Read(bus, WRAM_FIELD_OBJECT_WIDTH) == expected_width &&
+        Read(bus, WRAM_FIELD_OBJECT_HEIGHT) == expected_height;
     if (!ok) {
         fprintf(stderr,
             "copy_block operands: status=%u handoff=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X dest=$%02X/$%02X source=$%02X/$%02X size=$%02Xx%02X\n",
@@ -81,9 +86,11 @@ int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    const int passed = RunCase(&bus, &memory);
+    const int passed =
+        RunCase(&bus, &memory, 0x02u, 0x02u, 0x02u, 0x02u) &&
+        RunCase(&bus, &memory, 0xa0u, 0xa1u, 0x03u, 0x04u);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("copy_block operand sequence: destination/source event points and 2x2 dimensions staged before expected update boundary");
+    puts("copy_block operand sequence: literal and $A0/$A1 value dimensions stage with event points before update boundary");
     return 0;
 }

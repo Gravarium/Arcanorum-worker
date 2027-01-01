@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added `tools/event_copy_block_operand_sequence_test.c`, which runs the actual `$80:CE33` `EVENT_OP_UPDATE_OBJECT_SIZE` handler over synthetic bytes for flags, destination point, source point, width, and height. It verifies both point lookups, byte-width/height staging, exact five-byte script-cursor advance, and expected `$80:D0BA` handoff before update because the fixture stack is below the update helper threshold. The focused strict-warning compile/run passes. The complete strict-warning aggregate passes: 252 direct + 8 dedicated + 1 resource-codec smoke program (261 total). This remains synthetic source-path evidence; authored map bytes and raw `$E5A4` table correspondence are open.
+Added `tools/event_copy_block_operand_sequence_test.c`, which runs the actual `$80:CE33` `EVENT_OP_UPDATE_OBJECT_SIZE` handler over synthetic bytes for flags, destination point, source point, width, and height. It verifies both point lookups, byte-width/height staging, exact five-byte script-cursor advance, and expected `$80:D0BA` handoff before update because the fixture stack is below the update helper threshold. The focused strict-warning compile/run passes both literal and `$A0/$A1` global-value dimension cases. The complete strict-warning aggregate passes: 252 direct + 8 dedicated + 1 resource-codec smoke program (261 total). This remains synthetic source-path evidence; authored map bytes and raw `$E5A4` table correspondence are open.
 
 ## Current continuation — 2027-01-01
 
