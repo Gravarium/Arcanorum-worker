@@ -3500,3 +3500,7 @@ Added `tools/field_pending_object_search_test.c` for the actual 48-slot coordina
 ### Pending-object state composition
 
 Added `tools/field_pending_object_state_test.c` around actual `Lufia2FieldPendingObjectState` and its actual 48-slot finder. Forty-eight synthetic joins select distinct pending record bytes and state bytes; one missing-coordinate case verifies the carry-set return. All 49 cases check the mapped value or miss state plus CPU/stack return. Authored record contents remain unknown.
+
+### Field actor claim allocator
+
+Added `tools/field_claim_actor_slot_test.c` for actual `Lufia2FieldClaimActor`. Forty synthetic cases place one eligible candidate at each actor index and verify the selected slot, reservation sentinel transition, claimed ID, actor state/flags, tile-coordinate copy, return PC and CPU/stack state. The test explicitly writes actor fields through bank `$7E`; initial bank-zero fixture writes exposed and corrected an address-space setup mistake before the focused run passed. The refreshed strict-warning aggregate passes 212 direct harnesses, 7 dedicated runners and one resource-codec smoke program (220 total), and the configured port build succeeds.

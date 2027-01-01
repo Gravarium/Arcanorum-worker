@@ -35,3 +35,7 @@ The `$83:8AC9` query is the object-bit test in the separate `$7F:D095` pool: it 
 2. Build an opcode-to-caller map with exact input/output state effects and unknown entries visible.
 3. Trace one representative spawn, claim, wake, update, and removal sequence through map-record and pending-object state.
 4. Test/save-state check only with original data or fixtures extracted from an authorized local ROM; do not fabricate missing rows.
+
+## Field actor claim slot scan
+
+`tools/field_claim_actor_slot_test.c` executes `Lufia2FieldClaimActor` with each of the 40 actor slots made the first eligible slot in turn. It checks slot selection, the `$FF→$FE` reservation marker, the claimed actor ID, state transition `$04→$22`, flag `$10`, leader-tile copy, and return PC/stack/banks. Fixtures seed the eligibility state and bytes in bank `$7E`; this verifies the allocator and initialization path, not an authored map caller or a successful push end-to-end.

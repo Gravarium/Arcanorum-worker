@@ -94,3 +94,7 @@ Added `tools/field_height_probe_test.c` for `$83:BE3B/$BE3F/$BE43`. Six syntheti
 ## Shared pending-object push with occupied destination
 
 `tools/field_push_occupied_target_test.c` executes the actual `$80:DCDA` pending-object push entry and actual `$83:C079` destination validator for all 32 secondary actor slots. Each synthetic 16-cell-wide flat-map fixture runs the real map-cell/height lookup and direction-step helpers with an SNES multiplier model; the selected active actor occupies destination `(4,6)` from pending object `(4,5)`. All 32 runs return at `$80:DD05` and leave actor tile coordinates/timer and pending coordinates unchanged, confirming every slot in the source scan can block before actor claim/update. This is source-execution evidence only, not authored map data or retail runtime parity.
+
+## Actor claim prerequisite for a successful push
+
+`tools/field_claim_actor_slot_test.c` calls the actual field actor-claim routine for all 40 actor slots, making each slot the first eligible candidate. It verifies the claimed slot ID, reservation `$FF→$FE`, actor state `$04→$22`, flag `$10`, leader-tile copy and caller return state. This isolates actor allocation/initialization as a prerequisite used by the accepted `$80:DCDA` push path; it does not execute that entire successful push or establish authored actor availability.
