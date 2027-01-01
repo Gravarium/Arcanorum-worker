@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (271 direct harnesses, 13 dedicated runners, one codec smoke program; 285 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (272 direct harnesses, 13 dedicated runners, one codec smoke program; 286 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `board_game_payout_calculation_test.c` to call the actual static `CalculateBoardPayout` routine from `board_game_results.c`. Eight strict-warning cases check line-total gates at 101/108, the 12-line scan, prior-bonus progression, one/two completed-line scaling, and the final payout scratch word while preserving caller CPU state. Focused test and complete aggregate pass: 272 direct + 13 dedicated + 1 resource-codec smoke program (286 C programs). The inputs are synthetic and do not establish authored payout data, user-facing rule names, or ROM parity.
 
 ## Current continuation — 2027-01-01
 

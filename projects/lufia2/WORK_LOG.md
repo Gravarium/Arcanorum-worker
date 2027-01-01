@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify board-game payout calculation
+
+Added `board_game_payout_calculation_test.c`, which directly calls the actual static `CalculateBoardPayout` routine from `board_game_results.c`. Eight strict-warning cases check the 101/108 line-total thresholds, all twelve line slots, bonus progression from both zero and nonzero prior bonus, one/two completed-line scaling, resulting payout scratch state, and CPU-state preservation. Focused test and complete aggregate pass: 272 direct + 13 dedicated + 1 resource-codec smoke program (286 C programs). This is synthetic source execution; authored payout data and retail parity remain open.
+
 ## 2027-01-01 — Verify board-game payout-step arithmetic
 
 Added `board_game_payout_step_test.c` to call the actual `Lufia2BoardGameCreditPayoutStep` source routine. Six strict-warning cases check 24-bit addition, carry into the high byte, the `$98` threshold with `$967F` low-word cap, preservation of a higher balance byte, and byte wrap at `$FFFFFF + 1`. The fixture also checks the actual child target/site/frame and caller stack/CPU widths. Focused test and complete aggregate pass: 271 direct + 13 dedicated + 1 resource-codec smoke program (285 C programs). These synthetic source checks do not establish authored payout data or retail parity.

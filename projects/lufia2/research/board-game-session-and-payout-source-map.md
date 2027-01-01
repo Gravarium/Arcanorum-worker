@@ -53,6 +53,8 @@ The results module includes a stake-selection path that limits available stake, 
 
 `tools/board_game_payout_step_test.c` calls the actual `Lufia2BoardGameCreditPayoutStep` with a synthetic returned child. Six strict-warning cases verify ordinary addition, low-word carry, the `$98` high-byte gate, values below/above the `$967F` low-word cap, preservation of the high balance byte during clamping, and full 24-bit carry wrap from `$FFFFFF + 1` to zero. It also checks the child target/site/frame, PB/DB, stack, and width state. The wrap is the source's byte-sized increment behavior; this is not evidence that an authored gameplay state reaches that value. No authored stake/payout data or retail parity is established.
 
+`tools/board_game_payout_calculation_test.c` directly invokes the actual static `CalculateBoardPayout` helper. Its eight strict-warning cases verify line-total cutoffs at 101 and 108, a twelve-line aggregate, existing-bonus progression, one/two completed-line stake scaling, output scratch state, and CPU-state preservation. These prove selected arithmetic paths for synthetic records. They do not establish authored line totals, actual stake/bonus distributions, or retail behavior.
+
 ## Hypotheses and unknowns
 
 - Board-game naming in this C layer does not by itself establish the exact on-screen name or rules.
