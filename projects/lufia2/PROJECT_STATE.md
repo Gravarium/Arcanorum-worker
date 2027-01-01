@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Capsule FeedItem width invariant: the threshold scan at `$82:C6E0` inherits X width. The native listing metadata marks the mapped entry callers M1X0, and both recovered C call paths enforce 16-bit X at entry and child return (`MenuActionReady`/`MenuActionChild`; `MenuScreenChild` through `CapsuleSelectionChild`). Updated the Capsule report and fixture description to distinguish this source-confirmed invariant from still-missing authored threshold bytes, termination maximum, and runtime validation. No code or tests changed.
+
+## Current continuation — 2027-01-01
+
 Dialogue/scene-record reader follow-up: extended the actual `Lufia2SceneScriptFindRecord` synthetic harness with an operand wrap from `$87:FFFF` to `$88:8000`. The matching key at the last byte of bank `$87` points to a two-byte offset in the next bank; the lookup returns `$8040`, restores caller PB/DB/stack, and retains the original scene bank after its temporary cross-bank read. Focused strict-warning run passes 4 cases total. This checks the source reader's boundary contract only; authored records crossing that boundary remain unknown.
 
 ## Current continuation — 2027-01-01
