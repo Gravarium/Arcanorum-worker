@@ -3292,3 +3292,8 @@ Expanded `world_map_move_gate_test.c` to 5,376 actual-source cases. The sweep cr
 # 2027-01-01 — Exhaust the world-map region pending/state gate
 
 Extended `tools/world_map_region_gate_test.c` from two examples to all 65,536 byte combinations of target-pending and target-state, executing the actual `$86:9E4F` function. The matrix confirms the child search is skipped only for nonzero pending with state 2; the remaining cases take the synthetic no-region route, clear `$09ED`, preserve move phase `$11E3`, and return with the expected PC/stack/DBR. The focused strict-warning build and run passed. Updated the region-transition report and coverage row. This verifies the local source gate with synthetic memory only; it says nothing about retail authored region data or runtime reachability.
+
+
+## 2027-01-01 — Exhaust world-map object index byte IDs
+
+Added `tools/world_map_object_index_test.c` around the actual `$86:E709` helper. All 256 possible 8-bit IDs are checked against the source-derived `$1469 + ID * $1D` address, with return PC, stack, DBR and width postconditions. The strict-warning focused test passed. This verifies the helper arithmetic only; it does not establish that every ID points to an authored/valid object record.

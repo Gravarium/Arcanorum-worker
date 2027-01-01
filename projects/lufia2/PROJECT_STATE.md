@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-World-map region guard `$86:9E4F` now has exhaustive synthetic coverage of all 65,536 pending/state byte pairs. The early return condition is confirmed in the local source model as `pending != 0 && state == 2`; the other inputs dispatch the region-search child, and the controlled no-region return clears `$09ED` while preserving move phase `$11E3`. The focused test and full strict-warning C aggregate pass (189 direct harnesses, 3 dedicated runners, 1 resource-codec smoke; 193 programs). This is source-level synthetic evidence only. No exact hash-matching US ROM is mounted, so authored region data and retail runtime reachability remain unverified. Latest pushed commit for the test/report update: `f47e533`.
+World-map region guard `$86:9E4F` has exhaustive synthetic coverage of all 65,536 pending/state byte pairs. A new `$86:E709` object-index harness checks all 256 byte IDs against `$1469 + ID * $1D`, including CPU return state. The focused checks and full strict-warning C aggregate pass (190 direct harnesses, 3 dedicated runners, 1 resource-codec smoke; 194 programs). These are source-level synthetic checks only. No exact hash-matching US ROM is mounted, so authored region/object data and retail runtime reachability remain unverified.
 
 ## Latest reference audit
 
