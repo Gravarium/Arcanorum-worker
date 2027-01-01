@@ -3702,3 +3702,5 @@ Added `event_chest_matched_object_service_test.c` to exercise the `$8F` candidat
 The full strict-warning aggregate passed with the matched-object chest harness: 242 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (250 programs total).
 
 Extended `event_chest_matched_object_service_test.c` to cover ordinary and extended condition selectors with flag-set and flag-clear outcomes. The source resolver adds 32 to the event-flag byte index for the extended selector; all four synthetic cases pass, confirming both coordinate-pair choices across both flag banks. Updated the report, coverage ledger, and README (including correction of its stale aggregate total).
+
+Reconciled the host INI/reset report summary with its later test sections. The “unknown” and “remaining verification” sections now distinguish existing synthetic INI writer, snapshot decoder, production serializer, and stubbed ResetConsole fault cases from still-missing live desktop/user-file coverage and full reset-plus-production-serializer integration. No new runtime behavior is claimed.

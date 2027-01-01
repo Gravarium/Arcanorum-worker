@@ -70,13 +70,13 @@ When the core state generation changes, `ObserveStateGeneration` invalidates der
 
 **Inference:** deleting `config.ini` or `platform.ini` outside the running program would cause defaults to be created on the next startup. The running Lufia host has no in-app whole-file INI reset path in the inspected source.
 
-**Unknown / not established:** exhaustive per-key fallback values and malformed-input/file-I/O failure outcomes inside the generic INI parser; complete SRAM migration/backup policy; game save slot serialization and compatibility; and exact initial ROM SRAM contents for the supplied user's ROM.
+**Unknown / not established:** behavior against actual user `config.ini` / `platform.ini` contents (none are present in this workspace); complete SRAM migration/backup compatibility and exact initial ROM SRAM contents; and live desktop outcomes for file or snapshot failures. Controlled tests cover the local Lufia reader/default creators, key writer, generic snapshot decoder, production serializer, and the `ResetConsole` caller with a stubbed loader, but they do not inject faults into the running desktop executable or combine every production subsystem in one reset test.
 
 Do not equate the host's Ctrl+R console reset with clearing game saves or restoring launcher settings. The source documents the config-file recreation-on-absence path; no active INI reset command is defined for this Lufia host.
 
 ## Remaining host-config verification
 
-The generic parser, Lufia-specific read fallbacks, key-scoped write behavior, reset callback, SRAM migration, and shutdown write path are now traced in the sections below and the linked save report. Still unverified are write/snapshot fault-injection outcomes and behavior against actual user `config.ini`/`platform.ini` contents. The Lufia CLI's treatment of `--config` is now source-mapped above. These checks do not require a game ROM; no live settings files or fault-injection fixtures were present in this workspace.
+The generic parser, Lufia-specific read fallbacks, key-scoped write behavior, reset callback, SRAM migration, and shutdown write path are traced below and in the linked save report. Synthetic fault cases are now present: the INI writer harness injects open and buffered write/close failures; the snapshot decoder harness checks header rejection and truncated chunk handling; the production serializer test checks a truncation at the PPU header; and the `ResetConsole` harness confirms SRAM restoration after a stubbed loader failure. Still unverified are behavior against actual user `config.ini` / `platform.ini` contents, faults injected into the live desktop process, and a single integration test combining the real reset caller with the production SNES serializer. The Lufia CLI's treatment of `--config` is source-mapped above. These checks do not require a game ROM; no live settings files are present in this workspace.
 
 
 ## Lufia-specific INI read and fallback behavior
