@@ -48,6 +48,19 @@ Together, these are the five direct stores to `$0A7F` found by searching the pin
 
 The capsule turn queue loads the record pointer from `$0A6C`. It schedules an actor only if that pointer is nonzero and the capsule record passes the same battle-status no-turn mask check used by battlers. The queued actor marker is `BATTLE_ACTOR_CAPSULE=$10`; turn priority is randomized and inserted through the shared turn queue. The capsule is therefore a separate possible combat actor, not a fifth party pointer.
 
+### Battle record-pointer map
+
+The adjacent pointer domains explain why `$0A6C` and `$0A88` must remain distinct:
+
+| WRAM span | Source-established role | Consumer evidence |
+| --- | --- | --- |
+| `$0A6E..$0A7A` | Six enemy-record pointers, two bytes each. | Enemy action preparation, follow-up handling, encounter status, and sprite paths scan this span. |
+| `$0A80..$0A86` | Four party-record pointers, two bytes each. | The party pointer count is four in `system/wram.h`; party turn/action setup uses these entries. |
+| `$0A88` | Fifth pointer in the party-plus-Capsule record list; named `WRAM_CAPSULE_CHARACTER_RECORD`. | Battle action preparation and Capsule experience results dereference it. The battle script modifier-clear helper also scans the five pointers `$0A80..$0A88`. |
+| `$0A6C` | Separate battle Capsule pointer used as a turn-eligibility gate. | `Lufia2BattleQueueCapsuleTurn` reads it and inserts the Capsule actor only when it is nonzero and passes the status check. Battle finalization writes `$10DF` or zeroes this pointer on the `$FF` state branch. |
+
+This is a pointer-role join from source constants and readers, not proof that the record contents at `$10DF` are valid for every scene. It also does not prove that the Capsule selected in menu fields `$11A3/$11A4` is the record addressed by `$0A88`, or that all battle call paths preserve the default `$0A88` value.
+
 ### Battle actions and rewards
 
 The battle action-preparation code reads a separate capsule stats pointer from `$0A88`. Battle results skip capsule experience when `$0A7F` has its high bit set (the default `$FF` state) or when the capsule battler is downed. Otherwise the result path adds the capsule's share of the experience reward and runs the capsule level/stat gain path.

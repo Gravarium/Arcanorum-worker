@@ -18,6 +18,10 @@ Clarified the Capsule battle-state gate at `$0A7F`: battle setup clears the `$0A
 
 ## Current continuation — 2027-01-01
 
+Added a source-backed battle record-pointer map: `$0A6E..$0A7A` is the six-entry enemy pointer span, `$0A80..$0A86` holds four party pointers, `$0A88` is the fifth party/Capsule record pointer used by action preparation and experience rewards, and `$0A6C` is the separate Capsule turn gate. This consolidates the pointer domains but does not establish authored record contents or the relation to the menu-selected Capsule ID/form. See [Capsule monster battle link and turn eligibility](research/capsule-monster-battle-link-and-turn.md).
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01
