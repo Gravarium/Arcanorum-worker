@@ -10,6 +10,8 @@
 
 enum { BUS_SIZE = 1 << 24, SCRIPT_BANK = 0x90u, SCRIPT_START = 0x9000u };
 
+static const uint8_t kListingLayerMasks[4] = {0x11u, 0x22u, 0x44u, 0x88u};
+
 typedef struct Bus {
     uint8_t *bytes;
     uint8_t multiply_a;
@@ -108,9 +110,10 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     return ok;
 }
 
-static int RunUpdateCase(Bus *bus, const Lufia2Memory *memory) {
+static int RunUpdateCase(Bus *bus, const Lufia2Memory *memory,
+                         uint8_t flags, uint16_t copy_mask) {
     memset(bus->bytes, 0, BUS_SIZE);
-    const uint8_t script[5] = {0x01u, 0xe0u, 0xe1u, 0x02u, 0x02u};
+    const uint8_t script[5] = {flags, 0xe0u, 0xe1u, 0x02u, 0x02u};
     for (unsigned i = 0u; i < sizeof(script); ++i)
         Write(bus, ((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + i), script[i]);
     Write(bus, WRAM_FIELD_EVENT_RUNNING_BANK, SCRIPT_BANK);
@@ -130,7 +133,8 @@ static int RunUpdateCase(Bus *bus, const Lufia2Memory *memory) {
     for (unsigned layer = 0u; layer < 4u; ++layer)
         Write16(bus, 0x7f0000u |
             (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
-    Write(bus, 0x838c82u, 1u);
+    for (unsigned layer = 0u; layer < 4u; ++layer)
+        Write(bus, 0x838c82u + layer * 2u, kListingLayerMasks[layer]);
     const uint16_t source[4] = {0xa123u, 0xb456u, 0xc789u, 0xdabcu};
     const uint16_t destination[4] = {0x5abcu, 0x6defu, 0x7123u, 0x8456u};
     const uint16_t src_offset[4] = {0u, 2u, 8u, 10u};
@@ -157,8 +161,8 @@ static int RunUpdateCase(Bus *bus, const Lufia2Memory *memory) {
         cpu.program_bank == 0x80u && cpu.data_bank == SCRIPT_BANK &&
         cpu.stack == 0x1f70u && cpu.y == SCRIPT_START + sizeof(script);
     for (unsigned i = 0u; i < 4u; ++i) {
-        const uint16_t expected = (uint16_t)((destination[i] & 0x3000u) |
-                                              (source[i] & 0xcfffu));
+        const uint16_t expected = (uint16_t)((destination[i] & ~copy_mask) |
+                                              (source[i] & copy_mask));
         const uint32_t dst = Canonical(0x7f0100u + dst_offset[i]);
         const uint16_t actual = (uint16_t)(bus->bytes[dst] |
             ((uint16_t)bus->bytes[Canonical(dst + 1u)] << 8u));
@@ -186,9 +190,11 @@ int main(void) {
             SCRIPT_BANK, SCRIPT_START + 5u, 0xfcu, 0xfdu, 0x05u, 0x06u) &&
         RunCase(&bus, &memory, SCRIPT_BANK, 0xfffdu,
             SCRIPT_BANK + 1u, 0x8002u, 0xa0u, 0xa1u, 0x03u, 0x04u) &&
-        RunUpdateCase(&bus, &memory);
+        RunUpdateCase(&bus, &memory, 0x01u, 0x03ffu) &&
+        RunUpdateCase(&bus, &memory, 0x10u, 0x0c00u) &&
+        RunUpdateCase(&bus, &memory, 0x11u, 0xcfffu);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("copy_block operand/update: literal, global/local dimensions, cross-bank rollover, and full synthetic 2x2 update passed");
+    puts("copy_block operand/update: dimensions, bank rollover, and event-byte tile/attribute/full copy modes passed");
     return 0;
 }
