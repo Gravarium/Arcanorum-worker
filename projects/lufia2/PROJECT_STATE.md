@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Found a startup DP anchor for the actor-script loader: the USA listing at `$80:8000` executes `REP #$20; LDA #$0000; TCD` before `JML $80:8035`, establishing D=0 on that initial sequence. Inspection of `CallChildWithFrame` shows it passes the same mutable CPU state to each child and preserves only the simulated call frame, not D. A source-tree census found no direct `cpu->direct_page` assignment outside boot initialization, but it does not cover interpreter instructions reached through handoffs. `$83:A96B`'s parent, `Lufia2ActorRebuildSceneState`, requires D=0 at entry; all immediate child targets before it are `verified/selected` in the generated build manifest, ruling out direct missing-entry fallback there. Deeper child handoffs and unexpected frame returns remain possible. The other four caller bodies have no D=0 entry guard. All six remain pending call/handoff path checks. See `research/field-event-opcode-table-and-dispatch.md`; authored pointer/script rows and exact ROM comparison remain unavailable.
+The actor-scene loader caller at `$83:A96B` is closed for the generated-listing model: the `$80:8035` startup continuation reaches `$83:A82E` at `$83:B3F7` with D=0; a separate seeded interprocedural CFG run explores 190 actor-scene states with no stops/truncation and finds eight `$83:D416` call occurrences, all with D=0. This is recorded and reproducible with `tools/actor_loader_dp_path_audit.py`. It is still not retail-ROM/runtime proof. The other five unique loader call sites remain open pending equivalent caller-path closure. Authored `$91` pointer/script rows and exact ROM comparison remain unavailable.
 
 ## Current continuation — 2027-01-01
 

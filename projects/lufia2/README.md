@@ -200,6 +200,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Event opcode route inventory regression tests](tools/test_event_opcode_route_inventory.py)
 - [Aggregate synthetic C harness runner](tools/run_synthetic_c_harnesses.py)
 - [Field event opcode table lookup and dispatch](research/field-event-opcode-table-and-dispatch.md)
+- [Actor primary-script direct-page path probe](tools/actor_loader_dp_path_audit.py)
 - [Event opcode inventory tool](tools/event_opcode_inventory.py)
 - [Field trigger to event slot path](research/field-trigger-to-event-slot-path.md)
 - [Text-script operand cursor and bank wrap](research/text-script-operand-bank-wrap.md)

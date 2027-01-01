@@ -2,6 +2,10 @@
 
 Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. `CallChildWithFrame` passes the same mutable CPU state to children, and a source-tree census found boot initialization is the only explicit assignment to `cpu->direct_page`. The actor-scene caller additionally requires D=0 at entry; its immediate children are all `verified/selected` in the build manifest, so they do not take direct missing-entry fallback. Deeper handoffs remain unclosed. Recorded this boundary in the actor primary-script loader report and project state. No tests were needed for this documentation-only change.
 
+## 2027-01-01 — Close actor-scene loader DP in listing model
+
+Added `tools/actor_loader_dp_path_audit.py`, an in-memory adapter that seeds direct-page state without editing the pinned analyzer. It finds `$80:8035 → $83:B3F7 → $83:A82E` with D=0 and M8/X16. Starting `$83:A82E` at D=0 explores 190 states with zero stops/truncation and eight `$83:D416` occurrences, each with D=0. This closes the call site's DP in the generated code-listing model only; exact ROM bytes and retail runtime behavior remain unverified. The utility ran successfully.
+
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 
 Added a focused test that compiles the actual `Lufia2DecompBridge_83ABE9` implementation and intercepts `interp_tier_dispatch_tail`. An X16 call invokes the tail once with target/site `$83:ABE9`, original S and HRV=3; the tail result passes through. Focused runner passes 2/2: the X16 handoff and supported X8 C-helper/RTL return. The full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs). This executes the bridge handoff, not the interpreter; registered it as a dedicated aggregate runner.
