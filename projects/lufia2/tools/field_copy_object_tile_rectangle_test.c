@@ -55,7 +55,9 @@ static uint16_t Read16(const Bus *bus, uint32_t address) {
         ((uint16_t)bus->bytes[Canonical(address + 1u)] << 8u));
 }
 
-static int RunCase(Bus *bus, const Lufia2Memory *memory) {
+static int RunCase(Bus *bus, const Lufia2Memory *memory,
+                   uint8_t flags, uint8_t layer_mask, uint16_t copy_mask,
+                   const char *mode_name) {
     memset(bus->bytes, 0, BUS_SIZE);
     /* This long-address read is bank-$00 WRAM mirror ($7E), not bank $7F. */
     Write(bus, WRAM_FIELD_SECTION_WIDTH, SECTION_WIDTH);
@@ -65,12 +67,12 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory) {
     Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_Y, 0u);
     Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_X, 2u);
     Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_Y, 0u);
-    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_FLAGS, 1u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_FLAGS, flags);
     Write16(bus, 0x7f0000u | WRAM_FIELD_LAYER_CELL_BASE, LAYER_BASE);
     for (unsigned layer = 0u; layer < 4u; ++layer)
         Write16(bus, 0x7f0000u |
             (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
-    Write(bus, 0x838c82u, 1u); /* Select layer 0 and copy all but priority. */
+    Write(bus, 0x838c82u, layer_mask);
 
     const uint16_t sources[4] = {0xa123u, 0xb456u, 0xc789u, 0xdabc};
     const uint16_t destinations[4] = {0x5abcu, 0x6defu, 0x7123u, 0x8456u};
@@ -94,13 +96,13 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory) {
     int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x838c81u && cpu.data_bank == 0x7eu && cpu.stack == 0x1ff0u;
     for (unsigned i = 0u; i < 4u; ++i) {
-        const uint16_t expected = (uint16_t)((destinations[i] & 0x3000u) |
-                                              (sources[i] & 0xcfffu));
+        const uint16_t expected = (uint16_t)((destinations[i] & ~copy_mask) |
+                                              (sources[i] & copy_mask));
         const uint16_t actual = Read16(bus, 0x7f0000u |
             (uint16_t)(LAYER_BASE + destination_offsets[i]));
         if (actual != expected) {
-            fprintf(stderr, "rectangle cell %u: got %04X expected %04X\n",
-                i, actual, expected);
+            fprintf(stderr, "%s rectangle cell %u: got %04X expected %04X\n",
+                mode_name, i, actual, expected);
             ok = 0;
         }
     }
@@ -114,9 +116,12 @@ int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u, 0u};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    const int passed = RunCase(&bus, &memory);
+    const int passed =
+        RunCase(&bus, &memory, 0x01u, 0x01u, 0xcfffu, "all-nonpriority") &&
+        RunCase(&bus, &memory, 0x01u, 0x03u, 0x03ffu, "tile-number") &&
+        RunCase(&bus, &memory, 0x10u, 0x30u, 0x0c00u, "attribute");
     free(bus.bytes);
     if (!passed) return 1;
-    puts("object tile copy rectangle: 2x2 row stride/priority checks passed");
+    puts("object tile copy rectangle: 2x2 stride and all/tile/attribute mask modes passed");
     return 0;
 }

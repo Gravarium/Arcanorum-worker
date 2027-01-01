@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Expanded `field_copy_object_tile_rectangle_test.c` across all three source modes using synthetic layer masks: full non-priority bits, tile-number mask `$03FF`, and attribute mask `$0C00`. All modes copy across a 2×2 rectangle and preserve the complementary destination bits. Focused strict-warning compile/run passes. Full aggregate rerun is pending. The synthetic mode masks do not identify the retail `$83:8C82` bytes.
+
+## Current continuation — 2027-01-01
+
 Added `field_copy_object_zero_extent_test.c` for native byte dimensions at zero. Actual `$83:8B6A` execution shows width `$00`/height `$01` and width `$01`/height `$00` each run 65,536 tile-word copies and return; both zero reaches the 262,144-word limit and hands off at `$83:8C29`. Strict-warning focused compile/run passes. Full aggregate rerun is pending. This describes the reconstructed routine’s synthetic input behavior, not authored retail usage.
 
 ## Current continuation — 2027-01-01
