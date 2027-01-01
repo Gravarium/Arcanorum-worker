@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_formation_swap_mask_test.c`, which includes and runs the actual static `BattlePickSwapMembers` helper for every byte mask under strict C11 warnings. The source path is exhaustive: two set bits return the first two positions; four clear bits hand off at `$81:C8BC`, preserving the residual mask, selected count, picks, and CPU state. It also exposes that synthetic high bits can extend the scan beyond four party positions; the target-selection source marks the fifth (Capsule) record unavailable, so normal published masks are limited to four party bits. Focused test passes all 256 masks. The full aggregate passes 259 direct + 13 dedicated + 1 smoke (273 programs).
+
+## Current continuation — 2027-01-01
+
 Extended the `$83:ABE9` X16 sprite fallback check to execute the real bridge and interpreter tail against the generated USA listing image. Its synthetic guest sequence exercises XBA, REP, four ASLs, ADC and RTL; the focused run passes with A=`$2120`, M0X0, carry clear and stack restored to `$1FF3`. Registered the runner in the aggregate suite. This closes the narrow host interpreter handoff check for one synthetic instruction path, not retail byte parity, authored graphics data, or end-to-end rendering. The complete aggregate passes 258 direct + 13 dedicated + 1 smoke (272 programs).
 
 ## Current continuation — 2027-01-01

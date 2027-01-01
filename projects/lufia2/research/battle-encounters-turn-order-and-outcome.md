@@ -232,6 +232,8 @@ At battle-results entry $81:D9E1, the routine calls one frame-input service, the
 
 The battle formation swap path first chooses two party members and then swaps the party IDs, the corresponding two-byte battler pointers, and both complete four-byte status-icon records. It swaps record halves at offsets 0–1 and 2–3, so status byte, timer, and marker state move together with the selected party pointer. It then swaps formation blocks and redraws. Selection is gated when the battle party count is one; the picks are party slots, so the Capsule pointer/icon at target index 4 is outside this party-order swap. This is a source-level ordering/lifecycle fact, not a runtime visual check.
 
+At `$81:C89E`, the formation path requests target mode `$23` from `$81:D4E0`, then scans the returned byte for two selected party positions. The actual `BattlePickSwapMembers` helper has a zero-bit counter initialized to four: set bits record a position and do not consume that counter; four clear bits hand off at `$81:C8BC`. An exhaustive 256-byte synthetic harness confirms the exact positions, residual mask, and handoff state. The target-selection source builds four party records and one Capsule target record, sets the Capsule unavailable, and publishes the selection bits from those five records; on that normal source route the child can set only the low four party bits. Thus malformed high-bit masks are outside the normal target-source output contract, while fewer-than-two low bits still hit the exceptional handoff if supplied. This is a source-level join, not authored runtime evidence or a retail-ROM comparison.
+
 
 ## Command-selection versus turn-execution masks
 
