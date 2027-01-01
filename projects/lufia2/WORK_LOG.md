@@ -3762,3 +3762,6 @@ Corrected the `$7F:D0BF` reader inventory after direct USA-listing search found 
 
 
 The full strict-warning C aggregate passes with the new stair-state fixture: 246 direct harnesses + 8 dedicated runners + 1 resource-codec smoke (255 programs total). Updated the current coverage and README totals. This supersedes the prior current-state sentence that no mapped C reader of `$7F:D0BF` existed; `$83:B66E` is that reader.
+
+
+Joined the `$83:B66E` reader to its field call context. `Lufia2FieldPrepareRegionProbe` routes through `$83:8265`; the USA listing loads leader actor tile X/Y from `$06BA/$06E2` into DP `$8F/$91`, then calls stair/slope `$83:B66E` followed by area rectangles `$83:B747`. The reconstructed region-control continuation has the same target order. This establishes the mapped actor/region probe integration; exact authored `$85` event timing and ROM runtime remain open.

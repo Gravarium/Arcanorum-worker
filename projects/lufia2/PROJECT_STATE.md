@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Call-context join: mapped field region-probe control reaches `$83:B66E` after loading actor tile X/Y from `$06BA/$06E2` into DP `$8F/$91`, then calls `$83:B747`. This establishes the stair/slope latch's role in the actor/region probe sequence, though not timing after any authored `$85` script. Updated the Event-VM report with both USA-listing and C-continuation ordering.
+
+## Current continuation — 2027-01-01
+
 The `$7F:D0BF` direct-reader gap is corrected: actual `$83:B66E` (`Lufia2FieldStairRects`) reads and updates the stair/slope rectangle state. The new eight-case `field_stair_rect_state_test.c` passes against that routine. The full strict-warning aggregate passes 246 direct C harnesses + 8 dedicated runners + 1 codec smoke (255 C programs). This supersedes the earlier macro-name-only “no reader” note.
 
 ## Current continuation — 2027-01-01
