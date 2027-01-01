@@ -73,3 +73,7 @@ python3 projects/lufia2/tools/gamedata_run_inventory.py
 ```
 
 The JSON check reads repository metadata only. Exporting actual strings requires a compatible extracted data image and is not simulated here.
+
+## Refreshed active-workspace file check
+
+A follow-up search checked `/workspace`, `/mnt/data`, and `/tmp` for `.sfc`/`.smc` images and the exported `text.dat`, `maps.dat`, and `tables.dat` files. None were present in the locations accessible to this task. This confirms that the export pipeline is still prepared but has no active original-data input; earlier chat upload references do not make a ROM available to this workspace. The archive can continue source-only VM and pointer analysis, but cannot produce authored dialogue, map/event joins, or hash-verified table rows until the exact US image is mounted here.

@@ -3234,3 +3234,8 @@ Ran `cmake --build build/audit-linux-clean-gl --parallel 2`. It regenerated `nat
 ## Python audit suite and CTest registration check
 
 Ran `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`: all 42 tests passed. `ctest --test-dir build/audit-linux-clean-gl -N` reports zero tests. The cache has `SNESRECOMP_PLATFORM_BUILD_TESTS=OFF`, and the root CMake sets it `OFF` with `FORCE`; thus the platform CTests are not part of this build. This is recorded separately from the last passing 191-program C synthetic aggregate. No runtime ROM parity follows from these tool/source tests.
+
+
+## Refreshed source-data availability check
+
+Repeated the input search across `/workspace`, `/mnt/data`, and `/tmp` for `.sfc`/`.smc` plus `text.dat`, `maps.dat`, and `tables.dat`; no source image or extracted data files were present. Updated the text export report with this active-workspace boundary. Source-only analysis can continue; authored text/map/event extraction and exact-ROM validation still require the ROM file to be mounted in the current workspace.
