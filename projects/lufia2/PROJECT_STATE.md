@@ -6,7 +6,7 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
-Extended the packed item-count harness to check the reader's full 9-bit selector domain: every ID 0–511 and every masked alias 512–1023. The harness passes 1,041 checks total, including ID-zero visibility asymmetry and the existing mutation/list cases. This establishes source indexing behavior only; original item meanings and retail stock values remain unknown.
+Extended the packed item-count harness to cover the full 9-bit reader domain and all increment inputs: all IDs 0–511 and aliases 512–1023, plus all 256 amount bytes crossed with 16 prior nibble values for both parities. The strict C11 harness passes 9,233 checks, including ID-zero visibility asymmetry and the existing mutation/list cases. This establishes source indexing and increment arithmetic only; original item meanings and retail stock values remain unknown.
 
 ## Current continuation — 2027-01-01
 

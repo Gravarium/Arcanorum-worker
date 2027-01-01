@@ -225,6 +225,34 @@ int main(void) {
             return 1;
         ++checks;
     }
+    for (unsigned amount = 0u; amount < 256u; ++amount) {
+        for (unsigned old_count = 0u; old_count < 16u; ++old_count) {
+            const unsigned even_id = 20u;
+            const unsigned odd_id = 21u;
+            const unsigned low_before = old_count;
+            const unsigned high_before = 15u - old_count;
+            const unsigned bounded_amount = amount < 15u ? amount : 15u;
+            const unsigned low_after = low_before + bounded_amount < 15u
+                ? low_before + bounded_amount : 15u;
+            const unsigned high_after = high_before + bounded_amount < 15u
+                ? high_before + bounded_amount : 15u;
+            bus.bytes[PACKED_COUNT_BASE + even_id / 2u] =
+                (uint8_t)(low_before | (high_before << 4u));
+            if (Increment(&memory, &cpu, even_id, amount) ||
+                ExpectByte(&bus, "exhaustive even increment",
+                           PACKED_COUNT_BASE + even_id / 2u,
+                           (uint8_t)(low_after | (high_before << 4u))))
+                return 1;
+            bus.bytes[PACKED_COUNT_BASE + odd_id / 2u] =
+                (uint8_t)(low_before | (high_before << 4u));
+            if (Increment(&memory, &cpu, odd_id, amount) ||
+                ExpectByte(&bus, "exhaustive odd increment",
+                           PACKED_COUNT_BASE + odd_id / 2u,
+                           (uint8_t)(low_before | (high_after << 4u))))
+                return 1;
+            checks += 2u;
+        }
+    }
 
     printf("item packed count test: %u checks passed\n", checks);
     free(bus.bytes);
