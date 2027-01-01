@@ -48,6 +48,10 @@ Relevant WRAM fields identified in `text_internal.h` and `text_engine.c` include
 
 The `$80:ABF9` handler reads two script bytes. For selector values below 2, it clears `$7E:09E7` and stores the second byte at `$7E:09E6`. For selector values 2–255, it stores the first and second bytes at `$7E:05C0/$7E:05C1`. `tools/text_region_coordinates_test.c` exhausts all 65,536 byte pairs and checks both writes, two-byte cursor advance and CPU/stack return state. The source does not establish human-facing coordinate names or authored command usage.
 
+### Layer-section state command
+
+The `$80:B67D` handler transforms its first byte into a 16-bit X selector and writes the following two script bytes to `WRAM_FIELD_LAYER_SECTION_WORD + X` and `+X+1`. The named workspace base is `$7F:D020`, with `WRAM_FIELD_LAYER_SECTION_WORD_COUNT = 4`; the handler has no local check limiting X to 0–3. `tools/text_layer_section_test.c` exhausts all 256 selector values × all 65,536 two-byte payloads and checks the direct destination arithmetic and three-byte cursor advance. This does not establish that authored scripts use selectors outside the named four-word span.
+
 ### Brightness fade state commands
 
 The `$80:B9B2` fade-out and `$80:B9DA` fade-in handlers use one byte in two parts: the low nibble is stored at `$7F:D08F` as frames per step, and four logical right shifts place the high nibble at `$7F:D090` as brightness step. Fade-out initializes `$7F:D091` to 15 and sets screen-effect bit 0; fade-in initializes brightness to 0 and sets bit 1. Both clear the frame counter `$7F:D092`; `OpTestBits` preserves unrelated bits in `$7E:1261`. `tools/text_brightness_fade_test.c` exhausts both handlers × all 256 operand bytes × all 256 screen-effect bytes (131,072 cases), checking the pointer and CPU return state too. This proves source staging and byte arithmetic, not authored fade values or visual timing.

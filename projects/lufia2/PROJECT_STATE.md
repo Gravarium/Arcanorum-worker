@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_layer_section_test.c` for actual `$80:B67D`. The 16,777,216-case sweep confirms the first script byte becomes X and the next two bytes write to `$7F:D020 + X` and `+X+1`, across all selector and payload values. The named array count is four, but this handler has no range guard; out-of-range destinations follow direct source arithmetic in the harness, not proven authored usage. Full aggregate passes: 290 direct + 13 dedicated + 1 codec smoke = 304 C programs.
+
+## Current continuation — 2027-01-01
+
 Added `text_actor_control_test.c` for actual `$80:ADEC`. Exhaustive 65,536 control-byte/operand-byte cases confirm operand 0 sets actor-control bit 0, nonzero operands clear it, and other bits remain untouched. Script pointer and caller state return are checked. Full aggregate passes: 289 direct + 13 dedicated + 1 codec smoke = 303 C programs. Opcode-table mapping and authored-script reachability remain unknown.
 
 ## Current continuation — 2027-01-01

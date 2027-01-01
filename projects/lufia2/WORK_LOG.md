@@ -1,3 +1,7 @@
+## 2027-01-01 — Exhaust text layer-section writes
+
+Added `text_layer_section_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:B67D`. All 16,777,216 selector/two-byte payload combinations pass. The first operand becomes 16-bit X, then the next two bytes are written to `$7F:D020 + X` and the following address; Y advances by three and CPU/stack state returns. Source declares a four-word layer-section area but the handler contains no selector range guard; writes outside indices 0–3 are confirmed in the synthetic source model, while authored reachability is unknown. Full aggregate passes: 290 direct + 13 dedicated + 1 codec smoke = 304 C programs.
+
 ## 2027-01-01 — Exhaust text actor-control state
 
 Added `text_actor_control_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:ADEC`. All 65,536 combinations of the actor-control byte and operand byte pass: operand zero sets bit 0; any nonzero operand clears bit 0; all other state bits are preserved. Each case checks script pointer, DBR/stack and CPU-width return. Full aggregate passes: 289 direct + 13 dedicated + 1 codec smoke = 303 C programs. Script opcode mapping and authored uses remain unverified.
