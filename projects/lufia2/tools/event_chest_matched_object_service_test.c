@@ -105,7 +105,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 0u;
 }
 
-static int RunCase(uint8_t extended, uint8_t set_flag,
+static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
                    uint16_t expected_x, uint16_t expected_width) {
     TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
@@ -113,7 +113,8 @@ static int RunCase(uint8_t extended, uint8_t set_flag,
     Trace trace = {&memory, {0u}, 0u, 0u, 0u, 0u, 0u, 0u};
     const uint8_t object_key = 0x0du;
     bus.bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_CURSOR] = object_key;
-    bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET] = 0u;
+    bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET] =
+        (uint8_t)(prefix_records * 3u);
     bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET + 1u] = 0u;
     bus.bytes[CONDITION_TABLE] = (uint8_t)(0x0du | (extended ? 0x80u : 0u));
     bus.bytes[CONDITION_TABLE + 1u] = 0x29u;
@@ -122,6 +123,19 @@ static int RunCase(uint8_t extended, uint8_t set_flag,
     const uint32_t flag_byte = 0x7e093bu + 5u + (extended ? 32u : 0u);
     bus.bytes[flag_byte] = set_flag ? 0x02u : 0u;
     bus.bytes[CONDITION_TABLE + 3u] = 0xffu;
+    for (uint8_t record = 0u; record < prefix_records; ++record) {
+        const uint32_t address = CONDITION_TABLE + (uint32_t)record * 3u +
+                                 (uint32_t)prefix_records * 3u;
+        bus.bytes[address] = (uint8_t)(0x30u + record);
+        bus.bytes[address + 1u] = 0x11u;
+        bus.bytes[address + 2u] = 0x22u;
+    }
+    if (prefix_records) {
+        const uint32_t target = CONDITION_TABLE + (uint32_t)prefix_records * 6u;
+        bus.bytes[target] = (uint8_t)(object_key | (extended ? 0x80u : 0u));
+        bus.bytes[target + 1u] = 0x29u;
+        bus.bytes[target + 2u] = 0x44u;
+    }
     bus.bytes[EVENT_RECORD + 0x11u] = 0xa5u;
     Put16(&bus, EVENT_RECORD + 0x12u, 0x1234u);
     Put16(&bus, EVENT_RECORD + 0x14u, 0x5678u);
@@ -152,8 +166,8 @@ static int RunCase(uint8_t extended, uint8_t set_flag,
     for (unsigned i = 0u; i < 6u; ++i)
         ok = ok && trace.targets[i] == expected_targets[i];
     if (!ok) fprintf(stderr,
-        "chest hit extended=%u set=%u: flow=%u pc=$%06X calls=%u updates=%u src=$%04X width=$%04X flags=$%02X ID=%u Y=$%04X S=$%04X PB/DB=$%02X/$%02X bad=%u\n",
-        extended, set_flag, (unsigned)result.flow, result.pc, trace.calls, trace.updates,
+        "chest hit extended=%u set=%u prefixes=%u: flow=%u pc=$%06X calls=%u updates=%u src=$%04X width=$%04X flags=$%02X ID=%u Y=$%04X S=$%04X PB/DB=$%02X/$%02X bad=%u\n",
+        extended, set_flag, prefix_records, (unsigned)result.flow, result.pc, trace.calls, trace.updates,
         trace.source_x, trace.width, trace.flags,
         Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID), cpu.y, cpu.stack,
         cpu.program_bank, cpu.data_bank, trace.bad);
@@ -162,11 +176,14 @@ static int RunCase(uint8_t extended, uint8_t set_flag,
 }
 
 int main(void) {
-    const int regular_set = RunCase(0u, 1u, 0x1234u, 0x5678u);
-    const int regular_clear = RunCase(0u, 0u, 0x9abcu, 0xdef0u);
-    const int extended_set = RunCase(1u, 1u, 0x1234u, 0x5678u);
-    const int extended_clear = RunCase(1u, 0u, 0x9abcu, 0xdef0u);
-    if (!regular_set || !regular_clear || !extended_set || !extended_clear) return 1;
-    puts("event chest matched-object service: 4 passed (regular/extended flag banks, both coordinate pairs, child order, state restore)");
+    const int regular_set = RunCase(0u, 1u, 0u, 0x1234u, 0x5678u);
+    const int regular_clear = RunCase(0u, 0u, 0u, 0x9abcu, 0xdef0u);
+    const int extended_set = RunCase(1u, 1u, 0u, 0x1234u, 0x5678u);
+    const int extended_clear = RunCase(1u, 0u, 0u, 0x9abcu, 0xdef0u);
+    const int offset_hit = RunCase(0u, 1u, 2u, 0x1234u, 0x5678u);
+    const int stride_hit = RunCase(1u, 0u, 2u, 0x9abcu, 0xdef0u);
+    if (!regular_set || !regular_clear || !extended_set || !extended_clear ||
+        !offset_hit || !stride_hit) return 1;
+    puts("event chest matched-object service: 6 passed (flag banks, coordinate pairs, offset and stride scan, child order, state restore)");
     return 0;
 }

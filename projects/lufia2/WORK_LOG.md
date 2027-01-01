@@ -3708,3 +3708,5 @@ Reconciled the host INI/reset report summary with its later test sections. The â
 Validated the full `Lufia2Recomp` target with `cmake --build build/audit-linux-runtime-gl --target Lufia2Recomp --parallel 2`. The configured Release/Ninja tree completed successfully; its `src/main.c` object and executable timestamps are newer than the existing working-tree source modification, so this target includes that source revision. This is compile/link evidence only; the executable was not launched and no ROM-backed runtime test was performed.
 
 Ran the complete Python analysis-tool suite after the port build: 47 tests passed. Updated the stale Python/C aggregate summary in COVERAGE.md and recorded the current Python count in the README.
+
+Expanded the matched conditional-object service harness to cover a nonzero list offset and two preceding three-byte candidates before the hit. Two added cases confirm scan stride/offset, low-five-bit object-key comparison, preservation of the extended marker for condition resolution, and the expected region coordinate pair. Focused strict C11 execution passes 6/6.
