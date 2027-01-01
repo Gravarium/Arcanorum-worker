@@ -3229,3 +3229,8 @@ Added `battle_effect_enemy_script_loop_test.c` for the distinct enemy-script dis
 ## PC-port rebuild after audit continuation
 
 Ran `cmake --build build/audit-linux-clean-gl --parallel 2`. It regenerated `native_continuations.py` output, rebuilt the changed decomp and host objects, and linked `Lufia2Recomp` successfully. The same workspace's `build/lufia2-pc` path had a CMake cache but no Makefile/build.ninja, so it was not used. The most recent aggregate synthetic run had passed 191 C programs; no ROM-based gameplay run is claimed.
+
+
+## Python audit suite and CTest registration check
+
+Ran `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`: all 42 tests passed. `ctest --test-dir build/audit-linux-clean-gl -N` reports zero tests. The cache has `SNESRECOMP_PLATFORM_BUILD_TESTS=OFF`, and the root CMake sets it `OFF` with `FORCE`; thus the platform CTests are not part of this build. This is recorded separately from the last passing 191-program C synthetic aggregate. No runtime ROM parity follows from these tool/source tests.

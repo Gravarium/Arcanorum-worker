@@ -1249,3 +1249,8 @@ The separate `Lufia2BattleEffectSpawnEnemyScripts` source path reads the target 
 ## Current clean-tree PC-port build
 
 Rebuilt the desktop executable with `cmake --build build/audit-linux-clean-gl --parallel 2`; Ninja regenerated native continuations, compiled the affected decomp/host sources, and linked `Lufia2Recomp` successfully. The aggregate synthetic harness run recorded immediately before this build passed 187 direct C harnesses, 3 dedicated programs, and the resource-codec smoke (191 total). The separate `build/lufia2-pc` directory has only a CMake cache and no generated build file; it is not the successful build tree. This verifies compilation and source-level fixtures, not launching against a retail ROM or 1:1 gameplay parity.
+
+
+## Audit test registration boundary
+
+Ran Python unittest discovery from the archive root; all 42 tool tests passed. `ctest --test-dir build/audit-linux-clean-gl -N` reports zero registered tests because `SNESRECOMP_PLATFORM_BUILD_TESTS=OFF` in the build cache, and the pinned root CMake forces that option off. The dedicated source-level C aggregate remains the executable check path (last run: 187 direct + 3 dedicated + 1 codec smoke = 191 programs); zero CTest registrations should not be reported as those harnesses having run under CTest.
