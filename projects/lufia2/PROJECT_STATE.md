@@ -6,7 +6,7 @@ Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation 
 
 ## Current continuation — 2027-01-01
 
-Added `card_table_mark_paired_lines_test.c` for actual `Lufia2CardTableMarkPairedLines`. Four strict-warning cases check 1/3/5-record scans from selection values 1/2/3, match-type and nonzero-symbol gates, 16-bit counter wrap, caller CPU state, and the X8 entry guard before reads. Focused test and complete aggregate pass: 275 direct + 13 dedicated + 1 resource-codec smoke program (289 C programs). These synthetic records do not establish authored round contents or player-facing meaning.
+Added `card_table_mark_paired_lines_test.c` for actual `Lufia2CardTableMarkPairedLines`. Eight strict-warning cases check normal 1/3/5-record scans from selection values 1/2/3, alternate direct 1/3/5-record scans, match-type and nonzero-symbol gates, 16-bit counter wrap, caller CPU state, and both X8 entry guards before reads. Focused test and complete aggregate pass: 275 direct + 13 dedicated + 1 resource-codec smoke program (289 C programs). These synthetic records do not establish authored round contents or player-facing meaning.
 
 ## Current continuation — 2027-01-01
 

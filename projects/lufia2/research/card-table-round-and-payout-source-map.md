@@ -62,7 +62,7 @@ The outcome wrappers check the word-width entry condition and hand off when it i
 
 `Lufia2CardTableMarkPairedLines` derives a line-table index from the selection value by rotate-left then decrement. It scans two-byte match-type entries. For entries whose match type is 2, a nonzero match-symbol count increments the associated line counter. The alternate variant uses its own selection-to-index path and the same paired-line marking loop.
 
-`tools/card_table_mark_paired_lines_test.c` executes the actual normal-variant routine for selection values 1, 2 and 3. It confirms the loop processes 1, 3 and 5 two-byte records respectively, and increments a line counter only when the match type is 2 and its paired symbol-count word is nonzero. A `$FFFF` counter wraps to zero under the word-width path. The fourth fixture verifies the X8 entry guard hands off before any memory read. This confirms selected source behavior with synthetic data; it does not identify authored selection values or visible line rules.
+`tools/card_table_mark_paired_lines_test.c` executes both actual routines. The normal variant uses selection values 1, 2 and 3 to scan 1, 3 and 5 two-byte records (`2 * selection - 1`); the alternate variant reads direct scan lengths 1, 3 and 5. Both increment a line counter only when the match type is 2 and the paired symbol-count word is nonzero. The normal path also checks `$FFFF` wrapping to zero. Separate X8 fixtures for both entries verify handoff before any memory read. These eight checks use synthetic data; they do not identify authored selection values or visible line rules.
 
 
 `Lufia2CardTableRestoreTilemap` copies 0x400 16-bit entries from the saved tilemap to the visible tilemap, preserving processor status and X/Y.

@@ -53,6 +53,7 @@ static Lufia2CpuState InitCpu(uint8_t index_is_8_bit) {
 }
 
 static int CheckSelection(Bus *bus, const Lufia2Memory *memory,
+                          uint8_t alternate,
                           uint16_t selection, uint16_t match_types[5],
                           uint16_t match_symbols[5],
                           uint16_t counters[5], const char *name) {
@@ -65,17 +66,19 @@ static int CheckSelection(Bus *bus, const Lufia2Memory *memory,
         Store16(bus, LINE_COUNTERS + i * 2u, counters[i]);
         expected[i] = counters[i];
     }
-    const unsigned iterations = selection * 2u - 1u;
+    const unsigned iterations = alternate ? selection : selection * 2u - 1u;
     for (unsigned i = 0u; i < iterations; ++i) {
         if (match_types[i] == 2u && match_symbols[i] != 0u)
             expected[i] = (uint16_t)(expected[i] + 1u);
     }
 
     Lufia2CpuState cpu = InitCpu(0u);
-    const Lufia2ExecutionResult result = Lufia2CardTableMarkPairedLines(
-        memory, &cpu);
-    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x84e415u ||
-        cpu.y != 0u || cpu.stack != 0x1ff0u || cpu.program_bank != 0x84u ||
+    const Lufia2ExecutionResult result = alternate
+        ? Lufia2CardTableMarkAlternatePairedLines(memory, &cpu)
+        : Lufia2CardTableMarkPairedLines(memory, &cpu);
+    const uint32_t expected_pc = alternate ? 0x84f5a4u : 0x84e415u;
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != expected_pc ||
+        cpu.y != 0u || cpu.x != iterations * 2u || cpu.stack != 0x1ff0u || cpu.program_bank != 0x84u ||
         cpu.data_bank != 0x7eu || cpu.accumulator_is_8_bit ||
         cpu.index_is_8_bit) {
         fprintf(stderr, "%s CPU/flow mismatch: flow=%u pc=$%06X Y=$%04X\n",
@@ -102,12 +105,18 @@ int main(void) {
     uint16_t symbols[5] = {3u, 4u, 8u, 1u, 1u};
     uint16_t counters[5] = {0u, 5u, 7u, 0xfffeu, 0xffffu};
 
-    if (CheckSelection(&bus, &memory, 1u, types, symbols, counters,
+    if (CheckSelection(&bus, &memory, 0u, 1u, types, symbols, counters,
                        "one selected line")) ++checks;
-    if (CheckSelection(&bus, &memory, 2u, types, symbols, counters,
+    if (CheckSelection(&bus, &memory, 0u, 2u, types, symbols, counters,
                        "three selected records")) ++checks;
-    if (CheckSelection(&bus, &memory, 3u, types, symbols, counters,
+    if (CheckSelection(&bus, &memory, 0u, 3u, types, symbols, counters,
                        "five selected records and counter wrap")) ++checks;
+    if (CheckSelection(&bus, &memory, 1u, 1u, types, symbols, counters,
+                       "alternate one-record scan")) ++checks;
+    if (CheckSelection(&bus, &memory, 1u, 3u, types, symbols, counters,
+                       "alternate three-record scan")) ++checks;
+    if (CheckSelection(&bus, &memory, 1u, 5u, types, symbols, counters,
+                       "alternate five-record scan")) ++checks;
 
     Lufia2CpuState cpu = InitCpu(1u);
     const unsigned reads_before_guard = bus.reads;
@@ -121,13 +130,25 @@ int main(void) {
         fprintf(stderr, "invalid-width guard mismatch: flow=%u pc=$%06X\n",
                 guard.flow, guard.pc);
 
+    cpu = InitCpu(1u);
+    const unsigned alternate_reads_before_guard = bus.reads;
+    const Lufia2ExecutionResult alternate_guard =
+        Lufia2CardTableMarkAlternatePairedLines(&memory, &cpu);
+    if (alternate_guard.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        alternate_guard.pc == 0x84f589u && cpu.resume_pc == 0x84f589u &&
+        bus.reads == alternate_reads_before_guard)
+        ++checks;
+    else
+        fprintf(stderr, "alternate invalid-width guard mismatch: flow=%u pc=$%06X\n",
+                alternate_guard.flow, alternate_guard.pc);
+
     free(bus.bytes);
-    if (checks != 4u) {
-        fprintf(stderr, "card-table paired-line marking: %u/4 cases passed\n",
+    if (checks != 8u) {
+        fprintf(stderr, "card-table paired-line marking: %u/8 cases passed\n",
                 checks);
         return 1;
     }
-    printf("card-table paired-line marking: %u cases passed (1/3/5 scan lengths, type/symbol gates, 16-bit wrap, X8 guard)\n",
+    printf("card-table paired-line marking: %u cases passed (normal 1/3/5 and alternate 1/3/5 scans, type/symbol gates, word wrap, X8 guards)\n",
            checks);
     return 0;
 }
