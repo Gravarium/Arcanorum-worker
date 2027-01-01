@@ -56,7 +56,7 @@ One field-side writer for those dispatcher gates is visible in the event VM: `EV
 
 ## Synthetic source-execution checks
 
-`tools/world_map_region_gate_test.c` calls the actual `$86:9E4F` body for two isolated early branches. One checks pending `$01` plus state `$02` returns before invoking the region-search child and leaves the region ID and move phase untouched. The other gives the search child carry set and checks `$09ED` is cleared while move phase remains unchanged. Both verify return PC and stack/DBR context.
+`tools/world_map_region_gate_test.c` calls the actual `$86:9E4F` body for every byte pair of pending and target state (65,536 cases). It confirms the early return occurs exactly when pending is nonzero and state is 2; all other pairs invoke the region-search child. The synthetic child returns carry set, so those cases also verify `$09ED` is cleared while move phase `$11E3` remains unchanged. Every case checks the return PC, stack and DBR context. These are exhaustive inputs to this local two-byte guard, not authored map or runtime coverage.
 
 `tools/world_map_region_search_test.c` executes the real `$86:9EDD` search and its actual resource-pointer resolver on synthetic resource/header/record data. Three cases cover inclusive lower X/Y edges, exclusive upper X/Y edges, advancing by one 9-byte record, a sentinel no-hit, returned carry/X/DBR/stack state, and the DP data-bank byte. These are synthetic data only.
 

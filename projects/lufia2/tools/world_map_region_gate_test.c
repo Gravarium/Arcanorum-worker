@@ -37,51 +37,45 @@ static void InitCpu(Lufia2CpuState *cpu) {
     cpu->accumulator_is_8_bit = 1u;
     cpu->index_is_8_bit = 0u;
 }
-static int RunGuardCase(Bus *bus, const Lufia2Memory *memory) {
-    memset(bus->bytes, 0, BUS_SIZE);
-    bus->bytes[PENDING] = 1u;
-    bus->bytes[TARGET_STATE] = 2u;
+static int RunCase(Bus *bus, const Lufia2Memory *memory,
+                   uint8_t pending, uint8_t target_state) {
+    bus->bytes[PENDING] = pending;
+    bus->bytes[TARGET_STATE] = target_state;
     bus->bytes[CURRENT_REGION] = 0x55u;
     bus->bytes[MOVE_PHASE] = 0x77u;
     ChildState child = {memory, 0u, 0u};
     Lufia2CpuState cpu; InitCpu(&cpu);
     const Lufia2ExecutionResult result = Lufia2WorldMapApplyRegionRecord(
         memory, &cpu, Child, &child);
+    const int guard = pending != 0u && target_state == 2u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x869e70u && child.calls == 0u && !child.bad &&
-        bus->bytes[CURRENT_REGION] == 0x55u && bus->bytes[MOVE_PHASE] == 0x77u &&
+        result.pc == 0x869e70u && child.calls == (guard ? 0u : 1u) && !child.bad &&
+        bus->bytes[CURRENT_REGION] == (guard ? 0x55u : 0u) &&
+        bus->bytes[MOVE_PHASE] == 0x77u &&
         cpu.stack == 0x1ff0u && cpu.data_bank == 0x86u;
-    if (!ok) fprintf(stderr, "pending/state-2 guard: flow=%u pc=$%06X calls=%u region=$%02X phase=$%02X\n",
-        (unsigned)result.flow, (unsigned)result.pc, child.calls,
-        bus->bytes[CURRENT_REGION], bus->bytes[MOVE_PHASE]);
-    return ok;
-}
-static int RunNoRegionCase(Bus *bus, const Lufia2Memory *memory) {
-    memset(bus->bytes, 0, BUS_SIZE);
-    bus->bytes[CURRENT_REGION] = 0x55u;
-    bus->bytes[MOVE_PHASE] = 0x77u;
-    ChildState child = {memory, 0u, 0u};
-    Lufia2CpuState cpu; InitCpu(&cpu);
-    const Lufia2ExecutionResult result = Lufia2WorldMapApplyRegionRecord(
-        memory, &cpu, Child, &child);
-    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x869e70u && child.calls == 1u && !child.bad &&
-        bus->bytes[CURRENT_REGION] == 0u && bus->bytes[MOVE_PHASE] == 0x77u &&
-        cpu.stack == 0x1ff0u && cpu.data_bank == 0x86u;
-    if (!ok) fprintf(stderr, "no-region branch: flow=%u pc=$%06X calls=%u region=$%02X phase=$%02X\n",
-        (unsigned)result.flow, (unsigned)result.pc, child.calls,
-        bus->bytes[CURRENT_REGION], bus->bytes[MOVE_PHASE]);
+    if (!ok) fprintf(stderr, "pending=$%02X state=$%02X: flow=%u pc=$%06X calls=%u region=$%02X phase=$%02X\n",
+        pending, target_state, (unsigned)result.flow, (unsigned)result.pc,
+        child.calls, bus->bytes[CURRENT_REGION], bus->bytes[MOVE_PHASE]);
     return ok;
 }
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    const unsigned passed = (unsigned)RunGuardCase(&bus, &memory) +
-        (unsigned)RunNoRegionCase(&bus, &memory);
+    unsigned passed = 0u;
+    for (unsigned pending = 0u; pending <= 0xffu; ++pending) {
+        for (unsigned state = 0u; state <= 0xffu; ++state) {
+            if (!RunCase(&bus, &memory, (uint8_t)pending, (uint8_t)state)) {
+                free(bus.bytes);
+                fprintf(stderr, "world-map region gate checks: %u/65536 passed\n", passed);
+                return 1;
+            }
+            ++passed;
+        }
+    }
     free(bus.bytes);
-    if (passed != 2u) {
-        fprintf(stderr, "world-map region gate checks: %u/2 passed\n", passed);
+    if (passed != 65536u) {
+        fprintf(stderr, "world-map region gate checks: %u/65536 passed\n", passed);
         return 1;
     }
     printf("world-map region gate checks: %u passed\n", passed);
