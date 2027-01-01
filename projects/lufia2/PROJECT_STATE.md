@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added a direct synthetic execution of actual `$83:F9EE` `Lufia2MapCellOffsetLong` to the scene object harness. For A=`$0203` and section width 10, the SNES multiply fixture records WRMPYA=3, WRMPYB=10, RDMPYL=30, and the helper returns X=`$0040` at `$83:F9F1` with stack restored. Focused runner passes 20 object checks. This covers the coordinate helper in isolation; it does not prove child interoperation in the full graphics pipeline, whose four child seams remain stubbed. Full aggregate passes: 258 direct harnesses + 11 dedicated runners + 1 smoke program (270 total); the host build also succeeds.
+
+## Current continuation — 2027-01-01
+
 Added one full `AssembleObjectGraphics` fixture with stubbed children `$83:AB7C/$83:ABE9/$83:F9EE/$80:F35B`. It validates call order/frames, one copied metatile, slot allocation 2, VRAM base `$6000`, palette 1 and final two-plane DMA registers (source `$D010`, destination `$6100`, length `$10`). It returns `$80:F1E0` with DBR/stack restored. Separately, actual `Lufia2SpriteReserveAllocation` writes `$85` to two free slots for actor 5 and actual `Lufia2SpriteComputeVramBase` maps `$1200` to `$2120`; M1X0 correctly hands off at the latter's M1X1 guard. `actor_bridge.c` sends this X16 context through `interp_tier_dispatch_tail` at `$83:ABE9`; end-to-end execution of the interpreter fallback remains untested. All 19 object checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total). The host build also succeeds.
 
 ## Current continuation — 2027-01-01

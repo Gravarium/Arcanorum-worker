@@ -13,14 +13,27 @@ typedef struct Bus {
     uint16_t resource;
     uint16_t destination;
     uint8_t destination_bank;
+    uint8_t multiply_a;
+    uint8_t multiply_b;
 } Bus;
+
+static void Write16(Bus *bus, uint32_t address, uint16_t value);
 
 static uint8_t Read(void *context, uint32_t address) {
     return ((Bus *)context)->bytes[address & 0x00ffffffu];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    bus->bytes[address] = value;
+    if (address == SNES_WRMPYA) {
+        bus->multiply_a = value;
+    } else if (address == SNES_WRMPYB) {
+        bus->multiply_b = value;
+        Write16(bus, SNES_RDMPYL,
+                (uint16_t)((uint16_t)bus->multiply_a * bus->multiply_b));
+    }
 }
 
 static uint16_t Read16(const Bus *bus, uint32_t address) {
@@ -122,6 +135,28 @@ int main(void) {
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     bus.memory = &memory;
+
+    Write16(&bus, WRAM_FIELD_SECTION_WIDTH, 10u);
+    Lufia2CpuState coordinate_cpu = {0};
+    coordinate_cpu.program_bank = 0x83u;
+    coordinate_cpu.stack = 0x1ff0u;
+    coordinate_cpu.accumulator = 0x0203u;
+    coordinate_cpu.accumulator_is_8_bit = 1u;
+    coordinate_cpu.index_is_8_bit = 0u;
+    const Lufia2ExecutionResult coordinate_result =
+        Lufia2MapCellOffsetLong(&memory, &coordinate_cpu);
+    if (coordinate_result.flow != LUFIA2_EXECUTION_RETURNED ||
+        coordinate_result.pc != 0x83f9f1u || coordinate_cpu.x != 0x0040u ||
+        bus.bytes[SNES_WRMPYA] != 3u || bus.bytes[SNES_WRMPYB] != 10u ||
+        Read16(&bus, SNES_RDMPYL) != 30u || coordinate_cpu.stack != 0x1ff0u) {
+        fprintf(stderr, "FAIL actual map-cell offset child: flow=%u pc=%06x "
+                "A=%04x X=%04x mul=%u*%u=%u S=%04x\n", coordinate_result.flow,
+                coordinate_result.pc, coordinate_cpu.accumulator, coordinate_cpu.x,
+                bus.bytes[SNES_WRMPYA], bus.bytes[SNES_WRMPYB],
+                Read16(&bus, SNES_RDMPYL), coordinate_cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
 
     Lufia2CpuState vram_cpu = {0};
     vram_cpu.program_bank = 0x83u;
@@ -485,6 +520,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 19 passed (actual helper/width guard, shape/layers, flags, copies, stubbed full pipeline, sentinel/skip)");
+    puts("scene object-list checks: 20 passed (actual alloc/VRAM/map-offset helpers, shapes/layers, flags, copies, stubbed pipeline)");
     return 0;
 }

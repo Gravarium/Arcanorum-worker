@@ -1,3 +1,7 @@
+## 2027-01-01 — Execute the map-cell offset child
+
+Added a direct synthetic execution of actual `Lufia2MapCellOffsetLong` at `$83:F9EE` to the existing object harness. With A=`$0203` and section width 10, the SNES multiply fixture records operands 3 and 10, product 30, and X=`$0040`; wrapper return PC and stack restoration are checked. Focused runner passes all 20 checks. This closes an isolated child-level coverage gap; the full object pipeline still uses child stubs and native fallback execution remains open.
+
 # Work log
 
 ## 2027-01-01 — Exercise complete object graphics routine
