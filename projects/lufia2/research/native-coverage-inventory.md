@@ -61,6 +61,12 @@ The second NMI stub at `$7E:006C` has a separate gate at DP `$6F`. `Lufia2MainNm
 
 The checked-in USA listing provides a broader direct-reference census. `rg -ni '\$6f\b' recomp/program/usa.asm` finds six lines total: three `STZ $6F` reset/default writes (startup at listing lines 15 and 28, runtime defaults at line 115), the NMI `LDA $6F` gate (line 637, `$80:8653`), one `STA $6F` after `TDC` in the bank-$83 field-reload block (line 42431), and `ADC ($6F)` in bank `$85` (line 67291), which reads through a direct-page pointer rather than storing to the gate byte. No `STA/STX/STY` with direct `$6F` destination appears elsewhere in the USA listing. This strongly supports the source observation that no explicit nonzero secondary bank installer is present in the checked-in listing. The field-reload write still copies D's low byte, so its runtime value depends on the entry D state; no claim is made that every call reaches it with D=0.
 
+## Port-side native callback fast-path gates
+
+The guest NMI routine and the host's optional direct-NMI fast path are separate evidence. In `src/decomp_bridge/nmi_callback_sequence.c`, callback target resolution first requires `DirectNmiStackReady`: `g_snes` exists, the machine is currently in NMI and not IRQ, the CPU RAM pointer matches the live SNES RAM, and the CPU is not in emulation mode. It also requires PB `$80`, opcode `$22` (JSL) at the stub, RTS opcode `$60` four bytes later, and one of the six named targets.
+
+The direct child-call bridge adds stack range `$1F02..$1FFB`, scheduler-clear, quiet tracked-frame range, remaining-step-budget, compiled target and call-tracking checks; debug/trace environment variables disable the fast path. If these gates fail, the bridge returns control to the normal instruction path. These are emulator optimization boundaries, not original-game callback enable/disable semantics, and do not establish callback reachability or game behavior by themselves.
+
 The tool reports reason-family counts, matched/unmatched metadata addresses, and per-variant LLE details. It does not guess whether a reason can be resolved, whether a context is reachable, or whether a semantic C function replaces that native path at runtime.
 
 ## Function entry metadata by source folder

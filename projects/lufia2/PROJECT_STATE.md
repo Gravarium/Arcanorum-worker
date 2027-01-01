@@ -1389,6 +1389,8 @@ Follow-up on `Lufia2MainNmi` (`808638:M0X0`): NMI calls `$80:0067` and `$80:006C
 
 Extended the `$6F` census to the checked-in USA listing. Its six direct textual references are three zero stores in startup/default setup, one `LDA $6F` at NMI gate `$80:8653`, the field-reload `TDC; STA $6F`, and one `ADC ($6F)` indirect read in bank `$85`. No other direct store to `$6F` was found in that listing. The field-reload store copies D low; its nonzero/zero value depends on the exact caller state. This adds listing-level evidence for the absent explicit installer, not proof of retail unreachability.
 
+Separated guest callback semantics from the host native NMI optimization. The bridge requires live in-NMI/non-IRQ state, matching RAM, PB `$80`, valid JSL/RTS stub bytes, and one of six targets. The direct child path also requires scheduler clear, quiet frame range, stack `$1F02..$1FFB`, a compiled/untracked target, and remaining step budget. A failed optimization gate leaves the normal instruction path in control. These host-only gates are not extra original-game behavior.
+
 
 ## Function metadata source-file inventory
 
