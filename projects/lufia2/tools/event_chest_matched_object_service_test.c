@@ -105,7 +105,8 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 0u;
 }
 
-static int RunCase(uint8_t set_flag, uint16_t expected_x, uint16_t expected_width) {
+static int RunCase(uint8_t extended, uint8_t set_flag,
+                   uint16_t expected_x, uint16_t expected_width) {
     TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -114,11 +115,12 @@ static int RunCase(uint8_t set_flag, uint16_t expected_x, uint16_t expected_widt
     bus.bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_CURSOR] = object_key;
     bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET] = 0u;
     bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET + 1u] = 0u;
-    bus.bytes[CONDITION_TABLE] = 0x0du;
+    bus.bytes[CONDITION_TABLE] = (uint8_t)(0x0du | (extended ? 0x80u : 0u));
     bus.bytes[CONDITION_TABLE + 1u] = 0x29u;
     for (unsigned bit = 0u; bit < 8u; ++bit)
         bus.bytes[FLAG_MASK_TABLE + bit] = (uint8_t)(1u << bit);
-    bus.bytes[0x7e093bu + 5u] = set_flag ? 0x02u : 0u;
+    const uint32_t flag_byte = 0x7e093bu + 5u + (extended ? 32u : 0u);
+    bus.bytes[flag_byte] = set_flag ? 0x02u : 0u;
     bus.bytes[CONDITION_TABLE + 3u] = 0xffu;
     bus.bytes[EVENT_RECORD + 0x11u] = 0xa5u;
     Put16(&bus, EVENT_RECORD + 0x12u, 0x1234u);
@@ -144,13 +146,14 @@ static int RunCase(uint8_t set_flag, uint16_t expected_x, uint16_t expected_widt
         trace.calls == 6u && trace.updates == 1u && !trace.bad &&
         trace.source_x == expected_x && trace.width == expected_width &&
         trace.flags == 0xa5u && Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID) == 13u &&
+        Read(&bus, WRAM_FIELD_OBJECT_CONDITION_EXTENDED) == extended &&
         cpu.y == SCRIPT_CURSOR + 1u && cpu.stack == 0x1ff0u &&
         cpu.data_bank == SCRIPT_BANK && cpu.program_bank == 0x80u;
     for (unsigned i = 0u; i < 6u; ++i)
         ok = ok && trace.targets[i] == expected_targets[i];
     if (!ok) fprintf(stderr,
-        "chest hit set=%u: flow=%u pc=$%06X calls=%u updates=%u src=$%04X width=$%04X flags=$%02X ID=%u Y=$%04X S=$%04X PB/DB=$%02X/$%02X bad=%u\n",
-        set_flag, (unsigned)result.flow, result.pc, trace.calls, trace.updates,
+        "chest hit extended=%u set=%u: flow=%u pc=$%06X calls=%u updates=%u src=$%04X width=$%04X flags=$%02X ID=%u Y=$%04X S=$%04X PB/DB=$%02X/$%02X bad=%u\n",
+        extended, set_flag, (unsigned)result.flow, result.pc, trace.calls, trace.updates,
         trace.source_x, trace.width, trace.flags,
         Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID), cpu.y, cpu.stack,
         cpu.program_bank, cpu.data_bank, trace.bad);
@@ -159,9 +162,11 @@ static int RunCase(uint8_t set_flag, uint16_t expected_x, uint16_t expected_widt
 }
 
 int main(void) {
-    const int set = RunCase(1u, 0x1234u, 0x5678u);
-    const int clear = RunCase(0u, 0x9abcu, 0xdef0u);
-    if (!set || !clear) return 1;
-    puts("event chest matched-object service: 2 passed (flag-set/clear coordinate pairs, child order, state restore)");
+    const int regular_set = RunCase(0u, 1u, 0x1234u, 0x5678u);
+    const int regular_clear = RunCase(0u, 0u, 0x9abcu, 0xdef0u);
+    const int extended_set = RunCase(1u, 1u, 0x1234u, 0x5678u);
+    const int extended_clear = RunCase(1u, 0u, 0x9abcu, 0xdef0u);
+    if (!regular_set || !regular_clear || !extended_set || !extended_clear) return 1;
+    puts("event chest matched-object service: 4 passed (regular/extended flag banks, both coordinate pairs, child order, state restore)");
     return 0;
 }

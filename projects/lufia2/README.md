@@ -673,7 +673,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 237 direct `*_test.c` harnesses, 7 dedicated runners, and the resource-codec smoke program (245 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 242 direct `*_test.c` harnesses, 7 dedicated runners, and the resource-codec smoke program (250 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
@@ -681,6 +681,12 @@ cmake --build build/lufia2-decomp --parallel 2 --target lufia2_decomp
 python3 projects/lufia2/tools/run_synthetic_c_harnesses.py
 python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v
 ```
+
+## Conditional object-region matched path
+
+`tools/event_chest_matched_object_service_test.c` runs the actual conditional-object service and condition selector/resolver against a synthetic three-byte-list entry. Four fixtures cover ordinary and extended condition selectors, each with its flag set and clear. The extended path shifts the selected event-flag byte by 32; each case checks the coordinate pair copied to the region-update boundary, child order, selected ID, cursor, DBR, and stack. Header and region-update children are stubs; authored records and rendered output remain unverified.
+
+Focused strict C11 run: 4 cases pass. The latest aggregate passes 242 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (250 total).
 
 ## Reproducible Capsule growth arithmetic checks
 
