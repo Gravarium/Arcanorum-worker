@@ -3362,3 +3362,8 @@ Added `tools/world_map_special_encounter_index_test.c` around `$86:9C71` with pr
 ## 2027-01-01 — Verify region encounter selector and empty weights
 
 Added `tools/world_map_region_weight_empty_test.c` with all 65,536 byte-valued tile coordinate pairs. It verifies the actual long read address `$7F:E000 + ((tileY & $FC) << 4) + (tileX >> 2)` and the zero-total-weight exit `$86:9D56`, with no RNG/child dispatch. The focused strict-warning test passes. Tile-list and weight bytes are zeroed synthetic fixtures, so this does not verify authored map/encounter data.
+
+
+## 2027-01-01 — Trace weighted encounter boundary behavior
+
+Added `tools/world_map_region_weighted_choice_test.c` with 18 synthetic weight/choice cases across sparse rows, zero prefixes, cumulative boundaries and five `$FF` weights (16-bit total 1275). It confirms the actual loop decrements cumulative sum before comparing: zero cumulative prefix wraps to `$FFFF` and selects the first row under the unsigned compare. Both `$10`/other tile-class kind writes are checked; encounter handoff is deliberately unwound before battle. Whether authored rows use zero prefixes remains unknown.
