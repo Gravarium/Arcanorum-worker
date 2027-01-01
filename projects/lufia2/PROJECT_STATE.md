@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (273 direct harnesses, 13 dedicated runners, one codec smoke program; 287 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (274 direct harnesses, 13 dedicated runners, one codec smoke program; 288 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `card_table_stake_payment_test.c` for actual `Lufia2CardTableTryPayStake`. Four strict-warning cases check ordinary subtraction, borrow from a nonzero high word, exact-balance payment, and insufficient-balance early return. The fixture verifies the low/high balance words, no low-word mutation on rejected payment, the text-mode gate and service child target/site/frame on successful paths, and CPU/stack restoration. Focused test and complete aggregate pass: 274 direct + 13 dedicated + 1 resource-codec smoke program (288 C programs). These are synthetic source facts, not authored economy values or retail parity.
 
 ## Current continuation — 2027-01-01
 

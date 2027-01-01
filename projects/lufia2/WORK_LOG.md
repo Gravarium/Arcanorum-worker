@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify card-table stake payment
+
+Added `card_table_stake_payment_test.c` for actual `Lufia2CardTableTryPayStake`. Four strict-warning fixtures cover ordinary subtraction, borrow from a nonzero high word, exact balance, and the insufficient-balance early return. They check balance preservation/mutation, service and text-mode gating, the child target/site/frame, and CPU/stack restoration. Focused test and complete aggregate pass: 274 direct + 13 dedicated + 1 resource-codec smoke program (288 C programs). This is synthetic source execution; authored economy values and retail parity remain open.
+
 ## 2027-01-01 — Verify board-game shuffle draw order
 
 Added `board_game_shuffle_draw_order_test.c` for actual `Lufia2BoardGameShuffleDrawOrder`, including its nested real cell-shuffle helper. A deterministic synthetic child verifies 25 cell swaps, 81 draw-order swaps, the exact 214 RNG call sequence and bounds, two special draws, 13 cleared line/completed-line words, and CPU/stack restoration. Focused test and complete aggregate pass: 273 direct + 13 dedicated + 1 resource-codec smoke program (287 C programs). The complete session RNG sequence and authored tables remain unverified.

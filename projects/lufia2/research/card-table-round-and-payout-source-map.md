@@ -68,6 +68,9 @@ The outcome wrappers check the word-width entry condition and hand off when it i
 
 `Lufia2CardTableTryPayStake` subtracts the stake from the low balance word and propagates a borrow through the high balance word. If the high word underflows, it clears that high word, returns A=0, and does not proceed to the payment text/service path. On the success path it subtracts the low word into the balance, configures the outcome text mode, and calls the text service; it returns A=1. The source path is therefore a multiword balance check with an explicit low-word mutation only after the borrow check succeeds. Exact account semantics, initial balance, and display strings are not inferred here.
 
+`tools/card_table_stake_payment_test.c` calls the actual `Lufia2CardTableTryPayStake` with a synthetic returned text child. Four strict-warning cases exercise ordinary subtraction, a low-word borrow repaid from a nonzero high word, exact balance, and the underflow branch with zero high word. The insufficient-balance case confirms the low word is left intact, high word is cleared, result is zero, and no text child/mode change occurs. Successful cases confirm low/high output, result one, text-mode setup, child `$80:8878` at `$84:F787`, frame size, and CPU/stack return state. This is operation-level synthetic evidence only; it does not identify authored balances or stakes or prove the game-facing economy.
+
+
 ### Regular match evaluation
 
 `Lufia2CardTableEvaluateMatches` dispatches to the regular evaluator. The evaluator first counts leading sevens for the selected rows. A found 7 sets the amount accumulator to 2; depending on the selected row position, it increments one or two line counters and may add two more to the accumulator.
