@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added one full `AssembleObjectGraphics` fixture with stubbed children `$83:AB7C/$83:ABE9/$83:F9EE/$80:F35B`. It validates call order/frames, one copied metatile, slot allocation 2, VRAM base `$6000`, palette 1 and final two-plane DMA registers (source `$D010`, destination `$6100`, length `$10`). It returns `$80:F1E0` with DBR/stack restored. This is orchestration evidence only; allocator child semantics and retail pixel output remain unverified. All 16 object-list checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
+Added one full `AssembleObjectGraphics` fixture with stubbed children `$83:AB7C/$83:ABE9/$83:F9EE/$80:F35B`. It validates call order/frames, one copied metatile, slot allocation 2, VRAM base `$6000`, palette 1 and final two-plane DMA registers (source `$D010`, destination `$6100`, length `$10`). It returns `$80:F1E0` with DBR/stack restored. Separately, actual `Lufia2SpriteReserveAllocation` writes `$85` to two free slots for actor 5 and actual `Lufia2SpriteComputeVramBase` maps `$1200` to `$2120`; M1X0 correctly hands off at the latter's M1X1 guard. The parent reaches `$83:ABE9` with X16, for which the bridge uses its Native-Fallback route. This child join is not proven in a live emulator. All 19 object checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
 
 ## Current continuation — 2027-01-01
 

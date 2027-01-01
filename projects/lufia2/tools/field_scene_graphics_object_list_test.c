@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "../upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/field/field_scene_graphics.c"
+#include "lufia2/actor.h"
 
 enum { BUS_SIZE = 1 << 24 };
 typedef struct Bus {
@@ -48,6 +49,8 @@ typedef struct AssemblyTrace {
     uint32_t targets[4];
     uint32_t sites[4];
     uint8_t frames[4];
+    uint8_t input_m8[4];
+    uint8_t input_x8[4];
 } AssemblyTrace;
 
 static uint8_t CopyMetatile(void *context, Lufia2CpuState *cpu,
@@ -72,6 +75,8 @@ static uint8_t AssembleChild(void *context, Lufia2CpuState *cpu,
     trace->targets[call] = target;
     trace->sites[call] = site;
     trace->frames[call] = frame;
+    trace->input_m8[call] = cpu->accumulator_is_8_bit;
+    trace->input_x8[call] = cpu->index_is_8_bit;
     switch (target) {
         case 0x83ab7cu:
             LoadA8(cpu, 2u);
@@ -117,6 +122,66 @@ int main(void) {
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     bus.memory = &memory;
+
+    Lufia2CpuState vram_cpu = {0};
+    vram_cpu.program_bank = 0x83u;
+    vram_cpu.data_bank = 0x7eu;
+    vram_cpu.stack = 0x1ff0u;
+    vram_cpu.accumulator = 0x1200u;
+    vram_cpu.accumulator_is_8_bit = 1u;
+    vram_cpu.index_is_8_bit = 1u;
+    const Lufia2ExecutionResult vram_result =
+        Lufia2SpriteComputeVramBase(&memory, &vram_cpu);
+    if (vram_result.flow != LUFIA2_EXECUTION_RETURNED ||
+        vram_result.pc != 0x83abf3u || vram_cpu.accumulator != 0x2120u ||
+        vram_cpu.accumulator_is_8_bit != 0u || vram_cpu.index_is_8_bit != 1u) {
+        fprintf(stderr, "FAIL actual sprite VRAM-base child: flow=%u pc=%06x "
+                "A=%04x M=%u X=%u\n", vram_result.flow, vram_result.pc,
+                vram_cpu.accumulator, vram_cpu.accumulator_is_8_bit,
+                vram_cpu.index_is_8_bit);
+        free(bus.bytes);
+        return 1;
+    }
+
+    Lufia2CpuState vram_x16_cpu = {0};
+    vram_x16_cpu.program_bank = 0x83u;
+    vram_x16_cpu.stack = 0x1ff0u;
+    vram_x16_cpu.accumulator = 0x1200u;
+    vram_x16_cpu.accumulator_is_8_bit = 1u;
+    vram_x16_cpu.index_is_8_bit = 0u;
+    const Lufia2ExecutionResult vram_x16_result =
+        Lufia2SpriteComputeVramBase(&memory, &vram_x16_cpu);
+    if (vram_x16_result.flow != LUFIA2_EXECUTION_BOUNDARY ||
+        vram_x16_result.pc != 0x83abe9u) {
+        fprintf(stderr, "FAIL sprite VRAM-base X16 guard: flow=%u pc=%06x\n",
+                vram_x16_result.flow, vram_x16_result.pc);
+        free(bus.bytes);
+        return 1;
+    }
+
+    Lufia2CpuState reserve_cpu = {0};
+    reserve_cpu.program_bank = 0x83u;
+    reserve_cpu.data_bank = 0x7eu;
+    reserve_cpu.stack = 0x1ff0u;
+    reserve_cpu.accumulator = 2u;
+    reserve_cpu.accumulator_is_8_bit = 1u;
+    reserve_cpu.index_is_8_bit = 1u;
+    bus.bytes[DP_ACTOR_SLOT] = 5u;
+    const Lufia2ExecutionResult reserve_result =
+        Lufia2SpriteReserveAllocation(&memory, &reserve_cpu);
+    if (reserve_result.flow != LUFIA2_EXECUTION_RETURNED ||
+        reserve_result.pc != 0x83abcbu ||
+        bus.bytes[WRAM_SPRITE_ALLOCATION_FLAGS] != 0x85u ||
+        bus.bytes[WRAM_SPRITE_ALLOCATION_FLAGS + 1u] != 0x85u ||
+        reserve_cpu.stack != 0x1ff0u || reserve_cpu.data_bank != 0x7eu) {
+        fprintf(stderr, "FAIL actual sprite-slot allocator: flow=%u pc=%06x "
+                "flags=%02x/%02x DB=%02x S=%04x\n", reserve_result.flow,
+                reserve_result.pc, bus.bytes[WRAM_SPRITE_ALLOCATION_FLAGS],
+                bus.bytes[WRAM_SPRITE_ALLOCATION_FLAGS + 1u],
+                reserve_cpu.data_bank, reserve_cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
 
     static const struct {
         uint8_t width;
@@ -337,6 +402,7 @@ int main(void) {
         assembly.sites[2] != 0x80f105u || assembly.sites[3] != 0x80f14au ||
         assembly.frames[0] != 3u || assembly.frames[1] != 3u ||
         assembly.frames[2] != 3u || assembly.frames[3] != 2u ||
+        assembly.input_m8[1] != 1u || assembly.input_x8[1] != 0u ||
         bus.bytes[WRAM_FIELD_OBJECT_SPRITE_ALLOCATION + 1u] != 2u ||
         bus.bytes[WRAM_FIELD_OBJECT_GRAPHICS_PALETTE + 1u] != 1u ||
         Read16(&bus, 0x54u) != 0x0010u || Read16(&bus, 0x8du) != 0x6000u ||
@@ -419,6 +485,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 16 passed (shape/layers, flags, 1x1/2x2 copy, full object pipeline, sentinel/skip)");
+    puts("scene object-list checks: 19 passed (actual helper/width guard, shape/layers, flags, copies, stubbed full pipeline, sentinel/skip)");
     return 0;
 }

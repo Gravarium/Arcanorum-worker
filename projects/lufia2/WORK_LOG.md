@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Exercise complete object graphics routine
 
-Added one complete synthetic `AssembleObjectGraphics` route with four stubbed child seams. The 1×1 record calls sprite allocation, VRAM allocation, source-position resolution and metatile copy in order, then returns `$80:F1E0` after two-plane DMA setup. Fixture results are slot allocation 2, VRAM base `$6000`, palette 1, plane source `$D010`, destination `$6100` and length `$10`; DBR/stack restore is checked. The harness proves source orchestration, not real child behavior or visible graphics.
+Added one complete synthetic `AssembleObjectGraphics` route with four stubbed child seams, and direct tests of the real slot allocator and VRAM-base helper. The 1×1 record calls sprite allocation, VRAM allocation, source-position resolution and metatile copy in order, then returns `$80:F1E0` after two-plane DMA setup. Fixture results are slot allocation 2, VRAM base `$6000`, palette 1, plane source `$D010`, destination `$6100` and length `$10`; direct helper tests reserve two `$85` slots and map `$1200` to `$2120`. The real VRAM helper's X16 entry guard is also tested; bridge source indicates that this parent context falls back to native code. This test does not execute that native fallback, so child interoperability and visible graphics remain unverified.
 
 ## 2027-01-01 — Check object layer and row stride
 
