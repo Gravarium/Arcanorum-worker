@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_place_actor_from_script_test.c` for actual `Lufia2TextPlaceActorFromScript`. Four synthetic actor-ID cases verify five ordered child calls, actor/sprite ID storage, the 8-bit subtraction from `$4F` and its carry boundary, and CPU/stack restoration. With the 41-case free-slot sweep, the full aggregate passes: 283 direct + 13 dedicated + 1 codec smoke = 297 C programs. The exact authored actor IDs, scene population and retail route remain unknown.
+
+## Current continuation — 2027-01-01
+
 Added `text_free_actor_slot_test.c` for actual `Lufia2TextFindFreeActorSlot`. All 40 first-free positions and the full-table path pass (41 focused cases), checking scan order, carry/result PC, DP `$A7`, 2×/3× actor record offsets and caller-state restoration. The focused strict-warning compile/run and complete aggregate passed: 282 direct + 13 dedicated + 1 codec smoke = 296 C programs. Scene actor populations and authored slot meanings remain unknown.
 
 ## Current continuation — 2027-01-01

@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify scripted scene actor placement
+
+Added `text_place_actor_from_script_test.c` for actual `Lufia2TextPlaceActorFromScript`. Four synthetic actor-ID cases check five ordered children and their exact targets/sites/frames, actor and sprite writes at slot 5, and the 8-bit `actor_id - $4F` result/carry boundary including `$4E/$4F`. Combined with the preceding 41-case free-slot sweep, the full strict-warning aggregate passes: 283 direct + 13 dedicated + 1 codec smoke = 297 C programs. No authored scene records or retail runtime path was available.
+
 ## 2027-01-01 — Sweep text actor-slot allocation
 
 Added `text_free_actor_slot_test.c` for actual `Lufia2TextFindFreeActorSlot`. A focused strict-warning run passes 41 cases: each of the 40 actor sprite slots as the first free slot plus the full-table path. It checks slot scan order, carry/result PC on full, DP `$A7`, 2× and 3× slot-offset preparation, JSL stack restoration, and caller CPU widths/banks. The complete aggregate passes: 282 direct + 13 dedicated + 1 codec smoke = 296 C programs. These synthetic cases do not establish authored scene actor populations or user-facing slot meaning.

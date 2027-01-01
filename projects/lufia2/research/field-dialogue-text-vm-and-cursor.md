@@ -135,6 +135,8 @@ Position events have a separate caller that enters the same event start routine 
 
 `Lufia2TextFindFreeActorSlot` (`$80:C1C3`) scans the 40-byte actor-sprite table at `$7E:05D2` in ascending X order for `$FF`. If it finds a free slot, it stores X at DP `$A7`, enters `$84:82D5` to prepare actor offsets, and returns with carry clear at `$80:C1DE`; if all 40 entries are occupied it returns carry set at `$80:C1D6` without storing a new slot. The offset helper computes DP `$A9 = 2 * slot` and DP `$AB = 3 * slot` for the tested valid range 0–39. `tools/text_free_actor_slot_test.c` checks every first-free index and the full-table route against the actual source. This describes allocation arithmetic only; it does not identify scene populations or actor meanings.
 
+`Lufia2TextPlaceActorFromScript` (`$80:BC98`) issues five child calls in source order: actor-offset preparation `$84:82D5`, two `$80:C0B7` value lookups, then `$80:C01D` and `$80:C1A7`. The first lookup result is stored as the actor ID at `$7E:05FA + slot`; the second is stored in the actor-sprite table `$7E:05D2 + slot`. The source then computes the 8-bit result of `actor_id - $4F` with carry set before the final two child calls. `tools/text_place_actor_from_script_test.c` verifies the ordered call boundaries and synthetic values around `$4F`, including `$4E`, `$4F`, and `$FF`. The lookup meanings and authored values are not identified by these fixtures.
+
 ## Next bounded closure
 
 Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.
