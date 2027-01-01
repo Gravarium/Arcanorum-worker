@@ -1,6 +1,60 @@
-#include "launcher_ini.inc"
-
+#define _GNU_SOURCE
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/types.h>
 #include <unistd.h>
+
+static FILE *g_fault_stream;
+static unsigned g_output_open_failures;
+static unsigned g_cookie_write_calls;
+static unsigned g_cookie_close_calls;
+static int g_cookie_close_result;
+
+static ssize_t FailCookieWrite(void *cookie, const char *buffer, size_t size) {
+    (void)cookie;
+    (void)buffer;
+    (void)size;
+    ++g_cookie_write_calls;
+    errno = ENOSPC;
+    return -1;
+}
+
+static int CloseCookie(void *cookie) {
+    (void)cookie;
+    ++g_cookie_close_calls;
+    return 0;
+}
+
+static FILE *HarnessFopen(const char *path, const char *mode) {
+    if (strcmp(path, "__lufia_ini_open_failure") == 0 &&
+        strcmp(mode, "wb") == 0) {
+        ++g_output_open_failures;
+        errno = EACCES;
+        return NULL;
+    }
+    if (strcmp(path, "__lufia_ini_write_failure") == 0 &&
+        strcmp(mode, "wb") == 0) {
+        cookie_io_functions_t io = { .read = NULL, .write = FailCookieWrite,
+                                     .seek = NULL, .close = CloseCookie };
+        g_fault_stream = fopencookie(NULL, "w", io);
+        return g_fault_stream;
+    }
+    return fopen(path, mode);
+}
+
+static int HarnessFclose(FILE *file) {
+    const int is_fault_stream = file == g_fault_stream;
+    const int result = fclose(file);
+    if (is_fault_stream) g_cookie_close_result = result;
+    return result;
+}
+
+#define fopen HarnessFopen
+#define fclose HarnessFclose
+#include "launcher_ini.inc"
+#undef fopen
+#undef fclose
 
 static unsigned checks;
 
@@ -73,6 +127,15 @@ int main(void) {
     failures |= !Check(ReadText(path, output, sizeof(output)) &&
         strcmp(output, "[NewSection]\nKey = Value\n") == 0,
         "creates an absent section and key");
+
+    launcher_ini_kv_write("__lufia_ini_open_failure", "Graphics", "X", "1");
+    failures |= !Check(g_output_open_failures == 1,
+        "output-open failure is attempted and the void writer returns");
+
+    launcher_ini_kv_write("__lufia_ini_write_failure", "Graphics", "X", "1");
+    failures |= !Check(g_cookie_write_calls > 0 && g_cookie_close_calls == 1 &&
+                       g_cookie_close_result != 0,
+        "injected ENOSPC reaches fwrite/close, but the void writer returns");
 
     if (unlink(path) != 0) failures |= 1;
     if (failures) {

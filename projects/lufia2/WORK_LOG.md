@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Inject INI writer output failures
+
+Expanded the pinned launcher INI writer harness from five to seven checks. The harness wraps the implementation's `fopen`/`fclose` calls, injects an output-open failure, and supplies a buffered cookie stream whose write callback returns ENOSPC; the cookie confirms `fclose` also fails. In both cases `launcher_ini_kv_write` returns to its caller without a status because its API is `void`. The focused strict-warning harness passes. Updated the host settings report, coverage ledger, and project state. This confirms the helper's error-reporting limitation under controlled libc fixtures; atomicity, crash safety, and live desktop fault behavior remain untested.
+
 ## 2027-01-01 — Expand generic host-config conversion coverage
 
 Expanded `generic_config_semantics_test.c` from 23 to 37 checks for WindowSize, adaptive/off VSync, OutputMethod, DisplayAspect aliases, graphics/audio booleans, controller sources/gestures, rewind fields, Netplay PlayerName, and Video/Emulation RunAhead aliases. The new invalid duplicate source case confirms a valid `SourceP1` value survives a later invalid assignment within the same parse. A failed first draft expected the value to survive across two `ParseConfigFile` calls; source inspection showed player sources are explicitly reseeded to keyboard/none before every call, unlike unseeded fields such as Fullscreen. Corrected the fixture to match that source order. The focused runner and full strict-warning aggregate pass; the aggregate remains at 207 direct harnesses + 4 dedicated runners + 1 codec smoke program (212 total). The other generic parser keys/ranges and injected filesystem failures remain open; no game logic or port behavior changed.
