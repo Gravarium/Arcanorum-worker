@@ -288,6 +288,10 @@ static void TestAcceptedProductionVersions(void) {
 }
 
 static void TestLegacyV6V7Layout(void) {
+  CHECK(sizeof(Snes) - offsetof(Snes, multiplyResult) >= 4,
+        "legacy multiply-result copy remains within the Snes object");
+  CHECK(sizeof(Snes) - offsetof(Snes, divideResult) >= 4,
+        "legacy divide-result copy remains within the Snes object");
   for (uint8_t version = 6; version <= 7; ++version) {
     InitCore();
     cpu.a = (uint16_t)(0x7100u + version);

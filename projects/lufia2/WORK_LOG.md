@@ -2,7 +2,7 @@
 
 ## Exercise legacy DMA and SNES-tail layouts
 
-Extended the production snapshot fixture to synthesize the v6/v7 legacy wire forms by shrinking the production current-format DMA span from 222 to 216 bytes and encoding the legacy 40-byte Snes tail. The actual loader accepts both versions and the harness verifies CPU, DMA timer/busy/channel, selected legacy tail fields, PPU, cart RAM, SNES RAM and callback continuation. The overall production serializer fixture passes 55 checks, and the full C aggregate passes 207 direct + 6 dedicated + 1 codec smoke program (214 total). Multiplication/division result mapping in the old tail remains intentionally unverified because the current data members do not directly match the old 32-bit serialized spans.
+Extended the production snapshot fixture to synthesize the v6/v7 legacy wire forms by shrinking the production current-format DMA span from 222 to 216 bytes and encoding the legacy 40-byte Snes tail. The actual loader accepts both versions and the harness verifies CPU, DMA timer/busy/channel, selected legacy tail fields, PPU, cart RAM, SNES RAM and callback continuation. Two added bounds checks confirm the old four-byte multiply/divide copies fit within the current `Snes` object. The production serializer fixture passes 57 checks, and the full C aggregate passes 207 direct + 6 dedicated + 1 codec smoke program (214 total). Multiplication/division result semantics in the old tail remain unverified.
 
 ## Verify production snapshot versions 6–9
 
