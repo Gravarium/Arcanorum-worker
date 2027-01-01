@@ -702,7 +702,7 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-battle-capsule-reward-loop-test
 ```
 
-Focused run: four scenarios pass. The latest aggregate run passes 240 direct C harnesses, 7 dedicated runners, and one resource-codec smoke program (248 total).
+Focused run: four scenarios pass. The latest aggregate run passes 241 direct C harnesses, 7 dedicated runners, and one resource-codec smoke program (249 total).
 
 ## Reproducible Capsule level-threshold checks
 
@@ -713,4 +713,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current focused run passed all 600 assertions. The latest full aggregate run passes 240 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (248 executables total).
+The current focused run passed all 600 assertions. The latest full aggregate run passes 241 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (249 executables total).
