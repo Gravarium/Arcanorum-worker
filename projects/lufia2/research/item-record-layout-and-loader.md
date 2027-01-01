@@ -78,6 +78,17 @@ The source names `+$10` as an item icon in the menu string path, but this pass d
 
 ## Safe conclusions versus unknowns
 
+### Secondary item-description message-ID join
+
+The item record's `+$34` word has a source-confirmed downstream route beyond secondary-record selection:
+
+1. `$82:FEDC` loads the selected item with `$81:F1C5` and stores the decoded word at `WRAM_RECORD_BUFFER + $34` into `WRAM_MENU_DESCRIPTION_SECONDARY_ID` (`$1519`).
+2. `$82:FEFE` selects the secondary-description record only when that ID is nonzero. It uses the ID minus one as a doubled index into the pointer table rooted at `$84:8F10`; the selected pointer is advanced by six bytes, matching the source's six-byte record step. It then sets `WRAM_BATTLE_ACTION_MESSAGE_ID` (`$0A11`) to `$0300 + ID` and calls `$85:C4F1`.
+3. The shared parser at `$85:C4F1` subtracts `$00D0` from IDs at or above `$0300`, doubles the resulting ID, and reads the resource pointer from `$97:8000`. Thus this caller's parser lookup index is `2 * ($0230 + secondary_ID)`, with 16-bit arithmetic. For example, secondary ID 1 maps to doubled index `$0462`; this is only the index calculation, not a recovered table entry or text.
+4. The parser expands the selected encoded message into `$7F:F000`. `$82:FEFE` then records description kind 2; the caller's draw path handles prompt/draw state separately.
+
+This joins the secondary-description ID to the shared message resource format without resolving the actual pointer tables, dictionary-expanded text, or displayed result. The message parser's command classes and formatting behavior are documented in [battle action-message resource expansion](battle-action-message-resource-expansion.md). Do not infer from the `$0300` prefix that the secondary item table has a particular semantic category beyond this observed caller convention.
+
 **Confirmed:** item ID mask, name stride, record pointer lookup, buffer clear range, nine direct bytes, four mask bytes, up to 32 optional words, that absent optional slots 16–31 retain prior buffer values across loader calls, the listed field consumers including the `+$34` secondary-description selector, battle-list stream writes for offsets `+$0D`, `+$0F`, and `+$10`, and battle item/attack handler reads of `+$16`, `+$18`, `+$1A`, and `+$30`.
 
 **Unknown:** exact commercial table bytes, every field's meaning, all flag bit semantics, whether optional-word omissions have defined defaults in every consumer, and original-runtime parity.

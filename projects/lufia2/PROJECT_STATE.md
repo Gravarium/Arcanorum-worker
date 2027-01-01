@@ -10,6 +10,10 @@ Extended `party_equipment_modifier_test.c` to execute the actual auto-equip scor
 
 ## Current continuation — 2027-01-01
 
+Joined the item record's secondary-description ID (`+$34`) to the shared action-message resource parser. `$82:FEFE` reads the selected six-byte secondary record through `$84:8F10`, forms message ID `$0300 + secondary_ID`, and calls `$85:C4F1`; the parser's `-$00D0`, doubled-index rule makes the `$97:8000` lookup index `2 * ($0230 + secondary_ID)`. This closes the source-level ID conversion route only; the authored pointer entries, encoded text, dictionaries, and rendered description remain unavailable without the exact ROM data. See [item record layout and loader](research/item-record-layout-and-loader.md).
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01
