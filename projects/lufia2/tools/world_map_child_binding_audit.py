@@ -23,6 +23,21 @@ def bound_targets(source: str, pattern: re.Pattern[str]) -> list[tuple[str, str]
     return pattern.findall(source)
 
 
+def direct_page_inventory() -> tuple[list[str], list[str]]:
+    assignments: list[str] = []
+    tcd_operations: list[str] = []
+    for path in (UPSTREAM / "lib/lufia2-decomp/src").rglob("*"):
+        if path.suffix not in {".c", ".h"}:
+            continue
+        for line_number, line in enumerate(path.read_text().splitlines(), start=1):
+            relative = path.relative_to(UPSTREAM).as_posix()
+            if re.search(r"\bcpu->direct_page\s*=(?!=)", line):
+                assignments.append(f"{relative}:{line_number}")
+            if re.search(r"\b(?:TCD|OpTcd|TransferAToDirect)\b", line):
+                tcd_operations.append(f"{relative}:{line_number}")
+    return assignments, tcd_operations
+
+
 def main() -> int:
     bindings = tomllib.loads(
         (UPSTREAM / "recomp" / "decomp_bindings.toml").read_text()
@@ -77,6 +92,13 @@ def main() -> int:
         if missing:
             failed = True
             print("  missing binding targets: " + ", ".join(missing), file=sys.stderr)
+    assignments, tcd_operations = direct_page_inventory()
+    print(f"direct-page assignments in library source: {len(assignments)}")
+    for assignment in assignments:
+        print(f"  {assignment}")
+    print(f"TCD operation tokens in library source: {len(tcd_operations)}")
+    for operation in tcd_operations:
+        print(f"  {operation}")
     return 1 if failed else 0
 
 
