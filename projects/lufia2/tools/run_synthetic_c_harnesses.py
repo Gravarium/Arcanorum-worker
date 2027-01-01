@@ -45,6 +45,8 @@ def main() -> int:
         ("snapshot_decoder_test.c", "run_snapshot_decoder_test.py"),
         ("snapshot_production_serializer_test.c",
          "run_snapshot_production_serializer_test.py"),
+        ("lufia_snapshot_extension_test.c",
+         "run_lufia_snapshot_extension_test.py"),
         ("spc_boot_step_test.c", "run_spc_boot_step_test.py"),
         ("sound_boot_upload_integration.c", "run_sound_boot_upload_integration.py"),
     ]

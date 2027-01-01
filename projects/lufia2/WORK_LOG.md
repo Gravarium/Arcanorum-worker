@@ -1,5 +1,13 @@
 # Work log
 
+## Exercise actual Lufia snapshot callbacks
+
+Added `lufia_snapshot_extension_test.c` and `run_lufia_snapshot_extension_test.py`, registering the fixture in the aggregate runner. The test compiles actual `lufia2_runtime.c` and calls `Lufia2SaveExecutionState`, `Lufia2LoadExecutionState`, and `Lufia2ApplyExecutionState`. Synthetic service records isolate the runner residue, MSU, native SPC, APU clock, and achievements boundaries; the real runtime's PPU-port and movie-mark serialization/load/apply remain active. Twelve checks cover callback order/consumption, staged then applied PPU latches, movie-mark round-trip, resumed PC, and rejection through `g_fail` when the PPU record version is invalid. The focused callback harness passes all 12 checks; the full aggregate now passes 207 direct + 7 dedicated + 1 codec smoke program (215 total). This does not validate the full real service payloads or live state contents.
+
+## Map Lufia-specific snapshot extension
+
+Traced `Lufia2SaveExecutionState`, `Lufia2LoadExecutionState`, and `Lufia2ApplyExecutionState` against the pinned runtime helpers. The Lufia game-info rejects core snapshot versions below 9, despite the generic runner accepting 6–9. For v9, documented the ordered runner residue, fixed MSU state, variable native-SPC queue, APU frame clock, PPU port latches, movie mark, and conditionally compiled achievements payload. Recorded each magic/version/range check, optional 48-byte record, queue bound, and the apply-failure rule (`g_fail` when runner execution or MSU state is invalid). The exact trailer size is dynamic and the real callback is not yet linked into the synthetic serializer harness; this entry is a source trace only.
+
 ## Exercise legacy DMA and SNES-tail layouts
 
 Extended the production snapshot fixture to synthesize the v6/v7 legacy wire forms by shrinking the production current-format DMA span from 222 to 216 bytes and encoding the legacy 40-byte Snes tail. The actual loader accepts both versions and the harness verifies CPU, DMA timer/busy/channel, selected legacy tail fields, PPU, cart RAM, SNES RAM and callback continuation. Two added bounds checks confirm the old four-byte multiply/divide copies fit within the current `Snes` object. Two further assertions verify the synthetic raw 4-byte multiply/divide member mapping as well as object bounds. The production serializer fixture passes 59 checks, and the full C aggregate passes 207 direct + 6 dedicated + 1 codec smoke program (214 total). Historical meaning of those old result bytes remains unverified.

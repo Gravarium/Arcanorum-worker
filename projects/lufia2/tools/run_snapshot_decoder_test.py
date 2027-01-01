@@ -15,10 +15,10 @@ DEFAULT_BUILD = ROOT / "build" / "audit-linux-runtime-gl"
 SOURCE = Path(__file__).with_name("snapshot_decoder_test.c")
 
 
-def target_flags(build: Path) -> list[str]:
+def target_flags(build: Path, object_name: str = "src/main.c.o") -> list[str]:
     lines = (build / "build.ninja").read_text(encoding="utf-8").splitlines()
     start = next(i for i, line in enumerate(lines)
-                 if line.startswith("build ") and "src/main.c.o:" in line)
+                 if line.startswith("build ") and f"{object_name}:" in line)
     result: list[str] = []
     for line in lines[start + 1:]:
         if line.startswith("build "):
