@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Classified the compact `$85:DF44` enemy-graphics-group LLE site. The source initializes three `$FF` group slots, reuses a matching ID, fills the first empty slot, and hands off at `$85:DF73` only when all three slots contain other IDs. The checked-in USA listing implements the same three-entry scan and falls through to BRK after no match. Authored four-distinct-group encounters, exact retail bytes, and a dedicated capacity harness remain open. Added the boundary to [native coverage inventory](research/native-coverage-inventory.md); no gameplay code changed.
+
+## Current continuation — 2027-01-01
+
 Mapped both BRK poison sites inside dispatcher `$81:A832` to their C handler guards: IP action `$08/$18` hands off at `$81:AB6A` for a zero parameter, and Capsule action `$0B/$1B` hands off at `$81:AD8C` for a negative or non-Capsule actor marker. Added `battle_special_action_guard_test.c`; it passes three strict-warning checks with no child calls on the tested boundary paths. The complete C harness run passes **256 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (266 programs)**. Invalid-state authorship and retail reachability remain unverified.
 
 ## Current continuation — 2027-01-01

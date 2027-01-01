@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace enemy graphics-group capacity handoff
+
+Joined the `$85:DF44` LLE BRK at `$85:DF73` to the three-slot source search. A new group ID fills an available `$FF` slot; a distinct fourth key with all slots occupied takes the explicit C handoff. The listing shows the same three-entry scan and BRK. Authored reachability and exact retail bytes remain open; no dedicated harness was added in this pass.
+
 ## 2027-01-01 — Exercise special-action guard boundaries
 
 Mapped the `$81:A832` dispatcher poison sites `$81:AB6A/$81:AD8C` to the IP-zero-parameter and Capsule-actor-marker guards. Added a strict-warning harness for zero IP parameter, wrong Capsule marker `$0F`, and negative marker `$80`; all three pass before child dispatch. The full aggregate passes 256 direct C harnesses, 9 dedicated runners, and the resource-codec smoke (266 C programs total). Authored state occurrence and retail behavior remain unverified.
