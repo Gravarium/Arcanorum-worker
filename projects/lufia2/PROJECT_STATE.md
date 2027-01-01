@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Extended `field_scene_graphics_selectors_test.c` to six strict-warning cases, now including the normal auxiliary resource route. Synthetic nibbles select resource IDs `$0162/$0166` for `$7E:C000/$7E:4000`; the test checks derived offset `$D234`, table offset `$C002`, VRAM `$1000`, DMA `$2000`, and palette skip `$20`. Loader children and authored table values are unavailable, so this is source-routing evidence only. The full aggregate passes 258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs).
+Extended `field_scene_graphics_selectors_test.c` to seven strict-warning cases, covering normal auxiliary resources present and absent as well as normal/Cave selectors and Cave reset. Synthetic loader returns produce IDs `$0162/$0166`, destinations `$7E:C000/$7E:4000`, derived offset `$D234`, table offset `$C002`, VRAM `$1000`, DMA `$2000`, and palette skip `$20`; empty path returns without child calls. Loader children and authored table values are unavailable, so this is source-routing evidence only. The full aggregate passes 258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs).
 
 ## Current continuation — 2027-01-01
 
