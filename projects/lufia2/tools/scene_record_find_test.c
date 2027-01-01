@@ -94,12 +94,51 @@ static int Run(const uint8_t *keys, const uint16_t *offsets, size_t count,
     return ok;
 }
 
+static int RunOperandBankWrap(void) {
+    Bus bus = {0};
+    Lufia2CpuState cpu = {0};
+    Lufia2Memory memory;
+    bus.bytes = calloc(BUS_SIZE, 1u);
+    if (!bus.bytes) return 0;
+    memory.read_byte = Read;
+    memory.write_byte = Write;
+    memory.context = &bus;
+    memory.checkpoint = NULL;
+    memory.checkpoint_context = NULL;
+    Put16(&bus, RECORD_BASE, SCENE_BASE);
+    Put8(&bus, RECORD_BANK, SCENE_BANK);
+    Put16(&bus, (uint32_t)SCENE_BANK << 16u | GROUP_POINTER, 0x7ffcu);
+    Put8(&bus, (uint32_t)SCENE_BANK << 16u | 0xfffcu, 0x11u);
+    Put16(&bus, (uint32_t)SCENE_BANK << 16u | 0xfffdu, 0u);
+    Put8(&bus, (uint32_t)SCENE_BANK << 16u | 0xffffu, 0x22u);
+    Put16(&bus, 0x888000u, 0x0040u);
+    cpu.accumulator = 0x22u;
+    cpu.x = GROUP_OFFSET;
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    const Lufia2ExecutionResult result = Lufia2SceneScriptFindRecord(&memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+                   result.pc == 0x80c194u && cpu.y == 0x8040u && !cpu.carry &&
+                   cpu.stack == 0x1ff0u && cpu.program_bank == 0x80u &&
+                   cpu.data_bank == 0u && Read(&bus, SCRIPT_BANK) == SCENE_BANK;
+    if (!ok)
+        fprintf(stderr, "scene record operand-wrap lookup returned flow=%d pc=%06x Y=%04x carry=%u PB=%02x DB=%02x script-bank=%02x\n",
+                (int)result.flow, (unsigned)result.pc, cpu.y, cpu.carry,
+                cpu.program_bank, cpu.data_bank, Read(&bus, SCRIPT_BANK));
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const uint8_t keys[] = {0x12u, 0x34u};
     static const uint16_t offsets[] = {0x0060u, 0x0080u};
     if (!Run(keys, offsets, 2u, 0x12u, 0x8060u, 0u)) return 1;
     if (!Run(keys, offsets, 2u, 0x34u, 0x8080u, 0u)) return 1;
     if (!Run(keys, offsets, 2u, 0x56u, 0xffffu, 1u)) return 1;
-    puts("scene record find checks: 3 passed (first/second keyed target, sentinel no-match, CPU and bank state)");
+    if (!RunOperandBankWrap()) return 1;
+    puts("scene record find checks: 4 passed (first/second keyed target, sentinel miss, $FFFF operand-bank wrap, CPU and bank state)");
     return 0;
 }

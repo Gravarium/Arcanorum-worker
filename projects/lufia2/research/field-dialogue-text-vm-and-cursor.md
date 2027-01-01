@@ -210,7 +210,7 @@ Der Quellcode zeigt damit getrennte Einstiegspfade für saved scene records und 
 
 ### Synthetic scene-record lookup test
 
-`tools/scene_record_find_test.c` executes the actual `Lufia2SceneScriptFindRecord` routine against a controlled scene-bank image. Three cases resolve the first key, skip a nonmatching key and resolve the second, and stop at `$FF` with Y=`$FFFF`/carry set. The matched cases verify the target pointer formed by adding the scene base to the selected 16-bit offset; all cases verify stack, PB/DB, width, script-bank and cursor state.
+`tools/scene_record_find_test.c` executes the actual `Lufia2SceneScriptFindRecord` routine against controlled scene-bank images. Four cases resolve the first key, skip a nonmatching key and resolve the second, stop at `$FF` with Y=`$FFFF`/carry set, and read a matching record whose key is at `$87:FFFF` and whose two-byte offset is at `$88:8000`. The boundary case returns target Y=`$8040` with caller state restored, proving this source model advances the operand bank on the key-byte wrap and reads the following word from the next scene bank. Matched cases verify the target pointer formed by adding the scene base to the selected 16-bit offset; all cases verify stack, PB/DB, width and cursor state. These controlled bytes do not establish that any authored scene record crosses this boundary.
 
 The table is synthetic and uses group offset X=`4`, matching the event-control caller. It confirms the source lookup contract only; real per-map scene records, keys, dialogue targets, and runtime reachability remain unknown.
 

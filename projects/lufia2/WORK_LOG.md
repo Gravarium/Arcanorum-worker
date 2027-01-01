@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise scene-record bank wrap
+
+Extended `tools/scene_record_find_test.c` with a fourth case around actual `Lufia2SceneScriptFindRecord`. A nonmatching record ends with key `$87:FFFC`, its word payload reaches `$87:FFFD/$87:FFFE`, and the next matching key is `$87:FFFF`; the matching record's offset word is placed at `$88:8000`. The reader crosses to the next bank for that word, returns Y=`$8040`, then restores the original scene bank and caller PB/DB/stack. All four grouped strict-warning cases pass. This confirms the modeled operand cursor rollover with synthetic data only; no authored scene record or retail boundary use was established.
+
 ## 2027-01-01 — Exercise full enemy turn collection
 
 Added `tools/battle_enemy_turn_collection_test.c` around actual `Lufia2BattleQueueEnemyTurns`. A six-slot synthetic battle marks slots 1, 3, and 5 with statuses intersecting `$2C` and leaves slots 0, 2, and 4 eligible. Equal priorities yield markers `$81/$84/$90` in slot order. A second run with base priorities 20/40/60 and zero RNG bytes produces 19/39/59 and queues `$90/$84/$81` in descending order. Both cases preserve the zero terminator, consume six random-table bytes per eligible enemy (index `$00→$12`), and restore caller PC, DBR and stack. All 12 grouped assertions pass. The full strict-warning aggregate passes 238 direct harnesses, 7 dedicated runners, and the resource-codec smoke program (246 total). This verifies only source scheduling under controlled state; it does not determine enemy action choice, per-enemy script content, authored priorities, or retail RNG results.

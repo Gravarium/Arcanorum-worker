@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Dialogue/scene-record reader follow-up: extended the actual `Lufia2SceneScriptFindRecord` synthetic harness with an operand wrap from `$87:FFFF` to `$88:8000`. The matching key at the last byte of bank `$87` points to a two-byte offset in the next bank; the lookup returns `$8040`, restores caller PB/DB/stack, and retains the original scene bank after its temporary cross-bank read. Focused strict-warning run passes 4 cases total. This checks the source reader's boundary contract only; authored records crossing that boundary remain unknown.
+
+## Current continuation — 2027-01-01
+
 Enemy turn scheduling follow-up: the actual `Lufia2BattleQueueEnemyTurns` collector now has 12 grouped synthetic checks. With three of six slots masked by `$2C`, it queues actors `$81/$84/$90` at equal priority; with base priorities 20/40/60 and zero RNG bytes, it stores 19/39/59 and queues `$90/$84/$81` in descending order. Both runs check the terminator, 18 draws, and caller-state restoration. The focused strict-warning build/run passes; the refreshed aggregate remains 238 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (246 total). This verifies scheduling only; it does not identify enemy action choice or AI policy.
 
 ## Current continuation — 2027-01-01
