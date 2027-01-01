@@ -20,6 +20,9 @@ class FieldConditionDispatchTableTest(unittest.TestCase):
         self.assertEqual(data["direct_c_selector_count"], 3)
         self.assertEqual(data["named_event_opcode_targets"], 100)
         self.assertEqual(data["unmatched_targets"], [])
+        self.assertEqual(data["unrouted_event_opcode_targets"], [])
+        self.assertTrue(all(row["source_routes"] for row in rows
+                            if row["event_opcode_handler"]))
         self.assertEqual(
             [(row["selector"], row["table_offset"], row["target"])
              for row in rows if row["direct_c_route"]],

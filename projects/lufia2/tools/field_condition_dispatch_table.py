@@ -21,6 +21,7 @@ UPSTREAM = PROJECT / "upstream" / "Lufia2SNESRecomp"
 TABLE_ADDRESS = 0xE59E
 DIRECT_C_TARGETS = {0xE15A, 0xE458, 0xCD88}
 HANDLER_ENUM = UPSTREAM / "lib/lufia2-decomp/src/field/event_script_internal.h"
+ROUTE_TOOL_DIR = PROJECT / "tools"
 
 
 def event_opcode_handlers() -> dict[int, tuple[str, str | None]]:
@@ -46,6 +47,18 @@ def event_opcode_handlers() -> dict[int, tuple[str, str | None]]:
     return handlers
 
 
+def source_route_memberships() -> dict[str, list[str]]:
+    sys.path.insert(0, str(ROUTE_TOOL_DIR))
+    try:
+        import event_opcode_route_inventory  # type: ignore[import-not-found]
+
+        routes = event_opcode_route_inventory.collect(UPSTREAM)
+    finally:
+        sys.path.remove(str(ROUTE_TOOL_DIR))
+    return {name: sorted(groups)
+            for name, groups in routes["memberships"].items()}
+
+
 def collect() -> dict[str, object]:
     sys.path.insert(0, str(UPSTREAM / "scripts"))
     try:
@@ -59,6 +72,7 @@ def collect() -> dict[str, object]:
 
     base = (0x80 & 0x7F) * 0x8000 + (TABLE_ADDRESS & 0x7FFF)
     handlers = event_opcode_handlers()
+    memberships = source_route_memberships()
     rows = []
     for selector in range(0, 0x100, 2):
         table_offset = (selector + 0x60) & 0xFF
@@ -72,6 +86,7 @@ def collect() -> dict[str, object]:
             "direct_c_route": target in DIRECT_C_TARGETS,
             "event_opcode_handler": handler,
             "event_opcode": opcode,
+            "source_routes": memberships.get(handler, []) if handler else [],
         })
 
     frequencies = Counter(row["target"] for row in rows)
@@ -90,6 +105,10 @@ def collect() -> dict[str, object]:
             row["target"] for row in rows
             if not row["direct_c_route"] and not row["event_opcode_handler"]
         }),
+        "unrouted_event_opcode_targets": sorted({
+            row["target"] for row in rows
+            if row["event_opcode_handler"] and not row["source_routes"]
+        }),
         "target_frequencies": dict(sorted(frequencies.items())),
         "rows": rows,
     }
@@ -107,7 +126,8 @@ def main() -> int:
               f"{data['unique_targets']} unique targets; "
               f"{data['named_event_opcode_targets']} targets join to named "
               f"event handlers, {data['direct_c_selector_count']} to direct "
-              f"C handlers, {len(data['unmatched_targets'])} unmatched.")
+              f"C handlers, {len(data['unmatched_targets'])} unmatched; "
+              f"{len(data['unrouted_event_opcode_targets'])} lack a C route.")
         for row in data["rows"]:
             handler = row["event_opcode_handler"]
             if row["direct_c_route"]:
@@ -119,6 +139,9 @@ def main() -> int:
             script_opcode = row["event_opcode"]
             if script_opcode:
                 route += f", script opcode {script_opcode}"
+            source_routes = row["source_routes"]
+            if source_routes:
+                route += "; C route: " + ", ".join(source_routes)
             print(f"${row['selector']:02X} -> +${row['table_offset']:02X} "
                   f"-> ${row['target']} ({route})")
     return 0
