@@ -112,6 +112,12 @@ int main(void) {
     checks += (unsigned)run_case("mode zero deferred sound", 4u, 0x08u,
                                  0x00u, 0xffu, 0x00u, 1u, 0x848766u,
                                  0x18u, 4u, 6u, 0x00u);
+    checks += (unsigned)run_case("mode zero map-zero gate", 0u, 0x08u,
+                                 0x00u, 0xffu, 0x00u, 0u, 0u,
+                                 0u, 0u, 6u, 0x00u);
+    checks += (unsigned)run_case("mode zero map-zero clear-flag gate", 0u, 0u,
+                                 0x00u, 0xffu, 0x00u, 0u, 0u,
+                                 0u, 0u, 6u, 0x00u);
     checks += (unsigned)run_case("mode seven menu-selection refresh", 4u, 0u,
                                  0x07u, 0xffu, 0x00u, 1u, 0x83b82fu,
                                  0x07u, 4u, 6u, 0x07u);
@@ -129,10 +135,10 @@ int main(void) {
                                      0u, expected_calls, target, first_a,
                                      4u, 6u, (uint8_t)mode);
     }
-    if (checks != 22u) {
-        fprintf(stderr, "area transition modes: %u/22 passed\n", checks);
+    if (checks != 24u) {
+        fprintf(stderr, "area transition modes: %u/24 passed\n", checks);
         return 1;
     }
-    puts("area-transition mode checks: 22 passed (six targeted cases plus all 16 parameter low nibbles)");
+    puts("area-transition mode checks: 24 passed (six targeted cases, two mode-zero gate edges, and all 16 parameter low nibbles)");
     return 0;
 }

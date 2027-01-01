@@ -51,12 +51,14 @@ transition-preparation body with synthetic map/header records and a child
 callback. Six targeted cases confirm ordinary parameter/map propagation, the
 `$F` high-nibble substitution, map-override reload flags, the gated mode-0
 deferred-sound call, the mode-7 menu-selection child, and the map-$F0
-reload-flag special case. A further 16-case matrix covers every low nibble of
+reload-flag special case. Two additional mode-0 cases cover both false sides
+of its gate: flag `$08` set with destination map zero, and flag `$08` clear
+with destination map zero. A further 16-case matrix covers every low nibble of
 the destination parameter: mode 1 calls the actor-offset, facing-command, and
 draw-flag children in order; mode 7 calls the menu-selection child; modes 2–6
 and 8–15 make no child call; mode 0's child remains gated by field flag `$08`
 and a nonzero destination map. The matrix also checks staged destination and
-reload state. The harness passes 22 checks total. These fixtures test local
+reload state. The harness passes 24 checks total. These fixtures test local
 mode arithmetic and dispatch; they do not execute the `$80:BFAA` record search,
 establish authored exit keys/records, or verify scene/transition continuations
 against ROM data.
