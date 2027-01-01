@@ -7,7 +7,7 @@ This report maps the source-backed spell paths that are currently visible in the
 ### Record lookup
 
 - The spell ID is held in WRAM work byte `$0A0B`. `SpellRecordAddress` reads its low byte, multiplies it by two, looks up a 16-bit relative offset through the table at `$95:FA5B), then adds `$FA5B` to form the address in bank `$95`.
-- `Lufia2LoadSpellRecord` follows that pointer and copies 20 bytes into the menu name buffer beginning at `$0B77`: eight bytes, a TDC-derived terminator byte, then eleven more bytes. This is the source routine's copy shape; text encoding and exact record semantics are not inferred here.
+- `Lufia2LoadSpellRecord` follows that pointer and copies 20 bytes into the menu name buffer beginning at `$0B77`: eight bytes, a TDC-derived terminator byte, then eleven more bytes. This is the source routine's copy shape; text encoding and exact record semantics are not inferred here. `tools/spell_record_loader_test.c` now runs the actual loader for all 256 spell-ID bytes against synthetic pointer-table entries and records. It checks pointer resolution, all 19 copied payload bytes, the zero terminator, the untouched byte after the 20-byte output, and restored DBR/stack/width state. The bus models the SNES low-WRAM mirrors used while DBR is `$95`; the fixture does not supply authored table or record bytes.
 - Separate helpers read bytes at record offsets `$08`, `$0A`, and `$0C`. The loader/consumer paths also read record-buffer fields at offsets `+9`, `+0C`, `+0D`, and `+12`; their meanings depend on the caller. The decompilation does not justify assigning one global semantic name to every such byte.
 
 ### Learned spell lists and menu grouping

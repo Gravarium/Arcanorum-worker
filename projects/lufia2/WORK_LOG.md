@@ -3391,3 +3391,8 @@ Expanded the exhaustive raw-word sweep in `tools/world_map_region_weighted_choic
 ## 2027-01-01 — Cover spell-action MP and status boundaries
 
 Expanded the actual `$85:B452` Battle VM `$2C` spell-action fixtures with exact-MP-equals-cost and sufficient-MP-plus-blocking-status cases. The harness now checks four usable/rejected combinations, including successful 120-frame wait setup and no wait on rejection. The focused strict-warning run passes; the Battle VM aggregate is now 777 scenarios. All spell records and actor stats are synthetic, so original spell values and runtime use remain open.
+
+
+## 2027-01-01 — Exercise every spell-record pointer ID
+
+Added `tools/spell_record_loader_test.c` for actual `$81:F414` (`Lufia2LoadSpellRecord`). Across all 256 spell-ID byte values, synthetic relative pointer entries resolve into bank `$95`; each fixture verifies the 8-byte prefix, zero terminator, 11-byte suffix, untouched trailing guard, DBR/stack restoration, and caller widths. The memory bus models low-WRAM mirrors for the loader's DBR `$95` absolute scratch accesses. Synthetic table/record bytes only; no authored spell catalogue is claimed.
