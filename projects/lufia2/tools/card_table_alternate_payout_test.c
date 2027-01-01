@@ -1,0 +1,123 @@
+#include "core/cpu_internal.h"
+#include "lufia2/card_table.h"
+#include "system/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "../upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/menu/card_table_alternate_outcome.c"
+
+enum {
+    BUS_SIZE = 1 << 24,
+    WRAM = 0x7e0000u,
+    SELECTION = WRAM_CARD_TABLE_SELECTION_ACTIVE,
+    SYMBOL_ROWS = WRAM_POKER_STAKE_SPRITE_ORIGIN + 7u,
+    MATCH_TYPES = WRAM_POKER_RANK_ORDER + 5u,
+    MATCH_SYMBOLS = WRAM_CARD_TABLE_MATCH_VALUES,
+    LINE_COUNTERS = WRAM_CARD_TABLE_STATE_COUNTERS,
+    AMOUNT_DP = WRAM
+};
+
+typedef struct Bus { uint8_t *bytes; } Bus;
+
+typedef struct ChildState { unsigned calls; } ChildState;
+
+static uint32_t Canonical(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint8_t bank = (uint8_t)(address >> 16);
+    const uint16_t offset = (uint16_t)address;
+    if (((bank < 0x40u) || (bank >= 0x80u && bank < 0xc0u)) &&
+        offset < 0x2000u)
+        return WRAM + offset;
+    return address;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    return ((Bus *)context)->bytes[Canonical(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((Bus *)context)->bytes[Canonical(address)] = value;
+}
+
+static void Store16(Bus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[address] = (uint8_t)value;
+    bus->bytes[address + 1u] = (uint8_t)(value >> 8);
+}
+
+static uint16_t Load16(const Bus *bus, uint32_t address) {
+    return (uint16_t)((uint16_t)bus->bytes[address] |
+                      ((uint16_t)bus->bytes[address + 1u] << 8));
+}
+
+static uint8_t UnexpectedChild(void *context, Lufia2CpuState *cpu,
+                               uint32_t target, uint32_t site,
+                               uint8_t frame_size) {
+    (void)cpu;
+    (void)target;
+    (void)site;
+    (void)frame_size;
+    ++((ChildState *)context)->calls;
+    return 0u;
+}
+
+static int CheckCase(Bus *bus, const Lufia2Memory *memory,
+                     uint16_t leading_symbol, uint16_t match_type,
+                     uint16_t match_symbols, uint16_t initial_counter,
+                     uint16_t expected_amount, uint16_t expected_counter,
+                     const char *name) {
+    for (unsigned i = 0u; i < 0x10000u; ++i) bus->bytes[WRAM + i] = 0u;
+    Store16(bus, SELECTION, 1u);
+    Store16(bus, SELECTION + 2u, 1u);
+    Store16(bus, SYMBOL_ROWS, leading_symbol);
+    Store16(bus, MATCH_TYPES, match_type);
+    Store16(bus, MATCH_SYMBOLS, match_symbols);
+    Store16(bus, LINE_COUNTERS, initial_counter);
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x84u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    ChildState child = {0u};
+    const Lufia2ExecutionResult result = Lufia2CardTableCalculateAlternatePayout(
+        memory, &cpu, UnexpectedChild, &child);
+    const uint16_t amount = Load16(bus, AMOUNT_DP);
+    const uint16_t counter = Load16(bus, LINE_COUNTERS);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x84f647u ||
+        amount != expected_amount || counter != expected_counter || child.calls ||
+        cpu.stack != 0x1ff0u || cpu.program_bank != 0x84u ||
+        cpu.data_bank != 0x7eu || cpu.accumulator_is_8_bit ||
+        cpu.index_is_8_bit || cpu.x != 2u || cpu.y != 0u) {
+        fprintf(stderr,
+                "%s mismatch: flow=%u pc=$%06X amount=%u/%u counter=%u/%u "
+                "children=%u X=$%04X Y=$%04X\n",
+                name, result.flow, result.pc, amount, expected_amount, counter,
+                expected_counter, child.calls, cpu.x, cpu.y);
+        return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    unsigned checks = 0u;
+
+    checks += (unsigned)CheckCase(&bus, &memory, 7u, 1u, 7u, 0xffffu,
+                                  4u, 1u, "leading and matched sevens wrap counter");
+    checks += (unsigned)CheckCase(&bus, &memory, 0u, 2u, 3u, 8u,
+                                  10u, 8u, "type two count three payout");
+    checks += (unsigned)CheckCase(&bus, &memory, 7u, 2u, 4u, 9u,
+                                  22u, 10u, "leading seven and count four payout");
+
+    free(bus.bytes);
+    if (checks != 3u) {
+        fprintf(stderr, "card-table alternate payout: %u/3 cases passed\n",
+                checks);
+        return 1;
+    }
+    printf("card-table alternate payout: %u source cases passed (leading sevens, line counts, repeated doubling, word wrap)\n",
+           checks);
+    return 0;
+}

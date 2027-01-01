@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify alternate card-table payout arithmetic
+
+Added `card_table_alternate_payout_test.c` for actual `Lufia2CardTableCalculateAlternatePayout`. Three strict-warning cases check leading-seven amount and line-counter increments, type-2 symbol-count 3/4 repeated-doubling results, 16-bit counter wrap, CPU return state, and no service calls on these ordinary routes. Focused test and complete aggregate pass: 279 direct + 13 dedicated + 1 resource-codec smoke program (293 C programs). Alternate jackpot/bonus branches and authored tables remain unverified.
+
 ## 2027-01-01 — Verify card-table jackpot-round setup
 
 Added `card_table_jackpot_round_setup_test.c` for actual `Lufia2CardTableEvaluateMatches` through the type-2/count-1 branch. One synthetic fixture verifies the bound-6 random call and countdown value, three setup-service calls, all 420 `$84:A5A8` animation waits, jackpot state writes, exact sites/targets/frames, and CPU/stack restoration. Focused test and complete aggregate pass: 278 direct + 13 dedicated + 1 resource-codec smoke program (292 C programs). Authored odds values and the earlier jackpot-selection gate remain open.

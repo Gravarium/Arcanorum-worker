@@ -108,6 +108,9 @@ The alternate payout wrapper clears outcome counters, calculates payout, and mar
 
 The alternate-column stop routine visits three columns. Each column has a step/position/speed state; helper calls advance the column and the routine stores the terminal symbol and clears step/position state. The code alone does not establish probability distribution, symbol weights, or the complete RNG call path.
 
+`tools/card_table_alternate_payout_test.c` executes the actual `Lufia2CardTableCalculateAlternatePayout` on three synthetic ordinary routes. It verifies a leading seven plus a type-1/seven-symbol row, type-2 counts 3 and 4 (including the repeated-double arithmetic), the line-counter word wrap, CPU state, and that no child services are called on those branches. It does not execute the alternate jackpot/bonus services, establish symbol odds, or validate authored records.
+
+
 ## Hypotheses and unknowns
 
 - The source names and comments suggest game-facing categories, but exact on-screen game terminology and how each match code maps to displayed symbols should be checked against text/assets or a ROM trace.

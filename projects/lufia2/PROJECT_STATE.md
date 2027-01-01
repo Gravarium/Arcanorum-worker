@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (278 direct harnesses, 13 dedicated runners, one codec smoke program; 292 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (279 direct harnesses, 13 dedicated runners, one codec smoke program; 293 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `card_table_alternate_payout_test.c` for actual `Lufia2CardTableCalculateAlternatePayout`. Three strict-warning cases check leading-seven amount/counter changes, type-2 symbol-count 3 and 4 arithmetic, repeated doubling, the 16-bit counter wrap, caller registers, and no-child ordinary paths. Focused test and complete aggregate pass: 279 direct + 13 dedicated + 1 resource-codec smoke program (293 C programs). Jackpot/bonus special paths and authored alternate tables remain open.
 
 ## Current continuation — 2027-01-01
 
