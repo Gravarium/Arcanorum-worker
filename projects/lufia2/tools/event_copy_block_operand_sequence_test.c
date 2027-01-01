@@ -34,14 +34,25 @@ static void Write(void *context, uint32_t address, uint8_t value) {
 }
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory,
+                   uint8_t script_bank, uint16_t script_start,
+                   uint8_t expected_bank, uint16_t expected_pointer,
                    uint8_t width_operand, uint8_t height_operand,
                    uint8_t expected_width, uint8_t expected_height) {
     memset(bus->bytes, 0, BUS_SIZE);
     /* flags, destination point, source point, width and height operands */
     const uint8_t script[5] = {
         0x00u, 0xe0u, 0xe1u, width_operand, height_operand};
-    for (unsigned i = 0u; i < sizeof(script); ++i)
-        Write(bus, ((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + i), script[i]);
+    uint8_t stream_bank = script_bank;
+    uint16_t stream_pointer = script_start;
+    for (unsigned i = 0u; i < sizeof(script); ++i) {
+        Write(bus, ((uint32_t)stream_bank << 16u) | stream_pointer, script[i]);
+        ++stream_pointer;
+        if (stream_pointer < 0x8000u) {
+            ++stream_bank;
+            stream_pointer = 0x8000u;
+        }
+    }
+    Write(bus, WRAM_FIELD_EVENT_RUNNING_BANK, script_bank);
     Write(bus, WRAM_FIELD_EVENT_POINT_X, 0x11u);
     Write(bus, WRAM_FIELD_EVENT_POINT_Y, 0x33u);
     Write(bus, WRAM_FIELD_EVENT_POINT_X + 1u, 0x22u);
@@ -51,17 +62,18 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
-    cpu.data_bank = SCRIPT_BANK;
+    cpu.data_bank = script_bank;
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
     cpu.stack = 0x1f30u;
-    cpu.y = SCRIPT_START;
+    cpu.y = script_start;
     uint32_t handoff = 0u;
     const unsigned result = Lufia2EventObjectAreaOpcode(
         memory, &cpu, EVENT_OP_UPDATE_OBJECT_SIZE, &handoff);
     const int ok = result == EVENT_OPCODE_HANDOFF && handoff == 0x80d0bau &&
-        cpu.program_bank == 0x80u && cpu.data_bank == SCRIPT_BANK &&
-        cpu.stack == 0x1f2eu && cpu.y == SCRIPT_START + sizeof(script) &&
+        cpu.program_bank == 0x80u && cpu.data_bank == expected_bank &&
+        Read(bus, WRAM_FIELD_EVENT_RUNNING_BANK) == expected_bank &&
+        cpu.stack == 0x1f2eu && cpu.y == expected_pointer &&
         Read(bus, WRAM_FIELD_OBJECT_FLAGS) == 0u &&
         Read(bus, WRAM_FIELD_PENDING_OBJECT_X) == 0x11u &&
         Read(bus, WRAM_FIELD_PENDING_OBJECT_Y) == 0x33u &&
@@ -87,10 +99,14 @@ int main(void) {
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     const int passed =
-        RunCase(&bus, &memory, 0x02u, 0x02u, 0x02u, 0x02u) &&
-        RunCase(&bus, &memory, 0xa0u, 0xa1u, 0x03u, 0x04u);
+        RunCase(&bus, &memory, SCRIPT_BANK, SCRIPT_START,
+            SCRIPT_BANK, SCRIPT_START + 5u, 0x02u, 0x02u, 0x02u, 0x02u) &&
+        RunCase(&bus, &memory, SCRIPT_BANK, SCRIPT_START,
+            SCRIPT_BANK, SCRIPT_START + 5u, 0xa0u, 0xa1u, 0x03u, 0x04u) &&
+        RunCase(&bus, &memory, SCRIPT_BANK, 0xfffdu,
+            SCRIPT_BANK + 1u, 0x8002u, 0xa0u, 0xa1u, 0x03u, 0x04u);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("copy_block operand sequence: literal and $A0/$A1 value dimensions stage with event points before update boundary");
+    puts("copy_block operand sequence: literals, $A0/$A1 dimensions, and cross-bank script rollover passed");
     return 0;
 }
