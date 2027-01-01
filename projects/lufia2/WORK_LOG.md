@@ -3322,3 +3322,8 @@ Added `tools/world_map_maybe_input_gate_test.c` around `$86:9758`. All 256 map-m
 ## 2027-01-01 — Cover world-map direction-table dispatch
 
 Added `tools/world_map_direction_dispatch_test.c` around public `$86:9766` input handling. All 256 DP `$47` values run with neutral action input and centered coordinates against a synthetic 16-word table. The test verifies index `(input & $0F) * 2`, selected child target, DP `$54` clear and returned CPU state. Strict-warning focused run passes; synthetic table values do not identify original movement targets or valid input combinations.
+
+
+## 2027-01-01 — Trace view-input action branch
+
+Static-traced `ReadViewInputBody` (`$86:9786`): DP `$46` bits `$10/$80` gate region search `$86:9EDD`; only its carry-set route reaches `$86:9A71`. Class `$40` falls through to view-direction handling, `$30` selects song `$12` and calls `$86:D35D` then `$86:A0C6`, and other classes call `$86:A0B9`. Carry clear from search skips class lookup. Updated vehicle/input report, coverage and project state. This records local source control flow only; class semantics and authored reachability remain unknown.
