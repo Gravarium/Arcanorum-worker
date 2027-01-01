@@ -1244,3 +1244,8 @@ Added a 30-active-script fixture for selected-target spawning. It verifies hando
 ## Enemy battle-effect script loop count boundary
 
 The separate `Lufia2BattleEffectSpawnEnemyScripts` source path reads the target byte at `+$0A` in 11-byte enemy records and uses an 8-bit do/while counter. Its actual-source harness confirms count 1 reads one row and a synthetic count 0 wraps through 256 rows, without allocating children when every target byte is zero. Authored count values, valid WRAM extent for the wrapped path, and retail reachability are unknown. See the battle-effect VM report and `tools/battle_effect_enemy_script_loop_test.c`.
+
+
+## Current clean-tree PC-port build
+
+Rebuilt the desktop executable with `cmake --build build/audit-linux-clean-gl --parallel 2`; Ninja regenerated native continuations, compiled the affected decomp/host sources, and linked `Lufia2Recomp` successfully. The aggregate synthetic harness run recorded immediately before this build passed 187 direct C harnesses, 3 dedicated programs, and the resource-codec smoke (191 total). The separate `build/lufia2-pc` directory has only a CMake cache and no generated build file; it is not the successful build tree. This verifies compilation and source-level fixtures, not launching against a retail ROM or 1:1 gameplay parity.

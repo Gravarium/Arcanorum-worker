@@ -3224,3 +3224,8 @@ Added full-pool target-script allocation coverage: all 30 slots active yields th
 ## Enemy battle-effect script loop boundary
 
 Added `battle_effect_enemy_script_loop_test.c` for the distinct enemy-script dispatch path. Actual source execution confirms one target count reads one 11-byte record's target field; a zero byte count wraps in the do/while decrement and reads 256 synthetic no-target rows. The harness checks stream consumption, Y/stack restoration, no child calls and unchanged active count. This is an abnormal synthetic boundary, not evidence of authored zero-count data or retail reachability; the target records past the known six slots are intentionally not assigned game semantics.
+
+
+## PC-port rebuild after audit continuation
+
+Ran `cmake --build build/audit-linux-clean-gl --parallel 2`. It regenerated `native_continuations.py` output, rebuilt the changed decomp and host objects, and linked `Lufia2Recomp` successfully. The same workspace's `build/lufia2-pc` path had a CMake cache but no Makefile/build.ninja, so it was not used. The most recent aggregate synthetic run had passed 191 C programs; no ROM-based gameplay run is claimed.
