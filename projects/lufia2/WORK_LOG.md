@@ -6,6 +6,8 @@ Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit acc
 
 Added `tools/actor_loader_dp_path_audit.py`, an in-memory adapter that seeds direct-page state without editing the pinned analyzer. It finds `$80:8035 → $83:B3F7 → $83:A82E` with D=0 and M8/X16. Starting `$83:A82E` at D=0 explores 190 states with zero stops/truncation and eight `$83:D416` occurrences, each with D=0. This closes the call site's DP in the generated code-listing model only; exact ROM bytes and retail runtime behavior remain unverified. The utility ran successfully.
 
+Extended the same utility across the other four caller roots with D=0. `$80:A74D`, `$83:C947`, `$84:8204`, and `$8E:BB2E` each analyze without stops or truncation; all five remaining unique call sites return DP=0, including both calls from `$84:8204`. This proves preservation within those seeded listing paths, not their actual runtime entry values. The updated utility passes.
+
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 
 Added a focused test that compiles the actual `Lufia2DecompBridge_83ABE9` implementation and intercepts `interp_tier_dispatch_tail`. An X16 call invokes the tail once with target/site `$83:ABE9`, original S and HRV=3; the tail result passes through. Focused runner passes 2/2: the X16 handoff and supported X8 C-helper/RTL return. The full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs). This executes the bridge handoff, not the interpreter; registered it as a dedicated aggregate runner.

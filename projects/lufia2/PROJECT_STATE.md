@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-The actor-scene loader caller at `$83:A96B` is closed for the generated-listing model: the `$80:8035` startup continuation reaches `$83:A82E` at `$83:B3F7` with D=0; a separate seeded interprocedural CFG run explores 190 actor-scene states with no stops/truncation and finds eight `$83:D416` call occurrences, all with D=0. This is recorded and reproducible with `tools/actor_loader_dp_path_audit.py`. It is still not retail-ROM/runtime proof. The other five unique loader call sites remain open pending equivalent caller-path closure. Authored `$91` pointer/script rows and exact ROM comparison remain unavailable.
+The actor-scene loader caller at `$83:A96B` is closed for the generated-listing model: the `$80:8035` startup continuation reaches `$83:A82E` at `$83:B3F7` with D=0; a separate seeded interprocedural CFG run explores 190 actor-scene states with no stops/truncation and finds eight `$83:D416` call occurrences, all with D=0. The other five unique call sites also preserve D=0 under zero-seeded roots: `$80:A78A` (34 states), `$83:C985` (27), `$84:8260/$84:82B5` (91), and `$8E:BB84` (55), all without stops/truncation. Their actual runtime entry D values remain open. Reproduce with `tools/actor_loader_dp_path_audit.py`. None of this is retail-ROM/runtime proof; authored `$91` pointer/script rows and exact ROM comparison remain unavailable.
 
 ## Current continuation — 2027-01-01
 

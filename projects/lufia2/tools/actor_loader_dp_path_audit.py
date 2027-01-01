@@ -103,6 +103,40 @@ def main() -> int:
         return 1
     print("generated-listing result: all analyzed actor-scene loader calls use D=0")
     print("limit: generated code listing only; not retail-ROM or runtime evidence")
+
+    other_roots = (
+        (0x80A74D, 1, 0),
+        (0x83C947, 1, 0),
+        (0x848204, 1, 0),
+        (0x8EBB2E, 1, 1),
+    )
+    all_ok = True
+    for address, m, x in other_roots:
+        local = cfg.Analyzer(cfg.LoRom(image), state_limit=50_000)
+        root = local.analyze(address, m, x, entry_dp=0)
+        calls = [
+            call
+            for summary in local.summaries.values()
+            for call in summary.calls
+            if call.target == 0x83D416
+        ]
+        sites: dict[int, set[object]] = {}
+        for call in calls:
+            sites.setdefault(call.site, set()).add(call.dp)
+        clean = bool(sites) and all(dp_values == {0} for dp_values in sites.values())
+        clean = clean and not root.stops and not root.truncated
+        all_ok = all_ok and clean
+        formatted = ", ".join(
+            f"${site:06X}:DP={sorted(map(str, dp_values))}"
+            for site, dp_values in sorted(sites.items())
+        )
+        print(
+            f"seeded caller root ${address:06X}: states={root.states} "
+            f"stops={len(root.stops)} truncated={root.truncated} calls=[{formatted}]"
+        )
+    print("other seeded caller roots: " + ("all analyzed loader calls use D=0" if all_ok else "open paths found"))
+    if not all_ok:
+        return 1
     return 0
 
 
