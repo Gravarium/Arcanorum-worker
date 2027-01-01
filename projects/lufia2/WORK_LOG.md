@@ -3342,3 +3342,8 @@ Added `tools/world_map_target_state_one_input_test.c` around public `$86:9766` f
 ## 2027-01-01 — Cover world-map encounter reject gates
 
 Added `tools/world_map_encounter_gate_test.c` around actual `$86:9C71`. It runs 65,791 rejected-gate fixtures: all disabled/map-mode byte pairs, plus every nonzero encounter-lock byte with disabled and mode clear. Every case checks no child/RNG dispatch, copying `$11E3` to `$11E4`, return PC and CPU state. This verifies rejection flow only; eligible chance and authored encounter selection remain open.
+
+
+## 2027-01-01 — Cover normal world-map encounter chance gates
+
+Added `tools/world_map_encounter_chance_test.c` around actual `$86:9C71`. All 65,280 `(current step, previous step)` pairs with previous `$00..$FE` run under clear disabled/mode/lock gates and controlled RNG result 0. The harness verifies the six-step minimum, duplicate-count rejection, random call eligibility, `min(current + $D6, $FF)` bound, rejection below `$DC`, previous-count copy, and CPU state. Previous `$FF` is deliberately excluded because it immediately accepts and enters selection, which needs authored table fixtures.
