@@ -3550,3 +3550,7 @@ Added `tools/ancient_cave_room_rectangle_test.c` for actual `Lufia2CaveFillRoomR
 ## Ancient Cave occupied-cell counter
 
 Added `tools/ancient_cave_occupied_cell_count_test.c` around the actual `$83:9B27` room-grid scan. All 257 occupancy counts from 0 through 256 pass with varied nonzero marker bytes. The stored count is 8-bit, so 256 occupied cells wrap to `$00`; reachability of that grid state is unknown. The focused strict-warning harness passes. The full strict-warning aggregate passes 220 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (228 total); the configured `Lufia2Recomp` target builds. These remain synthetic/code-level checks, not a retail ROM parity run.
+
+## Ancient Cave room-link queue append
+
+Added `tools/ancient_cave_room_link_queue_test.c` for the actual `$83:9D39` append helper. Fourteen assertions over cursor offsets `$0000`, `$0001`, `$00FE/$00FF`, `$0100`, and `$01FE/$01FF` check the queued A byte, 16-bit cursor advance, preserved Y, and caller PB/stack. This confirms the append primitive under synthetic bus state; maximum queue length, terminator policy, and generated room-pair reachability remain open. The full strict-warning aggregate passes 221 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (229 total); the configured `Lufia2Recomp` target builds. This remains synthetic source-level evidence, not retail ROM parity.

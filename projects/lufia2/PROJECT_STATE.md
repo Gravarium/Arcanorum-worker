@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Ancient Cave grid count: added a focused synthetic harness for the actual `$83:9B27` occupied-cell scan. It covers all 257 possible counts (0–256) and confirms its 8-bit result wraps from 256 to `$00`; this is an implementation fact, not evidence that a full grid is reachable. The room-rectangle fill harness still passes all 748 valid rectangles. The refreshed aggregate passes 220 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (228 total); the configured `Lufia2Recomp` target builds and `git diff --check` passes.
+Ancient Cave grid follow-up: the actual `$83:9B27` occupied-cell scan passes all 257 possible counts (0–256) and confirms 8-bit wrap from 256 to `$00`. The `$83:9D39` room-link append helper passes 14 checks across byte/page cursor boundaries, confirming the write, 16-bit cursor advance, and Y preservation. The room-rectangle fill helper still passes all 748 valid rectangles. The refreshed aggregate passes 221 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (229 total); the configured `Lufia2Recomp` target builds and `git diff --check` passes.
 
 ## Current continuation — 2027-01-01
 
