@@ -191,6 +191,19 @@ int main(void) {
                      "truncated production reset leaves later chunks unchanged");
     failed += !Check(post_load_calls == 0u && sram[0] == 0x50u && sram[7] == 0x57u,
                      "failed production reset skips post-load and still preserves SRAM");
+
+    for (unsigned i = 0; i < sizeof(sram); ++i) sram[i] = (uint8_t)(0x70u + i);
+    g_overlay_calls = 0;
+    g_fail_next_alloc = 1;
+    ResetConsole();
+    failed += !Check(g_overlay_calls == 1u && sram[0] == 0x70u && sram[7] == 0x77u,
+                     "allocation failure reports unavailable without changing SRAM");
+
+    s_power_on_state = NULL;
+    g_overlay_calls = 0;
+    ResetConsole();
+    failed += !Check(g_overlay_calls == 1u && sram[0] == 0x70u && sram[7] == 0x77u,
+                     "missing power-on snapshot reports unavailable without changing SRAM");
     if (failed) return 1;
     printf("console reset production integration: %u checks passed (actual snapshot serializer/loader, SRAM preservation, partial-load failure boundary)\n",
            checks);

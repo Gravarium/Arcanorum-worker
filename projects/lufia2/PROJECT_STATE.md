@@ -6,7 +6,11 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
-Added a direct callback check for `Lufia2ResetRuntime` to the actual Lufia snapshot-extension harness. After a valid synthetic state apply sets resume PC `$28ABCD`, the callback resets it to `$008000`, clears observable raster history/flags, and leaves checked emulated CPU/PPU values intact. The dedicated extension runner passes 57 checks. This is not a Ctrl+R/`ResetConsole` integration or ROM runtime check.
+Extended the existing production `ResetConsole` integration fixture with two early-return cases: injected temporary SRAM-buffer allocation failure and absent captured power-on snapshot. Both call the actual host reset function, show the “Reset unavailable” overlay, and preserve seeded SRAM. The focused production serializer/loader/reset harness passes 9 checks. These paths are test-local fault injections; the desktop process and actual ROM remain untested.
+
+## Current continuation — 2027-01-01
+
+Added a direct callback check for `Lufia2ResetRuntime` to the actual Lufia snapshot-extension harness. After a valid synthetic state apply sets resume PC `$28ABCD`, the callback resets it to `$008000`, clears observable raster history/flags, and leaves checked emulated CPU/PPU values intact. The dedicated extension runner passes 57 checks. This callback-only case is separate from the production `ResetConsole` integration above; no ROM runtime check was performed.
 
 ## Current continuation — 2027-01-01
 
