@@ -18,6 +18,13 @@ class FieldConditionDispatchTableTest(unittest.TestCase):
         self.assertEqual(data["unique_targets"], 103)
         self.assertEqual([row["table_index"] for row in rows], list(range(0, 256, 2)))
         self.assertEqual(data["known_source_indices"], [0, 2, 4])
+        self.assertEqual(
+            [(row["table_index"], row["return_address"], row["family"])
+             for row in data["source_callers"]],
+            [(0, "80:E158", "leader condition list"),
+             (2, "80:E39E", "cell condition list"),
+             (4, "80:CD7F", "object condition list")],
+        )
         self.assertEqual(data["direct_c_entry_count"], 3)
         self.assertEqual(data["named_event_opcode_targets"], 100)
         self.assertEqual(data["unmatched_targets"], [])

@@ -4,6 +4,8 @@
 
 Corrected the table-index model after matching the instruction order: `$60` is added to the loaded list byte in A, then the saved caller X is restored and used by `JSR ($E59E,X)`. The actual C callsites set X to `$00/$02/$04` for the leader/cell/object list families. The tool and regression now distinguish all 128 static even table slots from those three source-confirmed indices. The 103 unique targets still fully join: 100 named `EVENT_OP_*` destinations, each present in a C routing group, and three direct condition handlers. This correction does not establish reachability of the other slots or authored retail data.
 
+Made the three live X-index claims reproducible by extracting `LoadX16` and the following `EventConditionList` call from the pinned `field_event_conditions.c` source. The regression now checks all three return-address/family pairs alongside the listing target addresses. It still treats every other table index as static-only.
+
 ## 2027-01-01 — Exercise scene-record bank wrap
 
 Extended `tools/scene_record_find_test.c` with a fourth case around actual `Lufia2SceneScriptFindRecord`. A nonmatching record ends with key `$87:FFFC`, its word payload reaches `$87:FFFD/$87:FFFE`, and the next matching key is `$87:FFFF`; the matching record's offset word is placed at `$88:8000`. The reader crosses to the next bank for that word, returns Y=`$8040`, then restores the original scene bank and caller PB/DB/stack. All four grouped strict-warning cases pass. This confirms the modeled operand cursor rollover with synthetic data only; no authored scene record or retail boundary use was established.

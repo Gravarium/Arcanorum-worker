@@ -6,7 +6,7 @@
 
 Bei `$80:E566` sichert `TestConditionList` das eingehende X in Direct Page `$8B`. Für jeden Listeneintrag lädt die Routine das Byte, addiert `$60` in 8-Bit-A und führt danach `LDX $8B` sowie `JSR ($E59E,X)` aus. Die Addition `$60` ist damit ein A-Wert für den aufgerufenen Handler; **sie ist nicht der Tabellenindex**. Der Index kommt aus dem beim Eintritt gesicherten X.
 
-Die aktuellen C-Aufrufstellen belegen drei X-Werte: Leader-Listen laden `$0000`, Zell-Listen `$0002` und Objekt-Listen `$0004` (`field_event_conditions.c`, um `$80:E153`, `$80:E395` und `$80:CD7A`). Das Listing bestätigt an genau diesen drei Tabellenslots die Ziele:
+Das Inventar leitet die X-Werte direkt aus den Source-Aufrufen von `EventConditionList` ab: Leader-Listen laden `$0000` und kehren bei `$80:E158` zurück, Zell-Listen laden `$0002` mit Rückkehr bei `$80:E39E`, Objekt-Listen `$0004` mit Rückkehr bei `$80:CD7F` (`field_event_conditions.c`). Das Listing bestätigt an genau diesen drei Tabellenslots die Ziele:
 
 | Gesichertes X / Tabellenslot | Handlerziel | C-Route |
 | ---: | --- | --- |

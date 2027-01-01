@@ -21,6 +21,7 @@ UPSTREAM = PROJECT / "upstream" / "Lufia2SNESRecomp"
 TABLE_ADDRESS = 0xE59E
 DIRECT_C_TARGETS = {0xE15A, 0xE458, 0xCD88}
 HANDLER_ENUM = UPSTREAM / "lib/lufia2-decomp/src/field/event_script_internal.h"
+CONDITION_SOURCE = UPSTREAM / "lib/lufia2-decomp/src/field/field_event_conditions.c"
 ROUTE_TOOL_DIR = PROJECT / "tools"
 
 
@@ -59,6 +60,31 @@ def source_route_memberships() -> dict[str, list[str]]:
             for name, groups in routes["memberships"].items()}
 
 
+def source_condition_callers() -> list[dict[str, object]]:
+    source = CONDITION_SOURCE.read_text(encoding="utf-8")
+    pairs = re.findall(
+        r"LoadX16\(cpu, 0x([0-9a-fA-F]+)u\);"
+        r"(?:(?!LoadX16\().){0,200}?"
+        r"EventConditionList\(memory, cpu, 0x([0-9a-fA-F]+)u",
+        source,
+        re.DOTALL,
+    )
+    family_by_return = {
+        0xE158: "leader condition list",
+        0xE39E: "cell condition list",
+        0xCD7F: "object condition list",
+    }
+    callers = []
+    for index, return_address in pairs:
+        address = int(return_address, 16)
+        callers.append({
+            "table_index": int(index, 16),
+            "return_address": f"80:{address:04X}",
+            "family": family_by_return.get(address, "unclassified"),
+        })
+    return callers
+
+
 def collect() -> dict[str, object]:
     sys.path.insert(0, str(UPSTREAM / "scripts"))
     try:
@@ -73,6 +99,7 @@ def collect() -> dict[str, object]:
     base = (0x80 & 0x7F) * 0x8000 + (TABLE_ADDRESS & 0x7FFF)
     handlers = event_opcode_handlers()
     memberships = source_route_memberships()
+    callers = source_condition_callers()
     rows = []
     for table_index in range(0, 0x100, 2):
         offset = base + table_index
@@ -93,7 +120,8 @@ def collect() -> dict[str, object]:
         "table": "80:E59E",
         "source": "checked-in USA assembly listing; no ROM bytes",
         "table_entry_count": len(rows),
-        "known_source_indices": [0x00, 0x02, 0x04],
+        "source_callers": callers,
+        "known_source_indices": sorted({row["table_index"] for row in callers}),
         "unique_targets": len(frequencies),
         "direct_c_entry_count": len(direct),
         "direct_c_targets": sorted({row["target"] for row in direct}),
