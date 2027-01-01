@@ -3492,3 +3492,7 @@ Extended `field_vehicle_transition_test.c` to eight cases for actual `$8E:BBAF` 
 ### Shared push occupied-target path
 
 Added `tools/field_push_occupied_target_test.c` around actual `$80:DCDA` and `$83:C079`. Thirty-two synthetic flat-map fixtures use the real map-cell/height and direction-step helpers plus an SNES multiplier model; each secondary actor slot in turn occupies destination `(4,6)` for a pending object at `(4,5)`. Every run returns at `$80:DD05` without claiming/updating the pushed actor. The focused strict-warning run passes all 32 cases; the aggregate passes 209 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (217 total). Inputs are synthetic; no retail map/runtime parity is established.
+
+### Pending-object coordinate search
+
+Added `tools/field_pending_object_search_test.c` for the actual 48-slot coordinate finder. The strict C11 harness checks each slot as the sole match, first-match behavior when slots 3 and 47 share coordinates, and a full miss returning X=48 with carry set; all 50 cases check return and CPU/stack state. Inputs are synthetic and do not establish authored map occupancy.

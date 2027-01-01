@@ -147,3 +147,5 @@ Die tatsächliche semantische Bedeutung aller übrigen Bits und Headerbytes erfo
 - `lib/lufia2-decomp/src/field/field_event_objects.c`
 - `lib/lufia2-decomp/src/field/field_internal.h`
 - `lib/lufia2-decomp/src/system/wram.h`
+
+`tools/field_pending_object_search_test.c` führt den tatsächlichen 48-Slot-Finder auf einem synthetischen Bus aus. Die 48 Trefferpositionen werden einzeln geprüft; bei doppelten Koordinaten gewinnt der früheste Slot 3 vor Slot 47. Ein vollständiger Fehlschlag kehrt mit X=48 und Carry gesetzt zurück. Alle 50 Prüfungen kontrollieren zusätzlich Rückkehradresse und CPU-/Stackzustand. Die Koordinaten sind Fixtures und belegen keine konkreten Kartenbelegungen.
