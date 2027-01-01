@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_formation_block_swap_test.c`, which directly runs `BattleSwapFormationBlocks` for all six party-slot pairs. A synthetic bus models the SNES multiply registers used to compute row offsets. The actual source swaps seven-byte and six-byte formation rows plus the thirteen-byte state record for each selected pair, and each case performs six multiply starts. The focused strict-warning test passes and confirms stack/DB and final X/Y values. The full aggregate passes 262 direct + 13 dedicated + 1 smoke (276 programs).
+
+## Current continuation — 2027-01-01
+
 Added `battle_party_order_swap_records_test.c`, which directly executes the actual static `BattleSwapPartyEntries` for all six unordered pairs among four party slots. Each case verifies party IDs, 16-bit battler pointers, both halves of each four-byte status/icon row, preservation of untouched rows including the Capsule row, caller stack/DB, and the helper’s M16 return width. The focused strict-warning test passes all six pairs. The full aggregate passes 261 direct + 13 dedicated + 1 smoke (275 programs).
 
 ## Current continuation — 2027-01-01

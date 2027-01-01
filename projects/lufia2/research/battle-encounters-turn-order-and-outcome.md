@@ -236,6 +236,8 @@ At `$81:C89E`, the formation path requests target mode `$23` from `$81:D4E0`, th
 
 `battle_party_order_swap_records_test.c` directly executes the actual `BattleSwapPartyEntries` for every unordered pair of four party slots. It confirms the party-ID byte and 16-bit battler pointer swap together, the complete four-byte status/icon row (status plus timer halves) follows that member, and unselected rows—including the separate fifth Capsule row—are unchanged. It also checks stack/data-bank restoration and the helper’s M16 return width. These six synthetic pair checks validate the record movement; the subsequent formation-block swap/redraw and live rendering remain separate paths.
 
+`battle_formation_block_swap_test.c` next executes `BattleSwapFormationBlocks` for the same six pairs. It seeds distinct per-slot bytes in the seven-byte `$1499` rows, six-byte `$14E6` rows, and thirteen-byte `$1434` state records, then checks the exact pairwise permutation and untouched rows. Its bus models writes to SNES multiply registers `$4202/$4203` and product reads at `$4216/$4217`; the source performs six multiply starts per pair, and stack/data-bank plus final X/Y offsets are checked. This validates the formation/state data movement in isolation; cursor drawing, the redraw child sequence, and rendered output remain separate.
+
 
 ## Command-selection versus turn-execution masks
 

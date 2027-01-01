@@ -3940,3 +3940,7 @@ Included `battle_targets.c` in a strict C11 harness and executed the actual `Tar
 
 Included `battle_commands.c` directly and called the actual static `BattleSwapPartyEntries` for each of the six unordered pairs in four party slots. The fixture checks the ID table, 16-bit battler pointers, both two-byte halves of each four-byte status/icon row, untouched party rows and Capsule row, caller stack/data bank, and the helper’s M16 return width. All six pairs pass. This is synthetic source execution, not visual battle parity or an exact-ROM check. The full aggregate passes 261 direct + 13 dedicated + 1 smoke (275 programs).
 
+## 2027-01-01 — Test formation block and state swaps
+
+Included `battle_commands.c` directly and executed `BattleSwapFormationBlocks` for all six unordered party-slot pairs. The bus models `$4202/$4203` writes and `$4216/$4217` product reads; each pair performs six multiplier starts while swapping the 7-byte formation block, 6-byte block, and 13-byte state row. All untouched rows remain unchanged, and the final X/Y offsets, stack, and DB match the source path. Focused test passes. This isolates block/state movement; formation redraw and original visual parity remain outside this fixture. The full aggregate passes 262 direct + 13 dedicated + 1 smoke (276 programs).
+
