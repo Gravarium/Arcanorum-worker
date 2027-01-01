@@ -59,6 +59,9 @@ typedef struct MetatileTrace {
 typedef struct AssemblyTrace {
     const Lufia2Memory *memory;
     unsigned calls;
+    unsigned map_offset_calls;
+    uint16_t map_offset_x;
+    uint16_t map_offset_product;
     uint32_t targets[4];
     uint32_t sites[4];
     uint8_t frames[4];
@@ -100,10 +103,20 @@ static uint8_t AssembleChild(void *context, Lufia2CpuState *cpu,
             cpu->accumulator_is_8_bit = 0u;
             break;
         case 0x83f9eeu:
-            LoadA8(cpu, 0u);
-            cpu->accumulator_is_8_bit = 1u;
-            cpu->x = 0x0100u;
-            cpu->y = 0u;
+            {
+                const uint8_t caller_bank = cpu->program_bank;
+                cpu->program_bank = 0x83u;
+                const Lufia2ExecutionResult result =
+                    Lufia2MapCellOffsetLong(trace->memory, cpu);
+                cpu->program_bank = caller_bank;
+                if (result.flow != LUFIA2_EXECUTION_RETURNED ||
+                    result.pc != 0x83f9f1u)
+                    return 0u;
+                trace->map_offset_calls++;
+                trace->map_offset_x = cpu->x;
+                trace->map_offset_product = Read16((const Bus *)trace->memory->context,
+                                                   SNES_RDMPYL);
+            }
             break;
         case 0x80f35bu:
             LoadA16(cpu, cpu->accumulator);
@@ -409,6 +422,8 @@ int main(void) {
     bus.bytes[0x7ef005u] = 1u;
     bus.bytes[0x7ef007u] = 0x0cu;
     bus.bytes[0x7ef008u] = 0u;
+    bus.bytes[0x7ef002u] = 8u;
+    bus.bytes[0x7ef003u] = 6u;
     bus.bytes[OBJECT_SPRITE_SLOT_COUNTS] = 2u;
     Write16(&bus, OBJECT_TILE_SHAPE_WORDS, 0x0010u);
     Write16(&bus, OBJECT_PLANE_SIZES, 0x0010u);
@@ -431,6 +446,8 @@ int main(void) {
         &memory, &assembly_cpu, AssembleChild, &assembly, &metatiles_copied);
     if (assembled.flow != LUFIA2_EXECUTION_RETURNED || assembled.pc != 0x80f1e0u ||
         assembly.calls != 4u || metatiles_copied != 1u ||
+        assembly.map_offset_calls != 1u || assembly.map_offset_x != 0x0100u ||
+        assembly.map_offset_product != 120u ||
         assembly.targets[0] != 0x83ab7cu || assembly.targets[1] != 0x83abe9u ||
         assembly.targets[2] != 0x83f9eeu || assembly.targets[3] != 0x80f35bu ||
         assembly.sites[0] != 0x80f0d4u || assembly.sites[1] != 0x80f0e3u ||

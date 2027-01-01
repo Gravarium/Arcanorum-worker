@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Replaced the full scene-object fixture's `$83:F9EE` stub with actual `Lufia2MapCellOffsetLong`. Synthetic source coordinates X=8/Y=6 at section width 20 drive WRMPYA=6, WRMPYB=20, product 120, and returned byte offset X=`$0100`. The callback checks wrapper return `$83:F9F1`, outer JSL unwind and the composed parent output; focused object runner passes all 20 checks. Three other children remain stubbed, including `$83:ABE9`, whose real host native-fallback path is still untested. The full aggregate passes again: 258 direct harnesses + 11 dedicated runners + 1 smoke program (270 total).
+
+## Current continuation — 2027-01-01
+
 Bounded the missing `$83:ABE9` native-fallback test infrastructure. The existing object-list harness links only the semantic decomp library and its `Lufia2Memory` bus. The runtime snapshot-extension harness creates `Snes`/`CpuState` fixtures but stubs interpreter rollback and executes no guest instructions. A true bridge test must link the host bridge/interpreter and provide a synthetic LoROM cart backed by the generated program image plus initialized guest RAM/stack. This is feasible as a separate runner integration and still would not prove retail-ROM parity. Recorded the exact boundary in `research/field-scene-graphics-resource-routing.md`; no source/runtime tests were changed in this documentation pass.
 
 ## Current continuation — 2027-01-01

@@ -1,3 +1,7 @@
+## 2027-01-01 — Combine the map-offset child with object assembly
+
+Replaced the `$83:F9EE` child stub in the full `AssembleObjectGraphics` harness with actual `Lufia2MapCellOffsetLong`. The fixture uses source X=8/Y=6 and section width 20; the modeled SNES multiply records operands 6 and 20, product 120, and byte offset `$0100`. It checks the helper's inner return and the child's outer JSL unwind. Focused runner passes all 20 checks, including the complete object output path; the full aggregate passes 258 direct + 11 dedicated + 1 smoke (270 total). Allocation, VRAM-base and tile-child seams remain stubs; the `$83:ABE9` runtime fallback is still open.
+
 ## 2027-01-01 — Bound the native-fallback test gap
 
 Compared the existing scene object harness and snapshot-extension runner with the `$83:ABE9` bridge path. The object harness has only the semantic bus; the snapshot harness stubs interpreter rollback and performs no 65816 execution. A genuine fallback test needs the host bridge/interpreter, a `CpuState`, initialized guest RAM/stack, and a LoROM `Cart` backed by the generated listing image. Documented these prerequisites and the remaining retail-ROM boundary; no runtime behavior or tests changed.
