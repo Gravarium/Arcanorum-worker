@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify next scene actor selection
+
+Added `text_next_scene_actor_test.c` for actual `Lufia2TextPlaceNextSceneActor`. Two synthetic cases verify the reload-bit split: bit `$10` clear calls the new-actor path then increments DP `$A7`; bit `$10` set performs two actor lookups and leaves the slot unchanged. Both check ordered child targets/sites/JSR frames, return bank, stack, and actor-slot state. Full strict-warning aggregate passes: 281 direct + 13 dedicated + 1 codec smoke = 295 C programs. Actual map/scene records and retail reachability remain unavailable.
+
 ## 2027-01-01 — Verify extra card-table line rectangles
 
 Added `card_table_extra_lines_test.c` for actual `Lufia2CardTableMarkExtraLines`. Its strict-warning callback checks all three ordered calls, X/Y loop progression, layout width/origin words, three-row operand, `$0C00` attributes, exact child target/site/frame, and CPU/stack restoration. Full aggregate passes: 280 direct + 13 dedicated + 1 codec smoke = 294 C programs. Operands are synthetic; authored layout contents and ROM/runtime rendering parity remain unverified.

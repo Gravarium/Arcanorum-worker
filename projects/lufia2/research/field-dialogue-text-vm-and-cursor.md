@@ -129,6 +129,10 @@ Position events have a separate caller that enters the same event start routine 
 - **Inference:** the event-control path is the bridge used for field/NPC dialogue when an event request resolves to text. A concrete NPC-to-text request should be traced through its caller and real scene records before asserting an individual dialogue route.
 - **Unknown:** actual dialogue and dictionary strings, concrete point-record/event-list joins, per-map scene-table values and NPC request keys, and full byte-to-character mapping; complete opcode meanings and operands; concrete NPC/map key-to-script targets; every subscript target; script-dependent timing and sound; complete original-ROM/runtime parity.
 
+## Source-level scene actor placement
+
+`Lufia2TextPlaceNextSceneActor` (`$80:BC3D`) branches on bit `$10` of `WRAM_FIELD_RELOAD_FLAGS`. With the bit clear, it calls `$80:BC98` to place the next scene actor and increments the DP `$A7` actor-slot cursor. With the bit set, it calls `$80:C0B7` twice to perform the existing-actor lookup path and leaves that cursor unchanged. `tools/text_next_scene_actor_test.c` executes both branches with synthetic WRAM and checks child order, target/site/frame, slot state, and CPU/stack return state. This confirms a source routine contract, not which branch any authored scene takes.
+
 ## Next bounded closure
 
 Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.
