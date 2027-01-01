@@ -1387,6 +1387,8 @@ The 31 LLE-only mode variants group into 30 entry addresses; 21 match named `fun
 
 Follow-up on `Lufia2MainNmi` (`808638:M0X0`): NMI calls `$80:0067` and `$80:006C` conditionally based on DP bytes `$6A/$6F`. Those bank-$80 low addresses alias WRAM callback stubs. Runtime initialization creates `JSL $000000; RTS` templates, then scene setup writes target word and bank byte. The native bridge allowlist maps six callback targets to Intro, Menu, Field, Battle, Select Screen, and World Map NMI routines. `nmi_wram_callback_test.c` checks runtime template initialization, scene target installation, both callback dispatch/return routes, stack restoration, and primary/secondary callback gates (17 checks). Source census found no explicit nonzero `$6F` installer; field reload copies D low byte into the gate, while boot/setup paths clear it. This does not prove the secondary callback is unreachable because native/data-driven or uncovered writes remain possible. Allowlisted targets are source/bridge facts; retail timing and target occurrence remain unverified.
 
+Extended the `$6F` census to the checked-in USA listing. Its six direct textual references are three zero stores in startup/default setup, one `LDA $6F` at NMI gate `$80:8653`, the field-reload `TDC; STA $6F`, and one `ADC ($6F)` indirect read in bank `$85`. No other direct store to `$6F` was found in that listing. The field-reload store copies D low; its nonzero/zero value depends on the exact caller state. This adds listing-level evidence for the absent explicit installer, not proof of retail unreachability.
+
 
 ## Function metadata source-file inventory
 
