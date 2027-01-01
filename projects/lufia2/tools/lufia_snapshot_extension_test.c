@@ -20,6 +20,7 @@ static unsigned achievement_apply_calls;
 static size_t ppu_chunk_offset;
 static size_t msu_chunk_offset;
 static size_t spc_chunk_offset;
+static size_t apu_clock_chunk_offset;
 static uint8_t buffer[4096];
 static size_t buffer_size;
 
@@ -57,8 +58,10 @@ static void TestFunc(SaveLoadInfo *sli, void *data, size_t size) {
         ppu_chunk_offset = io->position;
       if (magic == 0x3255534du)
         msu_chunk_offset = io->position;
-      if (magic == 0x31435053u)
+      if (magic == 0x4453324Cu)
         spc_chunk_offset = io->position;
+      if (magic == 0x31555041u)
+        apu_clock_chunk_offset = io->position;
     }
     memcpy(io->bytes + io->position, data, size);
     io->position += size;
@@ -83,8 +86,8 @@ static bool TestPeek(SaveLoadInfo *sli, size_t offset, void *data,
   return true;
 }
 
-/* The harness isolates the top-level Lufia extension order. These service
- * records stand in for the independently tested runner/SPC/clock/RA APIs. */
+/* The harness isolates the top-level extension order. Runner residue, APU
+ * clock and achievements remain fixtures; native SPC is linked from source. */
 void RtlSaveExecutionState(SaveLoadInfo *sli) {
   uint32_t value = 0x52544c31u;
   sli->func(sli, &value, sizeof(value));
@@ -104,21 +107,23 @@ void msu1_write(uint16_t reg, uint8_t value) {
   ++msu_write_calls;
 }
 
-void Lufia2SpcNativeSaveState(SaveLoadInfo *sli, const Apu *apu) {
-  (void)apu;
-  uint8_t header[32] = {0x53, 0x50, 0x43, 0x31};
-  uint8_t one_queue_entry[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-  sli->func(sli, header, sizeof(header));
-  sli->func(sli, one_queue_entry, sizeof(one_queue_entry));
+bool Lufia2SpcImageSupported(const uint8_t *aram) {
+  (void)aram;
+  return false;
 }
-bool Lufia2SpcNativeLoadState(SaveLoadInfo *sli, Apu *apu) {
-  (void)apu;
-  uint8_t header[32] = {0};
-  uint8_t one_queue_entry[8] = {0};
-  sli->func(sli, header, sizeof(header));
-  sli->func(sli, one_queue_entry, sizeof(one_queue_entry));
-  return header[0] == 0x53 && header[1] == 0x50 &&
-         header[2] == 0x43 && header[3] == 0x31;
+/* The save/load paths only bind callbacks; hardware execution stays outside
+ * this serializer fixture. */
+uint8_t apu_cpuRead(Apu *apu, uint16_t address) {
+  (void)apu; (void)address; return 0;
+}
+void apu_cpuWrite(Apu *apu, uint16_t address, uint8_t value) {
+  (void)apu; (void)address; (void)value;
+}
+uint8_t dsp_read(Dsp *dsp, uint8_t address) {
+  (void)dsp; (void)address; return 0;
+}
+void dsp_write(Dsp *dsp, uint8_t address, uint8_t value) {
+  (void)dsp; (void)address; (void)value;
 }
 
 void Lufia2ApuClockSaveState(SaveLoadInfo *sli) {
@@ -170,6 +175,7 @@ static void ResetState(void) {
   ppu_chunk_offset = 0;
   msu_chunk_offset = 0;
   spc_chunk_offset = 0;
+  apu_clock_chunk_offset = 0;
 }
 
 static void SaveExtension(void) {
@@ -183,6 +189,14 @@ static void SaveExtension(void) {
         io.failed, io.position, ppu_chunk_offset);
   CHECK(msu_chunk_offset > 0 && spc_chunk_offset == msu_chunk_offset + 16,
         "actual MSU serializer emits its fixed 16-byte record");
+  uint32_t spc_magic = 0, spc_version = 0, spc_queue_count = UINT32_MAX;
+  memcpy(&spc_magic, buffer + spc_chunk_offset, sizeof(spc_magic));
+  memcpy(&spc_version, buffer + spc_chunk_offset + 4, sizeof(spc_version));
+  memcpy(&spc_queue_count, buffer + spc_chunk_offset + 28,
+         sizeof(spc_queue_count));
+  CHECK(spc_magic == 0x4453324Cu && spc_version == 1 &&
+        spc_queue_count == 0 && apu_clock_chunk_offset == spc_chunk_offset + 32,
+        "actual native SPC serializer emits its 32-byte v1 header and empty queue");
   buffer_size = io.size;
 }
 
@@ -260,16 +274,48 @@ static void TestInvalidMsuStateRefusesResume(void) {
         "invalid MSU state does not apply achievements progress");
 }
 
+static void TestNativeSpcQueuedAccessRoundTrip(void) {
+  ResetState();
+  uint8_t spc_record[40] = {0};
+  const uint32_t magic = 0x4453324Cu;
+  const uint32_t version = 1;
+  const uint32_t queue_count = 1;
+  const uint32_t due_delta = (uint32_t)-37;
+  memcpy(spc_record, &magic, sizeof(magic));
+  memcpy(spc_record + 4, &version, sizeof(version));
+  memcpy(spc_record + 28, &queue_count, sizeof(queue_count));
+  spc_record[32] = 1; /* queued DSP access */
+  spc_record[33] = 0x4C;
+  spc_record[34] = 0xA7;
+  memcpy(spc_record + 36, &due_delta, sizeof(due_delta));
+  g_snes->apu->cycles = 0x12345678u;
+  TestIo load = {.sli = {.func = TestFunc, .peek = TestPeek},
+                 .bytes = spc_record, .size = sizeof(spc_record)};
+  CHECK(Lufia2SpcNativeLoadState(&load.sli, g_snes->apu),
+        "actual native SPC loader accepts a one-entry queued-state record");
+  CHECK(!load.failed && load.position == sizeof(spc_record),
+        "actual native SPC loader consumes the header and queued access");
+  uint8_t saved[40] = {0};
+  TestIo save = {.sli = {.func = TestFunc, .peek = NULL},
+                 .bytes = saved, .capacity = sizeof(saved), .writing = true};
+  Lufia2SpcNativeSaveState(&save.sli, g_snes->apu);
+  CHECK(!save.failed && save.size == sizeof(saved),
+        "actual native SPC saver emits one queue entry after load");
+  CHECK(memcmp(spc_record, saved, sizeof(spc_record)) == 0,
+        "actual native SPC state round-trips queued access and relative due time");
+}
+
 int main(void) {
   TestLufiaExtensionLoadAndApply();
   TestInvalidPpuStateRefusesResume();
   TestInvalidMsuStateRefusesResume();
+  TestNativeSpcQueuedAccessRoundTrip();
   if (failures) {
     fprintf(stderr, "Lufia snapshot extension checks: %u/%u failed\n",
             failures, checks);
     return 1;
   }
-  printf("Lufia snapshot extension checks: %u passed (actual runtime/MSU callbacks; remaining service modules synthetic)\n",
+  printf("Lufia snapshot extension checks: %u passed (actual runtime/MSU/native-SPC callbacks; remaining service modules synthetic)\n",
          checks);
   return 0;
 }
