@@ -3706,3 +3706,5 @@ Extended `event_chest_matched_object_service_test.c` to cover ordinary and exten
 Reconciled the host INI/reset report summary with its later test sections. The “unknown” and “remaining verification” sections now distinguish existing synthetic INI writer, snapshot decoder, production serializer, and stubbed ResetConsole fault cases from still-missing live desktop/user-file coverage and full reset-plus-production-serializer integration. No new runtime behavior is claimed.
 
 Validated the full `Lufia2Recomp` target with `cmake --build build/audit-linux-runtime-gl --target Lufia2Recomp --parallel 2`. The configured Release/Ninja tree completed successfully; its `src/main.c` object and executable timestamps are newer than the existing working-tree source modification, so this target includes that source revision. This is compile/link evidence only; the executable was not launched and no ROM-backed runtime test was performed.
+
+Ran the complete Python analysis-tool suite after the port build: 47 tests passed. Updated the stale Python/C aggregate summary in COVERAGE.md and recorded the current Python count in the README.
