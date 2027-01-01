@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/actor.h"
 #include "lufia2/field.h"
 #include "system/dp_scratch.h"
 #include "system/wram.h"
@@ -44,12 +45,14 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (target == 0x83fb71u && fixture->attribute_reads < 2u) {
         cpu->accumulator = fixture->attributes[fixture->attribute_reads++];
     } else if (target == 0x83fb12u) {
-        if (cpu->accumulator != 0u) {
+        const uint8_t caller_bank = cpu->program_bank;
+        cpu->program_bank = 0x83u;
+        const uint32_t resume = Lufia2ActorMovementStep(fixture->memory, cpu);
+        cpu->program_bank = caller_bank;
+        if (resume == 0u) {
             fixture->bad_call = 1u;
             return 0u;
         }
-        Write((void *)fixture->memory->context, DP_PROBE_Y,
-              (uint8_t)(Read((void *)fixture->memory->context, DP_PROBE_Y) + 1u));
     } else if (target == 0x80b404u) {
         ++fixture->updates;
         fixture->update_script = Read((void *)fixture->memory->context,
@@ -62,8 +65,9 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 
-static int Run(uint8_t first_attribute, uint8_t second_attribute,
+static int Run(uint8_t direction, uint8_t first_attribute, uint8_t second_attribute,
                uint8_t saved_map, uint8_t saved_x, uint8_t saved_y,
+               uint8_t expected_x, uint8_t expected_y,
                uint8_t expected_flow, uint8_t expected_carry,
                uint8_t expected_updates, uint8_t expected_script) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
@@ -81,7 +85,16 @@ static int Run(uint8_t first_attribute, uint8_t second_attribute,
     Write7e(&bus, WRAM_UNK_7E089D, saved_map);
     Write7e(&bus, WRAM_UNK_7E08DD, saved_x);
     Write7e(&bus, WRAM_UNK_7E085D, saved_y);
-    Write(&bus, DOWN, 0u);
+    Write(&bus, DOWN, direction);
+    static const uint16_t direction_targets[] = {
+        0xfb22u, 0xfb25u, 0xfb28u, 0xfb2bu,
+    };
+    for (size_t i = 0; i < sizeof(direction_targets) / sizeof(direction_targets[0]); ++i) {
+        Write(&bus, 0x83fb1au + (uint32_t)i * 2u,
+              (uint8_t)direction_targets[i]);
+        Write(&bus, 0x83fb1bu + (uint32_t)i * 2u,
+              (uint8_t)(direction_targets[i] >> 8));
+    }
     ChildFixture fixture = {
         .memory = &memory,
         .attributes = {first_attribute, second_attribute},
@@ -95,8 +108,8 @@ static int Run(uint8_t first_attribute, uint8_t second_attribute,
         (!expected_updates || fixture.update_script == expected_script) &&
         !fixture.bad_call && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x8eu && cpu.data_bank == 0x7eu &&
-        Read(&bus, DP_PROBE_X) == 10u &&
-        Read(&bus, DP_PROBE_Y) == (first_attribute == 6u ? 21u : 20u);
+        Read(&bus, DP_PROBE_X) == (first_attribute == 6u ? expected_x : 10u) &&
+        Read(&bus, DP_PROBE_Y) == (first_attribute == 6u ? expected_y : 20u);
     if (!ok) {
         fprintf(stderr,
             "vehicle transition attrs=%u/%u map/xy=%u/%u,%u flow=%u carry=%u reads=%u updates=%u script=%u stack=%04x\n",
@@ -109,23 +122,29 @@ static int Run(uint8_t first_attribute, uint8_t second_attribute,
 }
 
 int main(void) {
-    const unsigned first_blocked = (unsigned)Run(5u, 6u, 7u, 10u, 21u,
+    const unsigned first_blocked = (unsigned)Run(0u, 5u, 6u, 7u, 10u, 21u, 10u, 21u,
         LUFIA2_EXECUTION_RETURNED, 0u, 0u, 0u);
-    const unsigned second_blocked = (unsigned)Run(6u, 5u, 7u, 10u, 21u,
+    const unsigned second_blocked = (unsigned)Run(0u, 6u, 5u, 7u, 10u, 21u, 10u, 21u,
         LUFIA2_EXECUTION_RETURNED, 0u, 0u, 0u);
-    const unsigned map_mismatch = (unsigned)Run(6u, 6u, 8u, 10u, 21u,
+    const unsigned map_mismatch = (unsigned)Run(0u, 6u, 6u, 8u, 10u, 21u, 10u, 21u,
         LUFIA2_EXECUTION_RETURNED, 0u, 0u, 0u);
-    const unsigned coordinate_mismatch = (unsigned)Run(6u, 6u, 7u, 10u, 20u,
+    const unsigned coordinate_mismatch = (unsigned)Run(0u, 6u, 6u, 7u, 10u, 20u, 10u, 21u,
         LUFIA2_EXECUTION_RETURNED, 0u, 0u, 0u);
-    const unsigned accepted = (unsigned)Run(6u, 6u, 7u, 10u, 21u,
+    const unsigned down = (unsigned)Run(0u, 6u, 6u, 7u, 10u, 21u, 10u, 21u,
+        LUFIA2_EXECUTION_RETURNED, 1u, 1u, 0x49u);
+    const unsigned left = (unsigned)Run(2u, 6u, 6u, 7u, 9u, 20u, 9u, 20u,
+        LUFIA2_EXECUTION_RETURNED, 1u, 1u, 0x49u);
+    const unsigned up = (unsigned)Run(4u, 6u, 6u, 7u, 10u, 19u, 10u, 19u,
+        LUFIA2_EXECUTION_RETURNED, 1u, 1u, 0x49u);
+    const unsigned right = (unsigned)Run(6u, 6u, 6u, 7u, 11u, 20u, 11u, 20u,
         LUFIA2_EXECUTION_RETURNED, 1u, 1u, 0x49u);
     if (first_blocked + second_blocked + map_mismatch + coordinate_mismatch +
-        accepted != 5u) {
-        fprintf(stderr, "field vehicle transition checks: %u/5 passed\n",
+        down + left + up + right != 8u) {
+        fprintf(stderr, "field vehicle transition checks: %u/8 passed\n",
                 first_blocked + second_blocked + map_mismatch +
-                coordinate_mismatch + accepted);
+                coordinate_mismatch + down + left + up + right);
         return 1;
     }
-    printf("field vehicle transition checks: 5 passed (two $06 terrain gates, saved map/tile checks, $49 actor-update queue)\n");
+    printf("field vehicle transition checks: 8 passed (two $06 terrain gates, saved map/tile checks, four actual directional steps, $49 actor-update queue)\n");
     return 0;
 }

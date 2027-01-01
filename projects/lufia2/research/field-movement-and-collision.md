@@ -41,7 +41,7 @@ After the two-cell check, `$8E:BBAF` branches on WRAM `$7F:D0FE` (the pinned sou
 
 ### Vehicle fallback source-execution fixture
 
-Added `tools/field_vehicle_transition_test.c` around the actual `$8E:BBAF` wrapper. The child fixtures answer the two `$83:FB71` attribute reads and apply a controlled direction-0 `$83:FB12` step. Five cases verify rejection when either adjacent cell is not attribute `$06`, rejection when saved map or tile coordinates do not match, and the accepted path which queues actor-update script `$49`. The harness also checks the one-step probe location, child order/count, carry, and CPU stack/bank return state. The cell attribute and direction children are controlled synthetic responses; this does not establish what `$06` means or which authored maps reach the fallback.
+Added `tools/field_vehicle_transition_test.c` around the actual `$8E:BBAF` wrapper. The child fixtures answer the two `$83:FB71` attribute reads, while every `$83:FB12` child now calls the actual `Lufia2ActorMovementStep` against controlled synthetic table bytes. Eight cases verify rejection when either adjacent cell is not attribute `$06`, rejection when saved map or tile coordinates do not match, and acceptance in all four direction-table slots with actor-update script `$49`. The harness also checks probe coordinates, child order/count, carry, and CPU stack/bank return state. Terrain attributes and direction table bytes are controlled synthetic values; this does not establish what `$06` means or which authored maps reach the fallback.
 
 ## Facing-action path versus object push
 
