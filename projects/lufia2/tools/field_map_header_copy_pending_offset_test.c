@@ -1,4 +1,6 @@
 #include "core/cpu_internal.h"
+#include "core/snes_registers.h"
+#include "lufia2/actor.h"
 #include "lufia2/field.h"
 #include "lufia2/system.h"
 #include "system/wram.h"
@@ -8,7 +10,7 @@
 #include <stdlib.h>
 
 enum { BUS_SIZE = 1 << 24, HEADER_BANK = 0x90u, HEADER_POINTER = 0x8000u };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus { uint8_t *bytes; uint8_t multiply_a; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
     uint32_t targets[4];
@@ -17,6 +19,11 @@ typedef struct ChildState {
     unsigned calls;
     uint8_t failed;
 } ChildState;
+typedef struct PendingChildState {
+    const Lufia2Memory *memory;
+    unsigned calls;
+    uint8_t failed;
+} PendingChildState;
 
 static uint8_t Read(void *context, uint32_t address) {
     Bus *bus = context;
@@ -32,6 +39,39 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     if ((address >> 16) == 0x83u && (address & 0xffffu) < 0x2000u)
         address = 0x7e0000u | (address & 0xffffu);
     bus->bytes[address] = value;
+    if (address == SNES_WRMPYA) {
+        bus->multiply_a = value;
+    } else if (address == SNES_WRMPYB) {
+        const uint16_t product = (uint16_t)bus->multiply_a * value;
+        bus->bytes[SNES_RDMPYL] = (uint8_t)product;
+        bus->bytes[SNES_RDMPYL + 1u] = (uint8_t)(product >> 8);
+    }
+}
+
+static uint8_t PendingChild(void *context, Lufia2CpuState *cpu,
+                            uint32_t target, uint32_t site, uint8_t frame_size) {
+    PendingChildState *state = context;
+    static const uint32_t targets[] = {0x83fb51u, 0x80e722u, 0x80cbaeu};
+    static const uint32_t sites[] = {0x80eabfu, 0x80eadcu, 0x80eae0u};
+    if (state->calls >= 3u || target != targets[state->calls] ||
+        site != sites[state->calls] || frame_size != 3u) {
+        state->failed = 1u;
+        return 0u;
+    }
+    const uint8_t return_bank = cpu->program_bank;
+    if (state->calls == 0u) {
+        cpu->program_bank = 0x83u;
+        const Lufia2ExecutionResult probe =
+            Lufia2FieldProbeObjectState(state->memory, cpu);
+        if (probe.flow != LUFIA2_EXECUTION_RETURNED || probe.pc != 0x83fb5eu) {
+            state->failed = 1u;
+            return 0u;
+        }
+    }
+    cpu->program_bank = return_bank;
+    SimulateRtlFrame(state->memory, cpu);
+    ++state->calls;
+    return 1u;
 }
 
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
@@ -81,7 +121,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 }
 
 int main(void) {
-    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u), .multiply_a = 0u};
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
@@ -97,19 +137,40 @@ int main(void) {
     Write(&bus, 0x7e057du, 0x54u);
     Write(&bus, 0x7e0580u, 0x60u);
 
-    /* Header length is 0x40 bytes; F016 points at the record terminator. */
-    for (uint16_t offset = 0u; offset < 0x40u; ++offset)
+    /* Header length is 0x60 bytes; F016 and F028 carry independent offsets. */
+    for (uint16_t offset = 0u; offset < 0x60u; ++offset)
         Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | offset, 0u);
-    Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER, 0x3fu);
+    Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER, 0x5fu);
     Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x16u, 0x30u);
     Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x28u, 0x50u);
     Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x29u, 0x00u);
     Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x30u, 0xffu);
+    Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x50u, 2u);
+    Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x51u, 4u);
+    Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x52u, 5u);
+    Write(&bus, ((uint32_t)HEADER_BANK << 16) | HEADER_POINTER | 0x53u, 0xffu);
     ChildState child = {.memory = &memory};
-    const Lufia2ExecutionResult result =
+    const Lufia2ExecutionResult header_result =
         Lufia2FieldLoadMapHeader(&memory, &cpu, Child, &child);
 
-    int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x83b66du &&
+    Write(&bus, WRAM_FIELD_SECTION_WIDTH, 16u);
+    Write(&bus, WRAM_FIELD_LAYER_TABLE_OFFSET, 0u);
+    Write(&bus, WRAM_FIELD_LAYER_TABLE_OFFSET + 1u, 0u);
+    Write(&bus, WRAM_FIELD_LAYER_CELL_BASE, 0u);
+    Write(&bus, WRAM_FIELD_LAYER_CELL_BASE + 1u, 0u);
+    Write(&bus, WRAM_FIELD_METATILE_ATTRIBUTE_BASE, 0x00u);
+    Write(&bus, WRAM_FIELD_METATILE_ATTRIBUTE_BASE + 1u, 0xd0u);
+    const uint16_t cell_offset = (uint16_t)((5u * 16u + 4u) * 2u);
+    Write(&bus, 0x7f0000u + cell_offset, 0x23u);
+    Write(&bus, 0x7f0000u + cell_offset + 1u, 0x01u);
+    Write(&bus, 0x7fd123u, 0x21u);
+    PendingChildState pending_child = {.memory = &memory};
+    const Lufia2ExecutionResult pending_result =
+        Lufia2FieldInitializePendingObjects(&memory, &cpu, PendingChild,
+                                            &pending_child);
+
+    int ok = header_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        header_result.pc == 0x83b66du &&
         !child.failed && child.calls == 4u && child.targets[0] == 0x83057du &&
         child.targets[1] == 0x80e844u && child.targets[2] == 0x80e722u &&
         child.targets[3] == 0x80cbaeu && child.sites[0] == 0x83b618u &&
@@ -117,19 +178,29 @@ int main(void) {
         child.sites[3] == 0x83b667u && child.frames[0] == 2u &&
         child.frames[1] == 3u && child.frames[2] == 3u && child.frames[3] == 3u &&
         Read(&bus, 0x7ef028u) == 0x50u && Read(&bus, 0x7ef029u) == 0x00u &&
-        Read(&bus, 0x7ef030u) == 0xffu && cpu.stack == 0x1ff0u &&
+        Read(&bus, 0x7ef030u) == 0xffu &&
+        pending_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        pending_result.pc == 0x80eae6u && !pending_child.failed &&
+        pending_child.calls == 3u &&
+        Read(&bus, WRAM_FIELD_PENDING_RECORD_X + 2u) == 4u &&
+        Read(&bus, WRAM_FIELD_PENDING_RECORD_Y + 2u) == 5u &&
+        Read(&bus, WRAM_FIELD_PENDING_RECORD_FLAGS + 2u) == 0x80u &&
+        Read(&bus, WRAM_FIELD_PENDING_OBJECT_RECORD + 2u) == 0x21u &&
+        cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x83u && cpu.data_bank == 0x7eu &&
         cpu.accumulator_is_8_bit && !cpu.index_is_8_bit;
     if (!ok) {
         fprintf(stderr,
-            "header copy pending offset: flow=%u pc=$%06X calls=%u pending=$%02X%02X terminator=$%02X stack=$%04X PB=$%02X DB=$%02X\n",
-            result.flow, result.pc, child.calls, Read(&bus, 0x7ef029u),
-            Read(&bus, 0x7ef028u), Read(&bus, 0x7ef030u), cpu.stack,
+            "header-pending integration: header=%u/$%06X pending=%u/$%06X header calls=%u pending calls=%u offset=$%02X%02X key=$%02X stack=$%04X PB=$%02X DB=$%02X\n",
+            header_result.flow, header_result.pc, pending_result.flow,
+            pending_result.pc, child.calls, pending_child.calls,
+            Read(&bus, 0x7ef029u), Read(&bus, 0x7ef028u),
+            Read(&bus, WRAM_FIELD_PENDING_OBJECT_RECORD + 2u), cpu.stack,
             cpu.program_bank, cpu.data_bank);
         free(bus.bytes);
         return 1;
     }
-    printf("map header pending-offset copy: 1 integrated case passed (actual block move, F028 source bytes, record sentinel, event children)\n");
+    printf("map header to pending object: 1 integrated case passed (actual block move, F028 list offset, map-cell probe, pending key, event children)\n");
     free(bus.bytes);
     return 0;
 }
