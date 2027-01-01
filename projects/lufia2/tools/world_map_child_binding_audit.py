@@ -42,9 +42,16 @@ def main() -> int:
     bindings = tomllib.loads(
         (UPSTREAM / "recomp" / "decomp_bindings.toml").read_text()
     )["binding"]
+    functions = tomllib.loads(
+        (UPSTREAM / "lib/lufia2-decomp/metadata/functions.toml").read_text()
+    )["function"]
     bridge_by_address = {
         entry["address"].replace(":", "").lower(): entry["bridge"]
         for entry in bindings
+    }
+    function_by_address = {
+        entry["address"].replace(":", "").lower(): entry
+        for entry in functions
     }
 
     world = (UPSTREAM / "lib/lufia2-decomp/src/world/world_scene.c").read_text()
@@ -84,14 +91,33 @@ def main() -> int:
                          ("alternate scene", alternate_pairs)):
         targets = sorted({target[2:8].lower() for _, target in pairs})
         missing = [target for target in targets if target not in bridge_by_address]
-        print(f"{label}: {len(pairs)} literal call sites, {len(targets)} unique targets")
+        unverified = [
+            target
+            for target in targets
+            if target not in function_by_address
+            or function_by_address[target].get("status") != "verified"
+        ]
+        print(
+            f"{label}: {len(pairs)} literal call sites, {len(targets)} unique targets, "
+            f"{len(targets) - len(unverified)} verified source functions"
+        )
         for address in targets:
             key = address[:2] + ":" + address[2:]
             bridge = bridge_by_address.get(address, "MISSING BINDING")
-            print(f"  ${key} {bridge}")
+            function = function_by_address.get(address)
+            source = (
+                f"{function.get('name')} ({function.get('status')})"
+                if function
+                else "MISSING FUNCTION METADATA"
+            )
+            print(f"  ${key} {bridge}; {source}")
         if missing:
             failed = True
             print("  missing binding targets: " + ", ".join(missing), file=sys.stderr)
+        if unverified:
+            failed = True
+            print("  missing or unverified function metadata: " + ", ".join(unverified),
+                  file=sys.stderr)
     assignments, tcd_operations = direct_page_inventory()
     print(f"direct-page assignments in library source: {len(assignments)}")
     for assignment in assignments:

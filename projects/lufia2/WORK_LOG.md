@@ -3676,3 +3676,5 @@ Ran a repository-wide Direct-Page write inventory across the reconstructed C lib
 Added `tools/world_map_child_binding_audit.py` to reproduce direct child-target coverage. Ran it successfully: world session/frame path reports 19 literal sites/18 unique bound targets; alternate scene reports 51 literal sites/26 unique bound targets; no target binding is missing. Updated the flag-lifetime report and project state with the command and results.
 
 Extended the same audit script with a source-wide direct-page assignment/TCD-token inventory. Rerun reports one `Lufia2CpuState.direct_page` assignment (`system/boot.c:79`, boot sets zero) and zero TCD/OpTcd/TransferAToDirect tokens in the reconstructed library. The report now reproduces the invariant from this script.
+
+Extended the audit to join all direct target addresses against `metadata/functions.toml` and require `status = "verified"`. Rerun reports 18/18 verified source functions for the world session/frame path and 26/26 for alternate scene, in addition to all binding rows. This classifies the direct target set as mapped-source complete; runtime fallback preconditions remain a separate question.
