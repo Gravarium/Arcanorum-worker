@@ -3352,3 +3352,8 @@ Added `tools/world_map_encounter_chance_test.c` around actual `$86:9C71`. All 65
 ## 2027-01-01 — Cover previous-count `$FF` encounter bypass
 
 Added `tools/world_map_encounter_wrap_gate_test.c` for all 256 current step-count bytes with previous count `$FF`, special-encounter selection enabled, and the `$09E0` special lock set. It confirms the normal chance bypass reaches the special-lock read, then rejects before RNG/group choice and remembers the current count. Focused strict-warning test passes. The unlocked special-selection path remains untested here.
+
+
+## 2027-01-01 — Exercise special encounter selector arithmetic
+
+Added `tools/world_map_special_encounter_index_test.c` around `$86:9C71` with previous count `$FF` to bypass the bound-100 check. It runs all 256 party-level bytes against scaled RNG values 0–5 (1,536 cases), verifies the `$86:9DC7` synthetic group-table index, kind 3, enabled flag, and then deliberately unwinds at the next encounter child. Formula verified: `random + floor(min(max(level - 30, 0), 18) / 2)`, giving indices 0–14 in this selector. No authored group data or battle execution is claimed.
