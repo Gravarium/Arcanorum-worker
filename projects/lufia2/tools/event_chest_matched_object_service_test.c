@@ -1,0 +1,167 @@
+#include "core/child_call.h"
+#include "core/cpu_internal.h"
+#include "lufia2/field.h"
+#include "system/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum {
+    BUS_SIZE = 1 << 24,
+    SCRIPT_BANK = 0x90u,
+    SCRIPT_CURSOR = 0x9000u,
+    CONDITION_TABLE = 0x91b8b5u,
+    FLAG_MASK_TABLE = 0x80be45u,
+    EVENT_RECORD = 0x7ef000u,
+};
+
+typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct Trace {
+    const Lufia2Memory *memory;
+    uint32_t targets[8];
+    unsigned calls;
+    unsigned updates;
+    uint16_t source_x;
+    uint16_t width;
+    uint8_t flags;
+    uint8_t bad;
+} Trace;
+
+static uint32_t Canonical(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint8_t bank = (uint8_t)(address >> 16u);
+    if ((bank < 0x40u || (bank >= 0x80u && bank <= 0xbfu)) &&
+        (uint16_t)address < 0x2000u)
+        return 0x7e0000u | (uint16_t)address;
+    return address;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    return ((TestBus *)context)->bytes[Canonical(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((TestBus *)context)->bytes[Canonical(address)] = value;
+}
+
+static void Put16(TestBus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[Canonical(address)] = (uint8_t)value;
+    bus->bytes[Canonical(address + 1u)] = (uint8_t)(value >> 8u);
+}
+
+static uint16_t Get16(const TestBus *bus, uint32_t address) {
+    return (uint16_t)(bus->bytes[Canonical(address)] |
+        ((uint16_t)bus->bytes[Canonical(address + 1u)] << 8u));
+}
+
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    Trace *trace = context;
+    if (trace->calls < sizeof trace->targets / sizeof trace->targets[0])
+        trace->targets[trace->calls] = target;
+    ++trace->calls;
+    if (target == 0x80e8b9u && site == 0x80d5f2u && frame_size == 2u) {
+        const Lufia2ExecutionResult read = Lufia2FieldReadEventByte(
+            trace->memory, cpu, NULL, NULL);
+        if (read.flow != LUFIA2_EXECUTION_RETURNED) trace->bad = 1u;
+        SimulateRtsFrame(trace->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x8387a3u && frame_size == 3u) {
+        cpu->program_bank = 0x80u;
+        SimulateRtlFrame(trace->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x838874u && frame_size == 3u) {
+        cpu->program_bank = 0x80u;
+        SimulateRtlFrame(trace->memory, cpu);
+        return 1u;
+    }
+    if ((target == 0x8ec338u || target == 0x8ec34fu) && frame_size == 3u) {
+        cpu->program_bank = 0x8eu;
+        const Lufia2ExecutionResult condition = target == 0x8ec338u
+            ? Lufia2FieldSelectObjectCondition(trace->memory, cpu)
+            : Lufia2FieldResolveObjectCondition(trace->memory, cpu);
+        if (condition.flow != LUFIA2_EXECUTION_RETURNED) trace->bad = 1u;
+        cpu->program_bank = 0x80u;
+        SimulateRtlFrame(trace->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x80d0bau && frame_size == 2u) {
+        ++trace->updates;
+        trace->source_x = Get16((const TestBus *)trace->memory->context,
+                                WRAM_FIELD_OBJECT_SOURCE_X);
+        trace->width = Get16((const TestBus *)trace->memory->context,
+                             WRAM_FIELD_OBJECT_WIDTH);
+        trace->flags = Read(trace->memory->context, WRAM_FIELD_OBJECT_FLAGS);
+        SimulateRtsFrame(trace->memory, cpu);
+        return 1u;
+    }
+    fprintf(stderr, "unexpected chest-hit child $%06X at $%06X frame=%u\n",
+            target, site, frame_size);
+    trace->bad = 1u;
+    return 0u;
+}
+
+static int RunCase(uint8_t set_flag, uint16_t expected_x, uint16_t expected_width) {
+    TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Trace trace = {&memory, {0u}, 0u, 0u, 0u, 0u, 0u, 0u};
+    const uint8_t object_key = 0x0du;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16u) | SCRIPT_CURSOR] = object_key;
+    bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET] = 0u;
+    bus.bytes[WRAM_FIELD_OBJECT_CONDITION_LIST_OFFSET + 1u] = 0u;
+    bus.bytes[CONDITION_TABLE] = 0x0du;
+    bus.bytes[CONDITION_TABLE + 1u] = 0x29u;
+    for (unsigned bit = 0u; bit < 8u; ++bit)
+        bus.bytes[FLAG_MASK_TABLE + bit] = (uint8_t)(1u << bit);
+    bus.bytes[0x7e093bu + 5u] = set_flag ? 0x02u : 0u;
+    bus.bytes[CONDITION_TABLE + 3u] = 0xffu;
+    bus.bytes[EVENT_RECORD + 0x11u] = 0xa5u;
+    Put16(&bus, EVENT_RECORD + 0x12u, 0x1234u);
+    Put16(&bus, EVENT_RECORD + 0x14u, 0x5678u);
+    Put16(&bus, EVENT_RECORD + 0x16u, 0x9abcu);
+    Put16(&bus, EVENT_RECORD + 0x18u, 0xdef0u);
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.x = 0x0010u;
+    cpu.y = SCRIPT_CURSOR;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result = Lufia2FieldUpdateConditionalObjectRegion(
+        &memory, &cpu, Child, &trace);
+    const uint32_t expected_targets[] = {
+        0x80e8b9u, 0x8387a3u, 0x838874u,
+        0x8ec338u, 0x8ec34fu, 0x80d0bau
+    };
+    int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        result.pc == 0x80cc35u && cpu.resume_pc == 0x80cc35u &&
+        trace.calls == 6u && trace.updates == 1u && !trace.bad &&
+        trace.source_x == expected_x && trace.width == expected_width &&
+        trace.flags == 0xa5u && Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID) == 13u &&
+        cpu.y == SCRIPT_CURSOR + 1u && cpu.stack == 0x1ff0u &&
+        cpu.data_bank == SCRIPT_BANK && cpu.program_bank == 0x80u;
+    for (unsigned i = 0u; i < 6u; ++i)
+        ok = ok && trace.targets[i] == expected_targets[i];
+    if (!ok) fprintf(stderr,
+        "chest hit set=%u: flow=%u pc=$%06X calls=%u updates=%u src=$%04X width=$%04X flags=$%02X ID=%u Y=$%04X S=$%04X PB/DB=$%02X/$%02X bad=%u\n",
+        set_flag, (unsigned)result.flow, result.pc, trace.calls, trace.updates,
+        trace.source_x, trace.width, trace.flags,
+        Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID), cpu.y, cpu.stack,
+        cpu.program_bank, cpu.data_bank, trace.bad);
+    free(bus.bytes);
+    return ok;
+}
+
+int main(void) {
+    const int set = RunCase(1u, 0x1234u, 0x5678u);
+    const int clear = RunCase(0u, 0x9abcu, 0xdef0u);
+    if (!set || !clear) return 1;
+    puts("event chest matched-object service: 2 passed (flag-set/clear coordinate pairs, child order, state restore)");
+    return 0;
+}
