@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (277 direct harnesses, 13 dedicated runners, one codec smoke program; 291 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (278 direct harnesses, 13 dedicated runners, one codec smoke program; 292 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `card_table_jackpot_round_setup_test.c` for actual `Lufia2CardTableEvaluateMatches` through the type-2/symbol-count-1 jackpot branch. Its synthetic child verifies the RNG bound 6/result 2, the three setup services, all 420 countdown-animation waits, state writes, exact call sites/frames, and caller CPU/stack restoration. Focused test and complete aggregate pass: 278 direct + 13 dedicated + 1 resource-codec smoke program (292 C programs). The fixture starts after a match record selected the jackpot path; authored odds and the earlier jackpot-selection roll remain data-bound.
 
 ## Current continuation — 2027-01-01
 

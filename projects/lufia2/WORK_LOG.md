@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify card-table jackpot-round setup
+
+Added `card_table_jackpot_round_setup_test.c` for actual `Lufia2CardTableEvaluateMatches` through the type-2/count-1 branch. One synthetic fixture verifies the bound-6 random call and countdown value, three setup-service calls, all 420 `$84:A5A8` animation waits, jackpot state writes, exact sites/targets/frames, and CPU/stack restoration. Focused test and complete aggregate pass: 278 direct + 13 dedicated + 1 resource-codec smoke program (292 C programs). Authored odds values and the earlier jackpot-selection gate remain open.
+
 ## 2027-01-01 — Verify card-table bonus-round setup
 
 Added `card_table_bonus_round_setup_test.c` for actual `Lufia2CardTableEvaluateMatches` through a type-2/count-2 match into `BeginBonusRounds`. It verifies the source state writes, displayed-number staging, song value, and two ordered animation children with exact targets/sites/frames and caller-state restoration. Focused test and complete aggregate pass: 277 direct + 13 dedicated + 1 resource-codec smoke program (291 C programs). This is one synthetic entry fixture; authored bonus tables and the full round lifecycle remain unverified.
