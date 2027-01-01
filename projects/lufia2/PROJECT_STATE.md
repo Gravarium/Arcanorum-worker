@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Map-flag reset address correction: `$83:B5AD` is `Lufia2FieldSelectSceneRecordBase`, not the event reset. The true map-event reset is `$83:B581`, called by `Lufia2FieldInstallMap` at `$83:B572`; the installer establishes A8/X16, but D preservation across the preceding resource child remains unproven. `EnterWorldMap` writes the first four script-flag bytes with separate TDC stores after selecting the scene-record base. Corrected `map-logic-flag-lifetime.md`; actual TDC fill values remain unresolved.
+Map-flag reset address correction and D-path follow-up: `$83:B5AD` is `Lufia2FieldSelectSceneRecordBase`, not the event reset. The true map-event reset is `$83:B581`, called by `Lufia2FieldInstallMap` at `$83:B572`. A8/X16 are established at the reset call. The mapped C installer/resource/decompress/section path has no TCD or direct-page assignment, so it carries installer-entry D to reset; the installer-entry D and native fallback path remain unresolved. `EnterWorldMap` writes the first four script-flag bytes with separate TDC stores after selecting the scene-record base; that caller's D is also unresolved. Updated `map-logic-flag-lifetime.md` with this distinction.
 
 ## Current continuation — 2027-01-01
 

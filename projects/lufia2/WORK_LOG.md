@@ -3650,3 +3650,7 @@ Reconciled the field party capacity report with `text_party_commands.c`, `party_
 ## 2027-01-01 — Correct map-flag reset call attribution
 
 Cross-checked `$83:B5AD` against `functions.toml`, `field_bootstrap.c`, and `field_session_setup.c`: it is `Lufia2FieldSelectSceneRecordBase`, not `Lufia2FieldResetMapEventState`. The actual reset at `$83:B581` is called by `Lufia2FieldInstallMap` at `$83:B572`; map installer restores A8 before the JSR but does not itself establish D. `EnterWorldMap` writes `$D100..$D103` separately with TDC, after the B5AD selector call. Corrected the flag-lifetime report and current project state. The actual D values at both paths remain open; documentation-only correction, no tests rerun.
+
+## 2027-01-01 — Narrow map-reset Direct-Page uncertainty
+
+Traced the mapped C call path from `Lufia2FieldInstallMap` through `$80:EAE7`, resource decompression, and map section handlers to `$83:B581`. The installer and these mapped C implementations contain no TCD/direct-page assignment; the `$80:EAE7` bridge accepts any D page. Therefore the modeled C path preserves the installer-entry D into reset, rather than leaving D preservation through that modeled child unknown. Installer-entry D, native fallback behavior, and `EnterWorldMap`'s D at its four low-flag stores remain unresolved. Updated the lifetime report and project state; documentation-only, no tests rerun.
