@@ -1,6 +1,6 @@
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 
-Added a focused test that compiles the actual `Lufia2DecompBridge_83ABE9` implementation and intercepts `interp_tier_dispatch_tail`. An X16 call invokes the tail once with target/site `$83:ABE9`, original S and HRV=3; the tail result passes through. Focused runner passes 1/1 and the full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs). This executes the bridge handoff, not the interpreter; registered it as a dedicated aggregate runner.
+Added a focused test that compiles the actual `Lufia2DecompBridge_83ABE9` implementation and intercepts `interp_tier_dispatch_tail`. An X16 call invokes the tail once with target/site `$83:ABE9`, original S and HRV=3; the tail result passes through. Focused runner passes 2/2: the X16 handoff and supported X8 C-helper/RTL return. The full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs). This executes the bridge handoff, not the interpreter; registered it as a dedicated aggregate runner.
 
 ## 2027-01-01 — Combine the map-offset child with object assembly
 
