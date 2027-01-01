@@ -69,6 +69,12 @@ static int Run(unsigned unwind_at) {
     };
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
+    static const uint8_t party_ids[4] = {0u, 0xffu, 1u, 0xffu};
+    static const uint8_t expected_saved_header[5] = {7u, 0xffu, 1u, 0xffu, 0u};
+    bus.bytes[0x7e0a7au] = 3u;
+    bus.bytes[0x7e0a7fu] = 7u;
+    for (unsigned slot = 0u; slot < 4u; ++slot)
+        bus.bytes[0x7e0a7bu + slot] = party_ids[slot];
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Trace trace = {.memory = &memory, .unwind_at = unwind_at};
     Lufia2CpuState cpu = {0};
@@ -97,6 +103,8 @@ static int Run(unsigned unwind_at) {
               cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu &&
               PackStatus(&cpu) == entry_status &&
               Read(&bus, 0x7e3ffdu) == 0xefu && Read(&bus, 0x7e3ffeu) == 0xbeu;
+        for (unsigned byte = 0u; byte < 5u; ++byte)
+            ok &= Read(&bus, 0x7e3bcdu + byte) == expected_saved_header[byte];
     }
     if (!ok)
         fprintf(stderr,
@@ -116,6 +124,6 @@ int main(void) {
                 CHILDREN + 1u);
         return 1;
     }
-    puts("save-state pack pipeline: 10 passed (field prefix, seven party records, Capsule, tails, checksum, nine unwind boundaries)");
+    puts("save-state pack pipeline: 10 passed (field prefix, party-ID header order, seven party records, Capsule, tails, checksum, nine unwind boundaries)");
     return 0;
 }
