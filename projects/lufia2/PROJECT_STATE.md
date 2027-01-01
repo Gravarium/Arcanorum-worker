@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Found a startup DP anchor for the actor-script loader: the USA listing at `$80:8000` executes `REP #$20; LDA #$0000; TCD` before `JML $80:8035`, establishing D=0 on that initial sequence. This still does not resolve D at the six later `$83:D416` callers because the CFG scan reports inherited `dp=ENTRY` and does not propagate D through the runtime call graph. See `research/field-event-opcode-table-and-dispatch.md`; authored pointer/script rows and exact ROM comparison remain unavailable.
+
+## Current continuation — 2027-01-01
+
 Added `actor_primary_script_loader_test.c` for actual `$83:D416`. Across all 256 selector bytes with D=`$0000`, it verifies that the M8 shift discards bit 7, reads the indexed word, adds `$A1D4`, stores bank `$91`, preserves guards, and returns with expected CPU state. Four incoming-A-high fixtures confirm TDC replaces that byte with D; four nonzero-D fixtures confirm the index carries D's high byte. Focused strict C11 run passes 264 cases. The full aggregate passes 266 direct + 13 dedicated + 1 smoke (280 programs), and the host build succeeds. Corrected the data accounting: `$070A` has 40 actor-slot bytes, not a 40-word script table. With D=0, 128 distinct pointer rows occupy `$91:A1D4..$91:A2D3`; the generated USA image has omitted-data fill there. A CFG pass over all 2,307 metadata roots found six direct calls to `$83:D416`, all with caller-inherited `dp=ENTRY`; it does not prove D=0. Authored pointer/script rows remain unavailable.
 
 ## Current continuation — 2027-01-01

@@ -1,3 +1,7 @@
+## 2027-01-01 — Anchor actor-loader direct page at startup
+
+Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. Added this bounded fact to the actor primary-script loader report and project state. It does not settle D at the six later `$83:D416` call sites because the per-root CFG results retain `dp=ENTRY` and do not propagate through the complete call graph. No tests were needed for this documentation-only change.
+
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 
 Added a focused test that compiles the actual `Lufia2DecompBridge_83ABE9` implementation and intercepts `interp_tier_dispatch_tail`. An X16 call invokes the tail once with target/site `$83:ABE9`, original S and HRV=3; the tail result passes through. Focused runner passes 2/2: the X16 handoff and supported X8 C-helper/RTL return. The full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs). This executes the bridge handoff, not the interpreter; registered it as a dedicated aggregate runner.
