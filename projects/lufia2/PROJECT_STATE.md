@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_brightness_fade_test.c` for both text-state fade handlers. Exhaustive 131,072 cases cover both directions × all operand bytes × all initial effect-flag bytes, checking nibble fields, start brightness, zeroed frame counter, preserving/setting the effect bit, and script/CPU return state. Full aggregate passes: 287 direct + 13 dedicated + 1 codec smoke = 301 C programs. Authored fade operands and visible timing remain unverified.
+
+## Current continuation — 2027-01-01
+
 Added `text_sound_suppression_test.c` for actual handler `$80:AC73`. Exhaustive synthetic coverage of all 256 map-flag bytes × all 256 operand bytes (65,536 cases) confirms `$FF` clears flag bit `$02` and `$00-$FE` set it, with normal Y/stack/bank return state. The fixtures start at Y `$8100`, so the pointer stays in its current script bank; exact authored opcode use and bank-wrap composition remain open. Full aggregate passes: 286 direct + 13 dedicated + 1 codec smoke = 300 C programs.
 
 ## Current continuation — 2027-01-01

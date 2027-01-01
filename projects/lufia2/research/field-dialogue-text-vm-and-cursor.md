@@ -44,6 +44,10 @@ Relevant WRAM fields identified in `text_internal.h` and `text_engine.c` include
 - `$1257/$1259/$125A`: return pointer/bank/count work state
 - `$126A-$126E`: choice index, table pointer/bank, and entry count
 
+### Brightness fade state commands
+
+The `$80:B9B2` fade-out and `$80:B9DA` fade-in handlers use one byte in two parts: the low nibble is stored at `$7F:D08F` as frames per step, and four logical right shifts place the high nibble at `$7F:D090` as brightness step. Fade-out initializes `$7F:D091` to 15 and sets screen-effect bit 0; fade-in initializes brightness to 0 and sets bit 1. Both clear the frame counter `$7F:D092`; `OpTestBits` preserves unrelated bits in `$7E:1261`. `tools/text_brightness_fade_test.c` exhausts both handlers × all 256 operand bytes × all 256 screen-effect bytes (131,072 cases), checking the pointer and CPU return state too. This proves source staging and byte arithmetic, not authored fade values or visual timing.
+
 ### Sound-suppression state command
 
 `Lufia2TextExecuteStateCommand` dispatches `$80:AC73` to the sound-suppression updater. It consumes one byte through `Lufia2TextNextByte`, then applies `SEC; SBC #$FF`: only operand `$FF` leaves carry set and clears map-flag bit `$02`; every other byte produces borrow and sets that bit. `tools/text_sound_suppression_test.c` checks all 256 initial map-flag bytes × all 256 operand bytes, including normal script-pointer advance from Y `$8100` to `$8101` and stack/DBR return. It does not assert an opcode-table byte or authored-script reachability. Pointer bank rollover remains a separately tested reader path and is not composed through this command fixture.

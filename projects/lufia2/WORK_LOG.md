@@ -1,3 +1,7 @@
+## 2027-01-01 — Exhaust text brightness-fade state
+
+Added `text_brightness_fade_test.c` for actual `Lufia2TextExecuteStateCommand` fade-out and fade-in handlers. All 131,072 combinations of direction, operand byte and initial screen-effect byte pass. The operand low nibble becomes frames per step, high nibble becomes brightness step; fade-out starts at brightness 15 and sets effect bit 0, fade-in starts at 0 and sets effect bit 1. Both set the frame counter to zero and preserve other effect bits. Script Y/DBR and stack return are checked. Full aggregate passes: 287 direct + 13 dedicated + 1 codec smoke = 301 C programs. These are source/synthetic results, not authored fade-rate or visual-runtime values.
+
 ## 2027-01-01 — Sweep text sound-suppression command
 
 Added `text_sound_suppression_test.c` for actual `Lufia2TextExecuteStateCommand` at `$80:AC73`. All 256 starting map-flag bytes crossed with all 256 operand bytes pass (65,536 cases): operand `$FF` clears map flag bit `$02`; `$00-$FE` set it. Each case checks script pointer advance, stack/width/bank return state. At Y `$8100`, the pointer advances to `$8101`; bank-wrap behavior is not used by these fixtures and remains covered separately by the shared operand-reader harness. Focused strict-warning compile/run and full aggregate pass: 286 direct + 13 dedicated + 1 codec smoke = 300 C programs.
