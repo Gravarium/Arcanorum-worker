@@ -98,3 +98,7 @@ Added `tools/field_height_probe_test.c` for `$83:BE3B/$BE3F/$BE43`. Six syntheti
 ## Actor claim prerequisite for a successful push
 
 `tools/field_claim_actor_slot_test.c` calls the actual field actor-claim routine for all 40 actor slots, making each slot the first eligible candidate. It verifies the claimed slot ID, reservation `$FF→$FE`, actor state `$04→$22`, flag `$10`, leader-tile copy and caller return state. This isolates actor allocation/initialization as a prerequisite used by the accepted `$80:DCDA` push path; it does not execute that entire successful push or establish authored actor availability.
+
+## Allowed shared push, all four directions
+
+`tools/field_push_allowed_claim_test.c` runs the actual `$80:DCDA` pending-object push and its source actor-claim, script-load, map-attribute update, movement and action continuation. Four synthetic cases select direction bytes `0,2,4,6` with the corresponding `$83:FB1A` step targets. A free actor slot 0 is claimed, the actor is placed at the object's source tile `(4,5)`, the expected adjacent cell is probed, destination attribute bit `$08` is set, and the routine returns at `$80:DD85` with stack/DB restored. This tests the map-attribute `$80` early-allow branch; coordinates and all map/actor table bytes are fixtures, so it is not a retail map or runtime comparison. The other destination predicates remain in `field_push_destination_gate_test.c`.

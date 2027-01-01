@@ -3504,3 +3504,7 @@ Added `tools/field_pending_object_state_test.c` around actual `Lufia2FieldPendin
 ### Field actor claim allocator
 
 Added `tools/field_claim_actor_slot_test.c` for actual `Lufia2FieldClaimActor`. Forty synthetic cases place one eligible candidate at each actor index and verify the selected slot, reservation sentinel transition, claimed ID, actor state/flags, tile-coordinate copy, return PC and CPU/stack state. The test explicitly writes actor fields through bank `$7E`; initial bank-zero fixture writes exposed and corrected an address-space setup mistake before the focused run passed. The refreshed strict-warning aggregate passes 212 direct harnesses, 7 dedicated runners and one resource-codec smoke program (220 total), and the configured port build succeeds.
+
+### Accepted object-push continuation
+
+Added `tools/field_push_allowed_claim_test.c` for the actual `$80:DCDA` accepted path. Four fixtures execute down/left/up/right table branches, claim actor slot 0, place it on the object's source tile, update the destination attribute bit `$08`, and complete at `$80:DD85` with the caller stack/DB restored. The fixture uses map-attribute `$80` as the early-allow route and synthetic coordinates/tables. The refreshed strict-warning aggregate passes 213 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (221 total); the configured port build succeeds.

@@ -39,3 +39,7 @@ The `$83:8AC9` query is the object-bit test in the separate `$7F:D095` pool: it 
 ## Field actor claim slot scan
 
 `tools/field_claim_actor_slot_test.c` executes `Lufia2FieldClaimActor` with each of the 40 actor slots made the first eligible slot in turn. It checks slot selection, the `$FF→$FE` reservation marker, the claimed actor ID, state transition `$04→$22`, flag `$10`, leader-tile copy, and return PC/stack/banks. Fixtures seed the eligibility state and bytes in bank `$7E`; this verifies the allocator and initialization path, not an authored map caller or a successful push end-to-end.
+
+## Shared object push continuation
+
+`tools/field_push_allowed_claim_test.c` composes the actual shared pending-object push through its accepted return for all four cardinal direction bytes. Under a synthetic map-attribute `$80` allow fixture, it verifies actor slot 0 claim, the source-tile position, each expected destination probe, the destination `$08` mark, and return at `$80:DD85`. This demonstrates the local caller path through claim, actor primary-script load, map occupancy writes and action dispatch with synthetic source tables; it does not prove any authored map invokes this path.
