@@ -86,6 +86,8 @@ static int Run(uint8_t direction, uint8_t first_attribute, uint8_t second_attrib
     Write7e(&bus, WRAM_UNK_7E08DD, saved_x);
     Write7e(&bus, WRAM_UNK_7E085D, saved_y);
     Write(&bus, DOWN, direction);
+    /* Literal word sequence at $83:FB1A in recomp/program/usa.asm. The
+     * listing is not independently checksum-verified against the retail ROM. */
     static const uint16_t direction_targets[] = {
         0xfb22u, 0xfb25u, 0xfb28u, 0xfb2bu,
     };
