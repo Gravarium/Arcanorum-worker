@@ -3337,3 +3337,8 @@ Added `tools/world_map_view_input_dispatch_test.c` around public `$86:9766`. All
 ## 2027-01-01 — Exhaust target-state-1 input gates
 
 Added `tools/world_map_target_state_one_input_test.c` around public `$86:9766` for all 65,536 DP `$46/$47` byte pairs with target state 1. The controlled tile-class response `$30` allows the real handler to continue; the test checks the `$20/$80` class-query gate, low-nibble direction-table selection, DP `$54` clear, child order and return state. Focused strict-warning test passes. Tile class and direction entries are synthetic, not authored ROM values.
+
+
+## 2027-01-01 — Cover world-map encounter reject gates
+
+Added `tools/world_map_encounter_gate_test.c` around actual `$86:9C71`. It runs 65,791 rejected-gate fixtures: all disabled/map-mode byte pairs, plus every nonzero encounter-lock byte with disabled and mode clear. Every case checks no child/RNG dispatch, copying `$11E3` to `$11E4`, return PC and CPU state. This verifies rejection flow only; eligible chance and authored encounter selection remain open.

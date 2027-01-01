@@ -18,7 +18,7 @@ The source checks, in order:
 4. Require current count at least 6 and different from previous count.
 5. Compute an 8-bit random bound as `min(current + $D6, $FF)`. `$80:8299` returns a scaled byte in `0..bound-1`; encounter is accepted when the result is at least `$DC`.
 
-The exact source-derived normal chance is therefore zero at count 6, then `(bound - 220)/bound` for bound above 220, reaching `35/255` at saturation. This calculation is conditional on the gate and on a qualifying changed counter; it is not a per-button-press rate. If the count is already saturated and a failed check records previous count `$FF`, the next eligible check takes the immediate-wrap branch. The disabled/mode/lock gates precede this branch.
+The exact source-derived normal chance is therefore zero at count 6, then `(bound - 220)/bound` for bound above 220, reaching `35/255` at saturation. This calculation is conditional on the gate and on a qualifying changed counter; it is not a per-button-press rate. If the count is already saturated and a failed check records previous count `$FF`, the next eligible check takes the immediate-wrap branch. The disabled/mode/lock gates precede this branch. `tools/world_map_encounter_gate_test.c` executes `$86:9C71` on 65,791 rejected-gate fixtures: all 65,536 disabled-byte/map-mode pairs (setting lock only when both are zero), then all 255 nonzero lock values with disabled and mode zero. Every case confirms no RNG or selection child is reached and that `$11E3` is copied to previous count `$11E4`. This covers the reject gates and post-reject update, not eligible chance outcomes or authored encounter tables.
 
 ## Region-weight selection
 
