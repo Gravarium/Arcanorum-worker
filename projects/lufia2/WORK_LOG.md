@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace field scene-graphics resource routing
+
+Added the scene-graphics resource-routing report for normal/Cave list and tileset/palette selection plus the two auxiliary-resource nibble paths. Added a direct-source harness around static `IndexSceneRecords`: count 1 writes one offset/header and a terminator; masked count 0 wraps through 256 iterations and writes the post-array terminator into the neighboring WRAM header region. Focused runner passes both cases. Rebuilt the cached host port successfully; the full strict C aggregate passes 254 direct + 9 dedicated + 1 resource-codec smoke (264 total), and Python discovery passes 51 tests. The unusual count-0 result is source behavior with synthetic records; authored use and retail parity remain unknown.
+
 ## 2027-01-01 — Refresh build and aggregate validation
 
 Rebuilt the cached host PC port with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `run_synthetic_c_harnesses.py` passed all 254 direct harnesses, 8 dedicated runners, and the resource-codec smoke program (263 C programs total). Python `unittest` discovery passed all 51 tests. These are source/synthetic checks; this run did not execute a ROM-backed game.

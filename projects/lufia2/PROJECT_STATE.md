@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. The strict synthetic C aggregate passes **254 direct harnesses + 8 dedicated runners + 1 resource-codec smoke (263 programs)**. Python unittest discovery passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate includes exhaustive numeric fixtures, so allow roughly a minute for completion.
+Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. The strict synthetic C aggregate passes **254 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (264 programs)**. Python unittest discovery passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate includes exhaustive numeric fixtures, so allow roughly a minute for completion.
+
+## Current continuation — 2027-01-01
+
+Mapped field scene-graphics resource selection in `field_scene_graphics.c`: normal map and Cave scene-list paths, tileset/palette selectors, auxiliary tables, staging/VRAM destinations and pointer/header staging. The new harness calls the actual static `IndexSceneRecords`; count 1 writes one record and terminator, while count 0 wraps its 8-bit do-while counter through 256 records and reaches beyond the 128-slot staging span. The focused test and full 264-program C aggregate pass. This is synthetic/source evidence; authored table values and use of a zero count remain unknown. See [the report](research/field-scene-graphics-resource-routing.md).
 
 ## Current continuation — 2027-01-01
 

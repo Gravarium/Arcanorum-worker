@@ -51,6 +51,8 @@ def main() -> int:
          "run_lufia_snapshot_extension_test.py"),
         ("spc_boot_step_test.c", "run_spc_boot_step_test.py"),
         ("sound_boot_upload_integration.c", "run_sound_boot_upload_integration.py"),
+        ("field_scene_graphics_index_test.c",
+         "run_field_scene_graphics_index_test.py"),
     ]
     dedicated_sources = {source for source, _runner in dedicated_runners}
     sources = [source for source in sorted((archive / "tools").glob("*_test.c"))
