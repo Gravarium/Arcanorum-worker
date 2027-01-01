@@ -1,6 +1,6 @@
 ## 2027-01-02 — Join battle request to action dispatcher
 
-Added `battle_action_dispatch_request_test.c` for actual `Lufia2BattleDispatchAction`. Controlled child stubs stage actor `$20`, target mask `$1234`, and request type `$21`; a synthetic `$81:A869` table word maps masked type `$21 & $1F = 1` to known skip handler `$81:A8A7`. The test confirms the dispatcher forwards `$1234` to `$7E:0A5D`, makes the two expected child calls, returns at `$81:A8A7`, and restores stack/bank/width state. This composes request-record consumption with dispatch selection using synthetic table/child data; it does not prove a retail table row or a complete VM-to-action runtime route. Focused strict-warning compile/run and full aggregate pass: 296 direct + 13 dedicated + 1 resource smoke = 310 C programs.
+Added `battle_action_dispatch_request_test.c` for actual `Lufia2BattleDispatchAction`. Across all 256 action-type bytes, controlled child stubs stage actor `$20` and a target mask; all 32 synthetic pointer-table rows select known skip handler `$81:A8A7`. The test confirms low-five-bit type masking, target-mask forwarding to `$7E:0A5D`, two child calls, return address, and stack/bank/width state. This composes request-record consumption with dispatch selection using synthetic table/child data; it does not prove retail table rows or a complete VM-to-action runtime route. Focused strict-warning compile/run and full aggregate pass: 296 direct + 13 dedicated + 1 resource smoke = 310 C programs.
 
 ## 2027-01-02 — Exhaust text subtract-variable behavior
 

@@ -55,7 +55,7 @@ At `$81:A832`, `Lufia2BattleDispatchAction` first calls `$85:CD8C`, which copies
 
 ### Synthetic request-to-dispatch check
 
-`tools/battle_action_dispatch_request_test.c` executes the actual `Lufia2BattleDispatchAction` with synthetic child services. The first child stages actor `$20`, target mask `$1234`, and type `$21`; the second returns without changing the byte accumulator. A synthetic pointer-table row at `$81:A869` maps masked type `$21 & $1F = 1` to `$81:A8A7` (`Lufia2BattleSkipAction`). The dispatcher writes `$1234` to target-request word `$7E:0A5D`, calls both child sites, and returns at `$81:A8A7` with the stack and CPU context restored. This verifies dispatcher mechanics from a prepared request record. It does not validate the actual ROM pointer-table row, real child effects, or a full script-VM-to-action runtime route.
+`tools/battle_action_dispatch_request_test.c` executes the actual `Lufia2BattleDispatchAction` with synthetic child services for all 256 action-type bytes. Every one of the 32 synthetic pointer-table rows maps to `$81:A8A7` (`Lufia2BattleSkipAction`). Controlled children stage actor `$20` and a per-case target mask. The dispatcher masks type to five bits, forwards the target mask to `$7E:0A5D`, calls both child sites, and returns at `$81:A8A7` with stack and CPU context restored. This verifies dispatch selection arithmetic from a prepared request record. It does not validate original pointer-table contents, real child effects, or a full script-VM-to-action runtime route.
 
 ## Party action record producer cross-check
 
