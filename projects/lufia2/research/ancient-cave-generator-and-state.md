@@ -121,6 +121,8 @@ The `$83:9CCB` cell-index helper packs DP row/column bytes as `((row & $0F) << 4
 
 The three tile-offset entry points use the shared 16-bit expression `((row << shift) * 3) + (column * 2)`, with shifts 5 for block X and 6 for tile Y. `tools/ancient_cave_tile_offset_test.c` checks every row/column byte pair through all three actual helpers (196,608 calls total): X output for the block helper, Y output for the byte-row tile helper, and Y output for the word-load helper. All match modulo 16 bits; poisoned adjacent direct-page bytes have no effect because the row/column consumers mask or load only their byte. This proves these arithmetic paths for byte inputs, not source-table geometry or rendered alignment.
 
+`$83:9D23` searches room-grid indexes from `$F0` down to `$00` and accepts only bytes that are nonzero with bit 7 clear. DP `$54` is a one-based ordinal, decremented only for eligible cells; a match returns its X index with carry set, and exhaustion returns X=`$FFFF` with carry clear. `tools/ancient_cave_find_cell_test.c` checks all 241 searchable indexes as singleton targets plus three descending-order picks, a high-bit-marked candidate skip, exclusion of `$F1..$FF`, and an ordinal miss (245 cases total). This confirms the helper's search order/domain under synthetic grids; the random ordinal producer and complete generated-floor connectivity remain open.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit
