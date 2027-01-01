@@ -3279,3 +3279,8 @@ Expanded `world_map_motion_state_test.c` from five representative term triples t
 ## Motion-record loader width boundary
 
 Expanded `world_map_motion_records_test.c` with all three invalid M/X-width combinations. Each calls the actual `$86:9470` loader and verifies its boundary result plus unchanged table, DP, destination, registers, DBR and stack. Both existing active-path fixtures still pass. The focused strict-warning executable reports five passing cases; authored table contents remain open.
+
+
+## Exhaustive world tile-class lookup
+
+Expanded `world_map_tile_class_lookup_test.c` from eight representatives to 2,048 actual-source cases crossing all 256 tile IDs, both primary/secondary list branches, and all four coordinate parities. Synthetic class bytes cover every byte value per branch/parity; the helper's `$F0` mask, index arithmetic, return PC, DBR and stack all pass. This validates the byte-domain lookup mechanics, not retail class-table contents or terrain meaning.

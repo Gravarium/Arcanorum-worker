@@ -62,10 +62,9 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 
-static int RunCase(Bus *bus, const Lufia2Memory *memory, const char *name,
+static int RunCase(Bus *bus, const Lufia2Memory *memory,
                    uint16_t block, uint8_t x, uint8_t y, uint8_t tile_id,
                    uint8_t class_byte) {
-    memset(bus->bytes, 0, BUS_SIZE);
     Set16(bus, BLOCK_PTR_DP, 0x1000u);
     Set16(bus, BLOCK_DATA, block);
     bus->bytes[TARGET_X_DP] = x;
@@ -94,8 +93,9 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory, const char *name,
         cpu.data_bank == 0x86u && cpu.stack == 0x1ff0u &&
         (bus->bytes[TILE_OFFSET_DP] & 0xffu) == (class_byte & 0xf0u);
     if (!ok) {
-        fprintf(stderr, "%s: flow=%u pc=$%06X class=$%02X db=$%02X calls=%u bad=%u\n",
-                name, (unsigned)result.flow, (unsigned)result.pc,
+        fprintf(stderr, "block=$%04X x=%u y=%u tile=$%02X class=$%02X: flow=%u pc=$%06X got=$%02X db=$%02X calls=%u bad=%u\n",
+                block, x, y, tile_id, class_byte,
+                (unsigned)result.flow, (unsigned)result.pc,
                 bus->bytes[TILE_OFFSET_DP], cpu.data_bank,
                 child.calls, child.bad_call);
     }
@@ -107,28 +107,31 @@ int main(void) {
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
-    checks += (unsigned)RunCase(&bus, &memory, "primary top-left", 2u,
-        0u, 0u, 3u, 0x27u);
-    checks += (unsigned)RunCase(&bus, &memory, "primary top-right", 2u,
-        1u, 0u, 5u, 0x3fu);
-    checks += (unsigned)RunCase(&bus, &memory, "primary bottom-left", 2u,
-        0u, 1u, 7u, 0x41u);
-    checks += (unsigned)RunCase(&bus, &memory, "primary bottom-right", 2u,
-        1u, 1u, 9u, 0x8bu);
-    checks += (unsigned)RunCase(&bus, &memory, "secondary top-left", 0x1000u,
-        0u, 0u, 11u, 0xb2u);
-    checks += (unsigned)RunCase(&bus, &memory, "secondary top-right", 0x1000u,
-        1u, 0u, 13u, 0xcdu);
-    checks += (unsigned)RunCase(&bus, &memory, "secondary bottom-left", 0x1000u,
-        0u, 1u, 17u, 0xe4u);
-    checks += (unsigned)RunCase(&bus, &memory, "secondary bottom-right", 0x1000u,
-        1u, 1u, 19u, 0x5fu);
-    if (checks != 8u) {
-        fprintf(stderr, "world-map tile-class lookup checks: %u/8 passed\n", checks);
+    for (unsigned secondary = 0u; secondary < 2u; ++secondary) {
+        const uint16_t block = secondary ? 0x1000u : 2u;
+        for (unsigned y = 0u; y < 2u; ++y) {
+            for (unsigned x = 0u; x < 2u; ++x) {
+                const unsigned quadrant = (y << 2u) | (x << 1u);
+                for (unsigned tile_id = 0u; tile_id < 256u; ++tile_id) {
+                    const uint8_t class_byte = (uint8_t)(tile_id * 37u +
+                        secondary * 71u + quadrant * 19u);
+                    if (!RunCase(&bus, &memory, block, (uint8_t)x,
+                                 (uint8_t)y, (uint8_t)tile_id, class_byte)) {
+                        free(bus.bytes);
+                        return 1;
+                    }
+                    ++checks;
+                }
+            }
+        }
+    }
+    if (checks != 2048u) {
+        fprintf(stderr, "world-map tile-class lookup checks: %u/2048 passed\n", checks);
         free(bus.bytes);
         return 1;
     }
-    printf("world-map tile-class lookup checks: %u passed\n", checks);
+    printf("world-map tile-class lookup checks: %u passed (all tile IDs, list signs, coordinate parities, and class bytes)\n",
+           checks);
     free(bus.bytes);
     return 0;
 }
