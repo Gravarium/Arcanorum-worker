@@ -5,7 +5,13 @@
 #include "../upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src/field/field_scene_graphics.c"
 
 enum { BUS_SIZE = 1 << 24 };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    const Lufia2Memory *memory;
+    unsigned load_calls;
+    uint16_t resources[2];
+    uint16_t destinations[2];
+} Bus;
 
 static uint8_t Read(void *context, uint32_t address) {
     return ((Bus *)context)->bytes[address & 0x00ffffffu];
@@ -33,10 +39,26 @@ static void InitCpu(Lufia2CpuState *cpu) {
     cpu->index_is_8_bit = 0u;
 }
 
+static uint8_t ReturnResource(void *context, Lufia2CpuState *cpu,
+                              uint32_t target, uint32_t site, uint8_t frame) {
+    Bus *bus = context;
+    const unsigned call = bus->load_calls++;
+    if (target != 0x808e9du || call >= 2u) return 0u;
+    bus->resources[call] = Read16(bus, 0x54u);
+    bus->destinations[call] = Read16(bus, 0x60u);
+    if (call == 0u) Write16(bus, 0x7ec000u, 0x1234u);
+    if (frame == 3u) SimulateRtlFrame(bus->memory, cpu);
+    else SimulateRtsFrame(bus->memory, cpu);
+    (void)site;
+    return 1u;
+}
+
 int main(void) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {0};
+    bus.bytes = calloc(BUS_SIZE, 1u);
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    bus.memory = &memory;
     Lufia2CpuState cpu;
 
     Write16(&bus, 0x7e0000u + WRAM_FIELD_MAP_ID, 2u);
@@ -107,7 +129,45 @@ int main(void) {
         return 1;
     }
 
+    bus.bytes[0x7e0000u + WRAM_FIELD_MAP_FLAGS] = 0u;
+    Write16(&bus, 0x7e0000u + WRAM_FIELD_MAP_ID, 2u);
+    bus.bytes[0xcff90eu + 2u] = 1u;
+    bus.bytes[0xcff9feu + 2u] = 0x30u;
+    bus.bytes[0xcff9feu + 3u] = 0x20u;
+    Write16(&bus, 0x800000u + (WRAM_FIELD_MAP_ID & 0xffffu), 2u);
+    bus.bytes[0x800000u + (WRAM_FIELD_MAP_FLAGS & 0xffffu)] = 0u;
+    bus.load_calls = 0u;
+    bus.resources[0] = bus.resources[1] = 0u;
+    bus.destinations[0] = bus.destinations[1] = 0u;
+    Write16(&bus, 0x7ec000u, 0u);
+    InitCpu(&cpu);
+    cpu.data_bank = 0x80u;
+    cpu.stack = 0x1ff0u;
+    result = LoadAuxiliaryGraphics(&memory, &cpu, ReturnResource, &bus);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x80f2b6u ||
+        bus.load_calls != 2u || bus.resources[0] != 0x0162u ||
+        bus.resources[1] != 0x0166u || bus.destinations[0] != 0xc000u ||
+        bus.destinations[1] != 0x4000u ||
+        Read16(&bus, WRAM_FIELD_AUXILIARY_RESOURCE_OFFSET) != 0xd234u ||
+        Read16(&bus, WRAM_FIELD_AUXILIARY_TABLE_OFFSET) != 0xc002u ||
+        Read16(&bus, WRAM_FIELD_PALETTE_SKIP_BYTES) != 0x0020u ||
+        Read16(&bus, 0x800000u | SNES_VMADDL) != 0x1000u ||
+        Read16(&bus, 0x800000u | SNES_DASL(0)) != 0x2000u || cpu.stack != 0x1ff0u) {
+        fprintf(stderr, "FAIL normal auxiliary route: flow=%u pc=%06x calls=%u "
+                "resource=%04x/%04x dest=%04x/%04x offset=%04x table=%04x "
+                "skip=%04x vram=%04x dma=%04x stack=%04x\n", result.flow,
+                result.pc, bus.load_calls, bus.resources[0], bus.resources[1],
+                bus.destinations[0], bus.destinations[1],
+                Read16(&bus, WRAM_FIELD_AUXILIARY_RESOURCE_OFFSET),
+                Read16(&bus, WRAM_FIELD_AUXILIARY_TABLE_OFFSET),
+                Read16(&bus, WRAM_FIELD_PALETTE_SKIP_BYTES),
+                Read16(&bus, 0x800000u | SNES_VMADDL),
+                Read16(&bus, 0x800000u | SNES_DASL(0)), cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+
     free(bus.bytes);
-    puts("scene graphics selector checks: 5 passed (normal/cave tileset and palette; cave auxiliary reset)");
+    puts("scene graphics selector checks: 6 passed (normal/cave tileset and palette; cave reset; normal auxiliary route)");
     return 0;
 }

@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added `field_scene_graphics_selectors_test.c` for the actual `$80:EF8E` tileset/palette selector helpers and Cave auxiliary reset. Five strict-warning cases pass: normal and Cave tileset selection, normal palette index conversion, Cave palette source plus `$30`-byte skip, and Cave auxiliary reset/early return. The fixture confirms source-level routing only; authored table values and rendered output remain unknown. The full aggregate passes 258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs).
+Extended `field_scene_graphics_selectors_test.c` to six strict-warning cases, now including the normal auxiliary resource route. Synthetic nibbles select resource IDs `$0162/$0166` for `$7E:C000/$7E:4000`; the test checks derived offset `$D234`, table offset `$C002`, VRAM `$1000`, DMA `$2000`, and palette skip `$20`. Loader children and authored table values are unavailable, so this is source-routing evidence only. The full aggregate passes 258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs).
 
 ## Current continuation — 2027-01-01
 

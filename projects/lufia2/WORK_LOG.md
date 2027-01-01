@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Exercise scene-graphics selectors
 
-Added a strict-warning harness for the actual `$80:EF8E` normal/Cave tileset and palette selectors plus the Cave auxiliary reset path. Five synthetic cases pass, including the normal palette's decrement-and-word-index operation, the Cave `$30`-byte skip, and reset of the auxiliary offset to `$FFFF` before its early return. The complete C aggregate passes 258 direct harnesses, 10 dedicated runners and one resource-codec smoke (269 programs). Exact authored table values and rendered graphics remain unknown without the retail ROM.
+Added a strict-warning harness for the actual `$80:EF8E` normal/Cave selectors, Cave auxiliary reset and normal auxiliary resource route. Six synthetic cases pass; the normal auxiliary case verifies both resource IDs/destinations, derived offsets, VRAM destination, DMA length and palette skip using stubbed resource-loader returns. The complete C aggregate passes 258 direct harnesses, 10 dedicated runners and one resource-codec smoke (269 programs). Exact authored table values and rendered graphics remain unknown without the retail ROM.
 
 ## 2027-01-01 — Exercise battle VRAM queue bounds
 
