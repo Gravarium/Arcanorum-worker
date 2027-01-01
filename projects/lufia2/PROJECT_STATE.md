@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_vram_queue_slot_test.c` for the actual `$85:ECDB` queue search. The strict-warning harness passes four cases: free first row, free last row at offset 90, full 16-row queue handing off at `$85:ECEE` with Y=96, and X8 rejection before bus reads. Authored queue pressure and NMI timing remain unknown.
+
+## Current continuation — 2027-01-01
+
 Added `battle_enemy_graphics_group_capacity_test.c` around the actual `$85:DF44` routine. Three synthetic distinct graphics IDs fill the three slots and each runs the sprite/size/attribute children; the fourth distinct ID hands off at `$85:DF73` without being inserted. The focused strict-warning run passes. This verifies the source capacity boundary with stubbed children, not authored encounter data or retail reachability.
 
 ## Current continuation — 2027-01-01
@@ -34,7 +38,7 @@ Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefre
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **257 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (267 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
+Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **258 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (268 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
 
 ## Current continuation — 2027-01-01
 

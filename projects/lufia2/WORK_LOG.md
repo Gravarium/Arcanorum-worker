@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise battle VRAM queue bounds
+
+Added a strict-warning harness around `$85:ECDB`. It verifies first and last free-row selection, full 16-row handoff at `$85:ECEE` with Y advanced to 96, and the X8 guard before bus access. The focused four-case run passes. Authored queue pressure and battle NMI timing remain unverified.
+
 ## 2027-01-01 — Exercise enemy graphics-group capacity
 
 Added a strict-warning harness around the real `$85:DF44` routine. Three distinct synthetic keys fill the group slots and each runs the expected sprite, dimensions and attribute child seams; the fourth distinct key returns at `$85:DF73` with the first three IDs intact. The focused harness passes. Fixture keys and stubbed child results do not establish authored encounter composition.
