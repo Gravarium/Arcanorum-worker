@@ -79,6 +79,45 @@ static int CheckCase(Bus *bus, const Lufia2Memory *memory, uint8_t gate_draw,
     return 1;
 }
 
+static int CheckSuccess(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    bus->m7a = 0u;
+    bus->m7b = 0u;
+    bus->m7a_high_next = false;
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7fu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x11u)] = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x12u)] = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x21u)] = 1u;
+    bus->bytes[0x7f0000u | (CAVE_ROOM_GRID + 0x22u)] = 1u;
+    bus->bytes[0x7f0000u | CAVE_FLOOR] = 1u;
+    bus->bytes[0x7f0000u | CAVE_START_COLUMN] = 0x70u;
+    bus->bytes[0x7f0000u | CAVE_START_ROW] = 0x70u;
+    bus->bytes[0x7f0000u | CAVE_STAIR_COLUMN] = 0x90u;
+    bus->bytes[0x7f0000u | CAVE_STAIR_ROW] = 0x90u;
+    for (unsigned index = 1u; index < 64u; ++index)
+        bus->bytes[RANDOM_TABLE + index] = 0u;
+    bus->bytes[RANDOM_INDEX] = 0u;
+
+    CaveTreasureRoom(memory, &cpu);
+
+    if (bus->bytes[0x7f0000u | CAVE_TREASURE_CELL] != 0x11u ||
+        bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT] != 1u ||
+        bus->bytes[0x7f0000u | CAVE_CHEST_COUNT] != 1u ||
+        bus->bytes[RANDOM_INDEX] != 45u || cpu.stack != 0x1ff0u ||
+        cpu.program_bank != 0x83u || cpu.data_bank != 0x7fu) {
+        fprintf(stderr, "treasure success mismatch: cell=$%02X objects=%u chests=%u RNG=%u\n",
+                bus->bytes[0x7f0000u | CAVE_TREASURE_CELL],
+                bus->bytes[0x7f0000u | CAVE_OBJECT_COUNT],
+                bus->bytes[0x7f0000u | CAVE_CHEST_COUNT], bus->bytes[RANDOM_INDEX]);
+        return 0;
+    }
+    return 1;
+}
+
 int main(void) {
     Bus bus = {0};
     bus.bytes = calloc(BUS_SIZE, 1u);
@@ -92,8 +131,10 @@ int main(void) {
     ++checks; /* Gate passes, but no 2x2 equal-cell candidate exists. */
     if (!CheckCase(&bus, &memory, 0u, 0x80u, true, 2u, 0x01u)) goto fail;
     ++checks; /* Candidate roll fails after finding the synthetic square. */
+    if (!CheckSuccess(&bus, &memory)) goto fail;
+    ++checks;
 
-    printf("ancient cave treasure-room gates: %u checks passed (odds rejection, no-candidate scan, candidate-roll rejection)\n",
+    printf("ancient cave treasure-room: %u checks passed (three gates/failures plus successful synthetic 2x2 room with object/chest placement)\n",
            checks);
     free(bus.bytes);
     return 0;
