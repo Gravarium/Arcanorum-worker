@@ -3936,3 +3936,7 @@ Included `battle_commands.c` directly in a strict C11 harness to call its actual
 
 Included `battle_targets.c` in a strict C11 harness and executed the actual `TargetPublishSelectionMask` for all 16 selections of four party slots. The selected bits are preserved in slot order; the fifth record’s unavailable flag suppresses its selected byte even when that byte is `$FF`. This directly validates the normal child output range used by the formation-swap scan and supports the prior static join to `$81:C8BC`. Focused test passes; full aggregate passes 260 direct + 13 dedicated + 1 smoke (274 programs).
 
+## 2027-01-01 — Test party-order record swaps
+
+Included `battle_commands.c` directly and called the actual static `BattleSwapPartyEntries` for each of the six unordered pairs in four party slots. The fixture checks the ID table, 16-bit battler pointers, both two-byte halves of each four-byte status/icon row, untouched party rows and Capsule row, caller stack/data bank, and the helper’s M16 return width. All six pairs pass. This is synthetic source execution, not visual battle parity or an exact-ROM check. The full aggregate passes 261 direct + 13 dedicated + 1 smoke (275 programs).
+

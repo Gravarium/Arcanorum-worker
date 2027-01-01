@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_party_order_swap_records_test.c`, which directly executes the actual static `BattleSwapPartyEntries` for all six unordered pairs among four party slots. Each case verifies party IDs, 16-bit battler pointers, both halves of each four-byte status/icon row, preservation of untouched rows including the Capsule row, caller stack/DB, and the helper’s M16 return width. The focused strict-warning test passes all six pairs. The full aggregate passes 261 direct + 13 dedicated + 1 smoke (275 programs).
+
+## Current continuation — 2027-01-01
+
 Added `battle_party_target_mask_publish_test.c`, which runs the actual `TargetPublishSelectionMask` on all 16 subsets of the four party slots. It confirms the published mask preserves slot bits and that the fifth target record (Capsule), marked unavailable by `TargetFinishPartyRecords`, contributes no bit even when its synthetic selected byte is nonzero. This gives direct source-test evidence for the normal `$81:D4E0` mask range used by the formation-swap helper. Focused test passes. The full aggregate passes 260 direct + 13 dedicated + 1 smoke (274 programs).
 
 ## Current continuation — 2027-01-01
