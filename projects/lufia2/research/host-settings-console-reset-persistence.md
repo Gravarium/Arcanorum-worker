@@ -176,6 +176,16 @@ The source therefore supports the normal-path and return-failure control-flow co
 
 Evidence: `lib/snesrecomp-platform/CMakeLists.txt` test option and registered test names, `src/main.c` static reset function, and the pinned dependency call surface. The real `MemorySli` behavior is now source-executed with synthetic serializer calls; the corresponding outcomes for the production SNES serializer and original Lufia state remain unverified.
 
+### Production serializer order and version gates (source trace)
+
+The dependency's real `snes_saveload` (`runner/src/snes/snes.c`) requests data in this order: CPU, APU, DMA, PPU, cartridge, the `Snes` tail beginning at `hPos`, 128 KiB SNES RAM, the four-byte RAM address, then version-gated joypad fields. Version 7 and later add seven bytes of two-pad strobe/index/latched state; version 8 and later also serialize the joypad module's state blob. The public loader accepts versions 6–9. Version 9 additionally permits cart-specific SuperFX state when the active cartridge has that coprocessor; cartridge serialization can also depend on the loaded cart's SRAM/coprocessor configuration.
+
+The current DMA wire chunk is 222 bytes; an older 216-byte DMA layout is accepted for versions 6–7 only when the bytes at the corresponding offset identify the following PPU header (`PPU0` plus the expected PPU payload size). In that legacy branch the 40-byte SNES tail is decoded field-by-field. Otherwise the current raw `Snes` tail is statically pinned to 96 bytes. Formats 4–5 are rejected by the public loader, so the serializer's explanatory legacy branch for them is unreachable through this load API.
+
+These facts establish the production call order and compatibility branches, but not absolute offsets for the CPU/APU/PPU/cart chunks: several sizes are struct ranges or depend on active cartridge state. They also do not establish that every chunk is independently transactional; only the `MemorySli` request boundary is all-or-nothing. No live production snapshot was decoded in this audit. The 19-check harness still uses its synthetic serializer, so it proves decoder behavior, not that the production serializer's fields survive truncation at these exact boundaries.
+
+Evidence: pinned dependency `runner/src/snes/snes.c` (`snes_saveload`), `dma.c` (`dma_saveload`), `joypad.c` (`joypad_saveload`), and `common_rtl.c` (`RtlLoadSnapshotFromMemory`, `MemorySli`).
+
 ## Reset action effect matrix
 
 | Action | `config.ini` / `platform.ini` | Game SRAM | Emulated console state |

@@ -1,5 +1,9 @@
 # Work log
 
+## Production snapshot serializer source trace
+
+Extended the reset/persistence report with the actual pinned `snes_saveload` order and version-specific state: CPU, APU, DMA, PPU, cart, Snes tail, 128 KiB RAM, RAM address, two-pad fields from v7, joypad-module blob from v8, and cart SuperFX state from v9 when present. Recorded the 216-byte legacy versus 222-byte current DMA detection, legacy 40-byte versus current 96-byte Snes tail, and the public v6–v9 load range. Marked variable absolute offsets and production truncation behavior as unverified; the existing loader harness intentionally retains its synthetic serializer. Source review only; no ROM/runtime or new test run in this documentation-only update.
+
 ## 2027-01-01 — Exercise the pinned in-memory snapshot decoder
 
 Added `snapshot_decoder_test.c` and `run_snapshot_decoder_test.py`. The harness compiles the pinned runner `common_rtl.c` itself and calls the actual `RtlLoadSnapshotFromMemory` and `MemorySli`; it stubs `snes_saveload` to emit three synthetic four-byte chunks and uses a synthetic Lufia extension callback. Nineteen assertions cover null/short/bad/unsupported/minimum-version headers, whole-request chunk copies, sticky error behavior, earlier-chunk partial mutation, skipped later/extra/post-load callbacks after core truncation, truncated extension handling, and complete-load post-callback order. The full strict-warning aggregate passes 207 direct harnesses + 5 dedicated runners + 1 codec smoke program (213 total), including the new test. This executes the runner loader, but not the production SNES serializer or real ROM snapshot bytes; no gameplay/reset runtime was run.
