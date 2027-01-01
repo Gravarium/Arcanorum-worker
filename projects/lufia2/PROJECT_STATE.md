@@ -54,6 +54,10 @@ Resolved the short `$80:F734` BRK-marked CFG case. `$80:F789` is the high byte o
 
 ## Current continuation — 2027-01-01
 
+Classified the short `$85:ECDB` LLE case as a real exceptional boundary, not an operand-width false decode. Variant `85ECDB:M0X0` is 13 instructions and reaches listing opcode `$00` at `$85:ECEE` when the 16-row battle VRAM upload queue has no free slot. The verified C routine returns on a free row at `$85:ECEF` and hands the full-queue case back to the interpreter at `$85:ECEE`. Added this distinction to [native coverage inventory](research/native-coverage-inventory.md); no behavior change.
+
+## Current continuation — 2027-01-01
+
 Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
 
 ## Current continuation — 2027-01-01
