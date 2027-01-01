@@ -39,6 +39,10 @@ Two source callers place this check in the player movement flow. `$83:BD67` call
 
 After the two-cell check, `$8E:BBAF` branches on WRAM `$7F:D0FE` (the pinned source aliases this byte as hidden-party/sprite state elsewhere). A nonzero value enters an actor restoration path and queues field actor update script `$48`. Otherwise the routine compares saved map and tile coordinates at `$7E:089D/$7E:08DD/$7E:085D` to the current map and actor tile; mismatch rejects, and a match queues update script `$49`. These source-visible conditions and script codes are recorded without assigning gameplay names to the unknown saved fields or claiming what `$48/$49` mean. No ROM/runtime case was available to validate the attribute or path semantics.
 
+### Vehicle fallback source-execution fixture
+
+Added `tools/field_vehicle_transition_test.c` around the actual `$8E:BBAF` wrapper. The child fixtures answer the two `$83:FB71` attribute reads and apply a controlled direction-0 `$83:FB12` step. Five cases verify rejection when either adjacent cell is not attribute `$06`, rejection when saved map or tile coordinates do not match, and the accepted path which queues actor-update script `$49`. The harness also checks the one-step probe location, child order/count, carry, and CPU stack/bank return state. The cell attribute and direction children are controlled synthetic responses; this does not establish what `$06` means or which authored maps reach the fallback.
+
 ## Facing-action path versus object push
 
 `Lufia2FieldHandleLeaderAction` (`$83:BE90`, `field/field_leader_interaction.c`) is the action-button path. It derives the facing cell from leader tile/facing (`$83:FB12`) and examines the facing object record. The `$20` action-button bit is checked before the later facing-cell action branch. The path separately attempts actor interaction through `$83:BA06/$83:BB08`, and for the facing cell checks leader/facing tile heights, a map-cell attribute bit, and event/interaction helpers before returning. This is evidence for how action input reaches actor or facing-cell interaction; it does not itself call `Lufia2FieldPushPendingObject`.
