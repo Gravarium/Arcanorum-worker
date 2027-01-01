@@ -3512,3 +3512,7 @@ Added `tools/field_push_allowed_claim_test.c` for the actual `$80:DCDA` accepted
 ### Pending initializer clear semantics
 
 Added `tools/field_pending_initializer_clear_test.c` for actual `Lufia2FieldInitializePendingObjects` with an empty synthetic record list and two returned child stubs. Its 241 checks cover all 192 pending-tile bytes, all 48 X/Y/flag bytes, untouched pending-record IDs, the final child targets/inputs and CPU return state. The test confirmed that `ClearPendingObjectTiles` leaves A16 enabled; `ClearPendingObjectCoordinates` then clears all 48 bytes in four-byte groups. This corrects the initial fixture assumption that only even indices changed. The refreshed strict-warning aggregate passes 214 direct harnesses, 7 dedicated runners and one resource-codec smoke program (222 total), and the configured port build succeeds.
+
+### Pending initializer populated list
+
+Added `tools/field_pending_initializer_records_test.c` for the actual pending-object initializer with a nonzero list offset, two nonadjacent slot IDs (2, 47), and `$FF` terminator. The real parent executes two controlled `$83:FB51` child returns that supply fixture map keys; the harness checks X/Y/flag/key writes, untouched unlisted IDs, final event/timer child order, and CPU return state (51 checks). This establishes the source parser/child contract only, not authored map contents. The refreshed strict-warning aggregate passes 215 direct harnesses, 7 dedicated runners and one resource-codec smoke program (223 total); the configured port build succeeds.
