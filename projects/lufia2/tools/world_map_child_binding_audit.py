@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Check direct world-map child targets against the pinned decomp bindings."""
+
+from __future__ import annotations
+
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+
+PROJECT = Path(__file__).resolve().parents[1]
+UPSTREAM = PROJECT / "upstream" / "Lufia2SNESRecomp"
+
+
+def function_region(source: str, start: str, end: str) -> str:
+    start_at = source.index(start)
+    end_at = source.index(end, start_at)
+    return source[start_at:end_at]
+
+
+def bound_targets(source: str, pattern: re.Pattern[str]) -> list[tuple[str, str]]:
+    return pattern.findall(source)
+
+
+def main() -> int:
+    bindings = tomllib.loads(
+        (UPSTREAM / "recomp" / "decomp_bindings.toml").read_text()
+    )["binding"]
+    bridge_by_address = {
+        entry["address"].replace(":", "").lower(): entry["bridge"]
+        for entry in bindings
+    }
+
+    world = (UPSTREAM / "lib/lufia2-decomp/src/world/world_scene.c").read_text()
+    run = function_region(
+        world,
+        "Lufia2ExecutionResult Lufia2WorldMapRunSession(",
+        "Lufia2ExecutionResult Lufia2WorldMapRunFixedStartSession(",
+    )
+    prepare = function_region(
+        world,
+        "static Lufia2ExecutionResult PrepareWorldMapFrames(",
+        "Lufia2ExecutionResult Lufia2WorldMapRunSession(",
+    )
+    frames = function_region(
+        world,
+        "static Lufia2ExecutionResult RunWorldMapFrames(",
+        "Lufia2ExecutionResult Lufia2WorldMapContinueSession(",
+    )
+    child_calls = re.compile(
+        r"(?:SceneChild|CallChildWithFrame)\(\s*memory,\s*cpu,\s*child,\s*context,\s*"
+        r"(0x[0-9a-f]{6}u),\s*(0x[0-9a-f]{6}u)",
+        re.IGNORECASE,
+    )
+    world_pairs = bound_targets(run + prepare + frames, child_calls)
+
+    alternate = (
+        UPSTREAM / "lib/lufia2-decomp/src/world/world_alternate_scene.c"
+    ).read_text()
+    alternate_pairs = re.findall(
+        r"ALTERNATE_CALL\((0x[0-9a-f]{6}u),\s*(0x[0-9a-f]{6}u)\)",
+        alternate,
+        re.IGNORECASE,
+    )
+
+    failed = False
+    for label, pairs in (("world session/frame", world_pairs),
+                         ("alternate scene", alternate_pairs)):
+        targets = sorted({target[2:8].lower() for _, target in pairs})
+        missing = [target for target in targets if target not in bridge_by_address]
+        print(f"{label}: {len(pairs)} literal call sites, {len(targets)} unique targets")
+        for address in targets:
+            key = address[:2] + ":" + address[2:]
+            bridge = bridge_by_address.get(address, "MISSING BINDING")
+            print(f"  ${key} {bridge}")
+        if missing:
+            failed = True
+            print("  missing binding targets: " + ", ".join(missing), file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
