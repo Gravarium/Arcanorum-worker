@@ -29,9 +29,9 @@ static void Write16(Bus *bus, uint32_t address, uint16_t value) {
     Write(bus, address + 1u, (uint8_t)(value >> 8));
 }
 
-int main(void) {
+static int RunOccupiedSlot(uint8_t slot) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
-    if (!bus.bytes) return 2;
+    if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -55,10 +55,10 @@ int main(void) {
     Write(&bus, 0x23u, 0u);
     Write(&bus, 0x22u, 3u);
 
-    /* Active secondary actor 31 occupies the destination tile (4,6). */
-    Write(&bus, 0x7e0000u | (WRAM_OBJECT_STATE + 0x1fu), 0x80u);
-    Write16(&bus, WRAM_OBJECT_FINE_X + 0x3eu, 4u << 4);
-    Write16(&bus, WRAM_OBJECT_FINE_Y + 0x3eu, 6u << 4);
+    /* Each active secondary actor slot occupies the same destination tile. */
+    Write(&bus, 0x7e0000u | (WRAM_OBJECT_STATE + slot), 0x80u);
+    Write16(&bus, WRAM_OBJECT_FINE_X + 2u * slot, 4u << 4);
+    Write16(&bus, WRAM_OBJECT_FINE_Y + 2u * slot, 6u << 4);
 
     const Lufia2ExecutionResult result =
         Lufia2FieldPushPendingObject(&memory, &cpu);
@@ -81,7 +81,16 @@ int main(void) {
             Read(&bus, WRAM_ACTOR_PRIMARY_TIMER), Read(&bus, EVENT_PUSH_OBJECT_ID));
     }
     free(bus.bytes);
-    if (!ok) return 1;
-    puts("occupied push target: 1 actual-source case passed (secondary actor blocks before actor claim/update)");
+    return ok;
+}
+
+int main(void) {
+    for (uint8_t slot = 0u; slot < 32u; ++slot) {
+        if (!RunOccupiedSlot(slot)) {
+            fprintf(stderr, "occupied push target: failed for actor slot %u\n", slot);
+            return 1;
+        }
+    }
+    puts("occupied push target: 32 actual-source cases passed (every secondary slot blocks before actor claim/update)");
     return 0;
 }
