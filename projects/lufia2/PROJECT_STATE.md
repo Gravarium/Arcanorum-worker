@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Bounded the missing `$83:ABE9` native-fallback test infrastructure. The existing object-list harness links only the semantic decomp library and its `Lufia2Memory` bus. The runtime snapshot-extension harness creates `Snes`/`CpuState` fixtures but stubs interpreter rollback and executes no guest instructions. A true bridge test must link the host bridge/interpreter and provide a synthetic LoROM cart backed by the generated program image plus initialized guest RAM/stack. This is feasible as a separate runner integration and still would not prove retail-ROM parity. Recorded the exact boundary in `research/field-scene-graphics-resource-routing.md`; no source/runtime tests were changed in this documentation pass.
+
+## Current continuation — 2027-01-01
+
 Resolved the apparent world-map NMI target mismatch in the build-generated listing image. At `$86:D323`, bytes `A2 F6 CE 86 68 A9 86 85 6A 60` decode under the source M8/X16 context to `LDX #$CEF6; STX $68; LDA #$86; STA $6A; RTS`, matching `Lufia2WorldMapResetSceneState`. The text dump's `LDA #$8586 / ROR A` is width-desynchronized: M16 consumes the `STA dp` opcode as an immediate high byte. This closes only the listing-image decode question; exact retail-ROM parity and runtime reachability remain unknown. Details are in `research/native-coverage-inventory.md`.
 
 ## Current continuation — 2027-01-01

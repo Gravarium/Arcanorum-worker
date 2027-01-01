@@ -1,3 +1,7 @@
+## 2027-01-01 — Bound the native-fallback test gap
+
+Compared the existing scene object harness and snapshot-extension runner with the `$83:ABE9` bridge path. The object harness has only the semantic bus; the snapshot harness stubs interpreter rollback and performs no 65816 execution. A genuine fallback test needs the host bridge/interpreter, a `CpuState`, initialized guest RAM/stack, and a LoROM `Cart` backed by the generated listing image. Documented these prerequisites and the remaining retail-ROM boundary; no runtime behavior or tests changed.
+
 ## 2027-01-01 — Resolve world-map NMI listing decode
 
 Checked the build-generated listing image at `$86:D323`; bytes `A2 F6 CE 86 68 A9 86 85 6A 60` match the source's target-install sequence under M8/X16. The printed `LDA #$8586 / ROR A / RTS` comes from decoding those bytes at M16, which consumes the `STA dp` opcode as part of the immediate. Updated the native coverage inventory and project state. This resolves the generated-listing interpretation only, not exact retail bytes or runtime reachability.
