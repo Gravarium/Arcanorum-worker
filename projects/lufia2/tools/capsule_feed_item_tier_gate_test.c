@@ -21,6 +21,8 @@ typedef struct ChildState {
     unsigned form_advance;
     unsigned cursor_reset;
     unsigned finish_menu;
+    unsigned record_load;
+    unsigned selected_item;
     uint8_t bad;
 } ChildState;
 
@@ -51,7 +53,15 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
     switch (target) {
     case 0x82fbeeu:
         if (site != 0x82c687u || frame_size != 2u) goto bad;
+        result = Lufia2InventoryReadSelectedItem(state->memory, cpu, Ret, state);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
         SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    case 0x81f1c5u:
+        if (site != 0x82fbfeu || frame_size != 3u) goto bad;
+        state->selected_item = Read16((Bus *)state->memory->context, 0x7e0a06u);
+        ++state->record_load;
+        SimulateRtlFrame(state->memory, cpu);
         return 1u;
     case 0x82cc3cu:
         if (site != 0x82c695u || frame_size != 2u) goto bad;
@@ -204,7 +214,7 @@ static int RunCase(const Fixture *fixture) {
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
     const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
         &memory, &cpu, Ret, &child);
     const unsigned form_after = Read(&bus, 0x7e11a6u + CAPSULE_ID);
@@ -213,6 +223,7 @@ static int RunCase(const Fixture *fixture) {
     const unsigned expected_advances = fixture->advance ? 1u : 0u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&
         child.consume == 1u && child.packed_count == fixture->counter_increment &&
+        child.record_load == 1u && child.selected_item == ITEM_ID &&
         child.describe == fixture->accepted && child.cache_toggle == fixture->cache_toggle &&
         child.form_advance == expected_advances &&
         child.cursor_reset == 1u && child.finish_menu == 1u &&
@@ -226,6 +237,30 @@ static int RunCase(const Fixture *fixture) {
             fixture->expected_tier, fixture->meter, result.flow, child.consume,
             child.packed_count, child.describe, child.cache_toggle, child.form_advance,
             child.cursor_reset, child.finish_menu, child.bad, cpu.stack);
+    free(bus.bytes);
+    return ok;
+}
+
+static int RunEmptySelectedSlot(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Write(&bus, 0x7e14afu, INVENTORY_SLOT_OFFSET);
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x82u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
+        &memory, &cpu, Ret, &child);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&
+        cpu.carry && child.record_load == 0u && child.consume == 0u &&
+        child.finish_menu == 0u && cpu.stack == 0x1ff0u;
+    if (!ok)
+        fprintf(stderr, "empty selected capsule-feed slot failed: flow=%u carry=%u load=%u consume=%u finish=%u bad=%u stack=$%04X\n",
+            result.flow, cpu.carry, child.record_load, child.consume,
+            child.finish_menu, child.bad, cpu.stack);
     free(bus.bytes);
     return ok;
 }
@@ -245,7 +280,8 @@ int main(void) {
     };
     for (unsigned i = 0u; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i)
         if (!RunCase(&fixtures[i])) return 1;
-    printf("Capsule FeedItem tier gates: %zu cases passed (minimum/threshold gates, 16-bit upper bounds, counter gate, nonzero-tier decrement/restore, form handoff)\n",
+    if (!RunEmptySelectedSlot()) return 1;
+    printf("Capsule FeedItem tier gates: %zu cases plus empty-slot route passed (minimum/threshold gates, 16-bit upper bounds, inventory selection and record-load handoff, counter gate, nonzero-tier decrement/restore, form handoff)\n",
         sizeof(fixtures) / sizeof(fixtures[0]));
     return 0;
 }
