@@ -9,6 +9,11 @@
 
 typedef struct TestBus {
     uint8_t *bytes;
+    unsigned attribute_writes;
+    uint32_t last_attribute_address;
+    uint8_t last_attribute_value;
+    uint8_t multiply_a;
+    uint16_t product;
 } TestBus;
 
 static uint32_t Canonical(uint32_t address) {
@@ -22,12 +27,26 @@ static uint32_t Canonical(uint32_t address) {
 
 static uint8_t Read(void *context, uint32_t address) {
     const TestBus *bus = context;
-    return bus->bytes[Canonical(address)];
+    address = Canonical(address);
+    if (address == 0x004216u) return (uint8_t)bus->product;
+    if (address == 0x004217u) return (uint8_t)(bus->product >> 8u);
+    return bus->bytes[address];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     TestBus *bus = context;
-    bus->bytes[Canonical(address)] = value;
+    address = Canonical(address);
+    if (address >= 0x7e4000u && address < 0x7e6000u) {
+        ++bus->attribute_writes;
+        bus->last_attribute_address = address;
+        bus->last_attribute_value = value;
+    }
+    if (address == 0x004202u) {
+        bus->multiply_a = value;
+    } else if (address == 0x004203u) {
+        bus->product = (uint16_t)((uint16_t)bus->multiply_a * value);
+    }
+    bus->bytes[address] = value;
 }
 
 static void Put16(TestBus *bus, uint32_t address, uint16_t value) {
@@ -40,14 +59,25 @@ static uint16_t Get16(const TestBus *bus, uint32_t address) {
         ((uint16_t)bus->bytes[Canonical(address + 1u)] << 8u));
 }
 
-static int RunCase(uint8_t flags) {
-    TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
-    if (!bus.bytes) return 2;
+static int RunCase(uint8_t flags, unsigned *attribute_writes) {
+    TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u, 0u, 0u, 0u};
+    if (!bus.bytes) return 0;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] = 0x42u;
-    bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = 0x35u;
+    const uint8_t x = flags ? 2u : 0x42u;
+    const uint8_t y = flags ? 3u : 0x35u;
+    const uint8_t extent = flags ? 1u : 0u;
+    bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] = x;
+    bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = y;
     Put16(&bus, WRAM_FIELD_OBJECT_SOURCE_X, 0x0210u);
-    Put16(&bus, WRAM_FIELD_OBJECT_WIDTH, 0u);
+    bus.bytes[WRAM_FIELD_OBJECT_WIDTH] = extent;
+    bus.bytes[WRAM_FIELD_OBJECT_HEIGHT] = extent;
+    Put16(&bus, WRAM_FIELD_SECTION_WIDTH, flags ? 32u : 0u);
+    Put16(&bus, WRAM_FIELD_LAYER_CELL_BASE, 0u);
+    Put16(&bus, WRAM_FIELD_METATILE_ATTRIBUTE_BASE, 0x5000u);
+    bus.bytes[0x7f00c4u] = 0u;
+    bus.bytes[0x7f00c5u] = 0x05u;
+    bus.bytes[0x7f5100u] = 8u;
+    bus.bytes[0x7e4062u] = 0xffu;
     bus.bytes[WRAM_FIELD_OBJECT_FLAGS] = flags;
 
     Lufia2CpuState cpu = {0};
@@ -62,10 +92,15 @@ static int RunCase(uint8_t flags) {
         result.pc == 0x80d111u && cpu.program_bank == 0x80u &&
         cpu.data_bank == 0x90u && cpu.stack == 0x1ff0u && cpu.y == 0x4567u &&
         cpu.accumulator_is_8_bit && !cpu.index_is_8_bit &&
-        Get16(&bus, WRAM_FIELD_SAVED_OBJECT_POSITION) == 0x3542u &&
+        Get16(&bus, WRAM_FIELD_SAVED_OBJECT_POSITION) ==
+            (uint16_t)(((uint16_t)y << 8u) | x) &&
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SOURCE) == 0x0210u &&
-        Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE) == 0u &&
-        bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS] == flags;
+        Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE) ==
+            (uint16_t)(((uint16_t)extent << 8u) | extent) &&
+        bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS] == flags &&
+        (!flags || (bus.attribute_writes == 1u &&
+                    bus.last_attribute_address == 0x7e4062u &&
+                    bus.last_attribute_value == 0x57u));
     if (!ok) fprintf(stderr,
         "object-region update: flow=%u pc=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X saved=$%04X,%04X,%04X,%04X flags=$%02X\n",
         (unsigned)result.flow, result.pc, cpu.program_bank, cpu.data_bank,
@@ -74,12 +109,17 @@ static int RunCase(uint8_t flags) {
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SOURCE),
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE),
         bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS]);
+    *attribute_writes = bus.attribute_writes;
     free(bus.bytes);
     return ok;
 }
 
 int main(void) {
-    if (!RunCase(0u)) return 1;
-    puts("event object-region update: 1 passed (empty region, actual save/copy/render path, CPU restore)");
+    unsigned baseline_attribute_writes = 0u;
+    unsigned marked_attribute_writes = 0u;
+    if (!RunCase(0u, &baseline_attribute_writes) ||
+        !RunCase(2u, &marked_attribute_writes) ||
+        marked_attribute_writes <= baseline_attribute_writes) return 1;
+    printf("event object-region update: 2 passed (empty baseline and 1x1 $02 region; actual attribute write $7E:4062=$57; CPU restore)\n");
     return 0;
 }

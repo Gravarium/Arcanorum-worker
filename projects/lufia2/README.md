@@ -692,13 +692,13 @@ Focused strict C11 run: 6 cases pass. The latest aggregate passes 244 direct C h
 
 ## Event object-region update path
 
-`tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update on a synthetic empty region with no child stubs. It checks the saved pending position, source X, width, object flags, the layer-copy/render return at `$80:D111`, and restoration of PB/DB, stack, Y, and M/X width state. Pending X and Y are adjacent bytes at `$7F:D046/$7F:D047`; the save routine reads them together as the word `$3542` in the fixture. Empty dimensions/flags skip authored tile and attribute behavior, so this does not verify visible rendering or retail region data.
+`tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update with no child stubs. One fixture covers an empty region; a second uses a 1×1 region with object flag `$02`, the source 8×8 multiplier model, and a synthetic tile/catalog record. It checks the actual attribute write `$7E:4062=$57`, save fields, the layer-copy/render return at `$80:D111`, and restoration of PB/DB, stack, Y, and M/X width state. Pending X/Y are adjacent bytes at `$7F:D046/$7F:D047` and are saved as one word. No pending records overlap the test rectangle, so remove/restore branches, authored data, and rendered pixel parity remain unverified.
 
 Focused strict C11 run: 1 case passes.
 
 ## Event object-region update path
 
-`tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update on a synthetic empty region with no child stubs. It checks the saved pending position, source X, width, object flags, the layer-copy/render return at `$80:D111`, and restoration of PB/DB, stack, Y, and M/X width state. Pending X and Y are adjacent bytes at `$7F:D046/$7F:D047`; the save routine reads them together as the word `$3542` in the fixture. Empty dimensions/flags skip authored tile and attribute behavior, so this does not verify visible rendering or retail region data.
+`tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update with no child stubs. One fixture covers an empty region; a second uses a 1×1 region with object flag `$02`, the source 8×8 multiplier model, and a synthetic tile/catalog record. It checks the actual attribute write `$7E:4062=$57`, save fields, the layer-copy/render return at `$80:D111`, and restoration of PB/DB, stack, Y, and M/X width state. Pending X/Y are adjacent bytes at `$7F:D046/$7F:D047` and are saved as one word. No pending records overlap the test rectangle, so remove/restore branches, authored data, and rendered pixel parity remain unverified.
 
 Focused strict C11 run: 1 case passes.
 
