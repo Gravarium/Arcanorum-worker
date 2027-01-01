@@ -3654,3 +3654,5 @@ Cross-checked `$83:B5AD` against `functions.toml`, `field_bootstrap.c`, and `fie
 ## 2027-01-01 — Narrow map-reset Direct-Page uncertainty
 
 Traced the mapped C call path from `Lufia2FieldInstallMap` through `$80:EAE7`, resource decompression, and map section handlers to `$83:B581`. The installer and these mapped C implementations contain no TCD/direct-page assignment; the `$80:EAE7` bridge accepts any D page. Therefore the modeled C path preserves the installer-entry D into reset, rather than leaving D preservation through that modeled child unknown. Installer-entry D, native fallback behavior, and `EnterWorldMap`'s D at its four low-flag stores remain unresolved. Updated the lifetime report and project state; documentation-only, no tests rerun.
+
+Followed the direct installer callers at `$83:AD5A`, `$83:B406`, and `$83:8551` to the field-session bridge roots. The mapped roots `$83:ACB7`, `$83:AD23`, and `$83:ACEF` require D=0, which narrows the likely normal-session invariant; it does not prove D preservation across every child call or all installer routes. Reflected this in the lifetime report and project state; documentation-only, no tests rerun.
