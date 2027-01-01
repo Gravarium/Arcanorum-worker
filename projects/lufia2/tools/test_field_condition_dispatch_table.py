@@ -18,6 +18,8 @@ class FieldConditionDispatchTableTest(unittest.TestCase):
         self.assertEqual(data["unique_targets"], 103)
         self.assertEqual([row["selector"] for row in rows], list(range(0, 256, 2)))
         self.assertEqual(data["direct_c_selector_count"], 3)
+        self.assertEqual(data["named_event_opcode_targets"], 100)
+        self.assertEqual(data["unmatched_targets"], [])
         self.assertEqual(
             [(row["selector"], row["table_offset"], row["target"])
              for row in rows if row["direct_c_route"]],
@@ -25,6 +27,10 @@ class FieldConditionDispatchTableTest(unittest.TestCase):
              (0xA2, 0x02, "80:E458"),
              (0xA4, 0x04, "80:CD88")],
         )
+        self.assertEqual(rows[0]["event_opcode_handler"], "EVENT_OP_END")
+        self.assertEqual(rows[2]["event_opcode_handler"], "EVENT_OP_SET_VARIABLE_VALUE")
+        self.assertEqual(rows[0xF6 // 2]["event_opcode_handler"],
+                         "EVENT_OP_OBJECT_BIT_BY_RESULT")
 
 
 if __name__ == "__main__":

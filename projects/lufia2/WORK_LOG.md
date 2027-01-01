@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Inventory field-condition indirect targets
 
-Added `field_condition_dispatch_table.py` and its Python regression to decode the `$80:E59E` table from the checked-in USA listing. It covers all 128 even selector bytes after the 8-bit `$60` adjustment, with 103 unique targets; `$A0/$A2/$A4` reach the three currently explicit C condition handlers, while the other 125 route to native handoff targets. Added a report with the selector/index arithmetic and evidence limits. The focused Python test passes. This does not establish authored selector use, remaining handler semantics, ROM bytes, or runtime reachability.
+Added `field_condition_dispatch_table.py` and its Python regression to decode the `$80:E59E` table from the checked-in USA listing. It covers all 128 even selector bytes after the 8-bit `$60` adjustment, with 103 unique targets. Joining against `EventOpcodeHandler` names all 100 regular event-opcode destinations; `$A0/$A2/$A4` reach the three condition handlers handled directly in C. No table target is unmatched. Expanded the report and test to preserve this complete listing/source join. This does not establish authored selector use, retail ROM bytes, or runtime reachability.
 
 ## 2027-01-01 — Exercise scene-record bank wrap
 

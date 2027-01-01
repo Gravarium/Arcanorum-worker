@@ -6,7 +6,7 @@
 
 `$80:E566` liest für jeden Listeneintrag ein Byte, addiert `$60` mit 8-Bit-Arithmetik und führt `JSR ($E59E,X)` aus. Damit rotiert der Tabellenoffset bei `$100` zurück zum Anfang. Für gerade Eingabebytes `$00..$FE` ergeben sich 128 16-Bit-Handlerzeiger, 103 verschiedene Ziele. Das Tool [`field_condition_dispatch_table.py`](../tools/field_condition_dispatch_table.py) rekonstruiert alle Zeilen direkt aus `recomp/program/usa.asm`.
 
-Die drei C-Routen, die `TestConditionList` derzeit explizit erkennt, sind bestätigt in der Tabelle:
+Der Join mit `enum EventOpcodeHandler` in `event_script_internal.h` löst 100 der 103 eindeutigen Tabellenziele auf Namen auf. Die übrigen drei Ziele sind die Condition-Unterhandler, die `TestConditionList` direkt erkennt:
 
 | Listeneintrag | Tabellenoffset | Handlerziel | C-Route |
 | ---: | ---: | --- | --- |
@@ -14,11 +14,12 @@ Die drei C-Routen, die `TestConditionList` derzeit explizit erkennt, sind bestä
 | `$A2` | `$02` | `$80:E458` | Cells-in-Area |
 | `$A4` | `$04` | `$80:CD88` | Objects-in-Area |
 
-Die übrigen 125 geraden Eingabebytes führen im rekonstruierten Dispatcher zum jeweiligen nativen Ziel-Handoff. Das ist kein Nachweis, dass alle 128 Werte in den authored Eventlisten vorkommen. Der Tabellenbereich enthält außerdem viele Ziele in Handlerfamilien, nicht nur je einen Zeiger pro semantischer Condition.
+Damit sind alle 103 eindeutigen Ziele abgedeckt: 100 stimmen mit je einem benannten Event-Opcode-Handler im Enum überein; drei werden als Condition-Unterhandler direkt ausgeführt. Die übrigen 125 Eingabebytes führen im rekonstruierten Dispatcher zum jeweiligen nativen Ziel-Handoff, wobei jedes Ziel nun einen Namen im Enum hat. Beispiele: `$00/$02 -> EVENT_OP_END`, `$04 -> EVENT_OP_SET_VARIABLE_VALUE` und `$F6 -> EVENT_OP_OBJECT_BIT_BY_RESULT`. Die Zuordnung belegt Zieladressen im Listing und Namen im Source, aber noch keine authored Verwendung dieser Bytes in einer Retail-Conditionliste.
 
 ## Belegte Grenzen
 
 - Bestätigt durch Listing: Addition `$60`, 8-Bit-Überlauf, indirekter JSR über `$E59E`, die 128 Zeilen für gerade Selectorbytes und die drei passenden Zieladressen.
+- Bestätigt durch Source und Listing-Join: 100 Tabellenziele entsprechen benannten `EVENT_OP_*`-Konstanten; drei weitere Ziele sind die direkt behandelten `$E15A/$E458/$CD88`-Condition-Unterhandler. Der Join findet kein unbenanntes Ziel.
 - Bestätigt durch C-Source: nur `$E15A`, `$E458` und `$CD88` werden in diesem Dispatcher intern behandelt; andere Ziele werden als Handoff ausgegeben.
 - Nicht bestätigt: konkrete Selectorbytes in Retail-Eventlisten, Bedeutungen sämtlicher nativer Handler, Nutzbarkeit ungerader Bytes und tatsächliche Karten-/Story-Reichweite.
 - Die Tabelle ersetzt keinen ROM-Bytevergleich. Die exakte Retail-US-ROM ist in dieser Arbeitsumgebung nicht vorhanden.
@@ -29,4 +30,4 @@ Die übrigen 125 geraden Eingabebytes führen im rekonstruierten Dispatcher zum 
 python3 projects/lufia2/tools/field_condition_dispatch_table.py
 ```
 
-Erwartete Zusammenfassung: `128 even selectors, 103 unique targets; 3 route to the three explicit C handlers.`
+Erwartete Zusammenfassung: `128 even selectors, 103 unique targets; 100 targets join to named event handlers, 3 to direct C handlers, 0 unmatched.`
