@@ -3357,3 +3357,8 @@ Added `tools/world_map_encounter_wrap_gate_test.c` for all 256 current step-coun
 ## 2027-01-01 — Exercise special encounter selector arithmetic
 
 Added `tools/world_map_special_encounter_index_test.c` around `$86:9C71` with previous count `$FF` to bypass the bound-100 check. It runs all 256 party-level bytes against scaled RNG values 0–5 (1,536 cases), verifies the `$86:9DC7` synthetic group-table index, kind 3, enabled flag, and then deliberately unwinds at the next encounter child. Formula verified: `random + floor(min(max(level - 30, 0), 18) / 2)`, giving indices 0–14 in this selector. No authored group data or battle execution is claimed.
+
+
+## 2027-01-01 — Verify region encounter selector and empty weights
+
+Added `tools/world_map_region_weight_empty_test.c` with all 65,536 byte-valued tile coordinate pairs. It verifies the actual long read address `$7F:E000 + ((tileY & $FC) << 4) + (tileX >> 2)` and the zero-total-weight exit `$86:9D56`, with no RNG/child dispatch. The focused strict-warning test passes. Tile-list and weight bytes are zeroed synthetic fixtures, so this does not verify authored map/encounter data.
