@@ -107,6 +107,8 @@ Room placement starts from cursor column 1, row 4. Each candidate row offsets by
 
 Room-edge links are queued by `$83:9D39`: the helper writes A at `$7F:E6F1 + cursor`, increments the 16-bit cursor at DP `$2D`, and restores the caller's Y from DP `$2A`. `tools/ancient_cave_room_link_queue_test.c` executes the public helper at cursor offsets `$0000`, `$0001`, `$00FE/$00FF`, `$0100`, and `$01FE/$01FF`; all 14 focused checks pass, including the byte and page transitions plus PB/stack/Y return state. This proves the queue append primitive for synthetic state. It does not establish the caller's maximum queue length, terminator placement, or which generated room pairs reach it.
 
+The `$83:9B62` traversal seeds its worklist from `$7F:E6A9`, checks vertical neighbors for nonzero unvisited cells, appends an index when the vertical neighbor has a different room ID, follows those cells, and sets bit 7 on visited cells. Its horizontal checks only follow a neighbor when the room ID is equal. `tools/ancient_cave_room_cell_link_test.c` executes the actual public traversal for an up-edge mismatch, a down-edge mismatch, and a same-ID right neighbor. All three fixtures pass: each reachable cell gets its visited bit, the vertical mismatch queues the expected cell index, and same-ID horizontal adjacency creates no link. The test does not cover larger multi-room graphs, horizontal room-ID mismatches, queue exhaustion, or generated-floor reachability; those remain open.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit

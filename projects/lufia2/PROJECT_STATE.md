@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Ancient Cave grid follow-up: the actual `$83:9B27` occupied-cell scan passes all 257 possible counts (0–256) and confirms 8-bit wrap from 256 to `$00`. The `$83:9D39` room-link append helper passes 14 checks across byte/page cursor boundaries, confirming the write, 16-bit cursor advance, and Y preservation. The room-rectangle fill helper still passes all 748 valid rectangles. The refreshed aggregate passes 221 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (229 total); the configured `Lufia2Recomp` target builds and `git diff --check` passes.
+Ancient Cave grid follow-up: the actual `$83:9B27` occupied-cell scan passes all 257 possible counts (0–256) and confirms 8-bit wrap from 256 to `$00`. The `$83:9D39` room-link append helper passes 14 checks across byte/page cursor boundaries, confirming the write, 16-bit cursor advance, and Y preservation. The `$83:9B62` traversal passes three source-execution fixtures for up/down cross-room adjacency, same-room horizontal adjacency, visited-bit writes, and queued link indices. The room-rectangle fill helper still passes all 748 valid rectangles. The strict-warning aggregate passes 222 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (230 total); the configured `Lufia2Recomp` target builds and `git diff --check` passes.
 
 ## Current continuation — 2027-01-01
 

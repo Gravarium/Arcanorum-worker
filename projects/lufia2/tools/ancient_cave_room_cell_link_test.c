@@ -1,0 +1,77 @@
+#include "core/cpu_internal.h"
+#include "lufia2/ancient_cave.h"
+#include "cave/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+enum { BUS_SIZE = 1 << 24, START_CELL = 0x55 };
+typedef struct Bus { uint8_t *bytes; } Bus;
+
+static uint8_t Read(void *context, uint32_t address) {
+    Bus *bus = context;
+    return bus->bytes[address & 0x00ffffffu];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    Bus *bus = context;
+    bus->bytes[address & 0x00ffffffu] = value;
+}
+
+static int RunCase(Bus *bus, const Lufia2Memory *memory, unsigned neighbour,
+                   uint8_t neighbour_id, unsigned expect_link,
+                   uint8_t expected_link_cell) {
+    for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell)
+        Write(bus, CAVE_ROOM_GRID_LONG + cell, 0u);
+    for (unsigned cell = 0u; cell < 8u; ++cell)
+        Write(bus, 0x7f0000u + cell, 0u);
+    for (unsigned i = 0u; i < 8u; ++i)
+        Write(bus, 0x7f0000u | (CAVE_LINKS + i), 0xeeu);
+    Write(bus, CAVE_START_COLUMN_LONG, START_CELL);
+    Write(bus, CAVE_ROOM_GRID_LONG + START_CELL, 1u);
+    Write(bus, CAVE_ROOM_GRID_LONG + neighbour, neighbour_id);
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7fu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult result = Lufia2CaveLinkRoomCells(memory, &cpu);
+    const uint16_t link_count = (uint16_t)(Read(bus, 0x2du) |
+                                           ((uint16_t)Read(bus, 0x2eu) << 8));
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x839b72u ||
+        cpu.program_bank != 0x83u || cpu.stack != 0x1ff0u ||
+        Read(bus, CAVE_ROOM_GRID_LONG + START_CELL) != 0x81u ||
+        Read(bus, CAVE_ROOM_GRID_LONG + neighbour) != (uint8_t)(neighbour_id | 0x80u) ||
+        link_count != expect_link ||
+        (expect_link && Read(bus, 0x7f0000u | CAVE_LINKS) != expected_link_cell)) {
+        fprintf(stderr,
+                "cell-link neighbour=$%02X returned flow=%u pc=$%06X start=$%02X next=$%02X count=$%04X\n",
+                neighbour, result.flow, result.pc,
+                Read(bus, CAVE_ROOM_GRID_LONG + START_CELL),
+                Read(bus, CAVE_ROOM_GRID_LONG + neighbour), link_count);
+        return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    unsigned checks = 0u;
+    if (!RunCase(&bus, &memory, 0x45u, 2u, 1u, 0x45u)) goto fail;
+    ++checks;
+    if (!RunCase(&bus, &memory, 0x65u, 2u, 1u, START_CELL)) goto fail;
+    ++checks;
+    if (!RunCase(&bus, &memory, 0x56u, 1u, 0u, 0u)) goto fail;
+    ++checks;
+    printf("ancient cave room-cell linking: %u fixtures passed (up/down cross-room queue edges, same-room adjacency, visited marking)\n",
+           checks);
+    free(bus.bytes);
+    return 0;
+fail:
+    free(bus.bytes);
+    return 1;
+}
