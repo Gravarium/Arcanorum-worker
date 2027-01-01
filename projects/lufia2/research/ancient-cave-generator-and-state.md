@@ -109,6 +109,8 @@ Room-edge links are queued by `$83:9D39`: the helper writes A at `$7F:E6F1 + cur
 
 The `$83:9B62` traversal seeds its worklist from `$7F:E6A9`, checks vertical neighbors for nonzero unvisited cells, appends an index when the vertical neighbor has a different room ID, follows those cells, and sets bit 7 on visited cells. Its horizontal checks only follow a neighbor when the room ID is equal. `tools/ancient_cave_room_cell_link_test.c` executes the actual public traversal for an up-edge mismatch, a down-edge mismatch, and a same-ID right neighbor. All three fixtures pass: each reachable cell gets its visited bit, the vertical mismatch queues the expected cell index, and same-ID horizontal adjacency creates no link. The test does not cover larger multi-room graphs, horizontal room-ID mismatches, queue exhaustion, or generated-floor reachability; those remain open.
 
+`$83:9B18` clears the room grid's high two bits with `AND #$3F` while retaining the low six room-ID bits. `tools/ancient_cave_clear_grid_marks_test.c` executes the actual helper on all 256 possible byte values, one per grid cell; all 256 checks pass and confirm the mask across the complete grid. This establishes the clear operation only, not which caller phase invokes it for authored/generated floors.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit

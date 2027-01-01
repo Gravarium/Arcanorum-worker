@@ -3558,3 +3558,7 @@ Added `tools/ancient_cave_room_link_queue_test.c` for the actual `$83:9D39` appe
 ## Ancient Cave room-cell link traversal
 
 Added `tools/ancient_cave_room_cell_link_test.c` for actual `$83:9B62`. Three source-execution fixtures cover an up-neighbor room-ID mismatch, a down-neighbor mismatch, and a same-ID horizontal neighbor. They confirm vertical edge indices are appended for the two mismatches, reachable cells receive bit 7, and same-ID horizontal adjacency is followed without an appended link. Queue capacity/exhaustion, horizontal mismatches, larger generated graphs and retail reachability remain unverified. The strict-warning aggregate passes 222 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (230 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
+
+## Ancient Cave clear grid marks
+
+Added `tools/ancient_cave_clear_grid_marks_test.c` around actual `$83:9B18`. It places all 256 byte values into the 256 grid cells and verifies the helper applies `AND #$3F` everywhere: the six-bit room ID remains and visited/corridor bits 6/7 are cleared. All 256 cell checks pass with caller PB/stack preserved. This confirms the helper's mask, not its caller timing or authored room distribution. The full strict-warning aggregate passes 223 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (231 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
