@@ -3377,3 +3377,7 @@ Expanded `tools/world_map_region_weighted_choice_test.c` so `$86:9D37` dispatche
 ## 2027-01-01 — Exhaust world weighted-choice RNG word inputs
 
 Extended `tools/world_map_region_weighted_choice_test.c` to sweep every 16-bit raw RNG word for a five-entry synthetic weight row totaling 1275. Each case executes actual `$86:9E3B`, actual `$86:A52F`, the modeled SNES multiplier registers, and the weighted group-selection path; the scaled choice and selected group are checked. All 65,536 raw words pass in addition to the 18 selected boundary/sparse cases. This establishes the input-to-selector mapping for this synthetic total only, not the authored table or RNG-state sequence.
+
+## 2027-01-01 — Recheck host INI and console-reset boundaries
+
+Reran the actual-source Lufia INI reader harness (70 checks), Lufia INI writer harness (5 checks), generic host config round-trip test, and `ResetConsole` harness (8 checks). All passed. This reconfirms parser/default and writer behavior plus the synthetic reset caller's SRAM-preservation and failure branches; it still does not decode corrupted runner snapshots, inject filesystem write failures, or compare live host files.
