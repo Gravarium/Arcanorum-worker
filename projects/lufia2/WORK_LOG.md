@@ -3372,3 +3372,8 @@ Added `tools/world_map_region_weighted_choice_test.c` with 18 synthetic weight/c
 ## 2027-01-01 — Exercise world weighted choice through actual scaled RNG helper
 
 Expanded `tools/world_map_region_weighted_choice_test.c` so `$86:9D37` dispatches the actual `$86:9E3B` scaled-word helper, which in turn calls actual `$86:A52F` 16×16 multiplication. The fixture models the SNES 8×8 multiplier registers and supplies controlled raw RNG bytes; all 18 requested selector values are reproduced by the real helper composition. Strict-warning focused compile/run passes. This strengthens the synthetic arithmetic path only; the RNG algorithm is controlled and authored weights remain unavailable.
+
+
+## 2027-01-01 — Exhaust world weighted-choice RNG word inputs
+
+Extended `tools/world_map_region_weighted_choice_test.c` to sweep every 16-bit raw RNG word for a five-entry synthetic weight row totaling 1275. Each case executes actual `$86:9E3B`, actual `$86:A52F`, the modeled SNES multiplier registers, and the weighted group-selection path; the scaled choice and selected group are checked. All 65,536 raw words pass in addition to the 18 selected boundary/sparse cases. This establishes the input-to-selector mapping for this synthetic total only, not the authored table or RNG-state sequence.

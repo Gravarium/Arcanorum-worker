@@ -131,12 +131,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return child->bad ? 0u : 1u;
 }
 
-static int RunCase(Bus *bus, const Lufia2Memory *memory,
-                   const uint8_t weights[5], uint16_t choice,
-                   uint8_t tile_class) {
+static int RunRawCase(Bus *bus, const Lufia2Memory *memory,
+                      const uint8_t weights[5], uint16_t raw,
+                      uint8_t tile_class) {
     uint16_t total = 0u;
     for (unsigned i = 0u; i < 5u; ++i) total = (uint16_t)(total + weights[i]);
-    if (total == 0u || choice >= total) return 0;
+    if (total == 0u) return 0;
+    const uint16_t choice = (uint16_t)(((uint32_t)raw * total) >> 16);
     SetWeights(bus, weights);
     bus->bytes[PREVIOUS_STEP] = 0xffu;
     bus->bytes[STEP_COUNT] = 0x32u;
@@ -145,10 +146,6 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     bus->bytes[TILE_Y] = 0u;
     bus->bytes[TILE_Y + 1u] = 0u;
     bus->bytes[SPECIAL_ENCOUNTERS] = 0u;
-    const uint16_t raw = choice == 0u ? 0u :
-        (uint16_t)(((uint32_t)choice * 0x10000u + total - 1u) / total);
-    const uint16_t scaled = (uint16_t)(((uint32_t)raw * total) >> 16);
-    if (scaled != choice) return 0;
     ChildState child = {memory, raw, total, tile_class,
                         0u, 0u, 0u, 0u, 0u, 0u};
     bus->multiplier_a = 0u;
@@ -187,6 +184,18 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     return ok;
 }
 
+static int RunCase(Bus *bus, const Lufia2Memory *memory,
+                   const uint8_t weights[5], uint16_t choice,
+                   uint8_t tile_class) {
+    uint16_t total = 0u;
+    for (unsigned i = 0u; i < 5u; ++i) total = (uint16_t)(total + weights[i]);
+    if (total == 0u || choice >= total) return 0;
+    const uint16_t raw = choice == 0u ? 0u :
+        (uint16_t)(((uint32_t)choice * 0x10000u + total - 1u) / total);
+    return (uint16_t)(((uint32_t)raw * total) >> 16) == choice &&
+        RunRawCase(bus, memory, weights, raw, tile_class);
+}
+
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -207,12 +216,19 @@ int main(void) {
     for (unsigned i = 0u; i < sizeof(boundaries) / sizeof(boundaries[0]); ++i)
         passed += (unsigned)RunCase(&bus, &memory, max_weights, boundaries[i],
                                     (i & 1u) ? 0x11u : 0x10u);
-    free(bus.bytes);
-    if (passed != 18u) {
-        fprintf(stderr, "world-map weighted choice checks: %u/18 passed\n", passed);
+    unsigned exhaustive = 0u;
+    for (uint32_t raw = 0u; raw <= 0xffffu; ++raw)
+        exhaustive += (unsigned)RunRawCase(&bus, &memory, max_weights,
+                                            (uint16_t)raw,
+                                            (raw & 1u) ? 0x11u : 0x10u);
+    if (passed != 18u || exhaustive != 65536u) {
+        free(bus.bytes);
+        fprintf(stderr, "world-map weighted choice checks: %u/18 selected, %u/65536 raw\n",
+                passed, exhaustive);
         return 1;
     }
-    printf("world-map weighted encounter choice checks: %u passed (sparse, zero-slot, and 16-bit boundaries)\n",
-           passed);
+    printf("world-map weighted encounter choice checks: %u selected + %u exhaustive raw words passed\n",
+           passed, exhaustive);
+    free(bus.bytes);
     return 0;
 }
