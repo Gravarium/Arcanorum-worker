@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Classify compact menu-selection LLE context
+
+Compared `$83:B82F` (`Lufia2FieldRefreshMenuSelection`) across the active manifest, function metadata, C width guard, source caller wrappers, and listing-derived image. The only emitted node is `M1X1`; metadata and the area-transition wrapper specify `M1X0`, while the menu caller has M1X0 metadata but no X-width guard in its C wrapper. `$83:B845` is the listing-derived BRK site. Exact retail bytes and X8 reachability remain open, so the report classifies the evidence without changing CFG or gameplay behavior.
+
 ## 2027-01-01 — Trace field scene-graphics resource routing
 
 Added the scene-graphics resource-routing report for normal/Cave list and tileset/palette selection plus the two auxiliary-resource nibble paths. Added a direct-source harness around static `IndexSceneRecords`: count 1 writes one offset/header and a terminator; masked count 0 wraps through 256 iterations and writes the post-array terminator into the neighboring WRAM header region. Focused runner passes both cases. Rebuilt the cached host port successfully; the full strict C aggregate passes 254 direct + 9 dedicated + 1 resource-codec smoke (264 total), and Python discovery passes 51 tests. The unusual count-0 result is source behavior with synthetic records; authored use and retail parity remain unknown.

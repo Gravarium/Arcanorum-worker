@@ -1,5 +1,9 @@
 # Project state
 
+## Current continuation — 2027-01-01
+
+Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefreshMenuSelection`) against its metadata, semantic C width guard, source callers, and generated listing image. The manifest has an M1X1 variant while function metadata and the area-transition caller wrapper specify M1X0; the C routine hands off on X8, and the listing-derived image has BRK at `$83:B845`. The other enumerated source caller is the menu routine, whose metadata entry is M1X0 but whose C wrapper does not guard X width. This is not enough to declare the X8 context unreachable or validate retail bytes, so no analyzer bound or behavior change was applied. Added the evidence boundary to [native coverage inventory](research/native-coverage-inventory.md). No tests or build were needed for this documentation-only pass.
+
 ## Current validation — 2027-01-01
 
 Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **255 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (265 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
