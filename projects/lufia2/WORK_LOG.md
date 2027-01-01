@@ -3824,3 +3824,7 @@ Extended `event_copy_block_operand_sequence_test.c` so the actual `UPDATE_OBJECT
 Corrected the prior “16-bit endpoint subtraction” wording in the event-object-area report. The actual context gate requires M=8, and Width/Height are adjacent one-byte fields. A first full-run attempt caught a harness API typo (`cpu.a` versus `cpu.accumulator`); after fixing it, the focused strict C11 harness passes ordinary, equal, and wrapped endpoint cases. The complete aggregate is now rerunning with the new harness included.
 
 The corrected event-area arithmetic harness passes in the complete strict-warning aggregate: 254 direct C harnesses + 8 dedicated runners + 1 resource-codec smoke program (263 total). Updated the report to state that Width/Height are byte fields, subtraction wraps modulo 256, and inclusive/exclusive authored bounds remain unknown.
+
+Expanded `field_event_area_arithmetic_test.c` to exercise every non-`$FB` event-point selector `$E0-$FF` and the special `$FB` current-slot path. The `$FB` fixture uses coordinate `$FF`, showing start+1 wraps but the 8-bit extent remains `$01`. Source tracing also identifies `$60-$DF` event-list lookup and `<$60` position lookup branches; the latter only writes start X/Y in the area resolver, leaving endpoint direct-page inputs for the caller-context analysis. List and below-$60 paths remain untested.
+
+The expanded all-selector/event-slot harness passes focused strict C11 compilation. The complete strict-warning aggregate passes: 254 direct + 8 dedicated + 1 resource-codec smoke program (263 total).
