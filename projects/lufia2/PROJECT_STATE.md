@@ -34,6 +34,10 @@ Completed the direct caller join for active Capsule-stat refresh. Every mapped p
 
 ## Current continuation — 2027-01-01
 
+Rebuilt the cached native analyzer with temporary diagnostics and reran it against the existing listing-derived USA binary, effective CFG and identical 34 roots. The output exactly reproduces the 1,552-node manifest and locates the two no-successor calls inside `$81:895E`: `JSR ($8C5C,X)` at `$81:8AA4` and `$81:8B15`. Each site has 136 static dispatch candidates; the analyzer reports eleven unknown-callee-exit candidates at each site (`$81:8C5A` self-loop and the ten unjoined effect targets already listed in the battle-effect opcode report). This resolves the active listing-derived analyzer cause: the indirect effect-handler call continuation is not proven across those targets. Exact retail ROM identity and runtime reachability remain unverified. Documented the callsite and evidence boundary in [native coverage inventory](research/native-coverage-inventory.md). Diagnostic build changes and generated manifests are under ignored build output; no tracked analyzer or gameplay source changed.
+
+## Current continuation — 2027-01-01
+
 Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
 
 ## Current continuation — 2027-01-01
