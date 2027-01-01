@@ -27,6 +27,31 @@ static uint16_t Read16(const Bus *bus, uint32_t address) {
                       ((uint16_t)bus->bytes[(address + 1u) & 0x00ffffffu] << 8));
 }
 
+static void Write16(Bus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[address & 0x00ffffffu] = (uint8_t)value;
+    bus->bytes[(address + 1u) & 0x00ffffffu] = (uint8_t)(value >> 8);
+}
+
+typedef struct MetatileTrace {
+    const Lufia2Memory *memory;
+    unsigned calls;
+    uint16_t tile_address;
+    uint16_t attributes;
+    uint8_t accumulator_is_8_bit;
+} MetatileTrace;
+
+static uint8_t CopyMetatile(void *context, Lufia2CpuState *cpu,
+                            uint32_t target, uint32_t site, uint8_t frame) {
+    MetatileTrace *trace = context;
+    if (target != 0x80f35bu || site != 0x80f14au || frame != 2u) return 0u;
+    trace->calls++;
+    trace->tile_address = cpu->x;
+    trace->attributes = cpu->accumulator;
+    trace->accumulator_is_8_bit = cpu->accumulator_is_8_bit;
+    SimulateRtsFrame(trace->memory, cpu);
+    return 1u;
+}
+
 static uint8_t LoadTileset(void *context, Lufia2CpuState *cpu,
                            uint32_t target, uint32_t site, uint8_t frame) {
     Bus *bus = context;
@@ -110,6 +135,44 @@ int main(void) {
         }
     }
 
+    const uint16_t map_cell_index = 0x0100u;
+    Write16(&bus, WRAM_FIELD_METATILE_BASE, 0x2000u);
+    Write16(&bus, 0x7f0000u + map_cell_index, 0x0005u);
+    Write16(&bus, 0x7f0000u + 0x2028u, 0xc405u);
+    bus.bytes[0xa3u] = 1u;
+    bus.bytes[0xa4u] = 0u;
+    bus.bytes[0xa5u] = 1u;
+    bus.bytes[0xa6u] = 0u;
+    bus.bytes[0x5au] = 0u;
+    bus.bytes[0x5bu] = 0u;
+    Write16(&bus, 0x63u, 0x0020u);
+    bus.bytes[0x98u] = 0u;
+    bus.bytes[0x99u] = 0u;
+    Lufia2CpuState metatile_cpu = {0};
+    metatile_cpu.program_bank = 0x80u;
+    metatile_cpu.data_bank = 0x80u;
+    metatile_cpu.stack = 0x1ff0u;
+    metatile_cpu.accumulator_is_8_bit = 0u;
+    metatile_cpu.index_is_8_bit = 0u;
+    metatile_cpu.x = map_cell_index;
+    MetatileTrace trace = {&memory, 0u, 0u, 0u, 0u};
+    unsigned metatiles_copied = 0u;
+    const Lufia2ExecutionResult copied = AssembleCopyMetatiles(
+        &memory, &metatile_cpu, CopyMetatile, &trace, &metatiles_copied);
+    if (copied.flow != LUFIA2_EXECUTION_RETURNED || trace.calls != 1u ||
+        trace.tile_address != 0x2028u || trace.attributes != 0xc405u ||
+        trace.accumulator_is_8_bit != 0u || Read16(&bus, 0x98u) != 0xc405u ||
+        metatiles_copied != 1u || metatile_cpu.x != 0x0122u ||
+        metatile_cpu.stack != 0x1ff0u) {
+        fprintf(stderr, "FAIL one metatile copy: flow=%u calls=%u tile=%04x "
+                "attr=%04x DPattr=%04x copied=%u X=%04x S=%04x\n",
+                copied.flow, trace.calls, trace.tile_address, trace.attributes,
+                Read16(&bus, 0x98u), metatiles_copied, metatile_cpu.x,
+                metatile_cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
     cpu.data_bank = 0x80u;
@@ -167,6 +230,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 11 passed (five sprite shapes, tile-flag gate, sentinel, non-graphics 10-byte skip)");
+    puts("scene object-list checks: 12 passed (five sprite shapes, tile-flag gate, one metatile copy, sentinel/skip)");
     return 0;
 }

@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Extended the object-list harness with one actual `AssembleCopyMetatiles` call. Synthetic map word `$0005`, metatile base `$2000`, and first metatile word `$C405` produce source `$7F:2028`, child `$80:F35B` sees X=`$2028`/A=`$C405`, and the 1×1 loop advances the cell index by two plus row stride. This agrees with `field_cell_view.c`'s 8-byte metatile stride. All 12 object-list checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
+
+## Current continuation — 2027-01-01
+
 Extended `field_scene_graphics_object_list_test.c` to eleven checks. Five call `AssembleReadRecord` for width/height shape values including byte-underflow cases, verify the shape index `(height-1) | (2*(width-1))`, dimensions and sprite-count table lookup. Four directly exercise tile-use flag masks `$0C/$08`; two full list paths verify tileset load/DMA, direct `$FF` termination, and 10-byte non-graphics skip to `$80:F1EE`, with DBR/stack restoration. The full aggregate passes 258 direct harnesses + 11 dedicated runners + 1 resource-codec smoke (270 programs). Graphics-positive assembly remains open.
 
 ## Current continuation — 2027-01-01
