@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Refresh build and aggregate validation
+
+Rebuilt the cached host PC port with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `run_synthetic_c_harnesses.py` passed all 254 direct harnesses, 8 dedicated runners, and the resource-codec smoke program (263 C programs total). Python `unittest` discovery passed all 51 tests. These are source/synthetic checks; this run did not execute a ROM-backed game.
+
 ## 2027-01-01 — Inventory field-condition indirect targets
 
 Corrected the table-index model after matching the instruction order: `$60` is added to the loaded list byte in A, then the saved caller X is restored and used by `JSR ($E59E,X)`. The actual C callsites set X to `$00/$02/$04` for the leader/cell/object list families. The tool and regression now distinguish all 128 static even table slots from those three source-confirmed indices. The 103 unique targets still fully join: 100 named `EVENT_OP_*` destinations, each present in a C routing group, and three direct condition handlers. This correction does not establish reachability of the other slots or authored retail data.

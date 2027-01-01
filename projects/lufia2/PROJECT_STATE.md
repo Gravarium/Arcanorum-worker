@@ -1,5 +1,9 @@
 # Project state
 
+## Current validation — 2027-01-01
+
+Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. The strict synthetic C aggregate passes **254 direct harnesses + 8 dedicated runners + 1 resource-codec smoke (263 programs)**. Python unittest discovery passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate includes exhaustive numeric fixtures, so allow roughly a minute for completion.
+
 ## Current continuation — 2027-01-01
 
 Corrected the `$80:E59E` indirect-table index interpretation against the call sequence. The list byte plus `$60` is left in A; X is restored from saved DP `$8B` and selects the table pointer. Existing C callsites save X=`$00/$02/$04` for leader/cell/object lists, and the listing targets at those slots are `$E15A/$E458/$CD88`. The tool now reports all 128 even pointer slots separately from these three source-confirmed indices. Its 100 named opcode destinations plus three direct condition handlers still account for all 103 unique targets; named destinations all join to an existing C routing group. The full listing census does not prove the remaining slots are reached. See [the report](research/field-condition-indirect-table.md) and [tool](tools/field_condition_dispatch_table.py). Retail ROM comparison and authored reachability remain open.
