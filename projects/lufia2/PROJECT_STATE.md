@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `field_scene_graphics_selectors_test.c` for the actual `$80:EF8E` tileset/palette selector helpers. Four strict-warning cases pass: normal and Cave tileset selection, normal palette index conversion, and Cave palette source plus `$30`-byte skip. The fixture confirms source-level routing only; authored table values and rendered output remain unknown. The full aggregate now passes 258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs).
+
+## Current continuation — 2027-01-01
+
 Added `battle_vram_queue_slot_test.c` for the actual `$85:ECDB` queue search. The strict-warning harness passes four cases: free first row, free last row at offset 90, full 16-row queue handing off at `$85:ECEE` with Y=96, and X8 rejection before bus reads. Authored queue pressure and NMI timing remain unknown.
 
 ## Current continuation — 2027-01-01
@@ -38,7 +42,7 @@ Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefre
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **258 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (268 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
+Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
 
 ## Current continuation — 2027-01-01
 

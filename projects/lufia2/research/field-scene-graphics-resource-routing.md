@@ -23,6 +23,8 @@ Die genaue Semantik der beiden Headerbytes bleibt ohne Bank-`$A1`-Payload offen.
 
 `ScenePickPalette` verwendet bei normalen Maps den Index aus `$CF:FA08`, zieht eins ab, verdoppelt ihn und liest ein Wort aus `$CF:FAFA` als Palettenquelle. Bei Cave-Maps setzt der Code den Palette-Skip auf `$30` Bytes und übernimmt `WRAM_CAVE_PALETTE_SOURCE` (`$7E:E69F`). Die nachfolgende Palette-Load-Routine konsumiert diese Quelle; konkrete Farben und Einträge sind unbekannt.
 
+[`field_scene_graphics_selectors_test.c`](../tools/field_scene_graphics_selectors_test.c) führt die tatsächlichen Selector-Funktionen mit synthetischen Tabellenwerten aus. Vier Fälle bestätigen die normale Tileset-Basisaddition, direkte Cave-Tileset-Übernahme, normalen Palette-Index (`index-1`, dann Wortindex) und Cave-Palettequelle samt `$30`-Byte-Skip. Das prüft die Quellarithmetik und M-Breiten-Rückgabe, nicht vorhandene Retailtabellen oder sichtbare Ausgabe.
+
 ## Zusatzressourcen
 
 Für normale Maps prüft `LoadAuxiliaryGraphics` zunächst die Map-Tabelle `$CF:F90E`. Ein Nullbyte überspringt die Map-Zusatzressource. Sonst wird der Wert verdoppelt und als Byteoffset in `$CF:F9FE` verwendet. Von dort lädt der Code zwei aufeinanderfolgende Bytes (`table+offset`, `table+offset+1`) in Direct Page `$28/$29`.
@@ -37,5 +39,6 @@ Alle oben genannten Basen, Registerwrites und Branches sind Source-Fakten. Ob di
 
 - `lib/lufia2-decomp/src/field/field_scene_graphics.c`: `IndexSceneRecords`, `LoadTilesetAndObjects`, `LoadMapAuxiliaryResource`, `LoadAuxiliaryTiles`, `LoadAuxiliaryGraphics`, `SceneSelectTileset`, `ScenePickPalette`, `Lufia2FieldLoadSceneGraphics`.
 - `lib/lufia2-decomp/src/system/wram.h`: WRAM-Adressen für Scene-Record-Pointer/Header, Cave-Listenpointer, Cave-Tileset/Palette und Auxiliary-Offsets.
-- [`field_scene_graphics_index_test.c`](../tools/field_scene_graphics_index_test.c) und [`run_field_scene_graphics_index_test.py`](../tools/run_field_scene_graphics_index_test.py): synthetic execution of the actual static indexer.
+- [`field_scene_graphics_index_test.c`](../tools/field_scene_graphics_index_test.c) and [`run_field_scene_graphics_index_test.py`](../tools/run_field_scene_graphics_index_test.py): synthetic execution of the actual static indexer.
+- [`field_scene_graphics_selectors_test.c`](../tools/field_scene_graphics_selectors_test.c): four synthetic executions of the actual normal/Cave tileset and palette selectors.
 - Diese Analyse belegt keine ROM-Bytes. Der Code-CFG-Manifest markiert `$80:EF8E` in einem M/X-Kontext als LLE-only wegen BRK/structural-poison; das ist eine native CFG-Einstufung und keine Bestätigung, dass das Szenengrafikladen im Spiel mit BRK endet.

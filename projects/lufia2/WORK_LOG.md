@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise scene-graphics selectors
+
+Added a strict-warning harness for the actual `$80:EF8E` normal/Cave tileset and palette selectors. Four synthetic cases pass, including the normal palette's decrement-and-word-index operation and the Cave `$30`-byte skip. The complete C aggregate passes 258 direct harnesses, 10 dedicated runners and one resource-codec smoke (269 programs). Exact authored table values and rendered graphics remain unknown without the retail ROM.
+
 ## 2027-01-01 — Exercise battle VRAM queue bounds
 
 Added a strict-warning harness around `$85:ECDB`. It verifies first and last free-row selection, full 16-row handoff at `$85:ECEE` with Y advanced to 96, and the X8 guard before bus access. The focused four-case run passes. Authored queue pressure and battle NMI timing remain unverified.
