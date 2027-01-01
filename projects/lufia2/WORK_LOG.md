@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise complete object graphics routine
+
+Added one complete synthetic `AssembleObjectGraphics` route with four stubbed child seams. The 1×1 record calls sprite allocation, VRAM allocation, source-position resolution and metatile copy in order, then returns `$80:F1E0` after two-plane DMA setup. Fixture results are slot allocation 2, VRAM base `$6000`, palette 1, plane source `$D010`, destination `$6100` and length `$10`; DBR/stack restore is checked. The harness proves source orchestration, not real child behavior or visible graphics.
+
 ## 2027-01-01 — Check object layer and row stride
 
 Added two actual `AssembleLocateSource` cases for the object record layer bit. At synthetic record offset `$40`, width 3 and field section width 20, flag-clear selects cell base `$1000`, flag-set selects `$0800`, and both calculate byte stride `$22` and clear the tile-attribute scratch. These are source-model fixtures; authored layer-flag values remain unknown.

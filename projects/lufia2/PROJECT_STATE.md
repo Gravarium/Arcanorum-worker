@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added one full `AssembleObjectGraphics` fixture with stubbed children `$83:AB7C/$83:ABE9/$83:F9EE/$80:F35B`. It validates call order/frames, one copied metatile, slot allocation 2, VRAM base `$6000`, palette 1 and final two-plane DMA registers (source `$D010`, destination `$6100`, length `$10`). It returns `$80:F1E0` with DBR/stack restored. This is orchestration evidence only; allocator child semantics and retail pixel output remain unverified. All 16 object-list checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
+
+## Current continuation — 2027-01-01
+
 Added two `AssembleLocateSource` cases to the object harness. With record offset `$40`, object width 3 and section width 20, flag clear chooses layer-cell base at table index 2 (`$1000`) and flag set chooses index 0 (`$0800`); both compute stride `$22` and clear the tile-attribute scratch. The fixture seeds the absolute-width operand through the bank-$7E window and the layer bases through their long WRAM addresses. All 15 object-list checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
 
 ## Current continuation — 2027-01-01

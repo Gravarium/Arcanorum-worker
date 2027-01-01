@@ -42,6 +42,14 @@ typedef struct MetatileTrace {
     uint8_t accumulator_is_8_bit;
 } MetatileTrace;
 
+typedef struct AssemblyTrace {
+    const Lufia2Memory *memory;
+    unsigned calls;
+    uint32_t targets[4];
+    uint32_t sites[4];
+    uint8_t frames[4];
+} AssemblyTrace;
+
 static uint8_t CopyMetatile(void *context, Lufia2CpuState *cpu,
                             uint32_t target, uint32_t site, uint8_t frame) {
     MetatileTrace *trace = context;
@@ -53,6 +61,40 @@ static uint8_t CopyMetatile(void *context, Lufia2CpuState *cpu,
     trace->attribute_words[trace->calls - 1u] = cpu->accumulator;
     trace->accumulator_is_8_bit = cpu->accumulator_is_8_bit;
     SimulateRtsFrame(trace->memory, cpu);
+    return 1u;
+}
+
+static uint8_t AssembleChild(void *context, Lufia2CpuState *cpu,
+                             uint32_t target, uint32_t site, uint8_t frame) {
+    AssemblyTrace *trace = context;
+    const unsigned call = trace->calls++;
+    if (call >= 4u) return 0u;
+    trace->targets[call] = target;
+    trace->sites[call] = site;
+    trace->frames[call] = frame;
+    switch (target) {
+        case 0x83ab7cu:
+            LoadA8(cpu, 2u);
+            cpu->accumulator_is_8_bit = 1u;
+            break;
+        case 0x83abe9u:
+            LoadA16(cpu, 0x6000u);
+            cpu->accumulator_is_8_bit = 0u;
+            break;
+        case 0x83f9eeu:
+            LoadA8(cpu, 0u);
+            cpu->accumulator_is_8_bit = 1u;
+            cpu->x = 0x0100u;
+            cpu->y = 0u;
+            break;
+        case 0x80f35bu:
+            LoadA16(cpu, cpu->accumulator);
+            cpu->accumulator_is_8_bit = 0u;
+            break;
+        default: return 0u;
+    }
+    if (frame == 3u) SimulateRtlFrame(trace->memory, cpu);
+    else SimulateRtsFrame(trace->memory, cpu);
     return 1u;
 }
 
@@ -259,6 +301,67 @@ int main(void) {
         }
     }
 
+    bus.bytes[0x7ef000u] = 1u;
+    bus.bytes[0x7ef001u] = 0u;
+    bus.bytes[0x7ef002u] = 0u;
+    bus.bytes[0x7ef003u] = 0u;
+    bus.bytes[0x7ef004u] = 1u;
+    bus.bytes[0x7ef005u] = 1u;
+    bus.bytes[0x7ef007u] = 0x0cu;
+    bus.bytes[0x7ef008u] = 0u;
+    bus.bytes[OBJECT_SPRITE_SLOT_COUNTS] = 2u;
+    Write16(&bus, OBJECT_TILE_SHAPE_WORDS, 0x0010u);
+    Write16(&bus, OBJECT_PLANE_SIZES, 0x0010u);
+    Write16(&bus, WRAM_FIELD_LAYER_CELL_BASE, 0x0800u);
+    Write16(&bus, WRAM_FIELD_LAYER_CELL_BASE + 2u, 0x1000u);
+    Write16(&bus, WRAM_FIELD_METATILE_BASE, 0x2000u);
+    Write16(&bus, WRAM_FIELD_SECTION_WIDTH, 20u);
+    Write16(&bus, 0x7f0000u + 0x1100u, 5u);
+    Write16(&bus, 0x7f0000u + 0x2028u, 0x0405u);
+    Lufia2CpuState assembly_cpu = {0};
+    assembly_cpu.program_bank = 0x80u;
+    assembly_cpu.data_bank = 0x7eu;
+    assembly_cpu.stack = 0x1ff0u;
+    assembly_cpu.accumulator_is_8_bit = 1u;
+    assembly_cpu.index_is_8_bit = 0u;
+    AssemblyTrace assembly = {0};
+    assembly.memory = &memory;
+    metatiles_copied = 0u;
+    const Lufia2ExecutionResult assembled = AssembleObjectGraphics(
+        &memory, &assembly_cpu, AssembleChild, &assembly, &metatiles_copied);
+    if (assembled.flow != LUFIA2_EXECUTION_RETURNED || assembled.pc != 0x80f1e0u ||
+        assembly.calls != 4u || metatiles_copied != 1u ||
+        assembly.targets[0] != 0x83ab7cu || assembly.targets[1] != 0x83abe9u ||
+        assembly.targets[2] != 0x83f9eeu || assembly.targets[3] != 0x80f35bu ||
+        assembly.sites[0] != 0x80f0d4u || assembly.sites[1] != 0x80f0e3u ||
+        assembly.sites[2] != 0x80f105u || assembly.sites[3] != 0x80f14au ||
+        assembly.frames[0] != 3u || assembly.frames[1] != 3u ||
+        assembly.frames[2] != 3u || assembly.frames[3] != 2u ||
+        bus.bytes[WRAM_FIELD_OBJECT_SPRITE_ALLOCATION + 1u] != 2u ||
+        bus.bytes[WRAM_FIELD_OBJECT_GRAPHICS_PALETTE + 1u] != 1u ||
+        Read16(&bus, 0x54u) != 0x0010u || Read16(&bus, 0x8du) != 0x6000u ||
+        Read16(&bus, SNES_VMADDL) != 0x6100u ||
+        Read16(&bus, SNES_A1TL(0)) != 0xd010u ||
+        Read16(&bus, SNES_DASL(0)) != 0x0010u ||
+        bus.bytes[SNES_A1B(0)] != 0x7eu ||
+        bus.bytes[SNES_BBAD(0)] != VRAM_DATA_PORT ||
+        bus.bytes[SNES_DMAP(0)] != DMA_WORD_PAIR ||
+        bus.bytes[SNES_MDMAEN] != DMA_CHANNEL_0 ||
+        assembly_cpu.stack != 0x1ff0u || assembly_cpu.data_bank != 0x7eu) {
+        fprintf(stderr, "FAIL full object graphics: flow=%u pc=%06x calls=%u "
+                "tiles=%u slotalloc=%02x palette=%02x resource=%04x vram=%04x "
+                "source=%04x dma=%04x DB=%02x S=%04x\n", assembled.flow,
+                assembled.pc, assembly.calls, metatiles_copied,
+                bus.bytes[WRAM_FIELD_OBJECT_SPRITE_ALLOCATION + 1u],
+                bus.bytes[WRAM_FIELD_OBJECT_GRAPHICS_PALETTE + 1u],
+                Read16(&bus, 0x54u), Read16(&bus, 0x8du),
+                Read16(&bus, SNES_A1TL(0)), Read16(&bus, SNES_DASL(0)),
+                assembly_cpu.data_bank,
+                assembly_cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
     cpu.data_bank = 0x80u;
@@ -316,6 +419,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 15 passed (five sprite shapes, both layer starts, tile-flag gate, 1x1/2x2 copies, sentinel/skip)");
+    puts("scene object-list checks: 16 passed (shape/layers, flags, 1x1/2x2 copy, full object pipeline, sentinel/skip)");
     return 0;
 }
