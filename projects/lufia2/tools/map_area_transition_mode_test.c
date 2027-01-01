@@ -152,10 +152,25 @@ int main(void) {
                                          expected_parameters);
         }
     }
-    if (checks != 4120u) {
-        fprintf(stderr, "area transition modes: %u/4120 passed\n", checks);
+    for (unsigned map_id = 0u; map_id < 256u; ++map_id) {
+        char label[40];
+        const uint8_t reload = map_id == 0xf0u ? 2u : 6u;
+        (void)snprintf(label, sizeof(label), "map-id-%02X-no-override", map_id);
+        checks += (unsigned)run_case(label, (uint8_t)map_id, 0u, 0x02u,
+                                     0xffu, 0u, 0u, 0u, 0u,
+                                     (uint8_t)map_id, reload, 0x02u);
+    }
+    for (unsigned map_override = 0u; map_override < 0xffu; ++map_override) {
+        char label[40];
+        (void)snprintf(label, sizeof(label), "map-override-%02X", map_override);
+        checks += (unsigned)run_case(label, 0x42u, 0u, 0x02u,
+                                     (uint8_t)map_override, 0u, 0u, 0u, 0u,
+                                     (uint8_t)map_override, 2u, 0x02u);
+    }
+    if (checks != 4631u) {
+        fprintf(stderr, "area transition modes: %u/4631 passed\n", checks);
         return 1;
     }
-    puts("area-transition mode checks: 4120 passed (all 256 dynamic bytes × 16 mode nibbles, plus eight targeted cases)");
+    puts("area-transition mode checks: 4631 passed (dynamic bytes/modes, all map IDs, and all non-sentinel overrides)");
     return 0;
 }

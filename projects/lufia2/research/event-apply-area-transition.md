@@ -62,8 +62,13 @@ reload state. Finally, the harness exhausts all 256 values of the dynamic byte
 against all 16 low-nibble modes (4,096 combinations). For a parameter whose
 high nibble is `$F`, the resulting byte equals `((dynamic & $0F) << 4) | mode`,
 confirming the four 8-bit shifts discard the dynamic byte's high nibble while
-preserving the mode nibble. The harness now passes 4,120 checks total. These
-fixtures test local
+preserving the mode nibble. It then covers all 256 current map IDs with no
+override: `$F0` clears reload bit `$04` from initial `$06`, while every other
+map ID retains `$06`. Each
+non-sentinel override `$00-$FE` is also tested and becomes the destination map
+with reload flags `$02`; `$FF` remains the no-override sentinel covered by the
+targeted routes. The harness now passes 4,631 checks total. These fixtures
+test local
 mode arithmetic and dispatch; they do not execute the `$80:BFAA` record search,
 establish authored exit keys/records, or verify scene/transition continuations
 against ROM data.
