@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (275 direct harnesses, 13 dedicated runners, one codec smoke program; 289 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (276 direct harnesses, 13 dedicated runners, one codec smoke program; 290 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `card_table_regular_match_eval_test.c` for actual `Lufia2CardTableEvaluateMatches`. Four strict-warning cases check leading-seven detection, the type-1/seven-symbol match, the type-2 ordinary `+8` amount path, the non-seven type-1 no-op, line-counter changes, and ordinary variant-countdown expiration. A child callback verifies these routes make no service calls. Focused test and complete aggregate pass: 276 direct + 13 dedicated + 1 resource-codec smoke program (290 C programs). Jackpot/bonus branches and authored match records remain separate data/control paths.
 
 ## Current continuation — 2027-01-01
 

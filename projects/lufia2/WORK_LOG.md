@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify regular card-table match evaluation
+
+Added `card_table_regular_match_eval_test.c` for actual `Lufia2CardTableEvaluateMatches`. Four strict-warning cases cover leading-seven handling, regular seven match, ordinary type-2 `+8` payout, non-seven type-1 no-op, counters and variant-countdown behavior. The child fixture fails if any service is called on these ordinary routes. Focused test and complete aggregate pass: 276 direct + 13 dedicated + 1 resource-codec smoke program (290 C programs). Jackpot/bonus routes, authored data and retail parity remain open.
+
 ## 2027-01-01 — Verify card-table paired-line marking
 
 Added `card_table_mark_paired_lines_test.c` for actual `Lufia2CardTableMarkPairedLines`. Eight strict-warning cases verify normal scan lengths 1/3/5 from selection values 1/2/3 and alternate direct scan lengths 1/3/5, type-2 plus nonzero-symbol gating, 16-bit line-counter wrap, preserved CPU state, and both X8 entry handoffs before memory reads. Focused test and complete aggregate pass: 275 direct + 13 dedicated + 1 resource-codec smoke program (289 C programs). This is synthetic source execution, not authored round or ROM parity.

@@ -86,6 +86,9 @@ It then scans selected match records in two-byte steps:
 
 The jackpot setup sets pending mode, amount 15, variant/saved variant 12, derives a countdown through the random-scale service plus 4, sets special countdown to 3 and special value to 30, sets song state, and calls tilemap/presentation helpers. The bonus setup sets pending mode, amount 15, variant/saved variant 2, countdown/round counters to 6, initializes related display state, and selects song state. These are source state values; this report does not assign player-facing meanings beyond the helper names already present in the checkout.
 
+`tools/card_table_regular_match_eval_test.c` executes the actual `Lufia2CardTableEvaluateMatches` for four bounded ordinary routes: a leading seven with a type-1/seven-symbol match, a leading seven without a match record, a type-2 match with symbol count 3 (amount plus 8), and a type-1 match with a non-seven count. The fixtures verify amount and line-counter writes, the variant/countdown expiration branch, and that no child service runs on these routes. They do not execute the jackpot/bonus mode handlers, establish authored match rows, or prove retail parity.
+
+
 The regular round payout wrapper clears counters, updates the round outcome, and evaluates matches. If amount is nonzero it increments the amount once, initializes a payout-step state to 10, and animates payout units until the remaining counter reaches the amount. The display-total path has a branch at 50 that delegates to a service. A nonzero song state is restored through a service call and refreshes the saved variant/timer state.
 
 ### Alternate line selection and payout
