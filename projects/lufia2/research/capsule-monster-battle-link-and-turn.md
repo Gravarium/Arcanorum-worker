@@ -61,6 +61,8 @@ The adjacent pointer domains explain why `$0A6C` and `$0A88` must remain distinc
 
 This is a pointer-role join from source constants and readers, not proof that the record contents at `$10DF` are valid for every scene. It also does not prove that the Capsule selected in menu fields `$11A3/$11A4` is the record addressed by `$0A88`, or that all battle call paths preserve the default `$0A88` value.
 
+The dynamic stats block at `$10DF` is populated by `Lufia2CapsuleLoadStats` (`$82:C261`) only when `$0A7F == 7`. That routine takes the selected Capsule ID from `$11A3`, copies its saved level/experience/five-byte base-stat block into the work area, then builds the derived stats and loads the selected Capsule record. Direct call sites include the Capsule screen/menu path, inventory Capsule caller, Cave exit, default-record service, and save-state restore. The checked `src/battle` files have no direct C call to `$82:C261`; `BattleFinalizeSetup` does call `$85:8A03`, but that target is not reconstructed as a C routine in this checkout. Therefore the work block's pre-battle freshness is not established by the direct source call census. The shared `$10DF` address and `$0A88` pointer do not by themselves prove which ID/form supplied the block at battle entry.
+
 ### Battle actions and rewards
 
 The battle action-preparation code reads a separate capsule stats pointer from `$0A88`. Battle results skip capsule experience when `$0A7F` has its high bit set (the default `$FF` state) or when the capsule battler is downed. Otherwise the result path adds the capsule's share of the experience reward and runs the capsule level/stat gain path.

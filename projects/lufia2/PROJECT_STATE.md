@@ -22,6 +22,10 @@ Added a source-backed battle record-pointer map: `$0A6E..$0A7A` is the six-entry
 
 ## Current continuation — 2027-01-01
 
+Traced the producer boundary for the shared Capsule work block `$10DF`: `$82:C261` populates it from the selected ID `$11A3` only when `$0A7F == 7`, and its direct callers are in menu/inventory, default/restore, and Cave-exit paths. No battle C file directly calls `$82:C261`; battle finalization's `$85:8A03` child is not reconstructed here, so whether that child refreshes `$10DF` before the first Capsule action remains open. Do not infer pre-battle freshness from `$0A6C` and `$0A88` holding the same address. See [Capsule monster battle link and turn eligibility](research/capsule-monster-battle-link-and-turn.md).
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01
