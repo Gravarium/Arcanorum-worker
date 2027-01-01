@@ -136,7 +136,7 @@ int main(void) {
     failures |= Check(invalid_bank.flow == LUFIA2_EXECUTION_BOUNDARY &&
                       invalid_bank.pc == 0x800067u && cpu.stack == 0x1ff0u,
                       "wrong program bank rejects callback dispatch");
-    if (!failures) puts("NMI WRAM callback checks: 11 passed");
+    if (!failures) puts("NMI WRAM callback checks: 13 passed");
     free(bus.bytes);
     return failures ? 1 : 0;
 }
