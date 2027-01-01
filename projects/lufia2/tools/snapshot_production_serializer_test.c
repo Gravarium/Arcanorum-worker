@@ -303,6 +303,9 @@ static void TestLegacyV6V7Layout(void) {
     snes.inVblank = true;
     snes.autoJoyRead = true;
     snes.autoJoyTimer = (uint16_t)(0x4300u + version);
+    snes.multiplyResult = (uint16_t)(0xA100u + version);
+    snes.divideA = (uint16_t)(0xB200u + version);
+    snes.divideResult = (uint16_t)(0xC300u + version);
     ppu.inidisp = (uint8_t)(0x40u + version);
     cart_ram[0] = (uint8_t)(0x50u + version);
     snes_ram[0] = (uint8_t)(0x60u + version);
@@ -316,6 +319,7 @@ static void TestLegacyV6V7Layout(void) {
     snes.hPos = snes.vPos = 0;
     snes.inVblank = snes.autoJoyRead = false;
     snes.autoJoyTimer = 0;
+    snes.multiplyResult = snes.divideA = snes.divideResult = 0;
     ppu.inidisp = 0;
     cart_ram[0] = snes_ram[0] = 0;
     post_load_calls = 0;
@@ -331,6 +335,11 @@ static void TestLegacyV6V7Layout(void) {
           snes.inVblank && snes.autoJoyRead &&
           snes.autoJoyTimer == (uint16_t)(0x4300u + version),
           "legacy v%u restores 40-byte SNES tail fields", version);
+    CHECK(snes.multiplyResult == (uint16_t)(0xA100u + version) &&
+          snes.divideA == (uint16_t)(0xB200u + version) &&
+          snes.divideResult == (uint16_t)(0xC300u + version),
+          "legacy v%u restores the raw multiply/divide tail byte mapping",
+          version);
     CHECK(ppu.inidisp == (uint8_t)(0x40u + version),
           "legacy v%u restores PPU field, got %02x", version, ppu.inidisp);
     CHECK(cart_ram[0] == (uint8_t)(0x50u + version),
