@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Trace the ordinary Capsule FeedItem tier gate
 
-Expanded `capsule_feed_item_tier_gate_test.c` to ten cases using a synthetic 15-word nondecreasing threshold list ending at `$FFFE/$FFFF`. It now checks `$FFFD`, `$FFFE`, and `$FFFF` map to tiers 13, 13, and 14 without 16-bit scan wrap, in addition to minimum/equality/above thresholds, equal-tier acceptance, the `$80` packed-counter gate, nonzero-tier decrease and zero-amount restore, and `$20` form-advance handoff. Focused strict-warning compile/run passes, and the refreshed full aggregate passes 207 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (211 total). The source scan has no local bound; this fixture does not prove the authored ROM table terminates.
+Expanded `capsule_feed_item_tier_gate_test.c` to ten cases using a synthetic 15-word nondecreasing threshold list ending at `$FFFE/$FFFF`. It checks `$FFFD`, `$FFFE`, and `$FFFF` map to tiers 13, 13, and 14 without 16-bit scan wrap, plus minimum/equality/above thresholds, equal-tier acceptance, the `$80` packed-counter gate, nonzero-tier decrease and zero-amount restore, and `$20` form-advance handoff. The caller composes actual `$82:FAD0` quantity subtraction: packed item `$40` at byte offset 6 decreases from quantity 2 to 1 in each case. The full strict-warning aggregate passed **207 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (211 total)**. The source scan has no local bound; this fixture does not prove the authored ROM table terminates.
 
 ## 2027-01-01 — Integrate ordinary Capsule food animation
 

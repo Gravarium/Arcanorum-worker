@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/item.h"
 #include "lufia2/party.h"
 #include "system/wram.h"
 #include <stdint.h>
@@ -7,7 +8,9 @@
 
 enum { BUS_SIZE = 1 << 24, CAPSULE_ID = 2u, ITEM_ID = 0x40u,
        ITEM_FIELDS = WRAM_RECORD_BUFFER + 0x0du,
-       ITEM_VALUE = WRAM_RECORD_BUFFER + 0x12u };
+       ITEM_VALUE = WRAM_RECORD_BUFFER + 0x12u,
+       INVENTORY_SLOT = 3u, INVENTORY_SLOT_OFFSET = INVENTORY_SLOT * 2u,
+       INITIAL_ITEM_QUANTITY = 2u };
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
@@ -38,6 +41,9 @@ static void Write16(Bus *bus, uint32_t address, uint16_t value) {
     Write(bus, address, (uint8_t)value);
     Write(bus, address + 1u, (uint8_t)(value >> 8));
 }
+static uint16_t Read16(Bus *bus, uint32_t address) {
+    return (uint16_t)(Read(bus, address) | ((uint16_t)Read(bus, address + 1u) << 8));
+}
 static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
                    uint32_t site, uint8_t frame_size) {
     ChildState *state = context;
@@ -65,7 +71,9 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 1u;
     case 0x82fad0u:
         if (site != 0x82c6b0u || frame_size != 2u ||
-            cpu->accumulator != 1u || cpu->x != 3u) goto bad;
+            cpu->accumulator != 1u || cpu->x != INVENTORY_SLOT_OFFSET) goto bad;
+        result = Lufia2ItemSubtractSlotQuantity(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
         ++state->consume;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
@@ -170,8 +178,10 @@ static int RunCase(const Fixture *fixture) {
     Write(&bus, 0x7e11bbu + CAPSULE_ID, fixture->form);
     Write(&bus, 0x7e11a6u + CAPSULE_ID, fixture->initial_tier);
     Write(&bus, 0x7e11c2u + CAPSULE_ID, fixture->meter);
-    Write(&bus, 0x7e14afu, 3u);
+    Write(&bus, 0x7e14afu, INVENTORY_SLOT_OFFSET);
     Write16(&bus, 0x7e0a06u, ITEM_ID);
+    Write16(&bus, 0x7e0000u + WRAM_INVENTORY_PACKED_ITEMS + INVENTORY_SLOT_OFFSET,
+            (uint16_t)(ITEM_ID | (INITIAL_ITEM_QUANTITY << 9u)));
     Write(&bus, 0x7e0000u + ITEM_FIELDS, 0u);
     Write(&bus, 0x7e0000u + ITEM_FIELDS + 1u,
           fixture->item_counter_gate ? 0x80u : 0u);
@@ -198,6 +208,8 @@ static int RunCase(const Fixture *fixture) {
     const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
         &memory, &cpu, Ret, &child);
     const unsigned form_after = Read(&bus, 0x7e11a6u + CAPSULE_ID);
+    const unsigned packed_inventory_after = Read16(&bus,
+        0x7e0000u + WRAM_INVENTORY_PACKED_ITEMS + INVENTORY_SLOT_OFFSET);
     const unsigned expected_advances = fixture->advance ? 1u : 0u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&
         child.consume == 1u && child.packed_count == fixture->counter_increment &&
@@ -205,6 +217,7 @@ static int RunCase(const Fixture *fixture) {
         child.form_advance == expected_advances &&
         child.cursor_reset == 1u && child.finish_menu == 1u &&
         form_after == fixture->expected_tier && cpu.stack == 0x1ff0u &&
+        packed_inventory_after == (ITEM_ID | ((INITIAL_ITEM_QUANTITY - 1u) << 9u)) &&
         cpu.program_bank == 0x82u && !cpu.carry;
     if (!ok)
         fprintf(stderr,
