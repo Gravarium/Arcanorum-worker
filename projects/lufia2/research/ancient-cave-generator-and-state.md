@@ -167,6 +167,12 @@ For ordinary floors, the entry then selects floor-band parameters and header/mus
 
 Evidence is pinned-source control flow in `cave/ancient_cave.c` around `$83:9E31`, `$83:9013`, and `$83:99C7`. The role of DP `$40` is now identified as the NMI frame counter; its exact value at floor-entry, data-table values, child-side RNG use, and total generator draw count remain unresolved. A synthetic floor-99 entry test now executes the actual prelude and early return; no original ROM, authored floor fixture, or complete generated-floor runtime test was used.
 
+## Native CFG boundary at the floor builder call
+
+The generated native manifest marks `$83:9E31` `M1X0` as LLE-only for `unproven_call_at_839F32_to_839013_m1x0` and `truncated_call_continuation`. The exact listing-derived call is `JSR $9013` at `$83:9F32`. `$83:9013` is an internal floor-builder entry: its manifest node contains 1,107 instructions and is AOT-eligible, but `recomp/bank83.cfg` has no `exit_mx_variant` fact for it, and the format-3 manifest exports no exit mode for that node. Consequently the analyzer cannot prove the caller's return-width continuation even though the callee body itself is AOT-eligible.
+
+The C source splits the same machine routine into `Lufia2CaveBuildFloor`. On successful completion, `CaveFinish` reaches the `$83:99C7 RTS` boundary after setting accumulator width to 8-bit; the caller at `$83:9E31` then performs `SimulateRtsFrame`, increments the floor byte, and returns at `$83:9F3E`. If tile-set or decoration loading fails, the builder instead returns an `ExecutionHandoff` and the parent exits before simulating the RTS. This makes `$83:9013` a candidate for a precise CFG exit annotation, but the return mode needs a complete path proof, including child-call width effects, before changing `bank83.cfg`. The current report records the boundary only; no annotation or game logic was changed. All bytecode observations here use the checked-in listing-derived build image, not the missing retail US ROM.
+
 ## Floor-entry caller and DP `$40` boundary
 
 The recovered C tree has one direct callsite for `$83:9E31`: `LoadSessionMap` in `field/field_session_setup.c` at `$83:B26D`. It is reached only while loading destination map `$F0`, after `WRAM_FIELD_TRANSITION_SOURCE_MAP` tests nonzero and `WRAM_UNK_7FE696` tests zero; that branch sets map-flag bit 0 and calls the generator before the remaining session-map children. This narrows the ordinary field caller, but does not prove there are no indirect/native-only callers.

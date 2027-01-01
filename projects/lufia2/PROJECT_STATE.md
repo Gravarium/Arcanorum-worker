@@ -38,6 +38,10 @@ Rebuilt the cached native analyzer with temporary diagnostics and reran it again
 
 ## Current continuation — 2027-01-01
 
+Mapped the next compact LLE case, Ancient Cave floor entry `$83:9E31`. Its 89-instruction CFG calls internal builder `$83:9013` at `$83:9F32`; the callee CFG itself has 1,107 instructions and is AOT-eligible, but has no exported exit-mode fact because `bank83.cfg` does not declare one. The C builder returns through `$83:99C7 RTS` on success and uses explicit handoff results on two data-read failures; the parent simulates the RTS only on normal return. Documented this exact boundary in [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md). No exit annotation was added because child-call width effects still need a complete path proof.
+
+## Current continuation — 2027-01-01
+
 Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
 
 ## Current continuation — 2027-01-01
