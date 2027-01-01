@@ -1,6 +1,6 @@
 ## 2027-01-01 — Anchor actor-loader direct page at startup
 
-Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. Added this bounded fact to the actor primary-script loader report and project state. It does not settle D at the six later `$83:D416` call sites because the per-root CFG results retain `dp=ENTRY` and do not propagate through the complete call graph. No tests were needed for this documentation-only change.
+Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. `CallChildWithFrame` then shows why this startup value cannot simply be carried forward: the child callback receives the same mutable CPU state, with no D save/restore in the helper. Added both findings and the remaining propagation gap to the actor primary-script loader report and project state. No tests were needed for this documentation-only change.
 
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 
