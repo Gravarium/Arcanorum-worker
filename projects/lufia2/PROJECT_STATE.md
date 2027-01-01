@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `actor_primary_script_loader_test.c` for actual `$83:D416`. Across all 256 selector bytes with D=`$0000`, it verifies that the M8 shift discards bit 7, reads the indexed word, adds `$A1D4`, stores bank `$91`, preserves guards, and returns with expected CPU state. Four incoming-A-high fixtures confirm `TDC` clears that byte when D is zero. Focused strict C11 run passes 260 cases. Corrected the data accounting: `$070A` has 40 actor-slot bytes, not a 40-word script table. With D=0, 128 distinct pointer rows occupy `$91:A1D4..$91:A2D3`; the generated USA image has omitted-data fill there. Function metadata does not establish caller D, and authored pointer/script rows remain unavailable.
+
+## Current continuation — 2027-01-01
+
 Bounded the missing formation cursor/layout data. `$B576,Y` is DB-relative, while `$97:B55E + X` supplies the three layout bytes used by cursor and command drawing. The USA listing has references but no `$97` data segment; the generated image is zero-filled at LoROM offset `$0BB55E` for the checked 48-byte span. These zeros are missing-data fill, not original values. The native caller's actual DBR is not established by function metadata or the local call wrapper, which sets PB/frame information but does not assign DBR; tests use synthetic DBR `$7E` only. Cursor tests therefore establish only source arithmetic and staging; exact position/layout values, runtime lookup bank, and rendered pixels remain unresolved.
 
 ## Current continuation — 2027-01-01
