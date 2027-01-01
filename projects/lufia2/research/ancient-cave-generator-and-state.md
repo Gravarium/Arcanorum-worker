@@ -213,3 +213,8 @@ This validates the source builder's formatting and bounded record-loop behavior 
 ## Cave block-to-tile writes
 
 `Lufia2CaveDrawBlock` selects a four-byte block descriptor with `block_id * 4`: 16-bit source offset, byte width, and byte height. For each source word, it reads lower data from `$7E:400A+X` and upper data from `$7E:4FCE+X`; zero words skip their destination writes. Nonzero words go to `$7F:000A+Y` and `$7F:3F0E+Y`. Each tile advances X/Y by two; each next row advances the descriptor source by `$60` and destination Y by `$C0`. `tools/ancient_cave_draw_block_test.c` exercises a synthetic 2×2 descriptor, nonzero/zero values in both planes, preservation at skipped destinations, row strides, and observed X/Y/stack return. Ten checks pass. This confirms the transfer routine with synthetic descriptor/data only, not authored tile content or rendered output.
+
+
+## Random duplicate-link removal
+
+`CaveDedupeLinks` groups link-cell indices by the ordered room pair `(grid[link], grid[link + $10])`. A group of one consumes no RNG. A larger group draws a random group ordinal, keeps that link, clears the other members to zero, and writes `$FF` after the original link count. `tools/ancient_cave_dedupe_links_test.c` executes the actual routine on a three-link group, a two-link group, and a singleton. Six synthetic draw combinations cover every retained-link choice in the duplicate groups; each case checks one retained link per pair, singleton preservation, the terminator, two RNG draws total, and caller stack/program bank. This verifies the source path with synthetic room IDs and RNG bytes; generated-floor reachability, actual seed/table values, and retail parity remain open.

@@ -2,7 +2,7 @@
 
 Reran the focused host-persistence fixtures: the Lufia INI reader/default creator passed 70 checks, the INI writer passed 7, the production `ResetConsole` integration passed 9, and the generic config round-trip/parser semantics runner passed 37. The parser and reset failure diagnostics were emitted by intentional negative fixtures. These tests use synthetic files/snapshots and do not exercise a live desktop or a game ROM. Updated the reset coverage and host-config report's parser-check count.
 
-Reran the complete strict-warning C aggregate after adding the Ancient Cave candidate-list harness: 267 direct harnesses, 13 dedicated runners, and one resource-codec smoke program passed (281 C programs total). The cached `Lufia2Recomp` target also built successfully. The new synthetic test exercises all 466 item-pointer slots and the exact list filters; authored table contents remain unknown. These checks measure source/host fixtures rather than whole-game or ROM-runtime parity.
+Reran the complete strict-warning C aggregate after adding the Ancient Cave candidate-list and duplicate-link harnesses: 268 direct harnesses, 13 dedicated runners, and one resource-codec smoke program passed (282 C programs total). The cached `Lufia2Recomp` target also built successfully. The synthetic tests exercise all 466 item-pointer slots and all six duplicate-link selection combinations; authored table contents and generated-floor reachability remain unknown. These checks measure source/host fixtures rather than whole-game or ROM-runtime parity.
 
 ## 2027-01-01 — Anchor actor-loader direct page at startup
 
