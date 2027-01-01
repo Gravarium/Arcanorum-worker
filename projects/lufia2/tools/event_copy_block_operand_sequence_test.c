@@ -1,0 +1,89 @@
+#include "core/cpu_internal.h"
+#include "field/event_script_internal.h"
+#include "lufia2/field.h"
+#include "system/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { BUS_SIZE = 1 << 24, SCRIPT_BANK = 0x90u, SCRIPT_START = 0x9000u };
+
+typedef struct Bus {
+    uint8_t *bytes;
+} Bus;
+
+static uint32_t Canonical(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint8_t bank = (uint8_t)(address >> 16u);
+    if ((bank < 0x40u || (bank >= 0x80u && bank <= 0xbfu)) &&
+        (uint16_t)address < 0x2000u)
+        return 0x7e0000u | (uint16_t)address;
+    return address;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    const Bus *bus = context;
+    return bus->bytes[Canonical(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    Bus *bus = context;
+    bus->bytes[Canonical(address)] = value;
+}
+
+static int RunCase(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    /* flags, destination point, source point, width and height operands */
+    const uint8_t script[5] = {0x00u, 0xe0u, 0xe1u, 0x02u, 0x02u};
+    for (unsigned i = 0u; i < sizeof(script); ++i)
+        Write(bus, ((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + i), script[i]);
+    Write(bus, WRAM_FIELD_EVENT_POINT_X, 0x11u);
+    Write(bus, WRAM_FIELD_EVENT_POINT_Y, 0x33u);
+    Write(bus, WRAM_FIELD_EVENT_POINT_X + 1u, 0x22u);
+    Write(bus, WRAM_FIELD_EVENT_POINT_Y + 1u, 0x44u);
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.stack = 0x1f30u;
+    cpu.y = SCRIPT_START;
+    uint32_t handoff = 0u;
+    const unsigned result = Lufia2EventObjectAreaOpcode(
+        memory, &cpu, EVENT_OP_UPDATE_OBJECT_SIZE, &handoff);
+    const int ok = result == EVENT_OPCODE_HANDOFF && handoff == 0x80d0bau &&
+        cpu.program_bank == 0x80u && cpu.data_bank == SCRIPT_BANK &&
+        cpu.stack == 0x1f2eu && cpu.y == SCRIPT_START + sizeof(script) &&
+        Read(bus, WRAM_FIELD_OBJECT_FLAGS) == 0u &&
+        Read(bus, WRAM_FIELD_PENDING_OBJECT_X) == 0x11u &&
+        Read(bus, WRAM_FIELD_PENDING_OBJECT_Y) == 0x33u &&
+        Read(bus, WRAM_FIELD_OBJECT_SOURCE_X) == 0x22u &&
+        Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y) == 0x44u &&
+        Read(bus, WRAM_FIELD_OBJECT_WIDTH) == 2u &&
+        Read(bus, WRAM_FIELD_OBJECT_HEIGHT) == 2u;
+    if (!ok) {
+        fprintf(stderr,
+            "copy_block operands: status=%u handoff=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X dest=$%02X/$%02X source=$%02X/$%02X size=$%02Xx%02X\n",
+            result, handoff, cpu.program_bank, cpu.data_bank, cpu.stack, cpu.y,
+            Read(bus, WRAM_FIELD_PENDING_OBJECT_X),
+            Read(bus, WRAM_FIELD_PENDING_OBJECT_Y),
+            Read(bus, WRAM_FIELD_OBJECT_SOURCE_X),
+            Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y),
+            Read(bus, WRAM_FIELD_OBJECT_WIDTH), Read(bus, WRAM_FIELD_OBJECT_HEIGHT));
+    }
+    return ok;
+}
+
+int main(void) {
+    Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    const int passed = RunCase(&bus, &memory);
+    free(bus.bytes);
+    if (!passed) return 1;
+    puts("copy_block operand sequence: destination/source event points and 2x2 dimensions staged before expected update boundary");
+    return 0;
+}

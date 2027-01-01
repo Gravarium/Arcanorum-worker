@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `tools/event_copy_block_operand_sequence_test.c`, which runs the actual `$80:CE33` `EVENT_OP_UPDATE_OBJECT_SIZE` handler over synthetic bytes for flags, destination point, source point, width, and height. It verifies both point lookups, byte-width/height staging, exact five-byte script-cursor advance, and expected `$80:D0BA` handoff before update because the fixture stack is below the update helper threshold. The focused strict-warning compile/run passes. The complete strict-warning aggregate passes: 252 direct + 8 dedicated + 1 resource-codec smoke program (261 total). This remains synthetic source-path evidence; authored map bytes and raw `$E5A4` table correspondence are open.
+
+## Current continuation — 2027-01-01
+
 Resolved the `$83:8B6A` multi-row probe. The test had initialized `WRAM_FIELD_SECTION_WIDTH` at `$7F:05B9`, while the implementation reads the 24-bit address `$00:05B9` (the `$7E` WRAM mirror). That left section width zero and produced row advance `$FFFE`; the second row therefore returned to the first. The fixture now writes the actual mirrored address and the synthetic 2×2 case passes, including all four source cells, row stride, preserved priority bits, and untouched sentinel. This fixes the harness setup; it does not add retail-ROM or runtime evidence. Focused strict-warning compile/run passes, and the full aggregate rerun also passes: 251 direct + 8 dedicated + 1 resource-codec smoke program (260 total).
 
 ## Current continuation — 2027-01-01

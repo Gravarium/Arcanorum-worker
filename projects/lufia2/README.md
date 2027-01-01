@@ -26,6 +26,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field event immediate sound command path](research/event-immediate-sound-command-path.md)
 - [Field event numeric actor opcode `$85` state-write harness](tools/event_opcode_85_state_write_test.c)
 - [Field event value/position slot-chain harness](tools/event_value_position_slot_chain_test.c)
+- [Map `copy_block` operand-sequence harness](tools/event_copy_block_operand_sequence_test.c)
 - [Field event area-transition handler](research/event-apply-area-transition.md)
 - [Field event conditional object-region handler](research/event-conditional-object-region-handler.md)
 - [Field event leader occupancy toggles](research/event-leader-map-occupancy-toggle.md)
@@ -673,7 +674,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 251 direct `*_test.c` harnesses, 8 dedicated runners, and the resource-codec smoke program (260 executables total). The current Python inventory suite also passes 48 tests with the command below. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 252 direct `*_test.c` harnesses, 8 dedicated runners, and the resource-codec smoke program (261 executables total). The current Python inventory suite also passes 48 tests with the command below. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
