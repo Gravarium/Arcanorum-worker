@@ -2,7 +2,7 @@
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. The strict synthetic C aggregate passes **255 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (265 programs)**. Python unittest discovery passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate includes exhaustive numeric fixtures, so allow roughly a minute for completion.
+Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **255 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (265 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
 
 ## Current continuation — 2027-01-01
 
