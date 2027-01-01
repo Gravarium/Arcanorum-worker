@@ -49,6 +49,8 @@ For the external `$8E copy_block` candidate, the local handler enum resolves to 
 
 The tests pin down the local operand-read order and synthetic update path, not the retail command-table word or actual script bytes. The original map programs are absent here, so there is no evidence yet for authored `copy_block` dimensions, source/destination coordinates, per-map reachability, or retail effects.
 
+`tools/field_copy_object_zero_extent_test.c` exercises the actual `$83:8B6A` copier with synthetic zero-byte dimensions. Because the native column and row counters decrement as 16-bit values after an unconditional first iteration, width `$00` with height `$01` produces 65,536 tile-word writes and returns; width `$01` with height `$00` does the same. Both zero reaches the explicit 262,144-word work cap and hands off at `$83:8C29` after 524,288 byte writes. This records reconstructed zero-input behavior only; authored `copy_block` operands have not been inspected and no claim is made that retail scripts use zero dimensions.
+
 Local source locations:
 
 - `src/field/field_event_actors.c`: `$D2BB`, `$D5F2`, `$E50B`

@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `field_copy_object_zero_extent_test.c` for native byte dimensions at zero. Actual `$83:8B6A` execution shows width `$00`/height `$01` and width `$01`/height `$00` each run 65,536 tile-word copies and return; both zero reaches the 262,144-word limit and hands off at `$83:8C29`. Strict-warning focused compile/run passes. Full aggregate rerun is pending. This describes the reconstructed routine’s synthetic input behavior, not authored retail usage.
+
+## Current continuation — 2027-01-01
+
 Added a fifth `copy_block` fixture with a valid deeper stack and synthetic 4-cell layer data. The actual `$80:CE33` handler now runs through operand reads, `$80:D0BA` update entry, the 2×2 `$83:8B6A` tile copy and layer-pair render, returning `EVENT_OPCODE_NEXT`; all four destination words match expected source bits while preserving destination priority. Focused strict-warning compile/run passes. Full aggregate rerun is pending. This is synthetic handler/update evidence only, not an authored-map or retail-ROM comparison.
 
 ## Current continuation — 2027-01-01
