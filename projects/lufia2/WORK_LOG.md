@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace battle formation-selection LLE boundary
+
+Joined `$81:C739`'s `$81:C8BC` BRK to the party formation selection scan. The source accepts the first two set bits across four party positions; a non-cancel result with fewer than two hands off at the BRK. The listing's successful branch targets `$81:C8BD`, inside the BRK operand continuation. The selector's malformed-mask reachability and exact retail bytes remain open; no test or source behavior changed.
+
 ## 2027-01-01 — Classify stat-growth BRK boundary
 
 Joined `$81:F7ED`'s listing branch to `$81:F87E` with the source's cap-limited gain boundary. The existing strict-warning harness passes 24 checks: the four-point case returns normally, and the five-point case yields to the BRK continuation. Authored record reachability and exact retail bytes remain open; no production logic changed.

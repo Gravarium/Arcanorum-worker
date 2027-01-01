@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Traced the `$81:C739` battle-command LLE node's poison site `$81:C8BC` to the formation-swap selector path. The source scans four party slots for two set bits; if a non-cancel child result has fewer than two, it returns a handoff to `$81:C8BC`. In the USA listing the success branch at `$81:C8B6` targets `$81:C8BD`, immediately after the BRK opcode and operand. This explains the exceptional boundary and unusual successful continuation in the listing-derived source model. No dedicated full caller harness or exact retail evidence is available, so child reachability remains open. Added the finding to [native coverage inventory](research/native-coverage-inventory.md); no behavior change.
+
+## Current continuation — 2027-01-01
+
 Classified `$81:F7ED` `Lufia2PartyStatGrowth` as a real exceptional LLE boundary rather than a normal-path decode gap. Its BRK site `$81:F87E` is the target of the listing branch for a limited gain of at least five; the C routine returns a boundary with that resume PC. The existing strict-warning `party_stat_growth_limits_test.c` passes 24 checks, including four-point normal return at `$81:F87D` and five-point handoff at `$81:F87E`. Authored reachability and retail bytes remain unverified. Added this classification to [native coverage inventory](research/native-coverage-inventory.md).
 
 ## Current continuation — 2027-01-01
