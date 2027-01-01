@@ -50,6 +50,10 @@ Audited the other compact LLE node `$80:E566` (`Lufia2FieldTestConditionList`). 
 
 ## Current continuation — 2027-01-01
 
+Resolved the short `$80:F734` BRK-marked CFG case. `$80:F789` is the high byte of `$80:F787` `AND #$003E` in the expected M16 continuation; the called `$80:F81C` helper is verified M1X0→M0X0 and its C body executes `REP #$20`. A temporary exit-fact probe made `$80:F734` AOT-eligible and changed the listing-derived manifest from 1,552 variants (1,521 AOT / 31 LLE) to 1,553 (1,523 AOT / 30 LLE). Added [field cell-address CFG width boundary](research/field-cell-address-cfg-width.md). No persistent CFG change or retail-ROM claim.
+
+## Current continuation — 2027-01-01
+
 Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
 
 ## Current continuation — 2027-01-01
