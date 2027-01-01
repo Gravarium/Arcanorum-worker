@@ -42,6 +42,10 @@ Mapped the next compact LLE case, Ancient Cave floor entry `$83:9E31`. Its 89-in
 
 ## Current continuation — 2027-01-01
 
+Traced the normal-return width for Ancient Cave's internal builder `$83:9013`: X remains 16-bit through the cave source, section reading explicitly returns A8/X16, the verified map decompressor exits M1X0, and the final attribute pack is called after A8 is restored. The two source failure paths are handoffs, not normal builder returns. A temporary CFG-copy probe with `exit_mx_variant 839013 M1X0 M1X0` made `$83:9013` and `$83:9E31` AOT-eligible and reduced the listing-derived LLE count from 31 to 30. This supports the source-level return fact, but is not retail-ROM parity and no persistent submodule annotation was made. Details are in [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md).
+
+## Current continuation — 2027-01-01
+
 Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
 
 ## Current continuation — 2027-01-01
