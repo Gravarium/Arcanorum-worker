@@ -26,6 +26,10 @@ Traced the producer boundary for the shared Capsule work block `$10DF`: `$82:C26
 
 ## Current continuation — 2027-01-01
 
+Resolved the `$85:8A03` target via `FUNCTION_INDEX.md`, `functions.toml`, the bridge binding, and its C implementation: it is `Lufia2BattleInitializePartySpriteDescriptors`. It copies the 65-byte sprite descriptor template and writes descriptor data from five display-ID checks; it has no access to the Capsule stats block or the Capsule ID/form fields. This rules out that particular battle-setup child as the `$10DF` refresher. No direct battle-source call to `$82:C261` was found, so when the work block is refreshed before battle remains open. Updated [Capsule monster battle link and turn eligibility](research/capsule-monster-battle-link-and-turn.md).
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01
