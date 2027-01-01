@@ -3274,3 +3274,8 @@ Added `tools/test_scan_arek_binary_assets.py` with two temporary-fixture tests f
 ## Exhaustive world-map motion arithmetic
 
 Expanded `world_map_motion_state_test.c` from five representative term triples to all 16,777,216 values of the overlapping bytes at `$1244..$1246`. Every actual-source call checks the summed 16-bit A result, carry, return PC, width, DBR and stack; the separate tile-position save case still passes. The focused harness and full strict-warning aggregate both pass; the aggregate remains 189 direct C harnesses + 3 dedicated runners + resource-codec smoke (193 programs). Updated the motion report and coverage ledger. This exhausts the helper's synthetic input domain but does not supply authored motion terms or establish their game meaning.
+
+
+## Motion-record loader width boundary
+
+Expanded `world_map_motion_records_test.c` with all three invalid M/X-width combinations. Each calls the actual `$86:9470` loader and verifies its boundary result plus unchanged table, DP, destination, registers, DBR and stack. Both existing active-path fixtures still pass. The focused strict-warning executable reports five passing cases; authored table contents remain open.

@@ -12,7 +12,7 @@ The function pushes the input Y before the loop. Each iteration saves/restores X
 
 ## Synthetic source-execution check
 
-`tools/world_map_motion_records_test.c` calls the actual loader with synthetic bank-$86 tables. Two cases verify all five pointer/value loads, pointer/value destination words, offset/count endpoints, register results, and DBR/width restoration. One case supplies Y=0 and confirms the seven destination/mirror fields stay untouched. The other supplies Y=`$4000`, checks X receives that value after `PLX`, Y remains the fifth motion pointer, and verifies all seven optional copies and mirrors from `$86:4000..$86:400C`. These are synthetic bytes, not extracted retail motion records.
+`tools/world_map_motion_records_test.c` calls the actual loader with synthetic bank-$86 tables. Two active-path cases verify all five pointer/value loads, pointer/value destination words, offset/count endpoints, register results, and DBR/width restoration. One supplies Y=0 and confirms the seven destination/mirror fields stay untouched; the other supplies Y=`$4000`, checks X receives that value after `PLX`, Y remains the fifth motion pointer, and verifies all seven optional copies and mirrors from `$86:4000..$86:400C`. Three additional cases cover every rejected M/X-width combination (`M=16/X=16`, `M=8/X=8`, and `M=16/X=8`): each returns the `$86:9470` boundary before modifying table, DP, destination, register, or stack state. All payload bytes are synthetic, not extracted retail motion records.
 
 ## Evidence limits
 

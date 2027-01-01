@@ -97,6 +97,40 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory, const char *name,
     return ok;
 }
 
+static int RunWidthReject(Bus *bus, const Lufia2Memory *memory,
+                          uint8_t accumulator_is_8_bit,
+                          uint8_t index_is_8_bit) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    Set16(bus, TABLE_BASE, 0x1234u);
+    Set16(bus, MOTION_VALUES, 0x5678u);
+    Set16(bus, DP_RECORD_OFFSET, 0x9abcu);
+    Set16(bus, DP_RECORDS_LEFT, 0xdef0u);
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x86u;
+    cpu.data_bank = 0x86u;
+    cpu.stack = 0x1ff0u;
+    cpu.x = 0x2000u;
+    cpu.y = 0x4000u;
+    cpu.accumulator_is_8_bit = accumulator_is_8_bit;
+    cpu.index_is_8_bit = index_is_8_bit;
+    const Lufia2ExecutionResult result = Lufia2WorldMapLoadMotionRecords(
+        memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        result.pc == 0x869470u && cpu.x == 0x2000u && cpu.y == 0x4000u &&
+        cpu.stack == 0x1ff0u && cpu.data_bank == 0x86u &&
+        cpu.accumulator_is_8_bit == accumulator_is_8_bit &&
+        cpu.index_is_8_bit == index_is_8_bit &&
+        Get16(bus, TABLE_BASE) == 0x1234u &&
+        Get16(bus, MOTION_VALUES) == 0x5678u &&
+        Get16(bus, DP_RECORD_OFFSET) == 0x9abcu &&
+        Get16(bus, DP_RECORDS_LEFT) == 0xdef0u;
+    if (!ok)
+        fprintf(stderr, "width reject M8=%u X8=%u: flow=%u pc=$%06X\n",
+                accumulator_is_8_bit, index_is_8_bit,
+                (unsigned)result.flow, (unsigned)result.pc);
+    return ok;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -105,12 +139,16 @@ int main(void) {
     checks += (unsigned)RunCase(&bus, &memory, "five motion refs only", 0u);
     checks += (unsigned)RunCase(&bus, &memory,
         "five refs plus optional value copy", 0x4000u);
-    if (checks != 2u) {
-        fprintf(stderr, "world-map motion record checks: %u/2 passed\n", checks);
+    checks += (unsigned)RunWidthReject(&bus, &memory, 0u, 0u);
+    checks += (unsigned)RunWidthReject(&bus, &memory, 1u, 1u);
+    checks += (unsigned)RunWidthReject(&bus, &memory, 0u, 1u);
+    if (checks != 5u) {
+        fprintf(stderr, "world-map motion record checks: %u/5 passed\n", checks);
         free(bus.bytes);
         return 1;
     }
-    printf("world-map motion record checks: %u passed\n", checks);
+    printf("world-map motion record checks: %u passed (two active paths, three M/X-width handoffs)\n",
+           checks);
     free(bus.bytes);
     return 0;
 }
