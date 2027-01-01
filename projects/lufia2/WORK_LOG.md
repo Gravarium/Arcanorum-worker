@@ -3496,3 +3496,7 @@ Added `tools/field_push_occupied_target_test.c` around actual `$80:DCDA` and `$8
 ### Pending-object coordinate search
 
 Added `tools/field_pending_object_search_test.c` for the actual 48-slot coordinate finder. The strict C11 harness checks each slot as the sole match, first-match behavior when slots 3 and 47 share coordinates, and a full miss returning X=48 with carry set; all 50 cases check return and CPU/stack state. Inputs are synthetic and do not establish authored map occupancy.
+
+### Pending-object state composition
+
+Added `tools/field_pending_object_state_test.c` around actual `Lufia2FieldPendingObjectState` and its actual 48-slot finder. Forty-eight synthetic joins select distinct pending record bytes and state bytes; one missing-coordinate case verifies the carry-set return. All 49 cases check the mapped value or miss state plus CPU/stack return. Authored record contents remain unknown.
