@@ -44,6 +44,29 @@ static void Init(Bus *bus, Lufia2CpuState *cpu) {
     bus->bytes[RANDOM_TABLE + 1u] = 0xffu;
     bus->bytes[RANDOM_TABLE + 2u] = 0xffu;
 }
+static void PrepareRandomPair(Bus *bus, Lufia2CpuState *cpu,
+                              uint8_t first_draw, uint8_t second_draw) {
+    bus->m7a = 0u;
+    bus->m7b = 0u;
+    bus->high = false;
+    bus->bytes[CAVE_OBJECT_COUNT_LONG] = 0u;
+    bus->bytes[CAVE_OBJECT_COUNT_LONG + 1u] = 0u;
+    bus->bytes[CAVE_CHEST_COUNT_LONG] = 0u;
+    bus->bytes[CAVE_CHEST_COUNT_LONG + 1u] = 0u;
+    bus->bytes[CAVE_STAIR_COLUMN_LONG] = 0u;
+    bus->bytes[CAVE_STAIR_ROW_LONG] = 0u;
+    bus->bytes[CAVE_START_COLUMN_LONG] = 0u;
+    bus->bytes[CAVE_START_ROW_LONG] = 0u;
+    bus->bytes[RANDOM_INDEX] = 0u;
+    bus->bytes[RANDOM_TABLE + 1u] = first_draw;
+    bus->bytes[RANDOM_TABLE + 2u] = second_draw;
+    memset(cpu, 0, sizeof(*cpu));
+    cpu->program_bank = 0x83u;
+    cpu->data_bank = 0x7fu;
+    cpu->stack = 0x1ff0u;
+    cpu->accumulator_is_8_bit = 1u;
+    cpu->accumulator = 0x54u;
+}
 static int Run(const char *name, const Lufia2Memory *memory, Bus *bus,
                Lufia2CpuState *cpu, uint8_t expected_carry,
                uint8_t expected_count, uint8_t expected_rng,
@@ -109,7 +132,18 @@ int main(void) {
     if (!Run("full chest list", &memory, &bus, &cpu, 1u, 8u, 0u, 0u, 0u)) goto fail;
     ++checks;
 
-    printf("ancient cave chest placement: %u composed cases passed (accept, object/stair/nearby-chest rejection, capacity gate)\n", checks);
+    for (unsigned first = 0u; first < 256u; ++first) {
+        for (unsigned second = 0u; second < 256u; ++second) {
+            PrepareRandomPair(&bus, &cpu, (uint8_t)first, (uint8_t)second);
+            const uint8_t column = (uint8_t)(26u + (7u * first) / 256u);
+            const uint8_t row = (uint8_t)(28u + (6u * second) / 256u);
+            if (!Run("exhaustive random pair", &memory, &bus, &cpu,
+                     0u, 1u, 2u, column, row)) goto fail;
+            ++checks;
+        }
+    }
+
+    printf("ancient cave chest placement: %u checks passed (six composed paths plus all 65,536 pairs of random input bytes)\n", checks);
     free(bus.bytes);
     return 0;
 fail:
