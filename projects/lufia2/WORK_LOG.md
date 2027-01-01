@@ -3347,3 +3347,8 @@ Added `tools/world_map_encounter_gate_test.c` around actual `$86:9C71`. It runs 
 ## 2027-01-01 — Cover normal world-map encounter chance gates
 
 Added `tools/world_map_encounter_chance_test.c` around actual `$86:9C71`. All 65,280 `(current step, previous step)` pairs with previous `$00..$FE` run under clear disabled/mode/lock gates and controlled RNG result 0. The harness verifies the six-step minimum, duplicate-count rejection, random call eligibility, `min(current + $D6, $FF)` bound, rejection below `$DC`, previous-count copy, and CPU state. Previous `$FF` is deliberately excluded because it immediately accepts and enters selection, which needs authored table fixtures.
+
+
+## 2027-01-01 — Cover previous-count `$FF` encounter bypass
+
+Added `tools/world_map_encounter_wrap_gate_test.c` for all 256 current step-count bytes with previous count `$FF`, special-encounter selection enabled, and the `$09E0` special lock set. It confirms the normal chance bypass reaches the special-lock read, then rejects before RNG/group choice and remembers the current count. Focused strict-warning test passes. The unlocked special-selection path remains untested here.
