@@ -81,6 +81,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Enemy battler-script route synthetic harness](tools/battle_enemy_script_route_test.c)
 - [Capsule battle action pipeline harness](tools/battle_capsule_action_pipeline_test.c)
+- [Battle result Capsule reward-loop integration harness](tools/battle_capsule_reward_loop_test.c)
 - [Field encounter selection synthetic harness](tools/field_encounter_selection_test.c)
 - [Field battle return synthetic harness](tools/field_battle_return_test.c)
 - [Field event start-list synthetic harness](tools/field_event_start_list_test.c)
@@ -692,6 +693,17 @@ build/lufia2-capsule-growth-test
 
 The current run passed all 9,504 assertions.
 
+## Battle-result Capsule reward-loop integration
+
+`tools/battle_capsule_reward_loop_test.c` runs the actual `Lufia2BattleResults` parent with empty synthetic party records and controlled service children. Four cases cover an active Capsule, the 9,999,999 experience cap, the `$0A7F=$FF` inactive gate, and a downed Capsule. In the active cases, the `$82:CD83` child returns carry clear twice and carry set on the third call, verifying the parent repeats level-up presentation twice, attempts `$82:CD1F` once after the loop, and emits the remaining-experience line once. The tested reward is synthetic; the level-up child’s carry outcomes are controlled, so this verifies parent sequencing and reward addition/clamping rather than the internals of level/stat calculation.
+
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src projects/lufia2/tools/battle_capsule_reward_loop_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-battle-capsule-reward-loop-test
+build/lufia2-battle-capsule-reward-loop-test
+```
+
+Focused run: four scenarios pass. The latest aggregate run passes 239 direct C harnesses, 7 dedicated runners, and one resource-codec smoke program (247 total).
+
 ## Reproducible Capsule level-threshold checks
 
 `tools/capsule_experience_threshold_test.c` calls the source threshold builder and its step-growth child over a synthetic 24-bit memory bus, then exercises the experience-range and level-up routines. It checks 16 threshold levels under five synthetic growth-factor bytes, 50 range level/factor combinations, and four level-up branch cases (600 assertions), including the explicit level-98+ cap, 24-bit wrapping, the `$113E/$1141` pair, saved-level/experience/stat transfer on the carry-set path, and level/stack restoration. The fixture factors and WRAM values are synthetic; this validates source arithmetic and branch/dataflow only, not retail thresholds or gameplay.
@@ -701,4 +713,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current focused run passed all 600 assertions. The latest recorded aggregate runner passes 238 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (246 executables total).
+The current focused run passed all 600 assertions. The latest full aggregate run passes 239 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (247 executables total).

@@ -1,0 +1,151 @@
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "core/cpu_internal.h"
+#include "lufia2/battle.h"
+#include "battle/battle_internal.h"
+#include "system/wram.h"
+
+enum { BUS_SIZE = 1 << 24, CAPSULE_RECORD = 0x10dfu,
+       CAPSULE_EXPERIENCE = 0x113eu, REWARD = 0x1605u };
+
+typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct ChildState {
+    const Lufia2Memory *memory;
+    unsigned capsule_level_calls;
+    unsigned learn_calls;
+    unsigned level_message_calls;
+    unsigned experience_message_calls;
+    unsigned stat_message_calls;
+    unsigned generic_calls;
+} ChildState;
+
+static uint32_t Canonical(uint32_t address) {
+    const uint8_t bank = (uint8_t)(address >> 16u);
+    const uint16_t offset = (uint16_t)address;
+    if (((bank < 0x40u) || (bank >= 0x80u && bank < 0xc0u)) && offset < 0x2000u)
+        return 0x7e0000u + offset;
+    return address & 0x00ffffffu;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    return ((Bus *)context)->bytes[Canonical(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((Bus *)context)->bytes[Canonical(address)] = value;
+}
+
+static uint32_t Read24(const Bus *bus, uint32_t address) {
+    return (uint32_t)bus->bytes[Canonical(address)] |
+        ((uint32_t)bus->bytes[Canonical(address + 1u)] << 8u) |
+        ((uint32_t)bus->bytes[Canonical(address + 2u)] << 16u);
+}
+
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    ChildState *state = context;
+    (void)site;
+    if (target == 0x82cd83u) {
+        ++state->capsule_level_calls;
+        /* Two source-level level-up iterations, then threshold reached. */
+        cpu->carry = state->capsule_level_calls >= 3u;
+    } else if (target == 0x82cd1fu) {
+        ++state->learn_calls;
+        cpu->carry = 1u; /* no skill-message branch */
+    } else if (target == 0x81dde7u) {
+        if (cpu->y == 0xf103u) ++state->level_message_calls;
+        if (cpu->y == 0xf0b3u) ++state->experience_message_calls;
+        for (unsigned i = 0u; i < 7u; ++i)
+            if (cpu->y == (uint16_t[]){0xf118u,0xf134u,0xf150u,0xf169u,
+                                      0xf182u,0xf19bu,0xf1b4u}[i])
+                ++state->stat_message_calls;
+    } else {
+        ++state->generic_calls;
+    }
+    if (frame_size == 2u)
+        SimulateRtsFrame(state->memory, cpu);
+    else
+        SimulateRtlFrame(state->memory, cpu);
+    return 1u;
+}
+
+static int Check(bool condition, const char *label) {
+    if (condition) return 0;
+    fprintf(stderr, "FAIL: %s\n", label);
+    return 1;
+}
+
+static int Run(bool capsule_enabled, bool downed, bool near_maximum) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    ChildState state = {&memory, 0u, 0u, 0u, 0u, 0u, 0u};
+
+    /* Empty party slots let the real parent reach its Capsule result path. */
+    Write(&bus, WRAM_MENU_PARTY_FIRST_ID, 0u);
+    for (unsigned i = 0u; i < WRAM_BATTLE_PARTY_RECORDS_COUNT; ++i) {
+        Write(&bus, WRAM_BATTLE_PARTY_IDS + i, 0u);
+        Write(&bus, WRAM_BATTLE_PARTY_RECORDS + 2u * i, 0u);
+        Write(&bus, WRAM_BATTLE_PARTY_RECORDS + 2u * i + 1u, 0u);
+    }
+    Write(&bus, WRAM_UNK_7E0A7F, capsule_enabled ? 0u : 0xffu);
+    Write(&bus, 0x0a88u, (uint8_t)CAPSULE_RECORD);
+    Write(&bus, 0x0a89u, (uint8_t)(CAPSULE_RECORD >> 8u));
+    Write(&bus, CAPSULE_RECORD + BATTLE_BATTLER_STATUS,
+          downed ? BATTLE_STATUS_DOWNED : 0u);
+    const uint32_t initial_experience = near_maximum ? 0x98967fu : 0x000320u;
+    const uint32_t reward = near_maximum ? 1u : 0x001234u;
+    for (unsigned i = 0u; i < 3u; ++i) {
+        Write(&bus, CAPSULE_EXPERIENCE + i,
+              (uint8_t)(initial_experience >> (8u * i)));
+        Write(&bus, WRAM_BATTLE_EXPERIENCE_REWARD + i,
+              (uint8_t)(reward >> (8u * i)));
+    }
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleResults(&memory, &cpu, Child, &state);
+    int failures = 0;
+    failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
+                      result.pc == 0x81dd7eu, "battle result returns");
+    failures |= Check(cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu,
+                      "caller stack and data bank restore");
+    if (capsule_enabled && !downed) {
+        failures |= Check(state.capsule_level_calls == 3u,
+                          "level loop repeats through carry-set exit");
+        failures |= Check(state.level_message_calls == 2u,
+                          "one level message per carry-clear iteration");
+        failures |= Check(state.learn_calls == 1u,
+                          "learn attempt runs once after level loop");
+        failures |= Check(state.experience_message_calls == 1u,
+                          "remaining-experience message runs once");
+        failures |= Check(Read24(&bus, CAPSULE_EXPERIENCE) ==
+                          (near_maximum ? 0x98967fu : 0x001554u),
+                          near_maximum ? "experience clamps at 9,999,999" :
+                          "24-bit reward added to Capsule record");
+    } else {
+        failures |= Check(state.capsule_level_calls == 0u && state.learn_calls == 0u,
+                          "inactive/downed Capsule skips progression");
+        failures |= Check(Read24(&bus, CAPSULE_EXPERIENCE) == 0x000320u,
+                          "inactive/downed Capsule experience unchanged");
+    }
+    free(bus.bytes);
+    return failures;
+}
+
+int main(void) {
+    int failures = Run(true, false, false) | Run(true, false, true) |
+        Run(false, false, false) | Run(true, true, false);
+    if (failures) return 1;
+    puts("battle Capsule reward-loop checks: 4 scenarios passed");
+    return 0;
+}

@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Capsule reward-loop integration: added `battle_capsule_reward_loop_test.c` around actual `Lufia2BattleResults`. Four fixtures cover active reward, the 9,999,999 clamp, inactive `$0A7F=$FF`, and downed status. Controlled `$82:CD83` child returns validate repeated parent-loop sequencing (two carry-clear presentations, then carry-set exit), one post-loop learn attempt, and one remainder line. Focused test and complete aggregate pass; aggregate is 239 direct + 7 dedicated + 1 resource smoke (247 total). Child threshold/stat internals and retail data remain outside this integration fixture.
+
+## Current continuation — 2027-01-01
+
 Capsule post-battle award trace: documented the source sequence from the `$0A7F`/downed gates through 24-bit reward addition and cap, repeated `$82:CD83` level-up plus stat messages, one post-loop `$82:CD1F` learn attempt, and the remaining-experience display. Marked that the full `Lufia2BattleResults` parent path still lacks an integration fixture; existing tests cover the level/threshold routines separately.
 
 ## Current continuation — 2027-01-01

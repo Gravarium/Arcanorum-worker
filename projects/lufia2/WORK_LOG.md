@@ -3638,3 +3638,7 @@ Expanded the Capsule experience threshold fixture factor set to `$00,$01,$7F,$FE
 ## 2027-01-01 — Trace Capsule post-battle award sequence
 
 Documented the exact source path in `ResultAwardCapsuleExperience`: negative `$0A7F` and downed-record skips; 24-bit Capsule experience addition through `$0A88` + record offsets `$5F..$61` with shared 9,999,999 clamp; repeated `$82:CD83` level-up/stat display loop; one `$82:CD1F` learn attempt after all levels; and final remaining-experience subtraction/display. Flagged that there is not yet a full `Lufia2BattleResults` integration harness. Static source audit only; authored reward/growth values and runtime behavior remain unknown.
+
+## 2027-01-01 — Integrate Capsule reward loop through battle results
+
+Added `battle_capsule_reward_loop_test.c` and ran actual `Lufia2BattleResults` with controlled external children. Four synthetic scenarios cover active reward addition, clamp at 9,999,999, inactive `$0A7F=$FF`, and downed Capsule status. For the active route, the controlled `$82:CD83` child yields carry clear twice then set; assertions confirm two level-up message presentations, exactly one `$82:CD1F` learn call after the loop, one remaining-experience line, reward addition/clamp, and caller-state restoration. Focused strict-warning harness passes, and `run_synthetic_c_harnesses.py` passes 239 direct + 7 dedicated + resource smoke (247 total). The controlled level-up child does not validate threshold/stat internals; ROM reward/growth data and runtime remain unknown.
