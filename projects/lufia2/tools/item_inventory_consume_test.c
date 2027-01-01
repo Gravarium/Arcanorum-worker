@@ -147,6 +147,21 @@ int main(void) {
         return fail("bulk exact quantity clears slot", read_slot(&bus, 12u), 0u);
     checks += 2u;
 
+    write_slot(&bus, 14u, packed(0x0155u, 5u));
+    bus.bytes[SELECTED_SLOT] = 14u;
+    cpu.accumulator = 6u;
+    Lufia2ExecutionResult bulk_over_remove =
+        Lufia2InventoryRemoveQuantity(&memory, &cpu);
+    if (bulk_over_remove.flow != LUFIA2_EXECUTION_RETURNED)
+        return fail("bulk over-remove flow", bulk_over_remove.flow,
+                    LUFIA2_EXECUTION_RETURNED);
+    if (read_slot(&bus, 14u) != 0u)
+        return fail("bulk over-remove clears slot", read_slot(&bus, 14u), 0u);
+    if ((cpu.accumulator & 0xffu) != 5u)
+        return fail("bulk over-remove returns available quantity",
+                    cpu.accumulator & 0xffu, 5u);
+    checks += 3u;
+
     printf("item inventory consume test: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;
