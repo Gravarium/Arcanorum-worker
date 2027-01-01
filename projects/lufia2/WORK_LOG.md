@@ -3597,7 +3597,7 @@ Added `tools/ancient_cave_object_probe_test.c` for actual `$83:99D3`. It passes 
 
 ## Ancient Cave object insertion
 
-Added `tools/ancient_cave_object_add_test.c` for actual `$83:9A1C`. All twenty valid insertion indexes pass against controlled tables, checking candidate coordinate writes, count increment, one RNG byte per insertion, the indexed selector/size table chain, CPU X/stack restoration, and return PC. At count 20 the routine is a no-op and consumes no RNG. Results establish the source path with synthetic rows only; authored table meaning and floor data remain unknown.
+Added `tools/ancient_cave_object_add_test.c` for actual `$83:9A1C`. All twenty valid insertion indexes pass against controlled tables, checking candidate coordinate writes, count increment, one RNG byte per insertion, the indexed selector/size table chain, CPU X/stack restoration, and return PC. At count 20 the routine is a no-op and consumes no RNG. An exhaustive sweep of all 65,536 floor-byte/RNG-byte pairs verifies the byte-wrapped selector formula and observed selected byte. Results establish the source path with synthetic rows only; authored table meaning and floor data remain unknown.
 
 ## Ancient Cave nearby-chest probe
 
