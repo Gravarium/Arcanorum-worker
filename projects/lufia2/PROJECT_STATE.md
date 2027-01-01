@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Ancient Cave grid count: added a focused synthetic harness for the actual `$83:9B27` occupied-cell scan. It covers all 257 possible counts (0–256) and confirms its 8-bit result wraps from 256 to `$00`; this is an implementation fact, not evidence that a full grid is reachable. The room-rectangle fill harness still passes all 748 valid rectangles. The refreshed aggregate passes 220 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (228 total); the configured `Lufia2Recomp` target builds and `git diff --check` passes.
+
+## Current continuation — 2027-01-01
+
 Field push follow-up: actual `$80:DCDA` and `$83:C079` now pass 32 occupied-destination cases, one for every secondary actor slot. The configured port build passes; these map bytes are synthetic and no retail runtime parity is established.
 
 Pending-record search follow-up: the actual pending-object finder is covered at all 48 slot positions, with first-match ordering for duplicate coordinates and a complete miss returning X=48/carry set. Focused run: 50 cases. The refreshed strict-warning aggregate passes 210 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (218 total).

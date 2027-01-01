@@ -3546,3 +3546,7 @@ Added `tools/field_map_header_copy_length_boundary_test.c`, running actual `Lufi
 ### Ancient Cave room rectangle fill
 
 Added `tools/ancient_cave_room_rectangle_test.c` for actual `Lufia2CaveFillRoomRectangle`. It enumerates 748 in-domain rectangles from column 1–8, row 4–14, width/height 1–4 under the generator's strict `<9` / `<15` fit tests. All 192,236 cell checks pass: empty interior cells receive the fill marker, one seeded occupied cell is preserved, and all exterior grid cells stay zero; helper PC/PB/stack are checked. This does not validate the random room-candidate stream or complete generated floors. Full strict-warning aggregate passes 219 direct harnesses, 7 dedicated runners and one resource-codec smoke program (227 total), and the configured port target builds.
+
+## Ancient Cave occupied-cell counter
+
+Added `tools/ancient_cave_occupied_cell_count_test.c` around the actual `$83:9B27` room-grid scan. All 257 occupancy counts from 0 through 256 pass with varied nonzero marker bytes. The stored count is 8-bit, so 256 occupied cells wrap to `$00`; reachability of that grid state is unknown. The focused strict-warning harness passes. The full strict-warning aggregate passes 220 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (228 total); the configured `Lufia2Recomp` target builds. These remain synthetic/code-level checks, not a retail ROM parity run.
