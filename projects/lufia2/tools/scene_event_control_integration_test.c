@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "field/event_script_internal.h"
 #include "lufia2/field.h"
 
 #include <stdint.h>
@@ -120,9 +121,69 @@ static int Run(uint8_t requested_key, uint8_t stored_key,
     return ok;
 }
 
+static int RunOpcode(uint8_t requested_key) {
+    Bus bus = {0};
+    Lufia2CpuState cpu = {0};
+    Lufia2Memory memory;
+    bus.bytes = calloc(BUS_SIZE, 1u);
+    if (!bus.bytes) return 0;
+    memory.read_byte = Read;
+    memory.write_byte = Write;
+    memory.context = &bus;
+    memory.checkpoint = NULL;
+    memory.checkpoint_context = NULL;
+
+    Put16(&bus, RECORD_BASE, 0x8000u);
+    Put8(&bus, RECORD_BANK, SCENE_BANK);
+    Put16(&bus, ((uint32_t)SCENE_BANK << 16u) + GROUP_POINTER, 0x0020u);
+    Put16(&bus, ((uint32_t)SCENE_BANK << 16u) + LIST_POINTER, 0x0040u);
+    Put8(&bus, ((uint32_t)SCENE_BANK << 16u) + LIST_BASE, requested_key);
+    Put16(&bus, ((uint32_t)SCENE_BANK << 16u) + LIST_BASE + 1u, 0x0060u);
+    Put8(&bus, ((uint32_t)SCENE_BANK << 16u) + LIST_BASE + 3u, 0xffu);
+    Put8(&bus, 0x859000u, requested_key);
+    for (unsigned slot = 0u; slot < 40u; ++slot)
+        Put8(&bus, ACTOR_FLAGS + slot, (uint8_t)(0x80u | (slot & 0x0eu)));
+
+    cpu.accumulator = 0u;
+    cpu.y = 0x9000u;
+    cpu.stack = 0x1ff0u;
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x85u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    uint32_t handoff = 0u;
+    const unsigned flow = Lufia2EventControlOpcode(
+        &memory, &cpu, EVENT_OP_BEGIN_SCENE_CONTROL, &handoff);
+    const int ok = flow == EVENT_OPCODE_NEXT && handoff == 0u &&
+        Read(&bus, EVENT_REQUEST) == requested_key &&
+        Read(&bus, TEXT_POINTER) == 0x60u &&
+        Read(&bus, TEXT_POINTER + 1u) == 0x80u &&
+        Read(&bus, TEXT_BANK) == SCENE_BANK &&
+        Read(&bus, TEXT_STATE) == 0x80u && cpu.y == 0x9001u &&
+        cpu.stack == 0x1ff0u && cpu.program_bank == 0x80u &&
+        cpu.data_bank == 0x85u;
+    if (!ok) fprintf(stderr,
+        "scene-control opcode key=$%02X: route=%u next=%u handoff=$%06X request=$%02X text=$%02X%02X bank=$%02X state=$%02X Y=$%04X S=$%04X PB/DB=$%02X/$%02X A8/X8=%u/%u checks=%u%u%u%u%u%u%u%u%u%u%u\n",
+        requested_key, flow, EVENT_OPCODE_NEXT, handoff, Read(&bus, EVENT_REQUEST),
+        Read(&bus, TEXT_POINTER + 1u), Read(&bus, TEXT_POINTER),
+        Read(&bus, TEXT_BANK), Read(&bus, TEXT_STATE), cpu.y, cpu.stack,
+        cpu.program_bank, cpu.data_bank, cpu.accumulator_is_8_bit,
+        cpu.index_is_8_bit, flow == EVENT_OPCODE_NEXT, handoff == 0u,
+        Read(&bus, EVENT_REQUEST) == requested_key,
+        Read(&bus, TEXT_POINTER) == 0x60u,
+        Read(&bus, TEXT_POINTER + 1u) == 0x80u,
+        Read(&bus, TEXT_BANK) == SCENE_BANK,
+        Read(&bus, TEXT_STATE) == 0x80u, cpu.y == 0x9001u,
+        cpu.stack == 0x1ff0u, cpu.program_bank == 0x80u,
+        cpu.data_bank == 0x85u);
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     if (!Run(0x2au, 0x2au, 0x8060u)) return 1;
     if (!Run(0x31u, 0x2au, 0xffffu)) return 1;
-    puts("event-control scene integration checks: 2 passed (text-pointer install, sentinel handoff, state preparation, object-slot flags)");
+    if (!RunOpcode(0x2au)) return 1;
+    puts("event-control scene integration checks: 3 passed (text-pointer install, sentinel handoff, $BB operand route, state preparation)");
     return 0;
 }

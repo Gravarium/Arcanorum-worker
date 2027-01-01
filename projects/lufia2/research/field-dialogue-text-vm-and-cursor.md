@@ -94,6 +94,8 @@ A more specific caller path is visible in the pinned source:
 3. `Lufia2FieldBeginEventControl` stores the operand byte at WRAM `$120A`, calls `Lufia2SceneScriptFindRecord` using X=4, and stores the returned Y pointer as the active text pointer at `$09B7`. It then prepares text state `$80`, clears caller/return banks, tests an actor-state bit and calls the field object-slot marker, and sets speaker actor/request to `$FF`.
 4. Control returns to the event interpreter after the operand has been consumed. The field update path (`Lufia2FieldEventTickWithServices`) first runs event/timer child calls, then checks text state: prompt-related bits route to the prompt tick; otherwise a negative text state routes to `Lufia2TextEngineStepBodyWithServices`.
 
+The expanded `scene_event_control_integration_test.c` now executes `Lufia2EventControlOpcode` as well as the lower keyed-record helper. Its third synthetic case starts with a script key at bank `$85`, Y=`$9000`, and verifies one-byte cursor advance, request-key storage, keyed pointer `$87:8060`, and restoration of PB/DBR/stack. This checks the local `$D6B4` handler contract; it does not prove the raw `$BB` word in the absent `$E5A4` table.
+
 The source also contains `Lufia2SceneScriptSelectRecord`, a distinct call site for the same keyed record finder; it uses X=6 and writes the result to the same current text pointer. This confirms there is more than one caller contract, but the inspected code does not establish which individual scene/NPC uses which request key.
 
 ### Dictionary references and pre-measurement
