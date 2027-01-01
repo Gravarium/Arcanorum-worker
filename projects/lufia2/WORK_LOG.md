@@ -3581,7 +3581,7 @@ Added `tools/ancient_cave_cell_index_test.c` around actual `$83:9CCB`. All 65,53
 
 ## Ancient Cave block/tile offsets
 
-Added `tools/ancient_cave_tile_offset_test.c` around the actual `$83:9CD6`, `$83:9CF3`, and `$83:9D68` helpers. All 65,536 row/column byte pairs pass through each entry point (196,608 calls), confirming `((row << 5) * 3) + 2*column` for block X and `((row << 6) * 3) + 2*column` for tile Y, modulo 16 bits. Poisoned companion bytes confirm byte masking/load behavior. This checks arithmetic, not authored geometry or rendered alignment. The full strict-warning aggregate passes 228 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (236 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
+Added `tools/ancient_cave_tile_offset_test.c` around the actual `$83:9CD6`, `$83:9CF3`, and `$83:9D68` helpers. All 65,536 row/column byte pairs pass through each entry point (196,608 calls), confirming `((row << 5) * 3) + 2*column` for block X and `((row << 6) * 3) + 2*column` for tile Y, modulo 16 bits. Poisoned companion bytes confirm byte masking/load behavior. This checks arithmetic, not authored geometry or rendered alignment. The full strict-warning aggregate passes 229 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (237 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
 
 ## Ancient Cave unvisited-cell search
 
