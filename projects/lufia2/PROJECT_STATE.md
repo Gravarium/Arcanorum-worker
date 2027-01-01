@@ -12,6 +12,8 @@ Completed a source-wide census of turn-queue producers: enemy collection visits 
 
 Added `battle_party_turn_count_boundary_test.c` around the actual `Lufia2BattleQueuePartyTurns` routine. For count 1 it confirms one slot and the expected return X=1. For synthetic count 0 it observes 256 party-count reads, no queue writes when the synthetic records are null, and final X=`$0100` (the 16-bit X increments while the 8-bit accumulator comparison wraps to zero). The focused strict-warning test passes two cases; zero-count behavior is malformed-state source evidence only.
 
+Joined the party-count source chain: new-game/default record initialization copies one count byte and four IDs from `$85:B2A1` into menu WRAM; battle setup copies that count to `$153C`. The active-menu add/remove routines cap at four, reject duplicates, and prevent removing the final member. Exact default table bytes and any save/restore or computed writers remain unjoined, so a positive initialized count is not proven against the original data.
+
 ## Current continuation — 2027-01-01
 
 Mapped field scene-graphics resource selection in `field_scene_graphics.c`: normal map and Cave scene-list paths, tileset/palette selectors, auxiliary tables, staging/VRAM destinations and pointer/header staging. The new harness calls the actual static `IndexSceneRecords`; count 1 writes one record and terminator, while count 0 wraps its 8-bit do-while counter through 256 records and reaches beyond the 128-slot staging span. The focused test and full 264-program C aggregate pass. This is synthetic/source evidence; authored table values and use of a zero count remain unknown. See [the report](research/field-scene-graphics-resource-routing.md).
