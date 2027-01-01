@@ -298,7 +298,7 @@ int main(void) {
     for (unsigned i = 0u; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i)
         if (!RunCase(&fixtures[i])) return 1;
     if (!RunEmptySelectedSlot()) return 1;
-    printf("Capsule FeedItem tier gates: %zu cases plus empty-slot route passed (minimum/threshold gates, 16-bit upper bounds, inventory selection and record-load handoff, counter gate, nonzero-tier decrement/restore, form handoff)\n",
+    printf("Capsule FeedItem tier gates: %zu cases plus empty-slot route passed (minimum/threshold gates, 16-bit upper bounds, inventory selection and record loading, counter gate, nonzero-tier decrement/restore, form handoff)\n",
         sizeof(fixtures) / sizeof(fixtures[0]));
     return 0;
 }
