@@ -3765,3 +3765,6 @@ The full strict-warning C aggregate passes with the new stair-state fixture: 246
 
 
 Joined the `$83:B66E` reader to its field call context. `Lufia2FieldPrepareRegionProbe` routes through `$83:8265`; the USA listing loads leader actor tile X/Y from `$06BA/$06E2` into DP `$8F/$91`, then calls stair/slope `$83:B66E` followed by area rectangles `$83:B747`. The reconstructed region-control continuation has the same target order. This establishes the mapped actor/region probe integration; exact authored `$85` event timing and ROM runtime remain open.
+
+
+Traced the normal-frame order around the stair latch: the last field update service reaches `$83:81C6`/`RunFieldTriggers`; it ticks events, may start a pending event through `$80:E722`, ticks again, then probes regions (`$83:B66E` then `$83:B747`). A new event slot is initialized to timer `$81`; the second `$80:CBAE` tick decrements it to `$80`, masks the low seven bits and executes it on that tick. Thus `$85` can reset `$7F:D0BF` before same-frame stair processing if it occurs in the executed event prefix. This remains conditional on the authored opcode sequence and yields, which cannot be checked without event data/runtime.

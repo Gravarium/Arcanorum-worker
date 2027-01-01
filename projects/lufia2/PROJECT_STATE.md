@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Same-frame order is mapped at source level: normal field frames reach `$83:81C6` as the last update service; `RunFieldTriggers` ticks events, passes the pending-event gate, calls `$80:E722` to start a slot, ticks again, then probes regions (`$83:B66E` before `$83:B747`). New slots start at timer `$81`, which the second tick decrements to `$80` and runs. Thus an eligible new script can reach `$85` before the stair probe in the same frame, depending on its opcode prefix and VM yield. No authored script data is available to confirm a concrete case.
+
+## Current continuation — 2027-01-01
+
 Call-context join: mapped field region-probe control reaches `$83:B66E` after loading actor tile X/Y from `$06BA/$06E2` into DP `$8F/$91`, then calls `$83:B747`. This establishes the stair/slope latch's role in the actor/region probe sequence, though not timing after any authored `$85` script. Updated the Event-VM report with both USA-listing and C-continuation ordering.
 
 ## Current continuation — 2027-01-01
