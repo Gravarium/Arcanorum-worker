@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added a fifth `copy_block` fixture with a valid deeper stack and synthetic 4-cell layer data. The actual `$80:CE33` handler now runs through operand reads, `$80:D0BA` update entry, the 2×2 `$83:8B6A` tile copy and layer-pair render, returning `EVENT_OPCODE_NEXT`; all four destination words match expected source bits while preserving destination priority. Focused strict-warning compile/run passes. Full aggregate rerun is pending. This is synthetic handler/update evidence only, not an authored-map or retail-ROM comparison.
+
+## Current continuation — 2027-01-01
+
 Extended the actual `copy_block` fixture to slot-local `EventValue` selectors `$FC/$FD`, backed by slot-variable values `$05/$06`. The harness bus now models the SNES 8×8 multiplier used by the slot-variable pointer calculation. Focused strict-warning compile/run passes literal dimensions, global `$A0/$A1`, local `$FC/$FD`, and cross-bank cases. Full aggregate rerun is pending. Synthetic values only; no authored selector use is claimed.
 
 ## Current continuation — 2027-01-01

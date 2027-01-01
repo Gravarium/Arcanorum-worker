@@ -40,6 +40,11 @@ static void Write(void *context, uint32_t address, uint8_t value) {
     bus->bytes[Canonical(address)] = value;
 }
 
+static void Write16(Bus *bus, uint32_t address, uint16_t value) {
+    Write(bus, address, (uint8_t)value);
+    Write(bus, address + 1u, (uint8_t)(value >> 8u));
+}
+
 static int RunCase(Bus *bus, const Lufia2Memory *memory,
                    uint8_t script_bank, uint16_t script_start,
                    uint8_t expected_bank, uint16_t expected_pointer,
@@ -103,6 +108,71 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     return ok;
 }
 
+static int RunUpdateCase(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    const uint8_t script[5] = {0x01u, 0xe0u, 0xe1u, 0x02u, 0x02u};
+    for (unsigned i = 0u; i < sizeof(script); ++i)
+        Write(bus, ((uint32_t)SCRIPT_BANK << 16u) | (SCRIPT_START + i), script[i]);
+    Write(bus, WRAM_FIELD_EVENT_RUNNING_BANK, SCRIPT_BANK);
+    Write(bus, WRAM_FIELD_EVENT_POINT_X, 2u);
+    Write(bus, WRAM_FIELD_EVENT_POINT_Y, 0u);
+    Write(bus, WRAM_FIELD_EVENT_POINT_X + 1u, 0u);
+    Write(bus, WRAM_FIELD_EVENT_POINT_Y + 1u, 0u);
+    Write(bus, WRAM_FIELD_SECTION_WIDTH, 4u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_FLAGS, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_WIDTH, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_HEIGHT, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_X, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_Y, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_X, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_Y, 0u);
+    Write16(bus, 0x7f0000u | WRAM_FIELD_LAYER_CELL_BASE, 0x0100u);
+    for (unsigned layer = 0u; layer < 4u; ++layer)
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
+    Write(bus, 0x838c82u, 1u);
+    const uint16_t source[4] = {0xa123u, 0xb456u, 0xc789u, 0xdabcu};
+    const uint16_t destination[4] = {0x5abcu, 0x6defu, 0x7123u, 0x8456u};
+    const uint16_t src_offset[4] = {0u, 2u, 8u, 10u};
+    const uint16_t dst_offset[4] = {4u, 6u, 12u, 14u};
+    for (unsigned i = 0u; i < 4u; ++i) {
+        const uint32_t src = 0x7f0100u + src_offset[i];
+        const uint32_t dst = 0x7f0100u + dst_offset[i];
+        Write(bus, src, (uint8_t)source[i]);
+        Write(bus, src + 1u, (uint8_t)(source[i] >> 8u));
+        Write(bus, dst, (uint8_t)destination[i]);
+        Write(bus, dst + 1u, (uint8_t)(destination[i] >> 8u));
+    }
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.stack = 0x1f70u;
+    cpu.y = SCRIPT_START;
+    uint32_t handoff = 0u;
+    const unsigned result = Lufia2EventObjectAreaOpcode(
+        memory, &cpu, EVENT_OP_UPDATE_OBJECT_SIZE, &handoff);
+    int ok = result == EVENT_OPCODE_NEXT && handoff == 0u &&
+        cpu.program_bank == 0x80u && cpu.data_bank == SCRIPT_BANK &&
+        cpu.stack == 0x1f70u && cpu.y == SCRIPT_START + sizeof(script);
+    for (unsigned i = 0u; i < 4u; ++i) {
+        const uint16_t expected = (uint16_t)((destination[i] & 0x3000u) |
+                                              (source[i] & 0xcfffu));
+        const uint32_t dst = Canonical(0x7f0100u + dst_offset[i]);
+        const uint16_t actual = (uint16_t)(bus->bytes[dst] |
+            ((uint16_t)bus->bytes[Canonical(dst + 1u)] << 8u));
+        if (actual != expected) ok = 0;
+    }
+    if (!ok)
+        fprintf(stderr,
+            "copy_block update: result=%u handoff=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X dest[0]=$%04X\n",
+            result, handoff, cpu.program_bank, cpu.data_bank, cpu.stack,
+            cpu.y, (uint16_t)(bus->bytes[Canonical(0x7f0104u)] |
+                ((uint16_t)bus->bytes[Canonical(0x7f0105u)] << 8u)));
+    return ok;
+}
+
 int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u};
     if (!bus.bytes) return 2;
@@ -115,9 +185,10 @@ int main(void) {
         RunCase(&bus, &memory, SCRIPT_BANK, SCRIPT_START,
             SCRIPT_BANK, SCRIPT_START + 5u, 0xfcu, 0xfdu, 0x05u, 0x06u) &&
         RunCase(&bus, &memory, SCRIPT_BANK, 0xfffdu,
-            SCRIPT_BANK + 1u, 0x8002u, 0xa0u, 0xa1u, 0x03u, 0x04u);
+            SCRIPT_BANK + 1u, 0x8002u, 0xa0u, 0xa1u, 0x03u, 0x04u) &&
+        RunUpdateCase(&bus, &memory);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("copy_block operand sequence: literal, global/local variable dimensions, and cross-bank rollover passed");
+    puts("copy_block operand/update: literal, global/local dimensions, cross-bank rollover, and full synthetic 2x2 update passed");
     return 0;
 }
