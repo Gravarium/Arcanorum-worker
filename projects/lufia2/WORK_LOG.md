@@ -3401,3 +3401,8 @@ Added `tools/spell_record_loader_test.c` for actual `$81:F414` (`Lufia2LoadSpell
 ## 2027-01-01 — Sweep all masked item-record IDs
 
 Added `tools/item_record_id_sweep_test.c` for actual `$81:F1C5` (`Lufia2LoadItemRecord`). It covers all 512 masked item IDs `$000..$1FF` with distinct synthetic pointer entries and name rows. Each case checks record-pointer resolution, nine copied direct bytes, zero-mask optional fields, 12-byte name/space trimming and terminator, plus CPU/DBR/stack/width restoration. Strict-warning focused test passes; authored table data remains unavailable.
+
+
+## 2027-01-01 — Join Capsule ability unlock to battle VM
+
+Added `tools/capsule_unlock_battle_vm_integration_test.c`. It composes actual party-side ability-mask construction, selected-flags resolution, Capsule-record lookup, and `Lufia2CapsuleUnlockAbility` with the actual battle VM `$3F` branch using one WRAM-mirrored bus. Two synthetic cases show a valid record setting learned word `$0008` for ID 2/form 2/ability 3 and causing the corresponding battle branch, while an absent record leaves the word clear and falls through. This validates the source storage/bit-slice join, not authored records or the active Capsule pointer in retail battles.
