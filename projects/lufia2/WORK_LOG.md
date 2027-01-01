@@ -1,6 +1,6 @@
 ## 2027-01-01 — Anchor actor-loader direct page at startup
 
-Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. `CallChildWithFrame` passes the same mutable CPU state to children, and a source-tree census found boot initialization is the only explicit assignment to `cpu->direct_page`. Interpreter/LLE handoffs remain outside that census, so the later loader calls are still open. Recorded these findings in the actor primary-script loader report and project state. No tests were needed for this documentation-only change.
+Checked the listing entry at `$80:8000`: under the startup sequence's 16-bit accumulator width, `LDA #$0000; TCD` establishes D=0 before the jump to `$80:8035`. `CallChildWithFrame` passes the same mutable CPU state to children, and a source-tree census found boot initialization is the only explicit assignment to `cpu->direct_page`. The actor-scene caller additionally requires D=0 at entry; the other callers do not. Interpreter/LLE handoffs remain outside the census, so these caller values are not all closed. Recorded the source-model boundary in the actor primary-script loader report and project state. No tests were needed for this documentation-only change.
 
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 

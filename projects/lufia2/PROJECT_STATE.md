@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Found a startup DP anchor for the actor-script loader: the USA listing at `$80:8000` executes `REP #$20; LDA #$0000; TCD` before `JML $80:8035`, establishing D=0 on that initial sequence. Inspection of `CallChildWithFrame` shows it passes the same mutable CPU state to each child and preserves only the simulated call frame, not D. A source-tree census found no direct `cpu->direct_page` assignment outside boot initialization, but it does not cover interpreter instructions reached through handoffs. The six later `$83:D416` callers remain unresolved pending call/handoff path checks. See `research/field-event-opcode-table-and-dispatch.md`; authored pointer/script rows and exact ROM comparison remain unavailable.
+Found a startup DP anchor for the actor-script loader: the USA listing at `$80:8000` executes `REP #$20; LDA #$0000; TCD` before `JML $80:8035`, establishing D=0 on that initial sequence. Inspection of `CallChildWithFrame` shows it passes the same mutable CPU state to each child and preserves only the simulated call frame, not D. A source-tree census found no direct `cpu->direct_page` assignment outside boot initialization, but it does not cover interpreter instructions reached through handoffs. `$83:A96B`'s parent, `Lufia2ActorRebuildSceneState`, requires D=0 at entry; this gives a conditional D=0 at its loader call if earlier child returns preserve D. The other four caller bodies have no D=0 entry guard. All six remain pending call/handoff path checks. See `research/field-event-opcode-table-and-dispatch.md`; authored pointer/script rows and exact ROM comparison remain unavailable.
 
 ## Current continuation — 2027-01-01
 
