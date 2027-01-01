@@ -3646,3 +3646,7 @@ Added `battle_capsule_reward_loop_test.c` and ran actual `Lufia2BattleResults` w
 ## 2027-01-01 — Correct field party slot interpretation
 
 Reconciled the field party capacity report with `text_party_commands.c`, `party_scene.c`, and `field_party_scene_slots_test.c`. Removed the conflicting sentence that called scene slot 4 a fixed terminator: source add scans all five ID bytes, can fill slot 4, and on a full list resets the cursor to overwrite slot 0; the actual field actor rebuild scans all five entries and initializes each high-bit-clear ID. Existing source tests separately cover four-to-five scene-slot add/full-list overwrite and five-ID/sparse actor rebuild. Confirmed fact: the source supports five field party actor entries while menu/battle arrays remain four. Unknown: authored scene population and normal reachability of the capacity-mismatch edge. Documentation-only correction; no tests rerun.
+
+## 2027-01-01 — Correct map-flag reset call attribution
+
+Cross-checked `$83:B5AD` against `functions.toml`, `field_bootstrap.c`, and `field_session_setup.c`: it is `Lufia2FieldSelectSceneRecordBase`, not `Lufia2FieldResetMapEventState`. The actual reset at `$83:B581` is called by `Lufia2FieldInstallMap` at `$83:B572`; map installer restores A8 before the JSR but does not itself establish D. `EnterWorldMap` writes `$D100..$D103` separately with TDC, after the B5AD selector call. Corrected the flag-lifetime report and current project state. The actual D values at both paths remain open; documentation-only correction, no tests rerun.

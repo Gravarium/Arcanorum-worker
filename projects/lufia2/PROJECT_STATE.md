@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Map-flag reset address correction: `$83:B5AD` is `Lufia2FieldSelectSceneRecordBase`, not the event reset. The true map-event reset is `$83:B581`, called by `Lufia2FieldInstallMap` at `$83:B572`; the installer establishes A8/X16, but D preservation across the preceding resource child remains unproven. `EnterWorldMap` writes the first four script-flag bytes with separate TDC stores after selecting the scene-record base. Corrected `map-logic-flag-lifetime.md`; actual TDC fill values remain unresolved.
+
+## Current continuation — 2027-01-01
+
 Field party-slot capacity clarification: reconciled the roster report with the actual text add/remove path and actor rebuild. The fifth scene-party ID byte is not a fixed terminator: add scans/fills slots 0–4, full-list add overwrites slot 0, and the actor rebuild scans all five positions for nonnegative IDs. This is source support for five field actor entries versus four menu/battle entries, not proof that normal authored scenes populate five. Existing integration and actor-rebuild fixtures cover these source boundaries; the roster report now states this without the conflicting terminator claim.
 
 ## Current continuation — 2027-01-01
