@@ -59,7 +59,8 @@ static uint16_t Get16(const TestBus *bus, uint32_t address) {
         ((uint16_t)bus->bytes[Canonical(address + 1u)] << 8u));
 }
 
-static int RunCase(uint8_t flags, unsigned *attribute_writes) {
+static int RunCase(uint8_t flags, int overlapping_object,
+                   unsigned *attribute_writes) {
     TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u, 0u, 0u, 0u};
     if (!bus.bytes) return 0;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -79,6 +80,19 @@ static int RunCase(uint8_t flags, unsigned *attribute_writes) {
     bus.bytes[0x7f5100u] = 8u;
     bus.bytes[0x7e4062u] = 0xffu;
     bus.bytes[WRAM_FIELD_OBJECT_FLAGS] = flags;
+    if (overlapping_object) {
+        bus.bytes[WRAM_FIELD_PENDING_RECORD_FLAGS] = 0x80u;
+        bus.bytes[WRAM_FIELD_PENDING_RECORD_X] = x;
+        bus.bytes[WRAM_FIELD_PENDING_RECORD_Y] = y;
+        bus.bytes[WRAM_FIELD_PENDING_OBJECT_RECORD] = 0x10u;
+        Put16(&bus, 0x7ef016u, 0x0200u);
+        bus.bytes[0x7ef200u] = 0u;
+        bus.bytes[0x7ef201u] = 0u;
+        Put16(&bus, 0x7ef202u, 0x0210u);
+        Put16(&bus, 0x7ef204u, 0x0101u);
+        Put16(&bus, 0x7e05aau, 0u);
+        Put16(&bus, WRAM_FIELD_PENDING_OBJECT_TILES, 0x0011u);
+    }
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -98,17 +112,23 @@ static int RunCase(uint8_t flags, unsigned *attribute_writes) {
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE) ==
             (uint16_t)(((uint16_t)extent << 8u) | extent) &&
         bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS] == flags &&
-        (!flags || (bus.attribute_writes == 1u &&
+        (!overlapping_object ||
+         bus.bytes[WRAM_FIELD_PENDING_RECORD_FLAGS] == 0x80u) &&
+        (!flags || (overlapping_object
+            ? bus.attribute_writes > 1u
+            : bus.attribute_writes == 1u &&
                     bus.last_attribute_address == 0x7e4062u &&
                     bus.last_attribute_value == 0x57u));
     if (!ok) fprintf(stderr,
-        "object-region update: flow=%u pc=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X saved=$%04X,%04X,%04X,%04X flags=$%02X\n",
+        "object-region update: flow=%u pc=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X saved=$%04X,%04X,%04X,%04X flags=$%02X record=$%02X changed=$%02X attrs=%u\n",
         (unsigned)result.flow, result.pc, cpu.program_bank, cpu.data_bank,
         cpu.stack, cpu.y, Get16(&bus, WRAM_FIELD_SAVED_OBJECT_POSITION),
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_POSITION + 2u),
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SOURCE),
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE),
-        bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS]);
+        bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS],
+        bus.bytes[WRAM_FIELD_PENDING_RECORD_FLAGS],
+        bus.bytes[WRAM_FIELD_REGION_CHANGED_FLAGS], bus.attribute_writes);
     if (ok) {
         bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] = 0xaau;
         bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = 0xbbu;
@@ -146,9 +166,12 @@ static int RunCase(uint8_t flags, unsigned *attribute_writes) {
 int main(void) {
     unsigned baseline_attribute_writes = 0u;
     unsigned marked_attribute_writes = 0u;
-    if (!RunCase(0u, &baseline_attribute_writes) ||
-        !RunCase(2u, &marked_attribute_writes) ||
-        marked_attribute_writes <= baseline_attribute_writes) return 1;
-    printf("event object-region update: 2 passed (empty baseline and 1x1 $02 region; actual attribute write $7E:4062=$57; save/restore pair, CPU restore)\n");
+    unsigned overlap_attribute_writes = 0u;
+    if (!RunCase(0u, 0, &baseline_attribute_writes) ||
+        !RunCase(2u, 0, &marked_attribute_writes) ||
+        !RunCase(2u, 1, &overlap_attribute_writes) ||
+        marked_attribute_writes <= baseline_attribute_writes ||
+        overlap_attribute_writes <= marked_attribute_writes) return 1;
+    printf("event object-region update: 3 passed (empty, 1x1 $02, and active overlapping record; $01 cleared after restore; save/restore pair, CPU restore)\n");
     return 0;
 }
