@@ -52,6 +52,13 @@ class DecompCoverageInventoryTests(unittest.TestCase):
         self.assertEqual(native["lle_only_unique_entry_address_count"], 1)
         self.assertEqual(native["lle_entry_address_metadata_match_count"], 1)
         self.assertEqual(native["lle_entry_addresses_without_function_metadata"], [])
+        self.assertEqual(native["lle_only_nodes"], [{
+            "cfg_variant": "808010:M1X0",
+            "instruction_count": 3,
+            "function_name": None,
+            "source": "src/field/sample.c",
+            "reasons": ["structural_poison", "brk_at_808020"],
+        }])
         self.assertEqual(native["lle_reason_variant_counts"], {"BRK site": 1, "structural_poison": 1})
         self.assertTrue(native["lle_reason_families_overlap"])
         self.assertTrue(any("whole-game decompilation percentage" in item for item in result["interpretation"]))

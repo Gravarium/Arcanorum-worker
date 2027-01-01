@@ -31,7 +31,11 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         raise ValueError("every [[function]] entry must have a string address")
     if len(addresses) != len(set(addresses)):
         raise ValueError("function metadata contains duplicate addresses")
-    normalized_metadata_addresses = {address.replace(":", "").upper() for address in addresses}
+    metadata_by_address = {
+        row["address"].replace(":", "").upper(): row
+        for row in functions
+    }
+    normalized_metadata_addresses = set(metadata_by_address)
     source_root = functions_path.parent.parent
     source_group_counts: collections.Counter[str] = collections.Counter()
     source_paths: set[str] = set()
@@ -111,6 +115,22 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         if node.get("disposition") == "lle_only"
     }
     matched_lle_addresses = lle_entry_addresses & normalized_metadata_addresses
+    lle_only_nodes = []
+    for key, node in sorted(nodes.items()):
+        if node.get("disposition") != "lle_only":
+            continue
+        address = key.split(":", 1)[0].upper()
+        metadata = metadata_by_address.get(address)
+        reasons = node.get("reasons", [])
+        if not isinstance(reasons, list) or any(not isinstance(reason, str) for reason in reasons):
+            raise ValueError(f"manifest node {key!r} has invalid LLE reason list")
+        lle_only_nodes.append({
+            "cfg_variant": key,
+            "instruction_count": node["instruction_count"],
+            "function_name": metadata.get("name") if metadata else None,
+            "source": metadata.get("source") if metadata else None,
+            "reasons": reasons,
+        })
 
     return {
         "function_metadata": {
@@ -141,6 +161,7 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
             "lle_entry_addresses_without_function_metadata": sorted(
                 lle_entry_addresses - normalized_metadata_addresses
             ),
+            "lle_only_nodes": lle_only_nodes,
             "lle_reason_variant_counts": dict(sorted(lle_reason_variants.items())),
             "lle_reason_unique_entry_counts": {
                 family: len(entries) for family, entries in sorted(lle_reason_entries.items())

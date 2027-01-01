@@ -10,7 +10,7 @@ Call-context join: mapped field region-probe control reaches `$83:B66E` after lo
 
 ## Current continuation — 2027-01-01
 
-The `$7F:D0BF` direct-reader gap is corrected: actual `$83:B66E` (`Lufia2FieldStairRects`) reads and updates the stair/slope rectangle state. The new eight-case `field_stair_rect_state_test.c` passes against that routine. The latest full strict-warning aggregate passes 247 direct C harnesses + 8 dedicated runners + 1 codec smoke (256 C programs). This supersedes the earlier macro-name-only “no reader” note.
+The `$7F:D0BF` direct-reader gap is corrected: actual `$83:B66E` (`Lufia2FieldStairRects`) reads and updates the stair/slope rectangle state. The new eight-case `field_stair_rect_state_test.c` passes against that routine. The latest full strict-warning aggregate passes 248 direct C harnesses + 8 dedicated runners + 1 codec smoke (257 C programs). This supersedes the earlier macro-name-only “no reader” note.
 
 ## Current continuation — 2027-01-01
 
@@ -1384,6 +1384,8 @@ Added a small inventory tool and report based on the active source pins. `functi
 ## LLE-only native CFG boundary details
 
 The 31 LLE-only mode variants group into 30 entry addresses; 21 match named `functions.toml` entries and nine are one-instruction BRK nodes absent from that function metadata. Overlapping analyzer reasons include structural poison/BRK sites (27 variants), truncated call continuation (10), unproven callee exit/direct-call edge (9), and suppressed indirect-call edges (2). In the pinned analyzer, AOT is refused for structural poison, unproven callee exits, unstable exit facts, or truncated continuations; the suppressed indirect edge alone is not a refusal condition. This is native CFG status, not a claim of missing semantic C or reachable retail behavior. The inventory tool now prints these families and address matches; exact-ROM validation remains open.
+
+Follow-up on `Lufia2MainNmi` (`808638:M0X0`): NMI calls `$80:0067` and `$80:006C` conditionally based on DP bytes `$6A/$6F`. Those bank-$80 low addresses alias the WRAM callback-stub operands; the C continuation reads the following three bytes as a dynamic 24-bit JSL target. Added `nmi_wram_callback_test.c`, composing NMI child entry, callback resolution, callback RTL, and stub RTS for both sites (8 checks). The inventory tool now emits each LLE variant's key, reasons, and matching function/source. Callback targets and authored phase reachability remain unknown without runtime WRAM/ROM evidence.
 
 
 ## Function metadata source-file inventory
