@@ -3606,3 +3606,7 @@ Added `tools/ancient_cave_near_chest_test.c` for actual `$83:9A6B` composed with
 ## Ancient Cave chest placement
 
 Added `tools/ancient_cave_chest_placement_test.c` composing actual `$83:9ABC` with the RNG, cell-position, object-collision, stair, and nearby-chest paths. Six composed cases cover accepted high/low random-offset endpoints, object and stair collisions, nearby chest rejection, and count-8 early rejection without RNG draws. An additional exhaustive sweep covers all 65,536 pairs of RNG input bytes and checks the computed candidate coordinate from the actual handler. Synthetic packed cell `$54` maps offsets 2..8 and 4..9 to observed corners `(26,28)` and `(32,33)`. Authored floor rows and real placement distribution remain unknown.
+
+## Ancient Cave room placement
+
+Added `tools/ancient_cave_room_placement_test.c`, which includes and executes the actual private `CavePlaceRooms` routine and its real room-fill helper. Two deterministic synthetic RNG traces compare the full 256-byte room grid and check cursor/tallest/count/RNG state: all zero reaches room counter 8 after seven fills (14 cells); all `$FF` fills two 4×4 rectangles (32 cells), then exits at cursor row 19 after 30 draws. The 514 checks pin rectangle ordering, the 1×1 width adjustment, the accepted-count-before-fill boundary, and row-stop behavior. Authored room rows and retail seed/RNG state remain unavailable.
