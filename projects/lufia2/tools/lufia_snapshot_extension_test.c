@@ -281,6 +281,18 @@ static void TestLufiaExtensionLoadAndApply(void) {
   CHECK(Lufia2ResumePc() == 0x28ABCdu,
         "actual post-load hook resumes interpreter PC %06x",
         Lufia2ResumePc());
+  const uint16_t loaded_a = g_cpu.A;
+  const int16_t loaded_m7x = g_ppu->m7startX;
+  Lufia2ResetRuntime();
+  CHECK(Lufia2ResumePc() == 0x008000u,
+        "actual runtime-reset callback restores reset resume PC %06x",
+        Lufia2ResumePc());
+  CHECK(!Lufia2PpuRasterHistory(NULL, NULL) &&
+        Lufia2PpuRasterMemoryFlags() == 0u,
+        "actual runtime-reset callback invalidates raster history and flags");
+  CHECK(g_cpu.A == loaded_a && g_ppu->m7startX == loaded_m7x &&
+        g_ppu->vramPointer == 0x1357,
+        "runtime bookkeeping reset leaves emulated CPU/PPU registers intact");
 }
 
 static void TestLegacySnapshotWithoutApuClock(void) {
@@ -488,7 +500,7 @@ int main(void) {
             failures, checks);
     return 1;
   }
-  printf("Lufia snapshot extension checks: %u passed (actual runtime/MSU/native-SPC callbacks; remaining service modules synthetic)\n",
+  printf("Lufia snapshot extension checks: %u passed (actual runtime-reset, snapshot, MSU, native-SPC paths; remaining service modules synthetic)\n",
          checks);
   return 0;
 }
