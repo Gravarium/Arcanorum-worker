@@ -14,6 +14,10 @@ Joined the item record's secondary-description ID (`+$34`) to the shared action-
 
 ## Current continuation — 2027-01-01
 
+Clarified the Capsule battle-state gate at `$0A7F`: battle setup clears the `$0A6C` Capsule actor pointer on the `$FF` increment-to-zero branch, while the experience award routine skips any `$0A7F` value with bit 7 set. These predicates match the direct source writers found so far (`$FF` and `7`) but diverge for other byte values, whose runtime reachability and indirect writers remain unproven. The report keeps `$0A6C` (turn eligibility) distinct from `$0A88` (Capsule record used by action preparation and rewards). See [Capsule monster battle link and turn eligibility](research/capsule-monster-battle-link-and-turn.md).
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01
