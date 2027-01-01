@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace layer-scroll width poison site
+
+Compared the two `$83:8D42` LLE variants with its scroll/scale child metadata and source sequence. Both report the BRK at `$83:8DAE`, which is the immediate high byte of `ADC #$0080`; source helper exits lead back to M16 before that operation on the scaled path. Logged the bounded normal-path proof while retaining unverified child/caller and retail-ROM cases. No test or CFG change was made.
+
 ## 2027-01-01 — Trace portrait-stream selector LLE boundary
 
 Joined the `$81:94CA` analyzer poison site at `$81:94EA` to the source routine's exceptional target-byte checks. The C path hands off there for negative bytes and exactly `$04`, while normal tested selectors 0–3 return at `$81:94E9`. Rebuilt and ran the existing strict-warning `battle_effect_selection_test.c`; all 18 checks passed. Other positive selector values, authored selector data, and exact retail bytes remain unverified.

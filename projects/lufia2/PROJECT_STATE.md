@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Mapped both `$83:8D42` layer-scroll LLE variants to the same width-sensitive site at `$83:8DAE`: it is the high byte of listing instruction `ADC #$0080` at `$83:8DAC` when M=16, but appears as BRK if decoded at M=8. The source’s scaled path returns through X-prepare M1X0, scale M1X0→M0X0, Y-prepare M0X0→M1X0, and final scale M1X0→M0X0 before that ADC. This supports the M16 operand interpretation for the mapped normal path, not all child/caller routes or retail bytes. Added the crosswalk to [native coverage inventory](research/native-coverage-inventory.md); no CFG or behavior change.
+
+## Current continuation — 2027-01-01
+
 Traced LLE node `$81:94CA` (`Lufia2BattleEffectSelectPortraitStream`) through its C implementation and the checked-in USA listing. The C normal path returns at `$81:94E9`; negative target bytes and the exact value `$04` hand off at `$81:94EA`, matching the listing-derived BRK poison site. The existing focused synthetic harness passes 18 checks across target/party selectors 0–3 plus `$04` and `$80`. Authored selector distribution, other positive selectors and exact retail bytes remain open. Recorded the evidence boundary in [native coverage inventory](research/native-coverage-inventory.md); no game behavior or CFG was changed.
 
 ## Current continuation — 2027-01-01
