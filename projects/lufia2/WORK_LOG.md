@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace the ordinary Capsule FeedItem tier gate
+
+Added `capsule_feed_item_tier_gate_test.c` around actual `$82:C683`, composing actual menu-form gate/status lookup, item classification, form/tier address resolution, and food-meter address resolution with controlled UI/inventory children. Four fixtures use synthetic threshold words `[100,200,300,500]`: `$C8-1` bypass, exact `$C8`, `$C8+1`, and equality with existing tier 1. They verify item removal, tier writes, accepted-message route, `$80` packed-counter gate, and exact meter `$20` form-advance handoff. Focused strict-warning compile/run passes; refreshed full strict-warning aggregate passes 207 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (211 total). Authored threshold values, inventory changes, visible feedback, and retail reachability remain unknown.
+
 ## 2027-01-01 — Integrate ordinary Capsule food animation
 
 Added `capsule_food_animation_pipeline_test.c` to compose actual `$82:CB10` food animation, `$82:CB8C` particle stepping, `$82:CBAF` unit application, and `$82:C492` meter-address resolution. Fifty-five cases cover staged amounts 0–10 against five initial meter values from `$00` through `$20`; checks include the capped `4*amount+4` particle count, odd-count applications, amount depletion, meter saturation, four post-loop steps, nested frame-wait call counts, and CPU return state. Sprite spawn and frame advancement are controlled children. Focused strict-warning compile/run passes, and the refreshed full strict-warning aggregate passes 206 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (210 total). No authored ROM values or rendered timing are established.
