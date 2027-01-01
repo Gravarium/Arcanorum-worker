@@ -3307,3 +3307,8 @@ Expanded `tools/world_map_vehicle_activation_test.c` from two examples to all 25
 ## 2027-01-01 — Exhaust vehicle restore value domains
 
 Expanded `tools/world_map_vehicle_restore_test.c` to 65,536 runs through the actual `$86:A1EC` path. The loop covers every 16-bit X word and, through a bijective mapping, every 16-bit Y word; player ID, pose and animation bytes also span their full byte domains. Each run checks the object copies, selector/phase/active clears, child order and CPU return state. The strict-warning focused run passed. This is synthetic source execution, not confirmation of authored return-object records or child internals.
+
+
+## 2027-01-01 — Exhaust world-map scene-input alignment gate
+
+Added `tools/world_map_scene_input_gate_test.c` around `$86:96BC` with all 65,536 position-byte pairs. It confirms both low nibbles must equal 8 to continue; the centered fixture reaches the expected mode-0 child and off-center inputs return before it. Focused strict-warning test passes. This verifies source-level alignment gating only, not frame timing or retail input reachability.
