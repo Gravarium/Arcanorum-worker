@@ -104,6 +104,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Ancient Cave chest placement harness](tools/ancient_cave_chest_placement_test.c)
 - [Ancient Cave room placement harness](tools/ancient_cave_room_placement_test.c)
 - [Ancient Cave upper tile harness](tools/ancient_cave_upper_tile_test.c)
+- [Ancient Cave block draw harness](tools/ancient_cave_draw_block_test.c)
 - [Menu item target-check harness](tools/item_menu_target_check_test.c)
 - [Save-menu selection path harness](tools/save_menu_selection_path_test.c)
 - [Save-file writer path harness](tools/save_file_write_path_test.c)
@@ -670,7 +671,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 236 direct `*_test.c` harnesses, 7 dedicated runners, and the resource-codec smoke program (244 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 237 direct `*_test.c` harnesses, 7 dedicated runners, and the resource-codec smoke program (245 executables total). These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
@@ -699,4 +700,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 258 assertions. The latest aggregate runner passes 236 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (244 executables total).
+The current run passed all 258 assertions. The latest aggregate runner passes 237 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (245 executables total).

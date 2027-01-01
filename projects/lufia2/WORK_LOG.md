@@ -3614,3 +3614,7 @@ Added `tools/ancient_cave_room_placement_test.c`, which includes and executes th
 ## Ancient Cave upper tile replacement
 
 Added `tools/ancient_cave_upper_tile_test.c` for the actual `Lufia2CaveSetUpperTile` helper. It exhausts all 65,536 input A words, permutes all 65,536 Y offsets, and verifies `(oldTile & $FC00) | (A & $03FF)` plus X/Y/stack preservation. Synthetic words confirm the index/attribute split and bank-crossing memory behavior; authored tile IDs/rendered graphics remain unknown.
+
+## Ancient Cave block drawing
+
+Added `tools/ancient_cave_draw_block_test.c` for actual `Lufia2CaveDrawBlock`. A controlled 2×2 block descriptor verifies the indexed pointer/width/height reads, lower and upper tile source areas, destination base/row strides, nonzero writes, zero-word skips, and X/Y/stack return state. Ten checks pass. The fixture establishes the two-layer transfer behavior but not the meanings or visual output of original block IDs.

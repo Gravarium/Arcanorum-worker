@@ -195,3 +195,7 @@ This validates the source builder's formatting and bounded record-loop behavior 
 ## Upper tile index replacement
 
 `Lufia2CaveSetUpperTile` reads the existing 16-bit tile word at `$7E:3F0E+Y`, preserves bits 10–15, and replaces bits 0–9 with `A & $03FF`. `tools/ancient_cave_upper_tile_test.c` executes the actual helper for every 16-bit A value while permuting all 16-bit Y offsets. All 65,536 cases pass, including bank crossing, and preserve X, Y, and the stack. This confirms the helper's word update semantics under synthetic tile words; it does not establish any authored graphic index or rendered appearance.
+
+## Cave block-to-tile writes
+
+`Lufia2CaveDrawBlock` selects a four-byte block descriptor with `block_id * 4`: 16-bit source offset, byte width, and byte height. For each source word, it reads lower data from `$7E:400A+X` and upper data from `$7E:4FCE+X`; zero words skip their destination writes. Nonzero words go to `$7F:000A+Y` and `$7F:3F0E+Y`. Each tile advances X/Y by two; each next row advances the descriptor source by `$60` and destination Y by `$C0`. `tools/ancient_cave_draw_block_test.c` exercises a synthetic 2×2 descriptor, nonzero/zero values in both planes, preservation at skipped destinations, row strides, and observed X/Y/stack return. Ten checks pass. This confirms the transfer routine with synthetic descriptor/data only, not authored tile content or rendered output.
