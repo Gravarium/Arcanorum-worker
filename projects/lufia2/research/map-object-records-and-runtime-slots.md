@@ -41,6 +41,8 @@ Der Object-VM-Verbraucher bestätigt diesen Bias: `ObjectChooseInteractionRecord
 
 Die gepinnte USA-Programmlisting enthält einen Aufrufpfad mit direkt aufeinanderfolgenden `JSL $83:B5D3` und `JSL $83:B53B` (Headerload, dann Mapinstall). Andere Listingstellen rufen Headerload ohne unmittelbaren Install-Aufruf oder mit weiteren Aufrufen dazwischen auf. Eine Literal-/Symbolsuche findet keinen expliziten `STA`/`STZ` auf `$7E:F028` in der Listingdatei; das ersetzt keine Analyse dynamischer Blockkopien, bankgemirrter Stores oder Child-Nebenwirkungen. Es belegt nur, dass kein zusätzlicher direkter Setter in dieser textuellen Suche sichtbar ist.
 
+`tools/field_map_header_copy_pending_offset_test.c` setzt die Quellableitung in einem synthetischen integrierten Lauf um: echter `Lufia2FieldLoadMapHeader`, echter `$83:057D`-`Lufia2RamBlockMove` und echte `Lufia2FieldInitializeMapEvents`-Routine. Ein `$40`-Byte-Header aus Bank `$90` wird nach `$7E:F000` kopiert; Headeroffset `$16` zeigt auf einen `$FF`-Recordterminator bei `$F030`, und Headeroffset `$28` enthält `$0050`. Nach Headerrecordscan und Map-Eventinitialisierung bleiben `$F028=$0050` und der Terminator erhalten; Childreihenfolge und CPU-Stack/Bank werden geprüft. Das verifiziert die lokale Kopier-/Stagingsequenz mit kontrollierten Bytes, nicht die Länge oder den Offset irgendeines authored US-Mapheaders.
+
 ## Object-VM-Interaktionsbranch nach Maprecord-Key
 
 `ObjectChooseInteractionRecord` in `actor/object_vm.c` nimmt den Key in A, speichert ihn in DP `$8B` und liest State/Properties aus `$7F:D296 + key` und `$7F:D376 + key` (entspricht Byte-7/Byte-8-Arrays minus `$10`). Die Source definiert diese Bedingungen:
