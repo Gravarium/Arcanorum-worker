@@ -1,6 +1,8 @@
 #include "common_rtl.h"
+#include "apu_frame_clock.h"
 #include "lufia2_runtime.h"
 #include "lufia2_apu_clock_state.h"
+#include "lufia2_apu_clock_state_host.h"
 #include "lufia2_spc_native.h"
 #include "lufia2_msu_driver.h"
 #include "snes/snes.h"
@@ -15,8 +17,11 @@ static unsigned checks;
 static unsigned failures;
 static unsigned exec_apply_calls;
 static unsigned msu_write_calls;
-static unsigned apu_clock_apply_calls;
 static unsigned achievement_apply_calls;
+static RtlApuFrameClock test_apu_frame_clock;
+static bool test_extended_apu_timing;
+const Lufia2ApuClockStateHost lufia2_apu_clock_state_host = {
+    &test_apu_frame_clock, &test_extended_apu_timing};
 static size_t ppu_chunk_offset;
 static size_t msu_chunk_offset;
 static size_t spc_chunk_offset;
@@ -60,7 +65,7 @@ static void TestFunc(SaveLoadInfo *sli, void *data, size_t size) {
         msu_chunk_offset = io->position;
       if (magic == 0x4453324Cu)
         spc_chunk_offset = io->position;
-      if (magic == 0x31555041u)
+      if (magic == 0x4c324143u)
         apu_clock_chunk_offset = io->position;
     }
     memcpy(io->bytes + io->position, data, size);
@@ -86,8 +91,8 @@ static bool TestPeek(SaveLoadInfo *sli, size_t offset, void *data,
   return true;
 }
 
-/* The harness isolates the top-level extension order. Runner residue, APU
- * clock and achievements remain fixtures; native SPC is linked from source. */
+/* The harness isolates the top-level extension order. Runner residue and
+ * achievements remain fixtures; MSU, SPC and frame-clock state use source. */
 void RtlSaveExecutionState(SaveLoadInfo *sli) {
   uint32_t value = 0x52544c31u;
   sli->func(sli, &value, sizeof(value));
@@ -126,18 +131,6 @@ void dsp_write(Dsp *dsp, uint8_t address, uint8_t value) {
   (void)dsp; (void)address; (void)value;
 }
 
-void Lufia2ApuClockSaveState(SaveLoadInfo *sli) {
-  uint8_t state[48] = {0x41, 0x50, 0x55, 0x31};
-  sli->func(sli, state, sizeof(state));
-}
-bool Lufia2ApuClockLoadState(SaveLoadInfo *sli) {
-  uint8_t state[48] = {0};
-  sli->func(sli, state, sizeof(state));
-  return state[0] == 0x41 && state[1] == 0x50 &&
-         state[2] == 0x55 && state[3] == 0x31;
-}
-void Lufia2ApuClockApplyLoadedState(void) { ++apu_clock_apply_calls; }
-
 void Lufia2AchievementsSave(SaveLoadInfo *sli) {
   uint8_t header_and_payload[51] = {0x41, 0x43, 0x48, 0x31};
   sli->func(sli, header_and_payload, sizeof(header_and_payload));
@@ -164,13 +157,14 @@ static void ResetState(void) {
   memset(&snes, 0, sizeof(snes));
   memset(&ppu, 0, sizeof(ppu));
   memset(&apu, 0, sizeof(apu));
+  test_apu_frame_clock = (RtlApuFrameClock){11, 22, 33, 44};
+  test_extended_apu_timing = true;
   snes.apu = &apu;
   g_snes = &snes;
   g_ppu = &ppu;
   g_fail = false;
   exec_apply_calls = 0;
   msu_write_calls = 0;
-  apu_clock_apply_calls = 0;
   achievement_apply_calls = 0;
   ppu_chunk_offset = 0;
   msu_chunk_offset = 0;
@@ -213,6 +207,8 @@ static void TestLufiaExtensionLoadAndApply(void) {
   g_ppu->vramPointer = 0xAAAA;
   g_ppu->vramIncrement = 1;
   g_ppu->cgramPointer = 0xEE;
+  test_apu_frame_clock = (RtlApuFrameClock){101, 202, 303, 404};
+  test_extended_apu_timing = false;
   TestIo io = {.sli = {.func = TestFunc, .peek = TestPeek},
                .bytes = buffer, .size = buffer_size};
   Lufia2LoadExecutionState(&io.sli, 9);
@@ -220,16 +216,23 @@ static void TestLufiaExtensionLoadAndApply(void) {
         "actual Lufia load callback consumes all valid service records");
   CHECK(g_ppu->m7startX == 555 && g_ppu->vramPointer == 0xAAAA,
         "PPU port state is staged until on_state_loaded");
+  CHECK(test_apu_frame_clock.next_guest == 303 && !test_extended_apu_timing,
+        "actual APU clock state is staged until on_state_loaded");
   CHECK(Lufia2LoadedMovieMark().movie_id == 0x1122334455667788ull &&
         Lufia2LoadedMovieMark().frame == 0x99AABBCCDDEEFF00ull,
         "actual movie mark loader restores its 24-byte record");
 
   Lufia2ApplyExecutionState(9);
   CHECK(!g_fail && exec_apply_calls == 1 && msu_write_calls == 1 &&
-        apu_clock_apply_calls == 1 && achievement_apply_calls == 1,
-        "valid extension applies (fail=%u exec=%u MSU-writes=%u clock=%u ach=%u)",
-        g_fail, exec_apply_calls, msu_write_calls, apu_clock_apply_calls,
+        achievement_apply_calls == 1,
+        "valid extension applies (fail=%u exec=%u MSU-writes=%u ach=%u)",
+        g_fail, exec_apply_calls, msu_write_calls,
         achievement_apply_calls);
+  CHECK(test_apu_frame_clock.start_master == 11 &&
+        test_apu_frame_clock.start_guest == 22 &&
+        test_apu_frame_clock.next_guest == 33 &&
+        test_apu_frame_clock.last_duration == 44 && test_extended_apu_timing,
+        "actual APU frame clock and extended-timing flag are restored on apply");
   CHECK(g_ppu->m7startX == -123 && g_ppu->vramPointer == 0x1357 &&
         g_ppu->vramIncrement == 32 && g_ppu->cgramPointer == 0x24,
         "actual PPU port state is applied after load");
@@ -241,6 +244,8 @@ static void TestLufiaExtensionLoadAndApply(void) {
 static void TestInvalidPpuStateRefusesResume(void) {
   ResetState();
   SaveExtension();
+  test_apu_frame_clock.next_guest = 909;
+  test_extended_apu_timing = false;
   uint32_t bad_version = 99;
   memcpy(buffer + ppu_chunk_offset + sizeof(uint32_t),
          &bad_version, sizeof(bad_version));
@@ -250,7 +255,7 @@ static void TestInvalidPpuStateRefusesResume(void) {
   CHECK(!io.failed, "invalid PPU version is a game-state validation failure");
   Lufia2ApplyExecutionState(9);
   CHECK(g_fail && exec_apply_calls == 0 && msu_write_calls == 0 &&
-        apu_clock_apply_calls == 0,
+        test_apu_frame_clock.next_guest == 909 && !test_extended_apu_timing,
         "invalid PPU state makes actual Lufia apply refuse hybrid resume");
   CHECK(achievement_apply_calls == 0,
         "invalid core extension does not apply achievements progress");
@@ -259,6 +264,8 @@ static void TestInvalidPpuStateRefusesResume(void) {
 static void TestInvalidMsuStateRefusesResume(void) {
   ResetState();
   SaveExtension();
+  test_apu_frame_clock.next_guest = 909;
+  test_extended_apu_timing = false;
   uint32_t bad_version = 99;
   memcpy(buffer + msu_chunk_offset + sizeof(uint32_t),
          &bad_version, sizeof(bad_version));
@@ -268,7 +275,7 @@ static void TestInvalidMsuStateRefusesResume(void) {
   CHECK(!io.failed, "invalid MSU version is a game-state validation failure");
   Lufia2ApplyExecutionState(9);
   CHECK(g_fail && exec_apply_calls == 0 && msu_write_calls == 0 &&
-        apu_clock_apply_calls == 0,
+        test_apu_frame_clock.next_guest == 909 && !test_extended_apu_timing,
         "invalid actual MSU state makes Lufia apply refuse hybrid resume");
   CHECK(achievement_apply_calls == 0,
         "invalid MSU state does not apply achievements progress");
@@ -305,10 +312,31 @@ static void TestNativeSpcQueuedAccessRoundTrip(void) {
         "actual native SPC state round-trips queued access and relative due time");
 }
 
+static void TestNativeApuClockRejectsInvalidHeader(void) {
+  ResetState();
+  SaveExtension();
+  uint8_t state[48];
+  memcpy(state, buffer + apu_clock_chunk_offset, sizeof(state));
+  const uint32_t bad_values[] = {99, 1, 2};
+  const size_t fields[] = {4, 12, 8};
+  const char *names[] = {"version", "reserved field", "extended flag"};
+  for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+    uint8_t invalid[48];
+    memcpy(invalid, state, sizeof(invalid));
+    memcpy(invalid + fields[i], &bad_values[i], sizeof(bad_values[i]));
+    TestIo io = {.sli = {.func = TestFunc, .peek = TestPeek},
+                 .bytes = invalid, .size = sizeof(invalid)};
+    CHECK(!Lufia2ApuClockLoadState(&io.sli) && io.position == 0,
+          "actual APU clock loader rejects invalid %s without consuming bytes",
+          names[i]);
+  }
+}
+
 int main(void) {
   TestLufiaExtensionLoadAndApply();
   TestInvalidPpuStateRefusesResume();
   TestInvalidMsuStateRefusesResume();
+  TestNativeApuClockRejectsInvalidHeader();
   TestNativeSpcQueuedAccessRoundTrip();
   if (failures) {
     fprintf(stderr, "Lufia snapshot extension checks: %u/%u failed\n",

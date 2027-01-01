@@ -16,6 +16,7 @@ SOURCE = Path(__file__).with_name("lufia_snapshot_extension_test.c")
 RUNTIME = ARCHIVE / "upstream/Lufia2SNESRecomp/src/lufia2_runtime.c"
 MSU_DRIVER = ARCHIVE / "upstream/Lufia2SNESRecomp/src/lufia2_msu_driver.c"
 SPC_NATIVE = ARCHIVE / "upstream/Lufia2SNESRecomp/src/lufia2_spc_native.c"
+APU_CLOCK_STATE = ARCHIVE / "upstream/Lufia2SNESRecomp/src/lufia2_apu_clock_state.c"
 
 
 def main() -> int:
@@ -32,7 +33,7 @@ def main() -> int:
                "-ffunction-sections", "-fdata-sections",
                *target_flags(build, "src/lufia2_runtime.c.o"),
                f"-I{runner_src}", str(SOURCE), str(RUNTIME), str(MSU_DRIVER),
-               str(SPC_NATIVE),
+               str(SPC_NATIVE), str(APU_CLOCK_STATE),
                "-Wl,--gc-sections", "-o", str(output)]
     subprocess.run(command, cwd=ROOT, check=True)
     subprocess.run([str(output)], cwd=ROOT, check=True)
