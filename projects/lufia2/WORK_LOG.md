@@ -8,6 +8,8 @@ Added `tools/actor_loader_dp_path_audit.py`, an in-memory adapter that seeds dir
 
 Extended the same utility across the other four caller roots with D=0. `$80:A74D`, `$83:C947`, `$84:8204`, and `$8E:BB2E` each analyze without stops or truncation; all five remaining unique call sites return DP=0, including both calls from `$84:8204`. This proves preservation within those seeded listing paths, not their actual runtime entry values. The updated utility passes.
 
+Extended the utility with a zero-seeded census over all 2,307 metadata roots. It reports 2,376 return outcomes, no outcome with nonzero D, 249 roots without a statically reachable return, and zero truncated roots. The census therefore supports D preservation on normal returning generated-listing paths while keeping tail/handoff roots explicitly unresolved. The utility ran successfully in approximately three seconds.
+
 ## 2027-01-01 — Execute the sprite bridge fallback seam
 
 Added a focused test that compiles the actual `Lufia2DecompBridge_83ABE9` implementation and intercepts `interp_tier_dispatch_tail`. An X16 call invokes the tail once with target/site `$83:ABE9`, original S and HRV=3; the tail result passes through. Focused runner passes 2/2: the X16 handoff and supported X8 C-helper/RTL return. The full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs). This executes the bridge handoff, not the interpreter; registered it as a dedicated aggregate runner.

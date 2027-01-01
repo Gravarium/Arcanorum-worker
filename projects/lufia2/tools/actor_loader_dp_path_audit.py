@@ -10,6 +10,7 @@ edits the pinned upstream checkout or reads an original ROM.
 from __future__ import annotations
 
 import importlib.util
+import tomllib
 import sys
 import types
 from pathlib import Path
@@ -137,6 +138,31 @@ def main() -> int:
     print("other seeded caller roots: " + ("all analyzed loader calls use D=0" if all_ok else "open paths found"))
     if not all_ok:
         return 1
+
+    metadata = tomllib.loads(
+        (UPSTREAM / "lib" / "lufia2-decomp" / "metadata" / "functions.toml").read_text(
+            encoding="utf-8"
+        )
+    )["function"]
+    census = cfg.Analyzer(cfg.LoRom(image), state_limit=5_000)
+    roots = outcomes = no_return = truncated = changed_dp = 0
+    for function in metadata:
+        entry = function.get("entry_mx")
+        if not entry or len(entry) != 4:
+            continue
+        address = int(function["address"].replace(":", ""), 16)
+        root = census.analyze(address, int(entry[1]), int(entry[3]), entry_dp=0)
+        roots += 1
+        outcomes += len(root.outcomes)
+        no_return += not bool(root.outcomes)
+        truncated += root.truncated
+        changed_dp += any(outcome.dp != 0 for outcome in root.outcomes)
+    print(
+        f"all metadata roots seeded D=0: roots={roots} return_outcomes={outcomes} "
+        f"nonzero-D outcomes={changed_dp} no-return-roots={no_return} "
+        f"truncated-roots={truncated}"
+    )
+    print("limit: no-return/tail-handoff paths are not a D-preservation proof")
     return 0
 
 
