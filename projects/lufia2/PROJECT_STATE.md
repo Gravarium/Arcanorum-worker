@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_region_coordinates_test.c` for actual `$80:ABF9`. It exhausts all 65,536 first/second operand-byte pairs and confirms the selector split at 2, both memory write routes, two-byte script cursor advance, and CPU/stack return state. Full aggregate passes: 288 direct + 13 dedicated + 1 codec smoke = 302 C programs. Semantic labels and authored use for the destination fields remain unverified.
+
+## Current continuation — 2027-01-01
+
 Added `text_brightness_fade_test.c` for both text-state fade handlers. Exhaustive 131,072 cases cover both directions × all operand bytes × all initial effect-flag bytes, checking nibble fields, start brightness, zeroed frame counter, preserving/setting the effect bit, and script/CPU return state. Full aggregate passes: 287 direct + 13 dedicated + 1 codec smoke = 301 C programs. Authored fade operands and visible timing remain unverified.
 
 ## Current continuation — 2027-01-01

@@ -1,3 +1,7 @@
+## 2027-01-01 — Exhaust text region-coordinate selector
+
+Added `text_region_coordinates_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:ABF9`. All 65,536 selector/next-byte pairs pass. Selector `$00/$01` clears `$7E:09E7` and stores the second byte at `$7E:09E6`; `$02-$FF` stores the pair at `$7E:05C0/$05C1`. Both routes consume two bytes and preserve caller bank/stack/width state. Full aggregate passes: 288 direct + 13 dedicated + 1 codec smoke = 302 C programs. These field names and values are source facts; user-facing meaning and authored use remain unknown.
+
 ## 2027-01-01 — Exhaust text brightness-fade state
 
 Added `text_brightness_fade_test.c` for actual `Lufia2TextExecuteStateCommand` fade-out and fade-in handlers. All 131,072 combinations of direction, operand byte and initial screen-effect byte pass. The operand low nibble becomes frames per step, high nibble becomes brightness step; fade-out starts at brightness 15 and sets effect bit 0, fade-in starts at 0 and sets effect bit 1. Both set the frame counter to zero and preserve other effect bits. Script Y/DBR and stack return are checked. Full aggregate passes: 287 direct + 13 dedicated + 1 codec smoke = 301 C programs. These are source/synthetic results, not authored fade-rate or visual-runtime values.
