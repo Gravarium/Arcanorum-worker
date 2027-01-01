@@ -86,11 +86,25 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 1u;
     }
     if (target == 0x8387a3u && frame_size == 3u) {
+        cpu->program_bank = 0x83u;
+        const Lufia2ExecutionResult header =
+            Lufia2FieldLoadObjectActionHeader(trace->memory, cpu);
+        if (header.flow != LUFIA2_EXECUTION_RETURNED) {
+            trace->bad = 1u;
+            return 0u;
+        }
         cpu->program_bank = 0x80u;
         SimulateRtlFrame(trace->memory, cpu);
         return 1u;
     }
     if (target == 0x838874u && frame_size == 3u) {
+        cpu->program_bank = 0x83u;
+        const Lufia2ExecutionResult header =
+            Lufia2FieldLoadObjectRegionHeader(trace->memory, cpu);
+        if (header.flow != LUFIA2_EXECUTION_RETURNED) {
+            trace->bad = 1u;
+            return 0u;
+        }
         cpu->program_bank = 0x80u;
         SimulateRtlFrame(trace->memory, cpu);
         return 1u;
@@ -160,10 +174,18 @@ static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
         bus.bytes[target + 2u] = 0x44u;
     }
     bus.bytes[EVENT_RECORD + 0x11u] = 0xa5u;
-    Put16(&bus, EVENT_RECORD + 0x12u, 0x0210u);
-    Put16(&bus, EVENT_RECORD + 0x14u, 0x0101u);
-    Put16(&bus, EVENT_RECORD + 0x16u, 0x0310u);
-    Put16(&bus, EVENT_RECORD + 0x18u, 0x0101u);
+    Put16(&bus, EVENT_RECORD + 0x026u, 0x0200u);
+    Put16(&bus, EVENT_RECORD + 0x004u, 0x0300u);
+    bus.bytes[EVENT_RECORD + 0x200u] = object_key;
+    bus.bytes[EVENT_RECORD + 0x201u] = 2u;
+    bus.bytes[EVENT_RECORD + 0x202u] = 3u;
+    bus.bytes[EVENT_RECORD + 0x203u] = 0x15u;
+    bus.bytes[EVENT_RECORD + 0x300u] = 0x15u;
+    bus.bytes[EVENT_RECORD + 0x301u] = 0xa5u;
+    Put16(&bus, EVENT_RECORD + 0x302u, 0x0210u);
+    Put16(&bus, EVENT_RECORD + 0x304u, 0x0101u);
+    Put16(&bus, EVENT_RECORD + 0x306u, 0x0310u);
+    Put16(&bus, EVENT_RECORD + 0x308u, 0x0101u);
     bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] = 2u;
     bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = 3u;
     Put16(&bus, WRAM_FIELD_SECTION_WIDTH, 32u);
@@ -193,6 +215,9 @@ static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
         trace.source_x == expected_x && trace.width == expected_width &&
         bus.attribute_writes != 0u &&
         trace.flags == 0xa5u && Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID) == 13u &&
+        Read(&bus, WRAM_FIELD_REGION_RECORD_ID) == 0x15u &&
+        Read(&bus, WRAM_FIELD_PENDING_OBJECT_X) == 2u &&
+        Read(&bus, WRAM_FIELD_PENDING_OBJECT_Y) == 3u &&
         Read(&bus, WRAM_FIELD_OBJECT_CONDITION_EXTENDED) == extended &&
         cpu.y == SCRIPT_CURSOR + 1u && cpu.stack == 0x1ff0u &&
         cpu.data_bank == SCRIPT_BANK && cpu.program_bank == 0x80u;

@@ -3707,6 +3707,10 @@ Replaced the final `$80:D0BA` child stub in `event_chest_matched_object_service_
 
 Focused strict C11 execution passes all 6 conditional-object cases, and the full synthetic aggregate passes 244 direct harnesses + 7 dedicated runners + 1 resource-codec smoke (252 C programs total).
 
+Extended the same fixture to call the real `$83:87A3` action-header and `$83:8874` region-header loaders, including their `$80:BFAA` header searches. Synthetic header-list pointers and rows load object ID `$0D`, region ID `$15`, and position `$02/$03`; the subsequent actual region updater still runs and writes attributes in all six ordinary/extended condition cases. Authored header rows and rendered pixel parity remain outside the fixture.
+
+The strict focused build/run passes all six service cases; `run_synthetic_c_harnesses.py` also passes 244 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (252 total).
+
 Reconciled the host INI/reset report summary with its later test sections. The “unknown” and “remaining verification” sections now distinguish existing synthetic INI writer, snapshot decoder, production serializer, and stubbed ResetConsole fault cases from still-missing live desktop/user-file coverage and full reset-plus-production-serializer integration. No new runtime behavior is claimed.
 
 Validated the full `Lufia2Recomp` target with `cmake --build build/audit-linux-runtime-gl --target Lufia2Recomp --parallel 2`. The configured Release/Ninja tree completed successfully; its `src/main.c` object and executable timestamps are newer than the existing working-tree source modification, so this target includes that source revision. This is compile/link evidence only; the executable was not launched and no ROM-backed runtime test was performed.

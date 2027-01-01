@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Connected the conditional-object event service test to the actual `$80:D0BA` region updater. Its six ordinary/extended condition-selector fixtures now use bounded synthetic region/tile/attribute data, preserve the selector's chosen coordinate/size pair, and require actual attribute writes before returning through `$80:CC35`. Action/region header children remain controlled returns, so authored header data and render parity are still unverified. Focused strict C11 test passes 6 cases; full aggregate passes 244 direct C harnesses + 7 dedicated runners + 1 smoke program (252 total).
+Connected the conditional-object event service test through actual action/region header loaders/searches, condition selection/resolution, and the `$80:D0BA` updater. Its six ordinary/extended condition fixtures use synthetic header/event/tile records, verify loaded object/region IDs and position, preserve the selected coordinate/size pair, and require actual attribute writes before returning through `$80:CC35`. Focused strict C11 test and full aggregate pass: 6 focused cases; 244 direct C harnesses + 7 dedicated runners + 1 smoke program (252 total). Authored records and render parity remain unverified.
 
 ## Current continuation — 2027-01-01
 
