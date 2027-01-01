@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+The pinned `recomp-ui` launcher settings integration test was run separately: the supplied CMake target compiled but its link omitted host camera callbacks; manually linking the test objects with temporary no-op camera callbacks and configured SDL3 passed `launcher settings persistence: PASS`. It covers persisted settings across Quit/Play/Relaunch/reopen using a scripted backend, not camera or real-window behavior. The limitation and manual-run boundary are recorded in the host-settings report.
+
+## Current continuation — 2027-01-01
+
 Connected the conditional-object event service test through actual action/region header loaders/searches, condition selection/resolution, and the `$80:D0BA` updater. Its six ordinary/extended condition fixtures use synthetic header/event/tile records, verify loaded object/region IDs and position, preserve the selected coordinate/size pair, and require actual attribute writes before returning through `$80:CC35`. Focused strict C11 test and full aggregate pass: 6 focused cases; 244 direct C harnesses + 7 dedicated runners + 1 smoke program (252 total). Authored records and render parity remain unverified.
 
 ## Current continuation — 2027-01-01
