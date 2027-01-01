@@ -3562,3 +3562,7 @@ Added `tools/ancient_cave_room_cell_link_test.c` for actual `$83:9B62`. Three so
 ## Ancient Cave clear grid marks
 
 Added `tools/ancient_cave_clear_grid_marks_test.c` around actual `$83:9B18`. It places all 256 byte values into the 256 grid cells and verifies the helper applies `AND #$3F` everywhere: the six-bit room ID remains and visited/corridor bits 6/7 are cleared. All 256 cell checks pass with caller PB/stack preserved. This confirms the helper's mask, not its caller timing or authored room distribution. The full strict-warning aggregate passes 223 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (231 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
+
+## Ancient Cave room-component merge
+
+Added `tools/ancient_cave_room_component_merge_test.c` for actual `$83:9BDD`. One fixture flood-fills two adjacent cells with room ID 3, confirms both IDs survive, the visited counter is 2, and a separately pre-marked grid cell loses bit 7 during cleanup. A second fixture requests absent ID 4 and checks the `$83:9BED` early return leaves seeded cells unchanged. Singleton rooms, disconnected components, generated maps and shape/corridor output remain open. The full strict-warning aggregate passes 224 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (232 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.

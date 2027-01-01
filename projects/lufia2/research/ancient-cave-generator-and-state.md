@@ -111,6 +111,8 @@ The `$83:9B62` traversal seeds its worklist from `$7F:E6A9`, checks vertical nei
 
 `$83:9B18` clears the room grid's high two bits with `AND #$3F` while retaining the low six room-ID bits. `tools/ancient_cave_clear_grid_marks_test.c` executes the actual helper on all 256 possible byte values, one per grid cell; all 256 checks pass and confirm the mask across the complete grid. This establishes the clear operation only, not which caller phase invokes it for authored/generated floors.
 
+`$83:9BDD` scans downward for a selected room ID, seeds the worklist at its last matching grid index, flood-fills four-way same-ID neighbors, and performs a later high-bit cleanup. `tools/ancient_cave_room_component_merge_test.c` executes a connected pair of room-ID-3 cells plus an unrelated pre-marked cell; it confirms both component cells remain ID 3, visited bit 7 is cleared globally from the pre-marked cell, and DP `$2D` records two visited cells. A second fixture asks for absent ID 4 and confirms the `$83:9BED` early return without changing either seeded cell. Singleton room behavior, disconnected same-ID components, shape/corridor output, large components, and generated-floor reachability are not covered.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit
