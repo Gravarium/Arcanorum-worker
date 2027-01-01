@@ -3327,3 +3327,8 @@ Added `tools/world_map_direction_dispatch_test.c` around public `$86:9766` input
 ## 2027-01-01 — Trace view-input action branch
 
 Static-traced `ReadViewInputBody` (`$86:9786`): DP `$46` bits `$10/$80` gate region search `$86:9EDD`; only its carry-set route reaches `$86:9A71`. Class `$40` falls through to view-direction handling, `$30` selects song `$12` and calls `$86:D35D` then `$86:A0C6`, and other classes call `$86:A0B9`. Carry clear from search skips class lookup. Updated vehicle/input report, coverage and project state. This records local source control flow only; class semantics and authored reachability remain unknown.
+
+
+## 2027-01-01 — Exhaust world-map view-input dispatch
+
+Added `tools/world_map_view_input_dispatch_test.c` around public `$86:9766`. All 65,536 `(DP $46, tile-class)` byte pairs run with synthetic region-search carry and heading-table data. It verifies the `$10/$80` action gate, class `$30` song/scene-07 route, other non-`$40` scene-03 route, `$40` and no-action direction continuation, expected child order and return PC. This is source-model coverage with synthetic responses; original table values, class meanings and retail reachability remain unverified.
