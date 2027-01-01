@@ -3239,3 +3239,8 @@ Ran `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v`: a
 ## Refreshed source-data availability check
 
 Repeated the input search across `/workspace`, `/mnt/data`, and `/tmp` for `.sfc`/`.smc` plus `text.dat`, `maps.dat`, and `tables.dat`; no source image or extracted data files were present. Updated the text export report with this active-workspace boundary. Source-only analysis can continue; authored text/map/event extraction and exact-ROM validation still require the ROM file to be mounted in the current workspace.
+
+
+## Reproducible native/semantic inventory snapshot
+
+Added `tools/decomp_coverage_inventory.py` and fixtures. Against the pinned checkout, it reports 2,307 unique function metadata entries (all `verified`) and, from `build/audit-linux-clean-gl/lufia2-gen/program_manifest.json`, 1,552 M/X-specific native CFG variants: 1,521 AOT-eligible and 31 LLE-only; 34 root contexts. The 329,275 summed instruction observations overlap across variants and are not unique bytes. Cross-checked all three available generated manifests; their node/disposition/root counts agree. Marked the upstream native replay audit's different source revision so its historical 2,305/2,568 figures are not misreported as current. The first fixture run found a test-string mismatch, corrected it; after adding stricter invalid-root validation, the complete Python suite passed 45 tests.

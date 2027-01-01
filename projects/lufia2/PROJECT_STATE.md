@@ -1254,3 +1254,8 @@ Rebuilt the desktop executable with `cmake --build build/audit-linux-clean-gl --
 ## Audit test registration boundary
 
 Ran Python unittest discovery from the archive root; all 42 tool tests passed. `ctest --test-dir build/audit-linux-clean-gl -N` reports zero registered tests because `SNESRECOMP_PLATFORM_BUILD_TESTS=OFF` in the build cache, and the pinned root CMake forces that option off. The dedicated source-level C aggregate remains the executable check path (last run: 187 direct + 3 dedicated + 1 codec smoke = 191 programs); zero CTest registrations should not be reported as those harnesses having run under CTest.
+
+
+## Reproduced semantic/native inventory counts
+
+Added a small inventory tool and report based on the active source pins. `functions.toml` contains 2,307 unique entries, all metadata status `verified`; the successful build manifest contains 1,552 mode-specific CFG variants (1,521 AOT-eligible, 31 LLE-only) across 34 root contexts. Their instruction-count sum is 329,275 across variants and may double-count ROM addresses across M/X states. These are separate inventory units, not completion percentages or runtime coverage. The pinned upstream `NATIVE_RUNTIME_AUDIT.md` names different root/decomp revisions and its replay metrics are not attributed to this checkout. See `research/native-coverage-inventory.md`. The tool and its tests pass against the active manifest.
