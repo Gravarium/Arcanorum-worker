@@ -61,29 +61,42 @@ int main(void) {
     cpu.program_bank = 0x82u;
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
-    write_u16(&bus, PARTY_RECORD_POINTER_TABLE, 0x1000u);
-    write_u16(&bus, EQUIPMENT_MEMBER_DP, 0x1000u);
-
-    const uint16_t equipped[EQUIPMENT_SLOT_COUNT] = {5u, 0u, 9u, 5u, 0x0207u, 0u};
-    for (unsigned slot = 0u; slot < EQUIPMENT_SLOT_COUNT; ++slot)
-        write_u16(&bus, PARTY_RECORD + PARTY_EQUIPMENT + 2u * slot, equipped[slot]);
-
-    const Lufia2ExecutionResult result = Lufia2PartyClearEquipment(&memory, &cpu);
-    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82fd3cu)
-        return fail("clear equipment flow", 0u, result.pc, 0x82fd3cu);
-    unsigned checks = 1u;
-    for (unsigned slot = 0u; slot < EQUIPMENT_SLOT_COUNT; ++slot) {
-        const uint16_t got = read_u16(
-            &bus, PARTY_RECORD + PARTY_EQUIPMENT + 2u * slot);
-        if (got != 0u)
-            return fail("cleared slot", slot, got, 0u);
+    uint8_t expected_counts[512] = {0};
+    unsigned checks = 0u;
+    for (unsigned member = 0u; member < 7u; ++member) {
+        const uint16_t record = (uint16_t)(0x1000u + member * 0x00beu);
+        write_u16(&bus, PARTY_RECORD_POINTER_TABLE + 2u * member, record);
+        write_u16(&bus, EQUIPMENT_MEMBER_DP, record);
+        const unsigned base_id = member * 4u;
+        const uint16_t equipped[EQUIPMENT_SLOT_COUNT] = {
+            (uint16_t)(base_id + 1u), 0u, (uint16_t)(base_id + 2u),
+            (uint16_t)(base_id + 1u), (uint16_t)(0x0200u | (base_id + 3u)), 0u
+        };
+        for (unsigned slot = 0u; slot < EQUIPMENT_SLOT_COUNT; ++slot) {
+            write_u16(&bus, PARTY_RECORD + record - 0x1000u + PARTY_EQUIPMENT + 2u * slot,
+                      equipped[slot]);
+            expected_counts[equipped[slot] & 0x01ffu]++;
+        }
+        cpu.accumulator = (uint16_t)member;
+        const Lufia2ExecutionResult result = Lufia2PartyClearEquipment(&memory, &cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82fd3cu)
+            return fail("clear equipment flow", member, result.pc, 0x82fd3cu);
         ++checks;
+        for (unsigned slot = 0u; slot < EQUIPMENT_SLOT_COUNT; ++slot) {
+            const uint32_t slot_address = PARTY_RECORD + record - 0x1000u +
+                PARTY_EQUIPMENT + 2u * slot;
+            const uint16_t got = read_u16(&bus, slot_address);
+            if (got != 0u)
+                return fail("cleared slot", member * EQUIPMENT_SLOT_COUNT + slot, got, 0u);
+            ++checks;
+        }
     }
-    const uint8_t expected_count_bytes[] = {0x02u, 0x00u, 0x20u, 0x10u, 0x10u};
-    for (unsigned i = 0u; i < sizeof expected_count_bytes; ++i) {
-        const uint8_t got = bus.bytes[canonical_address(PACKED_COUNT_BASE + i)];
-        if (got != expected_count_bytes[i])
-            return fail("packed counter byte", i, got, expected_count_bytes[i]);
+    for (unsigned item_id = 0u; item_id < 512u; item_id += 2u) {
+        const uint8_t expected = (uint8_t)(expected_counts[item_id] |
+            (expected_counts[item_id + 1u] << 4u));
+        const uint8_t got = bus.bytes[canonical_address(PACKED_COUNT_BASE + item_id / 2u)];
+        if (got != expected)
+            return fail("packed counter byte", item_id / 2u, got, expected);
         ++checks;
     }
     printf("clear equipment checks=%u\n", checks);

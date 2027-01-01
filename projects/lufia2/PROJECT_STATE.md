@@ -6,6 +6,10 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
+Expanded `party_clear_equipment_test.c` from one synthetic party record to all seven record pointers. It executes the actual six-slot clear loop for 42 slots and checks all 256 packed-count bytes, including marker-masked IDs and the source's two empty-slot increments per record. The strict C11 focused harness passes 305 checks. The all-record loop's source arithmetic is confirmed; inactive-record gameplay reachability and ID-zero counter intent remain open.
+
+## Current continuation — 2027-01-01
+
 Extended the packed item-count harness to cover the full 9-bit reader domain and all increment inputs: all IDs 0–511 and aliases 512–1023, plus all 256 amount bytes crossed with 16 prior nibble values for both parities. The strict C11 harness passes 9,233 checks, including ID-zero visibility asymmetry and the existing mutation/list cases. This establishes source indexing and increment arithmetic only; original item meanings and retail stock values remain unknown.
 
 ## Current continuation — 2027-01-01
