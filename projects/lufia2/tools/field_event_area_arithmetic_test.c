@@ -130,6 +130,38 @@ static int RunActorAreaCase(Bus *bus, const Lufia2Memory *memory) {
     return 1;
 }
 
+static int RunSentinelActorSelector(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    Write16(bus, EVENT_LIST_RECORD + 0x22u, 0x0030u);
+    /* In this fixture the terminal $FF entry also matches the requested key. */
+    Write(bus, EVENT_LIST_RECORD + 0x30u, 0xffu);
+    Write(bus, EVENT_LIST_RECORD + 0x31u, 0x44u);
+    Write(bus, EVENT_LIST_RECORD + 0x32u, 0x55u);
+    Write(bus, 0x00a1u, 0x46u);
+    Write(bus, 0x00a2u, 0x56u);
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x7fu;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator = 0x1fu;
+    const Lufia2ExecutionResult result = Lufia2FieldReadObjectRegionArea(memory, &cpu);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x80ce9fu && cpu.data_bank == 0x7fu && cpu.stack == 0x1ff0u &&
+        Read(bus, WRAM_FIELD_OBJECT_SOURCE_X) == 0x44u &&
+        Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y) == 0x55u &&
+        Read(bus, WRAM_FIELD_OBJECT_WIDTH) == 2u &&
+        Read(bus, WRAM_FIELD_OBJECT_HEIGHT) == 1u;
+    if (!ok)
+        fprintf(stderr,
+            "$1F sentinel-key selector: flow=%u PC=$%06X DB=$%02X S=$%04X start=$%02X/$%02X size=$%02Xx%02X\n",
+            (unsigned)result.flow, result.pc, cpu.data_bank, cpu.stack,
+            Read(bus, WRAM_FIELD_OBJECT_SOURCE_X), Read(bus, WRAM_FIELD_OBJECT_SOURCE_Y),
+            Read(bus, WRAM_FIELD_OBJECT_WIDTH), Read(bus, WRAM_FIELD_OBJECT_HEIGHT));
+    return ok;
+}
+
 static int RunWrappedActorAreaSelectors(Bus *bus, const Lufia2Memory *memory) {
     memset(bus->bytes, 0, BUS_SIZE);
     const uint16_t records_offset = 0x0030u;
@@ -297,11 +329,12 @@ int main(void) {
         passed = RunCase(&bus, &memory, 0xfbu, 0xffu, 0xfeu, 0u, 0u, 1u, 1u,
             "current event-slot selector");
     if (passed) passed = RunActorAreaCase(&bus, &memory);
+    if (passed) passed = RunSentinelActorSelector(&bus, &memory);
     if (passed) passed = RunWrappedActorAreaSelectors(&bus, &memory);
     if (passed) passed = RunListAreaSelectors(&bus, &memory);
     if (passed) passed = RunListAreaMiss(&bus, &memory);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("event area: point, slot, actor, wrapped actor, list selectors, and miss scratch behavior passed");
+    puts("event area: point, slot, actor, wrapped actor, sentinel-key, and list paths passed");
     return 0;
 }
