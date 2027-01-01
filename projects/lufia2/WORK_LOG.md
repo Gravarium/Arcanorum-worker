@@ -1,3 +1,7 @@
+## 2027-01-02 — Join battle request to action dispatcher
+
+Added `battle_action_dispatch_request_test.c` for actual `Lufia2BattleDispatchAction`. Controlled child stubs stage actor `$20`, target mask `$1234`, and request type `$21`; a synthetic `$81:A869` table word maps masked type `$21 & $1F = 1` to known skip handler `$81:A8A7`. The test confirms the dispatcher forwards `$1234` to `$7E:0A5D`, makes the two expected child calls, returns at `$81:A8A7`, and restores stack/bank/width state. This composes request-record consumption with dispatch selection using synthetic table/child data; it does not prove a retail table row or a complete VM-to-action runtime route. Focused strict-warning compile/run and full aggregate pass: 296 direct + 13 dedicated + 1 resource smoke = 310 C programs.
+
 ## 2027-01-02 — Exhaust text subtract-variable behavior
 
 Added `text_subtract_variable_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:A3FF`. All 16,777,216 selector × initial-byte × operand-byte combinations pass. The selected variable at `$7E:079E + selector` becomes `initial - operand` modulo 256; previous/next variable canaries, two-byte cursor advance, selector X, DBR/PB/stack and width state are checked. This confirms the C source arithmetic, not the native opcode-table byte or authored script values. Focused strict-warning compile/run and full aggregate pass: 295 direct + 13 dedicated + 1 resource smoke = 309 C programs.

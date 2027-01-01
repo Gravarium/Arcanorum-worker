@@ -1,0 +1,87 @@
+#include "core/cpu_internal.h"
+#include "lufia2/battle.h"
+#include "system/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+enum { BUS_SIZE = 1 << 24, WRAM = 0x7e0000u, ACTION_TABLE = 0x81a867u,
+       DISPATCH_ACTOR = 0x7ff44eu, DISPATCH_TARGET_MASK = 0x7ff450u,
+       DISPATCH_TYPE = 0x7ff454u, TARGET_REQUEST = 0x7e0a5du };
+typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Calls { const Lufia2Memory *memory; Bus *bus; unsigned count; } Calls;
+
+static uint32_t Canonical(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint8_t bank = (uint8_t)(address >> 16);
+    const uint16_t offset = (uint16_t)address;
+    if (((bank < 0x40u) || (bank >= 0x80u && bank < 0xc0u)) && offset < 0x2000u)
+        return WRAM + offset;
+    return address;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    return ((Bus *)context)->bytes[Canonical(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((Bus *)context)->bytes[Canonical(address)] = value;
+}
+
+static void Write16(Bus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[Canonical(address)] = (uint8_t)value;
+    bus->bytes[Canonical(address + 1u)] = (uint8_t)(value >> 8);
+}
+
+static uint16_t Read16(const Bus *bus, uint32_t address) {
+    return (uint16_t)(bus->bytes[Canonical(address)] |
+        ((uint16_t)bus->bytes[Canonical(address + 1u)] << 8));
+}
+
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    Calls *calls = context;
+    ++calls->count;
+    if (calls->count == 1u && target == 0x85cd8cu && site == 0x81a832u && frame_size == 3u) {
+        Write(calls->bus, DISPATCH_ACTOR, 0x20u);
+        Write16(calls->bus, DISPATCH_TARGET_MASK, 0x1234u);
+        Write(calls->bus, DISPATCH_TYPE, 0x21u);
+        SimulateRtlFrame(calls->memory, cpu);
+        return 1u;
+    }
+    if (calls->count == 2u && target == 0x81b228u && site == 0x81a841u && frame_size == 2u) {
+        SimulateRtsFrame(calls->memory, cpu);
+        return 1u;
+    }
+    fprintf(stderr, "unexpected child #%u target=$%06X site=$%06X frame=%u\n",
+        calls->count, target, site, frame_size);
+    return 0u;
+}
+
+int main(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Calls calls = {&memory, &bus, 0u};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    Write16(&bus, ACTION_TABLE + 2u, 0xa8a7u);
+    const Lufia2ExecutionResult result = Lufia2BattleDispatchAction(
+        &memory, &cpu, Child, &calls);
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81a8a7u ||
+        calls.count != 2u || Read16(&bus, TARGET_REQUEST) != 0x1234u ||
+        cpu.stack != 0x1ff0u || cpu.program_bank != 0x81u || cpu.data_bank != 0x97u ||
+        !cpu.accumulator_is_8_bit || cpu.index_is_8_bit || cpu.decimal || cpu.direct_page) {
+        fprintf(stderr, "dispatch flow=%u pc=$%06X calls=%u request=$%04X S=$%04X\n",
+            result.flow, result.pc, calls.count, Read16(&bus, TARGET_REQUEST), cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+    free(bus.bytes);
+    puts("battle action dispatch request: masked type $21 selected synthetic type-1 handler; target mask forwarded; child stack/state restored");
+    return 0;
+}

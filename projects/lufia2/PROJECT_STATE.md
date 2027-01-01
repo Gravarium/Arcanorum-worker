@@ -1,5 +1,7 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_action_dispatch_request_test.c`: the actual dispatcher masks synthetic type `$21` to type 1, forwards target mask `$1234`, and selects a synthetic table entry for `$81:A8A7`; child calls and return state are checked. Full aggregate passes: 296 direct + 13 dedicated + 1 resource smoke = 310 C programs. This is not a retail action-table mapping.
+
 Added `text_subtract_variable_test.c` for `$80:A3FF`: all 16,777,216 selector/initial/operand byte combinations pass; selected variable subtraction wraps modulo 256 and neighboring variables plus cursor/CPU state are checked. Full aggregate passes: 295 direct + 13 dedicated + 1 resource smoke = 309 C programs. Script opcode ID remains unknown because `$80:CA14` table rows are absent.
 
 Palette opcode join remains unresolved: interpreter lookup is `$80:CA14 + 2*opcode`, but only the indirect jump is present in `usa.asm`; table rows are absent from this workspace. The three palette tests call handlers by native address and prove no script opcode ID. See [field dialogue text VM report](research/field-dialogue-text-vm-and-cursor.md).
