@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Resolved the apparent world-map NMI target mismatch in the build-generated listing image. At `$86:D323`, bytes `A2 F6 CE 86 68 A9 86 85 6A 60` decode under the source M8/X16 context to `LDX #$CEF6; STX $68; LDA #$86; STA $6A; RTS`, matching `Lufia2WorldMapResetSceneState`. The text dump's `LDA #$8586 / ROR A` is width-desynchronized: M16 consumes the `STA dp` opcode as an immediate high byte. This closes only the listing-image decode question; exact retail-ROM parity and runtime reachability remain unknown. Details are in `research/native-coverage-inventory.md`.
+
+## Current continuation — 2027-01-01
+
 Added a direct synthetic execution of actual `$83:F9EE` `Lufia2MapCellOffsetLong` to the scene object harness. For A=`$0203` and section width 10, the SNES multiply fixture records WRMPYA=3, WRMPYB=10, RDMPYL=30, and the helper returns X=`$0040` at `$83:F9F1` with stack restored. Focused runner passes 20 object checks. This covers the coordinate helper in isolation; it does not prove child interoperation in the full graphics pipeline, whose four child seams remain stubbed. Full aggregate passes: 258 direct harnesses + 11 dedicated runners + 1 smoke program (270 total); the host build also succeeds.
 
 ## Current continuation — 2027-01-01
