@@ -1273,3 +1273,6 @@ The 31 LLE-only mode variants group into 30 entry addresses; 21 match named `fun
 ## Function metadata source-file inventory
 
 The reproducible inventory groups the 2,307 metadata entries by source folder: menu 607, battle 538, field 411, world 297, party/system 121 each, actor 77, item 46, cave 39, text 29, title 21. All 2,307 entries specify a path spanning 565 distinct files; every path exists in the pinned decomp source checkout. These are source-folder counts, not canonical gameplay-system coverage. See `research/native-coverage-inventory.md` and `tools/decomp_coverage_inventory.py`.
+
+
+Spell-action follow-up: the actual `$85:B452` `$2C` handler now has four synthetic usability combinations: below-cost rejection, above-cost success, exact-cost success, and sufficient MP blocked by status. Successful paths check the 120-frame wait; rejected paths check no wait. The focused Battle VM harness passes 777 scenarios. Authored spell values and retail runtime remain unverified.

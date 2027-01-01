@@ -3386,3 +3386,8 @@ Reran the actual-source Lufia INI reader harness (70 checks), Lufia INI writer h
 ## 2027-01-01 — Sweep multiple weighted encounter totals
 
 Expanded the exhaustive raw-word sweep in `tools/world_map_region_weighted_choice_test.c` from only total weight 1275 to six totals: 1, 255, 510, 765, 1020, and 1275. All 65,536 raw words at each total pass through actual `$86:9E3B`, `$86:A52F`, synthetic multiplier-register behavior, and group selection: 393,216 raw-word cases plus the 18 sparse/boundary cases. This broadens only synthetic arithmetic coverage; no authored weight table is present.
+
+
+## 2027-01-01 — Cover spell-action MP and status boundaries
+
+Expanded the actual `$85:B452` Battle VM `$2C` spell-action fixtures with exact-MP-equals-cost and sufficient-MP-plus-blocking-status cases. The harness now checks four usable/rejected combinations, including successful 120-frame wait setup and no wait on rejection. The focused strict-warning run passes; the Battle VM aggregate is now 777 scenarios. All spell records and actor stats are synthetic, so original spell values and runtime use remain open.

@@ -162,8 +162,10 @@ static int RunCase(const Case *test) {
     Write(&bus, 0x95fb67u, 4u); /* synthetic spell record byte +$0C */
     Write16(&bus, 0x859e47u + 2u * 1u, 0x0108u);
     Write16(&bus, 0x859e47u + 2u * 20u, 0x010au);
-    Write16(&bus, 0x7e0108u, test->expected_code == 18u ? 5u : 3u);
-    Write16(&bus, 0x7e010au, 0u); /* no blocking-status bit */
+    Write16(&bus, 0x7e0108u, test->opcode == 0x2cu && test->initial_f462 != 0u ?
+        test->initial_f462 : (test->expected_code == 18u ? 5u : 3u));
+    Write16(&bus, 0x7e010au, test->opcode == 0x2cu ?
+        test->child_carry : 0u); /* bit 1 is the spell-blocking status */
     Write16(&bus, 0x859e47u + 2u * 4u, 0x0104u);
     Write16(&bus, 0x859e47u + 2u * 8u, 0x0100u);
     Write16(&bus, 0x859e47u + 2u * 13u, 0x0106u);
@@ -218,6 +220,9 @@ static int RunCase(const Case *test) {
             (test->opcode == 0x4bu ? 4u : test->operand[0])) &&
         ((test->opcode != 0x51u && test->opcode != 0x52u) ||
          Read16(&bus, 0x7ff4d0u) == test->expected_condition) &&
+        (test->opcode != 0x2cu ||
+         Read16(&bus, 0x7e1264u) ==
+            (test->expected_code == 18u ? 120u : 0u)) &&
         (test->opcode != 0x24u ||
          (Read16(&bus, 0x7ff48eu) == 0x1234u &&
           Read(&bus, 0x7ff490u) == 0xa5u)) &&
@@ -1773,6 +1778,10 @@ int main(void) {
          0u, 0u, 0u, 0u, 0u, 0u, 0x0002u},
         {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0012u, 0x002au, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0x0000u},
+        {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0012u, 0x002au, 0x8003u,
+         4u, 0u, 0u, 4u, 0u, 0u, 0x0000u},
+        {0x2cu, {0x2au}, 1u, 0xbaa6u, 0x0002u, 0x002au, 0x8003u,
+         5u, 0u, 0u, 5u, 0u, 2u, 0x0002u},
         {0x43u, {0x00u}, 1u, 0xbdb2u, 0xa5a5u, 0xbbbbu, 0x8003u,
          0u, 0u, 0u, 0u, 0u, 0u, 0u},
         {0x42u, {0x01u, 0x00u}, 2u, 0xbd77u, 0xa5a5u, 0xbbbbu, 0x8004u,
