@@ -3317,3 +3317,8 @@ Added `tools/world_map_scene_input_gate_test.c` around `$86:96BC` with all 65,53
 ## 2027-01-01 — Exhaust maybe-read input map-mode gate
 
 Added `tools/world_map_maybe_input_gate_test.c` around `$86:9758`. All 256 map-mode bytes execute; values with bit 7 set skip `$86:9766`, while other values dispatch it. The harness verifies return PC, stack, DBR and width state. Strict-warning focused run passes. This establishes only the source bit gate, not the map-mode meaning or authored runtime states.
+
+
+## 2027-01-01 — Cover world-map direction-table dispatch
+
+Added `tools/world_map_direction_dispatch_test.c` around public `$86:9766` input handling. All 256 DP `$47` values run with neutral action input and centered coordinates against a synthetic 16-word table. The test verifies index `(input & $0F) * 2`, selected child target, DP `$54` clear and returned CPU state. Strict-warning focused run passes; synthetic table values do not identify original movement targets or valid input combinations.
