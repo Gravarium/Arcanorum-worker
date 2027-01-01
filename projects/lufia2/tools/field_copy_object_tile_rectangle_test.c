@@ -57,9 +57,10 @@ static uint16_t Read16(const Bus *bus, uint32_t address) {
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory) {
     memset(bus->bytes, 0, BUS_SIZE);
-    Write(bus, 0x7f0000u | WRAM_FIELD_SECTION_WIDTH, SECTION_WIDTH);
+    /* This long-address read is bank-$00 WRAM mirror ($7E), not bank $7F. */
+    Write(bus, WRAM_FIELD_SECTION_WIDTH, SECTION_WIDTH);
     Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_WIDTH, 2u);
-    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_HEIGHT, 1u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_HEIGHT, 2u);
     Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_X, 0u);
     Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_Y, 0u);
     Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_X, 2u);
@@ -71,16 +72,16 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory) {
             (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
     Write(bus, 0x838c82u, 1u); /* Select layer 0 and copy all but priority. */
 
-    const uint16_t sources[2] = {0xa123u, 0xb456u};
-    const uint16_t destinations[2] = {0x5abcu, 0x6defu};
-    const uint16_t source_offsets[2] = {0u, 2u};
-    const uint16_t destination_offsets[2] = {4u, 6u};
-    for (unsigned i = 0u; i < 2u; ++i) {
+    const uint16_t sources[4] = {0xa123u, 0xb456u, 0xc789u, 0xdabc};
+    const uint16_t destinations[4] = {0x5abcu, 0x6defu, 0x7123u, 0x8456u};
+    const uint16_t source_offsets[4] = {0u, 2u, 8u, 10u};
+    const uint16_t destination_offsets[4] = {4u, 6u, 12u, 14u};
+    for (unsigned i = 0u; i < 4u; ++i) {
         Write16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + source_offsets[i]), sources[i]);
         Write16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + destination_offsets[i]),
             destinations[i]);
     }
-    Write16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + 8u), 0x1357u);
+    Write16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + 16u), 0x1357u);
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x83u;
@@ -92,7 +93,7 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory) {
 
     int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x838c81u && cpu.data_bank == 0x7eu && cpu.stack == 0x1ff0u;
-    for (unsigned i = 0u; i < 2u; ++i) {
+    for (unsigned i = 0u; i < 4u; ++i) {
         const uint16_t expected = (uint16_t)((destinations[i] & 0x3000u) |
                                               (sources[i] & 0xcfffu));
         const uint16_t actual = Read16(bus, 0x7f0000u |
@@ -103,7 +104,7 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory) {
             ok = 0;
         }
     }
-    ok = ok && Read16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + 8u)) == 0x1357u;
+    ok = ok && Read16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + 16u)) == 0x1357u;
     if (!ok) fprintf(stderr, "copy rectangle flow=%u pc=%06X DB=%02X S=%04X\n",
         (unsigned)result.flow, result.pc, cpu.data_bank, cpu.stack);
     return ok;
@@ -116,6 +117,6 @@ int main(void) {
     const int passed = RunCase(&bus, &memory);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("object tile copy rectangle: 1x2 horizontal stride/priority checks passed");
+    puts("object tile copy rectangle: 2x2 row stride/priority checks passed");
     return 0;
 }

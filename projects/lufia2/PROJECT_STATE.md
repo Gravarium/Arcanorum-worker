@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Follow-up probe for the `$83:8B6A` object-tile copier attempted a synthetic 2×2 rectangle. The harness observed writes into the first destination row again on the second row pass; the observation is not yet attributable to the test bus/CPU setup or to the reconstructed path. The failing probe was discarded, so the committed harness remains the passing 1×2 case and aggregate remains 260 C programs. Next: inspect CPU width/DP assumptions and the multiply-register emulation, then either produce a valid multi-row fixture or record a source-level limitation. No ROM/runtime evidence was added.
+Resolved the `$83:8B6A` multi-row probe. The test had initialized `WRAM_FIELD_SECTION_WIDTH` at `$7F:05B9`, while the implementation reads the 24-bit address `$00:05B9` (the `$7E` WRAM mirror). That left section width zero and produced row advance `$FFFE`; the second row therefore returned to the first. The fixture now writes the actual mirrored address and the synthetic 2×2 case passes, including all four source cells, row stride, preserved priority bits, and untouched sentinel. This fixes the harness setup; it does not add retail-ROM or runtime evidence. Focused strict-warning compile/run passes, and the full aggregate rerun also passes: 251 direct + 8 dedicated + 1 resource-codec smoke program (260 total).
 
 ## Current continuation — 2027-01-01
 
