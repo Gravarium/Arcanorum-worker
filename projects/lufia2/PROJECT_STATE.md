@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added a listing-backed inventory of the `$80:E59E` event-condition indirect-call table. The 8-bit `$60` index adjustment wraps; all 128 even selector bytes resolve to 103 distinct listing targets. Exactly `$A0/$A2/$A4` resolve to the three condition handlers currently implemented directly in the C dispatcher (`$E15A/$E458/$CD88`); the other 125 are native handoffs. The focused Python regression passes. This inventories the checked-in USA listing, not retail event-list contents or runtime reachability. See [the report](research/field-condition-indirect-table.md) and [tool](tools/field_condition_dispatch_table.py). The ROM-backed table comparison and semantic mapping for remaining handlers are still open.
+
+## Current continuation — 2027-01-01
+
 Corrected the event-area extent description: `ObjectRegionContext` requires M=8, and `$80:CE7E` subtracts byte endpoints in 8-bit mode; width and height are single-byte WRAM fields. The focused direct-helper harness passes ordinary, equal, and modulo-wrap endpoints (`$FA` to `$05` gives `$0B`) and confirms the neighboring field stays unchanged. The complete strict-warning aggregate passes: 254 direct + 8 dedicated + 1 resource-codec smoke program (263 total). Expanded the harness across all 31 `$E0-$FF` event-point selectors except `$FB`, the active-slot `$FB` path, all 64 `$20-$5F` actor selectors, and all 128 `$60-$DF` event-list keys. `$00-$1E` wrapped actor selectors and a `$DF` list miss are now exercised; `$1F` maps to `$FF`; a synthetic case confirms the search tests key equality before sentinel termination and reads the following bytes on a match. Retail use remains unknown.
 
 ## Current continuation — 2027-01-01

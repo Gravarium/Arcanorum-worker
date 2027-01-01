@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Inventory field-condition indirect targets
+
+Added `field_condition_dispatch_table.py` and its Python regression to decode the `$80:E59E` table from the checked-in USA listing. It covers all 128 even selector bytes after the 8-bit `$60` adjustment, with 103 unique targets; `$A0/$A2/$A4` reach the three currently explicit C condition handlers, while the other 125 route to native handoff targets. Added a report with the selector/index arithmetic and evidence limits. The focused Python test passes. This does not establish authored selector use, remaining handler semantics, ROM bytes, or runtime reachability.
+
 ## 2027-01-01 — Exercise scene-record bank wrap
 
 Extended `tools/scene_record_find_test.c` with a fourth case around actual `Lufia2SceneScriptFindRecord`. A nonmatching record ends with key `$87:FFFC`, its word payload reaches `$87:FFFD/$87:FFFE`, and the next matching key is `$87:FFFF`; the matching record's offset word is placed at `$88:8000`. The reader crosses to the next bank for that word, returns Y=`$8040`, then restores the original scene bank and caller PB/DB/stack. All four grouped strict-warning cases pass. This confirms the modeled operand cursor rollover with synthetic data only; no authored scene record or retail boundary use was established.
