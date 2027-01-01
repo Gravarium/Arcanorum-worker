@@ -34,4 +34,6 @@ The actor-sprite routine later reads bit 0 of direct-page `$72` after its OAM wa
 
 **Confirmed from pinned source:** no script operand is read by these handlers; both use the same actor-slot/sprite/record-offset sequence; `REFRESH_PARTY_CLEAR_MODE` clears DP `$72` bit 0 before that sequence; actor-state bit 0 and the actor-slot byte are saved/restored; and `$83:A21A` reads DP `$72` bit 0 after its OAM loop.
 
+`tools/event_party_refresh_clear_mode_test.c` now calls both actual source entry functions with synthetic child returns. In both cases it confirms the child order `$83:BB93` → `$83:A21A` → `$83:AB4F`, actor-state bit 0 set during the first two children and restored afterward, saved actor-slot restoration, and balanced stack/width state. With DP `$72` seeded to `$A7`, ordinary refresh passes `$A7` through; clear-mode refresh passes `$A6` through. The children are boundary stubs, so this isolates the two handler paths and does not model actor-slot work, the sprite/OAM loop, or any child's own mutation of `$72`.
+
 **Unresolved:** script opcode byte IDs; authored use and caller contexts; meaning of DP `$72` bit 0; effects of every child across all continuation paths; map-specific actor contents; and original-ROM/runtime sprite behavior. No ROM-backed event script or runtime trace was available.

@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `event_party_refresh_clear_mode_test.c` around the actual `$80:D5BC/$80:D5EB` entry functions. Two synthetic runs verify shared child order, temporary actor-state bit, restored actor slot/state, stack and width return, and the exact `$72` distinction: `$A7` passes through the ordinary handler while `$A6` passes through clear-mode. External child internals remain stubbed. The strict-warning aggregate now passes 249 direct + 8 dedicated + 1 resource-codec smoke program (258 total); this is source-path verification only, with opcode IDs, authored use, and sprite/runtime behavior open.
+
+## Current continuation — 2027-01-01
+
 NMI callback cross-check found a source/listing mismatch: five of the six host-bridge callback targets have literal installation sequences in `recomp/program/usa.asm`; world-map `$86:CEF6` is installed by reconstructed `Lufia2WorldMapResetSceneState`, but the listing block at `$86:D2D6` has no matching target literal and ends with opaque-looking `LDA #$8586 / ROR A`. The Japan listing has no `$86` segment to cross-check. Updated the coverage report to classify the mapping as unresolved rather than listing-confirmed. The checked-in USA listing itself is not checksum-verified against the exact retail ROM. Existing 17-check NMI callback harness and prior C/Python/build validation remain the latest test evidence; no test was needed for this documentation-only correction.
 
 ## Current continuation — 2027-01-01
