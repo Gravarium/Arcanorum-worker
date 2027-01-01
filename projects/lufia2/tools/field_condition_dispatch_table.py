@@ -2,8 +2,8 @@
 """Inventory the $80:E59E field-condition indirect-call table in usa.asm.
 
 This reads the checked-in USA assembly listing only. It does not use a ROM.
-The dispatcher adds $60 to an 8-bit selector before indexing the table, so
-this reports all even selector values by their resulting wrapped table offset.
+It inventories table slots by X offset. The byte plus $60 is loaded into A;
+the indirect JSR uses the caller's saved X as its table offset.
 """
 
 from __future__ import annotations
@@ -74,14 +74,12 @@ def collect() -> dict[str, object]:
     handlers = event_opcode_handlers()
     memberships = source_route_memberships()
     rows = []
-    for selector in range(0, 0x100, 2):
-        table_offset = (selector + 0x60) & 0xFF
-        offset = base + table_offset
+    for table_index in range(0, 0x100, 2):
+        offset = base + table_index
         target = image[offset] | (image[offset + 1] << 8)
         handler, opcode = handlers.get(target, (None, None))
         rows.append({
-            "selector": selector,
-            "table_offset": table_offset,
+            "table_index": table_index,
             "target": f"80:{target:04X}",
             "direct_c_route": target in DIRECT_C_TARGETS,
             "event_opcode_handler": handler,
@@ -94,9 +92,10 @@ def collect() -> dict[str, object]:
     return {
         "table": "80:E59E",
         "source": "checked-in USA assembly listing; no ROM bytes",
-        "selector_count": len(rows),
+        "table_entry_count": len(rows),
+        "known_source_indices": [0x00, 0x02, 0x04],
         "unique_targets": len(frequencies),
-        "direct_c_selector_count": len(direct),
+        "direct_c_entry_count": len(direct),
         "direct_c_targets": sorted({row["target"] for row in direct}),
         "named_event_opcode_targets": len({
             row["target"] for row in rows if row["event_opcode_handler"]
@@ -122,10 +121,10 @@ def main() -> int:
     if args.json:
         print(json.dumps(data, indent=2))
     else:
-        print(f"{data['table']}: {data['selector_count']} even selectors, "
+        print(f"{data['table']}: {data['table_entry_count']} even table indices, "
               f"{data['unique_targets']} unique targets; "
               f"{data['named_event_opcode_targets']} targets join to named "
-              f"event handlers, {data['direct_c_selector_count']} to direct "
+              f"event handlers, {data['direct_c_entry_count']} to direct "
               f"C handlers, {len(data['unmatched_targets'])} unmatched; "
               f"{len(data['unrouted_event_opcode_targets'])} lack a C route.")
         for row in data["rows"]:
@@ -142,8 +141,8 @@ def main() -> int:
             source_routes = row["source_routes"]
             if source_routes:
                 route += "; C route: " + ", ".join(source_routes)
-            print(f"${row['selector']:02X} -> +${row['table_offset']:02X} "
-                  f"-> ${row['target']} ({route})")
+            print(f"X=${row['table_index']:02X} -> ${row['target']} "
+                  f"({route})")
     return 0
 
 

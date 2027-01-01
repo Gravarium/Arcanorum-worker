@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added a listing-backed inventory of the `$80:E59E` event-condition indirect-call table. The 8-bit `$60` index adjustment wraps; all 128 even selector bytes resolve to 103 distinct listing targets. A source join names all targets: 100 match `EVENT_OP_*` handlers, and `$A0/$A2/$A4` resolve to the three condition subroutines handled directly by the C dispatcher (`$E15A/$E458/$CD88`). All 100 named targets also join to existing C routing groups; no target is unmatched and no named target lacks a C route. This inventories listing/source structure, not retail event-list contents or runtime reachability. See [the report](research/field-condition-indirect-table.md) and [tool](tools/field_condition_dispatch_table.py). The ROM-backed table comparison and proof of authored selector use remain open.
+Corrected the `$80:E59E` indirect-table index interpretation against the call sequence. The list byte plus `$60` is left in A; X is restored from saved DP `$8B` and selects the table pointer. Existing C callsites save X=`$00/$02/$04` for leader/cell/object lists, and the listing targets at those slots are `$E15A/$E458/$CD88`. The tool now reports all 128 even pointer slots separately from these three source-confirmed indices. Its 100 named opcode destinations plus three direct condition handlers still account for all 103 unique targets; named destinations all join to an existing C routing group. The full listing census does not prove the remaining slots are reached. See [the report](research/field-condition-indirect-table.md) and [tool](tools/field_condition_dispatch_table.py). Retail ROM comparison and authored reachability remain open.
 
 ## Current continuation — 2027-01-01
 
