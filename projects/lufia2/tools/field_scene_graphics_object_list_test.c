@@ -37,6 +37,8 @@ typedef struct MetatileTrace {
     unsigned calls;
     uint16_t tile_address;
     uint16_t attributes;
+    uint16_t addresses[8];
+    uint16_t attribute_words[8];
     uint8_t accumulator_is_8_bit;
 } MetatileTrace;
 
@@ -47,6 +49,8 @@ static uint8_t CopyMetatile(void *context, Lufia2CpuState *cpu,
     trace->calls++;
     trace->tile_address = cpu->x;
     trace->attributes = cpu->accumulator;
+    trace->addresses[trace->calls - 1u] = cpu->x;
+    trace->attribute_words[trace->calls - 1u] = cpu->accumulator;
     trace->accumulator_is_8_bit = cpu->accumulator_is_8_bit;
     SimulateRtsFrame(trace->memory, cpu);
     return 1u;
@@ -155,7 +159,8 @@ int main(void) {
     metatile_cpu.accumulator_is_8_bit = 0u;
     metatile_cpu.index_is_8_bit = 0u;
     metatile_cpu.x = map_cell_index;
-    MetatileTrace trace = {&memory, 0u, 0u, 0u, 0u};
+    MetatileTrace trace = {0};
+    trace.memory = &memory;
     unsigned metatiles_copied = 0u;
     const Lufia2ExecutionResult copied = AssembleCopyMetatiles(
         &memory, &metatile_cpu, CopyMetatile, &trace, &metatiles_copied);
@@ -171,6 +176,58 @@ int main(void) {
                 metatile_cpu.stack);
         free(bus.bytes);
         return 1;
+    }
+
+    static const struct {
+        uint16_t cell_index;
+        uint16_t cell_word;
+        uint16_t expected_tile_address;
+        uint16_t first_tile_word;
+    } grid[] = {
+        {0x0200u, 1u, 0x3008u, 0xa101u},
+        {0x0202u, 2u, 0x3010u, 0xa202u},
+        {0x0224u, 3u, 0x3018u, 0xa303u},
+        {0x0226u, 4u, 0x3020u, 0xa404u},
+    };
+    Write16(&bus, WRAM_FIELD_METATILE_BASE, 0x3000u);
+    for (unsigned i = 0u; i < sizeof(grid) / sizeof(grid[0]); ++i) {
+        Write16(&bus, 0x7f0000u + grid[i].cell_index, grid[i].cell_word);
+        Write16(&bus, 0x7f0000u + grid[i].expected_tile_address,
+                grid[i].first_tile_word);
+    }
+    Write16(&bus, 0xa3u, 2u);
+    Write16(&bus, 0xa5u, 2u);
+    Write16(&bus, 0x63u, 0x0020u);
+    Write16(&bus, 0x98u, 0u);
+    Lufia2CpuState grid_cpu = {0};
+    grid_cpu.program_bank = 0x80u;
+    grid_cpu.data_bank = 0x80u;
+    grid_cpu.stack = 0x1ff0u;
+    grid_cpu.accumulator_is_8_bit = 0u;
+    grid_cpu.index_is_8_bit = 0u;
+    grid_cpu.x = 0x0200u;
+    trace.calls = 0u;
+    metatiles_copied = 0u;
+    const Lufia2ExecutionResult grid_result = AssembleCopyMetatiles(
+        &memory, &grid_cpu, CopyMetatile, &trace, &metatiles_copied);
+    if (grid_result.flow != LUFIA2_EXECUTION_RETURNED || trace.calls != 4u ||
+        metatiles_copied != 4u || grid_cpu.x != 0x0248u ||
+        grid_cpu.stack != 0x1ff0u || Read16(&bus, 0x98u) != 0xa101u) {
+        fprintf(stderr, "FAIL 2x2 metatile grid: flow=%u calls=%u copied=%u "
+                "X=%04x attr=%04x S=%04x\n", grid_result.flow, trace.calls,
+                metatiles_copied, grid_cpu.x, Read16(&bus, 0x98u), grid_cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+    for (unsigned i = 0u; i < sizeof(grid) / sizeof(grid[0]); ++i) {
+        if (trace.addresses[i] != grid[i].expected_tile_address ||
+            trace.attribute_words[i] != 0xa101u) {
+            fprintf(stderr, "FAIL 2x2 grid child %u: tile=%04x expected=%04x attr=%04x\n",
+                    i, trace.addresses[i], grid[i].expected_tile_address,
+                    trace.attribute_words[i]);
+            free(bus.bytes);
+            return 1;
+        }
     }
 
     Lufia2CpuState cpu = {0};
@@ -230,6 +287,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 12 passed (five sprite shapes, tile-flag gate, one metatile copy, sentinel/skip)");
+    puts("scene object-list checks: 13 passed (five sprite shapes, tile-flag gate, 1x1/2x2 metatile copies, sentinel/skip)");
     return 0;
 }

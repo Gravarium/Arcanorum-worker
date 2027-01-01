@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Trace one object metatile copy
 
-Extended the synthetic object graphics harness through one actual `AssembleCopyMetatiles` call. Map word `$0005` resolves to `$7F:2028` from base `$2000` and 8-byte stride; the seeded first metatile word `$C405` reaches child `$80:F35B`. The cursor and 1×1 row/column termination are checked. This aligns with the independent `field_cell_view.c` metatile-stride source path; full graphics allocation/upload remains open.
+Extended the synthetic object graphics harness through actual 1×1 and 2×2 `AssembleCopyMetatiles` loops. Map word `$0005` resolves to `$7F:2028` from base `$2000` and 8-byte stride; the first metatile word reaches child `$80:F35B`. The 2×2 path checks four tile addresses, first-word attribute retention, row stride and final cursor. This aligns with the independent `field_cell_view.c` metatile-stride source path; full graphics allocation/upload remains open.
 
 ## 2027-01-01 — Trace scene object-list sentinel
 
