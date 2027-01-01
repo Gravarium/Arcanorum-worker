@@ -41,6 +41,7 @@ def main() -> int:
     build_dir.mkdir(parents=True, exist_ok=True)
     dedicated_runners = [
         ("console_reset_test.c", "run_console_reset_test.py"),
+        ("generic_config_semantics_test.c", "run_generic_config_roundtrip.py"),
         ("spc_boot_step_test.c", "run_spc_boot_step_test.py"),
         ("sound_boot_upload_integration.c", "run_sound_boot_upload_integration.py"),
     ]
