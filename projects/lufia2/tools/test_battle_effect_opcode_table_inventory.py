@@ -1,7 +1,11 @@
+import json
+import tomllib
 import unittest
 from pathlib import Path
 
-from battle_effect_opcode_table_inventory import collect, extract_words, lorom_offset
+from battle_effect_opcode_table_inventory import (
+    collect, extract_words, lorom_offset,
+)
 
 
 class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
@@ -47,6 +51,37 @@ class BattleEffectOpcodeTableInventoryTests(unittest.TestCase):
              list(range(0x35, 0x36)) + list(range(0x40, 0x50)), [0x58],
              [0x86], [0x8A], [0x8B], [0x8C, 0x8D], [0x92, 0x93]],
         )
+
+    def test_unmatched_brk_targets_match_lle_manifest_entries(self):
+        repo_root = Path(__file__).resolve().parents[3]
+        manifest_path = (repo_root / "build/audit-linux-clean-gl/lufia2-gen/"
+                         "program_manifest.json")
+        if not manifest_path.is_file():
+            self.skipTest("clean-GL native manifest is not present")
+
+        inventory = collect(repo_root / "projects/lufia2/upstream/Lufia2SNESRecomp")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        source_root = repo_root / "projects/lufia2/upstream/Lufia2SNESRecomp"
+        metadata = tomllib.loads(
+            (source_root / "lib/lufia2-decomp/metadata/functions.toml")
+            .read_text(encoding="utf-8")
+        )
+        named_addresses = {
+            function["address"] for function in metadata["function"]
+        }
+        lle_unmatched = {
+            f"{node['key']['pc24'] >> 16:02X}:{node['key']['pc24'] & 0xFFFF:04X}"
+            for node in manifest["nodes"].values()
+            if node["disposition"] == "lle_only"
+            and f"{node['key']['pc24'] >> 16:02X}:"
+            + f"{node['key']['pc24'] & 0xFFFF:04X}" not in named_addresses
+        }
+        listed_brk = {
+            row["target"] for row in inventory["unjoined_targets"]
+            if row["listing_entry_bytes"].startswith("00")
+        }
+        self.assertEqual(len(lle_unmatched), 9)
+        self.assertEqual(listed_brk, lle_unmatched)
 
 
 if __name__ == "__main__":

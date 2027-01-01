@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Reconciled the battle-effect dispatch inventory with the native CFG inventory. The nine table targets whose checked-in listing begins with BRK are exactly the nine unmatched LLE-only manifest entry addresses; the remaining tenth unjoined effect target `$81:A1CA` is a `$80 $FE` self-branch. Both reports now cross-reference this address-set match. Battle opcode inventory and its three regression tests pass. This is listing/manifest evidence only: exact ROM bytes, authored opcode use, and reachability are not established.
+
+## Current continuation — 2027-01-01
+
 Closed the reset integration gap with `tools/console_reset_production_test.c`: seven checks call actual `ResetConsole`, the production snapshot loader, and production SNES serializers using synthetic snapshot/core/SRAM fixtures. Success restores CPU/APU/DMA/PPU/cart/RAM and preserves SRAM. A deliberately truncated PPU chunk verifies earlier chunks can be applied, later chunks and post-load work are skipped, and SRAM remains preserved. Added the runner to `run_synthetic_c_harnesses.py`; the full strict-warning aggregate passes 244 direct harnesses + 8 dedicated runners + 1 resource-codec smoke (253 programs). No real snapshot, mounted ROM, desktop Ctrl+R, or gameplay runtime was exercised.
 
 ## Current continuation — 2027-01-01
