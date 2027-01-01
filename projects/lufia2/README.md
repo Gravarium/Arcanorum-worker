@@ -33,6 +33,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field event leader occupancy toggles](research/event-leader-map-occupancy-toggle.md)
 - [Leader occupancy actual-handler synthetic harness](tools/event_leader_occupancy_test.c)
 - [Field event object-region and object-area opcode family](research/event-object-region-area-opcode-family.md)
+- [Field tile-copier direct callsite inventory](tools/field_tile_copier_callsites.py) and [crosswalk evidence](research/map-logic-command-handler-crosswalk.md)
 - [Arek appearance and hidden-trigger evidence check](research/arek-appearance-and-hidden-trigger-evidence.md)
 - [Arek/Daos raw ASCII asset scanner](tools/scan_arek_binary_assets.py)
 - [Arek/Daos asset scanner regression tests](tools/test_scan_arek_binary_assets.py)

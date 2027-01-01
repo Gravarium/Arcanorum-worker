@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added a listing-assembled census for direct calls to `$83:8B6A`. The checked-in USA listing contains 11 direct callsites (6 in bank `$80`, 5 in bank `$83`); a regression test asserts the exact addresses. The focused two-test run passes. This improves static caller coverage only; it does not prove runtime reachability or retail-ROM identity.
+
+## Current continuation — 2027-01-01
+
 Cross-checked the copy-mask data against the checked-in USA listing: its explicit `db 11 00 22 00 44 00 88 00` after `$83:8B6A` gives indexed layer masks `$11/$22/$44/$88` at `$83:8C82`. The rectangle harness now runs all three bit-copy modes for all four listing masks (12 combinations) and passes the 2×2 stride/priority checks. Focused strict-warning compile/run passes. The complete strict-warning aggregate passes: 253 direct + 8 dedicated + 1 resource-codec smoke program (262 total). Listing data is not verified against the exact retail ROM.
 
 ## Current continuation — 2027-01-01
