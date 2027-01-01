@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace scene object-list sentinel
+
+Added a strict-warning synthetic harness for `$80:F058`. It confirms the tileset resource/destination, VRAM `$4000` DMA setup, a direct `$FF` slot exit, and a non-graphics record skipped by 10 bytes to the next `$FF`; DBR/stack return is checked in both cases. Graphics-positive records and metatile composition remain open.
+
 ## 2027-01-01 — Exercise scene-graphics selectors
 
 Added a strict-warning harness for the actual `$80:EF8E` normal/Cave selectors, Cave auxiliary reset, and normal auxiliary resources-present/resources-absent routes. Seven synthetic cases pass; the loaded route verifies both resource IDs/destinations, derived offsets, VRAM destination, DMA length and palette skip using stubbed loader returns, while the empty route performs no child calls. The complete C aggregate passes 258 direct harnesses, 10 dedicated runners and one resource-codec smoke (269 programs). Exact authored table values and rendered graphics remain unknown without the retail ROM.

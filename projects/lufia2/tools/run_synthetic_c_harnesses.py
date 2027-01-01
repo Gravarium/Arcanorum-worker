@@ -55,6 +55,8 @@ def main() -> int:
          "run_field_scene_graphics_index_test.py"),
         ("field_scene_graphics_selectors_test.c",
          "run_field_scene_graphics_selectors_test.py"),
+        ("field_scene_graphics_object_list_test.c",
+         "run_field_scene_graphics_object_list_test.py"),
     ]
     dedicated_sources = {source for source, _runner in dedicated_runners}
     sources = [source for source in sorted((archive / "tools").glob("*_test.c"))

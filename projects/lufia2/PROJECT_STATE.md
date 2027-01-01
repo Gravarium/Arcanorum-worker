@@ -2,7 +2,11 @@
 
 ## Current continuation — 2027-01-01
 
-Extended `field_scene_graphics_selectors_test.c` to seven strict-warning cases, covering normal auxiliary resources present and absent as well as normal/Cave selectors and Cave reset. Synthetic loader returns produce IDs `$0162/$0166`, destinations `$7E:C000/$7E:4000`, derived offset `$D234`, table offset `$C002`, VRAM `$1000`, DMA `$2000`, and palette skip `$20`; empty path returns without child calls. Loader children and authored table values are unavailable, so this is source-routing evidence only. The full aggregate passes 258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs).
+Added `field_scene_graphics_object_list_test.c` for `$80:F058`. Two strict-warning cases verify the tileset loader receives resource `$1234` at `$7E:4000`, tileset DMA targets VRAM `$4000` with the DP-supplied length, and both a first `$FF` slot and a non-graphics record followed by `$FF` exit at `$80:F1EE`. The latter confirms the 10-byte record stride and flag skip. Caller DBR/stack restore in both; graphics-positive assembly remains open. Aggregate validation is pending.
+
+## Current continuation — 2027-01-01
+
+Extended `field_scene_graphics_selectors_test.c` to seven strict-warning cases, covering normal auxiliary resources present and absent as well as normal/Cave selectors and Cave reset. Synthetic loader returns produce IDs `$0162/$0166`, destinations `$7E:C000/$7E:4000`, derived offset `$D234`, table offset `$C002`, VRAM `$1000`, DMA `$2000`, and palette skip `$20`; empty path returns without child calls. Loader children and authored table values are unavailable, so this is source-routing evidence only. The full aggregate passes 258 direct harnesses + 11 dedicated runners + 1 resource-codec smoke (270 programs).
 
 ## Current continuation — 2027-01-01
 
@@ -42,7 +46,7 @@ Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefre
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **258 direct harnesses + 10 dedicated runners + 1 resource-codec smoke (269 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
+Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **258 direct harnesses + 11 dedicated runners + 1 resource-codec smoke (270 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
 
 ## Current continuation — 2027-01-01
 

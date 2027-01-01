@@ -16,7 +16,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 ## Investigation reports
 
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md)
-- [Field scene-graphics resource routing](research/field-scene-graphics-resource-routing.md), [indexer harness](tools/field_scene_graphics_index_test.c), [selector harness](tools/field_scene_graphics_selectors_test.c), and [selector runner](tools/run_field_scene_graphics_selectors_test.py)
+- [Field scene-graphics resource routing](research/field-scene-graphics-resource-routing.md), [indexer harness](tools/field_scene_graphics_index_test.c), [selector harness](tools/field_scene_graphics_selectors_test.c), and [object-list harness](tools/field_scene_graphics_object_list_test.c)
 - [Battle sprite OAM construction](research/battle-sprite-oam-construction.md)
 - [Battle enemy graphics-group capacity harness](tools/battle_enemy_graphics_group_capacity_test.c)
 - [Battle effect VM dispatch and yield](research/battle-effect-vm-dispatch-and-yield.md), including root stream startup, script allocation/lifetime and boundary tests
