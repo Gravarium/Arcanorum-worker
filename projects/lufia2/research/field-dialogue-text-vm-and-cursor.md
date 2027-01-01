@@ -1,5 +1,9 @@
 # Field dialogue text VM and cursor path
 
+### Text-state subtract-variable command
+
+The `$80:A3FF` handler reads a selector and one operand byte. It indexes the byte variable array at `$7E:079E + selector`, computes `initial - operand` modulo 256, and writes the result back to that slot. A source-inclusion harness exhausts all 256 selector values, all 256 initial bytes and all 256 operand bytes (16,777,216 cases), checking adjacent variable canaries and script cursor/CPU return. This is source-level behavior; authored operands and the `$80:CA14` opcode-table entry remain unknown.
+
 ### Text-state palette-word commands
 
 The `$80:B7A6`, `$80:B7B4` and `$80:B7C2` handlers share a three-byte read: selector, low data byte and high data byte. The selector is doubled in 8-bit A, transferred to 16-bit X, and used as a byte offset into the CGRAM buffer. Add and subtract use 16-bit accumulator arithmetic; set loads the full DP word. A test covering 879,616 source-level cases checks all selectors against six boundary word values, every 16-bit payload for add/sub against four current values, and every set payload at five selectors. It also checks the `$73` update, exactly the selected output word, cursor advance and CPU/stack return. Decimal mode is clear in these fixtures. This does not identify authored operand values, original palette contents or rendered colors.

@@ -1,3 +1,7 @@
+## 2027-01-02 — Exhaust text subtract-variable behavior
+
+Added `text_subtract_variable_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:A3FF`. All 16,777,216 selector × initial-byte × operand-byte combinations pass. The selected variable at `$7E:079E + selector` becomes `initial - operand` modulo 256; previous/next variable canaries, two-byte cursor advance, selector X, DBR/PB/stack and width state are checked. This confirms the C source arithmetic, not the native opcode-table byte or authored script values. Focused strict-warning compile/run and full aggregate pass: 295 direct + 13 dedicated + 1 resource smoke = 309 C programs.
+
 ## 2027-01-02 — Bound palette opcode-table evidence
 
 Traced the palette handlers to the interpreter dispatch boundary. `TextOpcodeIndex` computes `opcode*2`; `TextEngineRun` reads a 16-bit handler from `$80:CA14 + X`. Repository search finds the `JMP ($CA14,X)` at `$80:9D3B` in `recomp/program/usa.asm`, but no table definition or contents in the available pinned source/listing. The palette harnesses pass native handler addresses directly and therefore cannot establish script opcode IDs. Documented `$80:B7A6/$80:B7B4/$80:B7C2` opcode bytes and authored reachability as unknown; no opcode number was inferred. This is a source inventory pass, no code or test behavior changed.
