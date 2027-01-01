@@ -3332,3 +3332,8 @@ Static-traced `ReadViewInputBody` (`$86:9786`): DP `$46` bits `$10/$80` gate reg
 ## 2027-01-01 — Exhaust world-map view-input dispatch
 
 Added `tools/world_map_view_input_dispatch_test.c` around public `$86:9766`. All 65,536 `(DP $46, tile-class)` byte pairs run with synthetic region-search carry and heading-table data. It verifies the `$10/$80` action gate, class `$30` song/scene-07 route, other non-`$40` scene-03 route, `$40` and no-action direction continuation, expected child order and return PC. This is source-model coverage with synthetic responses; original table values, class meanings and retail reachability remain unverified.
+
+
+## 2027-01-01 — Exhaust target-state-1 input gates
+
+Added `tools/world_map_target_state_one_input_test.c` around public `$86:9766` for all 65,536 DP `$46/$47` byte pairs with target state 1. The controlled tile-class response `$30` allows the real handler to continue; the test checks the `$20/$80` class-query gate, low-nibble direction-table selection, DP `$54` clear, child order and return state. Focused strict-warning test passes. Tile class and direction entries are synthetic, not authored ROM values.
