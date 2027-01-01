@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added a listing-assembled census for direct calls to `$83:8B6A`. The checked-in USA listing contains 11 direct callsites (6 in bank `$80`, 5 in bank `$83`); a regression test asserts the exact addresses. The focused two-test run passes. This improves static caller coverage only; it does not prove runtime reachability or retail-ROM identity.
+Added a listing-assembled census for direct calls to `$83:8B6A`. The checked-in USA listing contains 11 direct callsites (6 in bank `$80`, 5 in bank `$83`); source return-address contracts map them to three scene-render paths, three event/object-region paths, and five field animation/object paths. The focused two-test run passes. This improves static caller coverage only; it does not prove runtime reachability or retail-ROM identity.
 
 ## Current continuation — 2027-01-01
 

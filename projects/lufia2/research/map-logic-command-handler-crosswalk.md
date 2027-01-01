@@ -43,7 +43,23 @@ The source continuation is more specific than the command name alone: `UPDATE_OB
 
 ### Direct tile-copier callsite census
 
-`tools/field_tile_copier_callsites.py` assembles the checked-in USA listing instruction-by-instruction and inventories direct `JSL $83:8B6A` references. It finds 11 callsites: `$80:B630`, `$80:B703`, `$80:B732`, `$80:CDFC`, `$80:D0E0`, `$80:D11D`, `$83:8759`, `$83:877B`, `$83:897F`, `$83:8B23`, and `$83:F7A2`. The first six are in bank `$80` and the remaining five in bank `$83`. A regression test asserts this address set using the same listing assembler. This census is limited to explicit direct calls in the checked-in listing; it does not prove reachability, enumerate indirect transfers, or confirm retail-ROM bytes.
+`tools/field_tile_copier_callsites.py` assembles the checked-in USA listing instruction-by-instruction and inventories direct `JSL $83:8B6A` references. The 11 callsites cross-reference to these source-level wrappers by their simulated return addresses:
+
+| Listing callsite | Reconstructed wrapper | Role |
+|---|---|---|
+| `$80:B630` | `CopySceneTiles` | Copy scene rectangle |
+| `$80:B703` | `CopySceneTilesAndUpload` | Copy then upload scene tile data |
+| `$80:B732` | `CopySceneTilesAndRedraw` | Copy then redraw scene tiles |
+| `$80:CDFC` | `Lufia2EventCopyObjectRegion` | Load/normalize object record, copy its tiles |
+| `$80:D0E0` | `Lufia2FieldUpdateEventObjectRegion` | Apply object-region update |
+| `$80:D11D` | `Lufia2FieldCopyEventObjectRegion` | Normalize and copy an event object region |
+| `$83:8759` | `Lufia2FieldApplyInitialObjectRegion` | Apply initial object-region frame |
+| `$83:877B` | `Lufia2FieldApplyAlternateObjectRegion` | Apply alternate object-region frame |
+| `$83:897F` | `Lufia2FieldRedrawAnimatedRegion` | Redraw animated object region |
+| `$83:8B23` | `Lufia2FieldUpdatePlacedObject` | Copy placed-object tiles during update |
+| `$83:F7A2` | `Lufia2FieldRebuildActorObject` | Rebuild the field actor object |
+
+The first three sit in bank `$80` text-render code; the next three are event/object-region paths; the last five are field animation, placed-object, and actor-object paths. A regression test asserts the callsite address set. The wrapper join is source/listing evidence, not proof of runtime reachability or retail-ROM byte identity; indirect transfers are outside this census.
 
 ### `copy_block` source operand sequence
 
