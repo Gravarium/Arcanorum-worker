@@ -33,6 +33,8 @@ Board entry helpers require program bank `$84`, 16-bit index registers, direct p
 
 These call arguments and operations are confirmed; they do not establish the RNG algorithm’s distribution or the game-facing meaning of each special-draw value.
 
+`tools/board_game_shuffle_draw_order_test.c` runs the actual `Lufia2BoardGameShuffleDrawOrder`, and dispatches its initial `$84:D860` child to the actual `Lufia2BoardGameShuffleCells` routine. A deterministic synthetic random child checks 25 cell-swap pairs, then 81 draw-order pairs, then the bound-30 and bound-60 special draws: 214 random-service calls total, with every call site and bound checked. The fixture verifies both shuffled arrays, special-draw outputs, clearing the 12 line-total words plus adjacent completed-line word, and caller CPU/stack state. This confirms one reproducible source sequence; it does not establish RNG distribution, authored starting arrays, whole-session call order, or retail behavior.
+
 ### Session draw loop and grouped selection
 
 The session routine initializes display/palette state, constructs its board arrays, and enters a draw loop. At each iteration it calls board/input/presentation helpers, exits when remaining-draw state is zero, otherwise chooses between grouped and ungrouped draw paths based on a cell-group byte after decrementing it. Both paths loop through input until the helper reports completion. The grouped path records the selected group and applies a nibble-gated helper call before finalizing the draw.
@@ -60,7 +62,7 @@ The results module includes a stake-selection path that limits available stake, 
 - Board-game naming in this C layer does not by itself establish the exact on-screen name or rules.
 - Raw tile, draw-order, group, and payout data tables have not been independently enumerated or checked against a ROM.
 - The complete role of both special-draw values, group-selection policy, line classification, bonus progression, and all session exit/replay conditions need separate path traces.
-- Random-scale implementation and call sequence across a complete session have not been checked against deterministic fixtures.
+- The complete-session RNG sequence remains unchecked; the shuffle-only call sequence has a deterministic fixture, but RNG distribution and session-level interleaving remain unverified.
 - Width transitions, overflow/carry behavior, maximum-balance edge cases, child-call side effects, and animation timing are not exhaustively tested.
 - No original-ROM trace, save fixture, rendered capture, or runtime payout parity test was available.
 

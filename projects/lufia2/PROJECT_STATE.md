@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (272 direct harnesses, 13 dedicated runners, one codec smoke program; 286 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (273 direct harnesses, 13 dedicated runners, one codec smoke program; 287 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `board_game_shuffle_draw_order_test.c` for actual `Lufia2BoardGameShuffleDrawOrder`, with its nested real `Lufia2BoardGameShuffleCells` call and a deterministic synthetic random child. Five grouped checks verify 25 cell swap pairs, 81 draw-order swap pairs, exact call sites/bounds for 214 random draws, both special-draw outputs, the 13-word line-total/completed-line clear, and caller CPU/stack restoration. Focused test and full aggregate pass: 273 direct + 13 dedicated + 1 codec smoke program (287 C programs). The fixture validates this source path only; the full session RNG trace and authored board tables remain open.
 
 ## Current continuation — 2027-01-01
 

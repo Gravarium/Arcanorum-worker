@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify board-game shuffle draw order
+
+Added `board_game_shuffle_draw_order_test.c` for actual `Lufia2BoardGameShuffleDrawOrder`, including its nested real cell-shuffle helper. A deterministic synthetic child verifies 25 cell swaps, 81 draw-order swaps, the exact 214 RNG call sequence and bounds, two special draws, 13 cleared line/completed-line words, and CPU/stack restoration. Focused test and complete aggregate pass: 273 direct + 13 dedicated + 1 resource-codec smoke program (287 C programs). The complete session RNG sequence and authored tables remain unverified.
+
 ## 2027-01-01 — Verify board-game payout calculation
 
 Added `board_game_payout_calculation_test.c`, which directly calls the actual static `CalculateBoardPayout` routine from `board_game_results.c`. Eight strict-warning cases check the 101/108 line-total thresholds, all twelve line slots, bonus progression from both zero and nonzero prior bonus, one/two completed-line scaling, resulting payout scratch state, and CPU-state preservation. Focused test and complete aggregate pass: 272 direct + 13 dedicated + 1 resource-codec smoke program (286 C programs). This is synthetic source execution; authored payout data and retail parity remain open.
