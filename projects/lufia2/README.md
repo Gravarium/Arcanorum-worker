@@ -688,19 +688,19 @@ python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v
 
 `tools/event_chest_matched_object_service_test.c` runs the actual conditional-object service, action/region header loaders and searches, condition selector/resolver, and `$80:D0BA` object-region updater against synthetic three-byte-list and event records. Six fixtures cover ordinary and extended selectors, each with its flag set and clear, plus two matches after prefixes of two records. Each verifies the selected coordinate/size pair, loaded header ID/position, child order, selected ID, cursor, DBR, stack, and actual object-attribute writes. Authored header/list values and rendered pixel parity are unverified.
 
-Focused strict C11 run: 6 cases pass. The latest aggregate passes 244 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (252 total).
+Focused strict C11 run: 6 cases pass. The latest aggregate passes 244 direct C harnesses, 8 dedicated runners, and 1 resource-codec smoke program (253 total).
 
 ## Event object-region update path
 
 `tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update with no child stubs. It covers an empty region, a 1×1 `$02` region with the source 8×8 multiply model and synthetic tile/catalog data, and a third case with one active pending slot inside the region. The overlap case supplies a synthetic header-list entry and pending tile word; the real updater marks the slot, removes its tile/attributes, copies the region, restores the pending object, and clears mark bit `$01`. It completes at `$80:D111` and observes more attribute writes than the no-overlap case. The test also calls `Lufia2FieldRestoreObjectRegion` after corrupting working fields, checking position/DP, Source-X, width/height, flags, PB/DB, and stack restoration. Pending X/Y are adjacent bytes at `$7F:D046/$7F:D047` and are saved as one word. Authored records and rendered pixel parity remain unverified.
 
-Focused strict C11 run: all 3 cases pass. The latest aggregate passes 244 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (252 total).
+Focused strict C11 run: all 3 cases pass. The latest aggregate passes 244 direct C harnesses, 8 dedicated runners, and 1 resource-codec smoke program (253 total).
 
 ## Event object-region update path
 
 `tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update with no child stubs. It covers an empty region, a 1×1 `$02` region with the source 8×8 multiply model and synthetic tile/catalog data, and a third case with one active pending slot inside the region. The overlap case supplies a synthetic header-list entry and pending tile word; the real updater marks the slot, removes its tile/attributes, copies the region, restores the pending object, and clears mark bit `$01`. It completes at `$80:D111` and observes more attribute writes than the no-overlap case. The test also calls `Lufia2FieldRestoreObjectRegion` after corrupting working fields, checking position/DP, Source-X, width/height, flags, PB/DB, and stack restoration. Pending X/Y are adjacent bytes at `$7F:D046/$7F:D047` and are saved as one word. Authored records and rendered pixel parity remain unverified.
 
-Focused strict C11 run: all 3 cases pass. The latest aggregate passes 244 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (252 total).
+Focused strict C11 run: all 3 cases pass. The latest aggregate passes 244 direct C harnesses, 8 dedicated runners, and 1 resource-codec smoke program (253 total).
 
 `tools/field_mark_region_objects_test.c` calls the actual region-marker helper directly. Two fixtures check half-open left/top versus right/bottom bounds, active-record gating, first/last pending slots, `$81` changed output, and the non-toroidal result of an 8-bit right-edge wrap. This isolates the marker; the full `$02` update path and authored records remain open.
 
@@ -735,4 +735,4 @@ cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SN
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current focused run passed all 600 assertions. The latest full aggregate run passes 244 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (252 executables total).
+The current focused run passed all 600 assertions. The latest full aggregate run passes 244 direct C test harnesses, 8 dedicated runners, and the resource-codec smoke executable (253 executables total).
