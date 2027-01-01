@@ -696,6 +696,12 @@ Focused strict C11 run: 6 cases pass. The latest aggregate passes 243 direct C h
 
 Focused strict C11 run: 1 case passes.
 
+## Event object-region update path
+
+`tools/field_event_object_region_update_test.c` calls the actual `$80:D0BA` update on a synthetic empty region with no child stubs. It checks the saved pending position, source X, width, object flags, the layer-copy/render return at `$80:D111`, and restoration of PB/DB, stack, Y, and M/X width state. Pending X and Y are adjacent bytes at `$7F:D046/$7F:D047`; the save routine reads them together as the word `$3542` in the fixture. Empty dimensions/flags skip authored tile and attribute behavior, so this does not verify visible rendering or retail region data.
+
+Focused strict C11 run: 1 case passes.
+
 ## Reproducible Capsule growth arithmetic checks
 
 `tools/capsule_stat_growth_test.c` calls the actual `$82:D31C` growth accumulator with a synthetic rate table. It compares all six stat rows, four form values, and levels 1–99 against the source-derived 16-bit reference formula, including the 16-level table groups and form-dependent shifts. It passes 9,504 assertions across 2,376 combinations. Table rates are synthetic; this does not establish the original Capsule stat curves.

@@ -40,7 +40,7 @@ static uint16_t Get16(const TestBus *bus, uint32_t address) {
         ((uint16_t)bus->bytes[Canonical(address + 1u)] << 8u));
 }
 
-int main(void) {
+static int RunCase(uint8_t flags) {
     TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -48,7 +48,7 @@ int main(void) {
     bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = 0x35u;
     Put16(&bus, WRAM_FIELD_OBJECT_SOURCE_X, 0x0210u);
     Put16(&bus, WRAM_FIELD_OBJECT_WIDTH, 0u);
-    bus.bytes[WRAM_FIELD_OBJECT_FLAGS] = 0u;
+    bus.bytes[WRAM_FIELD_OBJECT_FLAGS] = flags;
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -65,7 +65,7 @@ int main(void) {
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_POSITION) == 0x3542u &&
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SOURCE) == 0x0210u &&
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE) == 0u &&
-        bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS] == 0u;
+        bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS] == flags;
     if (!ok) fprintf(stderr,
         "object-region update: flow=%u pc=$%06X PB/DB=$%02X/$%02X S=$%04X Y=$%04X saved=$%04X,%04X,%04X,%04X flags=$%02X\n",
         (unsigned)result.flow, result.pc, cpu.program_bank, cpu.data_bank,
@@ -75,7 +75,11 @@ int main(void) {
         Get16(&bus, WRAM_FIELD_SAVED_OBJECT_SIZE),
         bus.bytes[WRAM_FIELD_SAVED_OBJECT_FLAGS]);
     free(bus.bytes);
-    if (!ok) return 1;
-    puts("event object-region update: 1 passed (actual save/copy/render path, empty region, CPU restore)");
+    return ok;
+}
+
+int main(void) {
+    if (!RunCase(0u)) return 1;
+    puts("event object-region update: 1 passed (empty region, actual save/copy/render path, CPU restore)");
     return 0;
 }
