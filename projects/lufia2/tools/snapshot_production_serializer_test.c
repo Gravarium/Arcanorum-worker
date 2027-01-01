@@ -7,6 +7,7 @@
 #include "snes/dma.h"
 #include "snes/dsp.h"
 #include "snes/ppu.h"
+#include "snes/joypad.h"
 #include "snes/spc.h"
 #include "snes/superfx.h"
 #include "snes/cx4.h"
@@ -141,19 +142,19 @@ static void InitCore(void) {
   post_load_calls = 0;
 }
 
-static void SaveProductionSnapshot(void) {
+static void SaveProductionSnapshot(uint8_t version) {
   ppu_header_offset = 0;
   snapshot[0] = (uint8_t)RTL_SAV_MAGIC;
   snapshot[1] = (uint8_t)(RTL_SAV_MAGIC >> 8);
   snapshot[2] = (uint8_t)(RTL_SAV_MAGIC >> 16);
   snapshot[3] = (uint8_t)(RTL_SAV_MAGIC >> 24);
-  snapshot[4] = 9;
+  snapshot[4] = version;
   snapshot[5] = snapshot[6] = snapshot[7] = 0;
   BufferIo io = {.sli = {.func = BufferFunc, .peek = NULL},
                  .bytes = snapshot + 8,
                  .capacity = sizeof(snapshot) - 8,
                  .writing = true};
-  snes_saveload_set_version(9);
+  snes_saveload_set_version(version);
   snes_saveload(g_snes, &io.sli);
   CHECK(!io.failed, "production serializer fits in fixture buffer");
   snapshot_size = io.size + 8;
@@ -171,7 +172,7 @@ static void TestProductionTruncationBoundary(void) {
   ppu.cgram[0] = 0x55;
   cart_ram[0] = 0x66;
   snes_ram[0] = 0x77;
-  SaveProductionSnapshot();
+  SaveProductionSnapshot(9);
 
   cpu.a = 0xA1A1;
   apu.ram[0] = 0xA2;
@@ -205,7 +206,7 @@ static void TestCompleteProductionLoad(void) {
   ppu.cgram[0] = 0x5A;
   cart_ram[0] = 0x6C;
   snes_ram[0] = 0x7E;
-  SaveProductionSnapshot();
+  SaveProductionSnapshot(9);
 
   cpu.a = 0;
   apu.ram[0] = 0;
@@ -229,9 +230,38 @@ static void TestCompleteProductionLoad(void) {
         "complete load reaches production post-load reconciliation");
 }
 
+static void TestAcceptedProductionVersions(void) {
+  size_t sizes[4] = {0};
+  size_t joypad_blob_size = 0;
+  (void)joypad_state_blob(&joypad_blob_size);
+  for (uint8_t version = 6; version <= 9; ++version) {
+    InitCore();
+    cpu.a = (uint16_t)(0x6000u + version);
+    snes_ram[0] = version;
+    SaveProductionSnapshot(version);
+    sizes[version - 6] = snapshot_size;
+    cpu.a = 0;
+    snes_ram[0] = 0;
+    CHECK(RtlLoadSnapshotFromMemory(snapshot, snapshot_size),
+          "production serializer snapshot version %u loads", version);
+    CHECK(cpu.a == (uint16_t)(0x6000u + version) &&
+          snes_ram[0] == version,
+          "version %u restores actual CPU and SNES RAM chunks", version);
+    CHECK(post_load_calls == 1,
+          "version %u reaches post-load callback", version);
+  }
+  CHECK(sizes[1] == sizes[0] + 7,
+        "version 7 adds seven two-pad state bytes to version 6");
+  CHECK(sizes[2] == sizes[1] + joypad_blob_size,
+        "version 8 adds the exact production joypad state blob");
+  CHECK(sizes[3] == sizes[2],
+        "version 9 adds no bytes without an active SuperFX cartridge");
+}
+
 int main(void) {
   TestProductionTruncationBoundary();
   TestCompleteProductionLoad();
+  TestAcceptedProductionVersions();
   if (failures) {
     fprintf(stderr, "snapshot production serializer checks: %u/%u failed\n",
             failures, checks);

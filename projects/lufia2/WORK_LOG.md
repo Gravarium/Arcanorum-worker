@@ -1,5 +1,9 @@
 # Work log
 
+## Verify production snapshot versions 6–9
+
+Expanded the production SNES serializer fixture from 12 to 35 assertions. It now generates and loads actual-serializer snapshots for every version accepted by the runner (6–9), checks core/RAM restoration and callback reachability for each, and verifies v7 adds seven bytes, v8 adds exactly `joypad_state_blob`'s size, and v9 adds no further bytes when no SuperFX is attached. The production truncation-at-PPU test remains included. Focused test passes; the full aggregate passes again at 207 direct + 6 dedicated + 1 codec smoke program (214 total). This is synthetic core state, not Lufia extension data or retail snapshot compatibility.
+
 ## Exercise production SNES snapshot serialization
 
 Added `snapshot_production_serializer_test.c` and `run_snapshot_production_serializer_test.py`, then registered the fixture in the aggregate runner. It links the pinned `common_rtl.c` decoder with actual production CPU, APU, DSP, SPC, DMA, PPU, cart, joypad and SNES serializer sources. Twelve checks cover a complete synthetic-state round-trip and truncation exactly at the serialized PPU header; CPU/APU/DMA bytes are already applied, the PPU/cart/RAM requests do not change state, and post-load reconciliation is skipped. Optional cartridge coprocessor serializers are stubbed behind null synthetic cart pointers. This still does not exercise Lufia extension state, a retail snapshot, or live reset. The full aggregate passes 207 direct harnesses + 6 dedicated runners + one resource-codec smoke program (214 total).
