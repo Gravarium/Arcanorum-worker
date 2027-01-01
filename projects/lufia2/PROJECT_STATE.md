@@ -1259,3 +1259,8 @@ Ran Python unittest discovery from the archive root; all 42 tool tests passed. `
 ## Reproduced semantic/native inventory counts
 
 Added a small inventory tool and report based on the active source pins. `functions.toml` contains 2,307 unique entries, all metadata status `verified`; the successful build manifest contains 1,552 mode-specific CFG variants (1,521 AOT-eligible, 31 LLE-only) across 34 root contexts. Their instruction-count sum is 329,275 across variants and may double-count ROM addresses across M/X states. These are separate inventory units, not completion percentages or runtime coverage. The pinned upstream `NATIVE_RUNTIME_AUDIT.md` names different root/decomp revisions and its replay metrics are not attributed to this checkout. See `research/native-coverage-inventory.md`. The tool and its tests pass against the active manifest.
+
+
+## LLE-only native CFG boundary details
+
+The 31 LLE-only mode variants group into 30 entry addresses; 21 match named `functions.toml` entries and nine are one-instruction BRK nodes absent from that function metadata. Overlapping analyzer reasons include structural poison/BRK sites (27 variants), truncated call continuation (10), unproven callee exit/direct-call edge (9), and suppressed indirect-call edges (2). In the pinned analyzer, AOT is refused for structural poison, unproven callee exits, unstable exit facts, or truncated continuations; the suppressed indirect edge alone is not a refusal condition. This is native CFG status, not a claim of missing semantic C or reachable retail behavior. The inventory tool now prints these families and address matches; exact-ROM validation remains open.

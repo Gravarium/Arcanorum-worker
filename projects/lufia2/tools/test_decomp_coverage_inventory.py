@@ -20,9 +20,13 @@ class DecompCoverageInventoryTests(unittest.TestCase):
             manifest.write_text(json.dumps({
                 "format_version": 3,
                 "nodes": {
-                    "80:8000:M1X0": {"disposition": "aot_eligible", "instruction_count": 7},
-                    "80:8000:M0X0": {"disposition": "aot_eligible", "instruction_count": 5},
-                    "80:8010:M1X0": {"disposition": "lle_only", "instruction_count": 3},
+                    "808000:M1X0": {"disposition": "aot_eligible", "instruction_count": 7},
+                    "808000:M0X0": {"disposition": "aot_eligible", "instruction_count": 5},
+                    "808010:M1X0": {
+                        "disposition": "lle_only",
+                        "instruction_count": 3,
+                        "reasons": ["structural_poison", "brk_at_808020"],
+                    },
                 },
                 "roots": [{"pc24": 0x808000, "m": 1, "x": 0}],
             }), encoding="utf-8")
@@ -36,6 +40,11 @@ class DecompCoverageInventoryTests(unittest.TestCase):
         self.assertEqual(native["disposition_counts"], {"aot_eligible": 2, "lle_only": 1})
         self.assertEqual(native["instruction_count_sum_by_variant"], {"aot_eligible": 12, "lle_only": 3})
         self.assertEqual(native["root_context_count"], 1)
+        self.assertEqual(native["lle_only_unique_entry_address_count"], 1)
+        self.assertEqual(native["lle_entry_address_metadata_match_count"], 1)
+        self.assertEqual(native["lle_entry_addresses_without_function_metadata"], [])
+        self.assertEqual(native["lle_reason_variant_counts"], {"BRK site": 1, "structural_poison": 1})
+        self.assertTrue(native["lle_reason_families_overlap"])
         self.assertTrue(any("whole-game decompilation percentage" in item for item in result["interpretation"]))
 
     def test_rejects_duplicate_function_addresses(self):

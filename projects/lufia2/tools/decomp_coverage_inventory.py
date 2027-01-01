@@ -31,6 +31,7 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         raise ValueError("every [[function]] entry must have a string address")
     if len(addresses) != len(set(addresses)):
         raise ValueError("function metadata contains duplicate addresses")
+    normalized_metadata_addresses = {address.replace(":", "").upper() for address in addresses}
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     nodes = manifest.get("nodes")
@@ -40,6 +41,8 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
 
     dispositions: collections.Counter[str] = collections.Counter()
     instructions: collections.Counter[str] = collections.Counter()
+    lle_reason_variants: collections.Counter[str] = collections.Counter()
+    lle_reason_entries: dict[str, set[str]] = collections.defaultdict(set)
     total_instructions = 0
     for key, node in nodes.items():
         if not isinstance(node, dict):
@@ -51,6 +54,27 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         dispositions[disposition] += 1
         instructions[disposition] += count
         total_instructions += count
+        if disposition == "lle_only":
+            reasons = node.get("reasons", [])
+            families = {
+                "structural_poison": any(r == "structural_poison" for r in reasons),
+                "BRK site": any(isinstance(r, str) and r.startswith("brk_at_") for r in reasons),
+                "truncated_call_continuation": any(
+                    r == "truncated_call_continuation" for r in reasons
+                ),
+                "unproven_callee_exit": any(r == "unproven_callee_exit" for r in reasons),
+                "unproven direct-call edge": any(
+                    isinstance(r, str) and r.startswith("unproven_call_at_") for r in reasons
+                ),
+                "suppressed indirect-call edge": any(
+                    r == "has_lle_suppressed_call_edge" for r in reasons
+                ),
+            }
+            entry_address = key.split(":", 1)[0]
+            for family, present in families.items():
+                if present:
+                    lle_reason_variants[family] += 1
+                    lle_reason_entries[family].add(entry_address)
 
     root_contexts: set[tuple[int, int, int]] = set()
     for root in roots:
@@ -64,6 +88,13 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         if context in root_contexts:
             raise ValueError("manifest contains duplicate root contexts")
         root_contexts.add(context)
+
+    lle_entry_addresses = {
+        key.split(":", 1)[0].upper()
+        for key, node in nodes.items()
+        if node.get("disposition") == "lle_only"
+    }
+    matched_lle_addresses = lle_entry_addresses & normalized_metadata_addresses
 
     return {
         "function_metadata": {
@@ -82,12 +113,26 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
             "instruction_count_sum_by_variant": dict(sorted(instructions.items())),
             "instruction_count_sum_all_variants": total_instructions,
             "root_context_count": len(roots),
+            "lle_only_unique_entry_address_count": len({
+                key.split(":", 1)[0] for key, node in nodes.items()
+                if node.get("disposition") == "lle_only"
+            }),
+            "lle_entry_address_metadata_match_count": len(matched_lle_addresses),
+            "lle_entry_addresses_without_function_metadata": sorted(
+                lle_entry_addresses - normalized_metadata_addresses
+            ),
+            "lle_reason_variant_counts": dict(sorted(lle_reason_variants.items())),
+            "lle_reason_unique_entry_counts": {
+                family: len(entries) for family, entries in sorted(lle_reason_entries.items())
+            },
+            "lle_reason_families_overlap": True,
         },
         "interpretation": [
             "Function metadata entries and native CFG variants are different inventories.",
             "Neither count is a whole-game decompilation percentage or runtime hit rate.",
             "Instruction counts sum mode-specific variants and may overlap ROM addresses.",
             "AOT eligibility describes generated native code coverage, not semantic C reconstruction.",
+            "LLE reason counts overlap; one mode-specific node can have several reasons.",
         ],
     }
 

@@ -40,3 +40,15 @@ The tool accepts `--functions` and `--manifest` paths for another pinned checkou
 - They do not measure dynamic reachability, runtime frequency, or completeness of every map, event, dialogue, battle, graphics, or audio path.
 - AOT eligibility is a property of the generated native program manifest, not a claim that an entire gameplay feature was reconstructed in C.
 - `status = "verified"` is the metadata status of a function entry; it is not a whole-game parity certificate.
+
+## Why 31 manifest variants remain LLE-only
+
+The tool also summarizes reasons from each `lle_only` node. In the current manifest, 31 mode-specific variants group into 30 unique entry addresses. Twenty-one of those addresses match a named function in `functions.toml`; nine do not. The nine unmatched entries each decode as one instruction in this generated listing and carry a BRK-site/structural-poison reason:
+
+`81:9663`, `81:96C5`, `81:976A`, `81:97D7`, `81:9998`, `81:A129`, `81:A1C8`, `81:A1C9`, and `81:A263`.
+
+Reason families overlap. Across the 31 variants, 27 have `structural_poison` (26 distinct entry addresses), 27 cite a BRK site, 10 have a truncated call continuation, 9 have an unproven callee exit/direct-call edge, and 2 have a suppressed indirect-call edge. These are analyzer reasons, not independent missing-feature counts. In the pinned `snesrecomp` analyzer, the LLE-only disposition is selected for structural poison, unproven callee exit, unstable exit facts, or truncated call continuation. A suppressed indirect-call reason by itself is not among those disposition conditions.
+
+Several LLE-only entry addresses still match semantic function metadata, including the field event tick, text engine step, battle script, actor updates, and Ancient Cave generator. Therefore LLE-only here describes the native CFG/AOT manifest classification for those width contexts; it does not establish that the named game-level C routines are absent. The nine one-instruction BRK nodes also must not be promoted to authored or reachable retail code without an exact-ROM comparison.
+
+The tool reports reason-family counts and matched/unmatched metadata addresses. It does not guess whether a reason can be resolved, whether a context is reachable, or whether a semantic C function replaces that native path at runtime.
