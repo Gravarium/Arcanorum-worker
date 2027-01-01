@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added two `AssembleLocateSource` cases to the object harness. With record offset `$40`, object width 3 and section width 20, flag clear chooses layer-cell base at table index 2 (`$1000`) and flag set chooses index 0 (`$0800`); both compute stride `$22` and clear the tile-attribute scratch. The fixture seeds the absolute-width operand through the bank-$7E window and the layer bases through their long WRAM addresses. All 15 object-list checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
+
+## Current continuation — 2027-01-01
+
 Extended the object-list harness with actual `AssembleCopyMetatiles` 1×1 and 2×2 paths. Synthetic map word `$0005`, base `$2000`, and first word `$C405` produce `$7F:2028`; the 2×2 rows begin at `$0200/$0224`, generate tile addresses `$3008/$3010/$3018/$3020`, preserve first attribute word `$A101`, and finish at X `$0248`. This agrees with `field_cell_view.c`'s 8-byte metatile stride. All 13 object-list checks pass in the full aggregate: 258 direct + 11 dedicated + 1 smoke program (270 total).
 
 ## Current continuation — 2027-01-01

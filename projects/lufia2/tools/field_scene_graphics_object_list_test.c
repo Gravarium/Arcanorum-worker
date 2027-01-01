@@ -116,6 +116,35 @@ int main(void) {
         }
     }
 
+    Write16(&bus, WRAM_FIELD_LAYER_CELL_BASE, 0x0800u);
+    Write16(&bus, WRAM_FIELD_LAYER_CELL_BASE + 2u, 0x1000u);
+    Write16(&bus, WRAM_FIELD_SECTION_WIDTH, 20u);
+    Write16(&bus, 0xa3u, 3u);
+    for (unsigned second_layer = 0u; second_layer < 2u; ++second_layer) {
+        bus.bytes[0x7ef001u] = second_layer ? OBJECT_FLAG_SECOND_LAYER : 0u;
+        Write16(&bus, 0x98u, 0x7777u);
+        Lufia2CpuState locate_cpu = {0};
+        locate_cpu.program_bank = 0x80u;
+        locate_cpu.data_bank = 0x7eu;
+        locate_cpu.stack = 0x1ff0u;
+        locate_cpu.accumulator_is_8_bit = 1u;
+        locate_cpu.index_is_8_bit = 0u;
+        locate_cpu.x = 0x0040u;
+        AssembleLocateSource(&memory, &locate_cpu);
+        const uint16_t expected = second_layer ? 0x0840u : 0x1040u;
+        if (locate_cpu.x != expected || Read16(&bus, 0x63u) != 0x0022u ||
+            Read16(&bus, 0x98u) != 0u ||
+            locate_cpu.accumulator_is_8_bit != 0u) {
+            fprintf(stderr, "FAIL object layer %u: X=%04x expected=%04x "
+                    "stride=%04x attr=%04x Z=%u M=%u\n", second_layer,
+                    locate_cpu.x, expected, Read16(&bus, 0x63u),
+                    Read16(&bus, 0x98u), locate_cpu.zero,
+                    locate_cpu.accumulator_is_8_bit);
+            free(bus.bytes);
+            return 1;
+        }
+    }
+
     static const struct {
         uint8_t flags_a;
         uint8_t flags_b;
@@ -287,6 +316,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 13 passed (five sprite shapes, tile-flag gate, 1x1/2x2 metatile copies, sentinel/skip)");
+    puts("scene object-list checks: 15 passed (five sprite shapes, both layer starts, tile-flag gate, 1x1/2x2 copies, sentinel/skip)");
     return 0;
 }

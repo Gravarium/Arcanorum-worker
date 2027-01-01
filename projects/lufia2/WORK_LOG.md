@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Check object layer and row stride
+
+Added two actual `AssembleLocateSource` cases for the object record layer bit. At synthetic record offset `$40`, width 3 and field section width 20, flag-clear selects cell base `$1000`, flag-set selects `$0800`, and both calculate byte stride `$22` and clear the tile-attribute scratch. These are source-model fixtures; authored layer-flag values remain unknown.
+
 ## 2027-01-01 — Trace one object metatile copy
 
 Extended the synthetic object graphics harness through actual 1×1 and 2×2 `AssembleCopyMetatiles` loops. Map word `$0005` resolves to `$7F:2028` from base `$2000` and 8-byte stride; the first metatile word reaches child `$80:F35B`. The 2×2 path checks four tile addresses, first-word attribute retention, row stride and final cursor. This aligns with the independent `field_cell_view.c` metatile-stride source path; full graphics allocation/upload remains open.
