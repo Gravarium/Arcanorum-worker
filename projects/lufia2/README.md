@@ -684,6 +684,8 @@ python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v
 
 ## Conditional object-region matched path
 
+`tools/event_chest_missing_object_service_test.c` runs the miss path with an immediate `$FF` and with two nonmatching records from a nonzero offset, checks the actual three-byte read stride, and verifies `$85:8415` handoff state. Its two focused cases use synthetic list data.
+
 `tools/event_chest_matched_object_service_test.c` runs the actual conditional-object service and condition selector/resolver against a synthetic three-byte-list entry. Six fixtures cover ordinary and extended condition selectors, each with its flag set and clear, plus two matches beginning at a nonzero list offset after two preceding three-byte entries. The extended path shifts the selected event-flag byte by 32; each case checks the coordinate pair copied to the region-update boundary, child order, selected ID, cursor, DBR, and stack. Header and region-update children are stubs; authored records and rendered output remain unverified.
 
 Focused strict C11 run: 6 cases pass. The latest aggregate passes 242 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program (250 total).

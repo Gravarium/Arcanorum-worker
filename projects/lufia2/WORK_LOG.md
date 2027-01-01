@@ -3710,3 +3710,5 @@ Validated the full `Lufia2Recomp` target with `cmake --build build/audit-linux-r
 Ran the complete Python analysis-tool suite after the port build: 47 tests passed. Updated the stale Python/C aggregate summary in COVERAGE.md and recorded the current Python count in the README.
 
 Expanded the matched conditional-object service harness to cover a nonzero list offset and two preceding three-byte candidates before the hit. Two added cases confirm scan stride/offset, low-five-bit object-key comparison, preservation of the extended marker for condition resolution, and the expected region coordinate pair. Focused strict C11 execution passes 6/6.
+
+Expanded `event_chest_missing_object_service_test.c` from the immediate `$FF` case to two cases. The second starts at a nonzero list offset, scans two nonmatching three-byte records, then reaches the sentinel; the bus trace verifies each candidate read is exactly three bytes apart. Both retain the `$85:8415` child state and caller restoration. Focused strict C11 execution passes 2/2.
