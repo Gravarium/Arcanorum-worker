@@ -35,6 +35,12 @@ The 10 IDs previously grouped only by handler family now have individual semanti
 
 ## Reproduction and remaining proof
 
+### `copy_block` tile-copy continuation
+
+The source continuation is more specific than the command name alone: `UPDATE_OBJECT_SIZE` stores its position operand as source X/Y, resolves width and height through the event-value reader, then calls the common region updater. That updater saves region state and calls `$83:8B6A` (`Lufia2FieldCopyObjectTiles`). The tile copier computes source and destination tile offsets as `2 * (section_width * Y + X)` using the SNES 8×8 multiply registers, then walks width two-byte cells per row and height rows on each selected map layer. The layer mask selects whether to copy tile-number bits, attribute bits, or all non-priority bits; the all-non-priority path preserves destination bits `$3000`.
+
+`tools/field_copy_object_tile_rectangle_test.c` runs the actual tile copier for a synthetic 1×2 horizontal rectangle on one selected layer. It confirms both destination words receive source bits except priority bits, the two-byte horizontal stride is used, an adjacent sentinel stays unchanged, and DB/stack return correctly. It does not exercise a multi-row copy or the `copy_block` event operand reader/handler itself. Therefore the 2D source formulas and dispatcher route remain source-traced, while runtime row progression, authored dimensions, and original map output remain open.
+
 Local source locations:
 
 - `src/field/field_event_actors.c`: `$D2BB`, `$D5F2`, `$E50B`

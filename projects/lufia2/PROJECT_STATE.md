@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Traced the local `$8E copy_block` candidate beyond operand parsing: the handler stores source position and byte-valued width/height, enters the shared object-region updater, then calls the actual `$83:8B6A` object-tile copier. Added `field_copy_object_tile_rectangle_test.c` for a synthetic 1×2 rectangle. It verifies horizontal two-byte tile stride, source-to-destination bits excluding the preserved `$3000` priority bits, an adjacent sentinel, and CPU DB/stack return. The complete strict-warning aggregate passes 251 direct + 8 dedicated + 1 resource-codec smoke program (260 total). Multi-row behavior and the command's own operand reader remain source-traced, with authored values and ROM output unverified.
+
+## Current continuation — 2027-01-01
+
 Added `event_party_refresh_clear_mode_test.c` around the actual `$80:D5BC/$80:D5EB` entry functions. Two synthetic runs verify shared child order, temporary actor-state bit, restored actor slot/state, stack and width return, and the exact `$72` distinction: `$A7` passes through the ordinary handler while `$A6` passes through clear-mode. External child internals remain stubbed. The strict-warning aggregate now passes 249 direct + 8 dedicated + 1 resource-codec smoke program (258 total); this is source-path verification only, with opcode IDs, authored use, and sprite/runtime behavior open.
 
 Cross-system trace narrows the `$72` behavior: `$83:A21A` writes `$80` to DP `$72` after the OAM loop only when bit 0 is clear; the NMI service treats `$72 & $C0` as pending, performs OAM DMA, and clears bit 7 while preserving other bits. Thus clear-mode can force an OAM upload request if the actor-slot child leaves bit 0 clear. Child mutations and authored call contexts still prevent a universal per-refresh claim.
