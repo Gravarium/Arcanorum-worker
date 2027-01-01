@@ -3944,3 +3944,7 @@ Included `battle_commands.c` directly and called the actual static `BattleSwapPa
 
 Included `battle_commands.c` directly and executed `BattleSwapFormationBlocks` for all six unordered party-slot pairs. The bus models `$4202/$4203` writes and `$4216/$4217` product reads; each pair performs six multiplier starts while swapping the 7-byte formation block, 6-byte block, and 13-byte state row. All untouched rows remain unchanged, and the final X/Y offsets, stack, and DB match the source path. Focused test passes. This isolates block/state movement; formation redraw and original visual parity remain outside this fixture. The full aggregate passes 262 direct + 13 dedicated + 1 smoke (276 programs).
 
+## 2027-01-01 — Exercise formation redraw staging and call order
+
+Added one focused fixture for `FormationStageMembers` and `FormationDrawMembers`, then a full synthetic fixture for `BattleRedrawFormation`. It seeds a nontrivial party-ID order and distinct member values, then the actual orchestrator executes 18 child calls. The callback validates each target, site, JSR/JSL frame, and the 0–3 member draw input order; the fixture also checks the staged WRAM values, final sprite-rebuild request, and stack restoration. Both strict-warning focused harnesses pass. The child implementations and rendered pixels remain outside this check; full aggregate passes 264 direct + 13 dedicated + 1 smoke (278 programs).
+

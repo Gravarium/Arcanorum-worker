@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_formation_member_redraw_test.c` for actual party-value staging and the four indexed member-child calls, plus `battle_formation_redraw_flow_test.c` for the whole `BattleRedrawFormation` orchestrator with synthetic child returns. The flow harness checks all 18 child calls in source order and with exact target/site/frame sizes, including three command-layout draws and four indexed member draws; it also validates staged member values, the final sprite rebuild request, and restored stack. Both focused strict-warning tests pass. These validate orchestration and synthetic inputs, not rendered pixels or the children’s full behavior. The full aggregate passes 264 direct + 13 dedicated + 1 smoke (278 programs).
+
+## Current continuation — 2027-01-01
+
 Added `battle_formation_block_swap_test.c`, which directly runs `BattleSwapFormationBlocks` for all six party-slot pairs. A synthetic bus models the SNES multiply registers used to compute row offsets. The actual source swaps seven-byte and six-byte formation rows plus the thirteen-byte state record for each selected pair, and each case performs six multiply starts. The focused strict-warning test passes and confirms stack/DB and final X/Y values. The full aggregate passes 262 direct + 13 dedicated + 1 smoke (276 programs).
 
 ## Current continuation — 2027-01-01
