@@ -3542,3 +3542,7 @@ Extended `tools/field_map_header_copy_pending_offset_test.c` into an end-to-end 
 ### Header copy length boundary
 
 Added `tools/field_map_header_copy_length_boundary_test.c`, running actual `Lufia2FieldLoadMapHeader` and the actual RAM block move for first header words `$27`, `$28` and `$29`. With destination sentinels, `$27` leaves F028 unchanged, `$28` copies source offset `$28`, and `$29` copies the additional high byte at `$29`; a seeded F030 record terminator stays available for the scan. All three focused cases pass and CPU return state is restored. This validates the `A+1` byte boundary only, not authored header lengths or whether short headers occur. The refreshed strict-warning aggregate passes 218 direct harnesses, 7 dedicated runners and one resource-codec smoke program (226 total); the configured port target builds.
+
+### Ancient Cave room rectangle fill
+
+Added `tools/ancient_cave_room_rectangle_test.c` for actual `Lufia2CaveFillRoomRectangle`. It enumerates 748 in-domain rectangles from column 1–8, row 4–14, width/height 1–4 under the generator's strict `<9` / `<15` fit tests. All 192,236 cell checks pass: empty interior cells receive the fill marker, one seeded occupied cell is preserved, and all exterior grid cells stay zero; helper PC/PB/stack are checked. This does not validate the random room-candidate stream or complete generated floors. Full strict-warning aggregate passes 219 direct harnesses, 7 dedicated runners and one resource-codec smoke program (227 total), and the configured port target builds.
