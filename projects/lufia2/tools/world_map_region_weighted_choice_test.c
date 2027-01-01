@@ -216,18 +216,32 @@ int main(void) {
     for (unsigned i = 0u; i < sizeof(boundaries) / sizeof(boundaries[0]); ++i)
         passed += (unsigned)RunCase(&bus, &memory, max_weights, boundaries[i],
                                     (i & 1u) ? 0x11u : 0x10u);
+    const uint8_t one_weight[5] = {1u, 0u, 0u, 0u, 0u};
+    const uint8_t quarter_weights[5] = {51u, 51u, 51u, 51u, 51u};
+    const uint8_t half_weights[5] = {102u, 102u, 102u, 102u, 102u};
+    const uint8_t three_quarter_weights[5] = {153u, 153u, 153u, 153u, 153u};
+    const uint8_t four_quarter_weights[5] = {204u, 204u, 204u, 204u, 204u};
+    const uint8_t *exhaustive_weights[] = {
+        one_weight, quarter_weights, half_weights, three_quarter_weights,
+        four_quarter_weights, max_weights
+    };
     unsigned exhaustive = 0u;
-    for (uint32_t raw = 0u; raw <= 0xffffu; ++raw)
-        exhaustive += (unsigned)RunRawCase(&bus, &memory, max_weights,
-                                            (uint16_t)raw,
-                                            (raw & 1u) ? 0x11u : 0x10u);
-    if (passed != 18u || exhaustive != 65536u) {
+    for (unsigned row = 0u;
+         row < sizeof(exhaustive_weights) / sizeof(exhaustive_weights[0]);
+         ++row) {
+        for (uint32_t raw = 0u; raw <= 0xffffu; ++raw)
+            exhaustive += (unsigned)RunRawCase(
+                &bus, &memory, exhaustive_weights[row], (uint16_t)raw,
+                (raw & 1u) ? 0x11u : 0x10u);
+    }
+    if (passed != 18u || exhaustive != 6u * 65536u) {
         free(bus.bytes);
-        fprintf(stderr, "world-map weighted choice checks: %u/18 selected, %u/65536 raw\n",
-                passed, exhaustive);
+        fprintf(stderr,
+            "world-map weighted choice checks: %u/18 selected, %u/%u raw\n",
+            passed, exhaustive, 6u * 65536u);
         return 1;
     }
-    printf("world-map weighted encounter choice checks: %u selected + %u exhaustive raw words passed\n",
+    printf("world-map weighted encounter choice checks: %u selected + %u exhaustive raw words passed across six totals\n",
            passed, exhaustive);
     free(bus.bytes);
     return 0;

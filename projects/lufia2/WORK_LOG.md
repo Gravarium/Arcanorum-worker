@@ -3381,3 +3381,8 @@ Extended `tools/world_map_region_weighted_choice_test.c` to sweep every 16-bit r
 ## 2027-01-01 — Recheck host INI and console-reset boundaries
 
 Reran the actual-source Lufia INI reader harness (70 checks), Lufia INI writer harness (5 checks), generic host config round-trip test, and `ResetConsole` harness (8 checks). All passed. This reconfirms parser/default and writer behavior plus the synthetic reset caller's SRAM-preservation and failure branches; it still does not decode corrupted runner snapshots, inject filesystem write failures, or compare live host files.
+
+
+## 2027-01-01 — Sweep multiple weighted encounter totals
+
+Expanded the exhaustive raw-word sweep in `tools/world_map_region_weighted_choice_test.c` from only total weight 1275 to six totals: 1, 255, 510, 765, 1020, and 1275. All 65,536 raw words at each total pass through actual `$86:9E3B`, `$86:A52F`, synthetic multiplier-register behavior, and group selection: 393,216 raw-word cases plus the 18 sparse/boundary cases. This broadens only synthetic arithmetic coverage; no authored weight table is present.
