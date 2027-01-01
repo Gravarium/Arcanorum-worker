@@ -48,6 +48,8 @@ Two existing strict-warning synthetic harnesses were recompiled and run against 
 
 The new `event_wait_actor_reexecute_test.c` runs three additional actual-source VM/scheduler routes: wait on a listed actor (`$5F`), direct actor (`$68`), and leader (`$6B`). Each starts busy, yields with timer `$81` and a saved pointer to `$80:8000`, then gets another full scheduler pass while still busy. That repeated pass leaves the cursor at the wait opcode and timer at `$81`; after the actor-state byte changes to idle, the next pass resumes the wait and executes the following end command. All three pass with synthetic dispatch-table words and actor-state bytes. This verifies local cursor rewind/resume on consecutive scheduler passes, not the retail `$E5A4` words or authored person-list data.
 
+`event_same_tick_stair_reset_test.c` composes actual `$80:E722` event-start and `$80:CBAE` timer-dispatch routines with synthetic event-list/script data. It observes the new slot armed at `$81`, then verifies that its first timer pass executes `$AB` (the stair-state reset) and `$00` (end), writing `$FF` to `$7F:D0BF` and disarming the slot. Five checks pass. This directly verifies the start→first-tick reset edge against the C implementation; it does not execute the enclosing `$83:81C6` service in the harness or establish that an authored retail script follows that prefix. The separate `$83:B66E` probe fixture remains the direct consumer test.
+
 These fixtures verify local C behavior under synthetic memory. They do not establish retail map contents, exact frame cadence of a real run, audio/visual output, or parity against a mounted ROM.
 
 ## Remaining gaps

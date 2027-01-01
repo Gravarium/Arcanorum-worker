@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Same-frame order is mapped at source level: normal field frames reach `$83:81C6` as the last update service; `RunFieldTriggers` ticks events, passes the pending-event gate, calls `$80:E722` to start a slot, ticks again, then probes regions (`$83:B66E` before `$83:B747`). New slots start at timer `$81`, which the second tick decrements to `$80` and runs. Thus an eligible new script can reach `$85` before the stair probe in the same frame, depending on its opcode prefix and VM yield. No authored script data is available to confirm a concrete case.
+Same-frame order is mapped at source level: normal field frames reach `$83:81C6` as the last update service; `RunFieldTriggers` ticks events, passes the pending-event gate, calls `$80:E722` to start a slot, ticks again, then probes regions (`$83:B66E` before `$83:B747`). New slots start at timer `$81`, which the second tick decrements to `$80` and runs. New `event_same_tick_stair_reset_test.c` composes actual start/timer routines and confirms a synthetic first script containing `$AB,$00` resets `$7F:D0BF` before its slot ends (5 checks). The proof does not include the enclosing field-trigger routine or authored retail script bytes, so real-map reachability remains unknown.
 
 ## Current continuation — 2027-01-01
 
@@ -10,7 +10,7 @@ Call-context join: mapped field region-probe control reaches `$83:B66E` after lo
 
 ## Current continuation — 2027-01-01
 
-The `$7F:D0BF` direct-reader gap is corrected: actual `$83:B66E` (`Lufia2FieldStairRects`) reads and updates the stair/slope rectangle state. The new eight-case `field_stair_rect_state_test.c` passes against that routine. The full strict-warning aggregate passes 246 direct C harnesses + 8 dedicated runners + 1 codec smoke (255 C programs). This supersedes the earlier macro-name-only “no reader” note.
+The `$7F:D0BF` direct-reader gap is corrected: actual `$83:B66E` (`Lufia2FieldStairRects`) reads and updates the stair/slope rectangle state. The new eight-case `field_stair_rect_state_test.c` passes against that routine. The latest full strict-warning aggregate passes 247 direct C harnesses + 8 dedicated runners + 1 codec smoke (256 C programs). This supersedes the earlier macro-name-only “no reader” note.
 
 ## Current continuation — 2027-01-01
 
