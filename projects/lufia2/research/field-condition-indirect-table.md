@@ -20,6 +20,14 @@ Das Tool [`field_condition_dispatch_table.py`](../tools/field_condition_dispatch
 
 Diese Volltabelle beweist **nicht**, dass alle 128 Slots in einem tatsächlich ausgeführten Pfad verwendet werden. Aus den im C-Source gefundenen Aufrufstellen sind nur `$00/$02/$04` als X-Indizes belegt. Weitere erreichbare Callers oder authored Record-Varianten sind anhand der hier verfügbaren Daten nicht bestätigt.
 
+## Native CFG coverage boundary for `$80:E566`
+
+The generated native manifest has an LLE-only `80E566:M1X0` variant (24 instructions). Its indirect `JSR ($E59E,X)` at `$80:E58B` contributes 166 distinct static-dispatch targets and 152 `unproven_call` targets. The listing-backed table inventory above reads exactly 128 even offsets `$00..$FE`, with 103 unique targets; all 103 appear in the manifest set, plus 63 targets beyond the end of that table. Fifty-nine of those extra addresses are among the unproven-return candidates.
+
+The analyzer's automatic `JSR (abs,X)` recovery allows up to 256 entries and stops on padding, null sentinels, or inferred handler boundaries. `bank80.cfg` has no explicit dispatch bound for `$80:E58B`, so the analyzer scans into bytes following the documented 128-slot table. This is a concrete source of spurious CFG candidates. It does not explain the remaining 93 unproven return targets that are inside the documented table.
+
+The three source-confirmed callers load X `$00`, `$02`, and `$04`, and the USA listing has three direct `JSR $E566` callsites. In a temporary copy of the generated CFG, adding `indirect_dispatch E58B 3 idx:X tables:E59E` reduced the site to three targets and made `80E566:M1X0` AOT-eligible; the manifest total changed from 31 to 30 LLE-only variants. This is a caller-bounded diagnostic, not a persistent CFG change or retail-ROM proof. Before persisting such a bound, the three-callsite census must be complete for every native entry context. The C bridge explicitly hands unrecognized selected targets to the interpreter, so a caller with another X value must not be silently excluded.
+
 ## Belegte Grenzen
 
 - Bestätigt durch Listing und C-Source: das Eventlistenbyte wird um `$60` erhöht, X wird anschließend aus DP `$8B` wiederhergestellt und indiziert den JSR-Zeiger.

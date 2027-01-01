@@ -46,6 +46,10 @@ Traced the normal-return width for Ancient Cave's internal builder `$83:9013`: X
 
 ## Current continuation — 2027-01-01
 
+Audited the other compact LLE node `$80:E566` (`Lufia2FieldTestConditionList`). Automatic indirect-call recovery produces 166 distinct candidates at `$80:E58B`, while the listing-backed condition-table census has 128 slots and 103 distinct targets; 63 manifest targets lie past the table, including 59 of the 152 unproven-return candidates. The three direct callers load X `$00/$02/$04`. A temporary CFG copy bounded to those three entries made the node AOT-eligible and reduced LLE-only variants 31→30. The overread finding is concrete, but the bound is not applied persistently because runtime/retail reachability is not independently verified. Details are in [field-condition indirect table](research/field-condition-indirect-table.md).
+
+## Current continuation — 2027-01-01
+
 Inspected the native analyzer predicate for `truncated_call_continuation` in the build's pinned `snesrecomp` dependency source. It fires for a decoded JSR/JSL that is not marked terminal and has no CFG successors; the decoder can yield no successors for either an unavailable continuation or a proven empty callee-exit set. The format-3 manifest does not include the triggering instruction or per-instruction successors, so the exact site/reason for `$81:895E` remains unresolved. Updated the coverage report to record this definition and avoid treating the reason label as a proven source gap. No analyzer or gameplay code changed.
 
 ## Current continuation — 2027-01-01
