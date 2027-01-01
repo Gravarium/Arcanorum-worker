@@ -3744,3 +3744,6 @@ Closed the host reset production-integration gap. Added `tools/console_reset_pro
 
 
 Cross-checked the battle-effect opcode table inventory against the generated native CFG inventory. All nine unmatched LLE-only entry addresses (`$81:9663`, `$81:96C5`, `$81:976A`, `$81:97D7`, `$81:9998`, `$81:A129`, `$81:A1C8`, `$81:A1C9`, `$81:A263`) are exactly the nine unjoined effect targets whose assembled listing starts with BRK. The tenth unjoined effect target `$81:A1CA` starts with a self-branch and is not in that address set. `battle_effect_opcode_table_inventory.py` reproduces the 256-entry / 136-target table inventory; its three Python regression tests pass. Added the crosswalk to both reports and current state. This reconciles listing/manifest evidence only; authored stream usage, exact ROM bytes, and reachability remain unknown.
+
+
+Revalidated the current project after adding the effect-table/native-manifest crosswalk regression. Full Python unittest discovery passes 48 tests. The complete strict-warning synthetic C aggregate passes 244 direct harnesses, 8 dedicated runners, and 1 resource-codec smoke program (253 C programs). These checks validate the current source/build fixtures and do not establish retail ROM or gameplay parity. Updated current aggregate counts in README and COVERAGE.

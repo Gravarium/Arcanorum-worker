@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Full validation refresh after the opcode-inventory regression addition: Python unittest discovery passes 48 tests, including the generated-manifest/listing crosswalk; the complete strict-warning aggregate passes 244 direct C harnesses + 8 dedicated runners + 1 codec smoke (253 C programs). No new ROM or gameplay runtime evidence is added.
+
+## Current continuation — 2027-01-01
+
 Reconciled the battle-effect dispatch inventory with the native CFG inventory. The nine table targets whose checked-in listing begins with BRK are exactly the nine unmatched LLE-only manifest entry addresses; the remaining tenth unjoined effect target `$81:A1CA` is a `$80 $FE` self-branch. Both reports now cross-reference this address-set match. Battle opcode inventory and its three regression tests pass. This is listing/manifest evidence only: exact ROM bytes, authored opcode use, and reachability are not established.
 
 ## Current continuation — 2027-01-01
