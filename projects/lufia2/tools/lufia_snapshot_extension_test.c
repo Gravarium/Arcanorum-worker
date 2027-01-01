@@ -1,17 +1,24 @@
 #include "common_rtl.h"
+#include "cpu_state.h"
 #include "apu_frame_clock.h"
 #include "lufia2_runtime.h"
 #include "lufia2_apu_clock_state.h"
 #include "lufia2_apu_clock_state_host.h"
 #include "lufia2_spc_native.h"
 #include "lufia2_msu_driver.h"
+#include "common_cpu_infra.h"
+#include "snes/cx4.h"
+#include "snes/cart.h"
+#include "snes/dma.h"
+#include "snes/interp_bridge.h"
 #include "snes/snes.h"
 #include "snes/ppu.h"
 #include "snes/msu1.h"
 
 Snes *g_snes;
-Ppu *g_ppu;
 bool g_fail;
+CpuState g_cpu;
+int snes_frame_counter;
 
 static unsigned checks;
 static unsigned failures;
@@ -20,13 +27,14 @@ static unsigned msu_write_calls;
 static unsigned achievement_apply_calls;
 static RtlApuFrameClock test_apu_frame_clock;
 static bool test_extended_apu_timing;
+static uint8_t test_cpu_ram[0x20000];
 const Lufia2ApuClockStateHost lufia2_apu_clock_state_host = {
     &test_apu_frame_clock, &test_extended_apu_timing};
 static size_t ppu_chunk_offset;
 static size_t msu_chunk_offset;
 static size_t spc_chunk_offset;
 static size_t apu_clock_chunk_offset;
-static uint8_t buffer[4096];
+static uint8_t buffer[65536];
 static size_t buffer_size;
 
 #define CHECK(condition, ...) do {                                           \
@@ -93,17 +101,6 @@ static bool TestPeek(SaveLoadInfo *sli, size_t offset, void *data,
 
 /* The harness isolates the top-level extension order. Runner residue and
  * achievements remain fixtures; MSU, SPC and frame-clock state use source. */
-void RtlSaveExecutionState(SaveLoadInfo *sli) {
-  uint32_t value = 0x52544c31u;
-  sli->func(sli, &value, sizeof(value));
-}
-bool RtlLoadExecutionState(SaveLoadInfo *sli) {
-  uint32_t value = 0;
-  sli->func(sli, &value, sizeof(value));
-  return value == 0x52544c31u;
-}
-void RtlApplyExecutionState(void) { ++exec_apply_calls; }
-
 bool msu1_enabled(void) { return false; }
 uint8_t msu1_read(uint16_t reg) {(void)reg; return 0;}
 void msu1_write(uint16_t reg, uint8_t value) {
@@ -131,6 +128,35 @@ void dsp_write(Dsp *dsp, uint8_t address, uint8_t value) {
   (void)dsp; (void)address; (void)value;
 }
 
+void apu_port_sched_save(const Apu *apu, ApuPortSched *out) {
+  (void)apu; memset(out, 0, sizeof(*out));
+}
+void apu_port_sched_restore(Apu *apu, const ApuPortSched *in) {
+  (void)apu; (void)in; ++exec_apply_calls;
+}
+void snes_refresh_state_get(uint64_t *phase, uint64_t *charged_upto) {
+  *phase = 0; *charged_upto = 0;
+}
+void snes_refresh_state_set(uint64_t phase, uint64_t charged_upto) {
+  (void)phase; (void)charged_upto;
+}
+size_t interp_bridge_rb_state_size(void) { return 0; }
+void interp_bridge_rb_state_save(void *out) { (void)out; }
+void interp_bridge_rb_state_load(const void *in) { (void)in; }
+uint8_t dma_hdma_pending_init_get(const Dma *dma) { (void)dma; return 0; }
+void dma_hdma_pending_init_set(Dma *dma, uint8_t mask) {
+  (void)dma; (void)mask;
+}
+void ppu_rb_residue_get(const Ppu *ppu, PpuRollbackResidue *out) {
+  (void)ppu; memset(out, 0, sizeof(*out));
+}
+void ppu_rb_residue_set(Ppu *ppu, const PpuRollbackResidue *in) {
+  (void)ppu; (void)in;
+}
+void cx4_saveload_clock(Cx4 *cx4, SaveLoadInfo *sli) {
+  (void)cx4; (void)sli;
+}
+
 void Lufia2AchievementsSave(SaveLoadInfo *sli) {
   uint8_t header_and_payload[51] = {0x41, 0x43, 0x48, 0x31};
   sli->func(sli, header_and_payload, sizeof(header_and_payload));
@@ -154,12 +180,21 @@ static void ResetState(void) {
   static Snes snes;
   static Ppu ppu;
   static Apu apu;
+  static Dma dma;
+  static Cart cart;
   memset(&snes, 0, sizeof(snes));
   memset(&ppu, 0, sizeof(ppu));
   memset(&apu, 0, sizeof(apu));
+  memset(&dma, 0, sizeof(dma));
+  memset(&cart, 0, sizeof(cart));
+  memset(&g_cpu, 0, sizeof(g_cpu));
+  g_cpu.ram = test_cpu_ram;
   test_apu_frame_clock = (RtlApuFrameClock){11, 22, 33, 44};
   test_extended_apu_timing = true;
   snes.apu = &apu;
+  snes.ppu = &ppu;
+  snes.dma = &dma;
+  snes.cart = &cart;
   g_snes = &snes;
   g_ppu = &ppu;
   g_fail = false;
@@ -196,6 +231,8 @@ static void SaveExtension(void) {
 
 static void TestLufiaExtensionLoadAndApply(void) {
   ResetState();
+  g_cpu.A = 0x1234;
+  g_cpu.X = 0x5678;
   g_ppu->m7startX = -123;
   g_ppu->vramPointer = 0x1357;
   g_ppu->vramIncrement = 32;
@@ -203,6 +240,8 @@ static void TestLufiaExtensionLoadAndApply(void) {
   SaveExtension();
   CHECK(ppu_chunk_offset > 0, "actual PPU port record is located");
 
+  g_cpu.A = 0xAAAA;
+  g_cpu.X = 0xBBBB;
   g_ppu->m7startX = 555;
   g_ppu->vramPointer = 0xAAAA;
   g_ppu->vramIncrement = 1;
@@ -236,6 +275,9 @@ static void TestLufiaExtensionLoadAndApply(void) {
   CHECK(g_ppu->m7startX == -123 && g_ppu->vramPointer == 0x1357 &&
         g_ppu->vramIncrement == 32 && g_ppu->cgramPointer == 0x24,
         "actual PPU port state is applied after load");
+  CHECK(g_cpu.A == 0x1234 && g_cpu.X == 0x5678 &&
+        g_cpu.ram == test_cpu_ram,
+        "actual runner residue restores CPU registers and preserves host RAM pointer");
   CHECK(Lufia2ResumePc() == 0x28ABCdu,
         "actual post-load hook resumes interpreter PC %06x",
         Lufia2ResumePc());
@@ -359,11 +401,47 @@ static void TestNativeApuClockRejectsInvalidHeader(void) {
   }
 }
 
+static void TestRunnerExecutionResidueValidation(void) {
+  ResetState();
+  SaveExtension();
+  uint32_t residue_size = 0, magic = 0, version = 0;
+  memcpy(&residue_size, buffer, sizeof(residue_size));
+  memcpy(&magic, buffer + 4, sizeof(magic));
+  memcpy(&version, buffer + 8, sizeof(version));
+  CHECK(residue_size > sizeof(CpuState) && magic == 0x53524252u &&
+        version == 6,
+        "actual runner residue stores its raw size and RBRS v6 header");
+
+  const struct {
+    size_t offset;
+    uint32_t value;
+    const char *name;
+  } cases[] = {
+      {0, residue_size + 1, "size mismatch"},
+      {4, 0, "bad magic"},
+      {8, 99, "bad version"},
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    uint8_t corrupted[65536];
+    memcpy(corrupted, buffer, buffer_size);
+    memcpy(corrupted + cases[i].offset, &cases[i].value,
+           sizeof(cases[i].value));
+    TestIo io = {.sli = {.func = TestFunc, .peek = TestPeek},
+                 .bytes = corrupted, .size = buffer_size};
+    g_cpu.A = 0xBEEF;
+    CHECK(!RtlLoadExecutionState(&io.sli),
+          "actual runner loader rejects %s", cases[i].name);
+    CHECK(g_cpu.A == 0xBEEF,
+          "actual runner loader does not apply rejected %s", cases[i].name);
+  }
+}
+
 int main(void) {
   TestLufiaExtensionLoadAndApply();
   TestInvalidPpuStateRefusesResume();
   TestInvalidMsuStateRefusesResume();
   TestNativeApuClockRejectsInvalidHeader();
+  TestRunnerExecutionResidueValidation();
   TestNativeSpcQueuedAccessRoundTrip();
   TestNativeSpcRejectsInvalidCounts();
   if (failures) {

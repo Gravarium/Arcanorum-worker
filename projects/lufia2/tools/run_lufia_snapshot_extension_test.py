@@ -28,12 +28,13 @@ def main() -> int:
     if len(candidates) != 1:
         raise SystemExit(f"expected one pinned common_rtl.c, found {len(candidates)}")
     runner_src = candidates[0].parent
+    runner_rtl = runner_src / "common_rtl.c"
     output = build / "lufia_snapshot_extension_test"
     command = [os.environ.get("CC", "cc"), "-std=gnu11", "-w",
                "-ffunction-sections", "-fdata-sections",
                *target_flags(build, "src/lufia2_runtime.c.o"),
                f"-I{runner_src}", str(SOURCE), str(RUNTIME), str(MSU_DRIVER),
-               str(SPC_NATIVE), str(APU_CLOCK_STATE),
+               str(SPC_NATIVE), str(APU_CLOCK_STATE), str(runner_rtl),
                "-Wl,--gc-sections", "-o", str(output)]
     subprocess.run(command, cwd=ROOT, check=True)
     subprocess.run([str(output)], cwd=ROOT, check=True)
