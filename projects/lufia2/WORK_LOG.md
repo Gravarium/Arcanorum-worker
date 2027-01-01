@@ -1,5 +1,9 @@
 # Work log
 
+## Exercise production SNES snapshot serialization
+
+Added `snapshot_production_serializer_test.c` and `run_snapshot_production_serializer_test.py`, then registered the fixture in the aggregate runner. It links the pinned `common_rtl.c` decoder with actual production CPU, APU, DSP, SPC, DMA, PPU, cart, joypad and SNES serializer sources. Twelve checks cover a complete synthetic-state round-trip and truncation exactly at the serialized PPU header; CPU/APU/DMA bytes are already applied, the PPU/cart/RAM requests do not change state, and post-load reconciliation is skipped. Optional cartridge coprocessor serializers are stubbed behind null synthetic cart pointers. This still does not exercise Lufia extension state, a retail snapshot, or live reset. The full aggregate passes 207 direct harnesses + 6 dedicated runners + one resource-codec smoke program (214 total).
+
 ## Production snapshot serializer source trace
 
 Extended the reset/persistence report with the actual pinned `snes_saveload` order and version-specific state: CPU, APU, DMA, PPU, cart, Snes tail, 128 KiB RAM, RAM address, two-pad fields from v7, joypad-module blob from v8, and cart SuperFX state from v9 when present. Recorded the 216-byte legacy versus 222-byte current DMA detection, legacy 40-byte versus current 96-byte Snes tail, and the public v6–v9 load range. Marked variable absolute offsets and production truncation behavior as unverified; the existing loader harness intentionally retains its synthetic serializer. Source review only; no ROM/runtime or new test run in this documentation-only update.

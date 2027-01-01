@@ -43,6 +43,8 @@ def main() -> int:
         ("console_reset_test.c", "run_console_reset_test.py"),
         ("generic_config_semantics_test.c", "run_generic_config_roundtrip.py"),
         ("snapshot_decoder_test.c", "run_snapshot_decoder_test.py"),
+        ("snapshot_production_serializer_test.c",
+         "run_snapshot_production_serializer_test.py"),
         ("spc_boot_step_test.c", "run_spc_boot_step_test.py"),
         ("sound_boot_upload_integration.c", "run_sound_boot_upload_integration.py"),
     ]
