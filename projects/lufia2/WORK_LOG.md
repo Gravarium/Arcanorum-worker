@@ -1,3 +1,7 @@
+## 2027-01-01 — Sweep scene-setup entry guards
+
+Added `text_scene_setup_guard_test.c`. Thirty-one actual-source checks cover seven invalid CPU contexts (PB, M/X widths, D, decimal, and both stack bounds) for each of the four scene-setup routines, plus null-child gates for the three child-driven routines. Every case hands off at the source entry address without calling a child. Focused strict-warning compile/run and the full aggregate pass: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs. This validates entry contracts, not authored scene reachability.
+
 ## 2027-01-01 — Cover scripted actor child unwinds
 
 Expanded `text_place_actor_from_script_test.c` from four to nine cases. Each of the five child-call positions now has a forced-unwind fixture that checks `CHILD_UNWOUND`, the exact caller site, and the still-pushed JSR/JSL frame depth; the four successful ID/write/carry cases remain. Focused strict-warning compile/run and the full aggregate pass (284 direct + 13 dedicated + 1 codec smoke = 298 C programs). The callbacks are synthetic and do not establish original scene reachability.

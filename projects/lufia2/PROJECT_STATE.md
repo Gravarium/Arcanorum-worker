@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_scene_setup_guard_test.c` with 31 actual-source checks: seven invalid CPU-context cases across four scene-setup handlers, plus the three null-child gates. Each confirms handoff before child calls at the correct source entry. The focused run and full aggregate pass: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
+
+## Current continuation — 2027-01-01
+
 Expanded `text_place_actor_from_script_test.c` to nine cases: four successful actor/sprite/SBC fixtures and forced unwind at each of its five child sites. Every unwind returns `CHILD_UNWOUND` with the matching site and the expected outstanding frame. Full aggregate passes: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs.
 
 ## Current continuation — 2027-01-01

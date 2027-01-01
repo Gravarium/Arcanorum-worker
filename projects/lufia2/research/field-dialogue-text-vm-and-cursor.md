@@ -139,6 +139,8 @@ Position events have a separate caller that enters the same event start routine 
 
 `Lufia2TextSetWindowMode` (`$80:BCBC`) stores the mode byte returned from `$80:C0B7` and tests bit `$02`. When clear, it returns to the text dispatcher without palette upload. When set, it temporarily widens A/X, copies `$20` bytes from `$00:BFE0` to `$A6:0500`, restores 8-bit A, stages DP `$73 = $80`, invokes `$80:BF0B`, then restores the saved DBR and Y. `tools/text_window_mode_test.c` checks both synthetic mode branches, byte-copy result, service calls, and stack/Y/DBR restoration. It does not establish original palette bytes or which scenes use each mode.
 
+The four scene-setup handlers share `SceneSetupContext`: PB must be `$80`, A8/X16, D=0, decimal clear, and stack `$1F10..$1FFC`. Child-driven handlers also require a non-null child callback. `tools/text_scene_setup_guard_test.c` checks each of the seven individual invalid contexts across `Lufia2TextFindFreeActorSlot`, `Lufia2TextPlaceActorFromScript`, `Lufia2TextPlaceNextSceneActor`, and `Lufia2TextSetWindowMode`, plus the null-child route for the latter three. All 31 fixtures hand off at the entry PC without a child call. These are source entry contracts; they do not prove which runtime caller supplies those contexts.
+
 ## Next bounded closure
 
 Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.
