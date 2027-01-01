@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added `actor_sprite_bridge_fallback_test.c`, which compiles the actual `actor_bridge.c` bridge with function-section GC and substitutes only the interpreter tail. For an M1X0/X16 call at `$83:ABE9`, it confirms the bridge dispatches target/site `$83:ABE9` and forwards S=`$1FF0`, HRV=3 without touching the guest frame; a second M1X1/X8 call executes the real C helper, produces A=`$2120`, restores the RTL frame, and returns M0X1. Focused runner passes 2/2. This verifies the actual bridge handoff contract and supported C path, not interpreter execution for X16. Registered it as a new dedicated runner; the full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs).
+Extended the `$83:ABE9` X16 sprite fallback check to execute the real bridge and interpreter tail against the generated USA listing image. Its synthetic guest sequence exercises XBA, REP, four ASLs, ADC and RTL; the focused run passes with A=`$2120`, M0X0, carry clear and stack restored to `$1FF3`. Registered the runner in the aggregate suite. This closes the narrow host interpreter handoff check for one synthetic instruction path, not retail byte parity, authored graphics data, or end-to-end rendering. The complete aggregate passes 258 direct + 13 dedicated + 1 smoke (272 programs).
 
 ## Current continuation — 2027-01-01
 

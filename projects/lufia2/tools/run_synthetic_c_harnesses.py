@@ -59,6 +59,8 @@ def main() -> int:
          "run_field_scene_graphics_object_list_test.py"),
         ("actor_sprite_bridge_fallback_test.c",
          "run_actor_sprite_bridge_fallback_test.py"),
+        ("actor_sprite_native_fallback_test.c",
+         "run_actor_sprite_native_fallback_test.py"),
     ]
     dedicated_sources = {source for source, _runner in dedicated_runners}
     sources = [source for source in sorted((archive / "tools").glob("*_test.c"))
