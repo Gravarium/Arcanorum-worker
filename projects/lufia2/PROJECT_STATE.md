@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+NMI callback cross-check found a source/listing mismatch: five of the six host-bridge callback targets have literal installation sequences in `recomp/program/usa.asm`; world-map `$86:CEF6` is installed by reconstructed `Lufia2WorldMapResetSceneState`, but the listing block at `$86:D2D6` has no matching target literal and ends with opaque-looking `LDA #$8586 / ROR A`. Updated the coverage report to classify that mapping as unresolved rather than listing-confirmed. The checked-in listing itself is not checksum-verified against the exact retail ROM. Existing 17-check NMI callback harness and prior C/Python/build validation remain the latest test evidence; no test was needed for this documentation-only correction.
+
+## Current continuation — 2027-01-01
+
 Same-frame order is mapped at source level: normal field frames reach `$83:81C6` as the last update service; `RunFieldTriggers` ticks events, passes the pending-event gate, calls `$80:E722` to start a slot, ticks again, then probes regions (`$83:B66E` before `$83:B747`). New slots start at timer `$81`, which the second tick decrements to `$80` and runs. New `event_same_tick_stair_reset_test.c` composes actual start/timer routines and confirms a synthetic first script containing `$AB,$00` resets `$7F:D0BF` before its slot ends (5 checks). The proof does not include the enclosing field-trigger routine or authored retail script bytes, so real-map reachability remains unknown.
 
 ## Current continuation — 2027-01-01
