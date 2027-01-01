@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify card-table bonus-round setup
+
+Added `card_table_bonus_round_setup_test.c` for actual `Lufia2CardTableEvaluateMatches` through a type-2/count-2 match into `BeginBonusRounds`. It verifies the source state writes, displayed-number staging, song value, and two ordered animation children with exact targets/sites/frames and caller-state restoration. Focused test and complete aggregate pass: 277 direct + 13 dedicated + 1 resource-codec smoke program (291 C programs). This is one synthetic entry fixture; authored bonus tables and the full round lifecycle remain unverified.
+
 ## 2027-01-01 — Verify regular card-table match evaluation
 
 Added `card_table_regular_match_eval_test.c` for actual `Lufia2CardTableEvaluateMatches`. Four strict-warning cases cover leading-seven handling, regular seven match, ordinary type-2 `+8` payout, non-seven type-1 no-op, counters and variant-countdown behavior. The child fixture fails if any service is called on these ordinary routes. Focused test and complete aggregate pass: 276 direct + 13 dedicated + 1 resource-codec smoke program (290 C programs). Jackpot/bonus routes, authored data and retail parity remain open.

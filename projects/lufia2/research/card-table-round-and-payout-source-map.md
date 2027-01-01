@@ -86,6 +86,9 @@ It then scans selected match records in two-byte steps:
 
 The jackpot setup sets pending mode, amount 15, variant/saved variant 12, derives a countdown through the random-scale service plus 4, sets special countdown to 3 and special value to 30, sets song state, and calls tilemap/presentation helpers. The bonus setup sets pending mode, amount 15, variant/saved variant 2, countdown/round counters to 6, initializes related display state, and selects song state. These are source state values; this report does not assign player-facing meanings beyond the helper names already present in the checkout.
 
+`tools/card_table_bonus_round_setup_test.c` drives the actual match dispatcher into the type-2/symbol-count-2 bonus branch. Its synthetic child validates the two animation calls in order (`$84:EB36` from `$84:E59A`, then `$84:EBDB` from `$84:E5A9`) and the caller-frame widths. The test checks pending mode 1, amount 15, special/random mode 1, variant and saved variant 2, countdown/round/number 6, number slot zero, digit movement/pending, DP `$0E` staging, and song `$24`. This is a bounded source-level entry path; it does not establish authored odds, displayed label meanings, all bonus rounds, or retail behavior.
+
+
 `tools/card_table_regular_match_eval_test.c` executes the actual `Lufia2CardTableEvaluateMatches` for four bounded ordinary routes: a leading seven with a type-1/seven-symbol match, a leading seven without a match record, a type-2 match with symbol count 3 (amount plus 8), and a type-1 match with a non-seven count. The fixtures verify amount and line-counter writes, the variant/countdown expiration branch, and that no child service runs on these routes. They do not execute the jackpot/bonus mode handlers, establish authored match rows, or prove retail parity.
 
 

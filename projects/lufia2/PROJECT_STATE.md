@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (276 direct harnesses, 13 dedicated runners, one codec smoke program; 290 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (277 direct harnesses, 13 dedicated runners, one codec smoke program; 291 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `card_table_bonus_round_setup_test.c` for the actual regular match dispatcher and its `BeginBonusRounds` path. One strict-warning fixture seeds a type-2 match with symbol count 2 and checks the pending mode, amount, variant, saved variant, six-round counters, number slot, text/display staging, song state, and exact order/frame of the two animation children. Focused test and complete aggregate pass: 277 direct + 13 dedicated + 1 resource-codec smoke program (291 C programs). This proves only the selected bonus-entry path with synthetic state; jackpot mode and authored data remain open.
 
 ## Current continuation — 2027-01-01
 
