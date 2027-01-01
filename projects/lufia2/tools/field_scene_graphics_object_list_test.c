@@ -47,6 +47,29 @@ int main(void) {
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     bus.memory = &memory;
 
+    static const struct {
+        uint8_t flags_a;
+        uint8_t flags_b;
+        uint8_t uses_tiles;
+    } flag_cases[] = {
+        {0x00u, 0x00u, 0u}, {0x00u, 0x08u, 1u},
+        {0x04u, 0x00u, 1u}, {0x0cu, 0x00u, 1u},
+    };
+    for (unsigned i = 0u; i < sizeof(flag_cases) / sizeof(flag_cases[0]); ++i) {
+        bus.bytes[0x7ef007u] = flag_cases[i].flags_a;
+        bus.bytes[0x7ef008u] = flag_cases[i].flags_b;
+        Lufia2CpuState probe = {0};
+        probe.data_bank = 0x7eu;
+        probe.accumulator_is_8_bit = 1u;
+        SceneTestObjectUsesTiles(&memory, &probe);
+        if ((probe.zero == 0u) != (flag_cases[i].uses_tiles != 0u)) {
+            fprintf(stderr, "FAIL object tile flag case %u: A=%02x B=%02x Z=%u\n",
+                    i, flag_cases[i].flags_a, flag_cases[i].flags_b, probe.zero);
+            free(bus.bytes);
+            return 1;
+        }
+    }
+
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
     cpu.data_bank = 0x80u;
@@ -104,6 +127,6 @@ int main(void) {
     }
 
     free(bus.bytes);
-    puts("scene object-list checks: 2 passed (sentinel and non-graphics 10-byte skip; DBR/stack restored)");
+    puts("scene object-list checks: 6 passed (tile-flag gate, sentinel, non-graphics 10-byte skip; DBR/stack restored)");
     return 0;
 }

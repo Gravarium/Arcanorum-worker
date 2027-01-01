@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added `field_scene_graphics_object_list_test.c` for `$80:F058`. Two strict-warning cases verify the tileset loader receives resource `$1234` at `$7E:4000`, tileset DMA targets VRAM `$4000` with the DP-supplied length, and both a first `$FF` slot and a non-graphics record followed by `$FF` exit at `$80:F1EE`. The latter confirms the 10-byte record stride and flag skip. Caller DBR/stack restore in both; graphics-positive assembly remains open. Aggregate validation is pending.
+Extended `field_scene_graphics_object_list_test.c` to six checks. Four directly run `SceneTestObjectUsesTiles` for both false bits and each positive mask path (`+$07 & $0C`, then conditional `+$08 & $08`). Two full list paths verify tileset load/DMA, direct `$FF` termination, and a non-graphics record skipped by 10 bytes to the next sentinel at `$80:F1EE`; DBR/stack restore in both. The full aggregate passes 258 direct harnesses + 11 dedicated runners + 1 resource-codec smoke (270 programs). Graphics-positive assembly remains open.
 
 ## Current continuation — 2027-01-01
 
