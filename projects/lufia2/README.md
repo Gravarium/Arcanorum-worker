@@ -18,6 +18,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Graphics PPU capture and offload](research/graphics-ppu-capture-and-offload.md)
 - [Field scene-graphics resource routing](research/field-scene-graphics-resource-routing.md), [indexer harness](tools/field_scene_graphics_index_test.c), and [runner](tools/run_field_scene_graphics_index_test.py)
 - [Battle sprite OAM construction](research/battle-sprite-oam-construction.md)
+- [Battle enemy graphics-group capacity harness](tools/battle_enemy_graphics_group_capacity_test.c)
 - [Battle effect VM dispatch and yield](research/battle-effect-vm-dispatch-and-yield.md), including root stream startup, script allocation/lifetime and boundary tests
 - [Battle-effect opcode table from the USA listing](research/battle-effect-opcode-table-listing-and-handler-join.md) and [inventory tool](tools/battle_effect_opcode_table_inventory.py)
 - [Battle action-type table](research/battle-action-type-dispatch-table.md), [inventory tool](tools/battle_action_dispatch_table.py), [table tests](tools/test_battle_action_dispatch_table.py), and [special-action guard harness](tools/battle_special_action_guard_test.c)

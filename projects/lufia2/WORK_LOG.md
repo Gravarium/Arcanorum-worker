@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise enemy graphics-group capacity
+
+Added a strict-warning harness around the real `$85:DF44` routine. Three distinct synthetic keys fill the group slots and each runs the expected sprite, dimensions and attribute child seams; the fourth distinct key returns at `$85:DF73` with the first three IDs intact. The focused harness passes. Fixture keys and stubbed child results do not establish authored encounter composition.
+
 ## 2027-01-01 — Trace enemy graphics-group capacity handoff
 
 Joined the `$85:DF44` LLE BRK at `$85:DF73` to the three-slot source search. A new group ID fills an available `$FF` slot; a distinct fourth key with all slots occupied takes the explicit C handoff. The listing shows the same three-entry scan and BRK. Authored reachability and exact retail bytes remain open; no dedicated harness was added in this pass.

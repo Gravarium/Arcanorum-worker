@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `battle_enemy_graphics_group_capacity_test.c` around the actual `$85:DF44` routine. Three synthetic distinct graphics IDs fill the three slots and each runs the sprite/size/attribute children; the fourth distinct ID hands off at `$85:DF73` without being inserted. The focused strict-warning run passes. This verifies the source capacity boundary with stubbed children, not authored encounter data or retail reachability.
+
+## Current continuation — 2027-01-01
+
 Classified the compact `$85:DF44` enemy-graphics-group LLE site. The source initializes three `$FF` group slots, reuses a matching ID, fills the first empty slot, and hands off at `$85:DF73` only when all three slots contain other IDs. The checked-in USA listing implements the same three-entry scan and falls through to BRK after no match. Authored four-distinct-group encounters, exact retail bytes, and a dedicated capacity harness remain open. Added the boundary to [native coverage inventory](research/native-coverage-inventory.md); no gameplay code changed.
 
 ## Current continuation — 2027-01-01
@@ -30,7 +34,7 @@ Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefre
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **256 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (266 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
+Refreshed the cached host build from the Arcanorum-worker root with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. `python3 projects/lufia2/tools/run_synthetic_c_harnesses.py` passes **257 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (267 programs)**. `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py' -v` passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate takes a few minutes because it recompiles each harness and includes exhaustive numeric fixtures.
 
 ## Current continuation — 2027-01-01
 
