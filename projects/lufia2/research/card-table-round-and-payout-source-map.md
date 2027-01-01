@@ -64,6 +64,8 @@ The outcome wrappers check the word-width entry condition and hand off when it i
 
 `tools/card_table_mark_paired_lines_test.c` executes both actual routines. The normal variant uses selection values 1, 2 and 3 to scan 1, 3 and 5 two-byte records (`2 * selection - 1`); the alternate variant reads direct scan lengths 1, 3 and 5. Both increment a line counter only when the match type is 2 and the paired symbol-count word is nonzero. The normal path also checks `$FFFF` wrapping to zero. Separate X8 fixtures for both entries verify handoff before any memory read. These eight checks use synthetic data; they do not identify authored selection values or visible line rules.
 
+`Lufia2CardTableMarkExtraLines` starts X at 20 and Y at 3, then calls the shared rectangle painter three times while advancing X by four and decrementing Y. At the child boundary, X is 24/28/32 and Y is 3/2/1; each rectangle takes a width and origin word from the layout table, uses three rows, and stages attributes `$0C00`. `tools/card_table_extra_lines_test.c` checks these ordered operands and child frames with synthetic layout words. The source path is confirmed; authored geometry and retail rendering are not.
+
 
 `Lufia2CardTableRestoreTilemap` copies 0x400 16-bit entries from the saved tilemap to the visible tilemap, preserving processor status and X/Y.
 

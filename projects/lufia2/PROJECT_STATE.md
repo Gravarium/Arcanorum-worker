@@ -1,8 +1,12 @@
+## Current continuation — 2027-01-01
+
+Added `card_table_extra_lines_test.c` for actual `Lufia2CardTableMarkExtraLines`. A synthetic child validates three ordered rectangles, X/Y progression, layout width/origin operands, row count and attributes, child target/site/frame, and CPU/stack restoration. Full aggregate: 280 direct + 13 dedicated + 1 resource-codec smoke = 294 C programs. Authored layout data and ROM rendering parity remain unverified.
+
 # Project state
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (279 direct harnesses, 13 dedicated runners, one codec smoke program; 293 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (280 direct harnesses, 13 dedicated runners, one codec smoke program; 294 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
 
 ## Current continuation — 2027-01-01
 

@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify extra card-table line rectangles
+
+Added `card_table_extra_lines_test.c` for actual `Lufia2CardTableMarkExtraLines`. Its strict-warning callback checks all three ordered calls, X/Y loop progression, layout width/origin words, three-row operand, `$0C00` attributes, exact child target/site/frame, and CPU/stack restoration. Full aggregate passes: 280 direct + 13 dedicated + 1 codec smoke = 294 C programs. Operands are synthetic; authored layout contents and ROM/runtime rendering parity remain unverified.
+
 ## 2027-01-01 — Verify alternate card-table payout arithmetic
 
 Added `card_table_alternate_payout_test.c` for actual `Lufia2CardTableCalculateAlternatePayout`. Four strict-warning cases check leading-seven amount and line-counter increments, type-2 symbol-count 2/3/4 branches, repeated-doubling results, 16-bit counter wrap, CPU return state, and the fixed-$300 child target/site/frame. Focused test and complete aggregate pass: 279 direct + 13 dedicated + 1 resource-codec smoke program (293 C programs). Alternate jackpot/bonus branches and authored tables remain unverified.
