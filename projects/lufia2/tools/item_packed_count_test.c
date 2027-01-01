@@ -205,6 +205,27 @@ int main(void) {
     }
     checks += 6u;
 
+    cpu.accumulator_is_8_bit = 0u;
+    for (unsigned byte = 0u; byte < 256u; ++byte) {
+        const unsigned low = (byte * 7u + 3u) & 0x0fu;
+        const unsigned high = (byte * 11u + 5u) & 0x0fu;
+        bus.bytes[PACKED_COUNT_BASE + byte] = (uint8_t)(low | (high << 4u));
+        const unsigned even_id = byte * 2u;
+        const unsigned odd_id = even_id + 1u;
+        if (ReadCount(&memory, &cpu, even_id, even_id == 0u ? 0u : low) ||
+            ReadCount(&memory, &cpu, odd_id, high))
+            return 1;
+        checks += 2u;
+    }
+    for (unsigned item_id = 512u; item_id < 1024u; ++item_id) {
+        const unsigned base_id = item_id - 512u;
+        const uint8_t packed = bus.bytes[PACKED_COUNT_BASE + base_id / 2u];
+        const unsigned count = (base_id & 1u) ? (packed >> 4u) : (packed & 0x0fu);
+        if (ReadCount(&memory, &cpu, item_id, base_id == 0u ? 0u : count))
+            return 1;
+        ++checks;
+    }
+
     printf("item packed count test: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;

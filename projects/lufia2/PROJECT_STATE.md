@@ -6,6 +6,10 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
+Extended the packed item-count harness to check the reader's full 9-bit selector domain: every ID 0–511 and every masked alias 512–1023. The harness passes 1,041 checks total, including ID-zero visibility asymmetry and the existing mutation/list cases. This establishes source indexing behavior only; original item meanings and retail stock values remain unknown.
+
+## Current continuation — 2027-01-01
+
 Extended the standalone Capsule resume harness to execute the actual save-offset, load, and store routines for all seven synthetic IDs. Each ID now checks its 24-bit experience/stat offsets, five loaded stat bytes, and independent level/experience/stat write-back. Strict C11 warning build and execution pass 328 assertions total. This closes an ID-coverage gap in the fixture only; table values and retail save compatibility remain unverified without the exact ROM.
 
 ## Current continuation — 2027-01-01
