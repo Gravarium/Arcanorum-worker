@@ -3610,3 +3610,7 @@ Added `tools/ancient_cave_chest_placement_test.c` composing actual `$83:9ABC` wi
 ## Ancient Cave room placement
 
 Added `tools/ancient_cave_room_placement_test.c`, which includes and executes the actual private `CavePlaceRooms` routine and its real room-fill helper. Two deterministic synthetic RNG traces compare the full 256-byte room grid and check cursor/tallest/count/RNG state: all zero reaches room counter 8 after seven fills (14 cells); all `$FF` fills two 4×4 rectangles (32 cells), then exits at cursor row 19 after 30 draws. The 514 checks pin rectangle ordering, the 1×1 width adjustment, the accepted-count-before-fill boundary, and row-stop behavior. Authored room rows and retail seed/RNG state remain unavailable.
+
+## Ancient Cave upper tile replacement
+
+Added `tools/ancient_cave_upper_tile_test.c` for the actual `Lufia2CaveSetUpperTile` helper. It exhausts all 65,536 input A words, permutes all 65,536 Y offsets, and verifies `(oldTile & $FC00) | (A & $03FF)` plus X/Y/stack preservation. Synthetic words confirm the index/attribute split and bank-crossing memory behavior; authored tile IDs/rendered graphics remain unknown.

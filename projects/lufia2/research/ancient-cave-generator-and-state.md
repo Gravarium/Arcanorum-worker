@@ -191,3 +191,7 @@ This isolates the NMI-byte-to-RNG-count contract, its index wrap/refill, and the
 `tools/ancient_cave_header_test.c` executes the actual `Lufia2CaveBuildMapHeader` routine with two linked room cells, two room-point candidates (one filtered by a zero column), and two chest records with opposite kind-bit states. It checks the fixed entrance bytes, two 15-byte room-area rows and `$FF` terminator, room-point byte fields and terminator, two 4-byte object rows with kind outputs 1/2 and terminator, and section offsets `$0200/$0400/$0600/$0800` at `$7E:F006/$F002/$F010/$F026`. Caller DB/PB/stack are restored.
 
 This validates the source builder's formatting and bounded record-loop behavior only. Room-coordinate payloads, authored input links/chests, actual generated floors, and original-ROM output remain unverified.
+
+## Upper tile index replacement
+
+`Lufia2CaveSetUpperTile` reads the existing 16-bit tile word at `$7E:3F0E+Y`, preserves bits 10–15, and replaces bits 0–9 with `A & $03FF`. `tools/ancient_cave_upper_tile_test.c` executes the actual helper for every 16-bit A value while permuting all 16-bit Y offsets. All 65,536 cases pass, including bank crossing, and preserve X, Y, and the stack. This confirms the helper's word update semantics under synthetic tile words; it does not establish any authored graphic index or rendered appearance.
