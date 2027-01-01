@@ -3508,3 +3508,7 @@ Added `tools/field_claim_actor_slot_test.c` for actual `Lufia2FieldClaimActor`. 
 ### Accepted object-push continuation
 
 Added `tools/field_push_allowed_claim_test.c` for the actual `$80:DCDA` accepted path. Four fixtures execute down/left/up/right table branches, claim actor slot 0, place it on the object's source tile, update the destination attribute bit `$08`, and complete at `$80:DD85` with the caller stack/DB restored. The fixture uses map-attribute `$80` as the early-allow route and synthetic coordinates/tables. The refreshed strict-warning aggregate passes 213 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (221 total); the configured port build succeeds.
+
+### Pending initializer clear semantics
+
+Added `tools/field_pending_initializer_clear_test.c` for actual `Lufia2FieldInitializePendingObjects` with an empty synthetic record list and two returned child stubs. Its 241 checks cover all 192 pending-tile bytes, all 48 X/Y/flag bytes, untouched pending-record IDs, the final child targets/inputs and CPU return state. The test confirmed that `ClearPendingObjectTiles` leaves A16 enabled; `ClearPendingObjectCoordinates` then clears all 48 bytes in four-byte groups. This corrects the initial fixture assumption that only even indices changed. The refreshed strict-warning aggregate passes 214 direct harnesses, 7 dedicated runners and one resource-codec smoke program (222 total), and the configured port build succeeds.
