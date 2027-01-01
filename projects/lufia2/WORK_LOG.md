@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Revalidate aggregate harnesses and port build
+
+After routing `generic_config_semantics_test.c` through its host-parser runner, the complete strict-warning aggregate passes 207 direct harnesses, four dedicated runners, and one resource-codec smoke program (212 C programs total). Python unittest discovery passes all 47 tests, and `cmake --build build/audit-linux-runtime-gl --parallel 3 --target Lufia2Recomp` succeeds. The aggregate now exercises the parser fixture instead of attempting to compile it with decomp-only include paths. These are source/tool/build checks; the exact US ROM is absent and no gameplay runtime was exercised.
+
 ## 2027-01-01 — Exercise generic host INI conversions
 
 Added `tools/generic_config_semantics_test.c` and extended `run_generic_config_roundtrip.py` to link it against the active generated Lufia parser object and pinned host utility source. The focused run passes 23 checks for numeric clamps/narrowing, malformed numeric input, invalid boolean retention, include/parent assignment order, seeded defaults on a missing file, and preservation of unseeded fields across repeated `ParseConfigFile` calls. Expected diagnostics are emitted for invalid test keys and the missing-file case. The existing dependency roundtrip test also passes. This covers representative generic conversions; not every key/range or injected file error is exercised.
