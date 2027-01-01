@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Added `actor_primary_script_loader_test.c` for actual `$83:D416`. Across all 256 selector bytes with D=`$0000`, it verifies that the M8 shift discards bit 7, reads the indexed word, adds `$A1D4`, stores bank `$91`, preserves guards, and returns with expected CPU state. Four incoming-A-high fixtures confirm `TDC` clears that byte when D is zero. Focused strict C11 run passes 260 cases. Corrected the data accounting: `$070A` has 40 actor-slot bytes, not a 40-word script table. With D=0, 128 distinct pointer rows occupy `$91:A1D4..$91:A2D3`; the generated USA image has omitted-data fill there. Function metadata does not establish caller D, and authored pointer/script rows remain unavailable.
+Added `actor_primary_script_loader_test.c` for actual `$83:D416`. Across all 256 selector bytes with D=`$0000`, it verifies that the M8 shift discards bit 7, reads the indexed word, adds `$A1D4`, stores bank `$91`, preserves guards, and returns with expected CPU state. Four incoming-A-high fixtures confirm TDC replaces that byte with D; four nonzero-D fixtures confirm the index carries D's high byte. Focused strict C11 run passes 264 cases. The full aggregate passes 266 direct + 13 dedicated + 1 smoke (280 programs), and the host build succeeds. Corrected the data accounting: `$070A` has 40 actor-slot bytes, not a 40-word script table. With D=0, 128 distinct pointer rows occupy `$91:A1D4..$91:A2D3`; the generated USA image has omitted-data fill there. A CFG pass over all 2,307 metadata roots found six direct calls to `$83:D416`, all with caller-inherited `dp=ENTRY`; it does not prove D=0. Authored pointer/script rows remain unavailable.
 
 ## Current continuation — 2027-01-01
 
