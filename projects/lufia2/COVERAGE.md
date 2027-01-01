@@ -13,6 +13,8 @@ Host-reset follow-up: `tools/console_reset_test.c` passes eight checks against t
 
 Generic INI follow-up: the pinned dependency roundtrip test passes against the active Lufia generated parser object; a new 23-check local fixture covers representative numeric narrowing/clamping, invalid-value behavior, inline include order, seeded defaults after an absent-file read, and the fact that repeated parsing leaves unseeded fields intact. This does not exhaust every parser key/range or inject filesystem failures. See the [host reset/config report](research/host-settings-console-reset-persistence.md).
 
+Snapshot reset failure boundary: source tracing shows accepted-version short snapshots can partially mutate earlier core serializer chunks before `MemorySli` fails, skip Lufia's extra state and post-load callback, and return false without rolling earlier state back; `ResetConsole` still restores SRAM. This behavior is source-derived; the actual decoder was not fault-injected.
+
 SPC boot integration: actual host `Lufia2UploadBootSoundBlocks` and actual SPC `Lufia2SpcBootStep` pass together over synthetic ports. The host sends 12,288 patterned bytes through 96 pages, then a zero-count terminal header; all destination bytes match, the host stack returns to baseline, and the SPC reaches `$5030`. This is not the ROM sound image or a cycle-accurate run.
 
 | System | Status | Current evidence and limit |
