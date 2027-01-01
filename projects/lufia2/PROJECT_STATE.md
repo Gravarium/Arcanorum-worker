@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Added `actor_sprite_bridge_fallback_test.c`, which compiles the actual `actor_bridge.c` bridge with function-section GC and substitutes only the interpreter tail. For an M1X0/X16 call at `$83:ABE9`, it confirms the bridge dispatches target/site `$83:ABE9` and forwards S=`$1FF0`, HRV=3 without touching the guest frame; focused runner passes 1/1. This verifies the actual bridge handoff contract, not interpreter execution or the routine's return behavior. Registered it as a new dedicated runner; the full aggregate passes 258 direct + 12 dedicated + 1 smoke (271 programs).
+
+## Current continuation — 2027-01-01
+
 Replaced the full scene-object fixture's `$83:F9EE` stub with actual `Lufia2MapCellOffsetLong`. Synthetic source coordinates X=8/Y=6 at section width 20 drive WRMPYA=6, WRMPYB=20, product 120, and returned byte offset X=`$0100`. The callback checks wrapper return `$83:F9F1`, outer JSL unwind and the composed parent output; focused object runner passes all 20 checks. Three other children remain stubbed, including `$83:ABE9`, whose real host native-fallback path is still untested. The full aggregate passes again: 258 direct harnesses + 11 dedicated runners + 1 smoke program (270 total).
 
 ## Current continuation — 2027-01-01
