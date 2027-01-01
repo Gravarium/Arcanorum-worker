@@ -3264,3 +3264,8 @@ Rebuilt the configured Linux Release tree with `cmake --build build/audit-linux-
 ## INI and reset harness recheck
 
 Reran `python3 projects/lufia2/tools/run_lufia_ini_reader_harness.py`; all 70 local reader/default-creator checks passed. Reran `python3 projects/lufia2/tools/run_console_reset_test.py`; all eight caller-boundary checks passed (the expected loader-failure log was emitted by its negative fixture). Full Python discovery with `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py'` passed all 45 tests. These results exercise synthetic fixtures and the actual local helper/reset bodies; they do not test the generic runner's actual snapshot decoder or a live game session.
+
+
+## Arek/Daos scanner regression checks
+
+Added `tools/test_scan_arek_binary_assets.py` with two temporary-fixture tests for supported suffixes, case-insensitive raw ASCII terms, and exclusion of build/Git paths. The pinned checkout scan still covers 22 files / 3,506,133 bytes and finds zero raw `arek`/`arec`/`daos` hits. Full Python `test_*.py` discovery now passes 47 tests. This strengthens scanner reproducibility only; it does not resolve encoded text, numeric trigger references, anonymous art, or the missing exact-ROM/runtime evidence.
