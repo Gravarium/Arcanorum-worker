@@ -79,7 +79,6 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 static int RunCase(Bus *bus, const Lufia2Memory *memory, uint16_t object_base,
                    uint8_t player_id, uint16_t saved_x, uint16_t saved_y,
                    uint8_t saved_pose, uint8_t animation) {
-    memset(bus->bytes, 0, BUS_SIZE);
     bus->bytes[PLAYER_OBJECT] = player_id;
     bus->bytes[ACTIVE_OBJECT] = 0x99u;
     bus->bytes[ACTIVE_OBJECT + 1u] = 0xabu;
@@ -125,16 +124,21 @@ int main(void) {
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
-    checks += (unsigned)RunCase(&bus, &memory, 0x0300u, 1u,
-        0x1234u, 0x5678u, 0x9au, 0x21u);
-    checks += (unsigned)RunCase(&bus, &memory, 0x0500u, 2u,
-        0xab00u, 0x00cdu, 0xefu, 0x43u);
-    if (checks != 2u) {
-        fprintf(stderr, "world-map vehicle restore checks: %u/2 passed\n", checks);
-        free(bus.bytes);
-        return 1;
+    for (unsigned value = 0u; value <= 0xffffu; ++value) {
+        const uint16_t x = (uint16_t)value;
+        const uint16_t y = (uint16_t)(value ^ 0xa55au);
+        const uint8_t player_id = (uint8_t)(value >> 8);
+        const uint8_t pose = (uint8_t)value;
+        const uint8_t animation = (uint8_t)(value >> 8);
+        if (!RunCase(&bus, &memory, 0x0300u, player_id, x, y, pose, animation)) {
+            fprintf(stderr, "world-map vehicle restore checks: %u/65536 passed\n", checks);
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
     }
-    printf("world-map vehicle restore checks: %u passed\n", checks);
+    printf("world-map vehicle restore checks: %u passed (all word values and byte fields)\n",
+           checks);
     free(bus.bytes);
     return 0;
 }

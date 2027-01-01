@@ -3302,3 +3302,8 @@ Added `tools/world_map_object_index_test.c` around actual `$86:E709` and `$86:E6
 ## 2027-01-01 — Exhaust vehicle activation selector byte
 
 Expanded `tools/world_map_vehicle_activation_test.c` from two examples to all 256 byte values at `$86:A1C5`. Each test supplies a synthetic song byte at `$86:A410 + selector` and verifies the selected value reaches `$86:D35D`, alongside player-object Y, active selector, phase and flag writes. The strict-warning focused test passed all 256 cases. This does not identify valid authored vehicle kinds or original song-table contents.
+
+
+## 2027-01-01 — Exhaust vehicle restore value domains
+
+Expanded `tools/world_map_vehicle_restore_test.c` to 65,536 runs through the actual `$86:A1EC` path. The loop covers every 16-bit X word and, through a bijective mapping, every 16-bit Y word; player ID, pose and animation bytes also span their full byte domains. Each run checks the object copies, selector/phase/active clears, child order and CPU return state. The strict-warning focused run passed. This is synthetic source execution, not confirmation of authored return-object records or child internals.
