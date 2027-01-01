@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Found a startup DP anchor for the actor-script loader: the USA listing at `$80:8000` executes `REP #$20; LDA #$0000; TCD` before `JML $80:8035`, establishing D=0 on that initial sequence. Inspection of `CallChildWithFrame` shows it passes the same mutable CPU state to each child and preserves only the simulated call frame, not D. This still does not resolve D at the six later `$83:D416` callers: the CFG scan reports inherited `dp=ENTRY`, and nested child paths need explicit D-preservation checks. See `research/field-event-opcode-table-and-dispatch.md`; authored pointer/script rows and exact ROM comparison remain unavailable.
+Found a startup DP anchor for the actor-script loader: the USA listing at `$80:8000` executes `REP #$20; LDA #$0000; TCD` before `JML $80:8035`, establishing D=0 on that initial sequence. Inspection of `CallChildWithFrame` shows it passes the same mutable CPU state to each child and preserves only the simulated call frame, not D. A source-tree census found no direct `cpu->direct_page` assignment outside boot initialization, but it does not cover interpreter instructions reached through handoffs. The six later `$83:D416` callers remain unresolved pending call/handoff path checks. See `research/field-event-opcode-table-and-dispatch.md`; authored pointer/script rows and exact ROM comparison remain unavailable.
 
 ## Current continuation — 2027-01-01
 
