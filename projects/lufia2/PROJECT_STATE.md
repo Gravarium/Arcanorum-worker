@@ -2,13 +2,15 @@
 
 ## Current validation — 2027-01-01
 
-Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. The strict synthetic C aggregate passes **254 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (264 programs)**. Python unittest discovery passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate includes exhaustive numeric fixtures, so allow roughly a minute for completion.
+Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl --parallel 3`; it succeeded. The strict synthetic C aggregate passes **255 direct harnesses + 9 dedicated runners + 1 resource-codec smoke (265 programs)**. Python unittest discovery passes **51 tests**. These validate the pinned source model, tool joins, and synthetic fixtures only; no ROM-backed gameplay run was performed. The full aggregate includes exhaustive numeric fixtures, so allow roughly a minute for completion.
 
 ## Current continuation — 2027-01-01
 
 Audited the malformed Battle turn-queue boundary by extending the source-execution harness. Eleven entries remain the mapped normal maximum (4 party + 6 enemy + one Capsule). A synthetic twelfth append at priority zero reaches the zero terminator and makes the actual C routine traverse all 65,536 16-bit Y values: 65,536 shift iterations, 196,608 shift writes, plus three staged writes across `$85:1B8F..$86:1B90`. Focused strict-warning harness passes 26 checks. This proves the pinned routine's out-of-contract behavior only; it does not show retail reachability or exact-ROM parity. See [battle queue report](research/battle-encounters-turn-order-and-outcome.md).
 
 Completed a source-wide census of turn-queue producers: enemy collection visits six pointer slots, Capsule collection visits one, and party collection visits the active count copied from the menu list (capacity four). The party builder is a do-while loop, so a malformed zero count wraps through 256 slots; no checked-in collector path independently guards the insertion routine. The 11-entry normal bound is conditional on a valid nonzero party count and one pass of each builder. Full authored-data composition and retail reachability remain open.
+
+Added `battle_party_turn_count_boundary_test.c` around the actual `Lufia2BattleQueuePartyTurns` routine. For count 1 it confirms one slot and the expected return X=1. For synthetic count 0 it observes 256 party-count reads, no queue writes when the synthetic records are null, and final X=`$0100` (the 16-bit X increments while the 8-bit accumulator comparison wraps to zero). The focused strict-warning test passes two cases; zero-count behavior is malformed-state source evidence only.
 
 ## Current continuation — 2027-01-01
 
