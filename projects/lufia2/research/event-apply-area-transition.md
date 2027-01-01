@@ -58,7 +58,12 @@ the destination parameter: mode 1 calls the actor-offset, facing-command, and
 draw-flag children in order; mode 7 calls the menu-selection child; modes 2–6
 and 8–15 make no child call; mode 0's child remains gated by field flag `$08`
 and a nonzero destination map. The matrix also checks staged destination and
-reload state. The harness passes 24 checks total. These fixtures test local
+reload state. Finally, the harness exhausts all 256 values of the dynamic byte
+against all 16 low-nibble modes (4,096 combinations). For a parameter whose
+high nibble is `$F`, the resulting byte equals `((dynamic & $0F) << 4) | mode`,
+confirming the four 8-bit shifts discard the dynamic byte's high nibble while
+preserving the mode nibble. The harness now passes 4,120 checks total. These
+fixtures test local
 mode arithmetic and dispatch; they do not execute the `$80:BFAA` record search,
 establish authored exit keys/records, or verify scene/transition continuations
 against ROM data.

@@ -135,10 +135,27 @@ int main(void) {
                                      0u, expected_calls, target, first_a,
                                      4u, 6u, (uint8_t)mode);
     }
-    if (checks != 24u) {
-        fprintf(stderr, "area transition modes: %u/24 passed\n", checks);
+    for (unsigned dynamic = 0u; dynamic < 256u; ++dynamic) {
+        for (unsigned mode = 0u; mode < 16u; ++mode) {
+            char label[48];
+            const unsigned expected_calls = mode == 1u ? 3u : mode == 7u ? 1u : 0u;
+            const uint32_t target = mode == 1u ? 0x83ab4fu :
+                                    mode == 7u ? 0x83b82fu : 0u;
+            const uint8_t first_a = mode == 1u || mode == 7u ? (uint8_t)mode : 0u;
+            const uint8_t expected_parameters =
+                (uint8_t)(((dynamic & 0x0fu) << 4u) | mode);
+            (void)snprintf(label, sizeof(label), "dynamic-%02X-mode-%X", dynamic, mode);
+            checks += (unsigned)run_case(label, 4u, 0u,
+                                         (uint8_t)(0xf0u | mode), 0xffu,
+                                         (uint8_t)dynamic, expected_calls,
+                                         target, first_a, 4u, 6u,
+                                         expected_parameters);
+        }
+    }
+    if (checks != 4120u) {
+        fprintf(stderr, "area transition modes: %u/4120 passed\n", checks);
         return 1;
     }
-    puts("area-transition mode checks: 24 passed (six targeted cases, two mode-zero gate edges, and all 16 parameter low nibbles)");
+    puts("area-transition mode checks: 4120 passed (all 256 dynamic bytes × 16 mode nibbles, plus eight targeted cases)");
     return 0;
 }
