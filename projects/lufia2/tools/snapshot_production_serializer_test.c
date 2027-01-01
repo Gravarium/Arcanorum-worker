@@ -163,6 +163,35 @@ static void SaveProductionSnapshot(uint8_t version) {
         "production PPU header offset is found in emitted data");
 }
 
+static void ConvertSnapshotToLegacyDmaAndTail(uint8_t version) {
+  CHECK(version <= 7, "legacy conversion is restricted to versions 6/7");
+  size_t dma_start = ppu_header_offset - 222;
+  uint8_t legacy_dma[216] = {0};
+  memcpy(legacy_dma, snapshot + dma_start, 208);
+  memcpy(legacy_dma + 208, snapshot + dma_start + 210, 4);
+  legacy_dma[212] = snapshot[dma_start + 214];
+  memmove(snapshot + dma_start + 216, snapshot + dma_start + 222,
+          snapshot_size - dma_start - 222);
+  memcpy(snapshot + dma_start, legacy_dma, sizeof(legacy_dma));
+  snapshot_size -= 6;
+  ppu_header_offset -= 6;
+
+  size_t trailing = 0x20000 + 4 + (version >= 7 ? 7 : 0);
+  size_t tail_start = snapshot_size - trailing - 96;
+  uint8_t legacy_tail[40] = {0};
+  memcpy(legacy_tail, &snes.hPos, 26);
+  legacy_tail[26] = snes.inVblank;
+  legacy_tail[27] = snes.autoJoyRead;
+  memcpy(legacy_tail + 28, &snes.autoJoyTimer, 2);
+  memcpy(legacy_tail + 32, &snes.multiplyResult, 4);
+  memcpy(legacy_tail + 36, &snes.divideResult, 4);
+  memmove(snapshot + tail_start + sizeof(legacy_tail),
+          snapshot + tail_start + 96,
+          snapshot_size - tail_start - 96);
+  memcpy(snapshot + tail_start, legacy_tail, sizeof(legacy_tail));
+  snapshot_size -= 56;
+}
+
 static void TestProductionTruncationBoundary(void) {
   InitCore();
   cpu.a = 0x1111;
@@ -258,10 +287,62 @@ static void TestAcceptedProductionVersions(void) {
         "version 9 adds no bytes without an active SuperFX cartridge");
 }
 
+static void TestLegacyV6V7Layout(void) {
+  for (uint8_t version = 6; version <= 7; ++version) {
+    InitCore();
+    cpu.a = (uint16_t)(0x7100u + version);
+    dma.channel[0].bAdr = (uint8_t)(0x30u + version);
+    dma.dmaTimer = 0x12340000u + version;
+    dma.dmaBusy = true;
+    snes.hPos = (uint16_t)(0x2100u + version);
+    snes.vPos = (uint16_t)(0x3200u + version);
+    snes.inVblank = true;
+    snes.autoJoyRead = true;
+    snes.autoJoyTimer = (uint16_t)(0x4300u + version);
+    ppu.inidisp = (uint8_t)(0x40u + version);
+    cart_ram[0] = (uint8_t)(0x50u + version);
+    snes_ram[0] = (uint8_t)(0x60u + version);
+    SaveProductionSnapshot(version);
+    ConvertSnapshotToLegacyDmaAndTail(version);
+
+    cpu.a = 0;
+    dma.channel[0].bAdr = 0;
+    dma.dmaTimer = 0;
+    dma.dmaBusy = false;
+    snes.hPos = snes.vPos = 0;
+    snes.inVblank = snes.autoJoyRead = false;
+    snes.autoJoyTimer = 0;
+    ppu.inidisp = 0;
+    cart_ram[0] = snes_ram[0] = 0;
+    post_load_calls = 0;
+
+    CHECK(RtlLoadSnapshotFromMemory(snapshot, snapshot_size),
+          "legacy v%u DMA/tail layout loads", version);
+    CHECK(cpu.a == (uint16_t)(0x7100u + version) &&
+          dma.channel[0].bAdr == (uint8_t)(0x30u + version) &&
+          dma.dmaTimer == 0x12340000u + version && dma.dmaBusy,
+          "legacy v%u restores CPU and 216-byte DMA fields", version);
+    CHECK(snes.hPos == (uint16_t)(0x2100u + version) &&
+          snes.vPos == (uint16_t)(0x3200u + version) &&
+          snes.inVblank && snes.autoJoyRead &&
+          snes.autoJoyTimer == (uint16_t)(0x4300u + version),
+          "legacy v%u restores 40-byte SNES tail fields", version);
+    CHECK(ppu.inidisp == (uint8_t)(0x40u + version),
+          "legacy v%u restores PPU field, got %02x", version, ppu.inidisp);
+    CHECK(cart_ram[0] == (uint8_t)(0x50u + version),
+          "legacy v%u restores cartridge RAM, got %02x", version, cart_ram[0]);
+    CHECK(snes_ram[0] == (uint8_t)(0x60u + version),
+          "legacy v%u restores SNES RAM, got %02x", version, snes_ram[0]);
+    CHECK(post_load_calls == 1,
+          "legacy v%u reaches post-load callback", version);
+  }
+}
+
 int main(void) {
   TestProductionTruncationBoundary();
   TestCompleteProductionLoad();
   TestAcceptedProductionVersions();
+  TestLegacyV6V7Layout();
   if (failures) {
     fprintf(stderr, "snapshot production serializer checks: %u/%u failed\n",
             failures, checks);

@@ -1,5 +1,9 @@
 # Work log
 
+## Exercise legacy DMA and SNES-tail layouts
+
+Extended the production snapshot fixture to synthesize the v6/v7 legacy wire forms by shrinking the production current-format DMA span from 222 to 216 bytes and encoding the legacy 40-byte Snes tail. The actual loader accepts both versions and the harness verifies CPU, DMA timer/busy/channel, selected legacy tail fields, PPU, cart RAM, SNES RAM and callback continuation. The overall production serializer fixture passes 55 checks, and the full C aggregate passes 207 direct + 6 dedicated + 1 codec smoke program (214 total). Multiplication/division result mapping in the old tail remains intentionally unverified because the current data members do not directly match the old 32-bit serialized spans.
+
 ## Verify production snapshot versions 6–9
 
 Expanded the production SNES serializer fixture from 12 to 35 assertions. It now generates and loads actual-serializer snapshots for every version accepted by the runner (6–9), checks core/RAM restoration and callback reachability for each, and verifies v7 adds seven bytes, v8 adds exactly `joypad_state_blob`'s size, and v9 adds no further bytes when no SuperFX is attached. The production truncation-at-PPU test remains included. Focused test passes; the full aggregate passes again at 207 direct + 6 dedicated + 1 codec smoke program (214 total). This is synthetic core state, not Lufia extension data or retail snapshot compatibility.
