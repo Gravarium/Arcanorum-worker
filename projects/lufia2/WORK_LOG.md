@@ -3753,3 +3753,6 @@ Added `tools/event_variable_exhaustive_test.c` around actual `$80:E9BC`. Synthet
 
 
 The full strict-warning aggregate now passes 245 direct harnesses + 8 dedicated runners + 1 resource-codec smoke program (254 total) after adding the event-variable exhaustive harness. Updated the latest counts in README, COVERAGE and PROJECT_STATE. The 48-test Python suite was unchanged by this C-only addition; the authored event data and runtime path remain unverified.
+
+
+Traced `$85` output bytes beyond the event handler. `$7E:05BD/$05BE` are copied by session setup into active tile X/Y, consumed by transition setup as actor tile coordinates, staged by vehicle transition from DP probe coordinates, and captured/restored by field save-state code. `$05BF` is consumed as actor facing plus `$066A` state, while session-start and vehicle paths also produce facing there; text scene transition and `$85` store script bytes to that slot. A whole-source direct C census finds `$7F:D0BF` writers but no C reader; corrected the current report's prior “stair reset” interpretation to an unknown shared state byte. This establishes source-level storage/consumer roles, not authored `$85` use, valid values, or native/data-driven D0BF behavior.

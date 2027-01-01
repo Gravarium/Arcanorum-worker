@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Cross-system dataflow narrows the `$85` WRAM fields: `$05BD/$05BE` are used as session/actor tile X/Y staging and are saved/restored; `$05BF` reaches actor facing and `$066A`, while session and vehicle paths also produce it. `$7F:D0BF` is a separate byte with mapped C writers but no mapped C reader found in the source census, so the old “stair reset” label is not treated as verified semantics. Authored `$85` scripts, legal facing values, and any native/data consumer of `$D0BF` remain open.
+
+## Current continuation — 2027-01-01
+
 The event slot-variable resolver follow-up is recorded in `tools/event_variable_exhaustive_test.c`: actual `$80:E9BC` passes 10,240 synthetic cases across selectors `$FB..$FF`, eight slot IDs, and all 256 slot bytes. The updated full strict-warning aggregate passes 245 direct C harnesses + 8 dedicated runners + 1 codec smoke (254 programs). The Python suite remains at 48 passing tests. `$85` has four combined slot-selector fixtures; authored scripts and exact-ROM/runtime validation remain open.
 
 ## Current continuation — 2027-01-01
