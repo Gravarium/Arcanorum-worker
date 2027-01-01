@@ -44,6 +44,7 @@ typedef struct ChildState {
     unsigned transition_calls;
     uint8_t bad;
     uint8_t saw_disable;
+    uint8_t force_bad_width;
 } ChildState;
 static uint8_t Read(void *context, uint32_t address) {
     Bus *bus = context;
@@ -134,12 +135,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (nested.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
     ++child->calls;
     cpu->accumulator_is_8_bit = 1u;
-    cpu->index_is_8_bit = 0u;
+    cpu->index_is_8_bit = child->force_bad_width && site == 0x869e65u;
     cpu->decimal = 0u;
     SimulateRtsFrame(child->memory, cpu);
     return 1u;
 }
-static int RunPoseCase(Bus *bus, const Lufia2Memory *memory, uint8_t pose) {
+static int RunPoseCase(Bus *bus, const Lufia2Memory *memory, uint8_t pose,
+                       uint8_t force_bad_width) {
     static const uint8_t class_by_pose[] = {0x40u, 0x20u, 0x00u, 0x60u};
     memset(bus->bytes, 0, BUS_SIZE);
     bus->frame_reads = 0u;
@@ -171,7 +173,7 @@ static int RunPoseCase(Bus *bus, const Lufia2Memory *memory, uint8_t pose) {
     Set16(bus, REGION_SAVED_STACK, 0x1ff0u);
     bus->bytes[0x1ff1u] = 0x86u;
     bus->bytes[0x1ff2u] = 0x20u;
-    ChildState child = {memory, 0u, 0u, 0u, 0u};
+    ChildState child = {memory, 0u, 0u, 0u, 0u, force_bad_width};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x86u;
     cpu.data_bank = 0x86u;
@@ -181,6 +183,16 @@ static int RunPoseCase(Bus *bus, const Lufia2Memory *memory, uint8_t pose) {
     const Lufia2ExecutionResult result = Lufia2WorldMapApplyRegionRecord(
         memory, &cpu, Child, &child);
     const uint8_t expected_parameters = (uint8_t)(class_by_pose[pose] | 3u);
+    if (force_bad_width) {
+        const int handed_off = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+            result.pc == 0x869e68u && cpu.resume_pc == 0x869e68u &&
+            child.calls == 1u && !child.bad && cpu.index_is_8_bit;
+        if (!handed_off) fprintf(stderr,
+            "region apply width handoff: flow=%u pc=$%06X resume=$%06X calls=%u bad=%u X8=%u\n",
+            (unsigned)result.flow, (unsigned)result.pc, cpu.resume_pc,
+            child.calls, child.bad, cpu.index_is_8_bit);
+        return handed_off;
+    }
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x869ed8u && child.calls == 9u &&
         child.transition_calls == 3u && !child.bad && child.saw_disable &&
@@ -209,12 +221,13 @@ int main(void) {
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
     for (uint8_t pose = 0u; pose < 4u; ++pose)
-        checks += (unsigned)RunPoseCase(&bus, &memory, pose);
+        checks += (unsigned)RunPoseCase(&bus, &memory, pose, 0u);
+    checks += (unsigned)RunPoseCase(&bus, &memory, 0u, 1u);
     free(bus.bytes);
-    if (checks != 4u) {
-        fprintf(stderr, "world-map region apply checks: %u/4 passed\n", checks);
+    if (checks != 5u) {
+        fprintf(stderr, "world-map region apply checks: %u/5 passed\n", checks);
         return 1;
     }
-    puts("world-map region apply checks: 4 passed (all listed pose classes)");
+    puts("world-map region apply checks: 5 passed (4 pose classes, bad-width handoff)");
     return 0;
 }
