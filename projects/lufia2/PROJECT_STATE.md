@@ -6,7 +6,7 @@ Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation 
 
 ## Current continuation — 2027-01-01
 
-Added `card_table_alternate_payout_test.c` for actual `Lufia2CardTableCalculateAlternatePayout`. Three strict-warning cases check leading-seven amount/counter changes, type-2 symbol-count 3 and 4 arithmetic, repeated doubling, the 16-bit counter wrap, caller registers, and no-child ordinary paths. Focused test and complete aggregate pass: 279 direct + 13 dedicated + 1 resource-codec smoke program (293 C programs). Jackpot/bonus special paths and authored alternate tables remain open.
+Added `card_table_alternate_payout_test.c` for actual `Lufia2CardTableCalculateAlternatePayout`. Four strict-warning cases check leading-seven amount/counter changes, type-2 symbol-count 2/3/4 branches, repeated doubling, the 16-bit counter wrap, caller registers, and the fixed-$300 branch child call. Focused test and complete aggregate pass: 279 direct + 13 dedicated + 1 resource-codec smoke program (293 C programs). Jackpot/bonus special paths and authored alternate tables remain open.
 
 ## Current continuation — 2027-01-01
 
