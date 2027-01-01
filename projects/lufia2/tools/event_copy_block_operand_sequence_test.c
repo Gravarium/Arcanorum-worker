@@ -12,6 +12,8 @@ enum { BUS_SIZE = 1 << 24, SCRIPT_BANK = 0x90u, SCRIPT_START = 0x9000u };
 
 typedef struct Bus {
     uint8_t *bytes;
+    uint8_t multiply_a;
+    uint16_t product;
 } Bus;
 
 static uint32_t Canonical(uint32_t address) {
@@ -25,11 +27,16 @@ static uint32_t Canonical(uint32_t address) {
 
 static uint8_t Read(void *context, uint32_t address) {
     const Bus *bus = context;
+    if ((uint16_t)address == 0x4216u) return (uint8_t)bus->product;
+    if ((uint16_t)address == 0x4217u) return (uint8_t)(bus->product >> 8u);
     return bus->bytes[Canonical(address)];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     Bus *bus = context;
+    if ((uint16_t)address == 0x4202u) bus->multiply_a = value;
+    if ((uint16_t)address == 0x4203u)
+        bus->product = (uint16_t)bus->multiply_a * value;
     bus->bytes[Canonical(address)] = value;
 }
 
@@ -59,6 +66,8 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     Write(bus, WRAM_FIELD_EVENT_POINT_Y + 1u, 0x44u);
     Write(bus, WRAM_FIELD_EVENT_VALUE_VARIABLES, 0x03u);
     Write(bus, WRAM_FIELD_EVENT_VALUE_VARIABLES + 1u, 0x04u);
+    Write(bus, WRAM_FIELD_EVENT_SLOT_VARIABLES + 8u, 0x05u);
+    Write(bus, WRAM_FIELD_EVENT_SLOT_VARIABLES + 16u, 0x06u);
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -95,7 +104,7 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
 }
 
 int main(void) {
-    Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
+    Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     const int passed =
@@ -103,10 +112,12 @@ int main(void) {
             SCRIPT_BANK, SCRIPT_START + 5u, 0x02u, 0x02u, 0x02u, 0x02u) &&
         RunCase(&bus, &memory, SCRIPT_BANK, SCRIPT_START,
             SCRIPT_BANK, SCRIPT_START + 5u, 0xa0u, 0xa1u, 0x03u, 0x04u) &&
+        RunCase(&bus, &memory, SCRIPT_BANK, SCRIPT_START,
+            SCRIPT_BANK, SCRIPT_START + 5u, 0xfcu, 0xfdu, 0x05u, 0x06u) &&
         RunCase(&bus, &memory, SCRIPT_BANK, 0xfffdu,
             SCRIPT_BANK + 1u, 0x8002u, 0xa0u, 0xa1u, 0x03u, 0x04u);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("copy_block operand sequence: literals, $A0/$A1 dimensions, and cross-bank script rollover passed");
+    puts("copy_block operand sequence: literal, global/local variable dimensions, and cross-bank rollover passed");
     return 0;
 }

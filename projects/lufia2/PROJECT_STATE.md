@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Extended the actual `copy_block` fixture to slot-local `EventValue` selectors `$FC/$FD`, backed by slot-variable values `$05/$06`. The harness bus now models the SNES 8×8 multiplier used by the slot-variable pointer calculation. Focused strict-warning compile/run passes literal dimensions, global `$A0/$A1`, local `$FC/$FD`, and cross-bank cases. Full aggregate rerun is pending. Synthetic values only; no authored selector use is claimed.
+
+## Current continuation — 2027-01-01
+
 Extended the actual `$80:CE33` handler fixture to exercise script-bank rollover. With the stream starting at `$90:FFFD`, flags/point operands end at `$FFFF`; width and height are read from `$91:8000/$8001`. The source advances the event-bank field and resumes at `$8000`; the final expected pointer is `$91:8002`. This case passes alongside literal and global-value dimensions. Focused strict-warning compile/run passes; full aggregate rerun is pending. Synthetic bytes only; no authored ROM event script is claimed.
 
 ## Current continuation — 2027-01-01
