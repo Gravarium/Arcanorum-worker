@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise full enemy turn collection
+
+Added `tools/battle_enemy_turn_collection_test.c` around actual `Lufia2BattleQueueEnemyTurns`. A six-slot synthetic battle marks slots 1, 3, and 5 with statuses intersecting `$2C` and leaves slots 0, 2, and 4 eligible. The collector appends markers `$81/$84/$90` at equal priority in slot order, preserves the next zero terminator, consumes six random-table bytes per eligible enemy (index `$00→$12`), and restores caller PC, DBR and stack. All six grouped assertions pass. The refreshed full strict-warning aggregate passes 238 direct harnesses, 7 dedicated runners, and the resource-codec smoke program (246 total). This verifies only source scheduling under controlled state; it does not determine enemy action choice, per-enemy script content, authored priorities, or retail RNG results.
+
 ## Exercise actual Lufia snapshot callbacks
 
 Added `lufia_snapshot_extension_test.c` and `run_lufia_snapshot_extension_test.py`, registering the fixture in the aggregate runner. The test compiles actual `lufia2_runtime.c` and calls `Lufia2SaveExecutionState`, `Lufia2LoadExecutionState`, and `Lufia2ApplyExecutionState`. The real runtime's PPU-port and movie-mark serialization/load/apply remain active, and the real MSU save/load/apply implementation is linked. Synthetic service records isolate runner residue, native SPC, APU clock, and achievements. Nineteen checks cover record order/consumption, the 16-byte MSU record, staged then applied PPU latches, movie-mark round-trip, resumed PC, and `g_fail` refusal on invalid PPU/MSU versions. The focused callback harness passes all 19 checks; the full aggregate now passes 207 direct + 7 dedicated + 1 codec smoke program (215 total). This does not validate the full real service payloads or live state contents.
