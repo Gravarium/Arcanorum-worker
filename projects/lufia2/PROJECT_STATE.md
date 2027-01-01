@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+The event object-region updater now has a third strict C fixture with a real overlapping active pending slot. Synthetic header-list and pending-tile data drive the actual `$80:D0BA` caller through mark, remove, tile/attribute updates, restore and pending placement; the test reaches `$80:D111` and verifies the slot mark bit `$01` is cleared. The focused test passes 3 cases, and the aggregate passes 244 direct C harnesses + 7 dedicated runners + 1 resource-codec smoke (252 programs). This remains synthetic source-path evidence; no retail ROM data or rendered parity is established.
+
+## Current continuation — 2027-01-01
+
 Validation refresh: `cmake --build build/audit-linux-runtime-gl --parallel 3` completed from the existing runtime-GL configuration, producing `Lufia2Recomp` as an x86-64 ELF; `ldd` reported no missing libraries. Python discovery passed all 47 `test_*.py` tests. The previously recorded aggregate synthetic C run passed 244 direct harnesses, 7 dedicated runners, and 1 resource-codec smoke program. These checks validate the current source/build paths, not playthrough parity or ROM-backed behavior; CTest still registers no tests.
 
 ## Current continuation — 2027-01-01
