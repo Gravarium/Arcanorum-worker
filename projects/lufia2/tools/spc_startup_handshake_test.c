@@ -108,6 +108,28 @@ int main(void) {
     failures |= !Check(hardware_state.target_writes != 0u,
                        "startup configures hardware timer targets");
 
+    driver.counter = 0x5au;
+    driver.substep = 0x6bu;
+    driver.cursor = 0x7c8du;
+    driver.effect_pointer = 0x9eafu;
+    driver.effect_id = 0xb0u;
+    driver.repeat_command = 0xc1u;
+    driver.repeat_arguments = 0xd2e3u;
+    memset(hardware_state.cpu_ports, 0, sizeof hardware_state.cpu_ports);
+    hardware_state.tempo_reads_remaining = 15u;
+    Lufia2SpcDriverStart(&driver, aram, &hardware);
+    failures |= !Check(driver.step_count == 3u && driver.counter == 0u &&
+                       driver.substep == 0u && driver.cursor == 0u &&
+                       driver.effect_pointer == 0u && driver.effect_id == 0u &&
+                       driver.repeat_command == 0u && driver.repeat_arguments == 0u,
+                       "driver restart clears stale command/transfer state and queues startup");
+    Lufia2SpcDriverRun(&driver);
+    failures |= !Check(driver.wait == LUFIA2_SPC_WAIT_STARTUP_SIGNAL &&
+                       driver.step_count == 2u &&
+                       hardware_state.spc_ports[0] == 0xabu &&
+                       hardware_state.spc_ports[1] == 0xcdu,
+                       "reinitialized driver repeats DSP-reset startup handshake");
+
     if (failures) {
         fprintf(stderr, "SPC startup handshake checks: %u with failures\n", checks);
         return 1;

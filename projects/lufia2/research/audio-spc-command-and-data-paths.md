@@ -60,7 +60,7 @@ The host upload source and the rebuilt SPC receiver establish an end-to-end comm
 
 This ties header interpretation, instrument/directory setup, payload transport, and completion together across host and SPC source. It does not validate the available bank-$98 resource table or any sound bytes against an exact ROM, and no live SPC transfer or audio output was exercised.
 
-`tools/spc_startup_handshake_test.c` runs the SPC driver's queued startup path rather than skipping it. It supplies a synthetic uploaded-image reset-table terminator and exactly 15 synthetic tempo-timer reads, then checks the driver publishes `$AB/$CD`, waits for host `$67/$89`, enables the effect timer, sends `$CD/$EF`, and reaches idle after the host clears the acknowledgement (six checks). This validates the driver's modeled startup states and port order. It does not execute the 65816 boot-block uploader or compare against an original SPC binary/timing trace.
+`tools/spc_startup_handshake_test.c` runs the SPC driver's queued startup path rather than skipping it. It supplies a synthetic uploaded-image reset-table terminator and exactly 15 synthetic tempo-timer reads, then checks the driver publishes `$AB/$CD`, waits for host `$67/$89`, enables the effect timer, sends `$CD/$EF`, and reaches idle after the host clears the acknowledgement. It then seeds stale command/transfer fields and calls `Lufia2SpcDriverStart` again on the same driver and ARAM; the new start clears those driver fields, queues the startup sequence, and repeats the DSP-reset/signature path (eight checks total). This validates the source-level reinitialization and port order with synthetic state. It does not execute the 65816 boot-block uploader or compare against an original SPC binary/timing trace.
 
 `tools/sound_sample_upload_end_to_end_test.c` now drives the actual `Lufia2UploadSoundResourceSlot` host routine and the actual `Lufia2SpcDriverRun` through one shared synthetic port bus. It resolves a synthetic bank-$98 table entry, sends the eight-byte sample header and four payload bytes, and verifies all three host wait calls, SPC idle completion, instrument slot 2, directory start/loop, allocation end, payload bytes, and restored host stack. This confirms the modeled host/receiver protocol agrees for that fixture. The test clears the SPC startup queue after initialization, uses synthetic table/header/sample values and callbacks only for host child dispatch, and does not compare with the original SPC binary, exact-ROM resources, or DSP/PCM output.
 
@@ -71,7 +71,7 @@ This ties header interpretation, instrument/directory setup, payload transport, 
 - The host-to-SPC sample header and payload path is now joined above; remaining source gaps are authored resource bytes, full sound request inventory from ROM-backed data, and runtime/PCM comparison.
 - Inventory all original sound request IDs and data-driven callers from ROM-backed text, events, and battle-effect streams.
 - Record driver/track/sample address ranges and transfer sizes with exact evidence.
-- Validate command ordering, timing, port handshakes, sample paging, and reset/reinitialization.
+- Validate authored command ordering, hardware timing, and sample paging; the synthetic source-level reset/reinitialization path is now checked above.
 - Compare PCM only from an exact ROM and documented deterministic input/replay.
 
 Do not infer missing sound data from labels or claim audio parity from a successful emulator build.

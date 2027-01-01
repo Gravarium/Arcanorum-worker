@@ -6,6 +6,10 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
+Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, and confirms the driver fields clear, the startup queue is rebuilt, and the DSP-reset handshake returns to `$AB/$CD`. The focused strict C11 harness passes 8 checks total. This covers source-level reinitialization only; hardware timing and original SPC bytes remain unverified.
+
+## Current continuation — 2027-01-01
+
 Expanded `party_clear_equipment_test.c` from one synthetic party record to all seven record pointers. It executes the actual six-slot clear loop for 42 slots and checks all 256 packed-count bytes, including marker-masked IDs and the source's two empty-slot increments per record. The strict C11 focused harness passes 305 checks. The all-record loop's source arithmetic is confirmed; inactive-record gameplay reachability and ID-zero counter intent remain open.
 
 ## Current continuation — 2027-01-01
