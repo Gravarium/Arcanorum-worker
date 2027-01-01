@@ -1,5 +1,7 @@
 ## Current continuation — 2027-01-02
 
+Palette opcode join remains unresolved: interpreter lookup is `$80:CA14 + 2*opcode`, but only the indirect jump is present in `usa.asm`; table rows are absent from this workspace. The three palette tests call handlers by native address and prove no script opcode ID. See [field dialogue text VM report](research/field-dialogue-text-vm-and-cursor.md).
+
 Added `text_palette_word_test.c` for add/subtract/set handlers `$80:B7A6/$80:B7B4/$80:B7C2`. It passes 879,616 cases across selector boundaries, exhaustive 16-bit add/sub payloads and set payloads, and validates selected CGRAM writes, DP `$73`, cursor, CPU and stack. Full aggregate passes: 294 direct + 13 dedicated + 1 resource smoke = 308 C programs. Authored palette data is not verified.
 
 

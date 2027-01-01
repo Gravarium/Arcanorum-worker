@@ -1,3 +1,7 @@
+## 2027-01-02 — Bound palette opcode-table evidence
+
+Traced the palette handlers to the interpreter dispatch boundary. `TextOpcodeIndex` computes `opcode*2`; `TextEngineRun` reads a 16-bit handler from `$80:CA14 + X`. Repository search finds the `JMP ($CA14,X)` at `$80:9D3B` in `recomp/program/usa.asm`, but no table definition or contents in the available pinned source/listing. The palette harnesses pass native handler addresses directly and therefore cannot establish script opcode IDs. Documented `$80:B7A6/$80:B7B4/$80:B7C2` opcode bytes and authored reachability as unknown; no opcode number was inferred. This is a source inventory pass, no code or test behavior changed.
+
 ## 2027-01-02 — Verify text palette-word state commands
 
 Added `text_palette_word_test.c` for `$80:B7A6` add, `$80:B7B4` subtract and `$80:B7C2` set. It passes 879,616 cases: all 256 selectors crossed with six boundary current words and six boundary operands for all three commands; all 65,536 operand words for add and subtract against four current words; and all 65,536 set payloads at five selectors. Checks cover selector shift/index, 16-bit wrap, selected CGRAM word only, DP `$73` update, three-byte cursor advance and CPU/stack return. Arithmetic uses decimal mode clear, matching the test CPU setup. These are source/synthetic results; authored script operands and original palette bytes remain unknown. Focused strict-warning compile/run and full aggregate pass: 294 direct + 13 dedicated + 1 resource smoke = 308 C programs.
