@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Follow-up probe for the `$83:8B6A` object-tile copier attempted a synthetic 2×2 rectangle. The harness observed writes into the first destination row again on the second row pass; the observation is not yet attributable to the test bus/CPU setup or to the reconstructed path. The failing probe was discarded, so the committed harness remains the passing 1×2 case and aggregate remains 260 C programs. Next: inspect CPU width/DP assumptions and the multiply-register emulation, then either produce a valid multi-row fixture or record a source-level limitation. No ROM/runtime evidence was added.
+
+## Current continuation — 2027-01-01
+
 Traced the local `$8E copy_block` candidate beyond operand parsing: the handler stores source position and byte-valued width/height, enters the shared object-region updater, then calls the actual `$83:8B6A` object-tile copier. Added `field_copy_object_tile_rectangle_test.c` for a synthetic 1×2 rectangle. It verifies horizontal two-byte tile stride, source-to-destination bits excluding the preserved `$3000` priority bits, an adjacent sentinel, and CPU DB/stack return. The complete strict-warning aggregate passes 251 direct + 8 dedicated + 1 resource-codec smoke program (260 total). Multi-row behavior and the command's own operand reader remain source-traced, with authored values and ROM output unverified.
 
 ## Current continuation — 2027-01-01
