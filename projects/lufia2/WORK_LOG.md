@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify board-game payout-step arithmetic
+
+Added `board_game_payout_step_test.c` to call the actual `Lufia2BoardGameCreditPayoutStep` source routine. Six strict-warning cases check 24-bit addition, carry into the high byte, the `$98` threshold with `$967F` low-word cap, preservation of a higher balance byte, and byte wrap at `$FFFFFF + 1`. The fixture also checks the actual child target/site/frame and caller stack/CPU widths. Focused test and complete aggregate pass: 271 direct + 13 dedicated + 1 resource-codec smoke program (285 C programs). These synthetic source checks do not establish authored payout data or retail parity.
+
 ## 2027-01-01 — Recheck host INI and reset paths
 
 Reran the focused host-persistence fixtures: the Lufia INI reader/default creator passed 70 checks, the INI writer passed 7, the production `ResetConsole` integration passed 9, and the generic config round-trip/parser semantics runner passed 37. The parser and reset failure diagnostics were emitted by intentional negative fixtures. These tests use synthetic files/snapshots and do not exercise a live desktop or a game ROM. Updated the reset coverage and host-config report's parser-check count.

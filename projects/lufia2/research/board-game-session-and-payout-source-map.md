@@ -51,6 +51,8 @@ The results module includes a stake-selection path that limits available stake, 
 
 `Lufia2BoardGamePayCompletedLines` presents the result and credits payout in steps, starting from a payout-step state of 10000 and reducing that step when the remaining amount is smaller. `Lufia2BoardGameCreditPayoutStep` adds the step to the low balance word, propagates carry into the next byte, and clamps to `$00967F` when the high byte is at least `$98` and the low-word comparison requires the clamp. This records the source arithmetic and cap branch; it does not validate currency parity against the ROM.
 
+`tools/board_game_payout_step_test.c` calls the actual `Lufia2BoardGameCreditPayoutStep` with a synthetic returned child. Six strict-warning cases verify ordinary addition, low-word carry, the `$98` high-byte gate, values below/above the `$967F` low-word cap, preservation of the high balance byte during clamping, and full 24-bit carry wrap from `$FFFFFF + 1` to zero. It also checks the child target/site/frame, PB/DB, stack, and width state. The wrap is the source's byte-sized increment behavior; this is not evidence that an authored gameplay state reaches that value. No authored stake/payout data or retail parity is established.
+
 ## Hypotheses and unknowns
 
 - Board-game naming in this C layer does not by itself establish the exact on-screen name or rules.

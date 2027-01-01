@@ -2,7 +2,11 @@
 
 ## Current validation — 2027-01-01
 
-Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The complete strict-warning aggregate also passes (270 direct harnesses, 13 dedicated runners, one codec smoke program; 284 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+Re-ran the focused host-persistence fixtures: Lufia INI reader/default creation **70 passed**, INI writer **7 passed**, `ResetConsole` with production snapshot loader/serializers **9 passed**, and generic config round-trip plus parser semantics **37 passed**. Expected diagnostics came from intentional negative fixtures (invalid values, missing file, unavailable reset snapshot); all commands exited successfully. These are synthetic/source-level checks, not a live desktop reset or ROM-backed run. The latest full strict-warning aggregate also passes (271 direct harnesses, 13 dedicated runners, one codec smoke program; 285 C programs total), and the cached `Lufia2Recomp` host target builds successfully.
+
+## Current continuation — 2027-01-01
+
+Added `board_game_payout_step_test.c` for the actual `Lufia2BoardGameCreditPayoutStep` source routine. Six strict-warning cases check ordinary addition, low-word carry into the high byte, the `$98` threshold and `$967F` low-word cap, preservation of a higher balance byte, and 24-bit carry wrap. The fixture verifies the real child target/site/frame and caller stack/CPU widths. This confirms source arithmetic only; it does not establish payout-table values, player-facing rules, or ROM parity. The complete aggregate passes 271 direct + 13 dedicated + 1 resource-codec smoke program (285 C programs).
 
 ## Current continuation — 2027-01-01
 
