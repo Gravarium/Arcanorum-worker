@@ -116,13 +116,21 @@ int main(void) {
     driver.repeat_command = 0xc1u;
     driver.repeat_arguments = 0xd2e3u;
     memset(hardware_state.cpu_ports, 0, sizeof hardware_state.cpu_ports);
-    hardware_state.tempo_reads_remaining = 15u;
+    memset(hardware_state.spc_ports, 0, sizeof hardware_state.spc_ports);
+    hardware_state.tempo_reads_remaining = 7u;
     Lufia2SpcDriverStart(&driver, aram, &hardware);
     failures |= !Check(driver.step_count == 3u && driver.counter == 0u &&
                        driver.substep == 0u && driver.cursor == 0u &&
                        driver.effect_pointer == 0u && driver.effect_id == 0u &&
                        driver.repeat_command == 0u && driver.repeat_arguments == 0u,
                        "driver restart clears stale command/transfer state and queues startup");
+    Lufia2SpcDriverRun(&driver);
+    failures |= !Check(driver.wait == LUFIA2_SPC_WAIT_STARTUP_TIMER &&
+                       driver.step_count == 3u && driver.substep == 1u &&
+                       driver.counter == 8u && hardware_state.spc_ports[0] == 0u &&
+                       hardware_state.spc_ports[1] == 0u,
+                       "restart preserves DSP-reset progress when tempo timer stalls");
+    hardware_state.tempo_reads_remaining = 8u;
     Lufia2SpcDriverRun(&driver);
     failures |= !Check(driver.wait == LUFIA2_SPC_WAIT_STARTUP_SIGNAL &&
                        driver.step_count == 2u &&
