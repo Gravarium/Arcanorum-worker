@@ -16,25 +16,48 @@ enum {
     SPECIAL_ENCOUNTERS = 0x8609e1u,
     ENCOUNTER_KIND = 0x7ff8a0u,
     ENCOUNTER_ENABLED = 0x7ff8a3u,
-    ENCOUNTER_GROUP = 0x7ff8a4u,
-    DP_ENCOUNTER_CHOICE = 0x02u
+    ENCOUNTER_GROUP = 0x7ff8a4u
 };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    uint8_t multiplier_a;
+    uint8_t multiplier_b;
+    uint16_t product;
+} Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
-    uint16_t random_choice;
+    uint16_t raw_random;
     uint16_t total_weight;
     uint8_t tile_class;
-    unsigned calls;
+    unsigned random_calls;
+    unsigned multiply_calls;
+    unsigned random_helper_calls;
+    unsigned tile_calls;
+    unsigned handoff_calls;
     uint8_t bad;
 } ChildState;
 
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[address & 0x00ffffffu];
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    switch (address & 0xffffu) {
+    case SNES_RDMPYL: return (uint8_t)bus->product;
+    case SNES_RDMPYL + 1u: return (uint8_t)(bus->product >> 8);
+    default: return bus->bytes[address];
+    }
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+    Bus *bus = context;
+    address &= 0x00ffffffu;
+    switch (address & 0xffffu) {
+    case SNES_WRMPYA: bus->multiplier_a = value; break;
+    case SNES_WRMPYB:
+        bus->multiplier_b = value;
+        bus->product = (uint16_t)((uint16_t)bus->multiplier_a * value);
+        break;
+    default: bus->bytes[address] = value; break;
+    }
 }
 
 static void SetWeights(Bus *bus, const uint8_t weights[5]) {
@@ -58,20 +81,37 @@ static uint8_t ExpectedGroup(const uint8_t weights[5], uint16_t choice) {
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildState *child = context;
-    if (child->calls == 0u) {
-        if (target != 0x869e3bu || site != 0x869d37u || frame_size != 3u ||
-            cpu->accumulator_is_8_bit || cpu->accumulator != child->total_weight)
+    if (target == 0x869e3bu && site == 0x869d37u) {
+        if (frame_size != 3u || cpu->accumulator_is_8_bit ||
+            cpu->accumulator != child->total_weight ||
+            child->random_helper_calls != 0u)
             child->bad = 1u;
-        cpu->accumulator = child->random_choice;
-        cpu->accumulator_is_8_bit = 0u;
+        ++child->random_helper_calls;
+        const Lufia2ExecutionResult scaled = Lufia2WorldMapRandomScaledWord(
+            child->memory, cpu, Child, child);
+        if (scaled.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
+        SimulateRtlFrame(child->memory, cpu);
+    } else if (target == 0x8082c7u && frame_size == 3u) {
+        const uint32_t expected_site = child->random_calls == 0u ?
+            0x869e3eu : 0x869e44u;
+        if (site != expected_site || child->random_calls > 1u)
+            child->bad = 1u;
+        cpu->accumulator = child->random_calls == 0u ?
+            (uint8_t)child->raw_random : (uint8_t)(child->raw_random >> 8);
+        ++child->random_calls;
+        cpu->accumulator_is_8_bit = 1u;
         cpu->index_is_8_bit = 0u;
         cpu->decimal = 0u;
-        Write(child->memory->context, DP_ENCOUNTER_CHOICE,
-              (uint8_t)child->random_choice);
-        Write(child->memory->context, DP_ENCOUNTER_CHOICE + 1u,
-              (uint8_t)(child->random_choice >> 8));
         SimulateRtlFrame(child->memory, cpu);
-    } else if (child->calls == 1u) {
+    } else if (target == 0x86a52fu && site == 0x869e4au && frame_size == 2u) {
+        const Lufia2ExecutionResult product = Lufia2WorldMapMultiply16(
+            child->memory, cpu);
+        if (product.flow != LUFIA2_EXECUTION_RETURNED) child->bad = 1u;
+        ++child->multiply_calls;
+        SimulateRtsFrame(child->memory, cpu);
+    } else if (target == 0x869a71u && site == 0x869d6bu && frame_size == 2u) {
+        if (child->tile_calls != 0u) child->bad = 1u;
+        ++child->tile_calls;
         if (target != 0x869a71u || site != 0x869d6bu || frame_size != 2u)
             child->bad = 1u;
         cpu->accumulator = child->tile_class;
@@ -79,16 +119,15 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         cpu->index_is_8_bit = 0u;
         cpu->decimal = 0u;
         SimulateRtsFrame(child->memory, cpu);
-    } else if (child->calls == 2u) {
-        if (target != 0x869dd6u || site != 0x869d88u || frame_size != 2u)
+    } else if (target == 0x869dd6u && site == 0x869d88u && frame_size == 2u) {
+        ++child->handoff_calls;
+        if (child->handoff_calls != 1u || child->tile_calls != 1u)
             child->bad = 1u;
-        ++child->calls;
         return 0u;
     } else {
         child->bad = 1u;
         return 0u;
     }
-    ++child->calls;
     return child->bad ? 0u : 1u;
 }
 
@@ -106,7 +145,15 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     bus->bytes[TILE_Y] = 0u;
     bus->bytes[TILE_Y + 1u] = 0u;
     bus->bytes[SPECIAL_ENCOUNTERS] = 0u;
-    ChildState child = {memory, choice, total, tile_class, 0u, 0u};
+    const uint16_t raw = choice == 0u ? 0u :
+        (uint16_t)(((uint32_t)choice * 0x10000u + total - 1u) / total);
+    const uint16_t scaled = (uint16_t)(((uint32_t)raw * total) >> 16);
+    if (scaled != choice) return 0;
+    ChildState child = {memory, raw, total, tile_class,
+                        0u, 0u, 0u, 0u, 0u, 0u};
+    bus->multiplier_a = 0u;
+    bus->multiplier_b = 0u;
+    bus->product = 0u;
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x86u;
     cpu.data_bank = 0x86u;
@@ -119,7 +166,9 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     const uint8_t expected_group = ExpectedGroup(weights, choice);
     const uint8_t expected_kind = tile_class == 0x10u ? 0u : 4u;
     const int ok = result.flow == LUFIA2_EXECUTION_CHILD_UNWOUND &&
-        result.pc == 0x869d88u && child.calls == 3u && !child.bad &&
+        result.pc == 0x869d88u && child.random_helper_calls == 1u &&
+        child.random_calls == 2u && child.multiply_calls == 1u &&
+        child.tile_calls == 1u && child.handoff_calls == 1u && !child.bad &&
         bus->bytes[ENCOUNTER_GROUP] == expected_group &&
         bus->bytes[ENCOUNTER_KIND] == expected_kind &&
         bus->bytes[ENCOUNTER_ENABLED] == 1u &&
@@ -129,7 +178,9 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
         fprintf(stderr,
             "weight total=%u choice=%u class=$%02X: flow=%u pc=$%06X calls=%u group=$%02X expected=$%02X kind=%u/%u bad=%u\n",
             total, choice, tile_class, (unsigned)result.flow,
-            (unsigned)result.pc, child.calls, bus->bytes[ENCOUNTER_GROUP],
+            (unsigned)result.pc, child.random_helper_calls + child.random_calls +
+            child.multiply_calls + child.tile_calls + child.handoff_calls,
+            bus->bytes[ENCOUNTER_GROUP],
             expected_group, bus->bytes[ENCOUNTER_KIND], expected_kind,
             child.bad);
     }
@@ -137,7 +188,7 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
 }
 
 int main(void) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     const uint8_t sparse[5] = {2u, 0u, 3u, 1u, 0u};

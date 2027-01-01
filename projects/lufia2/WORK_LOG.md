@@ -3367,3 +3367,8 @@ Added `tools/world_map_region_weight_empty_test.c` with all 65,536 byte-valued t
 ## 2027-01-01 — Trace weighted encounter boundary behavior
 
 Added `tools/world_map_region_weighted_choice_test.c` with 18 synthetic weight/choice cases across sparse rows, zero prefixes, cumulative boundaries and five `$FF` weights (16-bit total 1275). It confirms the actual loop decrements cumulative sum before comparing: zero cumulative prefix wraps to `$FFFF` and selects the first row under the unsigned compare. Both `$10`/other tile-class kind writes are checked; encounter handoff is deliberately unwound before battle. Whether authored rows use zero prefixes remains unknown.
+
+
+## 2027-01-01 — Exercise world weighted choice through actual scaled RNG helper
+
+Expanded `tools/world_map_region_weighted_choice_test.c` so `$86:9D37` dispatches the actual `$86:9E3B` scaled-word helper, which in turn calls actual `$86:A52F` 16×16 multiplication. The fixture models the SNES 8×8 multiplier registers and supplies controlled raw RNG bytes; all 18 requested selector values are reproduced by the real helper composition. Strict-warning focused compile/run passes. This strengthens the synthetic arithmetic path only; the RNG algorithm is controlled and authored weights remain unavailable.
