@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Field party-slot capacity clarification: reconciled the roster report with the actual text add/remove path and actor rebuild. The fifth scene-party ID byte is not a fixed terminator: add scans/fills slots 0–4, full-list add overwrites slot 0, and the actor rebuild scans all five positions for nonnegative IDs. This is source support for five field actor entries versus four menu/battle entries, not proof that normal authored scenes populate five. Existing integration and actor-rebuild fixtures cover these source boundaries; the roster report now states this without the conflicting terminator claim.
+
+## Current continuation — 2027-01-01
+
 Capsule reward-loop integration: added `battle_capsule_reward_loop_test.c` around actual `Lufia2BattleResults`. Four fixtures cover active reward, the 9,999,999 clamp, inactive `$0A7F=$FF`, and downed status. Controlled `$82:CD83` child returns validate repeated parent-loop sequencing (two carry-clear presentations, then carry-set exit), one post-loop learn attempt, and one remainder line. Focused test and complete aggregate pass; aggregate is 239 direct + 7 dedicated + 1 resource smoke (247 total). Child threshold/stat internals and retail data remain outside this integration fixture.
 
 ## Current continuation — 2027-01-01
