@@ -3586,3 +3586,7 @@ Added `tools/ancient_cave_tile_offset_test.c` around the actual `$83:9CD6`, `$83
 ## Ancient Cave unvisited-cell search
 
 Added `tools/ancient_cave_find_cell_test.c` around actual `$83:9D23`. It passes all 241 singleton target indexes `$00..$F0`, descending ordinal selection, high-bit marked-cell exclusion, the `$F1..$FF` range exclusion, and ordinal miss behavior (245 cases total). Random ordinal generation and complete generated-floor connectivity remain open. The full strict-warning aggregate passes 229 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (237 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.
+
+## Ancient Cave random cell picker
+
+Added `tools/ancient_cave_pick_cell_test.c` for actual `$83:9D11` composed with the real random-byte and cell-finder paths, and a synthetic Mode 7 multiplier. Four fixtures verify the first/third ranks among three cells, a high-bit-marked cell followed by residual-rank retry (which selects the first eligible cell on scan two), and empty eligible-set carry-clear. Every case consumes exactly one RNG byte. The retries do not establish arbitrary occupancy behavior or generated-floor distributions. The full strict-warning aggregate passes 230 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (238 total); the configured `Lufia2Recomp` target builds. These checks use synthetic conditions and do not establish retail ROM parity.

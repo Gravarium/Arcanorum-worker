@@ -123,6 +123,8 @@ The three tile-offset entry points use the shared 16-bit expression `((row << sh
 
 `$83:9D23` searches room-grid indexes from `$F0` down to `$00` and accepts only bytes that are nonzero with bit 7 clear. DP `$54` is a one-based ordinal, decremented only for eligible cells; a match returns its X index with carry set, and exhaustion returns X=`$FFFF` with carry clear. `tools/ancient_cave_find_cell_test.c` checks all 241 searchable indexes as singleton targets plus three descending-order picks, a high-bit-marked candidate skip, exclusion of `$F1..$FF`, and an ordinal miss (245 cases total). This confirms the helper's search order/domain under synthetic grids; the random ordinal producer and complete generated-floor connectivity remain open.
 
+`$83:9D11` selects an ordinal by scaling one game-RNG byte to `[0, occupiedCount)`, then adding one and calling the finder. If the first reverse scan exhausts available cells, the residual ordinal is retained for a second scan. `tools/ancient_cave_pick_cell_test.c` runs four actual-source fixtures with a modeled SNES multiplier: raw draws 0 and `$FF` choose the first and third of three occupied cells; when the third ordinal is requested with one marked cell, the residual rank wraps on the second scan to the first eligible cell; with no eligible cells, both scans miss and carry remains clear. Each case confirms exactly one RNG index advance. This does not establish behavior for every possible marked/occupied ratio or complete generated floors.
+
 At floor value `$63` (99), the top-level generator returns early after setting field destination `($0B,$2E)`, destination parameter `$40`, and map ID `$F1`. It does not execute the ordinary floor-generation pipeline for that invocation.
 
 ## Evidence limit
