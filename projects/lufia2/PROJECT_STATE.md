@@ -14,6 +14,8 @@ Added `battle_party_turn_count_boundary_test.c` around the actual `Lufia2BattleQ
 
 Joined the party-count source chain: new-game/default record initialization copies one count byte and four IDs from `$85:B2A1` into menu WRAM; battle setup copies that count to `$153C`. The active-menu add/remove routines cap at four, reject duplicates, and prevent removing the final member. Exact default table bytes and any save/restore or computed writers remain unjoined, so a positive initialized count is not proven against the original data.
 
+Closed the save-side count producer/consumer join: the serializer stores party slots `$0A7B..$0A7F` but not `$0A7A`; restore copies four IDs back, runs the real party-pointer rebuild, then recounts IDs with bit 7 clear into `$0A7A`. Updated `save_state_restore_recovery_test.c` so its saved payload, not a synthetic child write, supplies IDs `[0,$FF,1,$FF]`; the actual restore route still passes and the resulting count is 2. Empty/corrupt saved-slot reachability and the default table value remain unknown.
+
 ## Current continuation — 2027-01-01
 
 Mapped field scene-graphics resource selection in `field_scene_graphics.c`: normal map and Cave scene-list paths, tileset/palette selectors, auxiliary tables, staging/VRAM destinations and pointer/header staging. The new harness calls the actual static `IndexSceneRecords`; count 1 writes one record and terminator, while count 0 wraps its 8-bit do-while counter through 256 records and reaches beyond the 128-slot staging span. The focused test and full 264-program C aggregate pass. This is synthetic/source evidence; authored table values and use of a zero count remain unknown. See [the report](research/field-scene-graphics-resource-routing.md).

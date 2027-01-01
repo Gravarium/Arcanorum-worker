@@ -203,10 +203,6 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         ++trace->restore_threshold_calls;
         (void)Lufia2PartyExperienceForLevel(trace->memory, cpu);
     } else if (target == 0x81f789u) {
-        Write((void *)trace->memory->context, 0x7e0a7bu, 0u);
-        Write((void *)trace->memory->context, 0x7e0a7cu, 0xffu);
-        Write((void *)trace->memory->context, 0x7e0a7du, 1u);
-        Write((void *)trace->memory->context, 0x7e0a7eu, 0xffu);
         (void)Lufia2PartyPointersFar(trace->memory, cpu);
     } else if (target == 0x82994eu) {
         if (trace->initializing_defaults) {
@@ -324,6 +320,9 @@ static int RunCase(int mismatch, int checksum_valid, uint8_t capsule_context) {
     Write16(&bus, 0x7e0badu + 0x25u, 0xa0a0u);
     Write16(&bus, 0x7e0c6bu + 0x25u, 0xb0b0u);
     Write(&bus, 0x7e3bcdu, capsule_context); /* second header span writes byte 5 to $0A7F */
+    static const uint8_t saved_party_ids[4] = {0u, 0xffu, 1u, 0xffu};
+    for (unsigned slot = 0u; slot < 4u; ++slot)
+        Write(&bus, 0x7e3bc8u + 9u - slot, saved_party_ids[slot]);
     Write(&bus, 0x7ff1a3u, 1u);
     if (mismatch) {
         const uint32_t first_packed_member = 0x7e3dbcu;
