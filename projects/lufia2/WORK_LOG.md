@@ -1,3 +1,7 @@
+## 2027-01-01 — Cover next-scene actor child unwinds
+
+Expanded `text_next_scene_actor_test.c` from two to five cases. It retains both reload-bit routes and now forces an unwind at all three child sites (the one new-slot route and both existing-actor lookups), checking exact PC, call count, and outstanding JSR frame. The focused strict-warning run and full aggregate pass: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs. Actual map reload records and actor values remain unavailable.
+
 ## 2027-01-01 — Correct palette-copy and unwind evidence
 
 Expanded `text_window_mode_test.c` to four cases. Mode `$03` sets the tested `$02` bit (the previous `$05` fixture did not), so the palette route is now actually executed. Based on `OpMoveNext(dst, src)`, the 32-byte transfer is from `$A6:BFE0` to `$00:0500` (WRAM mirror `$7E:0500`). Both child unwind sites now check their exact outstanding frame and state; the second leaves DBR `$00` and Y `$0520` before the native continuation. Full aggregate passes: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.

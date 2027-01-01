@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Expanded `text_next_scene_actor_test.c` to five cases: both reload-bit routes plus a forced unwind at each of its three child sites. The harness verifies exact unwind PC, call count, outstanding frame, and unchanged actor-slot state. Full aggregate passes: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
+
+## Current continuation — 2027-01-01
+
 Corrected and expanded the window-mode test. Mode `$03` exercises the `$02` bit-set branch. The transfer is confirmed from source/helper semantics as `$A6:BFE0` → `$00:0500` (WRAM mirror `$7E:0500`), with `$20` bytes copied. Forced unwinds at both child sites verify frame depth; the later unwind retains DBR `$00` and Y `$0520` before continuation. Full aggregate passes: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
 
 ## Current continuation — 2027-01-01
