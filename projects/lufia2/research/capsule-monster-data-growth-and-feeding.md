@@ -9,6 +9,10 @@ Source inspected at root revision `8c0c315d036ce38f48c18c1c766c78c7082e180b`, in
 - Loading the selected saved record clears a 10-byte working block, copies the saved level, 24-bit experience, and five stored stat bytes, then uses a separate record to calculate displayed/derived stat values.
 - The decomp source separates menu selection, form state, food meter, feeding actions, food descriptions, special-food handling, form graphics/effects, ability flags, experience, stat growth, battle action/turn order, and save packing. These are separate responsibilities rather than one monolithic capsule routine.
 
+### Seven-ID save/load sweep
+
+The standalone `tools/capsule_resume_test.c` now drives the actual `Lufia2CapsuleSavedOffsets`, `Lufia2CapsuleLoadSavedStats`, and `Lufia2CapsuleStoreSavedStats` routines for each ID 0–6. For every synthetic record it checks the `3*ID` 24-bit experience and `5*ID` stat offsets, loaded level/experience/five stat bytes, and stores a distinct replacement level/experience/stat set back to that same record. The harness compiles with strict warnings and passes 328 checks overall. This closes the test fixture's prior single-ID save/load sample; it does not establish authored save bytes, valid IDs from retail data, or compatibility with an exact ROM.
+
 ## Experience and stats
 
 - Capsule experience is stored in 24 bits. The source caps the total at `9,999,999`. The level-threshold routine starts with a 32-bit step of 20, accumulates thresholds, and grows the step using a byte factor table at `$8E:E4CB` and the SNES multiply register model. The level threshold path has a capped-level branch at 98; the menu/level-up code also defines a maximum level of 99. Preserve the exact separate branches before simplifying this into a single cap rule.

@@ -6,6 +6,10 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
+Extended the standalone Capsule resume harness to execute the actual save-offset, load, and store routines for all seven synthetic IDs. Each ID now checks its 24-bit experience/stat offsets, five loaded stat bytes, and independent level/experience/stat write-back. Strict C11 warning build and execution pass 328 assertions total. This closes an ID-coverage gap in the fixture only; table values and retail save compatibility remain unverified without the exact ROM.
+
+## Current continuation — 2027-01-01
+
 Extended the existing production `ResetConsole` integration fixture with two early-return cases: injected temporary SRAM-buffer allocation failure and absent captured power-on snapshot. Both call the actual host reset function, show the “Reset unavailable” overlay, and preserve seeded SRAM. The focused production serializer/loader/reset harness passes 9 checks. These paths are test-local fault injections; the desktop process and actual ROM remain untested.
 
 ## Current continuation — 2027-01-01

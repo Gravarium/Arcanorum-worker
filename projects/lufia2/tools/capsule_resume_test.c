@@ -86,6 +86,55 @@ int main(void) {
     if (bus.bytes[0x7ff1aau + 3u * id] != 0x56u || bus.bytes[0x7ff1aau + 3u * id + 1u] != 0x34u || bus.bytes[0x7ff1aau + 3u * id + 2u] != 0x12u) return fail("saved 24-bit exp", id, bus.bytes[0x7ff1aau + 3u * id], 0x56u);
     for (unsigned i = 0u; i < 5u; ++i) if (bus.bytes[0x7ff180u + 5u * id + i] != 0x30u + i) return fail("saved stat", id, bus.bytes[0x7ff180u + 5u * id + i], 0x30u + i);
     checks += 8u;
+    for (unsigned capsule = 0u; capsule < 7u; ++capsule) {
+        bus.bytes[0x11a3u] = (uint8_t)capsule;
+        if (Lufia2CapsuleSavedOffsets(&memory, &cpu, NULL, NULL).flow != LUFIA2_EXECUTION_RETURNED)
+            return fail("all-id offset flow", capsule, 0u, 1u);
+        const unsigned exp_offset = 3u * capsule;
+        const unsigned stat_offset = 5u * capsule;
+        const uint8_t level = (uint8_t)(31u + capsule);
+        const uint8_t exp[3] = {(uint8_t)(0x20u + capsule), (uint8_t)(0x40u + capsule), (uint8_t)(0x60u + capsule)};
+        uint8_t stats[5];
+        for (unsigned i = 0u; i < 5u; ++i) {
+            stats[i] = (uint8_t)(0x80u + capsule * 5u + i);
+            bus.bytes[0x7ff180u + stat_offset + i] = stats[i];
+        }
+        bus.bytes[0x7ff1a3u + capsule] = level;
+        for (unsigned i = 0u; i < 3u; ++i)
+            bus.bytes[0x7ff1aau + exp_offset + i] = exp[i];
+        Lufia2ExecutionResult all_id_load = Lufia2CapsuleLoadSavedStats(
+            &memory, &cpu, return_child, NULL);
+        if (all_id_load.flow != LUFIA2_EXECUTION_RETURNED)
+            return fail("all-id load flow", capsule, all_id_load.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[0x10edu] != level)
+            return fail("all-id loaded level", capsule, bus.bytes[0x10edu], level);
+        for (unsigned i = 0u; i < 3u; ++i)
+            if (bus.bytes[0x113eu + i] != exp[i])
+                return fail("all-id loaded exp", capsule, bus.bytes[0x113eu + i], exp[i]);
+        for (unsigned i = 0u; i < 5u; ++i)
+            if (bus.bytes[0x10dfu + i] != stats[i])
+                return fail("all-id loaded stat", capsule, bus.bytes[0x10dfu + i], stats[i]);
+        bus.bytes[0x10edu] = (uint8_t)(level + 40u);
+        bus.bytes[0x113eu] = (uint8_t)(0xa0u + capsule);
+        bus.bytes[0x113fu] = (uint8_t)(0xb0u + capsule);
+        bus.bytes[0x1140u] = (uint8_t)(0xc0u + capsule);
+        for (unsigned i = 0u; i < 5u; ++i)
+            bus.bytes[0x10dfu + i] = (uint8_t)(0xd0u + capsule * 5u + i);
+        Lufia2ExecutionResult all_id_store = Lufia2CapsuleStoreSavedStats(
+            &memory, &cpu, return_child, NULL);
+        if (all_id_store.flow != LUFIA2_EXECUTION_RETURNED)
+            return fail("all-id store flow", capsule, all_id_store.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[0x7ff1a3u + capsule] != (uint8_t)(level + 40u))
+            return fail("all-id saved level", capsule, bus.bytes[0x7ff1a3u + capsule], (uint8_t)(level + 40u));
+        if (bus.bytes[0x7ff1aau + exp_offset] != (uint8_t)(0xa0u + capsule) ||
+            bus.bytes[0x7ff1aau + exp_offset + 1u] != (uint8_t)(0xb0u + capsule) ||
+            bus.bytes[0x7ff1aau + exp_offset + 2u] != (uint8_t)(0xc0u + capsule))
+            return fail("all-id saved exp", capsule, bus.bytes[0x7ff1aau + exp_offset], (uint8_t)(0xa0u + capsule));
+        for (unsigned i = 0u; i < 5u; ++i)
+            if (bus.bytes[0x7ff180u + stat_offset + i] != (uint8_t)(0xd0u + capsule * 5u + i))
+                return fail("all-id saved stat", capsule, bus.bytes[0x7ff180u + stat_offset + i], (uint8_t)(0xd0u + capsule * 5u + i));
+        checks += 12u;
+    }
     for (unsigned level = 98u; level <= 255u; level += 157u) {
         bus.bytes[0x10edu] = (uint8_t)level;
         Lufia2ExecutionResult capped = Lufia2CapsuleBuildLevelExperience(&memory, &cpu, return_child, NULL);
