@@ -3602,3 +3602,7 @@ Added `tools/ancient_cave_object_add_test.c` for actual `$83:9A1C`. All twenty v
 ## Ancient Cave nearby-chest probe
 
 Added `tools/ancient_cave_near_chest_test.c` for actual `$83:9A6B` composed with the actual chest-list scan. Seven cases confirm probe order and final coordinates: center, column−1, column+2, row−1, row+2, plus-one exclusion, and empty-list miss. The saved loop/index and stack return are checked. This establishes the source path with synthetic chest rows only; generated floor positions remain unknown.
+
+## Ancient Cave chest placement
+
+Added `tools/ancient_cave_chest_placement_test.c` composing actual `$83:9ABC` with the RNG, cell-position, object-collision, stair, and nearby-chest paths. Six cases cover accepted high/low random-offset endpoints, object and stair collisions, nearby chest rejection, and count-8 early rejection without RNG draws. Synthetic packed cell `$54` maps offsets 2..8 and 4..9 to observed corners `(26,28)` and `(32,33)`. Authored floor rows and real placement distribution remain unknown.
