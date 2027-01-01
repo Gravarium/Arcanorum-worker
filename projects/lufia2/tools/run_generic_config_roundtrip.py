@@ -43,19 +43,22 @@ def main() -> int:
 
     output_dir = build / "generic-config-roundtrip"
     output_dir.mkdir(parents=True, exist_ok=True)
-    output = output_dir / "config_roundtrip_test"
-    command = [
+    compile_base = [
         os.environ.get("CC", "cc"), "-std=gnu11", "-w",
         "-DSDL_MAIN_HANDLED", "-DSNESRECOMP_SDL3=1",
         "-I", str(dependency_root / "runner/src"),
         "-I", str(dependency_root / "runner/src/desktop"),
         "-I", str(sdl_include),
-        str(dependency_test), str(generated_config), str(util_source),
+        str(generated_config), str(util_source),
         f"-L{sdl_build}", f"-Wl,-rpath,{sdl_build}", "-lSDL3",
-        "-o", str(output),
     ]
-    subprocess.run(command, cwd=output_dir, check=True)
-    subprocess.run([str(output)], cwd=output_dir, check=True)
+    local_test = ARCHIVE / "tools" / "generic_config_semantics_test.c"
+    for name, source in (("config_roundtrip_test", dependency_test),
+                         ("generic_config_semantics_test", local_test)):
+        output = output_dir / name
+        command = [*compile_base, str(source), "-o", str(output)]
+        subprocess.run(command, cwd=output_dir, check=True)
+        subprocess.run([str(output)], cwd=output_dir, check=True)
     return 0
 
 

@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise generic host INI conversions
+
+Added `tools/generic_config_semantics_test.c` and extended `run_generic_config_roundtrip.py` to link it against the active generated Lufia parser object and pinned host utility source. The focused run passes 23 checks for numeric clamps/narrowing, malformed numeric input, invalid boolean retention, include/parent assignment order, seeded defaults on a missing file, and preservation of unseeded fields across repeated `ParseConfigFile` calls. Expected diagnostics are emitted for invalid test keys and the missing-file case. The existing dependency roundtrip test also passes. This covers representative generic conversions; not every key/range or injected file error is exercised.
+
 ## 2027-01-01 — Trace the ordinary Capsule FeedItem tier gate
 
 Expanded `capsule_feed_item_tier_gate_test.c` to ten cases using a synthetic 15-word nondecreasing threshold list ending at `$FFFE/$FFFF`. It checks `$FFFD`, `$FFFE`, and `$FFFF` map to tiers 13, 13, and 14 without 16-bit scan wrap, plus minimum/equality/above thresholds, equal-tier acceptance, the `$80` packed-counter gate, nonzero-tier decrease and zero-amount restore, and `$20` form-advance handoff. The caller composes actual `$82:FAD0` quantity subtraction: packed item `$40` at byte offset 6 decreases from quantity 2 to 1 in each case. The full strict-warning aggregate passed **207 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (211 total)** at this point. The source scan has no local bound; this fixture does not prove the authored ROM table terminates.

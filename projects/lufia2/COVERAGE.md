@@ -11,6 +11,8 @@ Latest full strict-warning C validation: **206 direct harnesses + 3 dedicated ha
 
 Host-reset follow-up: `tools/console_reset_test.c` passes eight checks against the actual static `ResetConsole` function included from pinned `main.c`, with stubbed loader and synthetic SRAM. Success and loader-failure routes preserve all SRAM bytes; missing baseline and injected temporary allocation failure skip loading and report unavailable. This does not test the runner's actual snapshot decoder or live reset. The fresh Linux host target also configures, builds, and links cleanly; see [source/build evidence](SOURCE_BASIS.md).
 
+Generic INI follow-up: the pinned dependency roundtrip test passes against the active Lufia generated parser object; a new 23-check local fixture covers representative numeric narrowing/clamping, invalid-value behavior, inline include order, seeded defaults after an absent-file read, and the fact that repeated parsing leaves unseeded fields intact. This does not exhaust every parser key/range or inject filesystem failures. See the [host reset/config report](research/host-settings-console-reset-persistence.md).
+
 SPC boot integration: actual host `Lufia2UploadBootSoundBlocks` and actual SPC `Lufia2SpcBootStep` pass together over synthetic ports. The host sends 12,288 patterned bytes through 96 pages, then a zero-count terminal header; all destination bytes match, the host stack returns to baseline, and the SPC reaches `$5030`. This is not the ROM sound image or a cycle-accurate run.
 
 | System | Status | Current evidence and limit |
