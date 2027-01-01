@@ -2,7 +2,7 @@
 
 ## Exercise actual Lufia snapshot callbacks
 
-Added `lufia_snapshot_extension_test.c` and `run_lufia_snapshot_extension_test.py`, registering the fixture in the aggregate runner. The test compiles actual `lufia2_runtime.c` and calls `Lufia2SaveExecutionState`, `Lufia2LoadExecutionState`, and `Lufia2ApplyExecutionState`. Synthetic service records isolate the runner residue, MSU, native SPC, APU clock, and achievements boundaries; the real runtime's PPU-port and movie-mark serialization/load/apply remain active. Twelve checks cover callback order/consumption, staged then applied PPU latches, movie-mark round-trip, resumed PC, and rejection through `g_fail` when the PPU record version is invalid. The focused callback harness passes all 12 checks; the full aggregate now passes 207 direct + 7 dedicated + 1 codec smoke program (215 total). This does not validate the full real service payloads or live state contents.
+Added `lufia_snapshot_extension_test.c` and `run_lufia_snapshot_extension_test.py`, registering the fixture in the aggregate runner. The test compiles actual `lufia2_runtime.c` and calls `Lufia2SaveExecutionState`, `Lufia2LoadExecutionState`, and `Lufia2ApplyExecutionState`. The real runtime's PPU-port and movie-mark serialization/load/apply remain active, and the real MSU save/load/apply implementation is linked. Synthetic service records isolate runner residue, native SPC, APU clock, and achievements. Nineteen checks cover record order/consumption, the 16-byte MSU record, staged then applied PPU latches, movie-mark round-trip, resumed PC, and `g_fail` refusal on invalid PPU/MSU versions. The focused callback harness passes all 19 checks; the full aggregate now passes 207 direct + 7 dedicated + 1 codec smoke program (215 total). This does not validate the full real service payloads or live state contents.
 
 ## Map Lufia-specific snapshot extension
 
@@ -3361,7 +3361,7 @@ Extended `tools/world_map_region_gate_test.c` from two examples to all 65,536 by
 
 ## 2027-01-01 — Exhaust world-map object index byte IDs
 
-Added `tools/world_map_object_index_test.c` around actual `$86:E709` and `$86:E6F3`. All 256 possible 8-bit IDs are checked against the source-derived `$1469 + ID * $1D` address, including X-vs-DP output placement and return PC, stack, DBR and width postconditions. The focused test now passes 512 checks. The strict-warning focused test passed. This verifies the helper arithmetic only; it does not establish that every ID points to an authored/valid object record.
+Added `tools/world_map_object_index_test.c` around actual `$86:E709` and `$86:E6F3`. All 256 possible 8-bit IDs are checked against the source-derived `$1469 + ID * $1D` address, including X-vs-DP output placement and return PC, stack, DBR and width postconditions. The focused test now passes 519 checks. The strict-warning focused test passed. This verifies the helper arithmetic only; it does not establish that every ID points to an authored/valid object record.
 
 
 ## 2027-01-01 — Exhaust vehicle activation selector byte

@@ -5,6 +5,7 @@
 #include "lufia2_msu_driver.h"
 #include "snes/snes.h"
 #include "snes/ppu.h"
+#include "snes/msu1.h"
 
 Snes *g_snes;
 Ppu *g_ppu;
@@ -13,10 +14,12 @@ bool g_fail;
 static unsigned checks;
 static unsigned failures;
 static unsigned exec_apply_calls;
-static unsigned msu_apply_calls;
+static unsigned msu_write_calls;
 static unsigned apu_clock_apply_calls;
 static unsigned achievement_apply_calls;
 static size_t ppu_chunk_offset;
+static size_t msu_chunk_offset;
+static size_t spc_chunk_offset;
 static uint8_t buffer[4096];
 static size_t buffer_size;
 
@@ -52,6 +55,10 @@ static void TestFunc(SaveLoadInfo *sli, void *data, size_t size) {
       memcpy(&magic, data, sizeof(magic));
       if (magic == 0x4c325050u)
         ppu_chunk_offset = io->position;
+      if (magic == 0x3255534du)
+        msu_chunk_offset = io->position;
+      if (magic == 0x31435053u)
+        spc_chunk_offset = io->position;
     }
     memcpy(io->bytes + io->position, data, size);
     io->position += size;
@@ -77,7 +84,7 @@ static bool TestPeek(SaveLoadInfo *sli, size_t offset, void *data,
 }
 
 /* The harness isolates the top-level Lufia extension order. These service
- * records stand in for the independently tested runner/MSU/SPC/clock/RA APIs. */
+ * records stand in for the independently tested runner/SPC/clock/RA APIs. */
 void RtlSaveExecutionState(SaveLoadInfo *sli) {
   uint32_t value = 0x52544c31u;
   sli->func(sli, &value, sizeof(value));
@@ -89,17 +96,13 @@ bool RtlLoadExecutionState(SaveLoadInfo *sli) {
 }
 void RtlApplyExecutionState(void) { ++exec_apply_calls; }
 
-void Lufia2MsuSaveState(SaveLoadInfo *sli) {
-  uint8_t state[16] = {0x4d, 0x53, 0x55, 0x31};
-  sli->func(sli, state, sizeof(state));
+bool msu1_enabled(void) { return false; }
+uint8_t msu1_read(uint16_t reg) {(void)reg; return 0;}
+void msu1_write(uint16_t reg, uint8_t value) {
+  (void)reg;
+  (void)value;
+  ++msu_write_calls;
 }
-bool Lufia2MsuLoadState(SaveLoadInfo *sli) {
-  uint8_t state[16] = {0};
-  sli->func(sli, state, sizeof(state));
-  return state[0] == 0x4d && state[1] == 0x53 &&
-         state[2] == 0x55 && state[3] == 0x31;
-}
-void Lufia2MsuApplyLoadedState(void) { ++msu_apply_calls; }
 
 void Lufia2SpcNativeSaveState(SaveLoadInfo *sli, const Apu *apu) {
   (void)apu;
@@ -161,10 +164,12 @@ static void ResetState(void) {
   g_ppu = &ppu;
   g_fail = false;
   exec_apply_calls = 0;
-  msu_apply_calls = 0;
+  msu_write_calls = 0;
   apu_clock_apply_calls = 0;
   achievement_apply_calls = 0;
   ppu_chunk_offset = 0;
+  msu_chunk_offset = 0;
+  spc_chunk_offset = 0;
 }
 
 static void SaveExtension(void) {
@@ -176,6 +181,8 @@ static void SaveExtension(void) {
   CHECK(!io.failed && io.position > 200,
         "actual Lufia save callback emits records (failed=%u pos=%zu ppu=%zu)",
         io.failed, io.position, ppu_chunk_offset);
+  CHECK(msu_chunk_offset > 0 && spc_chunk_offset == msu_chunk_offset + 16,
+        "actual MSU serializer emits its fixed 16-byte record");
   buffer_size = io.size;
 }
 
@@ -204,10 +211,10 @@ static void TestLufiaExtensionLoadAndApply(void) {
         "actual movie mark loader restores its 24-byte record");
 
   Lufia2ApplyExecutionState(9);
-  CHECK(!g_fail && exec_apply_calls == 1 && msu_apply_calls == 1 &&
+  CHECK(!g_fail && exec_apply_calls == 1 && msu_write_calls == 1 &&
         apu_clock_apply_calls == 1 && achievement_apply_calls == 1,
-        "valid extension applies (fail=%u exec=%u msu=%u clock=%u ach=%u)",
-        g_fail, exec_apply_calls, msu_apply_calls, apu_clock_apply_calls,
+        "valid extension applies (fail=%u exec=%u MSU-writes=%u clock=%u ach=%u)",
+        g_fail, exec_apply_calls, msu_write_calls, apu_clock_apply_calls,
         achievement_apply_calls);
   CHECK(g_ppu->m7startX == -123 && g_ppu->vramPointer == 0x1357 &&
         g_ppu->vramIncrement == 32 && g_ppu->cgramPointer == 0x24,
@@ -228,22 +235,41 @@ static void TestInvalidPpuStateRefusesResume(void) {
   Lufia2LoadExecutionState(&io.sli, 9);
   CHECK(!io.failed, "invalid PPU version is a game-state validation failure");
   Lufia2ApplyExecutionState(9);
-  CHECK(g_fail && exec_apply_calls == 0 && msu_apply_calls == 0 &&
+  CHECK(g_fail && exec_apply_calls == 0 && msu_write_calls == 0 &&
         apu_clock_apply_calls == 0,
         "invalid PPU state makes actual Lufia apply refuse hybrid resume");
   CHECK(achievement_apply_calls == 0,
         "invalid core extension does not apply achievements progress");
 }
 
+static void TestInvalidMsuStateRefusesResume(void) {
+  ResetState();
+  SaveExtension();
+  uint32_t bad_version = 99;
+  memcpy(buffer + msu_chunk_offset + sizeof(uint32_t),
+         &bad_version, sizeof(bad_version));
+  TestIo io = {.sli = {.func = TestFunc, .peek = TestPeek},
+               .bytes = buffer, .size = buffer_size};
+  Lufia2LoadExecutionState(&io.sli, 9);
+  CHECK(!io.failed, "invalid MSU version is a game-state validation failure");
+  Lufia2ApplyExecutionState(9);
+  CHECK(g_fail && exec_apply_calls == 0 && msu_write_calls == 0 &&
+        apu_clock_apply_calls == 0,
+        "invalid actual MSU state makes Lufia apply refuse hybrid resume");
+  CHECK(achievement_apply_calls == 0,
+        "invalid MSU state does not apply achievements progress");
+}
+
 int main(void) {
   TestLufiaExtensionLoadAndApply();
   TestInvalidPpuStateRefusesResume();
+  TestInvalidMsuStateRefusesResume();
   if (failures) {
     fprintf(stderr, "Lufia snapshot extension checks: %u/%u failed\n",
             failures, checks);
     return 1;
   }
-  printf("Lufia snapshot extension checks: %u passed (actual runtime callback; synthetic service modules)\n",
+  printf("Lufia snapshot extension checks: %u passed (actual runtime/MSU callbacks; remaining service modules synthetic)\n",
          checks);
   return 0;
 }

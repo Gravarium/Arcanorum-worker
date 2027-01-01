@@ -14,6 +14,7 @@ from run_snapshot_decoder_test import DEFAULT_BUILD, ROOT, target_flags
 ARCHIVE = Path(__file__).resolve().parents[1]
 SOURCE = Path(__file__).with_name("lufia_snapshot_extension_test.c")
 RUNTIME = ARCHIVE / "upstream/Lufia2SNESRecomp/src/lufia2_runtime.c"
+MSU_DRIVER = ARCHIVE / "upstream/Lufia2SNESRecomp/src/lufia2_msu_driver.c"
 
 
 def main() -> int:
@@ -29,7 +30,7 @@ def main() -> int:
     command = [os.environ.get("CC", "cc"), "-std=gnu11", "-w",
                "-ffunction-sections", "-fdata-sections",
                *target_flags(build, "src/lufia2_runtime.c.o"),
-               f"-I{runner_src}", str(SOURCE), str(RUNTIME),
+               f"-I{runner_src}", str(SOURCE), str(RUNTIME), str(MSU_DRIVER),
                "-Wl,--gc-sections", "-o", str(output)]
     subprocess.run(command, cwd=ROOT, check=True)
     subprocess.run([str(output)], cwd=ROOT, check=True)
