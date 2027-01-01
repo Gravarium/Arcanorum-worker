@@ -312,6 +312,33 @@ static void TestNativeSpcQueuedAccessRoundTrip(void) {
         "actual native SPC state round-trips queued access and relative due time");
 }
 
+static void TestNativeSpcRejectsInvalidCounts(void) {
+  ResetState();
+  const uint32_t magic = 0x4453324Cu;
+  const uint32_t version = 1;
+  const struct {
+    size_t offset;
+    uint32_t value;
+    const char *name;
+  } cases[] = {
+      {11, 7, "step count above six"},
+      {28, 8193, "queue count above 8192"},
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    uint8_t header[32] = {0};
+    memcpy(header, &magic, sizeof(magic));
+    memcpy(header + 4, &version, sizeof(version));
+    memcpy(header + cases[i].offset, &cases[i].value,
+           cases[i].offset == 11 ? sizeof(uint8_t) : sizeof(uint32_t));
+    TestIo io = {.sli = {.func = TestFunc, .peek = TestPeek},
+                 .bytes = header, .size = sizeof(header)};
+    CHECK(!Lufia2SpcNativeLoadState(&io.sli, g_snes->apu) &&
+          !io.failed && io.position == sizeof(header),
+          "actual native SPC loader rejects %s before reading queue payload",
+          cases[i].name);
+  }
+}
+
 static void TestNativeApuClockRejectsInvalidHeader(void) {
   ResetState();
   SaveExtension();
@@ -338,6 +365,7 @@ int main(void) {
   TestInvalidMsuStateRefusesResume();
   TestNativeApuClockRejectsInvalidHeader();
   TestNativeSpcQueuedAccessRoundTrip();
+  TestNativeSpcRejectsInvalidCounts();
   if (failures) {
     fprintf(stderr, "Lufia snapshot extension checks: %u/%u failed\n",
             failures, checks);
