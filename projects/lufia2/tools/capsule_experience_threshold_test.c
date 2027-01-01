@@ -189,7 +189,7 @@ int main(void) {
     ChildContext child = {&memory};
     const unsigned levels[] = {1u, 2u, 6u, 7u, 8u, 15u, 18u, 19u,
                                20u, 21u, 32u, 64u, 97u, 98u, 99u, 255u};
-    const uint8_t factors[] = {0u, 254u};
+    const uint8_t factors[] = {0u, 1u, 0x7fu, 0xfeu, 0xffu};
     unsigned checks = 0u;
     int failures = 0;
 

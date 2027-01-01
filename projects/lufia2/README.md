@@ -694,11 +694,11 @@ The current run passed all 9,504 assertions.
 
 ## Reproducible Capsule level-threshold checks
 
-`tools/capsule_experience_threshold_test.c` calls the source threshold builder and its step-growth child over a synthetic 24-bit memory bus, then exercises the experience-range and level-up routines. It checks 16 threshold levels, 20 range level/factor combinations, and four level-up branch cases (258 assertions), including the explicit level-98+ cap, 24-bit wrapping, the `$113E/$1141` pair, saved-level/experience/stat transfer on the carry-set path, and level/stack restoration. The fixture factors and WRAM values are synthetic; this validates source arithmetic and branch/dataflow only, not retail thresholds or gameplay.
+`tools/capsule_experience_threshold_test.c` calls the source threshold builder and its step-growth child over a synthetic 24-bit memory bus, then exercises the experience-range and level-up routines. It checks 16 threshold levels under five synthetic growth-factor bytes, 50 range level/factor combinations, and four level-up branch cases (600 assertions), including the explicit level-98+ cap, 24-bit wrapping, the `$113E/$1141` pair, saved-level/experience/stat transfer on the carry-set path, and level/stack restoration. The fixture factors and WRAM values are synthetic; this validates source arithmetic and branch/dataflow only, not retail thresholds or gameplay.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/src projects/lufia2/tools/capsule_experience_threshold_test.c build/lufia2-decomp/liblufia2_decomp.a build/lufia2-decomp/liblufia2_resource_format.a -o build/lufia2-capsule-experience-threshold-test
 build/lufia2-capsule-experience-threshold-test
 ```
 
-The current run passed all 258 assertions. The latest aggregate runner passes 237 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (245 executables total).
+The current focused run passed all 600 assertions. The latest recorded aggregate runner passes 238 direct C test harnesses, 7 dedicated runners, and the resource-codec smoke executable (246 executables total).

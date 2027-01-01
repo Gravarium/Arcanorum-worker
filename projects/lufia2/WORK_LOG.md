@@ -3630,3 +3630,7 @@ Added `tools/ancient_cave_draw_block_test.c` for actual `Lufia2CaveDrawBlock`. A
 ## 2027-01-01 — Confirm Capsule FeedItem X-width call invariant
 
 Reconciled the Capsule feeding report with the source call boundaries. Native listing metadata marks the two direct `$82:C683` callers and `$82:C672` branch path M1X0. The menu dispatcher and Capsule menu source both reject 8-bit X on entry; their child wrappers reject 8-bit X on return, and the Capsule path reaches `$82:C683` through `CapsuleSelectionChild`/`MenuScreenChild`. Updated the report to say the fixture’s 16-bit-X setting is source-supported for the recovered paths. The exact threshold words, authored termination maximum, ROM reachability, and retail runtime behavior remain unknown. Documentation-only change; no tests rerun.
+
+## 2027-01-01 — Exercise Capsule growth-factor wrap boundary
+
+Expanded the Capsule experience threshold fixture factor set to `$00,$01,$7F,$FE,$FF`; the last value makes the source 8-bit `factor + 1` wrap to zero before multiplication. The actual threshold builder, experience-range routine, and level-up/save branches pass 600 strict-warning assertions (80 threshold, 50 range, four branch fixtures). Updated the README, coverage ledger, and Capsule report. Fixture data remains synthetic and does not establish retail growth factors or authored thresholds.

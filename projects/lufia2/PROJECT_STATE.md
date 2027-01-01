@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Capsule experience threshold boundary follow-up: expanded `capsule_experience_threshold_test.c` from fixture factors `$00/$FE` to `$00,$01,$7F,$FE,$FF`. The `$FF` case checks the source’s 8-bit `factor+1` wrap before the hardware-multiplier path. Focused strict-warning run passes 600 assertions (80 threshold, 50 range, four level-up cases). Updated coverage, README, and Capsule report; all ROM table values and retail threshold parity remain unknown.
+
+## Current continuation — 2027-01-01
+
 Capsule FeedItem width invariant: the threshold scan at `$82:C6E0` inherits X width. The native listing metadata marks the mapped entry callers M1X0, and both recovered C call paths enforce 16-bit X at entry and child return (`MenuActionReady`/`MenuActionChild`; `MenuScreenChild` through `CapsuleSelectionChild`). Updated the Capsule report and fixture description to distinguish this source-confirmed invariant from still-missing authored threshold bytes, termination maximum, and runtime validation. No code or tests changed.
 
 ## Current continuation — 2027-01-01
