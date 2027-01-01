@@ -3259,3 +3259,8 @@ Extended the metadata counter to validate source references and summarize the fi
 ## Full PC-port build recheck
 
 Rebuilt the configured Linux Release tree with `cmake --build build/audit-linux-clean-gl --parallel 2`; CMake completed successfully and linked `Lufia2Recomp`. `file` identifies it as an x86-64 ELF, and `ldd` reports no missing shared libraries. `ctest --test-dir build/audit-linux-clean-gl -N` reports zero registered tests, so the existing synthetic harness results remain the available test evidence. No ROM was mounted and no gameplay session was started; this confirms buildability only, not original-ROM parity.
+
+
+## INI and reset harness recheck
+
+Reran `python3 projects/lufia2/tools/run_lufia_ini_reader_harness.py`; all 70 local reader/default-creator checks passed. Reran `python3 projects/lufia2/tools/run_console_reset_test.py`; all eight caller-boundary checks passed (the expected loader-failure log was emitted by its negative fixture). Full Python discovery with `python3 -m unittest discover -s projects/lufia2/tools -p 'test_*.py'` passed all 45 tests. These results exercise synthetic fixtures and the actual local helper/reset bodies; they do not test the generic runner's actual snapshot decoder or a live game session.
