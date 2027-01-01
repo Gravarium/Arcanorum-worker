@@ -33,8 +33,6 @@ static void Set16(Bus *bus, uint32_t address, uint16_t value) {
 static int RunSumCase(Bus *bus, const Lufia2Memory *memory,
                       uint8_t low_byte, uint8_t shared_byte,
                       uint8_t high_byte) {
-    memset(bus->bytes, 0, BUS_SIZE);
-    Set16(bus, DISCARDED_MOTION_READ, 0xbeefu);
     bus->bytes[TERM_LOW] = low_byte;
     bus->bytes[TERM_LOW + 1u] = shared_byte;
     bus->bytes[TERM_HIGH + 1u] = high_byte;
@@ -92,18 +90,27 @@ int main(void) {
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
-    checks += (unsigned)RunSumCase(&bus, &memory, 0x00u, 0x00u, 0x00u);
-    checks += (unsigned)RunSumCase(&bus, &memory, 0x34u, 0x21u, 0x43u);
-    checks += (unsigned)RunSumCase(&bus, &memory, 0xffu, 0xffu, 0xffu);
-    checks += (unsigned)RunSumCase(&bus, &memory, 0xffu, 0xffu, 0x00u);
-    checks += (unsigned)RunSumCase(&bus, &memory, 0x00u, 0x80u, 0x7fu);
+    Set16(&bus, DISCARDED_MOTION_READ, 0xbeefu);
+    for (unsigned shared = 0u; shared < 256u; ++shared) {
+        for (unsigned low = 0u; low < 256u; ++low) {
+            for (unsigned high = 0u; high < 256u; ++high) {
+                if (!RunSumCase(&bus, &memory, (uint8_t)low,
+                                (uint8_t)shared, (uint8_t)high)) {
+                    free(bus.bytes);
+                    return 1;
+                }
+                ++checks;
+            }
+        }
+    }
     checks += (unsigned)RunRememberTile(&bus, &memory);
-    if (checks != 6u) {
-        fprintf(stderr, "world-map motion state checks: %u/6 passed\n", checks);
+    if (checks != 16777217u) {
+        fprintf(stderr, "world-map motion state checks: %u/16777217 passed\n", checks);
         free(bus.bytes);
         return 1;
     }
-    printf("world-map motion state checks: %u passed\n", checks);
+    printf("world-map motion state checks: %u passed (all 256^3 overlapping-byte sums plus tile save)\n",
+           checks);
     free(bus.bytes);
     return 0;
 }

@@ -3269,3 +3269,8 @@ Reran `python3 projects/lufia2/tools/run_lufia_ini_reader_harness.py`; all 70 lo
 ## Arek/Daos scanner regression checks
 
 Added `tools/test_scan_arek_binary_assets.py` with two temporary-fixture tests for supported suffixes, case-insensitive raw ASCII terms, and exclusion of build/Git paths. The pinned checkout scan still covers 22 files / 3,506,133 bytes and finds zero raw `arek`/`arec`/`daos` hits. Full Python `test_*.py` discovery now passes 47 tests. This strengthens scanner reproducibility only; it does not resolve encoded text, numeric trigger references, anonymous art, or the missing exact-ROM/runtime evidence.
+
+
+## Exhaustive world-map motion arithmetic
+
+Expanded `world_map_motion_state_test.c` from five representative term triples to all 16,777,216 values of the overlapping bytes at `$1244..$1246`. Every actual-source call checks the summed 16-bit A result, carry, return PC, width, DBR and stack; the separate tile-position save case still passes. The focused harness and full strict-warning aggregate both pass; the aggregate remains 189 direct C harnesses + 3 dedicated runners + resource-codec smoke (193 programs). Updated the motion report and coverage ledger. This exhausts the helper's synthetic input domain but does not supply authored motion terms or establish their game meaning.

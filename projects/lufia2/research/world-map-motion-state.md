@@ -12,7 +12,7 @@ Source inspected at the pinned root revision `8c0c315d036ce38f48c18c1c766c78c708
 
 ## Synthetic source-execution check
 
-`tools/world_map_motion_state_test.c` calls both actual source functions. Five byte-triple cases check the overlapping 16-bit operands, wrapped sum and carry, including `$FFFF+$FFFF`; one case checks tile X/Y copy destinations. The test also checks return PC, width mode, DBR and stack. Its three input bytes and tile coordinates are synthetic.
+`tools/world_map_motion_state_test.c` calls both actual source functions. It now exhausts every `$00..$FF` triple for the three bytes at `$1244..$1246` (16,777,216 sums), checking the two overlapping 16-bit operands, the low-word result, carry, return PC, width mode, DBR and stack; one additional case checks tile X/Y copy destinations. This proves the local helper's complete byte-domain addition behavior, including every carry boundary. Inputs remain synthetic and do not identify retail motion terms or their higher-level meaning.
 
 ## Evidence limits
 
