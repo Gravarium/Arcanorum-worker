@@ -113,7 +113,7 @@ Cross-reference of every feeding-related table base, the adjacent referenced bas
 | `$8E:E48A` | Amount lookup index is `(selected form - 1) * 4 + floor(food tier / 4)`; next named base is evolution-food at `$8E:E49A`. | A 16-byte region, structurally consistent with four rows of four byte amounts. This identifies shape only, not the values or valid form range. |
 | `$8E:E49A` | Evolution-food lookup uses `selected ID * 2`; next table starts at `$8E:E4A8`. | Seven 16-bit per-ID positions (14 bytes), matching the seven tracked Capsule IDs. |
 | `$8E:E4A8` | Reversion-food lookup also uses `selected ID * 2`; next table starts at `$8E:E4B6`. | Seven 16-bit per-ID positions (14 bytes). |
-| `$8E:E4B6` | Reversion-form lookup uses selected ID as a byte offset; the initial-level table starts at `$8E:E4C4`. | Seven byte positions (7 bytes), matching the seven IDs. |
+| `$8E:E4B6` | Both reversion-form reads load X from the shared `2 * selected ID` index before reading one byte; the initial-level table starts at `$8E:E4C4`. | Seven indexed bytes at offsets `0,2,4,6,8,10,12` occupy a 14-byte span. The intervening bytes are not read by these two source paths. This corrects the earlier seven-byte contiguous-offset inference. |
 | `$8E:E4C4` | Initial level lookup is indexed by Capsule ID; growth factors begin at `$8E:E4CB`. | Seven byte positions (7 bytes). |
 
 These lengths are address/index-layout deductions from named source references and adjacent bases. They are **not** a byte-level ROM extraction; padding/overlap and actual contents still need validation against the exact ROM. In particular, the threshold-list length remains unresolved because its next known base begins at an odd offset relative to its word reads.
@@ -151,6 +151,12 @@ The archived [capsule resume harness](../tools/capsule_resume_test.c) now adds f
 The same harness exercises `Lufia2CapsuleRefreshSelectedForm` for seven selected IDs using synthetic form-state/table bytes. A new state-`$09` fixture confirms the routine uses that byte directly as the index, reads the synthetic byte at `$8E:E48E`, and writes the result to the selected ID's mapped-form slot while leaving the selected/menu field alone. These controlled fixtures establish the source arithmetic only; they do not establish original form-state values or table contents.
 
 The harness also calls `Lufia2CapsuleApplyFoodUnit` with a synthetic child dispatcher. It checks that odd particle-count values apply one staged unit and even values leave the meter/amount untouched, across all seven selected IDs; that a meter at `$1F` increments to `$20`; and that a meter already at `$20` does not rise while the staged amount still decreases. The full harness passes 244 checks with strict compiler warnings. These tests cover the unit helper only, not the integrated menu, amount table, or visual animation flow.
+
+### Special evolution/reversion source-execution fixture
+
+`tools/capsule_special_food_transition_test.c` now calls the actual `$82:CC58` special-food routine with the actual `$82:C482` status-address helper and a controlled child dispatcher. Three fixtures verify: an evolution-food match changes state `$01` to `$09`, sets the selected form to `$05`, and reaches exactly one inventory-removal child; a reversion-food match changes state `$0D` to `$05`, selects the synthetic reversion form, and removes one item; and a mismatch leaves state/form unchanged and does not call inventory removal. The test also checks each child target/site/frame and CPU stack return. All table values and the selected item are synthetic; this validates source control flow, not the authored evolution chart or retail behavior.
+
+This fixture exposed a source-index correction: `$82:CC58` computes `2 * selected ID` once and uses that same X value for the one-byte reversion-form lookup at `$8E:E4B6`. The source therefore addresses entries at even offsets across a 14-byte span ending before `$8E:E4C4`, rather than seven contiguous bytes. Actual bytes and the meaning of the skipped offsets remain unknown pending the exact ROM.
 
 ## Feed-item to meter and form-check sequence
 

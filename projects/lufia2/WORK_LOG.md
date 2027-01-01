@@ -1,5 +1,10 @@
 # Work log
 
+## 2027-01-01 — Exercise Capsule special-food form transitions
+
+Added `capsule_special_food_transition_test.c` for the actual `$82:CC58` special-food routine, composing the actual `$82:C482` status-address child with synthetic table and UI/inventory children. Three fixtures cover evolution, reversion, and a mismatching item; they verify state-byte transitions (`$01→$09`, `$0D→$05`), selected-form output, exactly-once versus no item removal, child target/site/frame order, and stack restoration. The fixture revealed and corrects the report's `$8E:E4B6` indexing: the source indexes its one-byte reversion-form entries at `2*CapsuleID`, yielding seven populated source positions in a 14-byte span. This is a synthetic source check; the original table bytes and retail behavior remain unknown.
+
+
 ## Execute center-layers byte arithmetic
 
 Added `event_center_layers_byte_wrap_test.c`, which executes the actual `$DB9D` center-layers handler with the actual local reader flow and controlled scroll/sprite child returns. Three boundary cases confirm 8-bit modular addition, zero-extended cell inputs, exactly two operand fetches, one scroll setup and one sprite refresh, plus cursor/stack/DBR restoration. This conflicts with the external catalog's “signed offset” description if that means sign-extended 16-bit arithmetic; the local source does not sign-extend. Exact authored inputs and intended edge behavior remain unverified without ROM map data.
