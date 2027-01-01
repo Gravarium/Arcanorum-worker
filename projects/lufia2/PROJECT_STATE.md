@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Cross-checked the copy-mask data against the checked-in USA listing: its explicit `db 11 00 22 00 44 00 88 00` after `$83:8B6A` gives indexed layer masks `$11/$22/$44/$88` at `$83:8C82`. The rectangle harness now runs all three bit-copy modes for all four listing masks (12 combinations) and passes the 2×2 stride/priority checks. Focused strict-warning compile/run passes. The complete strict-warning aggregate passes: 253 direct + 8 dedicated + 1 resource-codec smoke program (262 total). Listing data is not verified against the exact retail ROM.
+
+## Current continuation — 2027-01-01
+
 Expanded `field_copy_object_tile_rectangle_test.c` across all three source modes using synthetic layer masks: full non-priority bits, tile-number mask `$03FF`, and attribute mask `$0C00`. All modes copy across a 2×2 rectangle and preserve the complementary destination bits. Focused strict-warning compile/run passes. Full aggregate rerun is pending. The synthetic mode masks do not identify the retail `$83:8C82` bytes.
 
 ## Current continuation — 2027-01-01

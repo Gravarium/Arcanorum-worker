@@ -9,6 +9,8 @@
 
 enum { BUS_SIZE = 1 << 24, LAYER_BASE = 0x0100u, SECTION_WIDTH = 4u };
 
+static const uint8_t kListingLayerMasks[4] = {0x11u, 0x22u, 0x44u, 0x88u};
+
 typedef struct Bus {
     uint8_t *bytes;
     uint8_t multiply_a;
@@ -56,7 +58,7 @@ static uint16_t Read16(const Bus *bus, uint32_t address) {
 }
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory,
-                   uint8_t flags, uint8_t layer_mask, uint16_t copy_mask,
+                   unsigned selected_layer, uint8_t flags, uint16_t copy_mask,
                    const char *mode_name) {
     memset(bus->bytes, 0, BUS_SIZE);
     /* This long-address read is bank-$00 WRAM mirror ($7E), not bank $7F. */
@@ -68,11 +70,13 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_X, 2u);
     Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_Y, 0u);
     Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_FLAGS, flags);
-    Write16(bus, 0x7f0000u | WRAM_FIELD_LAYER_CELL_BASE, LAYER_BASE);
-    for (unsigned layer = 0u; layer < 4u; ++layer)
+    for (unsigned layer = 0u; layer < 4u; ++layer) {
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(WRAM_FIELD_LAYER_CELL_BASE + layer * 2u), LAYER_BASE);
         Write16(bus, 0x7f0000u |
             (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
-    Write(bus, 0x838c82u, layer_mask);
+        Write(bus, 0x838c82u + layer * 2u, kListingLayerMasks[layer]);
+    }
 
     const uint16_t sources[4] = {0xa123u, 0xb456u, 0xc789u, 0xdabc};
     const uint16_t destinations[4] = {0x5abcu, 0x6defu, 0x7123u, 0x8456u};
@@ -101,8 +105,8 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
         const uint16_t actual = Read16(bus, 0x7f0000u |
             (uint16_t)(LAYER_BASE + destination_offsets[i]));
         if (actual != expected) {
-            fprintf(stderr, "%s rectangle cell %u: got %04X expected %04X\n",
-                mode_name, i, actual, expected);
+            fprintf(stderr, "layer %u %s rectangle cell %u: got %04X expected %04X\n",
+                selected_layer, mode_name, i, actual, expected);
             ok = 0;
         }
     }
@@ -116,12 +120,18 @@ int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u, 0u};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    const int passed =
-        RunCase(&bus, &memory, 0x01u, 0x01u, 0xcfffu, "all-nonpriority") &&
-        RunCase(&bus, &memory, 0x01u, 0x03u, 0x03ffu, "tile-number") &&
-        RunCase(&bus, &memory, 0x10u, 0x30u, 0x0c00u, "attribute");
+    int passed = 1;
+    for (unsigned layer = 0u; layer < 4u && passed; ++layer) {
+        const uint8_t mask = kListingLayerMasks[layer];
+        passed =
+            RunCase(&bus, &memory, layer, mask, 0xcfffu, "all-nonpriority") &&
+            RunCase(&bus, &memory, layer, (uint8_t)(mask & 0x0fu),
+                0x03ffu, "tile-number") &&
+            RunCase(&bus, &memory, layer, (uint8_t)(mask & 0xf0u),
+                0x0c00u, "attribute");
+    }
     free(bus.bytes);
     if (!passed) return 1;
-    puts("object tile copy rectangle: 2x2 stride and all/tile/attribute mask modes passed");
+    puts("object tile copy rectangle: 4 listing masks × 3 modes passed on 2x2 rows");
     return 0;
 }
