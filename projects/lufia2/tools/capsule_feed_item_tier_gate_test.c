@@ -177,10 +177,12 @@ static int RunCase(const Fixture *fixture) {
           fixture->item_counter_gate ? 0x80u : 0u);
     Write16(&bus, 0x7e0000u + ITEM_VALUE, fixture->value);
     Write16(&bus, 0x8ee4acu, 0x44u);
-    Write16(&bus, 0x8ee466u, 100u);
-    Write16(&bus, 0x8ee468u, 200u);
-    Write16(&bus, 0x8ee46au, 300u);
-    Write16(&bus, 0x8ee46cu, 500u);
+    static const uint16_t thresholds[] = {
+        100u, 200u, 300u, 500u, 1000u, 2000u, 4000u, 8000u,
+        12000u, 20000u, 30000u, 40000u, 50000u, 0xfffeu, 0xffffu
+    };
+    for (unsigned i = 0u; i < sizeof(thresholds) / sizeof(thresholds[0]); ++i)
+        Write16(&bus, 0x8ee466u + 2u * i, thresholds[i]);
     if (fixture->initial_tier != 0u && fixture->value < 0x00c8u) {
         const unsigned reduced_tier = fixture->initial_tier - 1u;
         const unsigned amount_index = 4u * (fixture->form - 1u) + (reduced_tier >> 2u);
@@ -223,11 +225,14 @@ int main(void) {
         {200u, 1u, 1u, 1u, 10u, 1u, 1u, 0u, 0u, 1u, 0u},
         {199u, 5u, 2u, 1u, 10u, 4u, 0u, 0u, 0u, 1u, 1u},
         {199u, 5u, 2u, 1u, 10u, 5u, 0u, 0u, 0u, 0u, 0u},
-        {199u, 4u, 2u, 1u, 10u, 3u, 0u, 0u, 0u, 1u, 1u}
+        {199u, 4u, 2u, 1u, 10u, 3u, 0u, 0u, 0u, 1u, 1u},
+        {65533u, 0u, 1u, 1u, 0u, 13u, 1u, 0u, 0u, 1u, 0u},
+        {65534u, 0u, 1u, 1u, 0u, 13u, 1u, 0u, 0u, 1u, 0u},
+        {65535u, 0u, 1u, 1u, 0u, 14u, 1u, 0u, 0u, 1u, 0u}
     };
     for (unsigned i = 0u; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i)
         if (!RunCase(&fixtures[i])) return 1;
-    printf("Capsule FeedItem tier gates: %zu cases passed (minimum/threshold gates, counter gate, nonzero-tier decrement and zero-amount restore, form handoff)\n",
+    printf("Capsule FeedItem tier gates: %zu cases passed (minimum/threshold gates, 16-bit upper bounds, counter gate, nonzero-tier decrement/restore, form handoff)\n",
         sizeof(fixtures) / sizeof(fixtures[0]));
     return 0;
 }

@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Trace the ordinary Capsule FeedItem tier gate
 
-Added `capsule_feed_item_tier_gate_test.c` around actual `$82:C683`, composing actual menu-form gate/status lookup, item classification, form/tier address resolution, and food-meter address resolution with controlled UI/inventory children. Seven fixtures cover the `$C8-1` bypass, exact `$C8`, `$C8+1`, equality with existing tier 1, and nonzero-tier reduction for form 2 at tiers 4/5. A nonzero synthetic amount leaves the tier decremented; zero restores it. The checks also verify item removal, accepted-message route, `$80` packed-counter gate, and exact meter `$20` form-advance handoff. The updated focused strict-warning run passes; refreshed full aggregate passes 207 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (211 total). Authored threshold values, inventory changes, visible feedback, and retail reachability remain unknown.
+Expanded `capsule_feed_item_tier_gate_test.c` to ten cases using a synthetic 15-word nondecreasing threshold list ending at `$FFFE/$FFFF`. It now checks `$FFFD`, `$FFFE`, and `$FFFF` map to tiers 13, 13, and 14 without 16-bit scan wrap, in addition to minimum/equality/above thresholds, equal-tier acceptance, the `$80` packed-counter gate, nonzero-tier decrease and zero-amount restore, and `$20` form-advance handoff. Focused strict-warning compile/run passes, and the refreshed full aggregate passes 207 direct harnesses + 3 dedicated runners + 1 resource-codec smoke program (211 total). The source scan has no local bound; this fixture does not prove the authored ROM table terminates.
 
 ## 2027-01-01 — Integrate ordinary Capsule food animation
 
