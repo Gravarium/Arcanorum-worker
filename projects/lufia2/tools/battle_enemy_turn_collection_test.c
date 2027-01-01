@@ -10,6 +10,8 @@ enum {
     ENEMY_RECORD_BASE = 0x7e3000u,
     ENEMY_RECORD_STRIDE = 0x0100u,
     ENEMY_STATUS = 0x0fu,
+    ENEMY_BASE_PRIORITY = 0x2fu,
+    ENEMY_PRIORITY_BONUS = 0x3du,
     TURN_QUEUE = 0x7e1b8cu,
     RANDOM_TABLE = 0x7e0521u,
     RANDOM_INDEX = 0x7e0559u,
@@ -100,8 +102,45 @@ int main(void) {
     }
     ++checks;
 
+    for (unsigned i = 0u; i < 12u; ++i)
+        bus.bytes[TURN_QUEUE + i] = 0u;
+    bus.bytes[RANDOM_INDEX] = 0u;
+    Write16(&bus, ENEMY_RECORD_BASE + ENEMY_BASE_PRIORITY, 20u);
+    Write16(&bus, ENEMY_RECORD_BASE + ENEMY_PRIORITY_BONUS, 0u);
+    Write16(&bus, ENEMY_RECORD_BASE + 2u * ENEMY_RECORD_STRIDE + ENEMY_BASE_PRIORITY, 40u);
+    Write16(&bus, ENEMY_RECORD_BASE + 2u * ENEMY_RECORD_STRIDE + ENEMY_PRIORITY_BONUS, 0u);
+    Write16(&bus, ENEMY_RECORD_BASE + 4u * ENEMY_RECORD_STRIDE + ENEMY_BASE_PRIORITY, 60u);
+    Write16(&bus, ENEMY_RECORD_BASE + 4u * ENEMY_RECORD_STRIDE + ENEMY_PRIORITY_BONUS, 0u);
+    const Lufia2ExecutionResult ordered = Lufia2BattleQueueEnemyTurns(&memory, &cpu);
+    if (ordered.flow != LUFIA2_EXECUTION_RETURNED || cpu.stack != 0x1ff0u ||
+        cpu.data_bank != 0x7eu || cpu.program_bank != 0x81u) {
+        fprintf(stderr, "priority-order collector did not restore caller state\n");
+        free(bus.bytes);
+        return 1;
+    }
+    ++checks;
+    static const uint8_t ordered_actor[3] = {0x90u, 0x84u, 0x81u};
+    static const uint16_t ordered_priority[3] = {59u, 39u, 19u};
+    for (unsigned entry = 0u; entry < 3u; ++entry) {
+        const uint32_t address = TURN_QUEUE + entry * 3u;
+        if (bus.bytes[address] != ordered_actor[entry] ||
+            Read16(&bus, address + 1u) != ordered_priority[entry]) {
+            fprintf(stderr, "ordered entry %u mismatch: actor=%02x priority=%04x\n",
+                    entry, bus.bytes[address], Read16(&bus, address + 1u));
+            free(bus.bytes);
+            return 1;
+        }
+        ++checks;
+    }
+    if (bus.bytes[TURN_QUEUE + 9u] != 0u || bus.bytes[RANDOM_INDEX] != 18u) {
+        fprintf(stderr, "priority-order terminator or RNG count mismatch\n");
+        free(bus.bytes);
+        return 1;
+    }
+    checks += 2u;
+
     free(bus.bytes);
-    printf("battle enemy turn collection: %u checks passed (six slots, three masked out, stable ties, RNG index)\n",
+    printf("battle enemy turn collection: %u checks passed (six slots, no-turn mask, stable ties, descending priority, RNG index)\n",
            checks);
     return 0;
 }

@@ -2,7 +2,7 @@
 
 ## Current continuation — 2027-01-01
 
-Enemy turn scheduling follow-up: added a six-check synthetic integration for the actual `Lufia2BattleQueueEnemyTurns` collector. With three of six slots masked by `$2C`, it queues actors `$81/$84/$90` in source slot order at equal priority, leaves the next record as the terminator, advances RNG index by 18, and restores caller PC/DBR/stack. The focused strict-warning build and run pass. The refreshed aggregate passes 238 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (246 total). This confirms scheduling eligibility and RNG consumption for the controlled fixture; it does not identify selected enemy actions or AI policy, which still depend on absent authored records/scripts.
+Enemy turn scheduling follow-up: the actual `Lufia2BattleQueueEnemyTurns` collector now has 12 grouped synthetic checks. With three of six slots masked by `$2C`, it queues actors `$81/$84/$90` at equal priority; with base priorities 20/40/60 and zero RNG bytes, it stores 19/39/59 and queues `$90/$84/$81` in descending order. Both runs check the terminator, 18 draws, and caller-state restoration. The focused strict-warning build/run passes; the refreshed aggregate remains 238 direct harnesses, 7 dedicated runners, and one resource-codec smoke program (246 total). This verifies scheduling only; it does not identify enemy action choice or AI policy.
 
 ## Current continuation — 2027-01-01
 
