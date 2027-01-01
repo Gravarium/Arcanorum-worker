@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Connected caller flag semantics to the tile copier. The text rectangle wrapper defaults flags to `$33`, which matches listing masks `$11/$22` for full copies and leaves `$44/$88` unselected; its upload variant replaces that byte from the script. Added an actual copier test with separate synthetic layer bases for the `$33` selection. Full aggregate is running; retail scripts and ROM remain unverified.
+
+## Current continuation — 2027-01-01
+
 Added a listing-assembled census for direct calls to `$83:8B6A`. The checked-in USA listing contains 11 direct callsites (6 in bank `$80`, 5 in bank `$83`); source return-address contracts map them to three scene-render paths, three event/object-region paths, and five field animation/object paths. The focused two-test run passes. This improves static caller coverage only; it does not prove runtime reachability or retail-ROM identity.
 
 ## Current continuation — 2027-01-01

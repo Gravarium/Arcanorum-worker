@@ -116,6 +116,67 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
     return ok;
 }
 
+static int RunSceneDefaultFlags(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    Write(bus, WRAM_FIELD_SECTION_WIDTH, SECTION_WIDTH);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_WIDTH, 2u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_HEIGHT, 2u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_X, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_Y, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_X, 2u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_Y, 0u);
+    /* ReadObjectRectangle writes this default before the scene-tile calls. */
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_FLAGS, 0x33u);
+
+    const uint16_t source_offsets[4] = {0u, 2u, 8u, 10u};
+    const uint16_t destination_offsets[4] = {4u, 6u, 12u, 14u};
+    for (unsigned layer = 0u; layer < 4u; ++layer) {
+        const uint16_t base = (uint16_t)(LAYER_BASE + layer * 0x40u);
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(WRAM_FIELD_LAYER_CELL_BASE + layer * 2u), base);
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
+        Write(bus, 0x838c82u + layer * 2u, kListingLayerMasks[layer]);
+        for (unsigned i = 0u; i < 4u; ++i) {
+            const uint16_t source = (uint16_t)(0xa123u + layer * 0x111u + i);
+            const uint16_t destination = (uint16_t)(0x5abcu + layer * 0x111u + i);
+            Write16(bus, 0x7f0000u | (uint16_t)(base + source_offsets[i]), source);
+            Write16(bus, 0x7f0000u | (uint16_t)(base + destination_offsets[i]),
+                destination);
+        }
+    }
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7eu;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.stack = 0x1ff0u;
+    const Lufia2ExecutionResult result = Lufia2FieldCopyObjectTiles(memory, &cpu);
+    int ok = result.flow == LUFIA2_EXECUTION_RETURNED && result.pc == 0x838c81u &&
+        cpu.data_bank == 0x7eu && cpu.stack == 0x1ff0u;
+    for (unsigned layer = 0u; layer < 4u; ++layer) {
+        const uint16_t base = (uint16_t)(LAYER_BASE + layer * 0x40u);
+        for (unsigned i = 0u; i < 4u; ++i) {
+            const uint16_t source = (uint16_t)(0xa123u + layer * 0x111u + i);
+            const uint16_t destination = (uint16_t)(0x5abcu + layer * 0x111u + i);
+            const uint16_t expected = layer < 2u
+                ? (uint16_t)((destination & 0x3000u) | (source & 0xcfffu))
+                : destination;
+            const uint16_t actual = Read16(bus, 0x7f0000u |
+                (uint16_t)(base + destination_offsets[i]));
+            if (actual != expected) {
+                fprintf(stderr, "scene flags layer %u cell %u: got %04X expected %04X\n",
+                    layer, i, actual, expected);
+                ok = 0;
+            }
+        }
+    }
+    if (!ok) fprintf(stderr, "scene flags flow=%u pc=%06X DB=%02X S=%04X\n",
+        (unsigned)result.flow, result.pc, cpu.data_bank, cpu.stack);
+    return ok;
+}
+
 int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u, 0u};
     if (!bus.bytes) return 2;
@@ -130,8 +191,9 @@ int main(void) {
             RunCase(&bus, &memory, layer, (uint8_t)(mask & 0xf0u),
                 0x0c00u, "attribute");
     }
+    if (passed) passed = RunSceneDefaultFlags(&bus, &memory);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("object tile copy rectangle: 4 listing masks × 3 modes passed on 2x2 rows");
+    puts("object tile copy rectangle: 12 mask/mode cases plus scene flags $33 passed");
     return 0;
 }
