@@ -97,9 +97,21 @@ def main() -> int:
             if target not in function_by_address
             or function_by_address[target].get("status") != "verified"
         ]
+        wrong_width = [
+            (target, function_by_address[target].get("entry_mx", "missing"))
+            for target in targets
+            if target in function_by_address
+            and function_by_address[target].get("entry_mx") != "M1X0"
+        ]
+        exit_contracts = sorted({
+            function_by_address[target].get("exit_mx", "missing")
+            for target in targets if target in function_by_address
+        })
         print(
             f"{label}: {len(pairs)} literal call sites, {len(targets)} unique targets, "
-            f"{len(targets) - len(unverified)} verified source functions"
+            f"{len(targets) - len(unverified)} verified source functions, "
+            f"{len(targets) - len(wrong_width)} M1X0 entry contracts, "
+            f"exit metadata {','.join(exit_contracts)}"
         )
         for address in targets:
             key = address[:2] + ":" + address[2:]
@@ -110,7 +122,12 @@ def main() -> int:
                 if function
                 else "MISSING FUNCTION METADATA"
             )
-            print(f"  ${key} {bridge}; {source}")
+            widths = (
+                f"M/X {function.get('entry_mx')}->{function.get('exit_mx')}"
+                if function
+                else "M/X metadata missing"
+            )
+            print(f"  ${key} {bridge}; {source}; {widths}")
         if missing:
             failed = True
             print("  missing binding targets: " + ", ".join(missing), file=sys.stderr)
@@ -118,6 +135,10 @@ def main() -> int:
             failed = True
             print("  missing or unverified function metadata: " + ", ".join(unverified),
                   file=sys.stderr)
+        if wrong_width:
+            failed = True
+            details = ", ".join(f"{address} ({entry})" for address, entry in wrong_width)
+            print("unexpected M/X entry contracts: " + details, file=sys.stderr)
     assignments, tcd_operations = direct_page_inventory()
     print(f"direct-page assignments in library source: {len(assignments)}")
     for assignment in assignments:
