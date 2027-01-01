@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Connected the conditional-object event service test to the actual `$80:D0BA` region updater. Its six ordinary/extended condition-selector fixtures now use bounded synthetic region/tile/attribute data, preserve the selector's chosen coordinate/size pair, and require actual attribute writes before returning through `$80:CC35`. Action/region header children remain controlled returns, so authored header data and render parity are still unverified. Focused strict C11 test passes 6 cases; full aggregate passes 244 direct C harnesses + 7 dedicated runners + 1 smoke program (252 total).
+
+## Current continuation — 2027-01-01
+
 The event object-region updater now has a third strict C fixture with a real overlapping active pending slot. Synthetic header-list and pending-tile data drive the actual `$80:D0BA` caller through mark, remove, tile/attribute updates, restore and pending placement; the test reaches `$80:D111` and verifies the slot mark bit `$01` is cleared. The focused test passes 3 cases, and the aggregate passes 244 direct C harnesses + 7 dedicated runners + 1 resource-codec smoke (252 programs). This remains synthetic source-path evidence; no retail ROM data or rendered parity is established.
 
 ## Current continuation — 2027-01-01

@@ -3703,6 +3703,10 @@ The full strict-warning aggregate passed with the matched-object chest harness: 
 
 Extended `event_chest_matched_object_service_test.c` to cover ordinary and extended condition selectors with flag-set and flag-clear outcomes. The source resolver adds 32 to the event-flag byte index for the extended selector; all four synthetic cases pass, confirming both coordinate-pair choices across both flag banks. Updated the report, coverage ledger, and README (including correction of its stale aggregate total).
 
+Replaced the final `$80:D0BA` child stub in `event_chest_matched_object_service_test.c` with the actual `Lufia2FieldUpdateEventObjectRegion` routine. The six existing condition-selector fixtures now carry bounded synthetic region sizes and section/tile/attribute data; each reaches `$80:D111` and records actual attribute writes while preserving the selected pair and service-boundary CPU state. The `$83:87A3/$83:8874` header children remain controlled returns, so this closes the updater integration only, not authored-header parity.
+
+Focused strict C11 execution passes all 6 conditional-object cases, and the full synthetic aggregate passes 244 direct harnesses + 7 dedicated runners + 1 resource-codec smoke (252 C programs total).
+
 Reconciled the host INI/reset report summary with its later test sections. The “unknown” and “remaining verification” sections now distinguish existing synthetic INI writer, snapshot decoder, production serializer, and stubbed ResetConsole fault cases from still-missing live desktop/user-file coverage and full reset-plus-production-serializer integration. No new runtime behavior is claimed.
 
 Validated the full `Lufia2Recomp` target with `cmake --build build/audit-linux-runtime-gl --target Lufia2Recomp --parallel 2`. The configured Release/Ninja tree completed successfully; its `src/main.c` object and executable timestamps are newer than the existing working-tree source modification, so this target includes that source revision. This is compile/link evidence only; the executable was not launched and no ROM-backed runtime test was performed.

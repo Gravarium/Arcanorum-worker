@@ -442,3 +442,5 @@ Refreshed strict-warning aggregate: 123 C harnesses plus resource-codec smoke (1
 Refreshed strict-warning aggregate: 124 C harnesses plus resource-codec smoke (125 C programs total).
 
 Latest aggregate: 244 direct C harnesses, 7 dedicated runners, and 1 resource-codec smoke program pass (252 C programs total). The object-region update fixture now also verifies its save/restore pair after the real `$02` attribute-refresh route; this remains synthetic source validation without ROM or emulator runtime evidence.
+
+The conditional-object service's six selector fixtures now invoke the actual `$80:D0BA` update path after choosing their coordinate/size pair. Bounded synthetic region, tile, multiplier and attribute inputs let each case return through `$80:D111` and confirm attribute writes. Action/region-header children are still controlled returns; authored list/header values and rendered pixel parity remain unverified.

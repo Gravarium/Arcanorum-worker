@@ -17,7 +17,12 @@ enum {
     EVENT_RECORD = 0x7ef000u,
 };
 
-typedef struct TestBus { uint8_t *bytes; } TestBus;
+typedef struct TestBus {
+    uint8_t *bytes;
+    uint8_t multiply_a;
+    uint16_t product;
+    unsigned attribute_writes;
+} TestBus;
 typedef struct Trace {
     const Lufia2Memory *memory;
     uint32_t targets[8];
@@ -39,11 +44,22 @@ static uint32_t Canonical(uint32_t address) {
 }
 
 static uint8_t Read(void *context, uint32_t address) {
-    return ((TestBus *)context)->bytes[Canonical(address)];
+    TestBus *bus = context;
+    address = Canonical(address);
+    if (address == 0x004216u) return (uint8_t)bus->product;
+    if (address == 0x004217u) return (uint8_t)(bus->product >> 8u);
+    return bus->bytes[address];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((TestBus *)context)->bytes[Canonical(address)] = value;
+    TestBus *bus = context;
+    address = Canonical(address);
+    if (address == 0x004202u) bus->multiply_a = value;
+    else if (address == 0x004203u)
+        bus->product = (uint16_t)((uint16_t)bus->multiply_a * value);
+    if (address >= 0x7e4000u && address < 0x7e6000u)
+        ++bus->attribute_writes;
+    bus->bytes[address] = value;
 }
 
 static void Put16(TestBus *bus, uint32_t address, uint16_t value) {
@@ -96,6 +112,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         trace->width = Get16((const TestBus *)trace->memory->context,
                              WRAM_FIELD_OBJECT_WIDTH);
         trace->flags = Read(trace->memory->context, WRAM_FIELD_OBJECT_FLAGS);
+        const Lufia2ExecutionResult update =
+            Lufia2FieldUpdateEventObjectRegion(trace->memory, cpu);
+        if (update.flow != LUFIA2_EXECUTION_RETURNED ||
+            update.pc != 0x80d111u) {
+            trace->bad = 1u;
+            return 0u;
+        }
         SimulateRtsFrame(trace->memory, cpu);
         return 1u;
     }
@@ -107,7 +130,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 
 static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
                    uint16_t expected_x, uint16_t expected_width) {
-    TestBus bus = {(uint8_t *)calloc(BUS_SIZE, 1u)};
+    TestBus bus = {.bytes = (uint8_t *)calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Trace trace = {&memory, {0u}, 0u, 0u, 0u, 0u, 0u, 0u};
@@ -137,10 +160,19 @@ static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
         bus.bytes[target + 2u] = 0x44u;
     }
     bus.bytes[EVENT_RECORD + 0x11u] = 0xa5u;
-    Put16(&bus, EVENT_RECORD + 0x12u, 0x1234u);
-    Put16(&bus, EVENT_RECORD + 0x14u, 0x5678u);
-    Put16(&bus, EVENT_RECORD + 0x16u, 0x9abcu);
-    Put16(&bus, EVENT_RECORD + 0x18u, 0xdef0u);
+    Put16(&bus, EVENT_RECORD + 0x12u, 0x0210u);
+    Put16(&bus, EVENT_RECORD + 0x14u, 0x0101u);
+    Put16(&bus, EVENT_RECORD + 0x16u, 0x0310u);
+    Put16(&bus, EVENT_RECORD + 0x18u, 0x0101u);
+    bus.bytes[WRAM_FIELD_PENDING_OBJECT_X] = 2u;
+    bus.bytes[WRAM_FIELD_PENDING_OBJECT_Y] = 3u;
+    Put16(&bus, WRAM_FIELD_SECTION_WIDTH, 32u);
+    Put16(&bus, WRAM_FIELD_LAYER_CELL_BASE, 0u);
+    Put16(&bus, WRAM_FIELD_METATILE_ATTRIBUTE_BASE, 0x5000u);
+    bus.bytes[0x7f00c4u] = 0u;
+    bus.bytes[0x7f00c5u] = 5u;
+    bus.bytes[0x7f5100u] = 8u;
+    bus.bytes[0x7e4062u] = 0xffu;
 
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x80u;
@@ -159,6 +191,7 @@ static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
         result.pc == 0x80cc35u && cpu.resume_pc == 0x80cc35u &&
         trace.calls == 6u && trace.updates == 1u && !trace.bad &&
         trace.source_x == expected_x && trace.width == expected_width &&
+        bus.attribute_writes != 0u &&
         trace.flags == 0xa5u && Read(&bus, WRAM_FIELD_SELECTED_OBJECT_RECORD_ID) == 13u &&
         Read(&bus, WRAM_FIELD_OBJECT_CONDITION_EXTENDED) == extended &&
         cpu.y == SCRIPT_CURSOR + 1u && cpu.stack == 0x1ff0u &&
@@ -176,14 +209,14 @@ static int RunCase(uint8_t extended, uint8_t set_flag, uint8_t prefix_records,
 }
 
 int main(void) {
-    const int regular_set = RunCase(0u, 1u, 0u, 0x1234u, 0x5678u);
-    const int regular_clear = RunCase(0u, 0u, 0u, 0x9abcu, 0xdef0u);
-    const int extended_set = RunCase(1u, 1u, 0u, 0x1234u, 0x5678u);
-    const int extended_clear = RunCase(1u, 0u, 0u, 0x9abcu, 0xdef0u);
-    const int offset_hit = RunCase(0u, 1u, 2u, 0x1234u, 0x5678u);
-    const int stride_hit = RunCase(1u, 0u, 2u, 0x9abcu, 0xdef0u);
+    const int regular_set = RunCase(0u, 1u, 0u, 0x0210u, 0x0101u);
+    const int regular_clear = RunCase(0u, 0u, 0u, 0x0310u, 0x0101u);
+    const int extended_set = RunCase(1u, 1u, 0u, 0x0210u, 0x0101u);
+    const int extended_clear = RunCase(1u, 0u, 0u, 0x0310u, 0x0101u);
+    const int offset_hit = RunCase(0u, 1u, 2u, 0x0210u, 0x0101u);
+    const int stride_hit = RunCase(1u, 0u, 2u, 0x0310u, 0x0101u);
     if (!regular_set || !regular_clear || !extended_set || !extended_clear ||
         !offset_hit || !stride_hit) return 1;
-    puts("event chest matched-object service: 6 passed (flag banks, coordinate pairs, offset and stride scan, child order, state restore)");
+    puts("event chest matched-object service: 6 passed (ordinary/extended flag banks, coordinate pairs, offset scan, actual region update and attribute writes, child/state restore)");
     return 0;
 }
