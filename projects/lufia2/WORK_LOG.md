@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Exercise the pinned in-memory snapshot decoder
+
+Added `snapshot_decoder_test.c` and `run_snapshot_decoder_test.py`. The harness compiles the pinned runner `common_rtl.c` itself and calls the actual `RtlLoadSnapshotFromMemory` and `MemorySli`; it stubs `snes_saveload` to emit three synthetic four-byte chunks and uses a synthetic Lufia extension callback. Nineteen assertions cover null/short/bad/unsupported/minimum-version headers, whole-request chunk copies, sticky error behavior, earlier-chunk partial mutation, skipped later/extra/post-load callbacks after core truncation, truncated extension handling, and complete-load post-callback order. The full strict-warning aggregate passes 207 direct harnesses + 5 dedicated runners + 1 codec smoke program (213 total), including the new test. This executes the runner loader, but not the production SNES serializer or real ROM snapshot bytes; no gameplay/reset runtime was run.
+
 ## 2027-01-01 — Inject INI writer output failures
 
 Expanded the pinned launcher INI writer harness from five to seven checks. The harness wraps the implementation's `fopen`/`fclose` calls, injects an output-open failure, and supplies a buffered cookie stream whose write callback returns ENOSPC; the cookie confirms `fclose` also fails. In both cases `launcher_ini_kv_write` returns to its caller without a status because its API is `void`. The focused strict-warning harness passes. Updated the host settings report, coverage ledger, and project state. This confirms the helper's error-reporting limitation under controlled libc fixtures; atomicity, crash safety, and live desktop fault behavior remain untested.
