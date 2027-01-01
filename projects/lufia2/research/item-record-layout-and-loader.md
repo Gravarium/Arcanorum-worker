@@ -17,7 +17,7 @@ This report documents the source-level item record reader and the field offsets 
 
 No ROM-backed extraction was available for this pass; all facts below describe the pinned decoder and consumers.
 
-[`tools/item_record_loader_test.c`](../tools/item_record_loader_test.c) exercises `$81:F1C5` using synthetic pointer/name/record data and an explicit low-WRAM bank mirror. Its 84 checks cover the name, direct bytes, mask-to-slot expansion, sparse positions, little-endian word order, and repeated-load behavior when optional upper slots are inactive. It does not validate authored ROM values.
+[`tools/item_record_loader_test.c`](../tools/item_record_loader_test.c) exercises `$81:F1C5` using synthetic pointer/name/record data and an explicit low-WRAM bank mirror. Its 84 checks cover the name, direct bytes, mask-to-slot expansion, sparse positions, little-endian word order, and repeated-load behavior when optional upper slots are inactive. It does not validate authored ROM values. `tools/item_record_id_sweep_test.c` additionally executes the actual loader for every masked item ID `$000..$1FF`, with distinct synthetic pointer entries, per-ID 12-byte names, and record payloads. All 512 cases verify the 9 direct bytes, zero-mask optional region, trimmed name/terminator, decoded record pointer, and CPU/DBR/stack/width restoration. It validates the ID-index and name-stride mechanics only; item names, pointer values, and records remain synthetic.
 
 ## Confirmed decoder structure
 

@@ -3396,3 +3396,8 @@ Expanded the actual `$85:B452` Battle VM `$2C` spell-action fixtures with exact-
 ## 2027-01-01 — Exercise every spell-record pointer ID
 
 Added `tools/spell_record_loader_test.c` for actual `$81:F414` (`Lufia2LoadSpellRecord`). Across all 256 spell-ID byte values, synthetic relative pointer entries resolve into bank `$95`; each fixture verifies the 8-byte prefix, zero terminator, 11-byte suffix, untouched trailing guard, DBR/stack restoration, and caller widths. The memory bus models low-WRAM mirrors for the loader's DBR `$95` absolute scratch accesses. Synthetic table/record bytes only; no authored spell catalogue is claimed.
+
+
+## 2027-01-01 — Sweep all masked item-record IDs
+
+Added `tools/item_record_id_sweep_test.c` for actual `$81:F1C5` (`Lufia2LoadItemRecord`). It covers all 512 masked item IDs `$000..$1FF` with distinct synthetic pointer entries and name rows. Each case checks record-pointer resolution, nine copied direct bytes, zero-mask optional fields, 12-byte name/space trimming and terminator, plus CPU/DBR/stack/width restoration. Strict-warning focused test passes; authored table data remains unavailable.
