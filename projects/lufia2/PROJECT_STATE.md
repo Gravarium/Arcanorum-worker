@@ -6,6 +6,10 @@ Refreshed the cached host build with `cmake --build build/audit-linux-runtime-gl
 
 ## Current continuation — 2027-01-01
 
+Extended `party_equipment_modifier_test.c` to execute the actual auto-equip score preparation routine across 65,536 synthetic input tuples. The two output words match 16-bit `+$22` and quarter-scaled `+$24/$22` formulas, including word wrap. The combined strict C11 harness passes 196,672 checks. The user-facing names of the score words and the `$82:BB66` table bytes remain unknown without authored data.
+
+## Current continuation — 2027-01-01
+
 Extended the SPC startup handshake harness to restart the same driver after startup. It seeds stale command/transfer state, calls the real `Lufia2SpcDriverStart`, then stalls the DSP-reset timer after seven of fifteen ticks and resumes with the remaining eight. The focused strict C11 harness passes 9 checks, confirming state reset, retained progress, and completion through the `$AB/$CD` handshake. This is a synthetic timing model; hardware timing and original SPC bytes remain unverified.
 
 ## Current continuation — 2027-01-01

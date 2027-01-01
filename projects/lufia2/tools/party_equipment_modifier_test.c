@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "lufia2/party.h"
+#include "lufia2/menu_equipment_commands.h"
 
 enum {
     ADDRESS_MASK = 0x00ffffffu,
@@ -266,6 +267,35 @@ int main(void) {
         if (got != expected_difference)
             return fail("comparison subtract", i, got, expected_difference);
         ++checks;
+    }
+
+    cpu.program_bank = 0x82u;
+    cpu.accumulator_is_8_bit = 0u;
+    cpu.index_is_8_bit = 0u;
+    cpu.decimal = 0u;
+    for (unsigned i = 0u; i < 65536u; ++i) {
+        const uint16_t primary_base = (uint16_t)i;
+        const uint16_t secondary_base = (uint16_t)(i * 257u + 0x55aau);
+        const uint16_t primary_bonus = (uint16_t)(i * 977u + 0x1234u);
+        const uint16_t secondary_bonus = (uint16_t)(0xffffu - i);
+        write_u16(&bus, ITEM_RECORD + 0x1eu, primary_base);
+        write_u16(&bus, ITEM_RECORD + 0x20u, secondary_base);
+        write_u16(&bus, ITEM_RECORD + 0x22u, primary_bonus);
+        write_u16(&bus, ITEM_RECORD + 0x24u, secondary_bonus);
+        result = Lufia2MenuWeightEquipmentStats(&memory, &cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82bb90u)
+            return fail("strongest score flow", i, result.pc, 0x82bb90u);
+        ++checks;
+        const uint16_t primary_score = read_u16(&bus, ITEM_RECORD + 0x1eu);
+        const uint16_t secondary_score = read_u16(&bus, ITEM_RECORD + 0x20u);
+        const uint16_t expected_primary = (uint16_t)(primary_base + primary_bonus);
+        const uint16_t expected_secondary = (uint16_t)(secondary_base +
+            (secondary_bonus >> 2u) + (primary_bonus >> 2u));
+        if (primary_score != expected_primary)
+            return fail("strongest primary score", i, primary_score, expected_primary);
+        if (secondary_score != expected_secondary)
+            return fail("strongest secondary score", i, secondary_score, expected_secondary);
+        checks += 2u;
     }
 
     printf("party equipment modifier test: %u checks passed\n", checks);

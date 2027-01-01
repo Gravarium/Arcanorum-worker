@@ -76,6 +76,8 @@ Confirmed source sequence:
 5. At the selected 16-bit word offset, the candidate score is compared against the current best. If current best is greater than or equal to candidate, the candidate is rejected; therefore equal scores keep the earlier row. A strictly larger candidate replaces the stored best score and candidate row. This arithmetic and tie rule are source-reconstructed; no authored item values or gameplay result are confirmed.
 6. After candidate scanning, each nonempty best row is applied through `$82:F925`; the member's stats are recalculated once after the slot loop.
 
+The score-preparation child `$82:BB6E` is now covered by `party_equipment_modifier_test.c`: 65,536 synthetic input tuples check score word 0 as 16-bit `word[$1E] + word[$22]` and score word 1 as 16-bit `word[$20] + floor(word[$24]/4) + floor(word[$22]/4)`, with the exact order and wrapping. This confirms the two score calculations but still does not label them as user-facing stats or validate the table at `$82:BB66`.
+
 The source thus proves weighted comparisons and stable first-candidate tie handling for the implemented comparison step. It does not prove which human-readable stats the score words represent, all eligibility rules hidden in the slot/list helpers, or the exact values stored in the pointer table without ROM-backed bytes.
 
 ## State transition sketch
