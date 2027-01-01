@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Classified `$81:F7ED` `Lufia2PartyStatGrowth` as a real exceptional LLE boundary rather than a normal-path decode gap. Its BRK site `$81:F87E` is the target of the listing branch for a limited gain of at least five; the C routine returns a boundary with that resume PC. The existing strict-warning `party_stat_growth_limits_test.c` passes 24 checks, including four-point normal return at `$81:F87D` and five-point handoff at `$81:F87E`. Authored reachability and retail bytes remain unverified. Added this classification to [native coverage inventory](research/native-coverage-inventory.md).
+
+## Current continuation — 2027-01-01
+
 Mapped both `$83:8D42` layer-scroll LLE variants to the same width-sensitive site at `$83:8DAE`: it is the high byte of listing instruction `ADC #$0080` at `$83:8DAC` when M=16, but appears as BRK if decoded at M=8. The source’s scaled path returns through X-prepare M1X0, scale M1X0→M0X0, Y-prepare M0X0→M1X0, and final scale M1X0→M0X0 before that ADC. This supports the M16 operand interpretation for the mapped normal path, not all child/caller routes or retail bytes. Added the crosswalk to [native coverage inventory](research/native-coverage-inventory.md); no CFG or behavior change.
 
 ## Current continuation — 2027-01-01

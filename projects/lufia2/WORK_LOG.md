@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Classify stat-growth BRK boundary
+
+Joined `$81:F7ED`'s listing branch to `$81:F87E` with the source's cap-limited gain boundary. The existing strict-warning harness passes 24 checks: the four-point case returns normally, and the five-point case yields to the BRK continuation. Authored record reachability and exact retail bytes remain open; no production logic changed.
+
 ## 2027-01-01 — Trace layer-scroll width poison site
 
 Compared the two `$83:8D42` LLE variants with its scroll/scale child metadata and source sequence. Both report the BRK at `$83:8DAE`, which is the immediate high byte of `ADC #$0080`; source helper exits lead back to M16 before that operation on the scaled path. Logged the bounded normal-path proof while retaining unverified child/caller and retail-ROM cases. No test or CFG change was made.
