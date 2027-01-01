@@ -52,10 +52,13 @@ static int RunCase(TestBus *bus, const Lufia2Memory *memory,
                    unsigned flag,
                    int flag_set) {
     const uint32_t script = ((uint32_t)SCRIPT_BANK << 16) | SCRIPT_START;
-    const unsigned flag_byte = flag >> 3;
-    const uint8_t mask = (uint8_t)(1u << (flag & 7u));
+    const unsigned resolved_flag = operand >= 0xfbu && flag >= 0xc0u && flag <= 0xdfu
+        ? flag - 0xc0u : flag;
+    const unsigned flag_byte = resolved_flag >> 3;
+    const uint8_t mask = (uint8_t)(1u << (resolved_flag & 7u));
     const int should_goto = opcode == 0x01u ? flag_set : !flag_set;
     memset(bus->bytes + EVENT_FLAGS, 0, 32u);
+    memset(bus->bytes + 0x7fd15cu, 0, 40u);
     bus->bytes[script] = 0u;
     bus->bytes[script + 1u] = 0u;
     bus->bytes[script + 2u] = 0u;
@@ -122,14 +125,13 @@ int main(void) {
         }
     }
     for (unsigned selector = 0xfbu; selector <= 0xffu; ++selector) {
-        for (unsigned sample = 0u; sample < 2u; ++sample) {
-            const unsigned flag = sample == 0u ? 7u : 250u;
+        for (unsigned flag = 0u; flag < 256u; ++flag) {
             for (unsigned set = 0u; set < 2u; ++set) {
                 if (!RunCase(&bus, &memory, 0x01u, HANDLER_GOTO_IF_FLAG,
                              (uint8_t)selector, flag, (int)set) ||
                     !RunCase(&bus, &memory, 0x0cu, HANDLER_GOTO_IF_NOT_FLAG,
                              (uint8_t)selector, flag, (int)set)) {
-                    fprintf(stderr, "FAIL variable flag goto: selector=%u flag=%u state=%u\n",
+                    fprintf(stderr, "FAIL variable flag goto: selector=%u value=%u state=%u\n",
                             selector, flag, set);
                     free(bus.bytes);
                     return 1;
@@ -138,7 +140,7 @@ int main(void) {
             }
         }
     }
-    printf("event $01/$0C flag-goto checks: %u passed (literal $00-$FA; $FB-$FF selector branches)\n", checks);
+    printf("event $01/$0C flag-goto checks: %u passed (literal $00-$FA; all byte values for $FB-$FF)\n", checks);
     free(bus.bytes);
     return 0;
 }
