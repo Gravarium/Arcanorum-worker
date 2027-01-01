@@ -118,10 +118,21 @@ int main(void) {
     checks += (unsigned)run_case("map F0 reload flag", 0xf0u, 0u, 0x02u,
                                  0xffu, 0x00u, 0u, 0u, 0u, 0xf0u,
                                  2u, 0x02u);
-    if (checks != 6u) {
-        fprintf(stderr, "area transition modes: %u/6 passed\n", checks);
+    for (unsigned mode = 0u; mode < 16u; ++mode) {
+        char label[32];
+        const unsigned expected_calls = mode == 1u ? 3u : mode == 7u ? 1u : 0u;
+        const uint32_t target = mode == 1u ? 0x83ab4fu :
+                                mode == 7u ? 0x83b82fu : 0u;
+        const uint8_t first_a = mode == 1u || mode == 7u ? (uint8_t)mode : 0u;
+        (void)snprintf(label, sizeof(label), "mode-nibble-%X", mode);
+        checks += (unsigned)run_case(label, 4u, 0u, (uint8_t)mode, 0xffu,
+                                     0u, expected_calls, target, first_a,
+                                     4u, 6u, (uint8_t)mode);
+    }
+    if (checks != 22u) {
+        fprintf(stderr, "area transition modes: %u/22 passed\n", checks);
         return 1;
     }
-    puts("area-transition mode checks: 6 passed (normal, dynamic nibble, map override, sound gate, mode-7 child, map-$F0 reload)");
+    puts("area-transition mode checks: 22 passed (six targeted cases plus all 16 parameter low nibbles)");
     return 0;
 }

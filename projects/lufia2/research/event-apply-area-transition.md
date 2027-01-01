@@ -48,14 +48,18 @@ The event handler saves the direct-page actor-slot value before lookup/transitio
 
 `tools/map_area_transition_mode_test.c` executes the actual local `$83:B76E`
 transition-preparation body with synthetic map/header records and a child
-callback. Six cases confirm ordinary parameter/map propagation, the `$F` high
-nibble substitution, map-override reload flags, the gated mode-0 deferred
-sound call, the mode-7 menu-selection child, and the map-$F0 reload-flag
-special case. It checks the first child target/A, destination X/Y/map/params,
-reload flags, field transition flag, and stack/DBR return state. These fixtures
-test local mode arithmetic and dispatch; they do not execute the `$80:BFAA`
-record search, establish authored exit keys/records, or verify scene/transition
-continuations against ROM data.
+callback. Six targeted cases confirm ordinary parameter/map propagation, the
+`$F` high-nibble substitution, map-override reload flags, the gated mode-0
+deferred-sound call, the mode-7 menu-selection child, and the map-$F0
+reload-flag special case. A further 16-case matrix covers every low nibble of
+the destination parameter: mode 1 calls the actor-offset, facing-command, and
+draw-flag children in order; mode 7 calls the menu-selection child; modes 2–6
+and 8–15 make no child call; mode 0's child remains gated by field flag `$08`
+and a nonzero destination map. The matrix also checks staged destination and
+reload state. The harness passes 22 checks total. These fixtures test local
+mode arithmetic and dispatch; they do not execute the `$80:BFAA` record search,
+establish authored exit keys/records, or verify scene/transition continuations
+against ROM data.
 
 `tools/event_area_transition_integration_test.c` additionally composes the
 actual `$80:E50B` event handler, `$80:E8B9` operand reader, `$80:BFAA` header
