@@ -1,5 +1,9 @@
 # Work log
 
+## 2027-01-01 — Trace portrait-stream selector LLE boundary
+
+Joined the `$81:94CA` analyzer poison site at `$81:94EA` to the source routine's exceptional target-byte checks. The C path hands off there for negative bytes and exactly `$04`, while normal tested selectors 0–3 return at `$81:94E9`. Rebuilt and ran the existing strict-warning `battle_effect_selection_test.c`; all 18 checks passed. Other positive selector values, authored selector data, and exact retail bytes remain unverified.
+
 ## 2027-01-01 — Classify compact menu-selection LLE context
 
 Compared `$83:B82F` (`Lufia2FieldRefreshMenuSelection`) across the active manifest, function metadata, C width guard, source caller wrappers, and listing-derived image. The only emitted node is `M1X1`; metadata and the area-transition wrapper specify `M1X0`, while the menu caller has M1X0 metadata but no X-width guard in its C wrapper. `$83:B845` is the listing-derived BRK site. Exact retail bytes and X8 reachability remain open, so the report classifies the evidence without changing CFG or gameplay behavior.

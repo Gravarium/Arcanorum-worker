@@ -2,6 +2,10 @@
 
 ## Current continuation — 2027-01-01
 
+Traced LLE node `$81:94CA` (`Lufia2BattleEffectSelectPortraitStream`) through its C implementation and the checked-in USA listing. The C normal path returns at `$81:94E9`; negative target bytes and the exact value `$04` hand off at `$81:94EA`, matching the listing-derived BRK poison site. The existing focused synthetic harness passes 18 checks across target/party selectors 0–3 plus `$04` and `$80`. Authored selector distribution, other positive selectors and exact retail bytes remain open. Recorded the evidence boundary in [native coverage inventory](research/native-coverage-inventory.md); no game behavior or CFG was changed.
+
+## Current continuation — 2027-01-01
+
 Classified the compact listing-derived LLE variant `$83:B82F` (`Lufia2FieldRefreshMenuSelection`) against its metadata, semantic C width guard, source callers, and generated listing image. The manifest has an M1X1 variant while function metadata and the area-transition caller wrapper specify M1X0; the C routine hands off on X8, and the listing-derived image has BRK at `$83:B845`. The other enumerated source caller is the menu routine, whose metadata entry is M1X0 but whose C wrapper does not guard X width. This is not enough to declare the X8 context unreachable or validate retail bytes, so no analyzer bound or behavior change was applied. Added the evidence boundary to [native coverage inventory](research/native-coverage-inventory.md). No tests or build were needed for this documentation-only pass.
 
 ## Current validation — 2027-01-01
