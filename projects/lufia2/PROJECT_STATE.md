@@ -1,4 +1,9 @@
-## Current continuation — 2027-01-01
+## Current continuation — 2027-01-02
+
+Added `text_glyph_offset_test.c` for `$80:B7EF`: all 65,536 selector/operand pairs pass against a synthetic Mode-7 register model. Selector doubling is 8-bit and loses bit 7; operand scaling is `$40` and the sum is stored as a word. Typing sound clear, cursor advance and CPU/stack return are checked. Full aggregate passes: 293 direct + 13 dedicated + 1 resource smoke = 307 C programs. The register stub is limited to this routine's writes and product read.
+
+Previous continuation: `text_state_noop_test.c` for `$80:B33E` passed 256 CPU-state patterns without changing state or writing memory. Full aggregate: 292 direct + 13 dedicated + 1 resource smoke = 306 C programs.
+
 
 Added `text_state_noop_test.c` for `$80:B33E`: 256 valid CPU-state patterns preserve the full CPU struct and issue no bus writes; an unknown handler is rejected. Full aggregate passes: 292 direct + 13 dedicated + 1 resource smoke = 306 C programs. The configured `audit-linux-runtime-gl` PC-port build completed successfully.
 

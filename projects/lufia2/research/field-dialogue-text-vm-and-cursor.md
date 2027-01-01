@@ -1,5 +1,9 @@
 # Field dialogue text VM and cursor path
 
+### Text-state glyph-offset command
+
+`Lufia2TextExecuteStateCommand` `$80:B7EF` reads two bytes. The first is shifted left once while A is 8-bit and stored in DP `$54`; the second is written to Mode-7 register `$211B`, followed by zero to the same register, then `$40` to `$211C`. The routine reads the low word of the Mode-7 product, adds the stored 8-bit doubled selector with carry clear, and stores the 16-bit sum at `$7E:125D`. It then clears typing-sound state and returns after consuming two bytes. The source-inclusion harness exhausts all 65,536 operand pairs using a synthetic register stub for precisely those writes and the product read. Since the shift is 8-bit, selector bit 7 is discarded. This is source-level arithmetic evidence; the stub is not a hardware timing model, and authored operands/rendered glyph offsets remain unknown.
+
 ### Text-state no-op dispatch
 
 The `$80:B33E` switch case returns handled without reading operands or writing memory. A source-inclusion harness covers all 256 accumulator low-byte values with varied legal CPU flags, DBR, X/Y and stack values; the full CPU-state struct remains unchanged and the bus write count stays zero. An unrecognized handler address returns false. This proves only the checked-in C dispatch contract, not which scripts use the branch.

@@ -1,3 +1,7 @@
+## 2027-01-02 — Exhaust text glyph-offset arithmetic
+
+Added `text_glyph_offset_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:B7EF`. All 65,536 selector/operand pairs pass with a synthetic Mode-7 multiply-register bus: the first operand is doubled in 8-bit A (so selector bit 7 is discarded), the second operand is multiplied by `$40`, and the scaled values are added into the 16-bit glyph offset. The routine clears typing sound and advances the text cursor by two while restoring bank/stack and preserving X. The register model implements only the writes and product read used by this handler; no original hardware trace or ROM visual result is claimed. Focused strict-warning compile/run and full aggregate pass: 293 direct + 13 dedicated + 1 resource smoke = 307 C programs.
+
 ## 2027-01-02 — Verify text state no-op dispatch
 
 Added `text_state_noop_test.c` for actual `Lufia2TextExecuteStateCommand` `$80:B33E`. All 256 accumulator low-byte patterns with varying legal CPU flags, DBR, X/Y and stack values preserve the complete CPU-state struct and produce zero bus writes; an unknown handler is rejected without writes. This is a dispatcher/source contract check and does not establish authored script usage. Focused strict-warning compile/run and full aggregate pass: 292 direct + 13 dedicated + 1 resource smoke = 306 C programs.
