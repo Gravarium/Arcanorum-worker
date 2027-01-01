@@ -1,3 +1,7 @@
+## 2027-01-01 — Verify text window-mode dispatch
+
+Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes verify the bit-2 branch: the clear path makes one selector call; the set path copies 32 bytes from `$00:BFE0` to `$A6:0500`, sets the upload request to `$80`, and makes the second service call. Both check saved window mode, child order/site/frame, Y/DBR/stack restoration. Full aggregate passes: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. The palette source bytes and authored scene mode values are synthetic.
+
 ## 2027-01-01 — Verify scripted scene actor placement
 
 Added `text_place_actor_from_script_test.c` for actual `Lufia2TextPlaceActorFromScript`. Four synthetic actor-ID cases check five ordered children and their exact targets/sites/frames, actor and sprite writes at slot 5, and the 8-bit `actor_id - $4F` result/carry boundary including `$4E/$4F`. Combined with the preceding 41-case free-slot sweep, the full strict-warning aggregate passes: 283 direct + 13 dedicated + 1 codec smoke = 297 C programs. No authored scene records or retail runtime path was available.

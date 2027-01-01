@@ -137,6 +137,8 @@ Position events have a separate caller that enters the same event start routine 
 
 `Lufia2TextPlaceActorFromScript` (`$80:BC98`) issues five child calls in source order: actor-offset preparation `$84:82D5`, two `$80:C0B7` value lookups, then `$80:C01D` and `$80:C1A7`. The first lookup result is stored as the actor ID at `$7E:05FA + slot`; the second is stored in the actor-sprite table `$7E:05D2 + slot`. The source then computes the 8-bit result of `actor_id - $4F` with carry set before the final two child calls. `tools/text_place_actor_from_script_test.c` verifies the ordered call boundaries and synthetic values around `$4F`, including `$4E`, `$4F`, and `$FF`. The lookup meanings and authored values are not identified by these fixtures.
 
+`Lufia2TextSetWindowMode` (`$80:BCBC`) stores the mode byte returned from `$80:C0B7` and tests bit `$02`. When clear, it returns to the text dispatcher without palette upload. When set, it temporarily widens A/X, copies `$20` bytes from `$00:BFE0` to `$A6:0500`, restores 8-bit A, stages DP `$73 = $80`, invokes `$80:BF0B`, then restores the saved DBR and Y. `tools/text_window_mode_test.c` checks both synthetic mode branches, byte-copy result, service calls, and stack/Y/DBR restoration. It does not establish original palette bytes or which scenes use each mode.
+
 ## Next bounded closure
 
 Locate and document one concrete field caller that raises an event request, then join its request key through the scene-record base and target using actual ROM data. This requires the exact ROM or a checked-in extracted data artifact. Until then, do not claim a complete dialogue catalog.

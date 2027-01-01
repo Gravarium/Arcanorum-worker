@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes cover both branches: mode bit 2 clear does not upload the palette; set copies 32 bytes to `$A6:0500`, stages upload `$80`, and calls the second service. Child order/frame, window state, Y, DBR and stack restoration pass. Full aggregate: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. Original palette contents and authored mode values remain data-bound.
+
+## Current continuation — 2027-01-01
+
 Added `text_place_actor_from_script_test.c` for actual `Lufia2TextPlaceActorFromScript`. Four synthetic actor-ID cases verify five ordered child calls, actor/sprite ID storage, the 8-bit subtraction from `$4F` and its carry boundary, and CPU/stack restoration. With the 41-case free-slot sweep, the full aggregate passes: 283 direct + 13 dedicated + 1 codec smoke = 297 C programs. The exact authored actor IDs, scene population and retail route remain unknown.
 
 ## Current continuation — 2027-01-01
