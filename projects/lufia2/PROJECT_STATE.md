@@ -34,6 +34,10 @@ Completed the direct caller join for active Capsule-stat refresh. Every mapped p
 
 ## Current continuation — 2027-01-01
 
+Joined the LLE-only manifest variant `$81:895E` to its verified semantic function metadata, generated bridge binding, C implementation, and seven direct USA-listing callers. It is `Lufia2BattlePlayEffect`, with 301 manifest instructions and 304 AOT-exact demands, yet remains LLE-only for `truncated_call_continuation`. This shows that a manifest LLE classification is not by itself proof that the gameplay behavior lacks a C implementation; the analyzer's truncation reason remains unexplained and the classification was left unchanged. Documented the distinction and evidence in [native coverage inventory](research/native-coverage-inventory.md). No source behavior changed; prior build and test results remain the latest executed validation.
+
+## Current continuation — 2027-01-01
+
 Added a qualitative system-evidence map to [native coverage inventory](research/native-coverage-inventory.md), linking major runtime, field/event, world, battle, progression, item/Cave, Capsule, menu, graphics, and audio areas to their current reports and naming each area's principal data/runtime boundary. Counts are stated separately: 2,307 function metadata entries, 1,552 CFG variants, and 113 Markdown topic reports; none is a whole-game completion percentage. The map is documentation/navigation only and does not change the existing validation results.
 
 ## Current continuation — 2027-01-01
