@@ -1,3 +1,7 @@
+## 2027-01-01 — Correct palette-copy and unwind evidence
+
+Expanded `text_window_mode_test.c` to four cases. Mode `$03` sets the tested `$02` bit (the previous `$05` fixture did not), so the palette route is now actually executed. Based on `OpMoveNext(dst, src)`, the 32-byte transfer is from `$A6:BFE0` to `$00:0500` (WRAM mirror `$7E:0500`). Both child unwind sites now check their exact outstanding frame and state; the second leaves DBR `$00` and Y `$0520` before the native continuation. Full aggregate passes: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
+
 ## 2027-01-01 — Sweep scene-setup entry guards
 
 Added `text_scene_setup_guard_test.c`. Thirty-one actual-source checks cover seven invalid CPU contexts (PB, M/X widths, D, decimal, and both stack bounds) for each of the four scene-setup routines, plus null-child gates for the three child-driven routines. Every case hands off at the source entry address without calling a child. Focused strict-warning compile/run and the full aggregate pass: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs. This validates entry contracts, not authored scene reachability.
@@ -8,7 +12,7 @@ Expanded `text_place_actor_from_script_test.c` from four to nine cases. Each of 
 
 ## 2027-01-01 — Verify text window-mode dispatch
 
-Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes verify the bit-2 branch: the clear path makes one selector call; the set path copies 32 bytes from `$00:BFE0` to `$A6:0500`, sets the upload request to `$80`, and makes the second service call. Both check saved window mode, child order/site/frame, Y/DBR/stack restoration. Full aggregate passes: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. The palette source bytes and authored scene mode values are synthetic.
+Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes verify the bit-2 branch: the clear path makes one selector call; the set path copies 32 bytes from `$A6:BFE0` to `$00:0500` (WRAM mirror `$7E:0500`), sets the upload request to `$80`, and makes the second service call. The expanded four-case harness also forces unwinds at both child sites and checks the outstanding frames; the second unwind preserves temporary DBR `$00` and Y `$0520`, while the successful path restores DBR/Y. Full aggregate passes: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. The palette source bytes and authored scene mode values are synthetic.
 
 ## 2027-01-01 — Verify scripted scene actor placement
 

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-01
 
+Corrected and expanded the window-mode test. Mode `$03` exercises the `$02` bit-set branch. The transfer is confirmed from source/helper semantics as `$A6:BFE0` → `$00:0500` (WRAM mirror `$7E:0500`), with `$20` bytes copied. Forced unwinds at both child sites verify frame depth; the later unwind retains DBR `$00` and Y `$0520` before continuation. Full aggregate passes: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
+
+## Current continuation — 2027-01-01
+
 Added `text_scene_setup_guard_test.c` with 31 actual-source checks: seven invalid CPU-context cases across four scene-setup handlers, plus the three null-child gates. Each confirms handoff before child calls at the correct source entry. The focused run and full aggregate pass: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs.
 
 ## Current continuation — 2027-01-01
@@ -8,7 +12,7 @@ Expanded `text_place_actor_from_script_test.c` to nine cases: four successful ac
 
 ## Current continuation — 2027-01-01
 
-Added `text_window_mode_test.c` for actual `Lufia2TextSetWindowMode`. Two synthetic modes cover both branches: mode bit 2 clear does not upload the palette; set copies 32 bytes to `$A6:0500`, stages upload `$80`, and calls the second service. Child order/frame, window state, Y, DBR and stack restoration pass. Full aggregate: 284 direct + 13 dedicated + 1 codec smoke = 298 C programs. Original palette contents and authored mode values remain data-bound.
+Expanded `text_window_mode_test.c` to four cases for actual `Lufia2TextSetWindowMode`. The set-bit fixture uses mode `$03` and verifies the 32-byte source `$A6:BFE0` to destination `$00:0500` (WRAM mirror `$7E:0500`) copy, upload staging, and both child unwind frames. The second unwind preserves temporary DBR `$00`/Y `$0520`; success restores Y/DBR. Full aggregate: 285 direct + 13 dedicated + 1 codec smoke = 299 C programs. Original palette contents and authored mode values remain data-bound.
 
 ## Current continuation — 2027-01-01
 
