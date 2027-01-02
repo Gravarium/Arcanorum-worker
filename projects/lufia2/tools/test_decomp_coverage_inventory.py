@@ -57,11 +57,76 @@ class DecompCoverageInventoryTests(unittest.TestCase):
             "instruction_count": 3,
             "function_name": None,
             "source": "src/field/sample.c",
+            "binding": None,
+            "binding_selection": None,
+            "binding_status": None,
+            "generated_binding_source_present": None,
             "reasons": ["structural_poison", "brk_at_808020"],
         }])
+        self.assertFalse(native["lle_bridge_source_audit"]["available"])
         self.assertEqual(native["lle_reason_variant_counts"], {"BRK site": 1, "structural_poison": 1})
         self.assertTrue(native["lle_reason_families_overlap"])
         self.assertTrue(any("whole-game decompilation percentage" in item for item in result["interpretation"]))
+
+    def test_cross_checks_lle_metadata_binding_against_generated_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            metadata = root / "metadata"
+            build = root / "build"
+            generated = build / "generated"
+            native = build / "lufia2-gen"
+            metadata.mkdir()
+            generated.mkdir(parents=True)
+            native.mkdir()
+            (root / "src" / "field").mkdir(parents=True)
+            (root / "src" / "field" / "sample.c").write_text("", encoding="utf-8")
+            functions = metadata / "functions.toml"
+            functions.write_text(
+                '[[function]]\naddress = "80:8010"\nstatus = "verified"\n'
+                'source = "src/field/sample.c"\n',
+                encoding="utf-8",
+            )
+            manifest = native / "program_manifest.json"
+            manifest.write_text(json.dumps({
+                "format_version": 3,
+                "nodes": {
+                    "808010:M1X0": {
+                        "disposition": "lle_only",
+                        "instruction_count": 3,
+                        "reasons": ["structural_poison"],
+                    },
+                },
+                "roots": [],
+            }), encoding="utf-8")
+            (generated / "decomp_coverage.json").write_text(json.dumps({
+                "functions": [{
+                    "address": "80:8010",
+                    "binding": "Lufia2DecompBridge_808010",
+                    "selection": "selected",
+                    "status": "verified",
+                }],
+            }), encoding="utf-8")
+            (native / "bank80_v2.c").write_text(
+                "RecompReturn _r = Lufia2DecompBridge_808010(cpu);\n",
+                encoding="utf-8",
+            )
+
+            result = inventory(functions, manifest)
+            (native / "bank80_v2.c").write_text(
+                "extern RecompReturn Lufia2DecompBridge_808010(CpuState *cpu);\n",
+                encoding="utf-8",
+            )
+            declaration_only = inventory(functions, manifest)
+
+        audit = result["native_program_manifest"]["lle_bridge_source_audit"]
+        self.assertTrue(audit["available"])
+        self.assertEqual(audit["lle_unique_addresses_with_selected_verified_binding_count"], 1)
+        self.assertEqual(audit["generated_bridge_source_present_count"], 1)
+        self.assertEqual(audit["missing_generated_bridge_addresses"], [])
+        self.assertTrue(result["native_program_manifest"]["lle_only_nodes"][0][
+            "generated_binding_source_present"])
+        self.assertEqual(declaration_only["native_program_manifest"][
+            "lle_bridge_source_audit"]["generated_bridge_source_present_count"], 0)
 
     def test_rejects_duplicate_function_addresses(self):
         with tempfile.TemporaryDirectory() as directory:

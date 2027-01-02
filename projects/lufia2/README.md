@@ -239,7 +239,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field dialogue text VM and cursor, including `$CC` scripted-battle level byte](research/field-dialogue-text-vm-and-cursor.md)
 - [Text-data catalog and export pipeline](research/text-data-catalog-and-export-pipeline.md)
 - [Native and semantic inventory counts](research/native-coverage-inventory.md)
-- [Reproducer for function/CFG inventory counts](tools/decomp_coverage_inventory.py)
+- [Reproducer for function/CFG inventory counts and generated bridge checks](tools/decomp_coverage_inventory.py)
 - [Inventory count tests](tools/test_decomp_coverage_inventory.py)
 - [Packed game-data run inventory tool](tools/gamedata_run_inventory.py)
 - [Packed game-data run inventory tests](tools/test_gamedata_run_inventory.py)

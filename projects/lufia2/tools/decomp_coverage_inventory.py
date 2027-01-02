@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,12 @@ DEFAULT_FUNCTIONS = Path(
 DEFAULT_MANIFEST = Path("build/audit-linux-clean-gl/lufia2-gen/program_manifest.json")
 
 
-def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
+def inventory(
+    functions_path: Path,
+    manifest_path: Path,
+    decomp_coverage_path: Path | None = None,
+    generated_dir: Path | None = None,
+) -> dict[str, Any]:
     with functions_path.open("rb") as stream:
         function_doc = tomllib.load(stream)
     functions = function_doc.get("function", [])
@@ -115,6 +121,32 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         if node.get("disposition") == "lle_only"
     }
     matched_lle_addresses = lle_entry_addresses & normalized_metadata_addresses
+    if decomp_coverage_path is None:
+        candidate = manifest_path.parent.parent / "generated" / "decomp_coverage.json"
+        decomp_coverage_path = candidate if candidate.is_file() else None
+    if generated_dir is None:
+        generated_dir = manifest_path.parent
+    generated_source_paths = sorted(generated_dir.glob("bank*_v2.c"))
+    bindings_by_address: dict[str, dict[str, Any]] = {}
+    generated_bindings: set[str] = set()
+    if decomp_coverage_path is not None:
+        decomp_coverage = json.loads(decomp_coverage_path.read_text(encoding="utf-8"))
+        coverage_functions = decomp_coverage.get("functions")
+        if not isinstance(coverage_functions, list):
+            raise ValueError("decomp coverage must contain a functions list")
+        for row in coverage_functions:
+            if not isinstance(row, dict) or not isinstance(row.get("address"), str):
+                raise ValueError("decomp coverage function has invalid address")
+            address = row["address"].replace(":", "").upper()
+            if address in bindings_by_address:
+                raise ValueError(f"decomp coverage contains duplicate address {address}")
+            bindings_by_address[address] = row
+        for source_path in generated_source_paths:
+            text = source_path.read_text(encoding="utf-8", errors="replace")
+            generated_bindings.update(re.findall(
+                r"\b(Lufia2DecompBridge_[A-Za-z0-9_]+)\(cpu\);", text
+            ))
+
     lle_only_nodes = []
     for key, node in sorted(nodes.items()):
         if node.get("disposition") != "lle_only":
@@ -124,13 +156,32 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
         reasons = node.get("reasons", [])
         if not isinstance(reasons, list) or any(not isinstance(reason, str) for reason in reasons):
             raise ValueError(f"manifest node {key!r} has invalid LLE reason list")
+        binding_row = bindings_by_address.get(address)
+        binding = binding_row.get("binding") if binding_row else None
+        binding_found = binding in generated_bindings if isinstance(binding, str) else None
         lle_only_nodes.append({
             "cfg_variant": key,
             "instruction_count": node["instruction_count"],
             "function_name": metadata.get("name") if metadata else None,
             "source": metadata.get("source") if metadata else None,
+            "binding": binding,
+            "binding_selection": binding_row.get("selection") if binding_row else None,
+            "binding_status": binding_row.get("status") if binding_row else None,
+            "generated_binding_source_present": binding_found,
             "reasons": reasons,
         })
+
+    lle_bound_addresses = {
+        address for address in lle_entry_addresses
+        if isinstance(bindings_by_address.get(address, {}).get("binding"), str)
+        and bindings_by_address[address].get("selection") == "selected"
+        and bindings_by_address[address].get("status") == "verified"
+    }
+    lle_generated_binding_addresses = {
+        address for address in lle_bound_addresses
+        if bindings_by_address[address]["binding"] in generated_bindings
+    }
+    lle_missing_generated_bindings = sorted(lle_bound_addresses - lle_generated_binding_addresses)
 
     return {
         "function_metadata": {
@@ -162,6 +213,15 @@ def inventory(functions_path: Path, manifest_path: Path) -> dict[str, Any]:
                 lle_entry_addresses - normalized_metadata_addresses
             ),
             "lle_only_nodes": lle_only_nodes,
+            "lle_bridge_source_audit": {
+                "available": decomp_coverage_path is not None and bool(generated_source_paths),
+                "decomp_coverage_path": str(decomp_coverage_path) if decomp_coverage_path else None,
+                "generated_source_file_count": len(generated_source_paths),
+                "generated_dir": str(generated_dir) if generated_source_paths else None,
+                "lle_unique_addresses_with_selected_verified_binding_count": len(lle_bound_addresses),
+                "generated_bridge_source_present_count": len(lle_generated_binding_addresses),
+                "missing_generated_bridge_addresses": lle_missing_generated_bindings,
+            },
             "lle_reason_variant_counts": dict(sorted(lle_reason_variants.items())),
             "lle_reason_unique_entry_counts": {
                 family: len(entries) for family, entries in sorted(lle_reason_entries.items())
@@ -182,9 +242,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--functions", type=Path, default=DEFAULT_FUNCTIONS)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--decomp-coverage", type=Path,
+                        help="generated decomp_coverage.json (defaults to sibling build output)")
+    parser.add_argument("--generated-dir", type=Path,
+                        help="directory containing bank*_v2.c (defaults to manifest directory)")
     args = parser.parse_args()
     try:
-        result = inventory(args.functions, args.manifest)
+        result = inventory(args.functions, args.manifest,
+                           args.decomp_coverage, args.generated_dir)
     except (OSError, ValueError, json.JSONDecodeError, tomllib.TOMLDecodeError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=True))
