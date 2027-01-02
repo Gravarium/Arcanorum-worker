@@ -4637,3 +4637,7 @@ Mapped the 15 direct USA-listing `JSL $81:F4D5` callsites for `Lufia2PartyDerive
 ## Current continuation — 2027-01-02
 
 Corrected the caller-context analysis after checking function metadata and source guards: `$82:ED17` lies in the `$82:ECF3` save-selection region; `$82:EE13` is within `Lufia2MenuApplyAlternateSelection` (`$82:EDDF`). `SelectionSupported` explicitly rejects `cpu->decimal != 0` by handing off before the `$81:F4D5` child. The source-model call is thus gated to Decimal clear. The earlier nearby SED is not evidence of Decimal at this call; removed that hypothesis from the report. LLE fallback status and other call contexts remain unknown.
+
+## Current continuation — 2027-01-02
+
+Extended `research/party-equipment-modifier-rebuild.md` with a source-backed lifecycle table for party-record fields `$66..$72`, `$74..$84`, `$86..$92`, and the `$78/$7A` derived-output overrides. It distinguishes stored-member restore, bare-member restore, new-record initialization, capsule modifier clearing, and equipment rebuild. This narrows the structural data flow but intentionally leaves authored meanings/values and indirect aliases open. Existing source-execution harnesses for the new-record selector and equipment modifier arithmetic already exercise synthetic fixtures; no new tests or source edits were added in this pass. The nested pinned upstream checkout remains untouched.

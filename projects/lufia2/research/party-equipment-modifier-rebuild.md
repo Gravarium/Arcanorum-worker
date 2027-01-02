@@ -64,6 +64,19 @@ party equipment slot ($66 + 2*slot)
   -> derived-stat routine $81:F4D5
 ```
 
+## Modifier field lifecycle
+
+The field lifecycle is now source-mapped separately from the semantic names. Offsets below are relative to one `$BE`-byte party record.
+
+| Field range | Source-confirmed writers / lifecycle | What remains unknown |
+| --- | --- | --- |
+| `$74..$84` (9 words) | `Lufia2PartyNewRecord` first clears a fresh `$BE`-byte destination, then copies template words into part of this range. `Lufia2PartyUnpackMemberBare` restores all nine words from its source record. `Lufia2PartyClearPrimaryModifiers` can zero all nine words for the record selected by direct page `$2A`; capsule stat-block setup calls that clear before building its work record. | Whether every template/source word is a persistent character bonus or a temporary modifier, and the authored values. |
+| `$86..$92` (7 words) | `Lufia2PartyClearSecondaryModifiers` zeros all seven words. Equipment rebuild then sums the seven item-record words into them. Capsule stat-block setup invokes this clear on the capsule work record. | Whether other computed writes or indirect callers exist beyond the scoped source census; exact original item values. |
+| `$66..$72` (7 words) | Stored-member unpack restores seven equipment words. Bare-member unpack clears them. The equipment rebuild reads six two-byte slots at `$66..$70`; the seventh word at `$72` is copied by the stored unpack but is not one of those six iterated equipment slots. | The full purpose of `$72` and whether other paths use it as an equipment slot or auxiliary field. |
+| `$78/$7A` as stat outputs | Derived-stat code treats these two words as nonzero overrides for outputs `$29/$2B`, while also using the modifier ranges as inputs. | Which game-facing values these outputs represent without joining a complete record schema and original data. |
+
+These are field-level source facts, not proof of when each path runs in a real playthrough. The new-record harness exercises a synthetic bank-$96 template, and the bare-unpack integration harness exercises synthetic stored bytes; neither supplies original table contents. The report therefore does not call the primary range “base stats” or assign names to individual modifier words.
+
 The modifier names are intentionally left as ordinal words 0–6. The code proves their count, storage, and arithmetic, but this pass did not establish all seven meanings from a complete record schema plus independent data/runtime confirmation.
 
 ## Inferences and limits
@@ -80,6 +93,6 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 ## Open work
 
 1. Confirm semantic names for the seven item-record word ordinals against a complete record schema and original data; the direct readers and derived-output join are source-mapped above.
-2. Audit indirect/computed equipment-slot writes and computed/table-driven calls to `$82:F846` / `$82:994E`; the explicit direct source call edges are inventoried in the transfer-path report.
+2. Audit indirect/computed equipment-slot writes and computed/table-driven calls to `$82:F846` / `$82:994E`; the explicit direct source call edges are inventoried in the transfer-path report. The lifecycle of primary and secondary modifier ranges is mapped above, but indirect write aliases still need a separate census.
 3. Extend from the preview helpers into equip/replace/unequip transaction paths when a suitable item fixture is available; synthetic six-slot rebuild and preview prepare/add/subtract arithmetic now have coverage.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.
