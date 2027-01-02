@@ -94,14 +94,23 @@ def map_row(rom: bytes, map_id: int) -> dict[str, Any]:
     }
 
 
-def extract(rom: bytes, map_ids: list[int]) -> dict[str, Any]:
-    normalized, header_bytes = normalize_rom(rom)
+def inspect_identity(data: bytes) -> dict[str, Any]:
+    normalized, header_bytes = normalize_rom(data)
     rom_sha256 = hashlib.sha256(normalized).hexdigest()
     return {
+        "rom_size": len(normalized),
         "rom_sha256": rom_sha256,
         "asset_rom_sha256_reference": ASSET_ROM_SHA256_REFERENCE,
         "matches_asset_rom_sha256_reference": rom_sha256 == ASSET_ROM_SHA256_REFERENCE,
         "copier_header_bytes": header_bytes,
+    }
+
+
+def extract(rom: bytes, map_ids: list[int]) -> dict[str, Any]:
+    normalized, _ = normalize_rom(rom)
+    identity = inspect_identity(rom)
+    return {
+        **identity,
         "maps": [map_row(normalized, map_id) for map_id in map_ids],
     }
 
@@ -123,12 +132,20 @@ def main() -> int:
         "--map-id", action="append", type=parse_map_id,
         help="map ID to extract (decimal or 0x-prefixed); repeatable; default: all 256",
     )
+    parser.add_argument(
+        "--verify-reference", action="store_true",
+        help="check only size/SHA-256 against the embedded US-ROM reference; exit 1 on mismatch",
+    )
     args = parser.parse_args()
     try:
-        result = extract(args.rom.read_bytes(), args.map_id or list(range(256)))
+        data = args.rom.read_bytes()
+        result = (inspect_identity(data) if args.verify_reference else
+                  extract(data, args.map_id or list(range(256))))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
+    if args.verify_reference and not result["matches_asset_rom_sha256_reference"]:
+        return 1
     return 0
 
 

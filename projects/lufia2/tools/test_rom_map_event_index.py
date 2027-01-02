@@ -1,9 +1,11 @@
 import hashlib
 import unittest
+from unittest.mock import patch
 
 from rom_map_event_index import (
     ROM_BYTES,
     extract,
+    inspect_identity,
     lorom_offset,
     map_row,
     normalize_rom,
@@ -63,6 +65,20 @@ class RomMapEventIndexTests(unittest.TestCase):
         self.assertEqual(header, 0x200)
         self.assertEqual(len(normalized), ROM_BYTES)
         self.assertEqual(hashlib.sha256(normalized).digest(), hashlib.sha256(rom).digest())
+
+    def test_identity_inspection_rejects_build_artifact_hash(self):
+        identity = inspect_identity(bytes(ROM_BYTES))
+        self.assertEqual(identity["rom_size"], ROM_BYTES)
+        self.assertEqual(identity["copier_header_bytes"], 0)
+        self.assertFalse(identity["matches_asset_rom_sha256_reference"])
+
+    def test_identity_inspection_accepts_normalized_reference_hash(self):
+        rom = bytes(ROM_BYTES)
+        digest = hashlib.sha256(rom).hexdigest()
+        with patch("rom_map_event_index.ASSET_ROM_SHA256_REFERENCE", digest):
+            identity = inspect_identity(b"H" * 0x200 + rom)
+        self.assertTrue(identity["matches_asset_rom_sha256_reference"])
+        self.assertEqual(identity["copier_header_bytes"], 0x200)
 
     def test_second_section_flag_index_wraps_in_eight_bit_source_path(self):
         rom = bytearray(ROM_BYTES)

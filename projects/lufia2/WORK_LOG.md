@@ -4407,3 +4407,7 @@ Extended the same NPC-to-text harness so the selected synthetic target now conta
 ## 2027-01-02 — Test quest-flag conditional dialogue branch
 
 Extended the NPC chain after `$1A SET_FLAG`: actual text opcode `$15 GOTO_IF_FLAG` tests the same synthetic flag 11 and reads relative target `$0050`. The set flag takes the true branch to `$87:8150`, where actual `$01 WAIT_FOR_BUTTON` exits; the `$FF` byte at the false-branch fallthrough `$87:8136` remains unvisited. Focused strict C11 run and full aggregate pass (326 direct + 13 dedicated + 1 resource smoke, 340 programs). The fixture confirms final cursor `$87:8151`, event flag byte `$077F=$08`, text state `$82`, and balanced caller state. Tables, mask bytes, and scripts are synthetic; no retail quest assignment is inferred.
+
+## 2027-01-02 — Add fail-closed ROM reference check
+
+Added `--verify-reference` to `tools/rom_map_event_index.py`. It normalizes an optional 512-byte copier header, reports size/SHA-256/reference match only, skips map-table extraction, and returns exit status 1 on mismatch. The current code-listing artifact is rejected with its recorded SHA-256 `977d95...50b92`. Added synthetic tests for mismatch and normalized-header match; all 53 Python tests pass. README and the ROM availability report document the command and limits. No original ROM is present or validated.

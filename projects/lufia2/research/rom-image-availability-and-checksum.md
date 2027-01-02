@@ -35,3 +35,17 @@ The tool reported the hash mismatch. It also printed zero-valued map-parameter, 
 The build provenance is now confirmed in `cmake/Lufia2Program.cmake` and `scripts/program_listing.py`: CMake assembles the `recomp/program/usa.asm` listing into this image; the assembler fills only listed program code and deliberately leaves graphics, text, maps, and sound zero-filled. The script's module documentation explicitly says the image cannot run the game. This explains why the binary is ROM-shaped but fails the L2RD retail-image reference. Do not use it for authored map counts, event/script extraction, graphics/audio payloads, runtime parity, or Arek/Daos trigger conclusions.
 
 This updates the earlier shorthand “no ROM file is present”: a ROM-shaped code-listing image exists, but no original/hash-matching reference ROM is available in this workspace. The original uploaded `.sfc` from another chat is not automatically mounted here.
+
+## Fail-closed identity command
+
+`tools/rom_map_event_index.py --verify-reference PATH` now performs only the normalized image-size and SHA-256 check. It prints a compact JSON identity record and returns status 1 when the image does not match the L2RD v6 reference; it does not extract map rows in this mode. The normal map-extraction mode remains available, but its output's `matches_asset_rom_sha256_reference` field must be true before interpreting table values as evidence for this ROM.
+
+Reproduce the rejection of the code-listing artifact:
+
+```sh
+python3 projects/lufia2/tools/rom_map_event_index.py \
+  projects/lufia2/upstream/Lufia2SNESRecomp/build/audit-linux/generated/program/usa.bin \
+  --verify-reference
+```
+
+This command returns status 1 for the recorded build artifact. Seven unit tests cover LoROM extraction, optional copier-header normalization, identity mismatch, and normalized hash acceptance using a patched synthetic reference. The test does not provide or validate a retail ROM.

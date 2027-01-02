@@ -1,6 +1,10 @@
 ## Current continuation — 2027-01-02
 
-Verification recheck: full C aggregate passed 326 direct + 13 dedicated + 1 resource smoke (340 total); Python unittest discovery passed 51 tests; configured Linux-GL build `build/audit-linux-clean-gl` succeeded. These results validate the current source/tooling and synthetic fixtures, not a retail ROM comparison.
+ROM intake now has a fail-closed `rom_map_event_index.py --verify-reference PATH` mode. It checks normalized image size and SHA-256 without extracting map data, returning status 1 for mismatches; the generated code-only image was rejected in a CLI integration check. Added two synthetic identity tests; full Python unittest discovery passes 53 tests. This does not verify a retail ROM, which remains absent from the workspace.
+
+## Current continuation — 2027-01-02
+
+Verification recheck: full C aggregate passed 326 direct + 13 dedicated + 1 resource smoke (340 total); Python unittest discovery passed 53 tests; configured Linux-GL build `build/audit-linux-clean-gl` succeeded. These results validate the current source/tooling and synthetic fixtures, not a retail ROM comparison.
 
 ## Current continuation — 2027-01-02
 
