@@ -127,6 +127,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Capsule save-record roundtrip harness](tools/save_capsule_record_roundtrip_test.c)
 - [Party save-record pack harness](tools/save_party_record_pack_test.c)
 - [Save-file reader path harness](tools/save_file_read_path_test.c)
+- [Field event-flag capture through SRAM encryption/decryption](tools/field_flag_sram_roundtrip_test.c)
 - [Save-file clear path harness](tools/save_file_clear_path_test.c)
 - [Save-file validation order harness](tools/save_file_validation_order_test.c)
 - [Save-file checksum validation harness](tools/save_file_checksum_validation_test.c)

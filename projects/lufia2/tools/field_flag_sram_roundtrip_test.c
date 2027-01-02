@@ -1,0 +1,170 @@
+#include "core/cpu_internal.h"
+#include "lufia2/system.h"
+#include "system/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum {
+    BUS_SIZE = 1u << 24,
+    SRAM_BASE = 0x700000u,
+    FILE_BYTES = 0x0800u,
+    FILE_INDEX = 2u,
+    FILE_BASE = SRAM_BASE + FILE_INDEX * FILE_BYTES,
+    SAVE_BUFFER = 0x7e3800u,
+    PAYLOAD_START = 4u,
+    FLAG_SPAN = 0x22cu,
+    FLAG_BASE = 0x7e077eu,
+    RANDOM_SEED_WORK = 0x7e0558u
+};
+
+typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Trace {
+    const Lufia2Memory *memory;
+    unsigned random_calls;
+    unsigned resolver_calls;
+    unsigned seed_resets;
+    unsigned checksum_calls;
+    uint8_t malformed;
+} Trace;
+
+static uint8_t Read(void *context, uint32_t address) {
+    Bus *bus = context;
+    return bus->bytes[address & 0x00ffffffu];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    Bus *bus = context;
+    bus->bytes[address & 0x00ffffffu] = value;
+}
+
+static uint8_t RandomValue(unsigned draw, uint8_t bound) {
+    if (bound == 0u) return 0u;
+    return (uint8_t)((draw * 37u + 11u) % bound);
+}
+
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    Trace *trace = context;
+    (void)site;
+    if (target == 0x8091d3u) {
+        ++trace->resolver_calls;
+        const Lufia2ExecutionResult resolved =
+            Lufia2ResolveSaveFileAddress(trace->memory, cpu);
+        if (resolved.flow != LUFIA2_EXECUTION_RETURNED)
+            trace->malformed = 1u;
+    } else if (target == 0x808299u) {
+        LoadA8(cpu, RandomValue(trace->random_calls++,
+                                (uint8_t)cpu->accumulator));
+        cpu->accumulator_is_8_bit = 1u;
+        cpu->index_is_8_bit = 0u;
+    } else if (target == 0x8082e7u) {
+        ++trace->seed_resets;
+        trace->random_calls = 0u;
+    } else if (target == 0x8090fcu) {
+        ++trace->checksum_calls;
+        const Lufia2ExecutionResult checksum =
+            Lufia2SaveFileChecksum(trace->memory, cpu, Child, trace);
+        if (checksum.flow != LUFIA2_EXECUTION_RETURNED)
+            trace->malformed = 1u;
+    } else {
+        trace->malformed = 1u;
+    }
+    if (frame_size == 2u)
+        SimulateRtsFrame(trace->memory, cpu);
+    else if (frame_size == 3u)
+        SimulateRtlFrame(trace->memory, cpu);
+    else
+        trace->malformed = 1u;
+    return trace->malformed ? 0u : 1u;
+}
+
+static void InitCpu(Lufia2CpuState *cpu, uint8_t bank, uint8_t db,
+                    uint8_t accumulator) {
+    memset(cpu, 0, sizeof(*cpu));
+    cpu->program_bank = bank;
+    cpu->data_bank = db;
+    cpu->stack = 0x1ff0u;
+    cpu->accumulator = accumulator;
+    cpu->accumulator_is_8_bit = 1u;
+    cpu->index_is_8_bit = 0u;
+}
+
+int main(void) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    uint8_t expected_payload[FILE_BYTES - PAYLOAD_START];
+    uint8_t expected_field[FLAG_SPAN];
+
+    for (unsigned i = 0u; i < FLAG_SPAN; ++i)
+        bus.bytes[FLAG_BASE + i] = (uint8_t)(i * 43u + 0x17u);
+    /* A high event flag exercises the last byte and its high bit. */
+    bus.bytes[FLAG_BASE + 0x1fu] |= 0x80u;
+    bus.bytes[0x7e05bdu] = 0x34u;
+    bus.bytes[0x7e05beu] = 0x56u;
+    bus.bytes[0x7e05bfu] = 0x78u;
+    bus.bytes[0x7ff8a0u] = 0x9au;
+    bus.bytes[0x7e05acu] = 0x42u;
+    bus.bytes[0x7e05aau] = 0x24u;
+    bus.bytes[0x700000u] = 0x0bu;
+
+    Lufia2CpuState cpu;
+    InitCpu(&cpu, 0x8eu, 0x7eu, 0x35u);
+    const Lufia2ExecutionResult capture =
+        Lufia2CaptureFieldSaveState(&memory, &cpu);
+    if (capture.flow != LUFIA2_EXECUTION_RETURNED || capture.pc != 0x8eba80u) {
+        fprintf(stderr, "capture failed: flow=%u pc=$%06X\n",
+                capture.flow, capture.pc);
+        free(bus.bytes);
+        return 1;
+    }
+    memcpy(expected_field, &bus.bytes[SAVE_BUFFER + 0x12u], FLAG_SPAN);
+    bus.bytes[SAVE_BUFFER] = 0x0bu;
+    for (unsigned i = PAYLOAD_START; i < FILE_BYTES; ++i)
+        expected_payload[i - PAYLOAD_START] = bus.bytes[SAVE_BUFFER + i];
+
+    Trace trace = {.memory = &memory};
+    InitCpu(&cpu, 0x80u, 0x7eu, FILE_INDEX);
+    const Lufia2ExecutionResult write_result =
+        Lufia2WriteGameFile(&memory, &cpu, Child, &trace);
+    const int write_ok = write_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        write_result.pc == 0x8091d2u && !trace.malformed &&
+        trace.seed_resets == 1u && trace.checksum_calls == 1u &&
+        trace.random_calls == FILE_BYTES - PAYLOAD_START &&
+        bus.bytes[FILE_BASE] == 0x0bu;
+    if (!write_ok) {
+        fprintf(stderr, "write failed: flow=%u pc=$%06X draws=%u resets=%u checksum=%u bad=%u\n",
+                write_result.flow, write_result.pc, trace.random_calls,
+                trace.seed_resets, trace.checksum_calls, trace.malformed);
+        free(bus.bytes);
+        return 1;
+    }
+
+    memset(&bus.bytes[SAVE_BUFFER], 0xa5u, FILE_BYTES);
+    trace.random_calls = trace.resolver_calls = trace.seed_resets = 0u;
+    trace.checksum_calls = 0u;
+    trace.malformed = 0u;
+    InitCpu(&cpu, 0x80u, 0x7eu, FILE_INDEX);
+    const Lufia2ExecutionResult read_result =
+        Lufia2ReadGameFile(&memory, &cpu, Child, NULL, &trace);
+    int ok = read_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        read_result.pc == 0x809183u && !trace.malformed &&
+        trace.seed_resets == 1u && trace.random_calls == FILE_BYTES - PAYLOAD_START &&
+        bus.bytes[RANDOM_SEED_WORK] == bus.bytes[FILE_BASE + 1u] &&
+        memcmp(&bus.bytes[SAVE_BUFFER + PAYLOAD_START], expected_payload,
+               sizeof(expected_payload)) == 0 &&
+        memcmp(&bus.bytes[SAVE_BUFFER + 0x12u], expected_field,
+               sizeof(expected_field)) == 0;
+    if (!ok) {
+        fprintf(stderr, "read failed: flow=%u pc=$%06X draws=%u resets=%u bad=%u\n",
+                read_result.flow, read_result.pc, trace.random_calls,
+                trace.seed_resets, trace.malformed);
+    }
+    free(bus.bytes);
+    if (!ok) return 1;
+    puts("event-flag SRAM roundtrip: captured field block survives actual save encryption and load decryption (synthetic RNG)");
+    return 0;
+}
