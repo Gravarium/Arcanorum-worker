@@ -4486,3 +4486,7 @@ Extended the composed save roundtrip through actual `Lufia2RestoreSavedFieldStat
 ## Current continuation — Use actual party, Capsule, and record checksum packers
 
 Replaced the synthetic party-record stride, Capsule-record stride, and packed-record checksum in the end-to-end save fixture with actual `Lufia2SavePackPartyRecord`, `Lufia2SavePackStatBits`, `Lufia2SavePackCapsuleRecord`, and `Lufia2SaveRecordChecksum`. The `$85:CC69` party prefix-preparation child remains stubbed; file RNG/seed callbacks also remain synthetic. Focused warnings-as-errors passes, including SRAM readback and field restore. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This narrows the save pipeline's synthetic boundary to named helper services instead of whole record packers.
+
+## Current continuation — Execute party stat derivation in save roundtrip
+
+Replaced the remaining `$85:CC69` child stub with actual `Lufia2SaveDerivePartyStatBonuses`, which now invokes actual `Lufia2PartyBaseStats` at `$81:F87F`. The fixture uses synthetic/zeroed stat tables and record contents; the algorithmic call/return, width, bank, and dataflow execute from project source. Focused warnings-as-errors passes. Only SRAM random values and seed reset remain controlled test services in this composed path. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).

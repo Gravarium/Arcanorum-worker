@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/party.h"
 #include "lufia2/system.h"
 #include "system/wram.h"
 
@@ -87,6 +88,9 @@ static uint8_t SaveIoChild(void *context, Lufia2CpuState *cpu, uint32_t target,
 static uint8_t PackPartyChild(void *context, Lufia2CpuState *cpu,
                               uint32_t target, uint32_t site,
                               uint8_t frame_size);
+static uint8_t PartyStatsChild(void *context, Lufia2CpuState *cpu,
+                               uint32_t target, uint32_t site,
+                               uint8_t frame_size);
 
 static uint8_t PackChild(void *context, Lufia2CpuState *cpu, uint32_t target,
                          uint32_t site, uint8_t frame_size) {
@@ -131,10 +135,32 @@ static uint8_t PackPartyChild(void *context, Lufia2CpuState *cpu,
             trace->memory, cpu);
         if (packed.flow != LUFIA2_EXECUTION_RETURNED)
             trace->malformed = 1u;
-    } else if (target != 0x85cc69u) {
+    } else if (target == 0x85cc69u) {
+        const Lufia2ExecutionResult derived = Lufia2SaveDerivePartyStatBonuses(
+            trace->memory, cpu, PartyStatsChild, trace);
+        if (derived.flow != LUFIA2_EXECUTION_RETURNED || derived.pc != 0x85cccdu)
+            trace->malformed = 1u;
+    } else {
         trace->malformed = 1u;
     }
     SimulateRtsFrame(trace->memory, cpu);
+    return trace->malformed ? 0u : 1u;
+}
+
+static uint8_t PartyStatsChild(void *context, Lufia2CpuState *cpu,
+                               uint32_t target, uint32_t site,
+                               uint8_t frame_size) {
+    Trace *trace = context;
+    (void)site;
+    if (frame_size != 3u || target != 0x81f87fu) {
+        trace->malformed = 1u;
+    } else {
+        const Lufia2ExecutionResult base =
+            Lufia2PartyBaseStats(trace->memory, cpu);
+        if (base.flow != LUFIA2_EXECUTION_RETURNED || base.pc != 0x81f978u)
+            trace->malformed = 1u;
+    }
+    SimulateRtlFrame(trace->memory, cpu);
     return trace->malformed ? 0u : 1u;
 }
 

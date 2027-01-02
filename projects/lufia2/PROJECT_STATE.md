@@ -2204,3 +2204,7 @@ Extended the actual outer-save/SRAM roundtrip to invoke `Lufia2RestoreSavedField
 ## Current continuation — 2027-01-02
 
 Expanded the composed save path to execute actual party record packing/stat-bit packing, Capsule packing, and packed-record checksum in addition to the outer save, field capture/restore, SRAM encryption/decryption, and file checksum. Only the `$85:CC69` party prefix-preparation helper and SRAM RNG/seed providers remain stubbed. Focused strict-warning test passes; full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). Record contents remain synthetic, so authored values are unverified.
+
+## Current continuation — 2027-01-02
+
+Integrated actual `$85:CC69` party stat derivation and actual `$81:F87F` base-stat calculation into the end-to-end save fixture. Party stat/table bytes remain synthetic, but there is no longer a stub at the `$85:CC69` call. Focused strict-warning test passes; full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). SRAM RNG/seed remain synthetic.
