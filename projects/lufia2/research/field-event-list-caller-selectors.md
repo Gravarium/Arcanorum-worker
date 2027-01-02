@@ -32,9 +32,10 @@ The repository already executes several of these staging paths with synthetic li
 - `field_point_event_trigger_start_test.c` covers the point-record-derived event start and the position-event Y=`$06` route.
 - `field_pending_initializer_records_test.c` records X=0/Y=`$04` at the pending-object startup call.
 - `field_battle_return_test.c` records X=0/Y=`$0C` on the battle-return path.
+- `field_object_event_start_test.c` executes the object-graphics caller with actor tile `(9,14)`, verifies X=0/Y=`$1C` selects synthetic key `$0E`, resolves the relative script target, and carries the probe coordinates into the event slot.
 - `event_active_slot_start_end_test.c` executes opcode `$63` through a synthetic key-0 list.
 
-The object-graphics Y=`$1C` path and the three object-VM header offsets are documented from source staging but do not have a dedicated caller-pair assertion in the listed harnesses. The fixtures above validate source execution and selector transfer, not authored map/list associations.
+The object-graphics Y=`$1C` path now has a dedicated end-to-end source harness. The three object-VM header offsets remain source-traced without a dedicated caller-pair assertion in the listed harnesses. The fixtures above validate source execution and selector transfer, not authored map/list associations.
 
 ## Evidence boundary
 

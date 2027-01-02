@@ -136,3 +136,8 @@ Rechecked the cached full host build from this archive workspace with `cmake --b
 ## Current verification checkpoint (2027-01-02)
 
 From this archive checkout at branch `codex/lufia2-battle-opcode-table`, the strict-warning C aggregate passed 330 direct harnesses plus 13 dedicated runners and one resource-codec smoke program (344 total). Python unittest discovery passed all 61 tests. `cmake --build build/audit-linux-runtime-gl --parallel 2 --target Lufia2Recomp` succeeded. CTest reports zero registered tests. The recursive `/workspace` inventory found no `.sfc` or `.smc`, so the checks cover source fixtures/build only; ROM-backed data extraction and runtime parity remain unavailable here.
+
+
+## Event caller selector follow-up (2027-01-02)
+
+Added a strict-warning source harness for the object-graphics event-start route. It calls the actual actor-tile-to-probe copy and actual `$80:E722` event lookup. A synthetic key `$0E` row resolves the expected target, and the test checks slot probe coordinates and caller state. The focused command and the full `tools/run_synthetic_c_harnesses.py` aggregate passed; aggregate total is 331 direct + 13 dedicated + 1 resource smoke program (345). This adds source-path coverage only, not retail data/runtime validation.

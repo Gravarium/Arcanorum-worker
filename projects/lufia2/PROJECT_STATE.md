@@ -2268,3 +2268,8 @@ Added `research/field-event-list-caller-selectors.md` to join source-staged X/Y 
 ## Current continuation — 2027-01-02
 
 Cross-checked the caller-selector table against existing source-execution fixtures. Map-header X=0/Y=`$1E`, point/position trigger routes, pending-init X=0/Y=`$04`, battle-return X=0/Y=`$0C`, and opcode `$63` key 0 already have synthetic harness coverage. Object-graphics Y=`$1C` and the three object-VM header offsets remain source-traced without a dedicated caller-pair assertion. Added this coverage split to the report; no authored selector/list rows or retail runtime behavior are claimed.
+
+
+## Current continuation — 2027-01-02
+
+Added `tools/field_object_event_start_test.c`. It executes `Lufia2FieldStartObjectEvent` with actual-source actor-tile probe extraction and actual `$80:E722` lookup. The fixture verifies X=0/Y=`$1C`, key `$0E`, relative target `$9200`, saved probe coordinates `(9,14)`, active slot timer and caller PB/DB/stack/Y. Focused strict C11 warnings-as-errors passes. The full aggregate passes 331 direct + 13 dedicated + 1 resource-codec smoke program (345 total). The list and actor rows are synthetic; no authored retail record or object-VM header route is claimed.
