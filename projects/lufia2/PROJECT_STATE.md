@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_status_recovery_success_test.c` for the actual `Lufia2BattleRecoverStatuses` path with one live ally carrying `$20`. A synthetic bound-7 RNG child returns 4, so the reconstructed source clears the status and executes the status-update path. The harness checks the status save/display/clear/restore services, status-marker sync, sprite queue, all 47 sprite/input frame pairs, the return address, and caller CPU/stack state; focused strict C11 passes. This tests source control flow with synthetic data and callbacks, not retail RNG, authored records, rendered UI, or original-ROM runtime. The full aggregate passes: 304 direct + 13 dedicated + 1 resource smoke = 318 C programs. The configured host build also passes; CTest still reports no registered tests.
+
+## Current continuation — 2027-01-02
+
 Added `battle_status_recovery_miss_test.c` for the actual `Lufia2BattleRecoverStatuses` path with one live actor carrying status bit `$20`. Its bound-7 random child returns synthetic value 5 (the cure branch requires equality with 4); the test confirms no status clear, no message services, one slot lookup/one random call, and continuation through all remaining empty actor masks with balanced state. Focused strict C11 and configured runtime/GL build pass; full aggregate passes 303 direct + 13 dedicated + 1 resource smoke = 317 C programs. Cure-success presentation and authored recovery data remain open.
 
 ## Current continuation — 2027-01-02

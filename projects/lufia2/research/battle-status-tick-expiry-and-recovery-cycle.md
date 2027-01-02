@@ -76,6 +76,12 @@ Added `tools/battle_status_scan_empty_targets_test.c`, which runs the actual exp
 
 This test exercises scan iteration and skip behavior only. It does not cover active actor status, timed-record expiry, recovery success/failure, message children, authored timers/status records, or original-ROM runtime outcomes.
 
+## Active recovery success and status presentation
+
+Added `tools/battle_status_recovery_success_test.c` for the actual recovery scan with one synthetic live ally carrying bit `$20`. Its child callback supplies bound-7 result 4; source then clears `$20`, requests the status name and phrase 1, and invokes the actual `Lufia2BattleShowStatusUpdates` orchestration. The harness verifies message-state save, display, clear, and restore; status-marker synchronization and status-sprite queue calls; 47 paired sprite/frame-input calls (the 45-frame countdown plus its leading and trailing frames); one random roll; exact scan return; and restored caller stack, banks, and width flags. The full strict-warning synthetic harness suite passes at 304 direct + 13 dedicated + 1 resource smoke = 318 C programs.
+
+The actor/effect records, RNG result, and UI service implementations are synthetic callbacks. This proves local reconstructed source control flow and call sequence; it does not confirm authored data, actual RNG distribution, rendered UI, or original-ROM runtime.
+
 ## Open points
 
 - Plain-language names and authored data for tick bit `$01`, timed bit `$80`, and recovery masks `$20/$10/$08` are not established by this source path.
