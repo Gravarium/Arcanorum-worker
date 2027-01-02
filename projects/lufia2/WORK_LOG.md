@@ -1,3 +1,7 @@
+## 2027-01-02 — Test battle dispatcher no-turn guard
+
+Extended `battle_action_dispatch_request_test.c` with a second route through the actual `$81:A832` dispatcher. A synthetic non-`$20` actor resolves to battler index zero; status `$20` then sends execution to actual `$81:A8A7` without reading a synthetic action-table row. Focused case and full harness aggregate pass: 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This confirms the source guard only; actor/status data and child service behavior remain synthetic.
+
 ## 2027-01-02 — Test Capsule form advance body
 
 Added `capsule_advance_form_test.c` to execute actual `$82:C78E`. Its synthetic bus checks 85 ordered source calls, the 64-frame wait loop, selected/saved form increments, mapped-form refresh through `$8E:E485`, zeroed selected food meter, stat-refresh handoff, return PC and restored caller state. The focused strict-warning C11 build/run passes. The full harness aggregate passes 307 direct + 13 dedicated + 1 resource smoke = 321 C programs. Fixture data and rendering children are synthetic; original form table contents and runtime rendering remain unverified.

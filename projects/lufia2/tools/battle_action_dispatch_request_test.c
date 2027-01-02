@@ -15,6 +15,7 @@ typedef struct Calls {
     Bus *bus;
     unsigned count;
     uint8_t action_type;
+    uint8_t actor_marker;
     uint16_t target_mask;
 } Calls;
 
@@ -50,7 +51,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     Calls *calls = context;
     ++calls->count;
     if (calls->count == 1u && target == 0x85cd8cu && site == 0x81a832u && frame_size == 3u) {
-        Write(calls->bus, DISPATCH_ACTOR, 0x20u);
+        Write(calls->bus, DISPATCH_ACTOR, calls->actor_marker);
         Write16(calls->bus, DISPATCH_TARGET_MASK, calls->target_mask);
         Write(calls->bus, DISPATCH_TYPE, calls->action_type);
         SimulateRtlFrame(calls->memory, cpu);
@@ -58,6 +59,11 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     }
     if (calls->count == 2u && target == 0x81b228u && site == 0x81a841u && frame_size == 2u) {
         SimulateRtsFrame(calls->memory, cpu);
+        return 1u;
+    }
+    if (calls->count == 3u && target == 0x81b2b5u && site == 0x81a850u && frame_size == 3u) {
+        cpu->x = 0u;
+        SimulateRtlFrame(calls->memory, cpu);
         return 1u;
     }
     fprintf(stderr, "unexpected child #%u target=$%06X site=$%06X frame=%u\n",
@@ -73,7 +79,7 @@ int main(void) {
         Write16(&bus, ACTION_TABLE + index * 2u, 0xa8a7u);
     for (unsigned type = 0u; type < 256u; ++type) {
         const uint16_t target_mask = (uint16_t)((type * 0x0101u) ^ 0x5a5au);
-        Calls calls = {&memory, &bus, 0u, (uint8_t)type, target_mask};
+        Calls calls = {&memory, &bus, 0u, (uint8_t)type, 0x20u, target_mask};
         Lufia2CpuState cpu = {0};
         cpu.program_bank = 0x81u;
         cpu.data_bank = 0x97u;
@@ -92,7 +98,24 @@ int main(void) {
             return 1;
         }
     }
+    Calls calls = {&memory, &bus, 0u, 1u, 0x82u, 0x1234u};
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    Write(&bus, 0x000fu, 0x20u);
+    const Lufia2ExecutionResult skipped = Lufia2BattleDispatchAction(
+        &memory, &cpu, Child, &calls);
+    if (skipped.flow != LUFIA2_EXECUTION_RETURNED || skipped.pc != 0x81a8a7u ||
+        calls.count != 3u || Read16(&bus, TARGET_REQUEST) != 0x1234u ||
+        cpu.stack != 0x1ff0u || cpu.program_bank != 0x81u || cpu.data_bank != 0x97u) {
+        fprintf(stderr, "no-turn status route flow=%u pc=$%06X calls=%u request=$%04X\n",
+            skipped.flow, skipped.pc, calls.count, Read16(&bus, TARGET_REQUEST));
+        free(bus.bytes);
+        return 1;
+    }
     free(bus.bytes);
-    puts("battle action dispatch request: all 256 type bytes selected one of 32 synthetic table rows via low-five-bit mask; target mask forwarded; child stack/state restored");
+    puts("battle action dispatch request: 256 type bytes select synthetic table rows; non-actor marker with no-turn status takes actual skip handler after actor lookup; request forwarded and caller state restored");
     return 0;
 }
