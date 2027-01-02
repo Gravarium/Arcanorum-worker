@@ -1,6 +1,6 @@
 ## 2027-01-02 — Test turn follow-up carry branch
 
-Extended the turn-executor integration with paired `$85:93B7` child results. Carry clear advances the queue cursor from the live enemy entry to the zero terminator and executes the three post-queue services. Carry set breaks before cursor advance, skips those post-queue services, and still performs common cleanup. Both runs keep the full actual queue→enemy VM→Continue route. Focused warnings-as-errors passes all twelve route cases; full aggregate recheck follows. Inputs and callbacks remain synthetic.
+Extended the turn-executor integration with a second live enemy entry and paired `$85:93B7` child results. Carry clear processes both enemies, advances the cursor to the zero terminator and executes the three post-queue services. Carry set stops after the first enemy before advancing to or loading the second entry, skips post-queue services, and still performs common cleanup. Both runs keep the full actual queue→enemy VM→Continue route. Focused warnings-as-errors passes all twelve route cases; full aggregate recheck follows. Inputs and callbacks remain synthetic.
 
 ## 2027-01-02 — Join turn queue to enemy action route
 

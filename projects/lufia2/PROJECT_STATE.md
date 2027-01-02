@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Paired follow-up carry-clear and carry-set cases now cover both `$81:890A` queue outcomes after the enemy action route. Clear advances to the zero terminator and runs post-queue children; set breaks before advancing and skips them, while both take common cleanup. The focused route harness passes twelve cases. Inputs and service callbacks remain synthetic.
+Paired follow-up carry-clear and carry-set cases now use two live enemy entries after a `$FF` tombstone. Clear processes both and reaches the zero terminator/post-queue children; set stops after the first before loading the second and skips those services, while both take common cleanup. The focused route harness passes twelve cases. Inputs and service callbacks remain synthetic.
 
 ## Current continuation — 2027-01-02
 

@@ -87,6 +87,7 @@ typedef struct PreparedState {
     unsigned target_records;
     unsigned dispatch_calls;
     unsigned run_action_calls;
+    uint8_t actor_marker;
 } PreparedState;
 
 static uint8_t PreparedChild(void *context, Lufia2CpuState *cpu,
@@ -97,7 +98,7 @@ static uint8_t PreparedChild(void *context, Lufia2CpuState *cpu,
     Bus *bus = memory->context;
     if (target == 0x85ccceu && site == 0x81a79au && frame_size == 3u) {
         ++state->action_loads;
-        cpu->accumulator = 0x82u;
+        cpu->accumulator = state->actor_marker ? state->actor_marker : 0x82u;
         SimulateRtlFrame(memory, cpu);
         return 1u;
     }
@@ -250,6 +251,7 @@ static uint8_t TurnChild(void *context, Lufia2CpuState *cpu, uint32_t target,
     }
     if (target == 0x85cdaau && site == 0x818925u && frame_size == 3u) {
         ++state->enemy_loads;
+        state->prepared.actor_marker = (uint8_t)cpu->accumulator;
         SimulateRtlFrame(memory, cpu);
         return 1u;
     }
@@ -324,18 +326,25 @@ static int RunTurnExecutorCase(uint8_t followup_carry) {
     Write16(&bus, 0x7e1b8du, 0x1357u);
     Write(&bus, 0x7e1b8fu, 0x82u);
     Write16(&bus, 0x7e1b90u, 0x2468u);
-    Write(&bus, 0x7e1b92u, 0u);
+    Write(&bus, 0x7e1b92u, 0x83u);
+    Write16(&bus, 0x7e1b93u, 0x369cu);
+    Write(&bus, 0x7e1b95u, 0u);
 
     const Lufia2ExecutionResult result = Lufia2BattleExecuteTurns(
         &memory, &cpu, TurnChild, &state);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x81895du && state.enemy_loads == 1u &&
-        state.prepare_actions == 1u && state.followups == 1u &&
+        result.pc == 0x81895du &&
+        state.enemy_loads == (followup_carry ? 1u : 2u) &&
+        state.prepare_actions == (followup_carry ? 1u : 2u) &&
+        state.followups == (followup_carry ? 1u : 2u) &&
         state.after_queue == (followup_carry ? 0u : 3u) &&
-        state.prepared.script.vm_calls == 1u &&
+        state.prepared.action_loads == (followup_carry ? 1u : 2u) &&
+        state.prepared.target_records == (followup_carry ? 2u : 4u) &&
+        state.prepared.script.vm_calls == (followup_carry ? 1u : 2u) &&
         state.prepared.script.vm_action_code == 5u &&
-        state.prepared.dispatch_calls == 1u && state.prepared.run_action_calls == 1u &&
-        Read16(&bus, 0x0000d5u) == (followup_carry ? 0x1b8fu : 0x1b92u) &&
+        state.prepared.dispatch_calls == (followup_carry ? 1u : 2u) &&
+        state.prepared.run_action_calls == (followup_carry ? 1u : 2u) &&
+        Read16(&bus, 0x0000d5u) == (followup_carry ? 0x1b8fu : 0x1b95u) &&
         cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
         cpu.data_bank == 0x7eu && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
@@ -512,6 +521,6 @@ int main(void) {
         fprintf(stderr, "battle script route cases: %u/12 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including queue tombstone→enemy VM→Continue; follow-up carry clear/stop paths\n", checks);
+    printf("battle script route checks: %u passed, including two queued enemies, tombstone skip, and carry-controlled stop\n", checks);
     return 0;
 }
