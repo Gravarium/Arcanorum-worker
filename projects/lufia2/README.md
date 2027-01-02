@@ -163,6 +163,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Inventory discard synthetic harness](tools/item_inventory_discard_test.c)
 - [Shop sale lock synthetic harness](tools/item_shop_sell_lock_test.c)
 - [Shop insufficient-gold synthetic harness](tools/shop_insufficient_gold_test.c)
+- [Shop gold payment synthetic harness](tools/shop_gold_payment_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Spell menu stable-partition synthetic harness](tools/spell_menu_stable_partition_test.c)
@@ -295,6 +296,8 @@ build/lufia2-item-inventory-discard-test
 `tools/item_shop_sell_lock_test.c` uses synthetic child dispatch to check the `$82:DEA4` shop-sell lock path. Eight checks cover the `$20` refusal route, preservation of the packed inventory slot, rejection-message child, stack restoration, and the empty-slot path. It does not simulate a completed or allowed sale.
 
 `tools/shop_insufficient_gold_test.c` composes the actual `$82:E02C` shop-buy routine and `$82:9855` selection-gold checker with a controlled child boundary. A synthetic price one gold above balance returns the rejection status at `$82:E0A8`, leaves the balance unchanged, and restores caller state. It does not test successful purchase commit or authored shop data.
+
+`tools/shop_gold_payment_test.c` composes actual `$82:9855` check and `$82:983D` debit helpers. Four synthetic cases cover affordable, exact, 24-bit borrow, and insufficient-price behavior. It verifies the helper contract, not the complete inventory purchase flow.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_shop_sell_lock_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-shop-sell-lock-test

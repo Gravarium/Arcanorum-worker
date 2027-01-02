@@ -1,3 +1,7 @@
+## 2027-01-02 — Join shop payment check and debit helpers
+
+Added `tools/shop_gold_payment_test.c` to compose actual `$82:9855` and `$82:983D`. Four synthetic cases cover affordable and exact payments, low-word borrow across the 24-bit balance, and rejection without debit when the price exceeds gold. Focused C11 warnings-as-errors passes. Full aggregate passes 313 direct + 13 dedicated + 1 resource smoke = 327 C programs; Linux-GL build succeeds. This establishes helper behavior; purchase inventory commit and authored data remain untested.
+
 ## 2027-01-02 — Trace shop insufficient-gold purchase return
 
 Added `tools/shop_insufficient_gold_test.c`, composing actual `$82:E02C` shop-buy and `$82:9855` selection-gold routines. A synthetic 500 balance against price 501 returns rejection at `$82:E0A8` with carry set and Y=`$8006`, while preserving gold and caller bank/stack. Focused warnings-as-errors passes. The full aggregate passes 312 direct + 13 dedicated + 1 resource smoke = 326 C programs; `Lufia2Recomp` Linux-GL build succeeds. Successful purchase, exchange mode, and authored prices remain open.

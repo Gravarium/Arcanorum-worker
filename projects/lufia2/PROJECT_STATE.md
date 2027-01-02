@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A four-case shop payment harness composes actual `$82:9855` check and `$82:983D` debit helpers. Affordable, exact, 24-bit borrow, and unaffordable cases pass under strict warnings. This establishes helper arithmetic only; caller reachability, purchase inventory commit, and authored prices remain open.
+
+## Current continuation — 2027-01-02
+
 The shop-buy path now composes actual `$82:E02C` with actual selection-gold check `$82:9855`. A synthetic insufficient-funds fixture returns the rejection status at `$82:E0A8` and preserves gold and caller state. Focused warnings-as-errors passes; the full aggregate passes 312 direct + 13 dedicated + 1 resource smoke = 326 C programs, and the Linux-GL target builds. Successful purchase commit, exchange mode, original prices, and runtime UI remain open.
 
 ## Current continuation — 2027-01-02

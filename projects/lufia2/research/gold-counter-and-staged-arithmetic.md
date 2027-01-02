@@ -28,6 +28,10 @@ The normal add/spend cases also check the caller's carry flag, stack, banks and 
 
 `tools/shop_insufficient_gold_test.c` composes actual `$82:E02C` (`Lufia2MenuShopBuyItem`) with actual `$82:9855` (`Lufia2MenuCheckSelectionGold`) using a controlled child-dispatch boundary. With a synthetic 500-gold balance and a 501-gold selected price in ordinary purchase mode, the check returns carry clear; the purchase routine exits at `$82:E0A8` with carry set and Y=`$8006`, leaves gold unchanged, and restores the caller bank and stack. This establishes the source rejection path and its no-debit behavior for that fixture. It does not cover successful purchase commit, exchange mode, authored item prices, messages/rendering, or runtime behavior.
 
+## Shop payment check and debit composition
+
+`tools/shop_gold_payment_test.c` runs actual `$82:9855` (`Lufia2MenuCheckSelectionGold`) and, only when its carry indicates sufficient funds, actual `$82:983D` (`Lufia2MenuSpendSelectionGold`). Four synthetic cases verify a 500−499 payment, exact-balance payment, a low-word borrow from the 24-bit high byte, and a 500-versus-501 rejection that leaves gold untouched. This verifies the check-before-debit contract in the helper pair. It does not show that every caller reaches payment exactly once, nor does it test purchase inventory insertion or retail prices.
+
 ## Limits
 
 These tests establish the arithmetic of the four helper paths under documented CPU contexts. They do not establish which authored game events call the staged helpers, what users see in the menus, or whether any original data reaches the boundary cases.
