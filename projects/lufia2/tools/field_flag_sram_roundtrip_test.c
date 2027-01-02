@@ -298,6 +298,21 @@ int main(void) {
         restore_result.pc == 0x8eba0cu &&
         memcmp(&bus.bytes[FLAG_BASE], expected_field,
                sizeof(expected_field)) == 0;
+    trace.random_calls = trace.resolver_calls = trace.seed_resets = 0u;
+    trace.checksum_calls = trace.capture_calls = trace.pack_calls = 0u;
+    trace.pack_record_calls = 0u;
+    trace.malformed = 0u;
+    InitCpu(&cpu, 0x80u, 0x7eu, FILE_INDEX);
+    const Lufia2ExecutionResult second_save =
+        Lufia2SaveGameFile(&memory, &cpu, OuterChild, NULL, &trace);
+    int second_tail_preserved = 1;
+    for (unsigned i = 0u; i < RECORD_TAIL_BYTES; ++i)
+        second_tail_preserved &= bus.bytes[RECORD_DATA + RECORD_TAIL + i] ==
+            (uint8_t)(i * 19u + 0x53u);
+    ok &= second_save.flow == LUFIA2_EXECUTION_RETURNED &&
+        second_save.pc == 0x8090e4u && !trace.malformed &&
+        second_tail_preserved && trace.capture_calls == 1u &&
+        trace.pack_calls == 1u && trace.pack_record_calls == 9u;
     if (!ok) {
         unsigned payload_mismatches = 0u;
         unsigned first_payload_mismatch = FILE_BYTES;

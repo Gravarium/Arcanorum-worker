@@ -4498,3 +4498,7 @@ Replaced the synthetic random-value and seed-reset services with actual `Lufia2R
 ## Current continuation — Probe the 36-byte checksummed tail
 
 Seeded relative payload bytes `$411..$434` with a distinct marker before the actual outer save. The source packer leaves all 36 untouched; actual record checksum includes them, and actual SRAM write/read plus full payload comparison preserves them. Focused warnings-as-errors passes. This confirms the tested save path carries preexisting tail data through, while origin and semantics remain unresolved. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).
+
+## Current continuation — Verify tail bytes across a second save
+
+Extended the tail marker scenario through load, actual field restore, then a second actual outer save to the same SRAM slot. All 36 bytes stay unchanged in the working payload after the second pack; focused strict-warning test passes. This shows the tested write/read/save sequence carries prior tail bytes across saves, with synthetic records and MMIO model. It still cannot establish normal-game initialization or semantic ownership. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).

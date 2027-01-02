@@ -2216,3 +2216,7 @@ The composed save roundtrip now calls actual RNG scaling and seed-table initiali
 ## Current continuation — 2027-01-02
 
 A sentinel probe confirms bytes `$411..$434` of the `$0435` save payload remain unchanged through the actual outer packer, are included by the actual record checksum, and survive actual SRAM encrypt/decrypt. Their initialization and meaning remain unknown. Focused test passes; full aggregate rerun pending.
+
+## Current continuation — 2027-01-02
+
+A second actual outer save after SRAM read/decrypt and field restore preserves the same 36-byte tail marker. The modeled sequence now covers initial save, readback, field restore, and follow-up save. Focused test passes; aggregate rerun pending. Initial provenance and meaning of the tail remain unresolved.
