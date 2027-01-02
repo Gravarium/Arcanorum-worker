@@ -2342,4 +2342,8 @@ Extended the existing `decomp_coverage_inventory.py` rather than adding a second
 
 ## Current continuation — 2027-01-02
 
+Used the pinned listing's `org` directives and instruction encoder to map 15 direct calls to `Lufia2PartyDerivedStats` (`$81:F4D5`). The listing also contains `SED` at `$82:ED17` and a later call at `$82:EE13`; no `CLD`/`PLP` is printed between them in the sequential listing, and the immediately preceding `$82:F846` helper preserves P with `PHP/PLP`. Branch reachability and other intervening service effects are unresolved, so this is recorded as a Decimal-mode candidate, not confirmed caller state. Added the callsite census and evidence limit to the derived-stat report. This is listing-derived static analysis; it does not compare the exact ROM or establish a runtime route.
+
+## Current continuation — 2027-01-02
+
 Repeated verification from the current checkout: configured Linux-GL host build succeeds; all 348 synthetic C programs and all 63 Python tests pass. No `.sfc`/`.smc` is present under `/workspace`, so no retail-ROM execution or exact data comparison is claimed. A read-only check also found the pinned nested `upstream/Lufia2SNESRecomp` working tree has a local `src/main.c` edit (default `config.ini`/`platform.ini` creation now includes `fclose` status). Preserved its exact diff as `research/preserved-local-main-config-close-check.patch`, verified the patch reverses cleanly against the current nested working tree, and left the nested file untouched. This archive record does not make the edit part of the pinned upstream commit or establish close-failure behavior under test.

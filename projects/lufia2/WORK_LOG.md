@@ -4629,3 +4629,7 @@ Traced the `$91 put_hidden` candidate through `EVENT_OP_COPY_OBJECT_REGION` to `
 ## Current continuation — 2027-01-02
 
 Extended the existing `decomp_coverage_inventory.py` rather than adding a second manifest summarizer. With the current runtime-GL manifest and generated C files, the audit finds 31 `lle_only` CFG variants at 30 addresses; 21 addresses have verified/selected semantic bindings and all 21 binding calls occur in generated `bank*_v2.c`. The remaining nine addresses have no function metadata and are the one-instruction BRK entries already isolated in the battle-effect inventory. The report now keeps these address-level bridge facts separate from CFG disposition and retail reachability. Four focused inventory tests pass; full Python discovery passes 63 tests. The generated bridge-text check proves emitted call presence only, not runtime execution or exact-ROM reachability.
+
+## Current continuation — 2027-01-02
+
+Mapped the 15 direct USA-listing `JSL $81:F4D5` callsites for `Lufia2PartyDerivedStats`. One bank-$82 window has `SED` at `$82:ED17` and the later call at `$82:EE13`; `$82:F846`, called immediately before the latter, saves/restores processor status. Branches and other called services prevent a positive decimal-state proof, so the party stat report now classifies this as a caller-state hypothesis. Address mapping uses the pinned listing's `org` directives and `scripts/program_listing.py`; it is not a retail-ROM or runtime census.

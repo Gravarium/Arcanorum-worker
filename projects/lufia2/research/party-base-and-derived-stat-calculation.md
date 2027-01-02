@@ -84,3 +84,9 @@ The Capsule path also calls this shared derived-stat routine using its work-reco
 - Decimal-mode caller contexts and whether the source ever reaches these routines with decimal mode enabled in normal gameplay.
 - Independent original-ROM and save-record fixtures were not run here.
 - End-to-end stored and bare member unpack paths are not yet executed together with real authored member tables and serialized records; the arithmetic helpers have separate synthetic harnesses.
+
+## Direct derived-stat callsite and Decimal-mode candidate
+
+The checked-in USA listing has 15 direct `JSL $81:F4D5` references, mapped from the listing's `org` directives and instruction encoder. Their guest addresses are `$80:A58F`; `$81:EE7A`, `$81:EF79`, `$81:FCDA`; `$82:995E`, `$82:B2EA`, `$82:B9D6`, `$82:BB17`, `$82:BBB7`, `$82:BC2E`, `$82:BC85`, `$82:D317`, `$82:E89F`, `$82:EE13`; and `$85:D68A`. This is a textual callsite census in the pinned listing, not a complete runtime call graph or exact-ROM byte check.
+
+One address window merits follow-up: the same bank-$82 listing segment contains `SED` at `$82:ED17` and a later direct call to `Lufia2PartyDerivedStats` at `$82:EE13`. The straight listing text between these addresses contains no `CLD` or `PLP`, and `$82:F846` (called immediately before the stat call) is shown as `PHP ... PLP`, preserving its entry status. This makes a decimal-mode caller state plausible for at least one nearby menu/update path and is consistent with the C routine explicitly passing `cpu->decimal` into its word-add helpers. It does **not** prove that control flows from that `SED` to `$82:EE13`: branches can leave the sequence, and other intervening service calls may change/restore status. Therefore caller Decimal-mode reachability remains a hypothesis, not a confirmed call-context fact. Resolving it requires a control-flow/status-state trace across those calls or a verified original execution trace.
