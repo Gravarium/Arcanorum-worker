@@ -28,3 +28,7 @@ Until those checks exist, classify “Arek appears again or has a hidden trigger
 ## Refreshed workspace asset check
 
 The checked-in binary/asset scanner was rerun against the pinned source checkout. It examined 22 files totaling 3,506,133 bytes and found zero raw ASCII hits for `arek`, `arec`, or `daos`. A new two-test regression suite checks case-insensitive literal hits, supported file suffixes, and exclusion of `build/` and `.git/` paths; full Python discovery passes 47 tests. A recursive workspace search found no `.sfc` or `.smc` file. The only `.rom` suffix hits were 32-byte `msu1_demo_vanilla.rom` test fixtures under build directories, not a game image. This narrows the available local evidence but does not detect compressed/encoded strings, pointer-based references, unnamed graphics, or runtime-only appearances. The original-ROM follow-up remains blocked until an actual game ROM is mounted in this workspace.
+
+## Current continuation check
+
+Reran the checked-in scanner and its regression test from the current checkout: 22 opaque asset files / 3,506,133 bytes scanned, zero raw ASCII hits for `arek`, `arec`, or `daos`; both scanner tests pass. This reproduces the bounded negative asset result. It adds no evidence about encoded ROM text, numeric scene/event references, unlabelled graphics, or whether Arek appears in later story scenes. No exact US ROM is present for the data-dependent follow-up.

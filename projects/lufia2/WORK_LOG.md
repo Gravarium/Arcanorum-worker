@@ -4657,3 +4657,7 @@ Refreshed the host persistence checks: local INI reader 70, writer 7, generic co
 ## Current continuation — 2027-01-02
 
 Updated the persistence coverage row to distinguish the eight-check `console_reset_test.c` caller fixture from the nine-check production integration fixture, which exercises the production snapshot loader/serializer through `ResetConsole`. This corrects the matrix's evidence boundary; no code or test source changed. `git diff --check` passes.
+
+## Current continuation — 2027-01-02
+
+Re-ran the Arek/Daos evidence scanner against the current pinned source checkout: 22 opaque files / 3,506,133 bytes scanned, zero raw ASCII term hits. Both `test_scan_arek_binary_assets.py` regression cases pass. This reproduces only the bounded source-asset lexical result; story/event references remain unresolved without the exact ROM data.
