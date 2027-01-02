@@ -48,6 +48,10 @@ The normal add/spend cases also check the caller's carry flag, stack, banks and 
 
 `tools/shop_price_adjust_test.c` directly exercises `$82:9918` (`Lufia2AdjustPurchasePrice`) for every 16-bit X input in mode 0, plus conditional discount/non-discount cases. It verifies round-up on odd prices, the mode gate, first-party ID 1, discount item `$0167`, and X/Y/stack/width return state. This confirms helper arithmetic and gating on synthetic WRAM; it does not establish which authored items or shop rows reach the discount condition.
 
+## Exchange-balance arithmetic and cap
+
+`tools/shop_exchange_balance_test.c` exercises actual `$82:9867` credit, `$82:98B5` check, and `$82:989D` spend helpers in eight synthetic cases. The balance uses 24-bit addition/subtraction; credit saturates at `$98967F` when the post-add value compares above the cap, exact and low-word-borrow debits work, and insufficient checks preserve the source balance. A full 24-bit addition overflow wraps before the cap comparison (`$FFFFFF + 1 → 0`), because the third-byte carry is not retained. This is a source arithmetic edge; authored exchange prices and whether gameplay can reach that input remain unknown.
+
 ## Limits
 
 These tests establish the arithmetic of the four helper paths under documented CPU contexts. They do not establish which authored game events call the staged helpers, what users see in the menus, or whether any original data reaches the boundary cases.

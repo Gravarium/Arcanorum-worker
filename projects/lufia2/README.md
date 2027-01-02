@@ -168,6 +168,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Shop exchange purchase synthetic harness](tools/shop_exchange_purchase_test.c)
 - [Shop allowed sale flow synthetic harness](tools/shop_sale_flow_test.c)
 - [Shop price adjustment synthetic harness](tools/shop_price_adjust_test.c)
+- [Shop exchange balance synthetic harness](tools/shop_exchange_balance_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Spell menu stable-partition synthetic harness](tools/spell_menu_stable_partition_test.c)
@@ -310,6 +311,8 @@ build/lufia2-item-inventory-discard-test
 `tools/shop_sale_flow_test.c` composes actual `$82:DEA4` sale, `$82:FC97` count increment, `$82:FAD0` quantity removal, and `$82:9808` gold credit. A synthetic allowed sale removes two packed units, increments the per-item count by two, and credits 50 gold. Item permission, price preparation, and shop-list rebuild are controlled.
 
 `tools/shop_price_adjust_test.c` directly tests actual `$82:9918` across all 65,536 X values plus conditional discount gates. It verifies ceil-half rounding and the nonzero-mode requirement (first party ID 1 and discount item `$0167`). Authored item data/reachability remain outside the fixture.
+
+`tools/shop_exchange_balance_test.c` checks actual exchange-balance credit, affordability, and spending across eight synthetic cases, including saturation at `$98967F`, 24-bit carry/borrow, exact balance, insufficient balance, and the 24-bit overflow wrap behavior.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_shop_sell_lock_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-shop-sell-lock-test

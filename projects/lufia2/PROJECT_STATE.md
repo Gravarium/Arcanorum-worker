@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Eight actual exchange-balance arithmetic cases now cover credit/check/spend, `$98967F` saturation, 24-bit carry/borrow, underfunded no-mutation, and source wrap on `$FFFFFF+1`. The wrap is established source behavior but authored reachability is unknown. Full aggregate passes 318 direct + 13 dedicated + 1 resource smoke = 332 C programs, and Linux-GL builds.
+
+## Current continuation — 2027-01-02
+
 A 65,540-case harness now covers actual `$82:9918` purchase-price adjustment: exhaustive 16-bit half-price inputs in mode 0, plus discount item/party/mode gates. Odd values round upward. Retail authored reachability remains unresolved. Full aggregate passes 317 direct + 13 dedicated + 1 resource smoke = 331 C programs, and Linux-GL builds.
 
 ## Current continuation — 2027-01-02

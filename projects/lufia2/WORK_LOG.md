@@ -1,3 +1,7 @@
+## 2027-01-02 — Test exchange-balance arithmetic
+
+Added `tools/shop_exchange_balance_test.c` for actual `$82:9867/$98B5/$989D` helpers. Eight synthetic cases verify credit, `$98967F` saturation, checks, spends, 24-bit carry/borrow, insufficient no-mutation, and the source wrap `$FFFFFF + 1 → 0`. Authored reachability of the wrap remains unknown. Full aggregate passes 318 direct + 13 dedicated + 1 resource smoke = 332 C programs; Linux-GL build succeeds.
+
 ## 2027-01-02 — Exhaust purchase-price adjustment
 
 Added `tools/shop_price_adjust_test.c` with 65,540 actual-source checks for `$82:9918`: every 16-bit price under unconditional adjustment and conditional discount/bypass fixtures. Odd prices round up; discount requires nonzero mode, first party ID 1, and item `$0167`. Authored retail reachability remains open. Full aggregate passes 317 direct + 13 dedicated + 1 resource smoke = 331 C programs, and Linux-GL build succeeds.
