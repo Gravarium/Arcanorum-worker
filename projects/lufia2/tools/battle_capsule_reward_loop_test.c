@@ -27,6 +27,7 @@ typedef struct ChildState {
     unsigned experience_message_calls;
     unsigned stat_message_calls;
     unsigned skill_message_calls;
+    unsigned indexed_skill_message_calls;
     unsigned generic_calls;
 } ChildState;
 
@@ -78,6 +79,12 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         } else {
             cpu->carry = 1u; /* no skill-message branch */
         }
+    } else if (target == 0x8595c6u && state->actual_learn) {
+        ++state->indexed_skill_message_calls;
+        cpu->program_bank = 0x85u;
+        const Lufia2ExecutionResult message =
+            Lufia2BattleLoadIndexedMessage(state->memory, cpu);
+        if (message.flow != LUFIA2_EXECUTION_RETURNED) return 0u;
     } else if (target == 0x81dde7u) {
         if (cpu->y == 0xf103u) ++state->level_message_calls;
         if (cpu->y == 0xf0b3u) ++state->experience_message_calls;
@@ -146,6 +153,13 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
         Write(&bus, 0x8ed8c3u, 0x01u);
         Write(&bus, 0x8ed8c4u, 0x00u);
         Write(&bus, 0x97dcdau, 5u);
+        Write(&bus, 0xa5df0au, 0x00u);
+        Write(&bus, 0xa5df0bu, 0x01u);
+        Write(&bus, 0xa5e000u, 'C');
+        Write(&bus, 0xa5e001u, 'A');
+        Write(&bus, 0xa5e002u, 'P');
+        Write(&bus, 0xa5e003u, 'S');
+        Write(&bus, 0xa5e004u, 0u);
         Write(&bus, 0x7e0522u, 0u);
         Write(&bus, 0x7e0523u, 0u);
         Write(&bus, 0x7e0559u, 0u);
@@ -168,6 +182,15 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
         if (actual_learn) {
             failures |= Check(state.skill_message_calls == 1u,
                               "successful actual skill learn shows message once");
+            failures |= Check(state.indexed_skill_message_calls == 1u &&
+                              Read(&bus, WRAM_BATTLE_MESSAGE_COUNT) == 1u,
+                              "actual indexed skill-name loader runs once");
+            failures |= Check(Read(&bus, WRAM_TEXT_WAIT_ACTOR) == 'C' &&
+                              Read(&bus, WRAM_TEXT_WAIT_ACTOR + 1u) == 'A' &&
+                              Read(&bus, WRAM_TEXT_WAIT_ACTOR + 2u) == 'P' &&
+                              Read(&bus, WRAM_TEXT_WAIT_ACTOR + 3u) == 'S' &&
+                              Read(&bus, WRAM_TEXT_WAIT_ACTOR + 4u) == 0u,
+                              "indexed skill name is copied and terminated");
             failures |= Check(Read(&bus, 0x7e0559u) == 2u,
                               "actual skill learn consumes two RNG bytes");
             failures |= Check(Read(&bus, 0x11cau) == 1u,
