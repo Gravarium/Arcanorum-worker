@@ -4156,3 +4156,6 @@ Extended the FeedItem child bridge to call actual `$82:CC58` for both evolution 
 ## 2027-01-02 — Test event-word bank rollover
 
 Added `event_reader_word_test.c` for actual `$80:E8AD` word assembly composed with the actual `$80:E8B9` byte reader. It checks ordinary cursor advance, a word split across `$80:FFFF`/`$81:8000` with script-bank and DBR update, little-endian A result, and the X8 entry handoff. Strict-warning focused compile/run and the full aggregate pass (308 direct + 13 dedicated + 1 resource smoke = 322 C programs). Test bytes are synthetic; no original script payload is present.
+## 2027-01-02 — Test event pointer-window state
+
+Added `event_pointer_cursor_test.c` for actual event pointer set, rewind, and publish routines. It covers both pointer-window branches, base-bank `$FF` wrap, one-byte backward crossing at `$8000`, no-crossing at `$8001`, the M8-preserved high byte in A, and the saved pointer/bank pair. The strict-warning focused harness and full aggregate pass (309 direct + 13 dedicated + 1 resource smoke = 323 C programs). Inputs are synthetic.
