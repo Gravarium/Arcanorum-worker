@@ -711,7 +711,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 325 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (339 C programs total). Python unittest discovery passes 51 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 326 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (340 C programs total). Python unittest discovery passes 51 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF

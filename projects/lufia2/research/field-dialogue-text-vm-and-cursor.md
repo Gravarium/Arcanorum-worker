@@ -117,7 +117,7 @@ The text-menu handler `START_SCRIPTED_BATTLE` at `$80:B909` copies `$7E:0BBB` to
 
 ### Choice menu
 
-Choice opcode `$0B` moves the cursor for up/down input and wraps within the stored choice count. A/L confirms and follows the selected entry's target. The target is read through the stored choice table bank and pointer, then added to the script base and switched back to the base bank. B closes the window and resumes the appropriate text-state path. The command source establishes this control flow; it does not identify the visible choice strings or actual choice outcomes in individual NPC scripts.
+Choice opcode `$0B` moves the cursor for up/down input and wraps within the stored choice count. A/L confirms and follows the selected entry's target. The target is read through the stored choice table bank and pointer, then added to the script base and switched back to the base bank. B closes the window and resumes the appropriate text-state path. `tools/text_choice_navigation_test.c` now executes the actual choice opcode handler over four synthetic input cases: up/down, wrap from first to last and last to first, simultaneous-direction precedence, cursor-tile erase/draw, and script cursor/CPU return (20 assertions). The command source establishes navigation, but the harness does not execute confirmation or B cancellation and does not identify visible choice strings or actual choice outcomes in individual NPC scripts.
 
 ### Glyph and pacing path
 

@@ -4380,3 +4380,7 @@ Extended `event_vm_budget_boundary_test.c` with actual event opcode `$7B` (`$80:
 
 Extended `text_palette_word_test.c` with a composed three-byte `$80:B7C2` palette-set command whose selector is at `$80:FFFE`, low word byte at `$80:FFFF`, and high byte at `$81:8000`. The real text operand reader increments and publishes the script bank; the command writes the expected CGRAM word and returns with Y=`$8001`, DBR/script bank `$81`, and preserved caller state. The focused strict-warning harness passes 879,617 checks. Full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). The fixture is synthetic and does not establish an authored command or palette.
 
+## 2027-01-02 — Test text choice navigation
+
+Added `text_choice_navigation_test.c` with actual `TextOpChoice` and a synthetic WRAM/input bus. Four paths check up/down movement, wraparound from index 0 to last and last to 0, up precedence on simultaneous inputs, old/new cursor tilemap writes, and script cursor/CPU return. Focused strict-warning test passes 20 checks; full aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 C programs). Choice targets, strings and authored data remain unverified.
+
