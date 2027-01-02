@@ -636,6 +636,106 @@ static int RunEnabledActorActionCase(void) {
     return ok;
 }
 
+typedef struct OrdinaryPresentationState {
+    const Lufia2Memory *memory;
+    unsigned phase;
+    unsigned effect_calls;
+    unsigned popup_calls;
+    uint8_t effect_values[3];
+    int carry_clear;
+} OrdinaryPresentationState;
+
+static uint8_t OrdinaryPresentationChild(void *context, Lufia2CpuState *cpu,
+                                        uint32_t target, uint32_t site,
+                                        uint8_t frame_size) {
+    OrdinaryPresentationState *state = context;
+    if (target == 0x81afc4u && site == 0x81b08au && frame_size == 2u &&
+        state->phase == 0u) {
+        state->phase = 1u;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81b139u && site == 0x81b094u && frame_size == 3u &&
+        state->phase == 1u) {
+        const Lufia2ExecutionResult effects = Lufia2BattleRunActionEffects(
+            state->memory, cpu, OrdinaryPresentationChild, state);
+        if (effects.flow != LUFIA2_EXECUTION_RETURNED || effects.pc != 0x81b173u)
+            return 0u;
+        state->phase = 2u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81c35fu && frame_size == 3u && state->phase == 1u &&
+        ((site == 0x81b13bu && cpu->accumulator == 1u) ||
+         (site == 0x81b14du && cpu->accumulator == 3u))) {
+        ++state->popup_calls;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81895eu && frame_size == 3u && state->phase == 1u &&
+        site == 0x81b158u && state->effect_calls < 3u) {
+        state->effect_values[state->effect_calls++] = (uint8_t)cpu->accumulator;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 2u && target == 0x81895eu && site == 0x81b0a6u &&
+        frame_size == 3u && (uint8_t)cpu->accumulator == 0xdeu) {
+        state->phase = 3u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 3u && target == 0x858a39u && site == 0x81b0adu &&
+        frame_size == 3u) {
+        state->phase = 4u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 4u && target == 0x85ec81u && site == 0x81b0b7u &&
+        frame_size == 3u) {
+        state->phase = 5u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 5u && target == 0x8593b7u && site == 0x81b0bbu &&
+        frame_size == 3u) {
+        state->carry_clear = 1;
+        cpu->carry = false;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    return 0u;
+}
+
+static int RunOrdinaryActionPresentationCase(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    OrdinaryPresentationState state = {.memory = &memory};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write(&bus, 0x971262u, 0x31u);
+    Write(&bus, 0x7ffab6u, 1u); /* select alternate follow-up branch */
+    const Lufia2ExecutionResult result = Lufia2BattleRunActionPresentation(
+        &memory, &cpu, OrdinaryPresentationChild, &state);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81b0c1u && state.phase == 5u && state.popup_calls == 2u &&
+        state.effect_calls == 1u && state.effect_values[0] == 0x31u &&
+        state.carry_clear && cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
+        cpu.data_bank == 0x97u && cpu.accumulator_is_8_bit &&
+        !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
+    if (!ok)
+        fprintf(stderr, "ordinary action presentation flow=%u/$%06X phase=%u popup=%u effects=%u/$%02X carry=%d stack=$%04X\n",
+                result.flow, result.pc, state.phase, state.popup_calls,
+                state.effect_calls, state.effect_values[0], state.carry_clear,
+                cpu.stack);
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     unsigned checks = 0u;
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 0u);
@@ -656,10 +756,11 @@ int main(void) {
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
     checks += (unsigned)RunEnabledActorActionCase();
-    if (checks != 13u) {
-        fprintf(stderr, "battle script route cases: %u/13 passed\n", checks);
+    checks += (unsigned)RunOrdinaryActionPresentationCase();
+    if (checks != 14u) {
+        fprintf(stderr, "battle script route cases: %u/14 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including enabled RunAction presentation route\n", checks);
+    printf("battle script route checks: %u passed, including ordinary RunAction effect branch\n", checks);
     return 0;
 }

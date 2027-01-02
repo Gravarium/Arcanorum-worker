@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Ordinary action presentation now runs actual `$81:B08A` → `$81:B139` with synthetic effect `$31`, verifying popup values `1/$03`, ordinary effect call, alternate `$DE` effect, frame setup, input, and carry-clear return at `$81:B0C1`. Renderer/audio/input services are controlled fixtures; synthetic branch values do not prove authored occurrence. Focused route harness passes fourteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Enabled `$81:B057` now composes into actual `$81:B08A` and actual presentation routine `$81:B08A→$81:AFC4...$81:B0F7` using synthetic `$72`/special-result inputs. The fixture verifies previous-result message selection and 30 sprite/input frames, then resumes B057 to `$81:B089`. External rendering/message/input services remain controlled callbacks; this does not establish retail effect frequency or authored inputs. Focused route harness passes thirteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

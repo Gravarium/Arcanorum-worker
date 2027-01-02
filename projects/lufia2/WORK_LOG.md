@@ -1,3 +1,7 @@
+## 2027-01-02 — Join ordinary action effect presentation
+
+Added an ordinary non-`$72` branch case for actual `Lufia2BattleRunActionPresentation`: it enters actual `$81:B139` `Lufia2BattleRunActionEffects`, checks popup values `1` and `3` and effect `$31`, then follows the alternate `$DE` effect, frame setup, input, and carry-clear child path to `$81:B0C1`. Child services remain controlled and all effect/alternate bytes are synthetic. Focused warnings-as-errors passes fourteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
 ## 2027-01-02 — Join enabled RunAction to Capsule $72 presentation
 
 The enabled `$81:B057` case now enters actual `$81:B08A` and actual `Lufia2BattleRunActionPresentation` with synthetic effect `$72` and special-result flag `$FF`. It verifies the `$81:AFC4` prepare call, effect `$72` dispatch, previous-result message index `$F1F0`, one message, 30 ordered sprite/input frame pairs, and the `$81:B0F7` return before B057 resumes to `$81:B089`. Prepare/effect/message/sprite/input endpoints remain controlled services and the input values are synthetic. Focused warnings-as-errors passes thirteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
