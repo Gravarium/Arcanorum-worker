@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/field_tick_text_engine_bridge_test.c`: the actual field tick runs timer children `$84:8000` and `$80:C21A`, then dispatches synthetic text-state `$80` through the real text engine and actual `$01` `WAIT_FOR_BUTTON` handler. It verifies the pointer advance to `$8001`, prompt elapsed reset, state transition to `$82`, and PB/DBR/stack restoration. The child timer endpoints and script byte/table are synthetic; this proves the local source bridge, not an authored NPC dialogue or rendered retail output. Focused strict-warning compile/run and aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs); Python discovery is 51/51 and Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Corrected the NPC-to-text boundary: `$83:BB08` passes actor ID `$23` into actual `$80:BFE7`/`Lufia2SceneScriptSelectRecord`, which uses X=6 and writes the synthetic keyed target to `$09B7` (`TEXT_SCRIPT_POINTER`) and `$09B9` (bank). The composed harness now verifies `$87:8100`, then runs actual text-control preparation and typing-sound selection. Full aggregate passes 324 direct + 13 dedicated + 1 resource smoke (338 C programs). The fixture's Scene table and script target are synthetic, so retail NPC text content/rendering remains unverified.
 
 ## Current continuation — 2027-01-02
