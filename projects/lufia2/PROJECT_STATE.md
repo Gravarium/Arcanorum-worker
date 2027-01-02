@@ -28,7 +28,7 @@ A four-case shop payment harness composes actual `$82:9855` check and `$82:983D`
 
 ## Current continuation — 2027-01-02
 
-The shop-buy path now composes actual `$82:E02C` with actual selection-gold check `$82:9855`. A synthetic insufficient-funds fixture returns the rejection status at `$82:E0A8` and preserves gold and caller state. Focused warnings-as-errors passes; the full aggregate passes 312 direct + 13 dedicated + 1 resource smoke = 326 C programs, and the Linux-GL target builds. Successful purchase commit, exchange mode, original prices, and runtime UI remain open.
+The shop-buy rejection harness covers actual `$82:E02C` and `$82:9855` with insufficient gold (Y=`$8006`) and full inventory quantity `$60` (Y=`$8007`); both preserve gold and caller stack. Successful purchase and exchange cases are documented below.
 
 ## Current continuation — 2027-01-02
 

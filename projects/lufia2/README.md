@@ -301,7 +301,7 @@ build/lufia2-item-inventory-discard-test
 
 `tools/item_shop_sell_lock_test.c` uses synthetic child dispatch to check the `$82:DEA4` shop-sell lock path. Eight checks cover the `$20` refusal route, preservation of the packed inventory slot, rejection-message child, stack restoration, and the empty-slot path. It does not simulate a completed or allowed sale.
 
-`tools/shop_insufficient_gold_test.c` composes the actual `$82:E02C` shop-buy routine and `$82:9855` selection-gold checker with a controlled child boundary. A synthetic price one gold above balance returns the rejection status at `$82:E0A8`, leaves the balance unchanged, and restores caller state. It does not test successful purchase commit or authored shop data.
+`tools/shop_insufficient_gold_test.c` composes the actual `$82:E02C` shop-buy routine and `$82:9855` selection-gold checker with a controlled child boundary. Synthetic fixtures cover a price one gold above balance and the `$60` full-inventory quantity boundary; both return rejection at `$82:E0A8`, preserve gold, and restore caller state. Successful purchase is covered separately; authored shop data remains untested.
 
 `tools/shop_gold_payment_test.c` composes actual `$82:9855` check and `$82:983D` debit helpers. Four synthetic cases cover affordable, exact, 24-bit borrow, and insufficient-price behavior. It verifies the helper contract, not the complete inventory purchase flow.
 

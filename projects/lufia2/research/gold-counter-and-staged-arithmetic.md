@@ -26,7 +26,7 @@ The normal add/spend cases also check the caller's carry flag, stack, banks and 
 
 ## Shop purchase insufficient-funds gate
 
-`tools/shop_insufficient_gold_test.c` composes actual `$82:E02C` (`Lufia2MenuShopBuyItem`) with actual `$82:9855` (`Lufia2MenuCheckSelectionGold`) using a controlled child-dispatch boundary. With a synthetic 500-gold balance and a 501-gold selected price in ordinary purchase mode, the check returns carry clear; the purchase routine exits at `$82:E0A8` with carry set and Y=`$8006`, leaves gold unchanged, and restores the caller bank and stack. This establishes the source rejection path and its no-debit behavior for that fixture. It does not cover successful purchase commit, exchange mode, authored item prices, messages/rendering, or runtime behavior.
+`tools/shop_insufficient_gold_test.c` composes actual `$82:E02C` (`Lufia2MenuShopBuyItem`) with actual `$82:9855` (`Lufia2MenuCheckSelectionGold`) using a controlled child-dispatch boundary. With synthetic 500 gold against a 501 price, the purchase routine exits at `$82:E0A8` with carry set and Y=`$8006`, leaving gold unchanged. A second case with price 100 and item quantity `$60` takes the full-96-slot rejection, returning Y=`$8007` before item receive or payment; gold remains unchanged. Both cases restore the caller stack. This establishes the insufficient-funds and capacity rejection paths with no debit for these fixtures. It does not test the UI text, item table, exchange paths, or runtime behavior.
 
 ## Shop payment check and debit composition
 

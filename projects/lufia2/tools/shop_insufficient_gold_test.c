@@ -80,7 +80,32 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("shop insufficient-gold path: actual buy/check routines preserve balance and return rejection status");
+    cpu = (Lufia2CpuState){0};
+    cpu.program_bank = 0x82u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    state = (ChildState){.memory = &memory};
+    Write24(&bus, WRAM_GOLD, initial_gold);
+    Write24(&bus, WRAM_MENU_PURCHASE_PRICE, 100u);
+    Write(&bus, 0x7e0000u | WRAM_MENU_ITEM_QUANTITY, 0x60u);
+    Write(&bus, 0x7e0000u | (WRAM_BATTLE_PORTRAIT_POSES + 2u), 0u);
+    const Lufia2ExecutionResult full_inventory = Lufia2MenuShopBuyItem(
+        &memory, &cpu, Child, &state);
+    const uint32_t full_actual_gold = Read24(&bus, WRAM_GOLD);
+    const int full_ok = full_inventory.flow == LUFIA2_EXECUTION_RETURNED &&
+        full_inventory.pc == 0x82e0a8u && cpu.carry && cpu.y == 0x8007u &&
+        full_actual_gold == initial_gold && state.checks == 1u &&
+        state.unexpected == 0u && cpu.stack == 0x1ff0u;
+    if (!full_ok) {
+        fprintf(stderr, "FAIL full shop inventory: flow=%u pc=$%06X carry=%u Y=$%04X gold=%u/%u checks=%u unexpected=$%06X stack=$%04X\n",
+                (unsigned)full_inventory.flow, full_inventory.pc, cpu.carry,
+                cpu.y, full_actual_gold, initial_gold, state.checks,
+                state.unexpected, cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+    puts("shop buy rejection: insufficient gold and 96-slot-capacity checks preserve balance and return status");
     free(bus.bytes);
     return 0;
 }

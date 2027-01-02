@@ -1,3 +1,7 @@
+## 2027-01-02 — Check shop capacity rejection before debit
+
+Expanded `tools/shop_insufficient_gold_test.c` with a full-inventory `$60` quantity fixture. Actual `$82:E02C` and `$82:9855` reject at `$82:E0A8` with Y=`$8007` before receive/payment calls; gold 500 and caller stack remain unchanged. The prior 501-price case still returns Y=`$8006` with no debit. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs; Linux-GL build succeeds.
+
 ## 2027-01-02 — Compose sale price preparation
 
 Added `tools/shop_sale_price_prepare_test.c`. Actual `$82:D970` and `$82:DA13` use actual `$82:9918` adjustment with a synthetic packed inventory slot and item-record price. Item 5 / quantity 3 / price 1001 in adjustment mode 0 yields display and purchase price 501, clears the purchase-price high byte, and sets default sale quantity to 1. Record-loader and UI services are controlled. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs; Linux-GL build succeeds.
