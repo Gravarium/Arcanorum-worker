@@ -27,6 +27,9 @@ typedef struct Trace {
     unsigned resolver_calls;
     unsigned seed_resets;
     unsigned checksum_calls;
+    unsigned capture_calls;
+    unsigned pack_calls;
+    unsigned pack_record_calls;
     uint8_t malformed;
 } Trace;
 
@@ -45,7 +48,7 @@ static uint8_t RandomValue(unsigned draw, uint8_t bound) {
     return (uint8_t)((draw * 37u + 11u) % bound);
 }
 
-static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+static uint8_t SaveIoChild(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     Trace *trace = context;
     (void)site;
@@ -66,7 +69,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     } else if (target == 0x8090fcu) {
         ++trace->checksum_calls;
         const Lufia2ExecutionResult checksum =
-            Lufia2SaveFileChecksum(trace->memory, cpu, Child, trace);
+            Lufia2SaveFileChecksum(trace->memory, cpu, SaveIoChild, trace);
         if (checksum.flow != LUFIA2_EXECUTION_RETURNED)
             trace->malformed = 1u;
     } else {
@@ -78,6 +81,67 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         SimulateRtlFrame(trace->memory, cpu);
     else
         trace->malformed = 1u;
+    return trace->malformed ? 0u : 1u;
+}
+
+static uint8_t PackChild(void *context, Lufia2CpuState *cpu, uint32_t target,
+                         uint32_t site, uint8_t frame_size) {
+    Trace *trace = context;
+    (void)site;
+    if (frame_size == 2u && target == 0x85ca22u) {
+        ++trace->pack_record_calls;
+        cpu->x = (uint16_t)(cpu->x + 0x3du);
+    } else if (frame_size == 2u && target == 0x85cb7bu) {
+        ++trace->pack_record_calls;
+        cpu->x = (uint16_t)(cpu->x + 0x17u);
+    } else if (frame_size == 3u && target == 0x85de6cu) {
+        ++trace->pack_record_calls;
+        Write((void *)trace->memory->context, 0x22u, 0xefu);
+        Write((void *)trace->memory->context, 0x23u, 0xbeu);
+    } else {
+        trace->malformed = 1u;
+    }
+    if (frame_size == 2u) SimulateRtsFrame(trace->memory, cpu);
+    else if (frame_size == 3u) SimulateRtlFrame(trace->memory, cpu);
+    else trace->malformed = 1u;
+    return trace->malformed ? 0u : 1u;
+}
+
+static uint8_t OuterChild(void *context, Lufia2CpuState *cpu, uint32_t target,
+                          uint32_t site, uint8_t frame_size) {
+    Trace *trace = context;
+    (void)site;
+    if (target == 0x8eba0du && frame_size == 3u) {
+        ++trace->capture_calls;
+        cpu->program_bank = 0x8eu;
+        const Lufia2ExecutionResult captured =
+            Lufia2CaptureFieldSaveState(trace->memory, cpu);
+        if (captured.flow != LUFIA2_EXECUTION_RETURNED ||
+            captured.pc != 0x8eba80u)
+            trace->malformed = 1u;
+        cpu->program_bank = 0x80u;
+        SimulateRtlFrame(trace->memory, cpu);
+    } else if (target == 0x85c954u && frame_size == 3u) {
+        ++trace->pack_calls;
+        cpu->program_bank = 0x85u;
+        const Lufia2ExecutionResult packed =
+            Lufia2SavePackState(trace->memory, cpu, PackChild, trace);
+        if (packed.flow != LUFIA2_EXECUTION_RETURNED ||
+            packed.pc != 0x85ca21u)
+            trace->malformed = 1u;
+        cpu->program_bank = 0x80u;
+        SimulateRtlFrame(trace->memory, cpu);
+    } else if (target == 0x809184u && frame_size == 2u) {
+        cpu->program_bank = 0x80u;
+        const Lufia2ExecutionResult written =
+            Lufia2WriteGameFile(trace->memory, cpu, SaveIoChild, trace);
+        if (written.flow != LUFIA2_EXECUTION_RETURNED ||
+            written.pc != 0x8091d2u)
+            trace->malformed = 1u;
+        SimulateRtsFrame(trace->memory, cpu);
+    } else {
+        trace->malformed = 1u;
+    }
     return trace->malformed ? 0u : 1u;
 }
 
@@ -112,26 +176,17 @@ int main(void) {
     bus.bytes[0x700000u] = 0x0bu;
 
     Lufia2CpuState cpu;
-    InitCpu(&cpu, 0x8eu, 0x7eu, 0x35u);
-    const Lufia2ExecutionResult capture =
-        Lufia2CaptureFieldSaveState(&memory, &cpu);
-    if (capture.flow != LUFIA2_EXECUTION_RETURNED || capture.pc != 0x8eba80u) {
-        fprintf(stderr, "capture failed: flow=%u pc=$%06X\n",
-                capture.flow, capture.pc);
-        free(bus.bytes);
-        return 1;
-    }
-    memcpy(expected_field, &bus.bytes[SAVE_BUFFER + 0x12u], FLAG_SPAN);
-    bus.bytes[SAVE_BUFFER] = 0x0bu;
-    for (unsigned i = PAYLOAD_START; i < FILE_BYTES; ++i)
-        expected_payload[i - PAYLOAD_START] = bus.bytes[SAVE_BUFFER + i];
-
     Trace trace = {.memory = &memory};
     InitCpu(&cpu, 0x80u, 0x7eu, FILE_INDEX);
     const Lufia2ExecutionResult write_result =
-        Lufia2WriteGameFile(&memory, &cpu, Child, &trace);
+        Lufia2SaveGameFile(&memory, &cpu, OuterChild, NULL, &trace);
+    memcpy(expected_field, &bus.bytes[SAVE_BUFFER + 0x12u], FLAG_SPAN);
+    for (unsigned i = PAYLOAD_START; i < FILE_BYTES; ++i)
+        expected_payload[i - PAYLOAD_START] = bus.bytes[SAVE_BUFFER + i];
     const int write_ok = write_result.flow == LUFIA2_EXECUTION_RETURNED &&
-        write_result.pc == 0x8091d2u && !trace.malformed &&
+        write_result.pc == 0x8090e4u && !trace.malformed &&
+        trace.capture_calls == 1u && trace.pack_calls == 1u &&
+        trace.pack_record_calls == 9u &&
         trace.seed_resets == 1u && trace.checksum_calls == 1u &&
         trace.random_calls == FILE_BYTES - PAYLOAD_START &&
         bus.bytes[FILE_BASE] == 0x0bu;
@@ -149,7 +204,7 @@ int main(void) {
     trace.malformed = 0u;
     InitCpu(&cpu, 0x80u, 0x7eu, FILE_INDEX);
     const Lufia2ExecutionResult read_result =
-        Lufia2ReadGameFile(&memory, &cpu, Child, NULL, &trace);
+            Lufia2ReadGameFile(&memory, &cpu, SaveIoChild, NULL, &trace);
     int ok = read_result.flow == LUFIA2_EXECUTION_RETURNED &&
         read_result.pc == 0x809183u && !trace.malformed &&
         trace.seed_resets == 1u && trace.random_calls == FILE_BYTES - PAYLOAD_START &&
@@ -165,6 +220,6 @@ int main(void) {
     }
     free(bus.bytes);
     if (!ok) return 1;
-    puts("event-flag SRAM roundtrip: captured field block survives actual save encryption and load decryption (synthetic RNG)");
+    puts("event-flag SRAM roundtrip: actual outer save, field capture, save-state pack, encryption and load decryption preserve captured bytes (synthetic record providers and RNG)");
     return 0;
 }
