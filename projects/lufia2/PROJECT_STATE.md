@@ -1,6 +1,8 @@
 ## Current continuation — 2027-01-02
 
-Added `tools/field_tick_text_engine_bridge_test.c`: the actual field tick runs timer children `$84:8000` and `$80:C21A`, then dispatches synthetic text-state `$80` through the real text engine and actual `$01` `WAIT_FOR_BUTTON` handler. It verifies the pointer advance to `$8001`, prompt elapsed reset, state transition to `$82`, and PB/DBR/stack restoration. The child timer endpoints and script byte/table are synthetic; this proves the local source bridge, not an authored NPC dialogue or rendered retail output. Focused strict-warning compile/run and aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs); Python discovery is 51/51 and Linux-GL build succeeds.
+Composed the successful NPC interaction through the following field tick in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` actor interaction selects a synthetic actor-keyed Scene pointer with X=6, then actual `$80:9CB8` dispatches synthetic opcode `$01` (`WAIT_FOR_BUTTON`) on the next field tick after both timer children. The pointer advances `$87:8100→$87:8101`; text state changes `$80→$82`, prompt elapsed clears, and CPU frame state is restored. The fixture retains synthetic Scene/script bytes and controlled timer callbacks; it does not prove retail dialogue text or rendering. Focused strict-warning run and full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs).
+
+`tools/field_tick_text_engine_bridge_test.c` separately covers the same field-tick/text-engine bridge from a synthetic initial pointer at `$7E:8000`, helping isolate the field tick from NPC selector behavior.
 
 ## Current continuation — 2027-01-02
 

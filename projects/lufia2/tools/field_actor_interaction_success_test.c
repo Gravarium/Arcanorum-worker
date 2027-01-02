@@ -9,7 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { BUS_SIZE = 1 << 24, ACTOR_SLOT = 8u, TYPING_SOUND = 0x1260u };
+enum { BUS_SIZE = 1 << 24, ACTOR_SLOT = 8u, TYPING_SOUND = 0x1260u,
+       PROMPT_ELAPSED = 0x1266u };
 
 typedef struct Bus {
     uint8_t *bytes;
@@ -106,6 +107,29 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 
+static uint8_t FieldTimerChild(void *context, Lufia2CpuState *cpu,
+                               uint32_t target, uint32_t site,
+                               uint8_t frame_size) {
+    Bus *bus = context;
+    static const uint32_t targets[] = {0x848000u, 0x80c21au};
+    static const uint32_t sites[] = {0x809c72u, 0x809c76u};
+    static const uint8_t frames[] = {3u, 2u};
+    if (bus->calls < 5u || bus->calls >= 7u ||
+        target != targets[bus->calls - 5u] ||
+        site != sites[bus->calls - 5u] ||
+        frame_size != frames[bus->calls - 5u]) {
+        bus->failed = 1u;
+        return 0u;
+    }
+    ++bus->calls;
+    if (frame_size == 3u)
+        SimulateRtlFrame(bus->memory, cpu);
+    else
+        SimulateRtsFrame(bus->memory, cpu);
+    cpu->program_bank = (uint8_t)(site >> 16u);
+    return 1u;
+}
+
 int main(void) {
     Bus bus = {0};
     bus.bytes = calloc(BUS_SIZE, 1u);
@@ -133,10 +157,12 @@ int main(void) {
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | SCENE_LIST, 0x23u);
     Put16(&bus, ((uint32_t)SCENE_BANK << 16u) | (SCENE_LIST + 1u), 0x0100u);
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | (SCENE_LIST + 3u), 0xffu);
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8100u, 0x01u);
+    Put16(&bus, 0x80ca16u, 0x9db3u); /* actual WAIT_FOR_BUTTON handler */
 
     const Lufia2ExecutionResult result = Lufia2FieldTryActorInteraction(
         &memory, &cpu, Child, &bus);
-    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+    const int interaction_ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x83bb72u && !cpu.carry && bus.calls == 5u && !bus.failed &&
         Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_ACTOR_ID) == 0x23u &&
         Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_FACING_ACTOR_ID) == 0x23u &&
@@ -148,6 +174,8 @@ int main(void) {
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)) == 2u &&
         Read(&bus, 0x7e0000u | TYPING_SOUND) == 0x4au &&
         Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x80u &&
+        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x00u &&
+        Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)) == 0x81u &&
         Read(&bus, 0x7e0000u | TEXT_CALLER_BANK) == 0u &&
         Read(&bus, 0x7e0000u | TEXT_RETURN_BANK) == 0u &&
         Read(&bus, 0x7e0000u | TEXT_WINDOW_TILE_BASE) == 0u &&
@@ -157,20 +185,34 @@ int main(void) {
         cpu.program_bank == 0x83u && cpu.data_bank == 0x7eu &&
         cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.direct_page && !cpu.decimal;
+    if (interaction_ok)
+        cpu.program_bank = 0x80u; /* the next field-loop call is in bank $80 */
+    const Lufia2ExecutionResult field_tick = interaction_ok
+        ? Lufia2FieldEventTickWithServices(&memory, &cpu, FieldTimerChild, &bus)
+        : ExecutionHandoff(&cpu, 0u);
+    const int tick_ok = interaction_ok &&
+        field_tick.flow == LUFIA2_EXECUTION_RETURNED &&
+        field_tick.pc == 0x809db2u && bus.calls == 7u && !bus.failed &&
+        Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x82u &&
+        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x01u &&
+        Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)) == 0x81u &&
+        Read(&bus, 0x7e0000u | PROMPT_ELAPSED) == 0u &&
+        cpu.program_bank == 0x80u && cpu.data_bank == 0x7eu &&
+        cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
+        !cpu.direct_page && !cpu.decimal;
+    const int ok = interaction_ok && tick_ok;
     if (!ok) {
-        fprintf(stderr, "field actor interaction success: flow=%u pc=$%06X carry=%u calls=%u failed=%u IDs=$%02X/$%02X state=$%02X facing=$%02X/$%02X variant=$%02X PB=$%02X DB=$%02X S=$%04X\n",
-                result.flow, result.pc, cpu.carry, bus.calls, bus.failed,
-                Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_ACTOR_ID),
-                Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_FACING_ACTOR_ID),
-                Read(&bus, 0x7e0000u | (WRAM_ACTOR_STATE + ACTOR_SLOT)),
-                Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)),
-                Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)),
-                Read(&bus, 0x7e0000u | TYPING_SOUND), cpu.program_bank,
+        fprintf(stderr, "field actor-to-text pipeline: interaction=%u flow=%u pc=$%06X tick=%u/$%06X carry=%u calls=%u failed=%u state=$%02X ptr=$%02X%02X PB=$%02X DB=$%02X S=$%04X\n",
+                interaction_ok, result.flow, result.pc, field_tick.flow,
+                field_tick.pc, cpu.carry, bus.calls, bus.failed,
+                Read(&bus, 0x7e0000u | WRAM_TEXT_STATE),
+                Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)),
+                Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7), cpu.program_bank,
                 cpu.data_bank, cpu.stack);
         free(bus.bytes);
         return 1;
     }
-    puts("field actor interaction success: one composed source case passed (Scene lookup, claim, facing, and typing-sound selection)");
+    puts("field actor-to-text pipeline: actual actor interaction installs synthetic Scene pointer; field tick runs timer children and actual WAIT_FOR_BUTTON opcode, advancing pointer and restoring CPU state");
     free(bus.bytes);
     return 0;
 }
