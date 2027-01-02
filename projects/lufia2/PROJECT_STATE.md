@@ -2200,3 +2200,7 @@ Updated `tools/field_flag_sram_roundtrip_test.c` to invoke the actual outer `Luf
 ## Current continuation — 2027-01-02
 
 Extended the actual outer-save/SRAM roundtrip to invoke `Lufia2RestoreSavedFieldState` after decryption. The test poisons the full 0x22C-byte live destination and verifies the source restore repopulates it exactly, including event flags. Focused warnings-as-errors passes; aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). Only nested data providers and RNG remain synthetic in this path; no retail ROM or authored state was tested.
+
+## Current continuation — 2027-01-02
+
+Expanded the composed save path to execute actual party record packing/stat-bit packing, Capsule packing, and packed-record checksum in addition to the outer save, field capture/restore, SRAM encryption/decryption, and file checksum. Only the `$85:CC69` party prefix-preparation helper and SRAM RNG/seed providers remain stubbed. Focused strict-warning test passes; full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). Record contents remain synthetic, so authored values are unverified.

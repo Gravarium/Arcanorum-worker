@@ -84,26 +84,57 @@ static uint8_t SaveIoChild(void *context, Lufia2CpuState *cpu, uint32_t target,
     return trace->malformed ? 0u : 1u;
 }
 
+static uint8_t PackPartyChild(void *context, Lufia2CpuState *cpu,
+                              uint32_t target, uint32_t site,
+                              uint8_t frame_size);
+
 static uint8_t PackChild(void *context, Lufia2CpuState *cpu, uint32_t target,
                          uint32_t site, uint8_t frame_size) {
     Trace *trace = context;
     (void)site;
     if (frame_size == 2u && target == 0x85ca22u) {
         ++trace->pack_record_calls;
-        cpu->x = (uint16_t)(cpu->x + 0x3du);
+        const Lufia2ExecutionResult packed =
+            Lufia2SavePackPartyRecord(trace->memory, cpu, PackPartyChild, trace);
+        if (packed.flow != LUFIA2_EXECUTION_RETURNED || packed.pc != 0x85cb7au)
+            trace->malformed = 1u;
     } else if (frame_size == 2u && target == 0x85cb7bu) {
         ++trace->pack_record_calls;
-        cpu->x = (uint16_t)(cpu->x + 0x17u);
+        const Lufia2ExecutionResult packed =
+            Lufia2SavePackCapsuleRecord(trace->memory, cpu);
+        if (packed.flow != LUFIA2_EXECUTION_RETURNED || packed.pc != 0x85cbd1u)
+            trace->malformed = 1u;
     } else if (frame_size == 3u && target == 0x85de6cu) {
         ++trace->pack_record_calls;
-        Write((void *)trace->memory->context, 0x22u, 0xefu);
-        Write((void *)trace->memory->context, 0x23u, 0xbeu);
+        const Lufia2ExecutionResult checksum =
+            Lufia2SaveRecordChecksum(trace->memory, cpu);
+        if (checksum.flow != LUFIA2_EXECUTION_RETURNED || checksum.pc != 0x85de8du)
+            trace->malformed = 1u;
     } else {
         trace->malformed = 1u;
     }
     if (frame_size == 2u) SimulateRtsFrame(trace->memory, cpu);
     else if (frame_size == 3u) SimulateRtlFrame(trace->memory, cpu);
     else trace->malformed = 1u;
+    return trace->malformed ? 0u : 1u;
+}
+
+static uint8_t PackPartyChild(void *context, Lufia2CpuState *cpu,
+                              uint32_t target, uint32_t site,
+                              uint8_t frame_size) {
+    Trace *trace = context;
+    (void)site;
+    if (frame_size != 2u) {
+        trace->malformed = 1u;
+    } else if (target == 0x85cbd2u) {
+        const Lufia2ExecutionResult packed = Lufia2SavePackStatBits(
+            trace->memory, cpu);
+        if (packed.flow != LUFIA2_EXECUTION_RETURNED)
+            trace->malformed = 1u;
+    } else if (target != 0x85cc69u) {
+        trace->malformed = 1u;
+    }
+    SimulateRtsFrame(trace->memory, cpu);
     return trace->malformed ? 0u : 1u;
 }
 

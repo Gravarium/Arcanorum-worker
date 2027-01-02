@@ -4482,3 +4482,7 @@ Extended the same SRAM roundtrip fixture to invoke actual `Lufia2SaveGameFile` (
 ## Current continuation — Restore field state after SRAM load
 
 Extended the composed save roundtrip through actual `Lufia2RestoreSavedFieldState` after SRAM decryption. The harness poisons the live 0x22C-byte destination, restores it from the loaded save buffer, and checks the full saved range byte-for-byte, including all 256 event-flag bits. The focused strict-warning test passes. This confirms source dataflow from outer save through SRAM read back into live field state with synthetic records/RNG; authored quest semantics and retail SRAM remain unverified. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).
+
+## Current continuation — Use actual party, Capsule, and record checksum packers
+
+Replaced the synthetic party-record stride, Capsule-record stride, and packed-record checksum in the end-to-end save fixture with actual `Lufia2SavePackPartyRecord`, `Lufia2SavePackStatBits`, `Lufia2SavePackCapsuleRecord`, and `Lufia2SaveRecordChecksum`. The `$85:CC69` party prefix-preparation child remains stubbed; file RNG/seed callbacks also remain synthetic. Focused warnings-as-errors passes, including SRAM readback and field restore. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This narrows the save pipeline's synthetic boundary to named helper services instead of whole record packers.
