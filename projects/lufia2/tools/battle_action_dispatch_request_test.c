@@ -66,6 +66,10 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         SimulateRtlFrame(calls->memory, cpu);
         return 1u;
     }
+    if (calls->count == 3u && target == 0x81b057u && site == 0x81ab07u && frame_size == 3u) {
+        SimulateRtlFrame(calls->memory, cpu);
+        return 1u;
+    }
     fprintf(stderr, "unexpected child #%u target=$%06X site=$%06X frame=%u\n",
         calls->count, target, site, frame_size);
     return 0u;
@@ -77,6 +81,7 @@ int main(void) {
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     for (unsigned index = 0u; index < 32u; ++index)
         Write16(&bus, ACTION_TABLE + index * 2u, 0xa8a7u);
+    Write16(&bus, ACTION_TABLE + 5u * 2u, 0xab07u);
     for (unsigned type = 0u; type < 256u; ++type) {
         const uint16_t target_mask = (uint16_t)((type * 0x0101u) ^ 0x5a5au);
         Calls calls = {&memory, &bus, 0u, (uint8_t)type, 0x20u, target_mask};
@@ -87,8 +92,11 @@ int main(void) {
         cpu.accumulator_is_8_bit = 1u;
         const Lufia2ExecutionResult result = Lufia2BattleDispatchAction(
             &memory, &cpu, Child, &calls);
-        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81a8a7u ||
-            calls.count != 2u || Read16(&bus, TARGET_REQUEST) != target_mask ||
+        const uint8_t selected_type = (uint8_t)(type & 0x1fu);
+        const uint32_t expected_pc = selected_type == 5u ? 0x81ab0bu : 0x81a8a7u;
+        const unsigned expected_calls = selected_type == 5u ? 3u : 2u;
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != expected_pc ||
+            calls.count != expected_calls || Read16(&bus, TARGET_REQUEST) != target_mask ||
             cpu.stack != 0x1ff0u || cpu.program_bank != 0x81u || cpu.data_bank != 0x97u ||
             !cpu.accumulator_is_8_bit || cpu.index_is_8_bit || cpu.decimal || cpu.direct_page) {
             fprintf(stderr, "dispatch type=$%02X flow=%u pc=$%06X calls=%u request=$%04X expected=$%04X S=$%04X\n",
@@ -116,6 +124,6 @@ int main(void) {
         return 1;
     }
     free(bus.bytes);
-    puts("battle action dispatch request: 256 type bytes select synthetic table rows; non-actor marker with no-turn status takes actual skip handler after actor lookup; request forwarded and caller state restored");
+    puts("battle action dispatch request: 256 type bytes select synthetic rows plus table-listed type 5 Continue handler; no-turn status takes actual Skip handler; request forwarded and caller state restored");
     return 0;
 }

@@ -1,3 +1,7 @@
+## 2027-01-02 — Join action type 5 to Continue handler
+
+Extended `battle_action_dispatch_request_test.c` so synthetic table row `$05` follows the checked-in USA listing to actual `Lufia2BattleContinueAction` (`$81:AB07`) and its controlled RunAction child (`$81:B057`). All 256 high/low action-type bytes are checked; other synthetic rows still select Skip, and the separate no-turn route still reaches actual Skip. Full strict-warning aggregate passes: 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This validates the listing-backed type-5 join and source handler flow only; it does not connect an authored VM script or validate retail table bytes/runtime effects.
+
 ## 2027-01-02 — Test battle dispatcher no-turn guard
 
 Extended `battle_action_dispatch_request_test.c` with a second route through the actual `$81:A832` dispatcher. A synthetic non-`$20` actor resolves to battler index zero; status `$20` then sends execution to actual `$81:A8A7` without reading a synthetic action-table row. Focused case and full harness aggregate pass: 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This confirms the source guard only; actor/status data and child service behavior remain synthetic.

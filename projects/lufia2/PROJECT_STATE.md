@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended `battle_action_dispatch_request_test.c` to use the listing-backed `$81:AB07` target for type `$05`, running actual `Lufia2BattleContinueAction` through its `$81:B057` RunAction child; type masking remains checked for all 256 input bytes. Full strict-warning aggregate passes: 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This is one action-handler route with synthetic table/child data, not a full authored VM-to-runtime route.
+
+## Current continuation — 2027-01-02
+
 Extended `battle_action_dispatch_request_test.c` with the actual dispatcher no-turn branch: a non-`$20` actor is resolved to battler index zero, status `$20` takes the real `$81:A8A7` skip handler, and the fixture checks three ordered children plus forwarded target request and restored caller context. Focused harness and the complete strict-warning aggregate pass; aggregate remains 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. The test uses synthetic actor/status/action-table data and does not close the VM-to-authored-handler/runtime gap.
 
 ## Current continuation — 2027-01-02
