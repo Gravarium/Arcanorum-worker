@@ -1,3 +1,7 @@
+## 2027-01-02 — Exhaust field pending-event gate bytes
+
+Expanded `field_pending_event_gate_test.c` from seven examples to 1,287 source-execution cases: five full 0..255 sweeps over actor-state, control flags, field flags, trigger state and pending ID, plus the original combined examples. The sweeps verify the `$40` required / `$80` rejected actor gate; control `$04` bypass of `$38` and trigger `$08`; field bit `$02` and zero pending-ID rejection; and `$40` clearing on acceptance. Focused strict-warning compile/run passes all 1,287 cases. The full strict-warning aggregate passes 309 direct harnesses + 13 dedicated harnesses + 1 resource smoke (323 C programs total), and the Linux-GL build succeeds. Inputs remain synthetic; the continuation child and authored map data are not included.
+
 ## 2027-01-02 — Exhaust battle target-count effect gate
 
 Expanded `battle_capsule_effect_pause_test.c` to all 256 `$81:B139` target-count bytes with ordinary effect `$72`. Count zero calls only `$72`; all nonzero counts call `$9A` then `$72`. The same harness retains `$FF` pause cases at counts 0 and 2. Focused warnings-as-errors passes 260 cases. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds; IDs and count bytes are synthetic.

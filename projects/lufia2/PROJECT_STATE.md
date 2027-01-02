@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+The pending-event gate now has 1,287 actual-source checks, including full 256-byte domains for actor-state, control flags, field flags, trigger state and pending ID. The documented control `$04` bypass, all independent rejects, and accepted-path `$40` clear pass. Focused strict-warning compile/run passed; the full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Fixtures are synthetic, and the post-gate event child plus authored map data remain unverified.
+
+## Current continuation — 2027-01-02
+
 Actual `$81:B139` target-count gate now covers all 256 byte values: zero selects the ordinary effect only; nonzero prepends `$9A`; `$FF` pause cases remain tested separately. Focused effect harness passes 260 cases. Full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs and the Linux-GL build succeeds; target counts/effect IDs are synthetic.
 
 ## Current continuation — 2027-01-02

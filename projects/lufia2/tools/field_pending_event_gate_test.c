@@ -48,10 +48,43 @@ int main(void) {
     passed += (unsigned)Case(0x40u, 0x00u, 0u, 0x08u, 1u, 0x83823bu, 0x40u);
     passed += (unsigned)Case(0x40u, 0x00u, 0u, 0u, 0u, 0x83823bu, 0x40u);
     passed += (unsigned)Case(0x40u, 0x04u, 0u, 0u, 1u, 0x83822au, 0x00u);
-    if (passed != 7u) {
-        fprintf(stderr, "FAIL pending-event gate cases: %u/7 passed\n", passed);
+    for (unsigned value = 0u; value < 256u; ++value) {
+        const uint8_t actor_state = (uint8_t)value;
+        const int actor_gate = (actor_state & 0x40u) != 0u &&
+                               (actor_state & 0x80u) == 0u;
+        passed += (unsigned)Case(actor_state, 0x04u, 0u, 0u, 1u,
+            actor_gate ? 0x83822au : 0x83823bu,
+            actor_gate ? (uint8_t)(actor_state & (uint8_t)~0x40u) : actor_state);
+    }
+    for (unsigned value = 0u; value < 256u; ++value) {
+        const uint8_t control = (uint8_t)value;
+        const int accepted = (control & 0x04u) != 0u ||
+                             (control & 0x38u) == 0u;
+        passed += (unsigned)Case(0x40u, control, 0u, 0u, 1u,
+            accepted ? 0x83822au : 0x83823bu, accepted ? 0u : 0x40u);
+    }
+    for (unsigned value = 0u; value < 256u; ++value) {
+        const uint8_t flags = (uint8_t)value;
+        const int accepted = (flags & 0x02u) == 0u;
+        passed += (unsigned)Case(0x40u, 0x04u, flags, 0u, 1u,
+            accepted ? 0x83822au : 0x83823bu, accepted ? 0u : 0x40u);
+    }
+    for (unsigned value = 0u; value < 256u; ++value) {
+        const uint8_t trigger = (uint8_t)value;
+        const int accepted = (trigger & 0x08u) == 0u;
+        passed += (unsigned)Case(0x40u, 0u, 0u, trigger, 1u,
+            accepted ? 0x83822au : 0x83823bu, accepted ? 0u : 0x40u);
+    }
+    for (unsigned value = 0u; value < 256u; ++value) {
+        const uint8_t pending = (uint8_t)value;
+        const int accepted = pending != 0u;
+        passed += (unsigned)Case(0x40u, 0x04u, 0u, 0u, pending,
+            accepted ? 0x83822au : 0x83823bu, accepted ? 0u : 0x40u);
+    }
+    if (passed != 1287u) {
+        fprintf(stderr, "FAIL pending-event gate cases: %u/1287 passed\n", passed);
         return 1;
     }
-    puts("pending-event gate checks: 7 passed (actor state, control/field/trigger flags, pending byte, state clear)");
+    puts("pending-event gate checks: 1287 passed (five full byte-domain sweeps plus original cases)");
     return 0;
 }
