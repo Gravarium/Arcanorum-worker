@@ -1,3 +1,7 @@
+## 2027-01-02 — Exhaust purchase-price adjustment
+
+Added `tools/shop_price_adjust_test.c` with 65,540 actual-source checks for `$82:9918`: every 16-bit price under unconditional adjustment and conditional discount/bypass fixtures. Odd prices round up; discount requires nonzero mode, first party ID 1, and item `$0167`. Authored retail reachability remains open. Full aggregate passes 317 direct + 13 dedicated + 1 resource smoke = 331 C programs, and Linux-GL build succeeds.
+
 ## 2027-01-02 — Trace the sale price handoff
 
 Source inspection of `$82:D970` shows the selected packed slot supplies item ID and quantity limit; the routine calls equipped-count preparation, then copies the two-byte `WRAM_MENU_DISPLAY_PRICE` to `WRAM_MENU_PURCHASE_PRICE` and clears its high byte. The item-record price source is at offset `$12` before child `$82:9918`. That child's adjustment semantics and authored item records remain unresolved; the allowed-sale harness continues to use a synthetic prepared price.

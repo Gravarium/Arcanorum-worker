@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A 65,540-case harness now covers actual `$82:9918` purchase-price adjustment: exhaustive 16-bit half-price inputs in mode 0, plus discount item/party/mode gates. Odd values round upward. Retail authored reachability remains unresolved. Full aggregate passes 317 direct + 13 dedicated + 1 resource smoke = 331 C programs, and Linux-GL builds.
+
+## Current continuation — 2027-01-02
+
 An allowed synthetic item sale now composes actual `$82:DEA4`, `$82:FC97`, `$82:FAD0`, and `$82:9808`. The fixture sells two packed units, increments the saved per-item count by 2, clears the slot, and credits 50 gold. Item eligibility, sale-price preparation, and list rebuild remain controlled; the retail price formula is not yet verified. Source trace confirms D970 copies the two-byte displayed price to the purchase-price field and clears its high byte; price-adjust child `$82:9918` semantics and original records remain open. Full aggregate passes 316 direct + 13 dedicated + 1 resource smoke = 330 C programs, and Linux-GL builds.
 
 ## Current continuation — 2027-01-02
