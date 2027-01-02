@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Updated the Capsule action pipeline fixture so its final `$81:B057` callback invokes actual `Lufia2BattleRunActorAction`; synthetic `$0A5B != 0` exercises the source-defined early return at `$81:B089`. Focused strict C11 checks pass (four lookup cases), and the full aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 programs). Enabled presentation/effect execution and all authored Capsule lookup rows remain unverified. README and the Capsule battle report describe this boundary.
+
+## Current continuation — 2027-01-02
+
 Added `tools/text_choice_navigation_test.c`, which includes and executes actual `TextOpChoice` with synthetic input and menu state. Six cases check up/down movement, wraparound from index 0 to last and last to 0, up precedence when both directions are pressed, cursor tile erase/draw, A confirmation through a synthetic relative target, and B cancellation with unchanged script pointer/bank. Focused strict-warning harness passes 28 checks. Full aggregate now passes 326 direct + 13 dedicated + 1 resource smoke (340 C programs total). Choice table bytes, visible strings, confirmed target scripts, and authored menu use remain ROM-unverified. The palette-word harness also now composes actual `$80:B7C2` with a three-byte script operand crossing `$80:FFFF→$81:8000`; its focused count is 879,617 and aggregate passes.
 
 ## Current continuation — 2027-01-02

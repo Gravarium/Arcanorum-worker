@@ -4384,3 +4384,7 @@ Extended `text_palette_word_test.c` with a composed three-byte `$80:B7C2` palett
 
 Added `text_choice_navigation_test.c` with actual `TextOpChoice` and a synthetic WRAM/input bus. Six paths check up/down movement, wraparound from index 0 to last and last to 0, up precedence on simultaneous inputs, old/new cursor tilemap writes, A confirmation through a synthetic relative target, and B cancellation with unchanged script pointer/bank. Focused strict-warning test passes 28 checks; full aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 C programs). Choice targets, strings and authored data remain unverified.
 
+
+## 2027-01-02 — Close Capsule action-runner boundary
+
+Extended `tools/battle_capsule_action_pipeline_test.c` so its `$81:B057` child calls actual `Lufia2BattleRunActorAction` instead of stopping at a stub. A synthetic nonzero `$0A5B` disabled flag takes the source-confirmed early return `$81:B089`; the four existing Capsule lookup fixtures still pass. Full strict-warning aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 C programs). The fixture does not test the enabled presentation path or authored Capsule table/effect data. README and Capsule battle report now state that boundary precisely.

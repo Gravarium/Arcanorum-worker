@@ -14,6 +14,7 @@ enum {
     MESSAGE_COUNT = 0x7e1266u,
     MESSAGE_BUFFER = 0x7e1269u,
     ACTION_EFFECT = 0x7e1262u,
+    ACTION_DISABLED = 0x7e0a5bu,
     CAPSULE_OFFSETS = 0x97f63bu,
     MESSAGE_POINTERS = 0xa5df00u,
     MESSAGE_TEXT = 0xa5e000u,
@@ -91,6 +92,10 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         state->vm_bank = Read(state->memory->context, 0x00bdu);
     } else if (target == 0x81b057u) {
         ++state->action_calls;
+        const Lufia2ExecutionResult result = Lufia2BattleRunActorAction(
+            state->memory, cpu, Child, state);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81b089u)
+            return 0u;
     } else {
         return 0u;
     }
@@ -119,6 +124,8 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory,
         Write(bus, MESSAGE_BUFFER + byte, 0xeeu);
     Write(bus, MESSAGE_COUNT, 0xeeu);
     Write(bus, ACTION_EFFECT, 0xeeu);
+    /* Synthetic disabled flag takes the source-confirmed early return in B057. */
+    Write(bus, ACTION_DISABLED, 1u);
     Write16(bus, MESSAGE_NAME_POINTER, 0u);
     Write(bus, MESSAGE_NAME_BANK, 0u);
 
