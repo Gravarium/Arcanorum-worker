@@ -4620,6 +4620,10 @@ Extended the same host writer fixture with a Linux `/dev/full` case. An independ
 
 ## Current continuation — 2027-01-02
 
+Re-ran `tools/run_synthetic_c_harnesses.py`: 333 direct harnesses, 14 dedicated runners, and one resource-codec smoke program passed (348 total). Python unittest discovery passed all 63 tests, and `cmake --build build/audit-linux-runtime-gl --parallel 3` succeeded. A recursive `/workspace` search found no `.sfc` or `.smc`, so these remain source/synthetic/build checks without retail-ROM data or runtime parity. During a read-only submodule status check, found a local uncommitted `src/main.c` change in the pinned upstream checkout: both INI default creators now require successful `fclose` as well as `fwrite`. Preserved it verbatim in `research/preserved-local-main-config-close-check.patch`; `git apply --reverse --check` succeeds against the current nested file. No upstream source or submodule pointer was changed in this continuation.
+
+## Current continuation — 2027-01-02
+
 Traced the `$91 put_hidden` candidate through `EVENT_OP_COPY_OBJECT_REGION` to `Lufia2FieldCopyEventObjectRegion`. The helper calls the tile copier, conditionally refreshes attributes when the object flags intersect `$22`, and returns without an explicit `Lufia2FieldRenderLayerPair` call. Added a synthetic 2×2 source-execution case to `field_copy_object_tile_rectangle_test.c` for flags `$11`; it verifies layer-0 non-priority tile copy, destination priority preservation, adjacent-cell canary, and PB/DB/stack return at `$80:D135`. Focused strict C11 warnings-as-errors check passes. Full aggregate passes again: 333 direct + 14 dedicated + 1 resource smoke (348 programs). This is local source-path evidence only; it does not prove that the copied map state is invisible, identify authored `$91` records, or verify the absent ROM table word.
 
 ## Current continuation — 2027-01-02

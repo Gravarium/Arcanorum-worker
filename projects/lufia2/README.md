@@ -241,6 +241,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Native and semantic inventory counts](research/native-coverage-inventory.md)
 - [Reproducer for function/CFG inventory counts and generated bridge checks](tools/decomp_coverage_inventory.py)
 - [Inventory count tests](tools/test_decomp_coverage_inventory.py)
+- [Preserved local upstream config-close patch](research/preserved-local-main-config-close-check.patch) (working-tree edit; not part of the pinned upstream commit)
 - [Packed game-data run inventory tool](tools/gamedata_run_inventory.py)
 - [Packed game-data run inventory tests](tools/test_gamedata_run_inventory.py)
 - [Field trigger and condition paths](research/field-event-trigger-and-condition-paths.md)

@@ -34,6 +34,10 @@ No verified original ROM matching the L2RD reference is available in the workspa
 
 Rechecked on 2026-12-31: no `.sfc` or `.smc` file is mounted under `/workspace`. The build-generated `.bin` image described above is present but fails the embedded L2RD reference hash. A ROM uploaded in another chat is not accessible to this workspace unless it is attached or mounted here. Current work can continue against the pinned source and checked-in assets, but this candidate cannot validate original ROM bytes or retail runtime behavior.
 
+## Preserved upstream working-tree edit (2027-01-02)
+
+The recursive checkout remains pinned at the revisions above, but the current working tree of `upstream/Lufia2SNESRecomp` contains a local modification in `src/main.c` that is not part of its pinned commit. It changes `EnsureDefaultConfig` and `EnsureDefaultPlatformConfig` to treat a failed `fclose` as a failed default-file write, in addition to checking `fwrite`. This turn did not edit or commit the nested checkout. The exact current diff is preserved in [`research/preserved-local-main-config-close-check.patch`](research/preserved-local-main-config-close-check.patch); `git apply --reverse --check` against the current nested working tree succeeded. This patch is archival recovery material, not proof of an upstream change or a test of injected close failures. Keep the upstream file as found; do not apply the patch again on top of the current working tree.
+
 scripts/program_listing.py explicitly builds a code-only image while graphics, text, maps, and sound remain zero-filled. That generated listing image is not playable game data.
 
 ## Build and test record
