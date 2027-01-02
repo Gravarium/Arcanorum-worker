@@ -1,10 +1,14 @@
 ## Current continuation — 2027-01-02
 
+Corrected the NPC-to-text boundary: `$83:BB08` passes actor ID `$23` into actual `$80:BFE7`/`Lufia2SceneScriptSelectRecord`, which uses X=6 and writes the synthetic keyed target to `$09B7` (`TEXT_SCRIPT_POINTER`) and `$09B9` (bank). The composed harness now verifies `$87:8100`, then runs actual text-control preparation and typing-sound selection. Full aggregate passes 324 direct + 13 dedicated + 1 resource smoke (338 C programs). The fixture's Scene table and script target are synthetic, so retail NPC text content/rendering remains unverified.
+
+## Current continuation — 2027-01-02
+
 Cross-checked the `$80:C1DF` write target with text-engine consumers: `$1260` is `TEXT_TYPING_SOUND`, read by `TextTypingSoundDue` and sent through deferred sound queueing when due; it is not shown to be a script/event key. Renamed the harness to `field_interaction_typing_sound_test.c` and updated the report, coverage ledger, and composed interaction test wording. The source symbol keeps its upstream name, but local evidence now describes the field by its observed text/audio use. Retail actor-to-sound mappings remain unavailable.
 
 ## Current continuation — 2027-01-02
 
-Added a composed synthetic success case in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` claims an eligible actor, points it toward the leader, calls actual `$83:BB76` event-control preparation, and invokes actual `$80:C1DF` to set typing-sound code `$4A` from `$1291=$A0`. It checks text state `$80`, reset caller/return banks and window-tile base, field-control pending `$FF`, print countdown, and PB/DBR/stack return state. Scene/actor-record/group-facing/actor-ID lookup services remain controlled, so no authored NPC/dialogue event is proven.
+Added a composed synthetic success case in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` claims an eligible actor, points it toward the leader, calls actual `$83:BB76` event-control preparation, and invokes actual `$80:C1DF` to set typing-sound code `$4A` from `$1291=$A0`. It checks text state `$80`, reset caller/return banks and window-tile base, field-control pending `$FF`, print countdown, and PB/DBR/stack return state. The actual X=6 Scene selector resolves synthetic actor key `$23` to `$87:8100` and writes `$09B7/$09B9`; Scene bytes are synthetic, while actor-record/group-facing/actor-ID lookup services remain controlled. No retail script body or rendered dialogue is proven.
 
 ## Current continuation — 2027-01-02
 

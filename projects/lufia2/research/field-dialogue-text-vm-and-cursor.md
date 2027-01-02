@@ -134,7 +134,7 @@ A more specific caller path is visible in the pinned source:
 
 The expanded `scene_event_control_integration_test.c` now executes `Lufia2EventControlOpcode` as well as the lower keyed-record helper. Its third synthetic case starts with a script key at bank `$85`, Y=`$9000`, and verifies one-byte cursor advance, request-key storage, keyed pointer `$87:8060`, and restoration of PB/DBR/stack. This checks the local `$D6B4` handler contract; it does not prove the raw `$BB` word in the absent `$E5A4` table.
 
-The source also contains `Lufia2SceneScriptSelectRecord`, a distinct call site for the same keyed record finder; it uses X=6 and writes the result to the same current text pointer. This confirms there is more than one caller contract, but the inspected code does not establish which individual scene/NPC uses which request key.
+The source also contains `Lufia2SceneScriptSelectRecord`, a distinct call site for the same keyed record finder; it uses X=6 and writes the result to `TEXT_SCRIPT_POINTER` `$09B7` while the finder stores the selected bank at `$09B9`. The audited `$83:BB08` actor-interaction parent supplies its selected actor ID as the key to this selector, so this is a direct actor-keyed text-script-pointer path distinct from the event-VM route (X=4 plus a script operand). Exact retail actor rows and pointer targets remain unavailable.
 
 ### Dictionary references and pre-measurement
 

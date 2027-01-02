@@ -18,6 +18,9 @@ typedef struct Bus {
     uint8_t failed;
 } Bus;
 
+enum { SCENE_BANK = 0x87u, SCENE_BASE = 0x8000u,
+       SCENE_GROUP_LIST_POINTER = 0x8006u, SCENE_LIST = 0x8020u };
+
 static uint32_t Canonical(uint32_t address) {
     const uint8_t bank = (uint8_t)(address >> 16u);
     const uint16_t offset = (uint16_t)address;
@@ -68,8 +71,16 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 0u;
     }
     ++bus->calls;
-    if (target == 0x80bfe7u)
-        Put16(bus, 0x7e0000u | WRAM_UNK_7E09B7, 0x1234u);
+    if (target == 0x80bfe7u) {
+        cpu->program_bank = 0x80u;
+        const Lufia2ExecutionResult selected =
+            Lufia2SceneScriptSelectRecord(bus->memory, cpu);
+        if (selected.flow != LUFIA2_EXECUTION_RETURNED ||
+            selected.pc != 0x80bff9u) {
+            bus->failed = 1u;
+            return 0u;
+        }
+    }
     if (target == 0x83bb76u) {
         const Lufia2ExecutionResult prepared =
             Lufia2FieldPrepareEventControl(bus->memory, cpu);
@@ -115,6 +126,13 @@ int main(void) {
     Write(&bus, 0x7e0000u | (WRAM_ACTOR_TILE_Y), 5u);
     Write(&bus, 0x7e0000u | (WRAM_UNK_7E1291 + ACTOR_SLOT), 0xa0u);
     Write(&bus, DP_ACTOR_SLOT, ACTOR_SLOT);
+    Put16(&bus, 0x7e0000u | WRAM_SCENE_RECORD_BASE, SCENE_BASE);
+    Write(&bus, 0x7e0000u | WRAM_SCENE_RECORD_BANK, SCENE_BANK);
+    Put16(&bus, ((uint32_t)SCENE_BANK << 16u) | SCENE_GROUP_LIST_POINTER,
+          (uint16_t)(SCENE_LIST - SCENE_BASE));
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | SCENE_LIST, 0x23u);
+    Put16(&bus, ((uint32_t)SCENE_BANK << 16u) | (SCENE_LIST + 1u), 0x0100u);
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | (SCENE_LIST + 3u), 0xffu);
 
     const Lufia2ExecutionResult result = Lufia2FieldTryActorInteraction(
         &memory, &cpu, Child, &bus);
@@ -122,6 +140,9 @@ int main(void) {
         result.pc == 0x83bb72u && !cpu.carry && bus.calls == 5u && !bus.failed &&
         Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_ACTOR_ID) == 0x23u &&
         Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_FACING_ACTOR_ID) == 0x23u &&
+        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x00u &&
+        Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)) == 0x81u &&
+        Read(&bus, 0x7e0000u | WRAM_SCENE_SCRIPT_BANK) == SCENE_BANK &&
         Read(&bus, 0x7e0000u | (WRAM_ACTOR_STATE + ACTOR_SLOT)) == 1u &&
         Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)) == 2u &&
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)) == 2u &&
