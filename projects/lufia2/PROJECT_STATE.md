@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/rom_event_list_index.py`, a fail-closed ROM parser for one map's `$80:E722` X/Y selector route. It resolves the map event base, X-relative pointer table entry, Y/2 key, all keyed records to `$FF`, relative script targets, LoROM bank rollover, and word reads crossing `$FFFF`. Six synthetic Python tests pass, including success/failure CLI hash-gate cases; complete Python discovery passes 61 tests. No exact ROM is mounted, so the parser has not emitted authored event rows.
+
+## Current continuation — 2027-01-02
+
 Added three X-selected event-list routes (`$0000`, `$000A`, `$8000`) with separate pointer entries. X=`$8000` forces the 16-bit base+X address to wrap and verifies that the pointer setter continues through the next bank's `$8000` window. Focused event-start test passes 22 baseline checks, 768 Y-index cases, and all 3 X routes. Full aggregate passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs); cached Linux-GL host build succeeds. All inputs are synthetic.
 
 ## Current continuation — 2027-01-02

@@ -4528,4 +4528,9 @@ Extended the event-start fixture with 768 actual-source runs: all 256 low bytes 
 
 ## 2027-01-02 — Exercise X-selected event-list pointer routes
 
-Added distinct synthetic event-list offset entries for X `$0000`, `$000A`, and `$8000`. The last case wraps `$9000 + $8000` and verifies the event-base pointer is read through the next bank's `$8000` window before the list/script pointers are resolved. Focused strict-warning event test passes alongside the 768 Y selector cases. Full aggregate and host build are rerun below; retail pointer tables are unavailable.
+Added distinct synthetic event-list offset entries for X `$0000`, `$000A`, and `$8000`. The last case wraps `$9000 + $8000` and verifies the event-base pointer is read through the next bank's `$8000` window before the list/script pointers are resolved. Focused strict-warning event test passes alongside the 768 Y selector cases. Full aggregate passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs), and the cached Linux-GL host build succeeds; retail pointer tables are unavailable.
+
+
+## 2027-01-02 — Add a hash-gated event-list data extractor
+
+Added `tools/rom_event_list_index.py` to follow one verified map's event-base table entry, X-indexed list pointer, Y/2 key, keyed records and relative targets. Pointer resolution models `$80:E8F4` window/bank behavior and event-byte rollover across `$FFFF`; the CLI rejects ROM hash mismatch unless an explicit diagnostic override is supplied. Six synthetic tests cover ordinary extraction, map-table pointer rollover, a target word crossing `$FFFF`, absent event base, missing sentinel limit, and both fail-closed and explicit-override CLI paths. Full Python unittest discovery passes 61 tests. No ROM file or exported `gamedata/` is present, so authored event rows remain unextracted.
