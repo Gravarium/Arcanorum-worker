@@ -22,13 +22,14 @@ The three `ObjectStartHeaderEvent` values are offsets passed by distinct VM path
 
 ## Direct native-listing call-token census
 
-A scan of the pinned `recomp/program/usa.asm` finds 23 textual `JSL $80E722` instructions. The following 20 sites have an explicit constant X/Y pair staged in the nearby listing lines:
+A scan of the pinned `recomp/program/usa.asm` finds 23 textual `JSL $80E722` instructions. The following 21 sites have an explicit constant X/Y pair staged in the nearby listing lines:
 
 | Listing line | X | Y | Derived key |
 | ---: | ---: | ---: | ---: |
 | 9,856 | `$0000` | `$0000` | `$00` |
 | 10,817 | `$0000` | `$0006` | `$03` |
 | 11,169 | `$0000` | `$0004` | `$02` |
+| 42,048 | `$0000` | `$0000` | `$00` |
 | 42,270 | `$0000` | `$000C` | `$06` |
 | 42,357 | `$0000` | `$0020` | `$10` |
 | 42,396 | `$0000` | `$0000` | `$00` |
@@ -47,13 +48,14 @@ A scan of the pinned `recomp/program/usa.asm` finds 23 textual `JSL $80E722` ins
 | 89,472 | `$0000` | `$0022` | `$11` |
 | 89,746 | `$0000` | `$0014` | `$0A` |
 
-Three remaining direct tokens need separate treatment:
+The remaining two direct tokens are computed routes:
 
 - Line 10,835 computes Y from the matched point-record byte and copies the saved caller Y into X. It is the dynamic point-trigger route described above.
 - Line 10,854 computes Y from the matched point-record byte and stages X=`$0002`.
-- Line 42,048 has no explicit X/Y staging in its nearby listing context. Its input registers remain unknown; no selector is inferred.
 
-Reproduce the token count with `rg -n 'JSL \$80E722' projects/lufia2/upstream/Lufia2SNESRecomp/recomp/program/usa.asm`. These are pinned-listing source line numbers, not SNES CPU addresses. This census covers textual direct-call tokens only; it does not resolve indirect calls, runtime reachability, map identity, or authored event-list bytes.
+Line 42,048 is the call at `$83:8233`. The sequential listing text at `$83:822C` reads `CPY #$00A2; BRK #$A0; db 00 00`, which initially hid the setup. The reconstructed continuation has an entry at `$83:822D`; starting at that byte, the locally encoded sequence is `LDX #$0000; LDY #$0000`, followed by the call at `$83:8233`. `Lufia2FieldContinueTriggerChecks` stages that pair after the pending-event child, and `field_pending_event_continue_test.c` captures X=0/Y=0 at the event-start child. This is an overlapping entry in the local listing; sequential text around `$83:822C` alone is not a reliable instruction boundary for that path. It still lacks fresh exact-ROM byte validation.
+
+Reproduce the token count with `rg -n 'JSL \$80E722' projects/lufia2/upstream/Lufia2SNESRecomp/recomp/program/usa.asm`. The full pinned-listing scan finds 21 constant X/Y pairs (including the cross-entry at line 42,048) and two computed point-trigger pairs. These are source listing line numbers; `$83:8233` is the mapped guest address of the resolved call. The census covers textual direct-call tokens only; it does not resolve indirect calls, runtime reachability, map identity, or authored event-list bytes.
 
 ## Dynamic point-trigger path
 

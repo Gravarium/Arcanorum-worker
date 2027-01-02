@@ -4584,3 +4584,8 @@ Re-ran the complete C aggregate with the new composed point-trigger selector swe
 ## Current continuation — 2027-01-02
 
 Scanned the pinned USA assembly listing for direct `$80:E722` calls and verified all 23 matching source lines. Twenty have explicit nearby constant X/Y pairs, two are computed point-trigger routes (one with X inherited from saved Y, one with X=`$0002`), and line 42,048 has no safely inferable nearby X/Y staging. The direct-token census is not a full call graph or SNES-address mapping. Added the counts and evidence boundary to the selector report and coverage ledger.
+
+
+## Current continuation — 2027-01-02
+
+Resolved the previously unknown listing call at source line 42,048 to guest address `$83:8233`. The continuation enters at `$83:822D`, inside the sequential disassembly of an instruction beginning at `$83:822C`; from the alternate entry, bytes stage X=0/Y=0 before the event call. The actual `field_pending_event_continue_test.c` captures that pair from `Lufia2FieldContinueTriggerChecks`. The listing census is now 21 constant pairs plus two computed point-trigger pairs, still without fresh ROM-byte validation.
