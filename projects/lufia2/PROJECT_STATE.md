@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Map-header startup now enters actual event start in the integration harness. Synthetic map 1 resolves event base `$92:9234`; the loader's fixed Y=`$001E` selects list key `$0F`, and slot 0 receives `$92:9434`/timer `$81` before the existing pending-object probe chain. Focused test passes; the full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Header, pointer table and script bytes remain synthetic.
+
+## Current continuation — 2027-01-02
+
 A new composed map-event case runs actual map initialization, point-record search, and event start together: synthetic map 2 resolves event base `$92:9234`; matching point `(5,6)` selects event-list selector 2 and installs `$92:9434` in slot 0. The focused strict-warning harness passes four cases. Full aggregate/build recheck pending; authored map/list bytes and the script body remain unknown.
 
 ## Current continuation — 2027-01-02

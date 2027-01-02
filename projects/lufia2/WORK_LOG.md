@@ -1,3 +1,7 @@
+## 2027-01-02 — Run map-header startup event through actual event start
+
+Extended `field_map_header_copy_pending_offset_test.c` so the map-header loader's actual `$80:E722` child calls `Lufia2FieldStartEvent`. Synthetic map 1 resolves through `$8F:8003` to base `$92:9234`; the loader's X=0/Y=`$001E` selects key `$0F`, and relative target `$0200` installs `$92:9434` in slot 0 with timer `$81`. The test then continues the existing pending-object/map-cell probe route. Focused warnings-as-errors passes. This tests source integration with synthetic table/header/script bytes, not authored retail map data.
+
 ## 2027-01-02 — Compose map event base through point trigger
 
 Extended `field_map_event_initialization_test.c` with a fourth actual-source composition: map ID 2 indexes the 3-byte event-base table at `$8F:8006`, map initialization sets `$92:9234`, a synthetic point record at `(5,6)` yields selector 2, and the keyed event list stages script `$92:9434` in slot 0. The case checks timer, pointer, coordinates, selector/bits, bank and stack. Focused strict-warning compile/run passes all four cases. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Map/list/script bytes remain synthetic; the event body and retail authored records are not exercised.
@@ -3885,7 +3889,7 @@ Added `tools/field_pending_slot_id_sweep_test.c` to run the actual pending initi
 
 ### Map header copy to pending-list offset integration
 
-Extended `tools/field_map_header_copy_pending_offset_test.c` into an end-to-end synthetic chain. It runs actual `Lufia2FieldLoadMapHeader`, `$83:057D`/`Lufia2RamBlockMove`, `Lufia2FieldInitializeMapEvents`, `Lufia2FieldInitializePendingObjects` and `$83:FB51` map-cell probe. A `$60`-byte header copied from bank `$90` places pending-list offset `$0050` at source `$28`; the list at `$F050` contains slot 2, `(4,5)` and `$FF`. A synthetic layer/metatile cell returns key `$21`; pending slot 2 receives X/Y=`4/5`, flag `$80`, key `$21`. Header/pending child order, both terminators, offset persistence and CPU stack/bank restoration are checked. The focused strict-warning harness passes. The integrated bytes are synthetic, not authored map data or ROM parity.
+Extended `tools/field_map_header_copy_pending_offset_test.c` into an end-to-end synthetic chain. It runs actual `Lufia2FieldLoadMapHeader`, `$83:057D`/`Lufia2RamBlockMove`, `Lufia2FieldInitializeMapEvents`, `Lufia2FieldInitializePendingObjects` and `$83:FB51` map-cell probe. A `$60`-byte header copied from bank `$90` places pending-list offset `$0050` at source `$28`; the list at `$F050` contains slot 2, `(4,5)` and `$FF`. A synthetic layer/metatile cell returns key `$21`; pending slot 2 receives X/Y=`4/5`, flag `$80`, key `$21`. Header/pending child order, both terminators, offset persistence and CPU stack/bank restoration are checked. The focused strict-warning harness passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. The integrated bytes are synthetic, not authored map data or ROM parity.
 
 ### Header copy length boundary
 

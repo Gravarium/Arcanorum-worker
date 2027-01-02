@@ -9,7 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { BUS_SIZE = 1 << 24, HEADER_BANK = 0x90u, HEADER_POINTER = 0x8000u };
+enum { BUS_SIZE = 1 << 24, HEADER_BANK = 0x90u, HEADER_POINTER = 0x8000u,
+       EVENT_SLOT_TIMER = 0x7fd18cu, EVENT_SLOT_POINTERS = 0x7fd134u };
 typedef struct Bus { uint8_t *bytes; uint8_t multiply_a; } Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
@@ -18,6 +19,8 @@ typedef struct ChildState {
     uint8_t frames[4];
     unsigned calls;
     uint8_t failed;
+    uint8_t event_started;
+    Lufia2ExecutionResult event_result;
 } ChildState;
 typedef struct PendingChildState {
     const Lufia2Memory *memory;
@@ -46,6 +49,12 @@ static void Write(void *context, uint32_t address, uint8_t value) {
         bus->bytes[SNES_RDMPYL] = (uint8_t)product;
         bus->bytes[SNES_RDMPYL + 1u] = (uint8_t)(product >> 8);
     }
+}
+
+static uint16_t Read16(const Bus *bus, uint32_t address) {
+    address &= 0x00ffffffu;
+    return (uint16_t)(bus->bytes[address] |
+        ((uint16_t)bus->bytes[(address + 1u) & 0x00ffffffu] << 8));
 }
 
 static uint8_t PendingChild(void *context, Lufia2CpuState *cpu,
@@ -112,6 +121,17 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         }
         cpu->program_bank = return_bank;
         SimulateRtlFrame(state->memory, cpu);
+    } else if (state->calls == 2u) {
+        cpu->program_bank = 0x80u;
+        state->event_result = Lufia2FieldStartEvent(state->memory, cpu);
+        state->event_started = state->event_result.flow == LUFIA2_EXECUTION_RETURNED &&
+            state->event_result.pc == 0x80e78cu;
+        if (!state->event_started) {
+            state->failed = 1u;
+            return 0u;
+        }
+        cpu->program_bank = return_bank;
+        SimulateRtlFrame(state->memory, cpu);
     } else {
         cpu->program_bank = return_bank;
         SimulateRtlFrame(state->memory, cpu);
@@ -136,6 +156,16 @@ int main(void) {
     Write(&bus, 0x00cffcc1u, HEADER_BANK);
     Write(&bus, 0x7e057du, 0x54u);
     Write(&bus, 0x7e0580u, 0x60u);
+
+    /* Map 1 -> script base $92:9234; header startup selects event $0F. */
+    Write(&bus, 0x8f8003u, 0x34u);
+    Write(&bus, 0x8f8004u, 0x12u);
+    Write(&bus, 0x8f8005u, 0x03u);
+    Write(&bus, 0x929234u, 0x00u);
+    Write(&bus, 0x929235u, 0x01u);
+    Write(&bus, 0x929334u, 0x0fu);
+    Write(&bus, 0x929335u, 0x00u);
+    Write(&bus, 0x929336u, 0x02u);
 
     /* Header length is 0x60 bytes; F016 and F028 carry independent offsets. */
     for (uint16_t offset = 0u; offset < 0x60u; ++offset)
@@ -177,6 +207,9 @@ int main(void) {
         child.sites[1] == 0x83b659u && child.sites[2] == 0x83b663u &&
         child.sites[3] == 0x83b667u && child.frames[0] == 2u &&
         child.frames[1] == 3u && child.frames[2] == 3u && child.frames[3] == 3u &&
+        child.event_started && Read(&bus, EVENT_SLOT_TIMER) == 0x81u &&
+        Read16(&bus, EVENT_SLOT_POINTERS) == 0x9434u &&
+        Read(&bus, EVENT_SLOT_POINTERS + 2u) == 0x92u &&
         Read(&bus, 0x7ef028u) == 0x50u && Read(&bus, 0x7ef029u) == 0x00u &&
         Read(&bus, 0x7ef030u) == 0xffu &&
         pending_result.flow == LUFIA2_EXECUTION_RETURNED &&
@@ -200,7 +233,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    printf("map header to pending object: 1 integrated case passed (actual block move, F028 list offset, map-cell probe, pending key, event children)\n");
+    printf("map header integration: 1 case passed (header/map base, actual startup event $0F, pending-list copy, map-cell probe, CPU state)\n");
     free(bus.bytes);
     return 0;
 }
