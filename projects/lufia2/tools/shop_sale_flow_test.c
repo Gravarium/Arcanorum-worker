@@ -187,6 +187,11 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 1u;
     }
     if (target == 0x82e433u && site == 0x82df15u && frame == 2u) {
+        const Lufia2ExecutionResult rebuilt =
+            Lufia2MenuBuildOwnedItemList(state->memory, cpu);
+        if (rebuilt.flow != LUFIA2_EXECUTION_RETURNED ||
+            rebuilt.pc != 0x82e46au)
+            ++state->errors;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     }
@@ -231,19 +236,25 @@ int main(void) {
     const unsigned counter_byte = bus.bytes[0x7ff080u + (item_id >> 1u)];
     const unsigned selected_item = Read16(&bus,
         0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + selected_slot * 2u));
+    const unsigned shop_count = Read16(&bus, 0x7e93d0u);
+    const unsigned shop_item = Read16(&bus, 0x7e97e0u);
+    const unsigned shop_sentinel = Read16(&bus, 0x7e97e2u);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x82df32u && !cpu.carry && state.count == 11u &&
         state.errors == 0u && state.item_record_loads == 1u &&
         state.price_adjust_calls == 1u && Read24Wram(&bus, WRAM_GOLD) == 701u &&
         (counter_byte >> 4u) == 2u && selected_item == 0u &&
+        shop_count == 1u && shop_item == ((2u << 9u) | item_id) &&
+        shop_sentinel == 0u &&
         state.targets[0] == 0x81f194u && state.targets[3] == 0x828b08u &&
         state.targets[5] == 0x82fc97u && state.targets[6] == 0x82fad0u &&
         state.targets[7] == 0x829808u && state.targets[10] == 0x82895bu &&
         cpu.stack == 0x1ff0u;
     if (!ok) {
-        fprintf(stderr, "FAIL shop sale flow: flow=%u pc=$%06X carry=%u gold=%u counter=$%02X slot=$%04X calls=%u errors=%u stack=$%04X\n",
+        fprintf(stderr, "FAIL shop sale flow: flow=%u pc=$%06X carry=%u gold=%u counter=$%02X slot=$%04X shop_count=%u shop_item=$%04X sentinel=$%04X calls=%u errors=%u stack=$%04X\n",
                 (unsigned)result.flow, result.pc, cpu.carry,
                 Read24Wram(&bus, WRAM_GOLD), counter_byte, selected_item,
+                shop_count, shop_item, shop_sentinel,
                 state.count, state.errors, cpu.stack);
         free(bus.bytes);
         return 1;

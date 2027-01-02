@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+After the composed two-unit sale, actual `$82:E433` now rebuilds the owned-item list. The synthetic record yields price 501; sale increments item 5's count by 2, clears its inventory slot, credits gold 200→701, and emits `$0405` followed by the `$0000` terminator at `$7E:97E0` with one entry at `$7E:93D0`. The selected quantity/UI are controlled; authored data remains untested. Focused warnings-as-errors passes; aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 The allowed shop-sale composition now executes actual permission, `$81:F1C5` item-record loading, `$82:D970` sale preparation, `$82:DA13` equipped-count scan, `$82:9918` price adjustment, count increment, inventory removal, and gold credit. A synthetic item record with byte 0 clear and price 1001 yields adjusted price 501; after the controlled UI confirms two units, the item count rises by 2, its slot empties, and gold changes 200→701. The UI child decisions and authored record data remain synthetic. Focused warnings-as-errors passes; full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

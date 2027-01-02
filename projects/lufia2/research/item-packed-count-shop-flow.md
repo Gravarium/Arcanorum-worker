@@ -16,6 +16,8 @@ This report follows the packed per-item nibble counter at `$7F:F080` through its
 - `$82:DE75` (`Lufia2MenuShopFinishTransaction`) decrements `$7F:F080` by the selected transaction quantity only when price-adjust mode is 3. The successful buy-item path `$82:E02C` calls this finisher after purchase. The helper has no lower-bound guard, although the stock/quantity path normally gates a purchase against the read count.
 - The successful inventory sell route `$82:DEA4` increments the selected item's nibble by the sale quantity through `$82:FC97`, removes that quantity from the player's packed inventory, and calls `$82:E433` to rebuild the nonzero-count item list.
 
+`tools/shop_sale_flow_test.c` now composes that successful sale route with actual record-byte permission and load, `$82:D970` sale preparation, `$82:DA13` equipped-count scan, `$82:9918` price adjustment, and the actual `$82:E433` list builder. A synthetic item 5 record has allowed byte 0 and direct price bytes 1001. The source path rounds this to 501; after a controlled two-unit confirmation, it increments the item's nibble by 2, clears its two-unit inventory slot, credits 501 gold (200→701), and rebuilds `$7E:97E0` as `$0405, $0000`, with count 1 at `$7E:93D0`. This is a source composition over synthetic item data and controlled UI inputs, not original-ROM stock validation.
+
 These paths establish a concrete use: the nibble count is persisted and participates as stock quantity for the shop's mode-3 purchase route, with successful sales increasing the count and successful mode-3 purchases decreasing it. The exact displayed shop category name and the intended relationship of non-sale increment callers to this stock remain open.
 
 ## Other writers and initialization boundary

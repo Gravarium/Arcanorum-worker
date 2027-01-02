@@ -4329,3 +4329,7 @@ Replaced the controlled record-loader child in `shop_sale_price_prepare_test.c` 
 ## 2027-01-02 — Compose real sale preparation with sale commit
 
 Expanded `shop_sale_flow_test.c` so `$82:DEA4` calls actual `$82:D970` preparation, `$82:DA13` equipped-count logic, `$81:F1C5` record loading, and `$82:9918` adjustment before actual packed-count increment, inventory subtraction, and gold credit. One synthetic bank-$96 record supplies permission byte 0 and price 1001; adjusted price is 501 and the controlled UI confirmation sells two units, leaving the slot empty, incrementing its count by two, and changing gold from 200 to 701. Strict-warning focused test passes. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); Linux-GL build succeeds.
+
+## 2027-01-02 — Verify stock-list rebuild after a sale
+
+Changed the `$82:E433` child in `shop_sale_flow_test.c` to execute actual `Lufia2MenuBuildOwnedItemList`. The same synthetic two-unit sale now checks count 2 in the per-item nibble, an empty inventory slot, gold 200→701, and a one-entry owned-item list `$0405` plus zero terminator. Focused strict-warning test passes. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); Linux-GL build succeeds.
