@@ -226,7 +226,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Field event list and condition records](research/field-event-list-and-condition-records.md)
 - [Field event-list caller selectors](research/field-event-list-caller-selectors.md)
 - [Object-graphics event-start harness](tools/field_object_event_start_test.c)
-- [Object-VM leader event-start harness](tools/object_vm_leader_event_start_test.c)
+- [Object-VM header event-start harness](tools/object_vm_header_event_start_test.c)
 - [Arek/Daos evidence inventory](research/arek-daos-evidence-inventory.md)
 - [Map ID to field event block](research/map-id-to-field-event-block.md)
 - [Map object records and runtime slots](research/map-object-records-and-runtime-slots.md)

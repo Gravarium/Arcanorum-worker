@@ -145,4 +145,4 @@ Added a strict-warning source harness for the object-graphics event-start route.
 
 ## Object-VM leader event route (2027-01-02)
 
-Added `tools/object_vm_leader_event_start_test.c`. It seeds a synthetic object script and dispatch tables, then executes the actual object-script VM through the leader-event handler and actual `$80:E722` list lookup. X=0/Y=`$12` (key 9) resolves a synthetic script target before the staged despawn terminates the object VM. The full strict-warning aggregate passed 332 direct + 13 dedicated + 1 resource-codec smoke program (346 total). No authored object scripts, event rows, or ROM runtime data are asserted.
+Expanded the object-VM event harness to execute synthetic bytecode `E0/E1/E2` through the actual dispatcher and leader/position/mode handlers. These stage X=0 with Y=`$12/$0A/$1A` (keys 9/5/13), resolve synthetic event rows and terminate via a staged despawn command. The full strict-warning aggregate passed 332 direct + 13 dedicated + 1 resource-codec smoke program (346 total). No authored object scripts, event rows, or ROM runtime data are asserted.

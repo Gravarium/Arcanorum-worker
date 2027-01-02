@@ -4564,3 +4564,8 @@ Added `tools/field_object_event_start_test.c`. It executes `Lufia2FieldStartObje
 ## Current continuation — 2027-01-02
 
 Added `tools/object_vm_leader_event_start_test.c`. The harness seeds the object opcode and subdispatch tables plus a synthetic object script containing `E0` and a terminating despawn command. The actual object-script VM enters `ObjectStartLeaderEvent`, stages X=0/Y=`$12` (key 9), calls actual event lookup, publishes synthetic target `$9200`, then terminates through the staged despawn handler. Focused strict C11 warnings-as-errors passes; full aggregate passes 332 direct + 13 dedicated + 1 resource-codec smoke program (346 total). This verifies the source route with synthetic tables/records only. Position/mode object-VM event paths remain open.
+
+
+## Current continuation — 2027-01-02
+
+Expanded and renamed the object-VM event harness to `tools/object_vm_header_event_start_test.c`. The actual VM dispatcher now covers synthetic bytecodes E0/E1/E2 through leader, position and mode event handlers, staging X=0 with Y=`$12/$0A/$1A` and selecting keys 9/5/13. The strict-warning focused run passes all three paths, and the full aggregate passes 332 direct + 13 dedicated + 1 resource smoke program (346 total). Synthetic scripts and event rows only; authored table data remains unavailable.

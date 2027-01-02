@@ -33,10 +33,10 @@ The repository already executes several of these staging paths with synthetic li
 - `field_pending_initializer_records_test.c` records X=0/Y=`$04` at the pending-object startup call.
 - `field_battle_return_test.c` records X=0/Y=`$0C` on the battle-return path.
 - `field_object_event_start_test.c` executes the object-graphics caller with actor tile `(9,14)`, verifies X=0/Y=`$1C` selects synthetic key `$0E`, resolves the relative script target, and carries the probe coordinates into the event slot.
-- `object_vm_leader_event_start_test.c` executes the real object-script dispatcher for synthetic bytecode `E0`, routes to `ObjectStartLeaderEvent`, and verifies X=0/Y=`$12` selects synthetic key 9 and starts the expected event target.
+- `object_vm_header_event_start_test.c` executes the real object-script dispatcher for synthetic bytecode `E0/E1/E2`, routes to the leader, position and mode event handlers, and verifies keys 9/5/13 start their expected synthetic event target.
 - `event_active_slot_start_end_test.c` executes opcode `$63` through a synthetic key-0 list.
 
-The object-graphics Y=`$1C` path and object-VM leader Y=`$12` path now have dedicated source harnesses. The object-VM position Y=`$0A` and mode Y=`$1A` paths remain source-traced without dedicated caller-pair assertions in the listed harnesses. The fixtures above validate source execution and selector transfer, not authored map/list associations.
+The object-graphics Y=`$1C` path and all three object-VM header paths now have dedicated source harness coverage. These harnesses still use synthetic actor, script and event-list records. The fixtures above validate source execution and selector transfer, not authored map/list associations.
 
 ## Evidence boundary
 
