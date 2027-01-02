@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Status and alternate sweeps now call actual `$81:B2B5` target-record resolution instead of a stubbed X return. Synthetic table row for enemy actor `$82` resolves to record offset `$3000` (index 6), whose status is tested at `$97:300F`. Full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds; ROM pointer/record values remain unverified.
+
+## Current continuation — 2027-01-02
+
 Action-disabled field sweep exhausts all nonzero bytes `$01..$FF`; actual `$81:B057` returns at `$81:B089` without child calls. The enabled zero case is already covered by presentation routes. Focused harness passes twenty groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

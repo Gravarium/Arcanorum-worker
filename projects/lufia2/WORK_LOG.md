@@ -1,3 +1,7 @@
+## 2027-01-02 — Use actual target-record resolver in status sweeps
+
+Replaced the controlled index return in the `$81:B057` status/alternate sweeps with actual `Lufia2BattleTargetRecord` (`$81:B2B5`). A synthetic bank-$97 target-pointer entry resolves enemy actor `$82` to record offset `$3000`; the source routine computes index 6 and the actor status reads from `$97:300F`. The sweeps retain all 256 status bytes and all 256 alternate bytes. Focused warnings-as-errors passes twenty groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Pointer/record contents remain synthetic.
+
 ## 2027-01-02 — Sweep RunActorAction disabled byte
 
 Every nonzero byte in `$81:B057`'s action-disabled field (`$01..$FF`) now returns at `$81:B089` without invoking any child; the existing zero-disabled enabled path remains covered by the composed presentation route. Each case checks caller CPU/stack context. Focused warnings-as-errors passes twenty route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. These are source-level tests, not ROM observations.

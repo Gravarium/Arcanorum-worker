@@ -650,7 +650,10 @@ static uint8_t ActorStatusSkipChild(void *context, Lufia2CpuState *cpu,
     if (target != 0x81b2b5u || site != 0x81b06au || frame_size != 3u)
         goto services;
     ++state->target_record_calls;
-    cpu->x = 0x3000u;
+    const Lufia2ExecutionResult record =
+        Lufia2BattleTargetRecord(state->memory, cpu);
+    if (record.flow != LUFIA2_EXECUTION_RETURNED || record.pc != 0x81b2dau)
+        return 0u;
     SimulateRtlFrame(state->memory, cpu);
     return 1u;
 services: {
@@ -678,6 +681,7 @@ static int RunActorStatusMaskSweep(void) {
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Write(&bus, 0x970a5bu, 0u);
     Write(&bus, 0x7ff44eu, 0x82u);
+    Write16(&bus, 0x970a70u, 0x3000u); /* enemy index 6 target record */
     unsigned passed = 0u;
     for (unsigned status = 0u; status < 256u; ++status) {
         Lufia2CpuState cpu = {0};
@@ -719,6 +723,7 @@ static int RunActorAlternateSweep(void) {
     Write(&bus, 0x970a5bu, 0u);
     Write(&bus, 0x7ff44eu, 0x82u);
     Write(&bus, 0x97300fu, 0x20u);
+    Write16(&bus, 0x970a70u, 0x3000u);
     unsigned passed = 0u;
     for (unsigned alternate = 0u; alternate < 256u; ++alternate) {
         Lufia2CpuState cpu = {0};
