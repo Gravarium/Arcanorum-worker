@@ -95,6 +95,42 @@ static int CheckYIndexDomain(Bus *bus, const Lufia2Memory *memory) {
     }
     return 0;
 }
+static int CheckXIndexRoutes(Bus *bus, const Lufia2Memory *memory) {
+    static const struct { uint16_t x, pointer_offset, script_offset; uint8_t pointer_bank; }
+        cases[] = {
+            {0x0000u,0x0100u,0x0200u,BANK},
+            {0x000au,0x0200u,0x0300u,BANK},
+            {0x8000u,0x0300u,0x0400u,(uint8_t)(BANK+1u)},
+        };
+    int failures=0;
+    for (unsigned i=0u;i<sizeof(cases)/sizeof(cases[0]);++i) {
+        Lufia2CpuState cpu;
+        Prepare(bus,&cpu,1u);
+        const uint16_t pointer_address=(uint16_t)(BASE+cases[i].x);
+        const uint16_t pointer_window=pointer_address<0x8000u?
+            (uint16_t)(pointer_address|0x8000u):pointer_address;
+        Write16(bus,((uint32_t)cases[i].pointer_bank<<16)|pointer_window,
+                cases[i].pointer_offset);
+        const uint16_t list=(uint16_t)(BASE+cases[i].pointer_offset);
+        Write(bus,((uint32_t)BANK<<16)|list,6u);
+        Write16(bus,((uint32_t)BANK<<16)|(uint16_t)(list+1u),
+                cases[i].script_offset);
+        Write(bus,((uint32_t)BANK<<16)|(uint16_t)(list+3u),0xffu);
+        cpu.x=cases[i].x;
+        const Lufia2ExecutionResult result=Lufia2FieldStartEvent(memory,&cpu);
+        const uint16_t script=(uint16_t)(BASE+cases[i].script_offset);
+        const int ok=result.flow==LUFIA2_EXECUTION_RETURNED &&
+            Read(bus,EVENT_SLOT_TIMERS)==0x81u &&
+            Read16(bus,EVENT_SLOT_POINTERS)==script &&
+            Read(bus,EVENT_SLOT_POINTERS+2u)==BANK;
+        if (!ok) {
+            fprintf(stderr,"FAIL X index route %u X=%04x list=%04x script=%04x\n",
+                    i,cases[i].x,list,script);
+            failures=1;
+        }
+    }
+    return failures;
+}
 int main(void) {
     Bus bus={calloc(BUS_SIZE,1u)};
     if(!bus.bytes) return 2;
@@ -175,6 +211,8 @@ int main(void) {
 
     failures|=Check(!CheckYIndexDomain(&bus,&memory),
                     "all low-byte Y/2 selectors and representative high bytes");
+    failures|=Check(!CheckXIndexRoutes(&bus,&memory),
+                    "three X-selected event lists, including indexed bank rollover");
 
     Prepare(&bus,&cpu,1u);
     for (unsigned slot=0;slot<8u;++slot) Write(&bus,EVENT_SLOT_TIMERS+slot,0x80u);
@@ -185,7 +223,7 @@ int main(void) {
                     Read(&bus,EVENT_SLOT_TIMERS+1u)==0x80u &&
                     Read(&bus,EVENT_SLOT_TIMERS+7u)==0x80u,
                     "all-armed scan wraps and writes slot zero");
-    if(!failures) puts("field event start list checks: 21 baseline checks plus 768 exhaustive Y-index cases passed");
+    if(!failures) puts("field event start list checks: 22 baseline checks, 768 exhaustive Y-index cases, 3 X-index routes passed");
     free(bus.bytes);
     return failures?1:0;
 }

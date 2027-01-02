@@ -4524,3 +4524,8 @@ Added a case to `tools/field_event_start_list_test.c` for a matched key at base 
 ## 2027-01-02 — Sweep event-list Y selector semantics
 
 Extended the event-start fixture with 768 actual-source runs: all 256 low bytes at Y highbytes `$00/$01/$FF`, against a synthetic list containing keys 0–127. Each run selects `Y_low >> 1`, publishes the expected relative script pointer, and restores caller PB/stack. This establishes that the local lookup ignores Y's low-bit parity and high byte. The `$F000+$2000` bank-rollover case remains included. Focused warnings-as-errors passes; full aggregate passes 330 direct + 13 dedicated + 1 resource smoke = 344 C programs, and the cached Linux-GL host build succeeds. Exact ROM list bytes and authored selector use remain unknown.
+
+
+## 2027-01-02 — Exercise X-selected event-list pointer routes
+
+Added distinct synthetic event-list offset entries for X `$0000`, `$000A`, and `$8000`. The last case wraps `$9000 + $8000` and verifies the event-base pointer is read through the next bank's `$8000` window before the list/script pointers are resolved. Focused strict-warning event test passes alongside the 768 Y selector cases. Full aggregate and host build are rerun below; retail pointer tables are unavailable.

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added three X-selected event-list routes (`$0000`, `$000A`, `$8000`) with separate pointer entries. X=`$8000` forces the 16-bit base+X address to wrap and verifies that the pointer setter continues through the next bank's `$8000` window. Focused event-start test passes 22 baseline checks, 768 Y-index cases, and all 3 X routes. Full aggregate passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs); cached Linux-GL host build succeeds. All inputs are synthetic.
+
+## Current continuation — 2027-01-02
+
 Expanded `tools/field_event_start_list_test.c` with a 768-run selector sweep: every low byte of Y at representative high bytes `$00/$01/$FF` resolves the key `(uint8_t)Y >> 1`, so low-bit parity and Y's high byte do not affect lookup. The earlier `$F000+$2000` target still starts at `$91:$9000`. Focused strict-warning test passes; full aggregate now passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs), and the cached Linux-GL host build succeeds. No retail event rows or ROM runtime data are available.
 
 ## Current continuation — 2027-01-02
