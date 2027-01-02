@@ -1,3 +1,7 @@
+## 2027-01-02 — Compose allowed shop sale
+
+Added `tools/shop_sale_flow_test.c`. Actual `$82:DEA4` sale logic invokes the packed-count increment, slot-quantity subtraction, and gold-credit helpers in order. The synthetic two-unit sale clears its inventory slot, increments the item's saved count by 2, credits 50 gold (200→250), and restores stack state. Eligibility, price preparation, and list rebuild are controlled; this does not establish retail sale pricing. Full aggregate passes 316 direct + 13 dedicated + 1 resource smoke = 330 C programs; Linux-GL build succeeds.
+
 ## 2027-01-02 — Trace exchange-unit purchase
 
 Added `tools/shop_exchange_purchase_test.c`. Actual `$82:E0A9` purchase logic composes the gold check, unit-value lookup, gold debit, and exchange-balance credit. Synthetic quantity 3 × unit value 7 yields 21 exchange balance; a 120-gold price reduces 500 to 380. The lookup table is synthetic and the SNES multiply endpoint is modeled. Focused warnings-as-errors passes; full aggregate passes 315 direct + 13 dedicated + 1 resource smoke = 329 C programs, and Linux-GL build succeeds.

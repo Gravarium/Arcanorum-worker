@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+An allowed synthetic item sale now composes actual `$82:DEA4`, `$82:FC97`, `$82:FAD0`, and `$82:9808`. The fixture sells two packed units, increments the saved per-item count by 2, clears the slot, and credits 50 gold. Item eligibility, sale-price preparation, and list rebuild remain controlled; the retail price formula is not yet verified. Full aggregate passes 316 direct + 13 dedicated + 1 resource smoke = 330 C programs, and Linux-GL builds.
+
+## Current continuation — 2027-01-02
+
 A synthetic exchange-unit purchase now composes actual `$82:E0A9`, `$82:9855`, `$82:E0E2`, `$82:983D`, and `$82:9867`. It checks the unit-value lookup, quantity multiplication, gold debit, and exchange-balance credit. The table fixture and SNES multiplier model are synthetic; authored exchange values remain unverified. Full aggregate passes 315 direct + 13 dedicated + 1 resource smoke = 329 C programs, and Linux-GL builds.
 
 ## Current continuation — 2027-01-02
