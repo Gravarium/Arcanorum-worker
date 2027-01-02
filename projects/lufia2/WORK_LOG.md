@@ -4153,3 +4153,6 @@ Updated the ordinary `FeedItem` caller fixture so the `$20` meter-limit route ca
 ## 2027-01-02 — Integrate special Capsule food routes
 
 Extended the FeedItem child bridge to call actual `$82:CC58` for both evolution and reversion cases. Synthetic table matches drive actual state changes (`1→9`, `$0D→5`), selected-form changes (`2→5`, `2→3`), and actual packed inventory decrement through `$82:FAD0`. The strict-warning focused harness and full aggregate pass (307 direct + 13 dedicated + 1 resource smoke = 321 C programs). The table bytes and effects are fixtures, not retail data.
+## 2027-01-02 — Test event-word bank rollover
+
+Added `event_reader_word_test.c` for actual `$80:E8AD` word assembly composed with the actual `$80:E8B9` byte reader. It checks ordinary cursor advance, a word split across `$80:FFFF`/`$81:8000` with script-bank and DBR update, little-endian A result, and the X8 entry handoff. Strict-warning focused compile/run and the full aggregate pass (308 direct + 13 dedicated + 1 resource smoke = 322 C programs). Test bytes are synthetic; no original script payload is present.

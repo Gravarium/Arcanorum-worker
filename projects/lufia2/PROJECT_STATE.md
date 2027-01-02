@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/event_reader_word_test.c` for actual `$80:E8AD` composed with `$80:E8B9`: ordinary little-endian word read, `$80:FFFF→$81:8000` script-bank/DBR rollover, and invalid-X8 handoff. Focused warnings-as-errors passes; the full strict-warning aggregate now passes 308 direct + 13 dedicated + 1 resource smoke = 322 C programs. Bytes are synthetic and no authored event script is identified.
+
+## Current continuation — 2027-01-02
+
 Extended the same `$82:C683` FeedItem harness through both special-food routes. With synthetic matching evolution/reversion records, the actual `$82:CC58` transition changes state `1→9` and form `2→5`, or state `$0D→5` and form `2→3`; both consume one selected inventory unit through actual `$82:FAD0`. Strict focused C11 warnings-as-errors and full aggregate both pass; aggregate remains 307 direct + 13 dedicated + 1 resource smoke = 321 C programs. Authored food/item/form tables remain unverified.
 
 ## Current continuation — 2027-01-02

@@ -269,3 +269,9 @@ The value resolver's byte ranges join to an explicit WRAM alias:
 - Object VM event-probe routes `$86/$87` write mode 0/1 to `$7F:D133` before starting the event-at-probe path. Separately, field event opcode `$A7` writes the probed cell value to the same byte.
 
 This establishes that `$BF` is a shared, context-sensitive one-byte value slot, not a thirty-second ordinary persistent global. The source shows both writers and the reader, but the authored scripts that consume `$BF` and the meaning assigned by each caller remain data-dependent. Do not assign a single player-facing meaning to the alias.
+
+## Event-word reader and bank-window rollover
+
+`Lufia2FieldReadEventWord` (`$80:E8AD`) calls the byte reader twice at `$80:E8AD` and `$80:E8B1`, pushes the first byte, uses XBA to place the second read in the high byte, restores the first byte, and returns with A16. The shared byte reader (`$80:E8B9`) increments Y. When that increment wraps from `$FFFF` to `$0000`, its sign test triggers a script-bank increment, DBR reload, and Y reset to `$8000`; ordinary reads stay in the current bank/window.
+
+`tools/event_reader_word_test.c` composes the actual word reader and actual byte reader. One fixture reads a little-endian word at `$82:90FE` and verifies the cursor becomes `$9100` without a bank change. A second begins at `$80:FFFF`, reads the high byte from `$81:8000`, and verifies the saved script bank and DBR become `$81`, Y becomes `$8001`, and A contains the expected little-endian word. An invalid X8 entry hands off at `$80:E8AD` without touching the stack. These are source-execution cases with synthetic bytes, not a retail script sample or table-data verification.
