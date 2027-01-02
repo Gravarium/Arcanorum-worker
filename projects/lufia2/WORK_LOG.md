@@ -4490,3 +4490,7 @@ Replaced the synthetic party-record stride, Capsule-record stride, and packed-re
 ## Current continuation — Execute party stat derivation in save roundtrip
 
 Replaced the remaining `$85:CC69` child stub with actual `Lufia2SaveDerivePartyStatBonuses`, which now invokes actual `Lufia2PartyBaseStats` at `$81:F87F`. The fixture uses synthetic/zeroed stat tables and record contents; the algorithmic call/return, width, bank, and dataflow execute from project source. Focused warnings-as-errors passes. Only SRAM random values and seed reset remain controlled test services in this composed path. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).
+
+## Current continuation — Use the original save RNG routines
+
+Replaced the synthetic random-value and seed-reset services with actual `Lufia2RandomScale` and `Lufia2SeedRandom` calls in the save/load roundtrip. The test bus models the SNES multiply registers; an initially zeroed random table supplies deterministic cold-start state, and the saved seed reproduces the writer stream during load. The focused strict-warning run passes with actual outer save, pack, checksum, RNG, decrypt, and field restore routines. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This validates deterministic source flow under the synthetic hardware model, not an authored game seed or real SNES timing.

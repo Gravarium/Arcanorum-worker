@@ -21,7 +21,11 @@ enum {
     RANDOM_SEED_WORK = 0x7e0558u
 };
 
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    uint8_t multiply_a;
+    uint8_t multiply_high;
+} Bus;
 typedef struct Trace {
     const Lufia2Memory *memory;
     unsigned random_calls;
@@ -31,22 +35,24 @@ typedef struct Trace {
     unsigned capture_calls;
     unsigned pack_calls;
     unsigned pack_record_calls;
+    uint8_t seed_input;
     uint8_t malformed;
 } Trace;
 
 static uint8_t Read(void *context, uint32_t address) {
     Bus *bus = context;
+    if ((address & 0xffffu) == 0x4217u) return bus->multiply_high;
     return bus->bytes[address & 0x00ffffffu];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     Bus *bus = context;
+    if ((address & 0xffffu) == 0x4202u) {
+        bus->multiply_a = value;
+    } else if ((address & 0xffffu) == 0x4203u) {
+        bus->multiply_high = (uint8_t)(((uint16_t)bus->multiply_a * value) >> 8u);
+    }
     bus->bytes[address & 0x00ffffffu] = value;
-}
-
-static uint8_t RandomValue(unsigned draw, uint8_t bound) {
-    if (bound == 0u) return 0u;
-    return (uint8_t)((draw * 37u + 11u) % bound);
 }
 
 static uint8_t SaveIoChild(void *context, Lufia2CpuState *cpu, uint32_t target,
@@ -60,12 +66,16 @@ static uint8_t SaveIoChild(void *context, Lufia2CpuState *cpu, uint32_t target,
         if (resolved.flow != LUFIA2_EXECUTION_RETURNED)
             trace->malformed = 1u;
     } else if (target == 0x808299u) {
-        LoadA8(cpu, RandomValue(trace->random_calls++,
-                                (uint8_t)cpu->accumulator));
-        cpu->accumulator_is_8_bit = 1u;
-        cpu->index_is_8_bit = 0u;
+        ++trace->random_calls;
+        Lufia2RandomScale(trace->memory, cpu);
     } else if (target == 0x8082e7u) {
         ++trace->seed_resets;
+        trace->seed_input = Read((void *)trace->memory->context,
+                                 RANDOM_SEED_WORK);
+        const Lufia2ExecutionResult seeded =
+            Lufia2SeedRandom(trace->memory, cpu);
+        if (seeded.flow != LUFIA2_EXECUTION_RETURNED || seeded.pc != 0x80832cu)
+            trace->malformed = 1u;
         trace->random_calls = 0u;
     } else if (target == 0x8090fcu) {
         ++trace->checksum_calls;
@@ -265,7 +275,7 @@ int main(void) {
     int ok = read_result.flow == LUFIA2_EXECUTION_RETURNED &&
         read_result.pc == 0x809183u && !trace.malformed &&
         trace.seed_resets == 1u && trace.random_calls == FILE_BYTES - PAYLOAD_START &&
-        bus.bytes[RANDOM_SEED_WORK] == bus.bytes[FILE_BASE + 1u] &&
+        trace.seed_input == bus.bytes[FILE_BASE + 1u] &&
         memcmp(&bus.bytes[SAVE_BUFFER + PAYLOAD_START], expected_payload,
                sizeof(expected_payload)) == 0 &&
         memcmp(&bus.bytes[SAVE_BUFFER + 0x12u], expected_field,
@@ -279,10 +289,26 @@ int main(void) {
         memcmp(&bus.bytes[FLAG_BASE], expected_field,
                sizeof(expected_field)) == 0;
     if (!ok) {
+        unsigned payload_mismatches = 0u;
+        unsigned first_payload_mismatch = FILE_BYTES;
+        for (unsigned i = PAYLOAD_START; i < FILE_BYTES; ++i) {
+            if (bus.bytes[SAVE_BUFFER + i] != expected_payload[i - PAYLOAD_START]) {
+                if (first_payload_mismatch == FILE_BYTES) first_payload_mismatch = i;
+                ++payload_mismatches;
+            }
+        }
         fprintf(stderr, "save/load/restore failed: read-flow=%u read-pc=$%06X restore-flow=%u restore-pc=$%06X draws=%u resets=%u bad=%u\n",
                 read_result.flow, read_result.pc, restore_result.flow,
                 restore_result.pc, trace.random_calls, trace.seed_resets,
                 trace.malformed);
+        fprintf(stderr, "payload mismatches=%u first-offset=$%04X saved=$%02X loaded=$%02X field-match=%u\n",
+                payload_mismatches, first_payload_mismatch,
+                first_payload_mismatch == FILE_BYTES ? 0u :
+                    expected_payload[first_payload_mismatch - PAYLOAD_START],
+                first_payload_mismatch == FILE_BYTES ? 0u :
+                    bus.bytes[SAVE_BUFFER + first_payload_mismatch],
+                memcmp(&bus.bytes[FLAG_BASE], expected_field,
+                       sizeof(expected_field)) == 0);
     }
     free(bus.bytes);
     if (!ok) return 1;

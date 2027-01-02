@@ -2208,3 +2208,7 @@ Expanded the composed save path to execute actual party record packing/stat-bit 
 ## Current continuation — 2027-01-02
 
 Integrated actual `$85:CC69` party stat derivation and actual `$81:F87F` base-stat calculation into the end-to-end save fixture. Party stat/table bytes remain synthetic, but there is no longer a stub at the `$85:CC69` call. Focused strict-warning test passes; full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). SRAM RNG/seed remain synthetic.
+
+## Current continuation — 2027-01-02
+
+The composed save roundtrip now calls actual RNG scaling and seed-table initialization routines. The test bus implements the 65816 SNES multiply port behavior; the initial PRNG table is synthetic zero state. A saved seed initializes the actual generator for matching write/read byte streams. Focused warnings-as-errors passes; aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). No ROM-seeded or hardware-timed RNG comparison is claimed.
