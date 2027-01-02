@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `capsule_try_learn_test.c` for actual `$82:CD1F` (`Lufia2CapsuleTryLearn`) and actual `Lufia2RandomScale`. Six synthetic cases check raw 31/32 at the one-in-eight gate, slot choices 0/1/2, learned-bit mutation and skill return, already-learned rejection, empty candidate rejection, RNG byte consumption, caller state and return PCs. Focused warnings-as-errors passes; the full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes. Authored masks/records and retail RNG/runtime remain unavailable.
+
+## Current continuation — 2027-01-02
+
 Added `battle_status_recovery_multistatus_test.c` for the actual recovery scan with one synthetic actor carrying `$20|$10|$08`. Three successful bound-7 results clear the bits in sequence. The status-message restore callback returns `$18`, then `$08`, then `$00`; these returned A values are what let the next `BIT` branch pass, so this fixture verifies the source's accumulator-coupled multi-cure behavior rather than assuming independent rolls. It checks the three status updates, 141 sprite/input pairs, expected intermediate status bytes, final zero status, and caller state. Focused strict C11 passes; the full aggregate passes 305 direct + 13 dedicated + 1 resource smoke = 319 C programs, and the configured host build passes.
 
 ## Current continuation — 2027-01-02

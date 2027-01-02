@@ -63,7 +63,9 @@ The source caller is `ResultAwardCapsuleExperience` in `battle_results.c`, reach
 
 The chosen slot is not automatically learned. `CapsuleLearn` derives the selected slot's form mask from `$8E:D8C3`, checks it against the per-Capsule learned flags at `$7E:11CA + 2*ID`, rejects a bit already set, then reads the record's post-learning skill byte at record offset `$12` and rejects zero. Only a nonzero candidate that passes the mask and learned-state checks has the corresponding mask ORed into saved flags and returns carry clear. The selected ability tables and flags are ROM-data inputs, so the exact success chance for a given Capsule/form cannot be computed here; even the first-stage 1/8 is the exact byte-bucket ratio, not a measured runtime frequency.
 
-**Evidence class:** caller gate, RNG operands/order, slot-bucket counts, and learned-bit update are confirmed in the pinned source; authored table entries and runtime distributions are unknown. No ROM or runtime trace was used.
+`tools/capsule_try_learn_test.c` now executes the actual `$82:CD1F` routine with actual `Lufia2RandomScale` and synthetic RNG bytes, SNES multiply-high registers, skill masks, Capsule record pointer, and record bytes. Six cases cover the first-roll boundary (raw 31 passes, raw 32 fails and consumes one byte), all three second-roll slot buckets (raw 0/86/171), successful learned-bit update and returned skill ID, rejection of an already learned slot, and rejection of an empty post-learning skill byte. The passing routes consume two RNG bytes and the first-roll failure consumes one. The test verifies return PCs, carry, stack/bank/width state, and saved flags. It establishes the local source and dataflow behavior under those fixtures; authored form masks, records, RNG state and the original runtime remain unverified.
+
+**Evidence class:** caller gate, RNG operands/order, slot-bucket counts, and learned-bit update are confirmed in the pinned source; synthetic source execution now covers success and rejection paths. Authored table entries and runtime distributions are unknown. No ROM or runtime trace was used.
 
 ### Meaning boundary for the `$0A7F` caller gate
 
