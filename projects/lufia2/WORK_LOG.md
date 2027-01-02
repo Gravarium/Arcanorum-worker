@@ -1,3 +1,7 @@
+## 2027-01-02 — Execute map startup event through timer and END
+
+Extended `field_map_header_copy_pending_offset_test.c` to run actual `Lufia2FieldEventTimerTick` after the map header starts event key `$0F`. A synthetic `$00 → $80:CC42` opcode table row dispatches the one-byte `$00` event body; the initial `$81` timer reaches zero and the script disarms the slot. The existing pending-object/map-cell probe checks then continue. Focused strict-warning compile/run passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. This proves one source route under synthetic table/script bytes only.
+
 ## 2027-01-02 — Run map-header startup event through actual event start
 
 Extended `field_map_header_copy_pending_offset_test.c` so the map-header loader's actual `$80:E722` child calls `Lufia2FieldStartEvent`. Synthetic map 1 resolves through `$8F:8003` to base `$92:9234`; the loader's X=0/Y=`$001E` selects key `$0F`, and relative target `$0200` installs `$92:9434` in slot 0 with timer `$81`. The test then continues the existing pending-object/map-cell probe route. Focused warnings-as-errors passes. This tests source integration with synthetic table/header/script bytes, not authored retail map data.

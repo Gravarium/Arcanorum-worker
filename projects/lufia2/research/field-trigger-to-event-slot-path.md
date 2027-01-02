@@ -91,3 +91,8 @@ Scene finder details: after the keyed caller starts at `SCENE_RECORD_BASE + X`, 
 ## Composed map-ID → point-record → event-slot route
 
 `tools/field_map_event_initialization_test.c` now composes `Lufia2FieldInitializeMapEvents` with `Lufia2FieldStartEventAtProbe`. A synthetic map ID 2 selects the 3-byte event-base entry at `$8F:8006`, which resolves to `$92:9234`. A point-record hit at probe `(5,6)` yields selector 2; the event-list entry for selector 2 resolves relative target `$0200`, and slot 0 receives script pointer `$92:9434`, timer `$81`, and probe coordinates `(5,6)`. The test also checks the event base/bank and caller CPU/stack state. This confirms the composition of the source routines using synthetic map-table, record, and script bytes; it does not identify a real map's authored records or execute the script body.
+
+
+## Map startup event through first timer and VM END
+
+The map-header integration now runs the `$80:CBAE` event timer as an actual source routine after `$80:E722` starts the synthetic map event. The fixture supplies the `$00 → $80:CC42` END dispatch-table entry and an `$00` event byte at `$92:9434`; the first `$81` timer tick executes it and disarms slot 0. The rest of the map-header test continues into pending-object initialization and map-cell probing. This verifies one synthetic start/timer/VM route, not the contents or behavior of authored map scripts.

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Map header → startup event → first timer → VM END is now one composed actual-source fixture. Synthetic map 1/key `$0F` starts `$92:9434`; `$80:CBAE` executes its `$00` END opcode and disarms the slot before pending-object processing. Focused harness passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Real map/script bytes remain unknown.
+
+## Current continuation — 2027-01-02
+
 Map-header startup now enters actual event start in the integration harness. Synthetic map 1 resolves event base `$92:9234`; the loader's fixed Y=`$001E` selects list key `$0F`, and slot 0 receives `$92:9434`/timer `$81` before the existing pending-object probe chain. Focused test passes; the full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Header, pointer table and script bytes remain synthetic.
 
 ## Current continuation — 2027-01-02

@@ -20,7 +20,9 @@ typedef struct ChildState {
     unsigned calls;
     uint8_t failed;
     uint8_t event_started;
+    uint8_t timer_ticked;
     Lufia2ExecutionResult event_result;
+    Lufia2ExecutionResult timer_result;
 } ChildState;
 typedef struct PendingChildState {
     const Lufia2Memory *memory;
@@ -132,6 +134,22 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         }
         cpu->program_bank = return_bank;
         SimulateRtlFrame(state->memory, cpu);
+    } else if (state->calls == 3u) {
+        cpu->program_bank = 0x80u;
+        state->timer_result = Lufia2FieldEventTimerTick(state->memory, cpu);
+        state->timer_ticked = state->timer_result.flow == LUFIA2_EXECUTION_RETURNED &&
+            state->timer_result.pc == 0x80cc25u;
+        if (!state->timer_ticked) {
+            fprintf(stderr, "startup event tick: flow=%u pc=$%06X passes=%u timer=$%02X PB=$%02X DB=$%02X M=%u X=%u DP=$%04X S=$%04X\n",
+                state->timer_result.flow, state->timer_result.pc,
+                state->timer_result.dispatches, Read(state->memory->context, EVENT_SLOT_TIMER),
+                cpu->program_bank, cpu->data_bank, cpu->accumulator_is_8_bit,
+                cpu->index_is_8_bit, cpu->direct_page, cpu->stack);
+            state->failed = 1u;
+            return 0u;
+        }
+        cpu->program_bank = return_bank;
+        SimulateRtlFrame(state->memory, cpu);
     } else {
         cpu->program_bank = return_bank;
         SimulateRtlFrame(state->memory, cpu);
@@ -166,6 +184,9 @@ int main(void) {
     Write(&bus, 0x929334u, 0x0fu);
     Write(&bus, 0x929335u, 0x00u);
     Write(&bus, 0x929336u, 0x02u);
+    Write(&bus, 0x929434u, 0x00u); /* event END opcode */
+    Write(&bus, 0x80e5a4u, 0x42u); /* END dispatch target $80:CC42 */
+    Write(&bus, 0x80e5a5u, 0xccu);
 
     /* Header length is 0x60 bytes; F016 and F028 carry independent offsets. */
     for (uint16_t offset = 0u; offset < 0x60u; ++offset)
@@ -207,7 +228,8 @@ int main(void) {
         child.sites[1] == 0x83b659u && child.sites[2] == 0x83b663u &&
         child.sites[3] == 0x83b667u && child.frames[0] == 2u &&
         child.frames[1] == 3u && child.frames[2] == 3u && child.frames[3] == 3u &&
-        child.event_started && Read(&bus, EVENT_SLOT_TIMER) == 0x81u &&
+        child.event_started && child.timer_ticked &&
+        child.timer_result.pc == 0x80cc25u && Read(&bus, EVENT_SLOT_TIMER) == 0u &&
         Read16(&bus, EVENT_SLOT_POINTERS) == 0x9434u &&
         Read(&bus, EVENT_SLOT_POINTERS + 2u) == 0x92u &&
         Read(&bus, 0x7ef028u) == 0x50u && Read(&bus, 0x7ef029u) == 0x00u &&
@@ -233,7 +255,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    printf("map header integration: 1 case passed (header/map base, actual startup event $0F, pending-list copy, map-cell probe, CPU state)\n");
+    printf("map header integration: 1 case passed (header/map base, startup event $0F, actual timer/VM END, pending-list copy and map-cell probe)\n");
     free(bus.bytes);
     return 0;
 }
