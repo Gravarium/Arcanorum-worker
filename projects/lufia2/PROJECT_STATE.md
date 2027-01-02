@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Battle result handling now composes actual `$81:F085` receive and `$81:F0A2` inventory-add routines in two synthetic cases: an empty slot accepts/reports the packed reward; a full 96-slot inventory leaves the request pending and skips the item line. Item-record loader and all item/reward data remain synthetic. Focused strict-warning test passes; full aggregate passes 310 direct + 13 dedicated + 1 resource smoke = 324 C programs, and Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 The actual battle-results parent now has three gold-reward checks: no scale, fourfold scale, and 9,999,999 cap. Focused warnings-as-errors compile/run passes. These cases isolate the numeric gate with empty party/absent-Capsule fixtures; retail `$0B51` values and mode semantics remain unknown.
 
 ## Current continuation — 2027-01-02

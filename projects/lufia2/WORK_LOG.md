@@ -1,3 +1,7 @@
+## 2027-01-02 — Compose battle item result through inventory receive
+
+Extended `battle_capsule_reward_loop_test.c` with actual `Lufia2InventoryReceive` and `Lufia2InventoryAdd` calls nested under the actual `Lufia2BattleResults` item-reward child. A synthetic `$0205` reward is inserted and reported with an empty inventory; with 96 occupied synthetic slots it remains in `$0A06` and the item-result line is skipped. The `$81:F1C5` record loader remains a controlled child. Focused warnings-as-errors compile/run and the full strict-warning aggregate pass (310 direct + 13 dedicated + 1 resource smoke = 324 C programs); Linux-GL build succeeds. Authored reward and item records remain unavailable.
+
 ## 2027-01-02 — Test battle gold scaling and cap
 
 Extended `battle_capsule_reward_loop_test.c` with three calls through the actual `$81:D9E1` result parent. With synthetic empty-party/absent-Capsule state, the cases verify unscaled gold addition (`$0B51 & 3 == 0`), the fourfold scaling branch when low bit `$01` is set, and the 9,999,999 cap after scaling. Focused warnings-as-errors compile/run passes. This tests the numeric gate only; `$0B51`'s user-facing meaning and authored runtime values remain unknown.

@@ -6,6 +6,7 @@
 
 #include "core/cpu_internal.h"
 #include "lufia2/battle.h"
+#include "lufia2/item.h"
 #include "lufia2/menu.h"
 #include "battle/battle_internal.h"
 #include "system/wram.h"
@@ -29,7 +30,10 @@ typedef struct ChildState {
     unsigned stat_message_calls;
     unsigned skill_message_calls;
     unsigned indexed_skill_message_calls;
+    unsigned inventory_receive_calls;
+    unsigned item_reward_line_calls;
     unsigned generic_calls;
+    bool actual_inventory_receive;
 } ChildState;
 
 static uint32_t Canonical(uint32_t address) {
@@ -67,6 +71,22 @@ static void Write24(Bus *bus, uint32_t address, uint32_t value) {
         Write(bus, address + i, (uint8_t)(value >> (8u * i)));
 }
 
+static uint8_t ReceiveChild(void *context, Lufia2CpuState *cpu, uint32_t target,
+                            uint32_t site, uint8_t frame_size) {
+    ChildState *state = context;
+    if (target == 0x81f1c5u && site == 0x81f092u && frame_size == 3u) {
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81f0a2u && site == 0x81f096u && frame_size == 2u) {
+        const Lufia2ExecutionResult added = Lufia2InventoryAdd(state->memory, cpu);
+        if (added.flow != LUFIA2_EXECUTION_RETURNED) return 0u;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    return 0u;
+}
+
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildState *state = context;
@@ -94,11 +114,17 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     } else if (target == 0x81dde7u) {
         if (cpu->y == 0xf103u) ++state->level_message_calls;
         if (cpu->y == 0xf0b3u) ++state->experience_message_calls;
+        if (cpu->y == 0xf087u) ++state->item_reward_line_calls;
         if (cpu->y == 0xf1cdu) ++state->skill_message_calls;
         for (unsigned i = 0u; i < 7u; ++i)
             if (cpu->y == (uint16_t[]){0xf118u,0xf134u,0xf150u,0xf169u,
                                       0xf182u,0xf19bu,0xf1b4u}[i])
                 ++state->stat_message_calls;
+    } else if (target == 0x81f085u && state->actual_inventory_receive) {
+        ++state->inventory_receive_calls;
+        const Lufia2ExecutionResult received = Lufia2InventoryReceive(
+            state->memory, cpu, ReceiveChild, state);
+        if (received.flow != LUFIA2_EXECUTION_RETURNED) return 0u;
     } else {
         ++state->generic_calls;
     }
@@ -274,6 +300,56 @@ static int RunGoldRewardScale(const char *label, uint8_t mode_bits,
     return ok ? 0 : 1;
 }
 
+static int RunBattleItemReward(const char *label, bool inventory_full,
+                               uint16_t expected_remaining,
+                               unsigned expected_item_lines) {
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    ChildState state = { .memory = &memory, .actual_inventory_receive = true };
+
+    Write(&bus, WRAM_MENU_PARTY_FIRST_ID, 0u);
+    for (unsigned i = 0u; i < WRAM_BATTLE_PARTY_RECORDS_COUNT; ++i) {
+        Write(&bus, WRAM_BATTLE_PARTY_IDS + i, 0u);
+        Write(&bus, WRAM_BATTLE_PARTY_RECORDS + 2u * i, 0u);
+        Write(&bus, WRAM_BATTLE_PARTY_RECORDS + 2u * i + 1u, 0u);
+    }
+    Write(&bus, WRAM_UNK_7E0A7F, 0xffu);
+    Write(&bus, WRAM_BATTLE_ITEM_REWARD, 0x05u);
+    Write(&bus, WRAM_BATTLE_ITEM_REWARD + 1u, 0x02u); /* item 5, quantity 1 */
+    if (inventory_full) {
+        for (unsigned slot = 0u; slot < 96u; ++slot) {
+            const uint16_t item_id = (uint16_t)(100u + slot);
+            Write(&bus, 0x0a8du + 2u * slot, (uint8_t)item_id);
+            Write(&bus, 0x0a8eu + 2u * slot, (uint8_t)(item_id >> 8u));
+        }
+    }
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleResults(&memory, &cpu, Child, &state);
+    const uint16_t remaining = (uint16_t)(Read(&bus, WRAM_ITEM_RECORD_ID) |
+        ((uint16_t)Read(&bus, WRAM_ITEM_RECORD_ID + 1u) << 8u));
+    const bool ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81dd7eu && state.inventory_receive_calls == 1u &&
+        state.item_reward_line_calls == expected_item_lines &&
+        remaining == expected_remaining && cpu.stack == 0x1ff0u &&
+        cpu.data_bank == 0x7eu;
+    if (!ok) {
+        fprintf(stderr, "FAIL battle item reward %s: receive=%u lines=%u/%u remaining=$%04X/$%04X flow=%u pc=$%06X\n",
+                label, state.inventory_receive_calls, state.item_reward_line_calls,
+                expected_item_lines, remaining, expected_remaining,
+                (unsigned)result.flow, result.pc);
+    }
+    free(bus.bytes);
+    return ok ? 0 : 1;
+}
+
 int main(void) {
     int failures = Run(true, false, false, false, false) |
         Run(true, false, true, false, false) |
@@ -283,8 +359,10 @@ int main(void) {
         Run(true, false, false, true, true) |
         RunGoldRewardScale("unscaled", 0u, 11u, 100u, 111u) |
         RunGoldRewardScale("scaled", 1u, 11u, 100u, 411u) |
-        RunGoldRewardScale("clamped", 2u, 0u, 3000000u, 9999999u);
+        RunGoldRewardScale("clamped", 2u, 0u, 3000000u, 9999999u) |
+        RunBattleItemReward("empty inventory", false, 0u, 1u) |
+        RunBattleItemReward("full inventory", true, 0x0205u, 0u);
     if (failures) return 1;
-    puts("battle rewards: Capsule progression and skill routes plus gold scale/add/clamp checks passed");
+    puts("battle rewards: Capsule progression, gold scaling, and actual inventory-receive paths passed");
     return 0;
 }
