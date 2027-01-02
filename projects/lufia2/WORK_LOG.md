@@ -4649,3 +4649,7 @@ Audited the computed destination path in `Lufia2PartyNewRecord`: its zero-termin
 ## Current continuation — 2027-01-02
 
 Completed the source-call-edge census for `$82:F846` and `$82:994E` in the equipment/stat report. `$82:F846` has the listed fixed child-call edges across equipment rebuild, active-party refresh, menu party actions, and menu price follow-up. `$82:994E` appears in five statically fixed dispatch entries across default initialization/reset, save restore, and the two shop transaction paths. No other computed target expression was found in the scoped pinned C-source search; bridge entries are address-specific. This does not resolve native fallback, unmodeled assembly, authored data, or exact-ROM runtime reachability. Verified the listed occurrences with `rg` and `git diff --check`; this documentation-only continuation ran no tests. Nested upstream working state remains untouched.
+
+## Current continuation — 2027-01-02
+
+Refreshed the host persistence checks: local INI reader 70, writer 7, generic config round-trip plus 37 semantics, production console reset integration 9, production snapshot serializer 59, Lufia snapshot extension 57, and host SRAM write-failure runner all passed. Expected diagnostics came from intentional negative fixtures. These remain source-level/synthetic checks and do not test live user config/SRAM or retail ROM behavior. The nested `src/main.c` working-tree `fclose` change was not modified; the run of default-creator tests reflects that local file and its preserved patch remains archived.

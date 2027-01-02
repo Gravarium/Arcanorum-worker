@@ -220,3 +220,19 @@ Evidence: pinned dependency `runner/src/snes/snes.c` (`snes_saveload`), `dma.c` 
 | In-game confirmed save erase | No INI path in the erase handler | Zeros `$700000..$701FFF`, then validates all four slots; each zero checksum mismatch leaves header `$F0` | Returns through menu teardown and wait path |
 
 This matrix is limited to the inspected call paths. External deletion of an INI file is not an in-program reset operation; on a later startup the default-file creation path may recreate an absent file.
+
+## Fresh targeted verification — 2027-01-02
+
+Re-ran the persistence-specific fixtures from the current checkout:
+
+| Runner | Result | Scope |
+| --- | --- | --- |
+| `run_lufia_ini_reader_harness.py` | 70 passed | Actual local read/default-create helpers, edge values and buffered read/write failures. |
+| `run_lufia_ini_writer_harness.py` | 7 passed | Key-scoped writes, duplicate/comment behavior and injected open/close errors. |
+| `run_generic_config_roundtrip.py` | generic round-trip passed; 37 semantic checks passed | Pinned generic parser/writer and representative conversions; expected diagnostics come from intentionally invalid fixture values. |
+| `run_console_reset_production_test.py` | 9 passed | Actual `ResetConsole`, production snapshot loader/serializer, SRAM preservation, and partial-load failure boundary. The expected reset error line comes from the injected failed-load case. |
+| `run_snapshot_production_serializer_test.py` | 59 passed | Synthetic version 6–9 production serializer cases, including legacy layouts and truncation. |
+| `run_lufia_snapshot_extension_test.py` | 57 passed | Runtime reset and Lufia snapshot-extension hooks; expected refusal logs come from incompatible synthetic states. |
+| `run_host_sram_write_failure_test.py` | passed | Backup-rename and `/dev/full` failure behavior of the host SRAM writer. |
+
+These are source-level fixtures, not a live desktop session or user-provided INI/SRAM data. The nested pinned checkout has a pre-existing uncommitted `src/main.c` change that makes the two default INI creators check `fclose`; its exact patch remains archived at `research/preserved-local-main-config-close-check.patch`. The runs involving those default creators reflect that working-tree file. No change was made to the nested checkout in this continuation.
