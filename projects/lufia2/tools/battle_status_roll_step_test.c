@@ -109,6 +109,47 @@ static int RunFullMask(uint8_t adding) {
     free(bus.bytes);
     return ok;
 }
+
+static int RunThresholdSweep(void) {
+    enum { RECORD = 0x7e4400u };
+    Bus bus = { calloc(BUS_SIZE, 1u) };
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = { Read, Write, &bus, NULL, NULL };
+    for (unsigned adding = 0u; adding < 2u; ++adding) {
+        const uint16_t start_y = adding ? 0x78u : 0x7au;
+        const uint32_t entry = adding ? 0x85d43fu : 0x85d40du;
+        const uint32_t next_pc = adding ? 0x85d439u : 0x85d407u;
+        for (unsigned sample = 0u; sample < 256u; ++sample) {
+            for (unsigned chance = 0u; chance < 256u; ++chance) {
+                Lufia2CpuState cpu = { 0 };
+                cpu.program_bank = 0x85u;
+                cpu.data_bank = 0x7eu;
+                cpu.stack = 0x1ff0u;
+                cpu.accumulator = (uint16_t)sample;
+                cpu.accumulator_is_8_bit = 1u;
+                cpu.y = start_y;
+                bus.bytes[0xb8u] = (uint8_t)RECORD;
+                bus.bytes[0xb9u] = (uint8_t)(RECORD >> 8);
+                bus.bytes[0xbau] = (uint8_t)(RECORD >> 16);
+                bus.bytes[RECORD + start_y] = (uint8_t)chance;
+                bus.bytes[0x54u] = 1u;
+                const Lufia2ExecutionResult result = Lufia2BattleStatusRollStep(
+                    &memory, &cpu, entry);
+                const uint8_t expected_mask = (uint8_t)(2u | (sample >= chance));
+                if (result.flow != LUFIA2_EXECUTION_BOUNDARY || result.pc != next_pc ||
+                    bus.bytes[0x54u] != expected_mask || cpu.y != start_y - 4u ||
+                    cpu.stack != 0x1ff0u) {
+                    fprintf(stderr, "status threshold add=%u sample=%02X chance=%02X mask=%02X expected=%02X pc=$%06X\n",
+                            adding, sample, chance, bus.bytes[0x54u], expected_mask, result.pc);
+                    free(bus.bytes);
+                    return 0;
+                }
+            }
+        }
+    }
+    free(bus.bytes);
+    return 1;
+}
 int main(void) {
     unsigned passed = 0u;
     passed += (unsigned)Run(0x85d43fu, 50u, 51u, 2u, 0x74u, 0x85d439u);
@@ -117,10 +158,11 @@ int main(void) {
     passed += (unsigned)Run(0x85d40du, 50u, 50u, 3u, 0x76u, 0x85d407u);
     passed += (unsigned)RunFullMask(1u);
     passed += (unsigned)RunFullMask(0u);
-    if (passed != 6u) {
-        fprintf(stderr, "FAIL battle status-roll checks: %u/6 passed\n", passed);
+    passed += (unsigned)RunThresholdSweep();
+    if (passed != 7u) {
+        fprintf(stderr, "FAIL battle status-roll checks: %u/7 passed\n", passed);
         return 1;
     }
-    printf("battle status-roll checks: %u passed (four step boundaries and both full eight-bit merges)\n", passed);
+    printf("battle status-roll checks: %u passed (four boundaries, both eight-bit merges, 131072 threshold pairs)\n", passed);
     return 0;
 }

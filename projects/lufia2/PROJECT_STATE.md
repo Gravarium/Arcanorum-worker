@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Expanded `battle_status_roll_step_test.c` from four individual boundary checks to six total checks, including complete synthetic eight-step add and remove compositions. The composed paths verify per-step Y decrements and continuation/final PCs, carry-bit mask ordering, merged actor status, changed-status output, and a neighboring-byte canary. Strict C11 warnings-as-errors focused compile/run passed; full aggregate passed: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. The random child and authored status table are still not part of this fixture.
+Expanded `battle_status_roll_step_test.c` to seven grouped checks: four individual boundaries, full synthetic eight-step add/remove compositions, and an exhaustive sweep of all 65,536 sample/chance byte pairs on each side (131,072 pairs total). The sweep confirms the compare carry is set for sample >= chance; the composed paths check mask order, final actor status, changed-status byte, Y progression, and return PCs. Focused strict C11 and full aggregate pass: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. The random child and authored status table are still not part of this fixture.
 
 ## Current continuation — 2027-01-02
 
