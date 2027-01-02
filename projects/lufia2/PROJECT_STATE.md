@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended the Ancient Cave traversal fixture with two multi-cell graphs: a three-cell vertical chain across distinct IDs (all visited, links `$45,$55`) and a same-ID 2x2 loop (all visited, no links). The harness now passes ten actual-source fixtures total; the full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). This checks bounded graph behavior only; general graph closure and worklist capacity remain open.
+
+## Current continuation — 2027-01-02
+
 Expanded `tools/ancient_cave_room_cell_link_test.c` from three to eight actual-source fixtures. It now checks up/down same-ID traversal without links, right/left same-ID traversal, right/left different-ID rejection, plus the two vertical cross-room link cases. Focused strict-warning compile/run and the full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs). Larger multi-room graphs, worklist capacity, and generated-floor reachability remain untested.
 
 ## Current continuation — 2027-01-02
