@@ -4502,3 +4502,7 @@ Seeded relative payload bytes `$411..$434` with a distinct marker before the act
 ## Current continuation — Verify tail bytes across a second save
 
 Extended the tail marker scenario through load, actual field restore, then a second actual outer save to the same SRAM slot. All 36 bytes stay unchanged in the working payload after the second pack; focused strict-warning test passes. This shows the tested write/read/save sequence carries prior tail bytes across saves, with synthetic records and MMIO model. It still cannot establish normal-game initialization or semantic ownership. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).
+
+## Current continuation — Bound the map-reset bridge D-register fork
+
+Cross-checked `$83:B53B` and `$83:B581` host bridge guards against the reconstructed installer and USA listing. The outer map-install bridge allows D through; its reset child bridge uses the C reset only at D=0 and otherwise falls back to native `$83:B581`, whose `TDC` writes D's low byte. The two branches agree on the TDC store value; neither bridge forces D to zero. This narrows the runtime contract without claiming caller D for every native path. Documentation-only source/bridge trace; no ROM/runtime test.

@@ -2220,3 +2220,7 @@ A sentinel probe confirms bytes `$411..$434` of the `$0435` save payload remain 
 ## Current continuation — 2027-01-02
 
 A second actual outer save after SRAM read/decrypt and field restore preserves the same 36-byte tail marker. The modeled sequence now covers initial save, readback, field restore, and follow-up save. Focused test passes; aggregate rerun pending. Initial provenance and meaning of the tail remain unresolved.
+
+## Current continuation — 2027-01-02
+
+Map-reset bridge analysis now records the inner D=0 gate and native fallback at `$83:B581`: a nonzero D is retained and `TDC` writes its low byte, consistent with the C reset path at D=0. Outer `$83:B53B` does not itself require D=0. Caller-specific D values remain open for native entry routes. This is a source/bridge/listing cross-check, not ROM runtime evidence.
