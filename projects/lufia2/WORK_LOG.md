@@ -24,7 +24,7 @@ Added `tools/shop_exchange_purchase_test.c`. Actual `$82:E0A9` purchase logic co
 
 ## 2027-01-02 — Compose a successful ordinary shop purchase
 
-Updated `tools/shop_purchase_flow_test.c` to execute actual `$82:FAA0` inventory quantity increment inside the actual `$82:E140` receive wrapper, along with `$82:E02C`, `$82:9855`, and `$82:983D`. The existing-slot case grows from two to five units; the empty-slot case creates a new stack of three. Both reduce gold 500→380. The destination slot for the existing-stack path comes from a controlled service; empty-slot search/store are actual routines. The classifier and UI remain controlled. The full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs, and Linux-GL build succeeds. The updated full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs; Linux-GL build succeeds.
+Updated `tools/shop_purchase_flow_test.c` to execute actual `$82:FAA0` inventory quantity increment inside the actual `$82:E140` receive wrapper, along with `$82:E02C`, `$82:9855`, and `$82:983D`. The existing-slot case grows from two to five units; the empty-slot case creates a new stack of three. Both reduce gold 500→380. `$82:FB1F` now executes actual `Lufia2ItemPossessionCount` against a synthetic bank-$97 sentinel table and selects the existing-stack versus empty-slot path. Empty-slot search/store are actual routines; the existing-stack X and UI services remain controlled. The full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs, and Linux-GL build succeeds. The updated full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs; Linux-GL build succeeds.
 
 ## 2027-01-02 — Join shop payment check and debit helpers
 

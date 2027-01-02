@@ -52,7 +52,12 @@ static uint8_t ReceiveChild(void *context, Lufia2CpuState *cpu,
     State *state = context;
     if (target == 0x82fb1fu && site == 0x82e145u && frame == 3u) {
         ++state->receive_checks;
-        cpu->carry = state->item_missing;
+        const Lufia2ExecutionResult count =
+            Lufia2ItemPossessionCount(state->memory, cpu);
+        if (count.flow != LUFIA2_EXECUTION_RETURNED ||
+            count.pc != (state->item_missing ? 0x82fb47u : 0x82fb50u) ||
+            (cpu->carry != 0u) != (state->item_missing != 0u))
+            ++state->order_errors;
         SimulateRtlFrame(state->memory, cpu);
         return 1u;
     }
@@ -154,6 +159,8 @@ static int RunPurchaseCase(uint8_t item_missing) {
     WriteWram(&bus, WRAM_MENU_ITEM_QUANTITY, 0x20u);
     WriteWram(&bus, WRAM_MENU_SELECTED_SPELL, 0x34u);
     WriteWram(&bus, WRAM_BATTLE_PORTRAIT_POSES, 3u);
+    bus.bytes[0x97fda0u] = 0xffu;
+    bus.bytes[0x97fda1u] = 0xffu;
     if (!item_missing)
         WriteWram16(&bus, WRAM_INVENTORY_PACKED_ITEMS + 2u,
                     (uint16_t)((2u << 9u) | 0x34u));
@@ -194,6 +201,6 @@ static int RunPurchaseCase(uint8_t item_missing) {
 
 int main(void) {
     if (RunPurchaseCase(0u) || RunPurchaseCase(1u)) return 1;
-    puts("shop purchase flow: actual buy/check/receive/inventory-add/payment routines pass existing-stack and empty-slot cases");
+    puts("shop purchase flow: actual buy/check/item-count/receive/inventory-add/payment routines pass existing-stack and empty-slot cases");
     return 0;
 }
