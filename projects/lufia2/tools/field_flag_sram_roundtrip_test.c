@@ -213,13 +213,22 @@ int main(void) {
                sizeof(expected_payload)) == 0 &&
         memcmp(&bus.bytes[SAVE_BUFFER + 0x12u], expected_field,
                sizeof(expected_field)) == 0;
+    memset(&bus.bytes[FLAG_BASE], 0xa5u, FLAG_SPAN);
+    InitCpu(&cpu, 0x8eu, 0x7eu, 0x5au);
+    const Lufia2ExecutionResult restore_result =
+        Lufia2RestoreSavedFieldState(&memory, &cpu);
+    ok &= restore_result.flow == LUFIA2_EXECUTION_RETURNED &&
+        restore_result.pc == 0x8eba0cu &&
+        memcmp(&bus.bytes[FLAG_BASE], expected_field,
+               sizeof(expected_field)) == 0;
     if (!ok) {
-        fprintf(stderr, "read failed: flow=%u pc=$%06X draws=%u resets=%u bad=%u\n",
-                read_result.flow, read_result.pc, trace.random_calls,
-                trace.seed_resets, trace.malformed);
+        fprintf(stderr, "save/load/restore failed: read-flow=%u read-pc=$%06X restore-flow=%u restore-pc=$%06X draws=%u resets=%u bad=%u\n",
+                read_result.flow, read_result.pc, restore_result.flow,
+                restore_result.pc, trace.random_calls, trace.seed_resets,
+                trace.malformed);
     }
     free(bus.bytes);
     if (!ok) return 1;
-    puts("event-flag SRAM roundtrip: actual outer save, field capture, save-state pack, encryption and load decryption preserve captured bytes (synthetic record providers and RNG)");
+    puts("event-flag SRAM roundtrip: actual outer save, capture, pack, encrypt, decrypt and field restore preserve captured bytes (synthetic record providers and RNG)");
     return 0;
 }

@@ -4438,19 +4438,19 @@ Mapped the result half of `$85:CE21`: it clears 11 × 30-byte rows at `$7F:F60C`
 
 ## 2027-01-02 — Test battle action result row serialization
 
-Added `tools/battle_action_result_row_test.c`, which calls actual `$85:D94F` with synthetic action work and a modeled SNES WRAM port. The focused strict C11 `-Wall -Wextra -Wpedantic -Werror` compile/run passes: two 16-bit header fields (+0 target count, +2 action result), 11 copied words at +4..+24, trailing bytes +26/+28, exactly 30 port writes, an untouched following-byte canary, and preserved caller stack/PB/DB. This test corrects the row description to word fields at +0 and +2. It does not validate authored data or retail runtime behavior. Full aggregate rerun pending.
+Added `tools/battle_action_result_row_test.c`, which calls actual `$85:D94F` with synthetic action work and a modeled SNES WRAM port. The focused strict C11 `-Wall -Wextra -Wpedantic -Werror` compile/run passes: two 16-bit header fields (+0 target count, +2 action result), 11 copied words at +4..+24, trailing bytes +26/+28, exactly 30 port writes, an untouched following-byte canary, and preserved caller stack/PB/DB. This test corrects the row description to word fields at +0 and +2. It does not validate authored data or retail runtime behavior. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).
 
 Full strict-warning C aggregate rerun after adding the result-row harness passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The existing configured Linux-GL build is unchanged; this work only adds a synthetic harness and documentation. No retail-ROM comparison was possible.
 
 ## 2027-01-02 — Compose action result row with adjustment consumer
 
-Extended `battle_action_result_row_test.c` after the serialization checks to call actual `$85:CF68` and dispatch each of its 11 `$85:CFAB` child calls to `Lufia2BattleAccumulateActionAdjustment`. The generated synthetic row carries marker `$0080`; all 11 copied words are accumulated into their six-byte-spaced action-work destinations and then negated by the source routine. Focused warnings-as-errors run passes. Full aggregate rerun pending. This composes source logic with a synthetic active row, not authored runtime records.
+Extended `battle_action_result_row_test.c` after the serialization checks to call actual `$85:CF68` and dispatch each of its 11 `$85:CFAB` child calls to `Lufia2BattleAccumulateActionAdjustment`. The generated synthetic row carries marker `$0080`; all 11 copied words are accumulated into their six-byte-spaced action-work destinations and then negated by the source routine. Focused warnings-as-errors run passes. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This composes source logic with a synthetic active row, not authored runtime records.
 
 Full strict-warning C aggregate rerun after composing the consumer passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The actual row producer and adjustment consumer are now covered together in one synthetic fixture. No retail-ROM comparison or authored-data validation is claimed.
 
 ## 2027-01-02 — Exhaust action-row marker byte
 
-Extended the composed result-row harness with all 256 possible first-byte marker values passed directly through actual `$85:CFAB`. For `$80`, each of the eleven row words is added to its corresponding six-byte-spaced action-work word; for all other values, all eleven baseline words remain unchanged. The focused strict-warning run passes. Full aggregate rerun pending. This exhausts the handler's marker-byte domain with synthetic records; it does not identify authored row values.
+Extended the composed result-row harness with all 256 possible first-byte marker values passed directly through actual `$85:CFAB`. For `$80`, each of the eleven row words is added to its corresponding six-byte-spaced action-work word; for all other values, all eleven baseline words remain unchanged. The focused strict-warning run passes. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This exhausts the handler's marker-byte domain with synthetic records; it does not identify authored row values.
 
 Full strict-warning C aggregate rerun after the 256-marker sweep passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The sweep adds no separate executable, so aggregate counts are unchanged.
 ## 2027-01-02 — Reconcile host INI patch state
@@ -4478,3 +4478,7 @@ Added `field_flag_sram_roundtrip_test.c`, composing actual field-state capture, 
 ## Current continuation — Compose outer save pipeline and field flags
 
 Extended the same SRAM roundtrip fixture to invoke actual `Lufia2SaveGameFile` (`$80:90C9`) and actual `Lufia2SavePackState` (`$85:C954`) between field capture and the writer. Its nested party/capsule record providers and RNG/seed callbacks remain synthetic; the outer order, field capture, pack parent, encrypt/checksum, and decrypt are actual source routines. Focused strict C11 warnings-as-errors passes, with every saved payload byte and the captured field block surviving readback. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This closes a composition gap in the modeled save pipeline but does not establish authored party/capsule contents or frontend disk persistence.
+
+## Current continuation — Restore field state after SRAM load
+
+Extended the composed save roundtrip through actual `Lufia2RestoreSavedFieldState` after SRAM decryption. The harness poisons the live 0x22C-byte destination, restores it from the loaded save buffer, and checks the full saved range byte-for-byte, including all 256 event-flag bits. The focused strict-warning test passes. This confirms source dataflow from outer save through SRAM read back into live field state with synthetic records/RNG; authored quest semantics and retail SRAM remain unverified. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).
