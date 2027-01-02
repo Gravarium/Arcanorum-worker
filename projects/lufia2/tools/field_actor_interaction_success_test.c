@@ -163,6 +163,7 @@ int main(void) {
     Put16(&bus, 0x80ca2au, 0x9f37u); /* actual CHOICE handler */
     Put16(&bus, 0x80ca16u, 0x9db3u); /* actual WAIT_FOR_BUTTON handler */
     Put16(&bus, 0x80ca48u, 0xa392u); /* actual SET_FLAG handler */
+    Put16(&bus, 0x80ca3eu, 0xa288u); /* actual GOTO_IF_FLAG handler */
     for (unsigned bit = 0u; bit < 8u; ++bit)
         Write(&bus, 0x80be45u + bit, (uint8_t)(1u << bit));
 
@@ -203,7 +204,11 @@ int main(void) {
     Write(&bus, SCRIPT_BASE_BANK, SCENE_BANK);
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8130u, 0x1au); /* SET_FLAG */
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8131u, 0x0bu); /* flag 11 */
-    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8132u, 0x01u); /* WAIT */
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8132u, 0x15u); /* GOTO_IF_FLAG */
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8133u, 0x0bu); /* flag 11 */
+    Put16(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8134u, 0x0050u);
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8136u, 0xffu); /* fallthrough sentinel */
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8150u, 0x01u); /* WAIT */
     Write(&bus, 0x7e0000u + DP_BUTTONS_HELD + JOYPAD_LOW_BYTE, JOY_LOW_A);
     Write(&bus, 0x7e0000u + DP_BUTTONS_PRESSED + JOYPAD_LOW_BYTE, JOY_LOW_A);
     const Lufia2ExecutionResult field_tick = interaction_ok
@@ -213,7 +218,7 @@ int main(void) {
         field_tick.flow == LUFIA2_EXECUTION_RETURNED &&
         field_tick.pc == 0x809db2u && bus.calls == 7u && !bus.failed &&
         Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x82u &&
-        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x33u &&
+        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x51u &&
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)) == 0x81u &&
         Read(&bus, 0x7e0000u | WRAM_SCENE_SCRIPT_BANK) == SCENE_BANK &&
         Read(&bus, 0x7e0000u | TEXT_CHOICE_INDEX) == 1u &&
