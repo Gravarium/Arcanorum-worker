@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 enum { SRAM_SIZE = 8 };
 
@@ -59,6 +60,36 @@ int main(void) {
             current_replaced, backup_obstruction_preserved);
         return 1;
     }
-    puts("RtlWriteSram ignored failed backup rotation and overwrote current SRAM");
+
+    if (access("/dev/full", W_OK) == 0) {
+        FILE *probe = fopen("/dev/full", "wb");
+        if (!probe) return 2;
+        const size_t probe_written = fwrite(new_sram, 1u, sizeof(new_sram), probe);
+        const int probe_closed = fclose(probe);
+        if (probe_written == sizeof(new_sram) && probe_closed == 0) {
+            fputs("/dev/full did not produce the expected write/close error\n", stderr);
+            return 2;
+        }
+        if (unlink("sram-write-test/save.srm") != 0 ||
+            symlink("/dev/full", "sram-write-test/save.srm") != 0) {
+            fputs("could not install full-device save target\n", stderr);
+            return 2;
+        }
+        RtlWriteSram();
+        struct stat status;
+        char target[32];
+        const ssize_t target_size = readlink("sram-write-test/save.srm",
+                                             target, sizeof(target));
+        const int failed_write_ignored = lstat("sram-write-test/save.srm", &status) == 0 &&
+            S_ISLNK(status.st_mode) && target_size == 9 &&
+            memcmp(target, "/dev/full", 9u) == 0;
+        if (!failed_write_ignored) {
+            fputs("RtlWriteSram changed the /dev/full test target\n", stderr);
+            return 1;
+        }
+        puts("RtlWriteSram ignored backup-rename and /dev/full write/close failures");
+    } else {
+        puts("RtlWriteSram ignored failed backup rotation and overwrote current SRAM; /dev/full unavailable");
+    }
     return 0;
 }
