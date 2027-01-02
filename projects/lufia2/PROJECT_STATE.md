@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Composed the Ancient Cave room-link builder with duplicate-link pruning in `tools/ancient_cave_dedupe_links_test.c`. On an alternating-row 16×16 synthetic grid, actual `Lufia2CaveLinkRoomCells` emits 240 vertical links and actual `CaveDedupeLinks` retains one link for each ordered room-ID pair, clears 238 duplicates, and writes the `$FF` terminator. Nine deterministic draw pairs cover 0/midpoint/255 selection boundaries for groups of 128 and 112 candidates. The link builder leaves RNG cursor unchanged; the composed dedupe leaves it at 3 exactly when the first draw is 128 and at 2 otherwise. The cursor behavior is reproducible but its cause remains open. The existing six small-group cases remain. These are source-level synthetic fixtures and do not establish that generated retail floors reach the striped pattern or match original output. Full aggregate passes: 325 direct + 13 dedicated + 1 resource smoke (339 C programs total).
+
+## Current continuation — 2027-01-02
+
 Expanded `tools/ancient_cave_room_component_merge_test.c` to six actual-source cases. New checks cover isolated singleton removal, singleton promotion to an adjacent ID, disconnected same-ID reassignment, and a full 256-cell component. The full component visits all cells and wraps the 8-bit `$2D` count to zero; source cleanup clears bit 7 only for indices `$10..$FF`, leaving `$00..$0F` marked in this synthetic full-grid fixture. Focused strict-warning test and full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs).
 
 ## Current continuation — 2027-01-02

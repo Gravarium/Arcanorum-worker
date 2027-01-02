@@ -112,6 +112,70 @@ static int CheckSelection(Bus *bus, const Lufia2Memory *memory,
     return 0;
 }
 
+static int CheckFullRowStripePipeline(Bus *bus, const Lufia2Memory *memory,
+                                      uint8_t first_draw, uint8_t second_draw) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    bus->m7a = 0u;
+    bus->m7b = 0u;
+    bus->m7a_high_next = false;
+    for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell) {
+        const unsigned row = cell >> 4u;
+        bus->bytes[0x7fea00u + cell] = (uint8_t)(row % 2u + 1u);
+    }
+    bus->bytes[0x7fe6a9u] = 0x55u;
+    bus->bytes[RANDOM_TABLE + 1u] = first_draw;
+    bus->bytes[RANDOM_TABLE + 2u] = second_draw;
+    bus->bytes[RANDOM_INDEX] = 0u;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7fu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult linked =
+        Lufia2CaveLinkRoomCells(memory, &cpu);
+    if (linked.flow != LUFIA2_EXECUTION_RETURNED || linked.pc != 0x839b72u ||
+        bus->bytes[0x2du] != 0xf0u || bus->bytes[0x2eu] != 0u ||
+        cpu.program_bank != 0x83u || cpu.stack != 0x1ff0u) {
+        fprintf(stderr, "full-row link build failed: flow=%u pc=$%06X count=$%02X%02X\n",
+                linked.flow, linked.pc, bus->bytes[0x2eu], bus->bytes[0x2du]);
+        return 0;
+    }
+    CaveDedupeLinks(memory, &cpu);
+    const unsigned count = bus->bytes[RANDOM_INDEX];
+    const unsigned expected_count = first_draw == 128u ? 3u : 2u;
+    uint8_t retained_forward = 0u;
+    uint8_t retained_reverse = 0u;
+    unsigned retained_total = 0u;
+    for (unsigned index = 0u; index < 240u; ++index) {
+        const uint8_t link = bus->bytes[0x7fe6f1u + index];
+        if (!link) continue;
+        ++retained_total;
+        const uint8_t upper = bus->bytes[0x7fea00u + link];
+        const uint8_t lower = bus->bytes[0x7fea00u + link + 0x10u];
+        if (upper == 0x81u && lower == 0x82u)
+            retained_forward = 1u;
+        else if (upper == 0x82u && lower == 0x81u)
+            retained_reverse = 1u;
+        else {
+            fprintf(stderr, "full-row dedupe retained invalid link $%02X: $%02X/$%02X\n",
+                    link, upper, lower);
+            return 0;
+        }
+    }
+    if (retained_total != 2u || !retained_forward || !retained_reverse ||
+        bus->bytes[0x7fe6f1u + 240u] != 0xffu || count != expected_count ||
+        cpu.program_bank != 0x83u || cpu.data_bank != 0x7fu || cpu.stack != 0x1ff0u) {
+        fprintf(stderr,
+                "full-row dedupe failed: draws=$%02X/$%02X retained=%u forward=%u reverse=%u sentinel=$%02X rng=%u\n",
+                first_draw, second_draw,
+                retained_total, retained_forward, retained_reverse,
+                bus->bytes[0x7fe6f1u + 240u], count);
+        return 0;
+    }
+    return 1;
+}
+
 int main(void) {
     static const uint8_t first_draws[3] = {0u, 86u, 171u};
     static const uint8_t first_expected[3] = {0x11u, 0x13u, 0x15u};
@@ -133,7 +197,20 @@ int main(void) {
             ++checks;
         }
     }
-    printf("ancient cave link dedupe: %u checks passed (all 3x2 duplicate choices, singleton preservation, sentinel and RNG cursor)\n",
+    {
+        static const uint8_t draws[3] = {0u, 128u, 255u};
+        for (unsigned first = 0u; first < 3u; ++first) {
+            for (unsigned second = 0u; second < 3u; ++second) {
+                if (!CheckFullRowStripePipeline(&bus, &memory,
+                                                draws[first], draws[second])) {
+                    free(bus.bytes);
+                    return 1;
+                }
+                ++checks;
+            }
+        }
+    }
+    printf("ancient cave link dedupe: %u checks passed (all 3x2 small-group choices plus nine RNG pairs through the 240-link row-stripe pipeline)\n",
            checks);
     free(bus.bytes);
     return 0;
