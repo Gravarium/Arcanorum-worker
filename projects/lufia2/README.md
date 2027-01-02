@@ -84,7 +84,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Push destination gate synthetic harness](tools/field_push_destination_gate_test.c)
 - [Event push operand/cursor synthetic harness](tools/event_push_object_operand_test.c)
 - [Scene text dictionary expansion synthetic harness](tools/text_scene_dictionary_expand_test.c)
-- [Field player input to movement](research/field-player-input-to-movement.md) and [actor probe harness](tools/field_actor_probe_test.c)
+- [Field player input to movement](research/field-player-input-to-movement.md), [actor probe harness](tools/field_actor_probe_test.c), and [actor-interaction reject harness](tools/field_actor_interaction_reject_test.c)
 - [NMI pad-repeat source harness](tools/nmi_pad_repeat_test.c)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Enemy battler-script route synthetic harness](tools/battle_enemy_script_route_test.c)
@@ -709,7 +709,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 321 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (335 C programs total). Python unittest discovery passes 51 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 322 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (336 C programs total). Python unittest discovery passes 51 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF
