@@ -4579,3 +4579,8 @@ Added `tools/field_point_event_selector_sweep_test.c` to compose point-record ma
 ## Current continuation — 2027-01-02
 
 Re-ran the complete C aggregate with the new composed point-trigger selector sweep. All 333 direct harnesses, 13 dedicated runners and one resource-codec smoke program passed (347 total). The sweep's 765 source cases cover selectors `$00-$FE` with X 0/`$000A`/`$8000`; the `$FF` point-record terminator takes the separately checked miss path. Results validate source behavior under synthetic list/record bytes only.
+
+
+## Current continuation — 2027-01-02
+
+Scanned the pinned USA assembly listing for direct `$80:E722` calls and verified all 23 matching source lines. Twenty have explicit nearby constant X/Y pairs, two are computed point-trigger routes (one with X inherited from saved Y, one with X=`$0002`), and line 42,048 has no safely inferable nearby X/Y staging. The direct-token census is not a full call graph or SNES-address mapping. Added the counts and evidence boundary to the selector report and coverage ledger.

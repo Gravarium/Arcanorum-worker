@@ -20,6 +20,41 @@
 
 The three `ObjectStartHeaderEvent` values are offsets passed by distinct VM paths. Their numeric keys are established; their map/script meanings are not.
 
+## Direct native-listing call-token census
+
+A scan of the pinned `recomp/program/usa.asm` finds 23 textual `JSL $80E722` instructions. The following 20 sites have an explicit constant X/Y pair staged in the nearby listing lines:
+
+| Listing line | X | Y | Derived key |
+| ---: | ---: | ---: | ---: |
+| 9,856 | `$0000` | `$0000` | `$00` |
+| 10,817 | `$0000` | `$0006` | `$03` |
+| 11,169 | `$0000` | `$0004` | `$02` |
+| 42,270 | `$0000` | `$000C` | `$06` |
+| 42,357 | `$0000` | `$0020` | `$10` |
+| 42,396 | `$0000` | `$0000` | `$00` |
+| 47,599 | `$0000` | `$0000` | `$00` |
+| 47,757 | `$0000` | `$001E` | `$0F` |
+| 48,570 | `$0000` | `$0002` | `$01` |
+| 49,036 | `$0000` | `$0016` | `$0B` |
+| 49,130 | `$0000` | `$000E` | `$07` |
+| 52,372 | `$0000` | `$0012` | `$09` |
+| 53,293 | `$0000` | `$000A` | `$05` |
+| 53,442 | `$0000` | `$0018` | `$0C` |
+| 53,610 | `$0000` | `$001A` | `$0D` |
+| 53,771 | `$0000` | `$0010` | `$08` |
+| 53,911 | `$0000` | `$0008` | `$04` |
+| 54,550 | `$0000` | `$001C` | `$0E` |
+| 89,472 | `$0000` | `$0022` | `$11` |
+| 89,746 | `$0000` | `$0014` | `$0A` |
+
+Three remaining direct tokens need separate treatment:
+
+- Line 10,835 computes Y from the matched point-record byte and copies the saved caller Y into X. It is the dynamic point-trigger route described above.
+- Line 10,854 computes Y from the matched point-record byte and stages X=`$0002`.
+- Line 42,048 has no explicit X/Y staging in its nearby listing context. Its input registers remain unknown; no selector is inferred.
+
+Reproduce the token count with `rg -n 'JSL \$80E722' projects/lufia2/upstream/Lufia2SNESRecomp/recomp/program/usa.asm`. These are pinned-listing source line numbers, not SNES CPU addresses. This census covers textual direct-call tokens only; it does not resolve indirect calls, runtime reachability, map identity, or authored event-list bytes.
+
 ## Dynamic point-trigger path
 
 `Lufia2FieldStartEventAtProbe` first searches three-byte point records. On a hit, it reads the matched record's leading selector byte, transfers the saved caller Y to X with `TYX`, doubles that selector, and transfers the result to Y before calling `$80:E722`. Therefore this route has a dynamic X inherited from the wrapper's entry Y and a dynamic list key derived from the matched point-record byte. The source performs the doubling in 8-bit A, so the resulting key is `(selector * 2 modulo 256) >> 1`, equivalent to `selector & $7F` for selectable bytes. `$FF` is the point-list terminator and cannot be a matching selector. The value is not established as an NPC ID. The exhaustive synthetic integration test verifies selectors `$00-$FE` across three X routes, but supplies no authored map records.
