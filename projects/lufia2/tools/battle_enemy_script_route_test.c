@@ -503,6 +503,61 @@ static int RunRelativeScriptCase(uint16_t base, uint8_t bank, uint16_t offset,
     return ok;
 }
 
+typedef struct EnabledActionState {
+    const Lufia2Memory *memory;
+    unsigned calls;
+    int order_ok;
+} EnabledActionState;
+
+static uint8_t EnabledActionChild(void *context, Lufia2CpuState *cpu,
+                                  uint32_t target, uint32_t site,
+                                  uint8_t frame_size) {
+    static const uint32_t targets[] = {
+        0x85cd8cu, 0x85ce21u, 0x85cd9bu, 0x8595feu, 0x81b08au
+    };
+    static const uint32_t sites[] = {
+        0x81b075u, 0x81b079u, 0x81b07du, 0x81b081u, 0x81b085u
+    };
+    EnabledActionState *state = context;
+    if (state->calls >= sizeof(targets) / sizeof(targets[0]) ||
+        target != targets[state->calls] || site != sites[state->calls] ||
+        frame_size != 3u) {
+        state->order_ok = 0;
+        return 0u;
+    }
+    ++state->calls;
+    SimulateRtlFrame(state->memory, cpu);
+    return 1u;
+}
+
+static int RunEnabledActorActionCase(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    EnabledActionState state = {.memory = &memory, .order_ok = 1};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write(&bus, 0x970a5bu, 0u);
+    Write(&bus, 0x7ff44eu, 0x20u); /* source special-actor bypass */
+
+    const Lufia2ExecutionResult result = Lufia2BattleRunActorAction(
+        &memory, &cpu, EnabledActionChild, &state);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81b089u && state.calls == 5u && state.order_ok &&
+        cpu.program_bank == 0x81u && cpu.data_bank == 0x97u &&
+        cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
+        !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
+    if (!ok)
+        fprintf(stderr, "enabled actor action flow=%u/$%06X calls=%u order=%d\n",
+                result.flow, result.pc, state.calls, state.order_ok);
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     unsigned checks = 0u;
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 0u);
@@ -522,10 +577,11 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    if (checks != 12u) {
-        fprintf(stderr, "battle script route cases: %u/12 passed\n", checks);
+    checks += (unsigned)RunEnabledActorActionCase();
+    if (checks != 13u) {
+        fprintf(stderr, "battle script route cases: %u/13 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including two queued enemies, tombstone skip, and carry-controlled stop\n", checks);
+    printf("battle script route checks: %u passed, including enabled RunActorAction call order\n", checks);
     return 0;
 }

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A separate enabled-path case now executes actual `$81:B057` with source actor value `$20`, checking five service calls in source order and return at `$81:B089`. Those child services are controlled fixtures; `$81:B08A` and effect rendering remain open. The combined focused harness passes thirteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 The composed queued-enemy route now enters actual `$81:B057` `Lufia2BattleRunActorAction`; the fixture sets its disabled-action flag and verifies the source early return at `$81:B089`. This removes the prior stub for that child on this route, but does not exercise enabled action effects or presentation services. Focused warnings-as-errors passes twelve cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. All data fixtures remain synthetic.
 
 ## Current continuation — 2027-01-02
