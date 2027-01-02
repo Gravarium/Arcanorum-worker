@@ -217,6 +217,135 @@ static int RunPreparedActionCase(uint8_t status) {
     return ok;
 }
 
+typedef struct TurnState {
+    PreparedState prepared;
+    unsigned calls;
+    unsigned enemy_loads;
+    unsigned prepare_actions;
+    unsigned followups;
+    unsigned after_queue;
+} TurnState;
+
+static uint8_t TurnChild(void *context, Lufia2CpuState *cpu, uint32_t target,
+                         uint32_t site, uint8_t frame_size) {
+    TurnState *state = context;
+    const Lufia2Memory *memory = state->prepared.script.memory;
+    ++state->calls;
+    if (target == 0x81c2e3u && site == 0x81890au && frame_size == 2u) {
+        SimulateRtsFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81dee9u && frame_size == 2u) {
+        SimulateRtsFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x859dd4u && frame_size == 3u) {
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x85ec81u && frame_size == 3u) {
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x85cdaau && site == 0x818925u && frame_size == 3u) {
+        ++state->enemy_loads;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81a79au && site == 0x81892bu && frame_size == 2u) {
+        ++state->prepare_actions;
+        const uint8_t saved_bank = cpu->data_bank;
+        cpu->data_bank = 0x97u;
+        const Lufia2ExecutionResult prepared = Lufia2BattlePrepareAction(
+            memory, cpu, PreparedChild, &state->prepared);
+        cpu->data_bank = saved_bank;
+        if (prepared.flow != LUFIA2_EXECUTION_RETURNED || prepared.pc != 0x81a831u)
+            return 0u;
+        SimulateRtsFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x8593b7u && site == 0x81892eu && frame_size == 3u) {
+        ++state->followups;
+        cpu->carry = 0u;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81c600u && site == 0x818940u && frame_size == 2u) {
+        ++state->after_queue;
+        SimulateRtsFrame(memory, cpu);
+        return 1u;
+    }
+    if ((target == 0x859099u && site == 0x818943u) ||
+        (target == 0x858f67u && site == 0x818947u)) {
+        ++state->after_queue;
+        SimulateRtlFrame(memory, cpu);
+        return frame_size == 3u;
+    }
+    fprintf(stderr, "unexpected turn child target=$%06X site=$%06X frame=%u\n",
+            target, site, frame_size);
+    return 0u;
+}
+
+static int RunTurnExecutorCase(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    TurnState state = {.prepared = {.script = {.memory = &memory, .execute_vm = 1u}}};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    for (unsigned index = 0u; index < 6u; ++index)
+        Write16(&bus, 0x859ec8u + 2u * index, 0x3000u);
+    for (unsigned index = 0u; index < 11u; ++index)
+        Write16(&bus, 0x970a64u + 2u * index, 0x3000u);
+    Write16(&bus, 0x97304au, 0x4567u);
+    Write(&bus, 0x973050u, CHARACTER_ID);
+    Write(&bus, 0x97300fu, 0u);
+    Write16(&bus, CHARACTER_TABLE + 2u * CHARACTER_ID, 0x2000u);
+    Write16(&bus, 0x85b483u, 0xb473u);
+    Write16(&bus, 0x85b4c5u, 0xb93du);
+    Write16(&bus, 0x81a867u + 5u * 2u, 0xab07u);
+    Write(&bus, 0x96eb27u, 0x21u);
+    Write(&bus, 0x96eb28u, 0x02u);
+    Write(&bus, 0x96eb29u, 0x01u);
+    Write(&bus, 0x96eb2au, 0x33u);
+    Write(&bus, 0x96eb2bu, 0x00u);
+    Write(&bus, 0x96eb2cu, 0x07u);
+    Write(&bus, 0x96eb2du, 0x00u);
+    Write16(&bus, 0x7ff456u, 0xbbbbu);
+    Write(&bus, 0x7e1b8cu, 0xffu); /* invalidated queue entry */
+    Write16(&bus, 0x7e1b8du, 0x1357u);
+    Write(&bus, 0x7e1b8fu, 0x82u);
+    Write16(&bus, 0x7e1b90u, 0x2468u);
+    Write(&bus, 0x7e1b92u, 0u);
+
+    const Lufia2ExecutionResult result = Lufia2BattleExecuteTurns(
+        &memory, &cpu, TurnChild, &state);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81895du && state.enemy_loads == 1u &&
+        state.prepare_actions == 1u && state.followups == 1u &&
+        state.after_queue == 3u && state.prepared.script.vm_calls == 1u &&
+        state.prepared.script.vm_action_code == 5u &&
+        state.prepared.dispatch_calls == 1u && state.prepared.run_action_calls == 1u &&
+        Read16(&bus, 0x0000d5u) == 0x1b92u &&
+        cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
+        cpu.data_bank == 0x7eu && cpu.accumulator_is_8_bit &&
+        !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
+    if (!ok) {
+        fprintf(stderr, "turn executor flow=%u/$%06X children=%u load=%u prepare=%u followup=%u post=%u vm=%u type=%u dispatch=%u run=%u queue=$%04X\n",
+                result.flow, result.pc, state.calls, state.enemy_loads,
+                state.prepare_actions, state.followups, state.after_queue,
+                state.prepared.script.vm_calls, state.prepared.script.vm_action_code,
+                state.prepared.dispatch_calls, state.prepared.run_action_calls,
+                Read16(&bus, 0x0000d5u));
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 static int RunCase(uint16_t script_offset, uint16_t expected_pointer,
                    uint8_t expected_bank, unsigned expected_character_lookups,
                    uint8_t execute_vm) {
@@ -362,6 +491,7 @@ int main(void) {
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 1u);
     checks += (unsigned)RunPreparedActionCase(0u);
     checks += (unsigned)RunPreparedActionCase(0x20u);
+    checks += (unsigned)RunTurnExecutorCase();
     checks += (unsigned)RunConfiguredCase(0x0102u, 0xa000u, 0x96u,
                                           0xa102u, 0x96u);
     checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
@@ -372,10 +502,10 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    if (checks != 10u) {
-        fprintf(stderr, "battle script route cases: %u/10 passed\n", checks);
+    if (checks != 11u) {
+        fprintf(stderr, "battle script route cases: %u/11 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including actual prepare→enemy VM opcode $21→Continue route\n", checks);
+    printf("battle script route checks: %u passed, including queue tombstone→enemy VM→Continue→terminator route\n", checks);
     return 0;
 }

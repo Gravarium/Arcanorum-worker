@@ -1,3 +1,7 @@
+## 2027-01-02 — Join turn queue to enemy action route
+
+Extended `battle_enemy_script_route_test.c` through actual `$81:890A` `Lufia2BattleExecuteTurns`. Its synthetic queue contains a `$FF` invalidated entry, a live enemy marker, then the zero terminator. The executor skips the first three-byte record, loads the enemy, runs actual `$81:A79A` → `$81:B1C9/$81:FAC9` → VM opcode `$21` → `$81:A832` → Continue `$81:AB07`/RunAction, executes `$85:93B7` as a controlled carry-clear child, processes post-queue services, and returns at `$81:895D`. The focused warnings-as-errors harness passes all eleven route cases. Queue/script/record data and service children are synthetic, so authored occurrence and retail behavior remain unverified.
+
 ## 2027-01-02 — Exercise full enemy action-preparation route
 
 Extended `battle_enemy_script_route_test.c` with actual `$81:A79A` action preparation. The full route follows a synthetic enemy record/script through `$81:B1C9/$81:FAC9`, actual `$85:B452` opcode `$21`, `$81:A832`, and `$81:AB07` Continue/`$81:B057` RunAction. It checks bank-$97 record reads, cursor `$EB2E`, action type `$05`, preserved argument, target request and CPU restore. A second fixture sets status `$20` and confirms preparation returns at `$81:A7E2` without loading the enemy script or dispatching. Focused warnings-as-errors passes all ten route cases. Fixtures and callbacks remain synthetic; authored occurrence and retail data/effects are not established.

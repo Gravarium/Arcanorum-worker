@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Composed actual `$81:890A` turn execution with the enemy action path. A synthetic queue skips `$FF`, processes one enemy through `$81:A79A` → `$81:B1C9/$81:FAC9` → VM opcode `$21` → `$81:A832` → Continue/RunAction, invokes the controlled follow-up, then reaches the zero terminator and post-queue services. The route harness now passes eleven cases. Queue/script/record/table fixtures and services remain synthetic; retail occurrence/data/effects are not established.
+
+## Current continuation — 2027-01-02
+
 Added a composed actual-source route through `$81:A79A` → enemy loader/script `$81:B1C9/$81:FAC9` → VM opcode `$21` → dispatcher `$81:A832` → Continue `$81:AB07` → RunAction child `$81:B057`. A paired status `$20` case confirms `$81:A79A` exits at `$81:A7E2` before script loading/dispatch. The ten-case focused route verifies the bank-$97 record pointers, `$96` cursor, type `$05`, target request and restored CPU state. Its script bytes, record tables, action-table row and service callbacks are synthetic; authored occurrence and retail effects remain open.
 
 ## Current continuation — 2027-01-02
