@@ -229,6 +229,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Object-bit pool boundary](research/object-bit-pool-boundary.md)
 - [Object-bit pool boundary test](tools/object_bit_pool_boundary_test.c)
 - [Map-change field event reset scope](research/map-change-field-event-reset-scope.md)
+- [Map-install D-register test](tools/field_map_install_d_register_test.c)
 - [Field dialogue text VM and cursor, including `$CC` scripted-battle level byte](research/field-dialogue-text-vm-and-cursor.md)
 - [Text-data catalog and export pipeline](research/text-data-catalog-and-export-pipeline.md)
 - [Native and semantic inventory counts](research/native-coverage-inventory.md)
@@ -715,7 +716,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 329 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (343 C programs total). The battle result-row harness executes the actual `$85:D94F` serializer and checks 30 WRAM-port writes; the text flag branch harness exhausts all 256 flag values in both states (512 cases). Python unittest discovery passes 55 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 330 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (344 C programs total). The battle result-row harness executes the actual `$85:D94F` serializer and checks 30 WRAM-port writes; the text flag branch harness exhausts all 256 flag values in both states (512 cases). Python unittest discovery passes 55 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF

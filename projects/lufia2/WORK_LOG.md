@@ -4506,3 +4506,7 @@ Extended the tail marker scenario through load, actual field restore, then a sec
 ## Current continuation — Bound the map-reset bridge D-register fork
 
 Cross-checked `$83:B53B` and `$83:B581` host bridge guards against the reconstructed installer and USA listing. The outer map-install bridge allows D through; its reset child bridge uses the C reset only at D=0 and otherwise falls back to native `$83:B581`, whose `TDC` writes D's low byte. The two branches agree on the TDC store value; neither bridge forces D to zero. This narrows the runtime contract without claiming caller D for every native path. Documentation-only source/bridge trace; no ROM/runtime test.
+
+## Current continuation — Execute map installation with two D values
+
+Added `field_map_install_d_register_test.c` to call actual `Lufia2FieldInstallMap` and actual map-event reset with D=`$0000` and `$12A5`. Controlled resource/remaining install children preserve CPU state. Two cases verify all map-reset regions receive D's low byte and preserve D and stack. This tests the translated C path; the host bridge's nonzero-D fallback is documented from bridge guard/listing source, not executed by this harness. Focused warnings-as-errors passes; full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs).

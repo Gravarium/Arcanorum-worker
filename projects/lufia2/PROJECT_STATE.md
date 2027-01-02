@@ -2215,7 +2215,7 @@ The composed save roundtrip now calls actual RNG scaling and seed-table initiali
 
 ## Current continuation — 2027-01-02
 
-A sentinel probe confirms bytes `$411..$434` of the `$0435` save payload remain unchanged through the actual outer packer, are included by the actual record checksum, and survive actual SRAM encrypt/decrypt. Their initialization and meaning remain unknown. Focused test passes; full aggregate rerun pending.
+A sentinel probe confirms bytes `$411..$434` of the `$0435` save payload remain unchanged through the actual outer packer, are included by the actual record checksum, and survive actual SRAM encrypt/decrypt. Their initialization and meaning remain unknown. Focused test passes; full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs).
 
 ## Current continuation — 2027-01-02
 
@@ -2224,3 +2224,7 @@ A second actual outer save after SRAM read/decrypt and field restore preserves t
 ## Current continuation — 2027-01-02
 
 Map-reset bridge analysis now records the inner D=0 gate and native fallback at `$83:B581`: a nonzero D is retained and `TDC` writes its low byte, consistent with the C reset path at D=0. Outer `$83:B53B` does not itself require D=0. Caller-specific D values remain open for native entry routes. This is a source/bridge/listing cross-check, not ROM runtime evidence.
+
+## Current continuation — 2027-01-02
+
+Added an actual-source map-install/reset test for D=0 and D=`$12A5`, checking complete reset ranges, low-byte TDC fill, D and stack preservation. Other resource/installer children are synthetic, and the host bridge fallback is not executed by this test. Focused strict-warning compile/run passes; full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs).
