@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Separated the battle DP `$B5` roles: target-preparation source pointer remains inherited/unknown at `$85:CE6F`; menu-effect eligibility sets it to the saved action copy; turn-record copying uses it as a different destination pointer. The `$B8` pairing also differs by caller. Updated the battle report to preserve this distinction; no authored record join is claimed.
+
+## Current continuation — 2027-01-02
+
 The `$85:9510` action-message bridge is now separated from the open target-action producer question: its binding calls `Lufia2BattleCopyRecordName`, which copies/trims a loaded item/spell name into the text wait buffer and preserves A/X; it does not fill DP `$B5..$B7`. Authored 136-byte action records and any computed pointer setup outside this helper remain unresolved.
 
 ## Current continuation — 2027-01-02

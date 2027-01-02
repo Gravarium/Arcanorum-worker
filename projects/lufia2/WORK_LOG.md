@@ -4423,3 +4423,7 @@ Added `tools/text_flag_branch_exhaustive_test.c`. It invokes the actual `TextOpG
 ## 2027-01-02 — Disambiguate battle record-name bridge
 
 Followed the `$85:9510` bridge used by spell and item battle handlers. Its pinned binding resolves to `Lufia2BattleCopyRecordName`: it copies/trims the name in `$0B77` (`WRAM_RECORD_BUFFER`) into `WRAM_TEXT_WAIT_ACTOR` and preserves A/X. It is not a producer for the 136-byte target-action record and does not assign DP `$B5..$B7`. Added this distinction beside the still-open source-pointer ownership boundary in the target-action report. This is a source/binding fact; actual authored record bytes and retail reachability remain unavailable.
+
+## 2027-01-02 — Separate battle direct-page pointer roles
+
+A focused census of DP `$B5` references found three distinct roles: inherited source-action pointer in `$85:CE6F`, saved-action pointer set by the separate menu-effect eligibility helper (paired with `$B8` pointing at live work), and turn-record destination pointer in the `$85:CDBB` record-copy helper. `$85:CDE5` uses `$B8` as an action-record destination. The target-action report now states that the unresolved question is the specific source/action-record handoff into `Lufia2BattlePrepareTargetedAction`, rather than falsely implying that `$B5` is never assigned anywhere. No exact ROM values or authored action joins were inferred.
