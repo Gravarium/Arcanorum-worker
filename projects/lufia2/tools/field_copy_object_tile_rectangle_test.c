@@ -177,6 +177,63 @@ static int RunSceneDefaultFlags(Bus *bus, const Lufia2Memory *memory) {
     return ok;
 }
 
+static int RunEventObjectRegionCopy(Bus *bus, const Lufia2Memory *memory) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    Write(bus, WRAM_FIELD_SECTION_WIDTH, SECTION_WIDTH);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_WIDTH, 2u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_HEIGHT, 2u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_X, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_OBJECT_SOURCE_Y, 0u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_X, 2u);
+    Write(bus, 0x7f0000u | WRAM_FIELD_PENDING_OBJECT_Y, 0u);
+    /* Bit 0 selects layer 0; neither $02 nor $20 requests attribute refresh. */
+    Write(bus, WRAM_FIELD_OBJECT_FLAGS, 0x11u);
+    for (unsigned layer = 0u; layer < 4u; ++layer) {
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(WRAM_FIELD_LAYER_CELL_BASE + layer * 2u), LAYER_BASE);
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(WRAM_FIELD_LAYER_SECTION_WORD + layer * 2u), 0u);
+        Write(bus, 0x838c82u + layer * 2u, kListingLayerMasks[layer]);
+    }
+    const uint16_t source[4] = {0xa123u, 0xb456u, 0xc789u, 0xdabcu};
+    const uint16_t destination[4] = {0x5abcu, 0x6defu, 0x7123u, 0x8456u};
+    const uint16_t source_offsets[4] = {0u, 2u, 8u, 10u};
+    const uint16_t destination_offsets[4] = {4u, 6u, 12u, 14u};
+    for (unsigned i = 0u; i < 4u; ++i) {
+        Write16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + source_offsets[i]), source[i]);
+        Write16(bus, 0x7f0000u |
+            (uint16_t)(LAYER_BASE + destination_offsets[i]), destination[i]);
+    }
+    Write16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + 16u), 0x1357u);
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x90u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.stack = 0x1ff0u;
+    const Lufia2ExecutionResult result =
+        Lufia2FieldCopyEventObjectRegion(memory, &cpu);
+    int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x80d135u && cpu.program_bank == 0x80u &&
+        cpu.data_bank == 0x90u && cpu.stack == 0x1ff0u;
+    for (unsigned i = 0u; i < 4u; ++i) {
+        const uint16_t expected = (uint16_t)((destination[i] & 0x3000u) |
+                                              (source[i] & 0xcfffu));
+        const uint16_t actual = Read16(bus, 0x7f0000u |
+            (uint16_t)(LAYER_BASE + destination_offsets[i]));
+        if (actual != expected) {
+            fprintf(stderr, "event region copy cell %u: got %04X expected %04X\n",
+                i, actual, expected);
+            ok = 0;
+        }
+    }
+    ok = ok && Read16(bus, 0x7f0000u | (uint16_t)(LAYER_BASE + 16u)) == 0x1357u;
+    if (!ok) fprintf(stderr, "event region copy flow=%u pc=%06X DB=%02X S=%04X\n",
+        (unsigned)result.flow, result.pc, cpu.data_bank, cpu.stack);
+    return ok;
+}
+
 int main(void) {
     Bus bus = {(uint8_t *)calloc(BUS_SIZE, 1u), 0u, 0u, 0u};
     if (!bus.bytes) return 2;
@@ -192,8 +249,9 @@ int main(void) {
                 0x0c00u, "attribute");
     }
     if (passed) passed = RunSceneDefaultFlags(&bus, &memory);
+    if (passed) passed = RunEventObjectRegionCopy(&bus, &memory);
     free(bus.bytes);
     if (!passed) return 1;
-    puts("object tile copy rectangle: 12 mask/mode cases plus scene flags $33 passed");
+    puts("object tile copy rectangle: 12 mask/mode cases, scene flags $33, and event-region copy path passed");
     return 0;
 }

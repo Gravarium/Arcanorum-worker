@@ -26,7 +26,7 @@ The 10 IDs previously grouped only by handler family now have individual semanti
 | `$0E put_above` | `$80:CDD2` `LogicCmd_PutAbove` / `EVENT_OP_UPDATE_OBJECT_REGION_ALT` | Shares region update path with alternate placement mode `$FF` | Exact name match; local source establishes alternate mode, not the original table word |
 | `$1F put_xy` | `$80:D087` `LogicCmd_PutXy` / `EVENT_OP_UPDATE_OBJECT_REGION_AT` | Reads explicit X and Y values, then a piece/value operand before region update | Exact name and explicit-coordinate operand match; pointer word not locally verified |
 | `$7A put_plain` | `$80:CDD9` `LogicCmd_PutPlain` / `EVENT_OP_COPY_OBJECT_RECORD` | Copies a pending object record into the region-update path | Exact name match; exact tile/occupancy semantics still depend on source helpers and records |
-| `$91 put_hidden` | `$80:D051` `LogicCmd_PutHidden` / `EVENT_OP_COPY_OBJECT_REGION` | Copies object-region data through the region handler | Exact name match; whether/when redraw is suppressed is defined by the called source path, not established by the name alone |
+| `$91 put_hidden` | `$80:D051` `LogicCmd_PutHidden` / `EVENT_OP_COPY_OBJECT_REGION` | Reads the region selector/position and calls `Lufia2FieldCopyEventObjectRegion`. That helper copies the selected tile rectangle, optionally refreshes object attributes when the flag byte intersects `$22`, and returns without calling `Lufia2FieldRenderLayerPair`. | Exact name match; source path has no explicit layer-pair render at this boundary. This does not prove that the copied map state is invisible on screen or that later rendering is suppressed. See the copy-path fixture below. |
 | `$A8 put_var` | `$80:D065` `LogicCmd_PutVar` / `EVENT_OP_UPDATE_OBJECT_REGION_VALUE` | Reads the piece operand as a value selector rather than a variable selector | Exact name and operand distinction match; pointer word not locally verified |
 | `$8D copy_area` | `$80:CE1B` `LogicCmd_CopyArea` / `EVENT_OP_UPDATE_OBJECT_AREA` | Reads destination and area, then updates the object region | Exact name/operand match; authored area payload unavailable |
 | `$8E copy_block` | `$80:CE33` `LogicCmd_CopyBlock` / `EVENT_OP_UPDATE_OBJECT_SIZE` | Reads destination, source position, width and height before update | Exact name/operand match; authored source/dimensions unavailable |
@@ -34,6 +34,12 @@ The 10 IDs previously grouped only by handler family now have individual semanti
 | `$92 copy_area_hidden` | `$80:CE27` `LogicCmd_CopyAreaHidden` / `EVENT_OP_COPY_OBJECT_AREA` | Reads destination and area, then copies the region | Exact name/operand match; hidden rendering outcome still requires authored data/runtime |
 
 ## Reproduction and remaining proof
+
+### `put_hidden` copy-path boundary
+
+The `$91` candidate enters `EVENT_OP_COPY_OBJECT_REGION` at `$80:D051`. The local opcode family reads its position/region operands, prepares the selected record, and calls `Lufia2FieldCopyEventObjectRegion`. That helper normalizes the source origin, invokes the shared tile copier, and conditionally invokes `Lufia2FieldRefreshObjectAttributes` only when `(WRAM_FIELD_OBJECT_FLAGS & $22) != 0`. It then returns at `$80:D135`; unlike `Lufia2FieldUpdateEventObjectRegion`, this helper does not call `Lufia2FieldRenderLayerPair` on this path. This is a confirmed local call-order difference. It is not enough to conclude that the written tile data stays invisible: another caller, update, or PPU transfer can expose the changed backing state later.
+
+`tools/field_copy_object_tile_rectangle_test.c` now calls the actual `Lufia2FieldCopyEventObjectRegion` helper with synthetic 2×2 source/destination data and flags `$11`. It confirms layer 0 receives the all-non-priority tile bits, preserves each destination priority field, leaves an adjacent cell unchanged, and returns with PB/DB/stack restored at `$80:D135`. Since `$11 & $22 == 0`, this fixture does not execute the attribute-refresh branch. The existing rectangle fixtures separately exercise `Lufia2FieldCopyObjectTiles` modes. All bytes and map state are synthetic; the original `$E5A4` pointer word, authored `$91` use, and visible frame remain unverified.
 
 ### `copy_block` tile-copy continuation
 
