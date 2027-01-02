@@ -113,7 +113,8 @@ static int CheckSelection(Bus *bus, const Lufia2Memory *memory,
 }
 
 static int CheckFullRowStripePipeline(Bus *bus, const Lufia2Memory *memory,
-                                      uint8_t first_draw, uint8_t second_draw) {
+                                      uint8_t first_draw, uint8_t second_draw,
+                                      bool make_zero_pair_unmatched) {
     memset(bus->bytes, 0, BUS_SIZE);
     bus->m7a = 0u;
     bus->m7b = 0u;
@@ -141,9 +142,13 @@ static int CheckFullRowStripePipeline(Bus *bus, const Lufia2Memory *memory,
                 linked.flow, linked.pc, bus->bytes[0x2eu], bus->bytes[0x2du]);
         return 0;
     }
+    if (make_zero_pair_unmatched) {
+        /* Link value zero is the empty-list marker; these cells have no link entry. */
+        bus->bytes[0x7fea00u] = 3u;
+    }
     CaveDedupeLinks(memory, &cpu);
     const unsigned count = bus->bytes[RANDOM_INDEX];
-    const unsigned expected_count = first_draw == 128u ? 3u : 2u;
+    const unsigned expected_count = first_draw == 128u && !make_zero_pair_unmatched ? 3u : 2u;
     uint8_t retained_forward = 0u;
     uint8_t retained_reverse = 0u;
     unsigned retained_total = 0u;
@@ -167,8 +172,9 @@ static int CheckFullRowStripePipeline(Bus *bus, const Lufia2Memory *memory,
         bus->bytes[0x7fe6f1u + 240u] != 0xffu || count != expected_count ||
         cpu.program_bank != 0x83u || cpu.data_bank != 0x7fu || cpu.stack != 0x1ff0u) {
         fprintf(stderr,
-                "full-row dedupe failed: draws=$%02X/$%02X retained=%u forward=%u reverse=%u sentinel=$%02X rng=%u\n",
+            "full-row dedupe failed: draws=$%02X/$%02X zero-pair-unmatched=%u retained=%u forward=%u reverse=%u sentinel=$%02X rng=%u\n",
                 first_draw, second_draw,
+                make_zero_pair_unmatched,
                 retained_total, retained_forward, retained_reverse,
                 bus->bytes[0x7fe6f1u + 240u], count);
         return 0;
@@ -202,7 +208,13 @@ int main(void) {
         for (unsigned first = 0u; first < 3u; ++first) {
             for (unsigned second = 0u; second < 3u; ++second) {
                 if (!CheckFullRowStripePipeline(&bus, &memory,
-                                                draws[first], draws[second])) {
+                                                draws[first], draws[second], false)) {
+                    free(bus.bytes);
+                    return 1;
+                }
+                ++checks;
+                if (!CheckFullRowStripePipeline(&bus, &memory,
+                                                draws[first], draws[second], true)) {
                     free(bus.bytes);
                     return 1;
                 }
