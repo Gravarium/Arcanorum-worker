@@ -1,4 +1,5 @@
 #include "lufia2/battle_status_roll_steps.h"
+#include "lufia2/battle_action_parameter_steps.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,16 +40,87 @@ static int Run(uint32_t entry, uint8_t random_value, uint8_t chance,
     free(bus.bytes);
     return ok;
 }
+
+static int RunFullMask(uint8_t adding) {
+    enum { ACTOR = 0x7e3000u, ADDED_STATUS = 0x0a35u, REMOVED_STATUS = 0x0a36u };
+    static const uint8_t samples[8] = { 0u, 25u, 50u, 75u, 99u, 100u, 42u, 80u };
+    static const uint8_t chances[8] = { 1u, 25u, 51u, 75u, 100u, 99u, 43u, 79u };
+    Bus bus = { calloc(BUS_SIZE, 1u) };
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = { Read, Write, &bus, NULL, NULL };
+    Lufia2CpuState cpu = { 0 };
+    const uint32_t record = 0x7e4400u;
+    const uint8_t old_status = adding ? 0x12u : 0xffu;
+    const uint16_t initial_y = adding ? 0x78u : 0x7au;
+    const uint32_t entry = adding ? 0x85d43fu : 0x85d40du;
+    const uint32_t continue_pc = adding ? 0x85d43bu : 0x85d409u;
+    const uint32_t finish_pc = adding ? 0x85d45au : 0x85d428u;
+    uint8_t result_mask = 1u;
+    uint8_t expected_roll = 0u;
+    uint16_t expected_status;
+    cpu.program_bank = 0x85u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.x = 0x3000u;
+    cpu.y = initial_y;
+    bus.bytes[0xb8u] = (uint8_t)record;
+    bus.bytes[0xb9u] = (uint8_t)(record >> 8);
+    bus.bytes[0xbau] = (uint8_t)(record >> 16);
+    bus.bytes[0x54u] = 1u;
+    bus.bytes[ACTOR + 0x0fu] = old_status;
+    bus.bytes[ACTOR + 0x10u] = 0xacu;
+    for (unsigned index = 0u; index < 8u; ++index) {
+        const uint16_t offset = (uint16_t)(initial_y - index * 4u);
+        bus.bytes[record + offset] = chances[index];
+        expected_roll = (uint8_t)((expected_roll << 1) | (samples[index] >= chances[index]));
+    }
+    for (unsigned index = 0u; index < 8u; ++index) {
+        cpu.accumulator = samples[index];
+        const Lufia2ExecutionResult result = Lufia2BattleStatusRollContinueStep(
+            &memory, &cpu, entry);
+        const uint32_t expected_pc = index == 7u ? finish_pc : continue_pc;
+        if (result.flow != LUFIA2_EXECUTION_BOUNDARY || result.pc != expected_pc ||
+            cpu.y != (uint16_t)(initial_y - (index + 1u) * 4u)) {
+            fprintf(stderr, "status mask add=%u step=%u flow=%u pc=$%06X Y=$%04X\n",
+                    adding, index, (unsigned)result.flow, result.pc, cpu.y);
+            free(bus.bytes);
+            return 0;
+        }
+        result_mask = (uint8_t)((result_mask << 1) | (samples[index] >= chances[index]));
+    }
+    expected_status = adding ? (uint8_t)(old_status | (uint8_t)~result_mask)
+                             : (uint8_t)(old_status & result_mask);
+    const uint8_t observed_status = bus.bytes[ACTOR + 0x0fu];
+    const uint8_t changed = (uint8_t)(old_status ^ (uint8_t)expected_status);
+    const uint8_t observed_change = bus.bytes[0x7e0000u +
+        (adding ? ADDED_STATUS : REMOVED_STATUS)];
+    const uint8_t expected_change = adding ? (uint8_t)(expected_status ^ old_status) : changed;
+    const int ok = result_mask == expected_roll && observed_status == expected_status &&
+        observed_change == expected_change && bus.bytes[ACTOR + 0x10u] == 0xacu &&
+        bus.bytes[0x54u] == result_mask &&
+        cpu.stack == 0x1ff0u && cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu;
+    if (!ok) {
+        fprintf(stderr, "status mask add=%u roll=$%02X expected=$%02X status=$%04X expected-status=$%04X changed=$%02X expected-change=$%02X\n",
+                adding, result_mask, expected_roll, observed_status, expected_status,
+                observed_change, expected_change);
+    }
+    free(bus.bytes);
+    return ok;
+}
 int main(void) {
     unsigned passed = 0u;
     passed += (unsigned)Run(0x85d43fu, 50u, 51u, 2u, 0x74u, 0x85d439u);
     passed += (unsigned)Run(0x85d43fu, 51u, 51u, 3u, 0x74u, 0x85d439u);
     passed += (unsigned)Run(0x85d40du, 49u, 50u, 2u, 0x76u, 0x85d407u);
     passed += (unsigned)Run(0x85d40du, 50u, 50u, 3u, 0x76u, 0x85d407u);
-    if (passed != 4u) {
-        fprintf(stderr, "FAIL battle status-roll step: %u/4 passed\n", passed);
+    passed += (unsigned)RunFullMask(1u);
+    passed += (unsigned)RunFullMask(0u);
+    if (passed != 6u) {
+        fprintf(stderr, "FAIL battle status-roll checks: %u/6 passed\n", passed);
         return 1;
     }
-    printf("battle status-roll step checks: %u passed\n", passed);
+    printf("battle status-roll checks: %u passed (four step boundaries and both full eight-bit merges)\n", passed);
     return 0;
 }

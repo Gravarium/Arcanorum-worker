@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Expanded `battle_status_roll_step_test.c` from four individual boundary checks to six total checks, including complete synthetic eight-step add and remove compositions. The composed paths verify per-step Y decrements and continuation/final PCs, carry-bit mask ordering, merged actor status, changed-status output, and a neighboring-byte canary. Strict C11 warnings-as-errors focused compile/run passed; full aggregate passed: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. The random child and authored status table are still not part of this fixture.
+
+## Current continuation — 2027-01-02
+
 Added `battle_target_action_reject_gate_test.c` for the early gates in `Lufia2BattleApplyTargetAction` ($85:D0CD). Three synthetic cases confirm the `$10` action-flag / target-status `$80` reject returns result 3, the `$20` flag / status `$40` reject returns result 2, and the first gate wins when both statuses are set. The reject path sets action flag bit 0 and returns at `$85:D115` after resolving the target once. Strict C11 warnings-as-errors focused compile/run passed. Synthetic input only; this does not establish authored action/status combinations or retail runtime behavior. Full aggregate passed: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. The configured `audit-linux-runtime-gl` build also passed.
 
 ## Current continuation — 2027-01-02
