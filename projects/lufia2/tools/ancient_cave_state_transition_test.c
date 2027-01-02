@@ -269,6 +269,8 @@ int main(void) {
     bus.bytes[0x7e1236u] = 0xc3u;
     bus.bytes[0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT] = 0xffu;
     bus.bytes[(0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT) + 1u] = 0xffu;
+    bus.bytes[0x7fe696u] = 0x5au;
+    bus.bytes[0x7fe697u] = 0xc3u;
     bus.bytes[0x7e0a8du] = 1u;
     for (unsigned i = 0u; i < 4u; ++i)
         bus.bytes[0x7e0a7bu + i] = 0xffu;
@@ -286,6 +288,7 @@ int main(void) {
         trace.targets[0] == 0x848888u &&
         bus.bytes[0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT] == 0xffu &&
         bus.bytes[(0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT) + 1u] == 0xffu &&
+        bus.bytes[0x7fe696u] == 0u && bus.bytes[0x7fe697u] == 0xc3u &&
         bus.bytes[WRAM_ANCIENT_CAVE_INVENTORY_MODE] == 0u &&
         bus.bytes[0x7e0a8du] == 0u && bus.bytes[0x7e0a8eu] == 0u &&
         bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS] == 1u &&
@@ -294,12 +297,13 @@ int main(void) {
         bus.bytes[0x7fb002u] == 0xc3u && cpu.stack == 0x1ff0u &&
         cpu.data_bank == 0x84u;
     if (!ok) {
-        fprintf(stderr, "Cave entry checks failed: flow=%u pc=$%06x children=%u target=$%06x count=%02x%02x inventory=%02x%02x saved=%02x%02x backup=%02x%02x%02x S=$%04x DBR=$%02x\n",
+        fprintf(stderr, "Cave entry checks failed: flow=%u pc=$%06x children=%u target=$%06x count=%02x%02x inventory=%02x%02x floor/theme=%02x/%02x saved=%02x%02x backup=%02x%02x%02x S=$%04x DBR=$%02x\n",
                 (unsigned)entry_result.flow, entry_result.pc, trace.count,
                 trace.count ? trace.targets[0] : 0u,
                 bus.bytes[(0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT) + 1u],
                 bus.bytes[0x7e0000u | WRAM_ANCIENT_CAVE_ENTRY_COUNT],
                 bus.bytes[0x7e0a8du], bus.bytes[0x7e0a8eu],
+                bus.bytes[0x7fe696u], bus.bytes[0x7fe697u],
                 bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS],
                 bus.bytes[WRAM_ANCIENT_CAVE_SAVED_ITEMS + 1u],
                 bus.bytes[0x7fb000u], bus.bytes[0x7fb001u],
@@ -307,7 +311,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("ancient cave entry checks: 1 passed (entry count saturation, blue-item extraction, snapshot write, reset child)");
+    puts("ancient cave entry checks: 1 passed (floor-byte clear/theme-byte preserve, entry count saturation, blue-item extraction, snapshot write, reset child)");
     free(bus.bytes);
     return 0;
 }

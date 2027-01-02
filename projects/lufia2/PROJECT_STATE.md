@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Traced the floor-zero caller condition beyond the generator: area transitions save the current map ID as transition source before selecting the destination; `LoadSessionMap` calls the floor generator only for destination `$F0` and nonzero source. Cave entry separately clears floor bytes `$E696/$E697`. The code proves these state operations and guards but not their ordering for the actual entrance, since the authored event/map records are unavailable. Full aggregate passes again: 325 direct + 13 dedicated + 1 resource smoke (339 C programs).
+Traced the floor-zero caller condition beyond the generator: area transitions save the current map ID as transition source before selecting the destination; `LoadSessionMap` calls the floor generator only for destination `$F0` and nonzero source. Cave entry clears floor byte `$E696` but preserves adjacent theme byte `$E697` because A is 8-bit there. This corrects the earlier mistaken 16-bit-clear inference. The code proves these operations and guards but not their ordering for the actual entrance, since authored event/map records are unavailable. The Cave-entry fixture now checks both clear and preserve behavior. Targeted entry and floor-prelude tests pass (621 prelude cases), and the complete C aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 total).
 
 ## Current continuation — 2027-01-02
 

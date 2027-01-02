@@ -142,8 +142,8 @@ int main(void) {
         ++checks;
     }
 
-    /* Entry clears the 16-bit floor field to zero. The generator's 8-bit
-       DEC wraps to $FF, so its divide-by-ten table index becomes 25. */
+    /* Entry clears the floor byte to zero. The generator's 8-bit DEC wraps
+       to $FF, so its divide-by-ten table index becomes 25. */
     memset(bus.bytes, 0, BUS_SIZE);
     bus.dividend = 0u;
     bus.quotient = 0u;
