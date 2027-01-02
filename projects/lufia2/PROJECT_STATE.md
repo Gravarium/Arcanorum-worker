@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended `battle_capsule_reward_loop_test.c` with a fifth scenario that runs the actual `Lufia2BattleResults` parent and actual `Lufia2CapsuleTryLearn`/`Lufia2RandomScale`. The fixture supplies two synthetic RNG bytes and a synthetic Capsule record/mask; successful learning stores the flag and enters the `$F1CD` skill-message path once. The existing level-up child remains controlled in this integration. Focused warnings-as-errors passes; the full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes.
+
+## Current continuation — 2027-01-02
+
 Added `capsule_try_learn_test.c` for actual `$82:CD1F` (`Lufia2CapsuleTryLearn`) and actual `Lufia2RandomScale`. Six synthetic cases check raw 31/32 at the one-in-eight gate, slot choices 0/1/2, learned-bit mutation and skill return, already-learned rejection, empty candidate rejection, RNG byte consumption, caller state and return PCs. Focused warnings-as-errors passes; the full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes. Authored masks/records and retail RNG/runtime remain unavailable.
 
 ## Current continuation — 2027-01-02

@@ -6,20 +6,27 @@
 
 #include "core/cpu_internal.h"
 #include "lufia2/battle.h"
+#include "lufia2/menu.h"
 #include "battle/battle_internal.h"
 #include "system/wram.h"
 
 enum { BUS_SIZE = 1 << 24, CAPSULE_RECORD = 0x10dfu,
        CAPSULE_EXPERIENCE = 0x113eu, REWARD = 0x1605u };
 
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    uint8_t multiply_a;
+    uint8_t multiply_high;
+} Bus;
 typedef struct ChildState {
     const Lufia2Memory *memory;
+    bool actual_learn;
     unsigned capsule_level_calls;
     unsigned learn_calls;
     unsigned level_message_calls;
     unsigned experience_message_calls;
     unsigned stat_message_calls;
+    unsigned skill_message_calls;
     unsigned generic_calls;
 } ChildState;
 
@@ -32,11 +39,19 @@ static uint32_t Canonical(uint32_t address) {
 }
 
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[Canonical(address)];
+    Bus *bus = context;
+    if ((address & 0xffffu) == 0x4217u) return bus->multiply_high;
+    return bus->bytes[Canonical(address)];
 }
 
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[Canonical(address)] = value;
+    Bus *bus = context;
+    if ((address & 0xffffu) == 0x4202u) {
+        bus->multiply_a = value;
+    } else if ((address & 0xffffu) == 0x4203u) {
+        bus->multiply_high = (uint8_t)(((uint16_t)bus->multiply_a * value) >> 8u);
+    }
+    bus->bytes[Canonical(address)] = value;
 }
 
 static uint32_t Read24(const Bus *bus, uint32_t address) {
@@ -55,10 +70,18 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         cpu->carry = state->capsule_level_calls >= 3u;
     } else if (target == 0x82cd1fu) {
         ++state->learn_calls;
-        cpu->carry = 1u; /* no skill-message branch */
+        if (state->actual_learn) {
+            cpu->program_bank = 0x82u;
+            const Lufia2ExecutionResult learn =
+                Lufia2CapsuleTryLearn(state->memory, cpu);
+            if (learn.flow != LUFIA2_EXECUTION_RETURNED) return 0u;
+        } else {
+            cpu->carry = 1u; /* no skill-message branch */
+        }
     } else if (target == 0x81dde7u) {
         if (cpu->y == 0xf103u) ++state->level_message_calls;
         if (cpu->y == 0xf0b3u) ++state->experience_message_calls;
+        if (cpu->y == 0xf1cdu) ++state->skill_message_calls;
         for (unsigned i = 0u; i < 7u; ++i)
             if (cpu->y == (uint16_t[]){0xf118u,0xf134u,0xf150u,0xf169u,
                                       0xf182u,0xf19bu,0xf1b4u}[i])
@@ -79,8 +102,9 @@ static int Check(bool condition, const char *label) {
     return 1;
 }
 
-static int Run(bool capsule_enabled, bool downed, bool near_maximum) {
-    Bus bus = {calloc(BUS_SIZE, 1u)};
+static int Run(bool capsule_enabled, bool downed, bool near_maximum,
+               bool actual_learn) {
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu;
@@ -89,7 +113,7 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum) {
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    ChildState state = {&memory, 0u, 0u, 0u, 0u, 0u, 0u};
+    ChildState state = { .memory = &memory, .actual_learn = actual_learn };
 
     /* Empty party slots let the real parent reach its Capsule result path. */
     Write(&bus, WRAM_MENU_PARTY_FIRST_ID, 0u);
@@ -111,6 +135,21 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum) {
         Write(&bus, WRAM_BATTLE_EXPERIENCE_REWARD + i,
               (uint8_t)(reward >> (8u * i)));
     }
+    if (actual_learn) {
+        /* Synthetic one-Capsule record, slot mask and two deterministic RNG bytes. */
+        Write(&bus, 0x11a3u, 0u);
+        Write(&bus, 0x11a4u, 1u);
+        Write(&bus, 0x11cau, 0u);
+        Write(&bus, 0x11cbu, 0u);
+        Write(&bus, 0x97dcb8u, 0x10u);
+        Write(&bus, 0x97dcb9u, 0x00u);
+        Write(&bus, 0x8ed8c3u, 0x01u);
+        Write(&bus, 0x8ed8c4u, 0x00u);
+        Write(&bus, 0x97dcdau, 5u);
+        Write(&bus, 0x7e0522u, 0u);
+        Write(&bus, 0x7e0523u, 0u);
+        Write(&bus, 0x7e0559u, 0u);
+    }
 
     const Lufia2ExecutionResult result =
         Lufia2BattleResults(&memory, &cpu, Child, &state);
@@ -126,6 +165,14 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum) {
                           "one level message per carry-clear iteration");
         failures |= Check(state.learn_calls == 1u,
                           "learn attempt runs once after level loop");
+        if (actual_learn) {
+            failures |= Check(state.skill_message_calls == 1u,
+                              "successful actual skill learn shows message once");
+            failures |= Check(Read(&bus, 0x7e0559u) == 2u,
+                              "actual skill learn consumes two RNG bytes");
+            failures |= Check(Read(&bus, 0x11cau) == 1u,
+                              "actual skill learn stores learned mask");
+        }
         failures |= Check(state.experience_message_calls == 1u,
                           "remaining-experience message runs once");
         failures |= Check(Read24(&bus, CAPSULE_EXPERIENCE) ==
@@ -143,9 +190,10 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum) {
 }
 
 int main(void) {
-    int failures = Run(true, false, false) | Run(true, false, true) |
-        Run(false, false, false) | Run(true, true, false);
+    int failures = Run(true, false, false, false) | Run(true, false, true, false) |
+        Run(false, false, false, false) | Run(true, true, false, false) |
+        Run(true, false, false, true);
     if (failures) return 1;
-    puts("battle Capsule reward-loop checks: 4 scenarios passed");
+    puts("battle Capsule reward-loop checks: four gated/level scenarios and one actual skill-learn/message integration passed");
     return 0;
 }
