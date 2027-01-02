@@ -2346,4 +2346,8 @@ Used the pinned listing's `org` directives and instruction encoder to map 15 dir
 
 ## Current continuation — 2027-01-02
 
+Resolved that initial Decimal-mode candidate more narrowly. Function metadata and source map `$82:ED17` to the `$82:ECF3` save-selection region and `$82:EE13` to `Lufia2MenuApplyAlternateSelection` at `$82:EDDF`. Its `SelectionSupported` guard requires `cpu->decimal == 0`, and returns an execution handoff before the derived-stat child otherwise. Therefore the native C call at `$82:EE13` is modeled only with Decimal clear; the preceding SED is not evidence that this child call receives Decimal set. Original fallback behavior and other caller contexts remain open. Corrected the report to withdraw the proximity-based hypothesis; this is source/metadata evidence, not exact-ROM/runtime proof.
+
+## Current continuation — 2027-01-02
+
 Repeated verification from the current checkout: configured Linux-GL host build succeeds; all 348 synthetic C programs and all 63 Python tests pass. No `.sfc`/`.smc` is present under `/workspace`, so no retail-ROM execution or exact data comparison is claimed. A read-only check also found the pinned nested `upstream/Lufia2SNESRecomp` working tree has a local `src/main.c` edit (default `config.ini`/`platform.ini` creation now includes `fclose` status). Preserved its exact diff as `research/preserved-local-main-config-close-check.patch`, verified the patch reverses cleanly against the current nested working tree, and left the nested file untouched. This archive record does not make the edit part of the pinned upstream commit or establish close-failure behavior under test.

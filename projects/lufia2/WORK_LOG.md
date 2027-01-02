@@ -4633,3 +4633,7 @@ Extended the existing `decomp_coverage_inventory.py` rather than adding a second
 ## Current continuation — 2027-01-02
 
 Mapped the 15 direct USA-listing `JSL $81:F4D5` callsites for `Lufia2PartyDerivedStats`. One bank-$82 window has `SED` at `$82:ED17` and the later call at `$82:EE13`; `$82:F846`, called immediately before the latter, saves/restores processor status. Branches and other called services prevent a positive decimal-state proof, so the party stat report now classifies this as a caller-state hypothesis. Address mapping uses the pinned listing's `org` directives and `scripts/program_listing.py`; it is not a retail-ROM or runtime census.
+
+## Current continuation — 2027-01-02
+
+Corrected the caller-context analysis after checking function metadata and source guards: `$82:ED17` lies in the `$82:ECF3` save-selection region; `$82:EE13` is within `Lufia2MenuApplyAlternateSelection` (`$82:EDDF`). `SelectionSupported` explicitly rejects `cpu->decimal != 0` by handing off before the `$81:F4D5` child. The source-model call is thus gated to Decimal clear. The earlier nearby SED is not evidence of Decimal at this call; removed that hypothesis from the report. LLE fallback status and other call contexts remain unknown.
