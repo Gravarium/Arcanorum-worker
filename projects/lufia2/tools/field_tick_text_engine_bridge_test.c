@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "core/joypad.h"
 #include "lufia2/field.h"
 #include "system/wram.h"
 #include "text/text_internal.h"
@@ -7,7 +8,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { BUS_SIZE = 1 << 24, SCRIPT = 0x7e8000u, PROMPT_ELAPSED = 0x1266u };
+enum {
+    BUS_SIZE = 1 << 24,
+    SCRIPT = 0x7e8000u,
+    PROMPT_ELAPSED = 0x1266u,
+    SCRIPT_BASE = 0x099eu,
+    SCRIPT_BASE_BANK = 0x09a0u
+};
 
 typedef struct Bus {
     uint8_t *bytes;
@@ -57,6 +64,61 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 1u;
 }
 
+static int RunChoice(void) {
+    Bus bus = {0};
+    bus.bytes = calloc(BUS_SIZE, 1u);
+    if (!bus.bytes) return 0;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    bus.memory = &memory;
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+
+    Write(&bus, WRAM_TEXT_STATE, 0x80u);
+    Write(&bus, TEXT_PRINT_COUNTDOWN, 0u);
+    Write(&bus, WRAM_FIELD_CONTROL_CHANGE_PENDING, 0xffu);
+    Write(&bus, TEXT_SCRIPT_BANK, 0x7eu);
+    Put16(&bus, TEXT_SCRIPT_POINTER, 0x8000u);
+    Write(&bus, SCRIPT, 0x0bu); /* CHOICE */
+    Put16(&bus, 0x80ca2au, 0x9f37u); /* opcode $0B handler */
+    Write(&bus, TEXT_WINDOW_STATE, 0x02u); /* choice already shown */
+    Write(&bus, TEXT_CHOICE_INDEX, 1u);
+    Put16(&bus, TEXT_CHOICE_TABLE, 0x9000u);
+    Write(&bus, TEXT_CHOICE_TABLE_BANK, 0x87u);
+    Write(&bus, TEXT_CHOICE_COUNT, 2u);
+    Put16(&bus, 0x879002u, 0x0030u); /* selected relative target */
+    Put16(&bus, SCRIPT_BASE, 0x9100u);
+    Write(&bus, SCRIPT_BASE_BANK, 0x87u);
+    Write(&bus, 0x879130u, 0xffu); /* deliberate unknown next opcode handoff */
+    Write(&bus, 0x7e0000u + DP_BUTTONS_HELD + JOYPAD_LOW_BYTE, JOY_LOW_A);
+    Write(&bus, 0x7e0000u + DP_BUTTONS_PRESSED + JOYPAD_LOW_BYTE, JOY_LOW_A);
+
+    const Lufia2ExecutionResult result =
+        Lufia2FieldEventTickWithServices(&memory, &cpu, Child, &bus);
+    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+        result.pc == 0x809d3bu && bus.calls == 2u && !bus.failed &&
+        Read(&bus, TEXT_SCRIPT_POINTER) == 0x30u &&
+        Read(&bus, TEXT_SCRIPT_POINTER + 1u) == 0x91u &&
+        Read(&bus, TEXT_SCRIPT_BANK) == 0x87u &&
+        Read(&bus, TEXT_CHOICE_INDEX) == 1u &&
+        cpu.program_bank == 0x80u && cpu.data_bank == 0x87u &&
+        cpu.stack == 0x1feeu;
+    if (!ok) {
+        fprintf(stderr,
+                "field/text choice bridge failed: flow=%u pc=$%06X calls=%u failed=%u target=$%02X%02X bank=$%02X choice=%u PB/DB=$%02X/$%02X stack=$%04X\n",
+                result.flow, result.pc, bus.calls, bus.failed,
+                Read(&bus, TEXT_SCRIPT_POINTER + 1u),
+                Read(&bus, TEXT_SCRIPT_POINTER), Read(&bus, TEXT_SCRIPT_BANK),
+                Read(&bus, TEXT_CHOICE_INDEX), cpu.program_bank,
+                cpu.data_bank, cpu.stack);
+    }
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     Bus bus = {0};
     bus.bytes = calloc(BUS_SIZE, 1u);
@@ -101,6 +163,7 @@ int main(void) {
     }
     free(bus.bytes);
     if (!ok) return 1;
-    puts("field/text bridge: field tick ran timer children then actual text WAIT_FOR_BUTTON opcode and restored cursor/CPU frame");
+    if (!RunChoice()) return 1;
+    puts("field/text bridge: actual WAIT_FOR_BUTTON and CHOICE opcode dispatch; choice target reached in the field tick");
     return 0;
 }

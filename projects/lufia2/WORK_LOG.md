@@ -4392,3 +4392,6 @@ Extended `tools/battle_capsule_action_pipeline_test.c` so its `$81:B057` child c
 ## 2027-01-02 — Recheck aggregate and port build
 
 Re-ran the complete strict-warning C harness collection after the Capsule action-runner change: 326 direct harnesses, 13 dedicated runners, and one resource smoke program passed (340 total). Python unittest discovery passed all 51 tests. The configured `build/audit-linux-clean-gl` Linux-GL port build also succeeded. These are source/synthetic checks and a build result; they do not establish exact ROM parity or authored runtime behavior.
+## 2027-01-02 — Compose field tick with text choice dispatch
+
+Extended `field_tick_text_engine_bridge_test.c` with a second synthetic path through `Lufia2FieldEventTickWithServices`, the actual `$80:CA14` text handler lookup, and actual `TextOpChoice`. Pressed A selects choice 1, resolves synthetic relative offset `$0030` against `$9100`, and stores `$87:9130`; a deliberately unsupported next opcode returns at `$80:9D3B`. The existing WAIT_FOR_BUTTON fixture remains intact. Focused strict C11 compile/run passes, and the complete aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 C programs). The sentinel stops before any authored dialogue target, so this is a source-path composition check only.
