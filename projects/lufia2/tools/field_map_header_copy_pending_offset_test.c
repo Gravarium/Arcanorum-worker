@@ -21,6 +21,8 @@ typedef struct ChildState {
     uint8_t failed;
     uint8_t event_started;
     uint8_t timer_ticked;
+    uint8_t timer_wait_repeated;
+    uint8_t timer_wait_resumed;
     Lufia2ExecutionResult event_result;
     Lufia2ExecutionResult timer_result;
 } ChildState;
@@ -138,13 +140,30 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         cpu->program_bank = 0x80u;
         state->timer_result = Lufia2FieldEventTimerTick(state->memory, cpu);
         state->timer_ticked = state->timer_result.flow == LUFIA2_EXECUTION_RETURNED &&
-            state->timer_result.pc == 0x80cc25u;
+            state->timer_result.pc == 0x80cc25u &&
+            Read(state->memory->context, EVENT_SLOT_TIMER) == 0x82u &&
+            Read16((const Bus *)state->memory->context, EVENT_SLOT_POINTERS) == 0x9436u &&
+            Read(state->memory->context, EVENT_SLOT_POINTERS + 2u) == 0x92u;
         if (!state->timer_ticked) {
-            fprintf(stderr, "startup event tick: flow=%u pc=$%06X passes=%u timer=$%02X PB=$%02X DB=$%02X M=%u X=%u DP=$%04X S=$%04X\n",
+            fprintf(stderr, "startup event WAIT tick: flow=%u pc=$%06X timer=$%02X ptr=$%04X/$%02X\n",
                 state->timer_result.flow, state->timer_result.pc,
-                state->timer_result.dispatches, Read(state->memory->context, EVENT_SLOT_TIMER),
-                cpu->program_bank, cpu->data_bank, cpu->accumulator_is_8_bit,
-                cpu->index_is_8_bit, cpu->direct_page, cpu->stack);
+                Read(state->memory->context, EVENT_SLOT_TIMER),
+                Read16((const Bus *)state->memory->context, EVENT_SLOT_POINTERS),
+                Read(state->memory->context, EVENT_SLOT_POINTERS + 2u));
+            state->failed = 1u;
+            return 0u;
+        }
+        const Lufia2ExecutionResult repeated =
+            Lufia2FieldEventTimerTick(state->memory, cpu);
+        state->timer_wait_repeated = repeated.flow == LUFIA2_EXECUTION_RETURNED &&
+            repeated.pc == 0x80cc25u &&
+            Read(state->memory->context, EVENT_SLOT_TIMER) == 0x81u;
+        const Lufia2ExecutionResult resumed =
+            Lufia2FieldEventTimerTick(state->memory, cpu);
+        state->timer_wait_resumed = resumed.flow == LUFIA2_EXECUTION_RETURNED &&
+            resumed.pc == 0x80cc25u &&
+            Read(state->memory->context, EVENT_SLOT_TIMER) == 0u;
+        if (!state->timer_wait_repeated || !state->timer_wait_resumed) {
             state->failed = 1u;
             return 0u;
         }
@@ -184,9 +203,13 @@ int main(void) {
     Write(&bus, 0x929334u, 0x0fu);
     Write(&bus, 0x929335u, 0x00u);
     Write(&bus, 0x929336u, 0x02u);
-    Write(&bus, 0x929434u, 0x00u); /* event END opcode */
+    Write(&bus, 0x929434u, 0x11u); /* WAIT 2, END */
+    Write(&bus, 0x929435u, 0x02u);
+    Write(&bus, 0x929436u, 0x00u);
     Write(&bus, 0x80e5a4u, 0x42u); /* END dispatch target $80:CC42 */
     Write(&bus, 0x80e5a5u, 0xccu);
+    Write(&bus, 0x80e5c6u, 0x19u); /* WAIT dispatch target $80:D319 */
+    Write(&bus, 0x80e5c7u, 0xd3u);
 
     /* Header length is 0x60 bytes; F016 and F028 carry independent offsets. */
     for (uint16_t offset = 0u; offset < 0x60u; ++offset)
@@ -228,9 +251,10 @@ int main(void) {
         child.sites[1] == 0x83b659u && child.sites[2] == 0x83b663u &&
         child.sites[3] == 0x83b667u && child.frames[0] == 2u &&
         child.frames[1] == 3u && child.frames[2] == 3u && child.frames[3] == 3u &&
-        child.event_started && child.timer_ticked &&
-        child.timer_result.pc == 0x80cc25u && Read(&bus, EVENT_SLOT_TIMER) == 0u &&
-        Read16(&bus, EVENT_SLOT_POINTERS) == 0x9434u &&
+        child.event_started && child.timer_ticked && child.timer_wait_repeated &&
+        child.timer_wait_resumed && child.timer_result.pc == 0x80cc25u &&
+        Read(&bus, EVENT_SLOT_TIMER) == 0u &&
+        Read16(&bus, EVENT_SLOT_POINTERS) == 0x9436u &&
         Read(&bus, EVENT_SLOT_POINTERS + 2u) == 0x92u &&
         Read(&bus, 0x7ef028u) == 0x50u && Read(&bus, 0x7ef029u) == 0x00u &&
         Read(&bus, 0x7ef030u) == 0xffu &&
@@ -255,7 +279,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    printf("map header integration: 1 case passed (header/map base, startup event $0F, actual timer/VM END, pending-list copy and map-cell probe)\n");
+    printf("map header integration: 1 case passed (header/map base, startup event $0F, actual timer/VM WAIT-resume-END, pending-list copy and map-cell probe)\n");
     free(bus.bytes);
     return 0;
 }

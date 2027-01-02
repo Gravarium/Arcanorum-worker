@@ -1,3 +1,7 @@
+## 2027-01-02 — Resume map startup event after WAIT
+
+Extended the map-header startup integration to run synthetic `[WAIT,2,END]` through the actual event timer/VM. The first `$81` tick stores continuation `$92:9436` and timer `$82`; the next tick changes it to `$81` without resuming; the third resumes at END and disarms the slot. The header callback, slot pointer and pending-object probe route remain checked. Focused strict-warning compile/run passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. These are synthetic script bytes, not authored map data.
+
 ## 2027-01-02 — Execute map startup event through timer and END
 
 Extended `field_map_header_copy_pending_offset_test.c` to run actual `Lufia2FieldEventTimerTick` after the map header starts event key `$0F`. A synthetic `$00 → $80:CC42` opcode table row dispatches the one-byte `$00` event body; the initial `$81` timer reaches zero and the script disarms the slot. The existing pending-object/map-cell probe checks then continue. Focused strict-warning compile/run passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. This proves one source route under synthetic table/script bytes only.

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Map header → startup event → WAIT countdown/resume → END now runs as actual source in one integration fixture. Synthetic `[WAIT,2,END]` yields continuation `$92:9436`, timer `$82`, then `$81`, then resumes and disarms the slot. Focused test passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Real map and script data remain unknown.
+
+## Current continuation — 2027-01-02
+
 Map header → startup event → first timer → VM END is now one composed actual-source fixture. Synthetic map 1/key `$0F` starts `$92:9434`; `$80:CBAE` executes its `$00` END opcode and disarms the slot before pending-object processing. Focused harness passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Real map/script bytes remain unknown.
 
 ## Current continuation — 2027-01-02
