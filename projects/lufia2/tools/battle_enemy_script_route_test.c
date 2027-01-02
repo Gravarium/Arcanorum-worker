@@ -712,6 +712,49 @@ static int RunActorStatusMaskSweep(void) {
     return passed == 256u;
 }
 
+static int RunActorAlternateSweep(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Write(&bus, 0x970a5bu, 0u);
+    Write(&bus, 0x7ff44eu, 0x82u);
+    Write(&bus, 0x97300fu, 0x20u);
+    unsigned passed = 0u;
+    for (unsigned alternate = 0u; alternate < 256u; ++alternate) {
+        Lufia2CpuState cpu = {0};
+        ActorStatusSkipState state = {
+            .memory = &memory, .service_order_ok = 1
+        };
+        cpu.program_bank = 0x81u;
+        cpu.data_bank = 0x97u;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator_is_8_bit = 1u;
+        cpu.index_is_8_bit = 0u;
+        Write(&bus, 0x7ffab6u, (uint8_t)alternate);
+        const Lufia2ExecutionResult result = Lufia2BattleRunActorAction(
+            &memory, &cpu, ActorStatusSkipChild, &state);
+        const int ordinary = alternate == 0u;
+        const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+            result.pc == 0x81b089u &&
+            state.target_record_calls == (ordinary ? 1u : 0u) &&
+            state.service_calls == (ordinary ? 0u : 5u) &&
+            state.service_order_ok && cpu.stack == 0x1ff0u &&
+            cpu.program_bank == 0x81u && cpu.data_bank == 0x97u &&
+            cpu.accumulator_is_8_bit && !cpu.index_is_8_bit &&
+            !cpu.decimal && cpu.direct_page == 0u;
+        if (!ok) {
+            fprintf(stderr, "actor alternate=$%02X flow=%u/$%06X record=%u services=%u stack=$%04X\n",
+                    alternate, result.flow, result.pc, state.target_record_calls,
+                    state.service_calls, cpu.stack);
+            free(bus.bytes);
+            return 0;
+        }
+        ++passed;
+    }
+    free(bus.bytes);
+    return passed == 256u;
+}
+
 typedef struct OrdinaryPresentationState {
     const Lufia2Memory *memory;
     unsigned phase;
@@ -997,14 +1040,15 @@ int main(void) {
                                               0xa000u, 0u);
     checks += (unsigned)RunEnabledActorActionCase();
     checks += (unsigned)RunActorStatusMaskSweep();
+    checks += (unsigned)RunActorAlternateSweep();
     checks += (unsigned)RunOrdinaryActionPresentationCase();
     checks += (unsigned)RunFinishActionPresentationCase(0u, 0u);
     checks += (unsigned)RunFinishActionPresentationCase(1u, 0u);
     checks += (unsigned)RunFinishActionPresentationCase(1u, 1u);
-    if (checks != 18u) {
-        fprintf(stderr, "battle script route cases: %u/18 passed\n", checks);
+    if (checks != 19u) {
+        fprintf(stderr, "battle script route cases: %u/19 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including exhaustive RunActorAction status-mask sweep\n", checks);
+    printf("battle script route checks: %u passed, including exhaustive RunActorAction status and alternate sweeps\n", checks);
     return 0;
 }

@@ -1,3 +1,7 @@
+## 2027-01-02 — Sweep RunActorAction alternate gate
+
+Added all 256 alternate-byte values with actor `$82` and a blocking synthetic status `$20`. At alternate `$00`, actual `$81:B057` performs the target-record lookup then skips; every nonzero byte bypasses that lookup/status gate and reaches the five ordered services. Focused warnings-as-errors passes nineteen route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Alternate, actor, status, record, and child responses are synthetic.
+
 ## 2027-01-02 — Sweep RunActorAction status byte
 
 Expanded the direct `$81:B057` status check to all 256 byte values. The actual handler calls one controlled target-record resolver; values intersecting mask `$2C` return before setup/message/presentation, and every other value makes the five ordered calls. All cases preserve caller stack, bank, width, decimal, and direct-page state. Focused warnings-as-errors passes eighteen route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Record pointers, status values, and child services are synthetic.

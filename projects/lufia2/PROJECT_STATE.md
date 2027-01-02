@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Alternate-byte sweep now exhausts `0..255` with actor `$82` and status `$20`: `$00` performs the target-record lookup then takes the status skip; nonzero values bypass the status check and execute the five ordered services. This verifies the source zero/nonzero gate only, with synthetic records/callbacks. Focused route harness passes nineteen groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Direct actual `$81:B057` now sweeps all 256 actor-status bytes with a synthetic actor `$82` and target-record offset. Mask `$2C` suppresses the five setup/message/presentation calls; all other status values take them in order. CPU/stack context is checked per byte. Focused harness passes eighteen route groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02
