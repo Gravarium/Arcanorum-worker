@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Action-disabled field sweep exhausts all nonzero bytes `$01..$FF`; actual `$81:B057` returns at `$81:B089` without child calls. The enabled zero case is already covered by presentation routes. Focused harness passes twenty groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Alternate-byte sweep now exhausts `0..255` with actor `$82` and status `$20`: `$00` performs the target-record lookup then takes the status skip; nonzero values bypass the status check and execute the five ordered services. This verifies the source zero/nonzero gate only, with synthetic records/callbacks. Focused route harness passes nineteen groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

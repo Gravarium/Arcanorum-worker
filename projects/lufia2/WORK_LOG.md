@@ -1,3 +1,7 @@
+## 2027-01-02 — Sweep RunActorAction disabled byte
+
+Every nonzero byte in `$81:B057`'s action-disabled field (`$01..$FF`) now returns at `$81:B089` without invoking any child; the existing zero-disabled enabled path remains covered by the composed presentation route. Each case checks caller CPU/stack context. Focused warnings-as-errors passes twenty route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. These are source-level tests, not ROM observations.
+
 ## 2027-01-02 — Sweep RunActorAction alternate gate
 
 Added all 256 alternate-byte values with actor `$82` and a blocking synthetic status `$20`. At alternate `$00`, actual `$81:B057` performs the target-record lookup then skips; every nonzero byte bypasses that lookup/status gate and reaches the five ordered services. Focused warnings-as-errors passes nineteen route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Alternate, actor, status, record, and child responses are synthetic.
