@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Ordinary actor `$82` with synthetic status `$00` now composes actual `$81:B2B5` resolution through the B057 setup/message sequence into actual `$81:B08A` `$72` presentation. Special `$20` actor still follows its separate bypass path. This verifies source composition using synthetic table/record/effect data and controlled services. Focused harness passes twenty-one groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Status and alternate sweeps now call actual `$81:B2B5` target-record resolution instead of a stubbed X return. Synthetic table row for enemy actor `$82` resolves to record offset `$3000` (index 6), whose status is tested at `$97:300F`. Full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds; ROM pointer/record values remain unverified.
 
 ## Current continuation — 2027-01-02

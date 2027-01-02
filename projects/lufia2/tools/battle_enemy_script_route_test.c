@@ -506,6 +506,7 @@ static int RunRelativeScriptCase(uint16_t base, uint8_t bank, uint16_t offset,
 typedef struct EnabledActionState {
     const Lufia2Memory *memory;
     unsigned calls;
+    unsigned target_record_calls;
     int order_ok;
     unsigned presentation_phase;
     unsigned presentation_sprites;
@@ -576,6 +577,17 @@ static uint8_t EnabledActionChild(void *context, Lufia2CpuState *cpu,
         0x81b075u, 0x81b079u, 0x81b07du, 0x81b081u, 0x81b085u
     };
     EnabledActionState *state = context;
+    if (target == 0x81b2b5u && site == 0x81b06au && frame_size == 3u) {
+        const Lufia2ExecutionResult record =
+            Lufia2BattleTargetRecord(state->memory, cpu);
+        if (record.flow != LUFIA2_EXECUTION_RETURNED || record.pc != 0x81b2dau) {
+            state->order_ok = 0;
+            return 0u;
+        }
+        ++state->target_record_calls;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
     if (state->calls >= sizeof(targets) / sizeof(targets[0]) ||
         target != targets[state->calls] || site != sites[state->calls] ||
         frame_size != 3u) {
@@ -599,7 +611,7 @@ static uint8_t EnabledActionChild(void *context, Lufia2CpuState *cpu,
     return 1u;
 }
 
-static int RunEnabledActorActionCase(void) {
+static int RunEnabledActorActionCase(uint8_t actor) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -611,7 +623,9 @@ static int RunEnabledActorActionCase(void) {
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
     Write(&bus, 0x970a5bu, 0u);
-    Write(&bus, 0x7ff44eu, 0x20u); /* source special-actor bypass */
+    Write(&bus, 0x7ff44eu, actor);
+    Write16(&bus, 0x970a70u, 0x3000u); /* enemy index 6 target record */
+    Write(&bus, 0x97300fu, 0u);
     Write(&bus, 0x971262u, 0x72u);
     Write(&bus, 0x9711ddu, 0xffu);
 
@@ -619,6 +633,7 @@ static int RunEnabledActorActionCase(void) {
         &memory, &cpu, EnabledActionChild, &state);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x81b089u && state.calls == 5u && state.order_ok &&
+        state.target_record_calls == (actor == 0x20u ? 0u : 1u) &&
         state.presentation_phase == 4u && state.presentation_sprites == 30u &&
         state.presentation_frames == 30u && state.presentation_messages == 1u &&
         Read(&bus, 0x971266u) == 1u &&
@@ -1092,7 +1107,8 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    checks += (unsigned)RunEnabledActorActionCase();
+    checks += (unsigned)RunEnabledActorActionCase(0x20u);
+    checks += (unsigned)RunEnabledActorActionCase(0x82u);
     checks += (unsigned)RunActorStatusMaskSweep();
     checks += (unsigned)RunActorAlternateSweep();
     checks += (unsigned)RunActorDisabledSweep();
@@ -1100,8 +1116,8 @@ int main(void) {
     checks += (unsigned)RunFinishActionPresentationCase(0u, 0u);
     checks += (unsigned)RunFinishActionPresentationCase(1u, 0u);
     checks += (unsigned)RunFinishActionPresentationCase(1u, 1u);
-    if (checks != 20u) {
-        fprintf(stderr, "battle script route cases: %u/20 passed\n", checks);
+    if (checks != 21u) {
+        fprintf(stderr, "battle script route cases: %u/21 passed\n", checks);
         return 1;
     }
     printf("battle script route checks: %u passed, including status, alternate, and disabled-byte sweeps\n", checks);

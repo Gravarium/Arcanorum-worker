@@ -1,3 +1,7 @@
+## 2027-01-02 — Compose eligible ordinary actor into presentation
+
+The enabled `$81:B057` case now runs both actor `$20` (special bypass) and ordinary enemy actor `$82`. For `$82`, actual `$81:B2B5` resolves a synthetic pointer-table row to record `$3000`, status `$00` passes, and the five ordered services lead into actual `$81:B08A` and its `$72` presentation route. Focused warnings-as-errors passes twenty-one route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. The pointer row, record, effect ID, and services remain synthetic.
+
 ## 2027-01-02 — Use actual target-record resolver in status sweeps
 
 Replaced the controlled index return in the `$81:B057` status/alternate sweeps with actual `Lufia2BattleTargetRecord` (`$81:B2B5`). A synthetic bank-$97 target-pointer entry resolves enemy actor `$82` to record offset `$3000`; the source routine computes index 6 and the actor status reads from `$97:300F`. The sweeps retain all 256 status bytes and all 256 alternate bytes. Focused warnings-as-errors passes twenty groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Pointer/record contents remain synthetic.
