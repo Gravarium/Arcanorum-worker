@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_status_recovery_miss_test.c` for the actual `Lufia2BattleRecoverStatuses` path with one live actor carrying status bit `$20`. Its bound-7 random child returns synthetic value 5 (the cure branch requires equality with 4); the test confirms no status clear, no message services, one slot lookup/one random call, and continuation through all remaining empty actor masks with balanced state. Focused strict C11 and configured runtime/GL build pass; full aggregate passes 303 direct + 13 dedicated + 1 resource smoke = 317 C programs. Cure-success presentation and authored recovery data remain open.
+
+## Current continuation — 2027-01-02
+
 Added `battle_timed_status_expiry_step_test.c` for actual `Lufia2BattleTickStatusMessage`. With synthetic active actor/effect records, timer 2 decrements to 1 and preserves timed status `$80` with no presentation calls; timer 1 decrements to zero, clears `$80`, and invokes the name, expiration-phrase, and message service boundaries in order. The test checks return PC, timer/status bytes, child order/count, stack, banks, and widths. Focused strict C11 and configured runtime/GL build pass; full aggregate passes 302 direct + 13 dedicated + 1 resource smoke = 316 C programs. Actual UI services and authored effect record contents remain unverified.
 
 ## Current continuation — 2027-01-02

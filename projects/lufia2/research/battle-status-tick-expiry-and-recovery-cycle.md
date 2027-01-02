@@ -39,6 +39,12 @@ The expiry scan uses the same five non-enemy and six enemy slot masks and skips 
 
 This path only establishes the timer field and flag operation. It does not identify which authored effect uses the timer, the original timer values, or whether every action that sets bit `$80` initializes that record.
 
+## Active recovery miss path
+
+Added `tools/battle_status_recovery_miss_test.c` for one live ally carrying status bit `$20`. The actual recovery scan selects that actor, performs the status-record and actor-slot lookups, calls the bound-7 random child once, and receives synthetic result 5. Since the source cures only on equality with 4, bit `$20` remains set; the returned accumulator value 5 also fails the later `$10/$08` `BIT` tests, so those two rolls are skipped. The scan then visits the remaining empty slots and returns normally. The test verifies 24 child calls total, the one cure-slot lookup and one random call, unchanged actor status, return PC, and caller state.
+
+The random child result is stubbed, and no cure-success path or recovery message presentation is run. This confirms the reconstruction's branch/register flow only; it does not establish a real RNG outcome, authored status frequencies, or game behavior.
+
 ## Timed-status tick/expiry step execution
 
 Added `tools/battle_timed_status_expiry_step_test.c` for the actual `Lufia2BattleTickStatusMessage` routine with a synthetic selected actor and effect record. The test covers timer `2→1`, which preserves actor bit `$80` and returns without presentation calls, and timer `1→0`, which clears bit `$80` and calls the status-name, expiry-phrase, and message boundaries in order. Both cases verify the timer byte, actor status, exact call sites/frames, final return PC, and caller stack/bank/width state.
