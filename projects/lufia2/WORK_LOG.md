@@ -1,3 +1,7 @@
+## 2027-01-02 — Compose a successful ordinary shop purchase
+
+Added `tools/shop_purchase_flow_test.c`. Actual `$82:E02C` buy, `$82:9855` balance check, `$82:E140` receive wrapper, and `$82:983D` gold debit execute in order. A synthetic purchase forwards quantity 3 to the controlled inventory-add endpoint, reduces gold 500→380, and restores the caller stack. Strict-warning focused compile/run passes. Inventory-add internals, authored data and runtime presentation remain outside this fixture.
+
 ## 2027-01-02 — Join shop payment check and debit helpers
 
 Added `tools/shop_gold_payment_test.c` to compose actual `$82:9855` and `$82:983D`. Four synthetic cases cover affordable and exact payments, low-word borrow across the 24-bit balance, and rejection without debit when the price exceeds gold. Focused C11 warnings-as-errors passes. Full aggregate passes 313 direct + 13 dedicated + 1 resource smoke = 327 C programs; Linux-GL build succeeds. This establishes helper behavior; purchase inventory commit and authored data remain untested.

@@ -32,6 +32,10 @@ The normal add/spend cases also check the caller's carry flag, stack, banks and 
 
 `tools/shop_gold_payment_test.c` runs actual `$82:9855` (`Lufia2MenuCheckSelectionGold`) and, only when its carry indicates sufficient funds, actual `$82:983D` (`Lufia2MenuSpendSelectionGold`). Four synthetic cases verify a 500−499 payment, exact-balance payment, a low-word borrow from the 24-bit high byte, and a 500-versus-501 rejection that leaves gold untouched. This verifies the check-before-debit contract in the helper pair. It does not show that every caller reaches payment exactly once, nor does it test purchase inventory insertion or retail prices.
 
+## Successful shop purchase source composition
+
+`tools/shop_purchase_flow_test.c` runs actual `$82:E02C` (`Lufia2MenuShopBuyItem`), actual `$82:9855` affordability check, actual `$82:E140` item-receive wrapper, and actual `$82:983D` payment helper in one synthetic ordinary-purchase case. It verifies the source call order check → menu service → receive wrapper → debit → follow-up, quantity 3 at the controlled `$82:FAA0` inventory-add endpoint, a 500 balance reduced by a 120 price, and caller stack restoration. The nested `$82:FB1F` classifier and rendering/menu services are controlled. It does not validate item record data, inventory insertion implementation, sell/exchange paths, authored prices, or a ROM runtime.
+
 ## Limits
 
 These tests establish the arithmetic of the four helper paths under documented CPU contexts. They do not establish which authored game events call the staged helpers, what users see in the menus, or whether any original data reaches the boundary cases.

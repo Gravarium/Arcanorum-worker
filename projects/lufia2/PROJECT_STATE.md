@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A successful ordinary shop purchase now composes actual `$82:E02C` buy, `$82:9855` check, `$82:E140` receive wrapper, and `$82:983D` gold debit. The synthetic test checks child order, quantity forwarding to the controlled add-item endpoint, gold 500→380, and stack restoration. Retail item records, actual inventory insertion service, exchange mode, and runtime UI remain open.
+
+## Current continuation — 2027-01-02
+
 A four-case shop payment harness composes actual `$82:9855` check and `$82:983D` debit helpers. Affordable, exact, 24-bit borrow, and unaffordable cases pass under strict warnings. This establishes helper arithmetic only; caller reachability, purchase inventory commit, and authored prices remain open.
 
 ## Current continuation — 2027-01-02
