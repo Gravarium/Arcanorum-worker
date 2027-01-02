@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Revalidated the documented workspace state: the strict-warning C aggregate passes 320 direct harnesses + 13 dedicated runners + 1 resource smoke (334 C programs total); Python unittest discovery passes 51 tests; and `cmake --build build/audit-linux-runtime-gl --parallel 3` succeeds. The clean-configure limitation and lack of an original ROM remain unchanged; these checks do not prove retail-ROM behavior or a complete 1:1 port.
+
+## Current continuation — 2027-01-02
+
 Added a strict-warning harness for actual `$82:D7BE` mode-3 purchase stock preparation. Actual `$82:E709` selects the item from the list and `$82:FC7D` reads the stock nibble. Four synthetic cases verify empty stock (quantity 0/message Y `$10`), one stock unit, and stock 7 clamped to limits 4 and 1 by listed/equipped counts. `$82:DA13` and UI service children remain controlled. Focused test passes; aggregate passes 320 direct + 13 dedicated + 1 resource smoke (334 C programs), and Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

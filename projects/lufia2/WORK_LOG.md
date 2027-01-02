@@ -4341,3 +4341,7 @@ Extended `shop_sale_flow_test.c` through an actual `$82:E02C` buy from the stock
 ## 2027-01-02 — Test mode-3 purchase quantity preparation
 
 Added `shop_purchase_preparation_stock_test.c` for actual `$82:D7BE`, `$82:E709`, and `$82:FC7D`. It checks empty-stock quantity/message routing, one-unit stock, and minimum selection across stock/listed/equipped limits (limits 4 and 1). The `$82:DA13` count provider and presentation calls are controlled. Focused strict-warning test passes; full aggregate passes 320 direct + 13 dedicated + 1 resource smoke (334 C programs), and Linux-GL build succeeds.
+
+## 2027-01-02 — Revalidate the archive checks
+
+Reran the strict-warning synthetic C aggregate: 320 direct harnesses, 13 dedicated runners, and 1 resource-codec smoke program passed (334 programs total). Python unittest discovery passed all 51 tests. The cached `build/audit-linux-runtime-gl` build also completed successfully. A first build attempt used the obsolete path `build/audit-linux-runtime` and failed because that directory does not exist; rerunning the documented `-runtime-gl` build succeeded. These checks use source and synthetic fixtures, not a verified original ROM or gameplay session.
