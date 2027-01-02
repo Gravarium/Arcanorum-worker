@@ -4415,3 +4415,7 @@ Added `--verify-reference` to `tools/rom_map_event_index.py`. It normalizes an o
 ## 2027-01-02 — Fail closed during table extraction
 
 Hardened the ROM map/event CLI: a nonmatching image now returns exit 1 with identity JSON and no map rows by default. `--allow-unmatched-reference` is the explicit diagnostic-only override; the hash-only `--verify-reference` and override are mutually exclusive. Added two subprocess tests proving both behaviors and corrected the earlier build-artifact reproduction command to include the override. Full Python discovery passes 55 tests. No retail ROM is present.
+
+## Current continuation — 2027-01-02
+
+Added `tools/text_flag_branch_exhaustive_test.c`. It invokes the actual `TextOpGotoIfFlag` handler over all 256 flag-byte values, each set and clear (512 cases), checking index/mask selection, relative branch behavior, bank preservation, CPU width state, and stack balance. The test notes the handler boundary: script pointer publication is performed by the enclosing VM loop and is not asserted here. Focused test passes; complete strict-warning C aggregate passes 327 direct + 13 dedicated + 1 resource smoke (341 total). Updated current README and coverage counts. Exact retail-ROM authored flags and runtime quest paths remain unverified.

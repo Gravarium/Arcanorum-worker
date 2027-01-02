@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/text_flag_branch_exhaustive_test.c`, which executes the actual text `GOTO_IF_FLAG` opcode handler for every flag byte (0–255), both set and clear: 512 cases verify the mask/index calculation, branch/no-branch behavior, bank, CPU width state, and stack balance. Focused test and complete C aggregate pass: 327 direct + 13 dedicated + 1 resource smoke (341 programs). Python discovery passes 55 tests. These are source-level synthetic checks; the exact retail ROM is still unavailable, so authored flag assignments and runtime quest paths remain unverified.
+
+## Current continuation — 2027-01-02
+
 The map/event CLI now blocks table extraction on reference mismatch by default. Its diagnostics override must be explicit, and the CLI tests verify that no map rows are emitted by the default mismatch path. Full Python discovery now passes 55 tests; the generated code-only image remains rejected.
 
 ## Current continuation — 2027-01-02
