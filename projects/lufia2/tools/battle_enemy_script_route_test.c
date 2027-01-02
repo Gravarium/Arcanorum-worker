@@ -10,7 +10,9 @@ enum { BUS_SIZE = 1 << 24, ACTOR_MARKER = 0x7ff44eu,
 typedef struct Bus { uint8_t *bytes; } Bus;
 typedef struct ChildState { const Lufia2Memory *memory; unsigned target_lookups;
                             unsigned character_lookups; unsigned vm_calls;
-                            uint16_t vm_pointer; uint8_t vm_bank; } ChildState;
+                            uint16_t vm_pointer; uint16_t vm_action_code;
+                            uint16_t vm_action_argument; uint16_t vm_cursor;
+                            uint8_t vm_bank; uint8_t execute_vm; } ChildState;
 
 static uint32_t CanonicalAddress(uint32_t address) {
     const uint8_t bank = (uint8_t)(address >> 16);
@@ -61,6 +63,15 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         ++state->vm_calls;
         state->vm_pointer = Read16((Bus *)state->memory->context, 0x00bbu);
         state->vm_bank = Read(state->memory->context, 0x00bdu);
+        if (state->execute_vm) {
+            const Lufia2ExecutionResult script = Lufia2BattleScript(
+                state->memory, cpu);
+            if (script.flow != LUFIA2_EXECUTION_RETURNED ||
+                script.pc != 0x85b482u) return 0u;
+            state->vm_action_code = Read16(state->memory->context, 0x7ff454u);
+            state->vm_action_argument = Read16(state->memory->context, 0x7ff456u);
+            state->vm_cursor = Read16(state->memory->context, 0x0000bbu);
+        }
         SimulateRtlFrame(state->memory, cpu);
     } else {
         return 0u;
@@ -69,12 +80,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
 }
 
 static int RunCase(uint16_t script_offset, uint16_t expected_pointer,
-                   uint8_t expected_bank, unsigned expected_character_lookups) {
+                   uint8_t expected_bank, unsigned expected_character_lookups,
+                   uint8_t execute_vm) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {.memory = &memory, .execute_vm = execute_vm};
 
     cpu.program_bank = 0x81u;
     cpu.data_bank = 0x7eu;
@@ -88,6 +100,14 @@ static int RunCase(uint16_t script_offset, uint16_t expected_pointer,
     Write16(&bus, BATTLER_RECORD + 0x4au, script_offset);
     Write(&bus, BATTLER_RECORD + 0x50u, CHARACTER_ID);
     Write16(&bus, CHARACTER_TABLE + 2u * CHARACTER_ID, 0x2000u);
+    if (execute_vm) {
+        Write16(&bus, 0x85b483u, 0xb473u); /* opcode $00 end */
+        Write16(&bus, 0x85b4d3u, 0xba64u); /* opcode $28 sets request 1/0 */
+        Write(&bus, 0x96eb27u, 0x28u);
+        Write(&bus, 0x96eb28u, 0x00u);
+        Write16(&bus, 0x7ff454u, 0xa5a5u);
+        Write16(&bus, 0x7ff456u, 0xbbbbu);
+    }
 
     const Lufia2ExecutionResult result =
         Lufia2BattleRunBattlerScript(&memory, &cpu, Child, &child);
@@ -95,6 +115,9 @@ static int RunCase(uint16_t script_offset, uint16_t expected_pointer,
         result.pc == 0x81b1f6u && child.target_lookups == 1u &&
         child.character_lookups == expected_character_lookups && child.vm_calls == 1u &&
         child.vm_pointer == expected_pointer && child.vm_bank == expected_bank &&
+        (!execute_vm || (child.vm_action_code == 1u &&
+          child.vm_action_argument == 0u && child.vm_cursor == 0xeb29u &&
+          Read(&bus, 0x7e0a5bu) == 0u)) &&
         Read16(&bus, 0x7e0a42u) == (expected_character_lookups ? 0xa5c0u : 0u) &&
         Read(&bus, 0x7e0a44u) == expected_bank && cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x81u && cpu.data_bank == 0x7eu &&
@@ -116,7 +139,7 @@ static int RunConfiguredCase(uint16_t script_offset, uint16_t base,
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {.memory = &memory};
 
     cpu.program_bank = 0x81u;
     cpu.data_bank = 0x7eu;
@@ -152,7 +175,7 @@ static int RunRelativeScriptCase(uint16_t base, uint8_t bank, uint16_t offset,
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {.memory = &memory};
 
     cpu.program_bank = 0x81u;
     cpu.data_bank = 0x97u;
@@ -196,8 +219,9 @@ static int RunRelativeScriptCase(uint16_t base, uint8_t bank, uint16_t offset,
 
 int main(void) {
     unsigned checks = 0u;
-    checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u);
-    checks += (unsigned)RunCase(0u, 0xef20u, 0x85u, 0u);
+    checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 0u);
+    checks += (unsigned)RunCase(0u, 0xef20u, 0x85u, 0u, 0u);
+    checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 1u);
     checks += (unsigned)RunConfiguredCase(0x0102u, 0xa000u, 0x96u,
                                           0xa102u, 0x96u);
     checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
@@ -208,10 +232,10 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    if (checks != 7u) {
-        fprintf(stderr, "battle script route cases: %u/7 passed\n", checks);
+    if (checks != 8u) {
+        fprintf(stderr, "battle script route cases: %u/8 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed\n", checks);
+    printf("battle script route checks: %u passed, including enemy route into actual VM opcode $28 and END\n", checks);
     return 0;
 }

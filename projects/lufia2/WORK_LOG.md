@@ -4159,3 +4159,6 @@ Added `event_reader_word_test.c` for actual `$80:E8AD` word assembly composed wi
 ## 2027-01-02 — Test event pointer-window state
 
 Added `event_pointer_cursor_test.c` for actual event pointer set, rewind, and publish routines. It covers both pointer-window branches, base-bank `$FF` wrap, one-byte backward crossing at `$8000`, no-crossing at `$8001`, the M8-preserved high byte in A, and the saved pointer/bank pair. The strict-warning focused harness and full aggregate pass (309 direct + 13 dedicated + 1 resource smoke = 323 C programs). Inputs are synthetic.
+## 2027-01-02 — Join enemy script route to actual battle VM
+
+Extended `battle_enemy_script_route_test.c` to execute actual `$85:B452` from actual `$81:B1C9` through the relative-script adapter. One fixture supplies synthetic `$28,$00` bytes and table words; the real VM writes action code `$0001`/argument `$0000`, consumes END and returns at the expected cursor. Strict-warning focused compile/run and full aggregate pass (309 direct + 13 dedicated + 1 resource smoke = 323 C programs). This proves plumbing for one synthetic script, not enemy action policy or authored data.

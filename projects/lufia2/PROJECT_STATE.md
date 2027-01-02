@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended `battle_enemy_script_route_test.c` with a synthetic action script routed from actual `$81:B1C9` through `$81:FAC9` into actual `$85:B452`. Script bytes `$28,$00` plus controlled dispatch words execute action-request opcode `$28` and END; the test verifies action code `$0001`, argument `$0000`, final cursor, VM return, and caller state. Focused warnings-as-errors and full aggregate pass; aggregate remains 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This tests one source route, not enemy AI policy or authored script data.
+
+## Current continuation — 2027-01-02
+
 Added `tools/event_pointer_cursor_test.c` for actual pointer set (`$80:E8F4`), byte rewind (`$80:E8D0`), and pointer publication (`$80:E8E2`). It verifies the `$8000` sign/window split, base-bank increment wrap, the M8-preserved high A byte, backward crossing from `$8000`, and saved pointer/bank writes. Focused warnings-as-errors passes; the full strict-warning aggregate now passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs.
 
 ## Current continuation — 2027-01-02
