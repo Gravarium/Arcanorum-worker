@@ -61,3 +61,8 @@ Andere Eventcondition-Familien prüfen konkrete Leaderpositionen, Zellattribute/
 ## Nächster Schritt
 
 Das Schema lässt sich nun für einen einzelnen Datensatzbereich prüfen, sobald die ROM lokal vorliegt: Eventbasis finden, Records bis $FF dekodieren, Zieloffsets auflösen und anschließend map-/object-trigger IDs gegen diese Listenziele abbilden. Ohne diese Bytes bleibt die Analyse eine belegte Strukturrekonstruktion, keine vollständige Storyeventliste.
+
+
+## Composed source route from map ID to a point-started script slot
+
+The map-event initialization harness now composes the map-ID table selection with point-record lookup and event-list resolution. Its synthetic map 2 produces base `$92:9234`; point selector 2 plus the matching `$92` event-list entry resolves to script `$92:9434`. See [the trigger-to-slot report](field-trigger-to-event-slot-path.md). This verifies source composition only: the row and script data are fixtures, and no authored map/list contents are present for a retail-data join.

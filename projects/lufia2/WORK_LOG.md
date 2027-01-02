@@ -1,3 +1,7 @@
+## 2027-01-02 — Compose map event base through point trigger
+
+Extended `field_map_event_initialization_test.c` with a fourth actual-source composition: map ID 2 indexes the 3-byte event-base table at `$8F:8006`, map initialization sets `$92:9234`, a synthetic point record at `(5,6)` yields selector 2, and the keyed event list stages script `$92:9434` in slot 0. The case checks timer, pointer, coordinates, selector/bits, bank and stack. Focused strict-warning compile/run passes all four cases. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Map/list/script bytes remain synthetic; the event body and retail authored records are not exercised.
+
 ## 2027-01-02 — Exhaust field pending-event gate bytes
 
 Expanded `field_pending_event_gate_test.c` from seven examples to 1,287 source-execution cases: five full 0..255 sweeps over actor-state, control flags, field flags, trigger state and pending ID, plus the original combined examples. The sweeps verify the `$40` required / `$80` rejected actor gate; control `$04` bypass of `$38` and trigger `$08`; field bit `$02` and zero pending-ID rejection; and `$40` clearing on acceptance. Focused strict-warning compile/run passes all 1,287 cases. The full strict-warning aggregate passes 309 direct harnesses + 13 dedicated harnesses + 1 resource smoke (323 C programs total), and the Linux-GL build succeeds. Inputs remain synthetic; the continuation child and authored map data are not included.

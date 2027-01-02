@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A new composed map-event case runs actual map initialization, point-record search, and event start together: synthetic map 2 resolves event base `$92:9234`; matching point `(5,6)` selects event-list selector 2 and installs `$92:9434` in slot 0. The focused strict-warning harness passes four cases. Full aggregate/build recheck pending; authored map/list bytes and the script body remain unknown.
+
+## Current continuation — 2027-01-02
+
 The pending-event gate now has 1,287 actual-source checks, including full 256-byte domains for actor-state, control flags, field flags, trigger state and pending ID. The documented control `$04` bypass, all independent rejects, and accepted-path `$40` clear pass. Focused strict-warning compile/run passed; the full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Fixtures are synthetic, and the post-gate event child plus authored map data remain unverified.
 
 ## Current continuation — 2027-01-02
