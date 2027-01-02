@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Direct actual `$81:B057` now sweeps all 256 actor-status bytes with a synthetic actor `$82` and target-record offset. Mask `$2C` suppresses the five setup/message/presentation calls; all other status values take them in order. CPU/stack context is checked per byte. Focused harness passes eighteen route groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Actual `$81:B057` now has a direct non-special actor `$82` status `$20` fixture. It runs the target-record lookup child, then returns at `$81:B089` before setup/message/presentation calls. Record resolver and values are synthetic. Focused route harness passes eighteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

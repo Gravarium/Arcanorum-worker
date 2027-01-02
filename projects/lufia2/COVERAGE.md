@@ -461,4 +461,4 @@ Event pointer cursor: `tools/event_pointer_cursor_test.c` covers actual set-poin
 
 ## RunActorAction status guard
 
-The actual `$81:B057` handler also has a direct `$82` actor / status `$20` fixture. It runs one controlled target-record lookup and confirms the status branch returns at `$81:B089` before setup, message, or presentation calls. Actor record pointer and status bytes are synthetic; this does not establish retail actor data or authored reachability.
+The actual `$81:B057` handler has a direct `$82` actor sweep over all 256 status bytes. It runs one controlled target-record lookup per byte and confirms mask `$2C` returns at `$81:B089` before setup, message, or presentation calls, while all other values take five ordered services. Target-record resolution and actor/status bytes are synthetic; this does not establish retail actor data or authored reachability.

@@ -1,3 +1,7 @@
+## 2027-01-02 — Sweep RunActorAction status byte
+
+Expanded the direct `$81:B057` status check to all 256 byte values. The actual handler calls one controlled target-record resolver; values intersecting mask `$2C` return before setup/message/presentation, and every other value makes the five ordered calls. All cases preserve caller stack, bank, width, decimal, and direct-page state. Focused warnings-as-errors passes eighteen route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Record pointers, status values, and child services are synthetic.
+
 ## 2027-01-02 — Verify RunActorAction status skip
 
 Added a direct actual `$81:B057` case with non-special actor `$82`, target-record offset `$3000`, and status `$20`. The actual routine resolves the record and exits at `$81:B089` before setup/message/presentation calls. Target-record resolution is a controlled child, while actor/status bytes are synthetic. Focused warnings-as-errors passes eighteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
