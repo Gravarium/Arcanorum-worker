@@ -1,0 +1,140 @@
+#include "core/cpu_internal.h"
+#include "lufia2/field.h"
+#include "system/dp_scratch.h"
+#include "system/wram.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { BUS_SIZE = 1 << 24, ACTOR_SLOT = 8u, VARIANT = 0x1260u };
+
+typedef struct Bus {
+    uint8_t *bytes;
+    const Lufia2Memory *memory;
+    unsigned calls;
+    uint8_t failed;
+} Bus;
+
+static uint32_t Canonical(uint32_t address) {
+    const uint8_t bank = (uint8_t)(address >> 16u);
+    const uint16_t offset = (uint16_t)address;
+    if ((bank < 0x40u || (bank >= 0x80u && bank <= 0xbfu)) && offset < 0x2000u)
+        return 0x7e0000u | offset;
+    return address & 0x00ffffffu;
+}
+
+static uint8_t Read(void *context, uint32_t address) {
+    return ((Bus *)context)->bytes[Canonical(address)];
+}
+
+static void Write(void *context, uint32_t address, uint8_t value) {
+    ((Bus *)context)->bytes[Canonical(address)] = value;
+}
+
+static void Put16(Bus *bus, uint32_t address, uint16_t value) {
+    Write(bus, address, (uint8_t)value);
+    Write(bus, address + 1u, (uint8_t)(value >> 8u));
+}
+
+static uint8_t VariantLookup(void *context, Lufia2CpuState *cpu,
+                             uint32_t target, uint32_t site, uint8_t frame_size) {
+    Bus *bus = context;
+    if (target != 0x80bf92u || site != 0x80c1e6u || frame_size != 3u ||
+        cpu->accumulator != 0x23u) {
+        bus->failed = 1u;
+        return 0u;
+    }
+    cpu->carry = 0u;
+    SimulateRtlFrame(bus->memory, cpu);
+    return 1u;
+}
+
+static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
+                     uint32_t site, uint8_t frame_size) {
+    Bus *bus = context;
+    static const uint32_t targets[] = {
+        0x83ab4fu, 0x80bfe7u, 0x80ad39u, 0x83bb76u, 0x80c1dfu
+    };
+    static const uint32_t sites[] = {
+        0x83bb10u, 0x83bb1fu, 0x83bb65u, 0x83bb69u, 0x83bb6du
+    };
+    if (bus->calls >= 5u || target != targets[bus->calls] ||
+        site != sites[bus->calls] ||
+        frame_size != (bus->calls == 3u ? 2u : 3u)) {
+        bus->failed = 1u;
+        return 0u;
+    }
+    ++bus->calls;
+    if (target == 0x80bfe7u)
+        Put16(bus, 0x7e0000u | WRAM_UNK_7E09B7, 0x1234u);
+    if (target == 0x83bb76u) {
+        SimulateRtsFrame(bus->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x80c1dfu) {
+        cpu->program_bank = 0x80u;
+        const Lufia2ExecutionResult nested = Lufia2FieldSelectInteractionVariant(
+            bus->memory, cpu, VariantLookup, bus);
+        if (nested.flow != LUFIA2_EXECUTION_RETURNED || nested.pc != 0x80c1fcu) {
+            bus->failed = 1u;
+            return 0u;
+        }
+    }
+    SimulateRtlFrame(bus->memory, cpu);
+    cpu->program_bank = (uint8_t)(site >> 16u);
+    return 1u;
+}
+
+int main(void) {
+    Bus bus = {0};
+    bus.bytes = calloc(BUS_SIZE, 1u);
+    if (!bus.bytes) return 2;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    bus.memory = &memory;
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.x = ACTOR_SLOT;
+    Write(&bus, 0x7e0000u | (WRAM_ACTOR_ID + ACTOR_SLOT), 0x23u);
+    Write(&bus, 0x7e0000u | (WRAM_ACTOR_TILE_X + ACTOR_SLOT), 6u);
+    Write(&bus, 0x7e0000u | (WRAM_ACTOR_TILE_Y + ACTOR_SLOT), 5u);
+    Write(&bus, 0x7e0000u | (WRAM_ACTOR_TILE_X), 5u);
+    Write(&bus, 0x7e0000u | (WRAM_ACTOR_TILE_Y), 5u);
+    Write(&bus, 0x7e0000u | (WRAM_UNK_7E1291 + ACTOR_SLOT), 0xa0u);
+    Write(&bus, DP_ACTOR_SLOT, ACTOR_SLOT);
+
+    const Lufia2ExecutionResult result = Lufia2FieldTryActorInteraction(
+        &memory, &cpu, Child, &bus);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x83bb72u && !cpu.carry && bus.calls == 5u && !bus.failed &&
+        Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_ACTOR_ID) == 0x23u &&
+        Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_FACING_ACTOR_ID) == 0x23u &&
+        Read(&bus, 0x7e0000u | (WRAM_ACTOR_STATE + ACTOR_SLOT)) == 1u &&
+        Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)) == 2u &&
+        Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)) == 2u &&
+        Read(&bus, 0x7e0000u | VARIANT) == 0x4au &&
+        cpu.program_bank == 0x83u && cpu.data_bank == 0x7eu &&
+        cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
+        !cpu.index_is_8_bit && !cpu.direct_page && !cpu.decimal;
+    if (!ok) {
+        fprintf(stderr, "field actor interaction success: flow=%u pc=$%06X carry=%u calls=%u failed=%u IDs=$%02X/$%02X state=$%02X facing=$%02X/$%02X variant=$%02X PB=$%02X DB=$%02X S=$%04X\n",
+                result.flow, result.pc, cpu.carry, bus.calls, bus.failed,
+                Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_ACTOR_ID),
+                Read(&bus, 0x7e0000u | WRAM_FIELD_INTERACTION_FACING_ACTOR_ID),
+                Read(&bus, 0x7e0000u | (WRAM_ACTOR_STATE + ACTOR_SLOT)),
+                Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)),
+                Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)),
+                Read(&bus, 0x7e0000u | VARIANT), cpu.program_bank,
+                cpu.data_bank, cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+    puts("field actor interaction success: one composed source case passed (Scene lookup, claim, facing, and variant selection)");
+    free(bus.bytes);
+    return 0;
+}

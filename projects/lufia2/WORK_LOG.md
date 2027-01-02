@@ -4357,3 +4357,6 @@ Added `field_actor_interaction_reject_test.c` to execute actual `$83:BB08` throu
 ## 2027-01-02 — Test interaction variant selection
 
 Added `field_interaction_variant_test.c` for actual `$80:C1DF`. It checks `$FF` actor-ID skip, carry-set lookup preserving the previous variant, and all 256 `$7E:1291` bytes with carry clear, confirming the source calculation `(value >> 5) + $45` and output range `$45`–`$4C`. Focused strict-warning compile/run passes all 258 cases. The full aggregate passes 323 direct + 13 dedicated + 1 resource smoke (337 C programs). Authored actor IDs, Scene lookup results and downstream text behavior remain unverified.
+## 2027-01-02 — Compose successful NPC interaction selection
+
+Added `field_actor_interaction_success_test.c` to execute actual `$83:BB08` and nested actual `$80:C1DF`. One synthetic eligible actor passes the Scene gate, receives interaction-state bit 0, faces the leader, and selects variant `$4A` from `$1291=$A0`; ordered service handoffs, actor-ID state, carry, and PB/DBR/stack return are checked. Strict-warning focused run and full aggregate pass (324 direct + 13 dedicated + 1 resource smoke = 338 C programs). Scene/group-facing/text-control children are controlled; this does not establish authored NPC data, event launch, or visible dialogue.
