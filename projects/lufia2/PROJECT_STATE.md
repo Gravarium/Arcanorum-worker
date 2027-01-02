@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A new ten-case gold harness exercises the four actual public arithmetic helpers: normal add/spend and staged 24-bit add/subtract. It verifies carries/borrows, cap, insufficient-funds rollback, and staged overflow/underflow saturation. Focused warnings-as-errors passes; full aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and Linux-GL build succeeds. Inputs remain synthetic.
+
+## Current continuation — 2027-01-02
+
 Battle result handling now composes actual `$81:F085` receive and `$81:F0A2` inventory-add routines in two synthetic cases: an empty slot accepts/reports the packed reward; a full 96-slot inventory leaves the request pending and skips the item line. Item-record loader and all item/reward data remain synthetic. Focused strict-warning test passes; full aggregate passes 310 direct + 13 dedicated + 1 resource smoke = 324 C programs, and Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

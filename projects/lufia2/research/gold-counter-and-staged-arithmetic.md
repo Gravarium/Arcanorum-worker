@@ -1,0 +1,27 @@
+# Gold counter and staged arithmetic
+
+## Source paths
+
+`system/gold.c` exposes four source routines with different input contracts:
+
+- `$80:BF12` / `Lufia2GoldAdd`: adds the 16-bit accumulator value to the 24-bit player total at `$7E:0A8A` and caps the result at `$98967F` (9,999,999).
+- `$80:BF43` / `Lufia2GoldSpend`: subtracts the 16-bit accumulator value. A borrow from the low word uses the high byte; if the full balance is insufficient, the routine restores the original balance.
+- `$81:F577` / `Lufia2GoldAddStagedAmount`: adds the 24-bit amount at `$7E:09F2`; 24-bit overflow saturates the player total at `$FFFFFF`.
+- `$81:F59B` / `Lufia2GoldSubtractStagedAmount`: subtracts the 24-bit staged amount and saturates an underflow at zero.
+
+The first pair is an A-register 16-bit interface; the staged pair reads a separate 24-bit WRAM amount. Their cap behavior is therefore not interchangeable. This source report does not assign a UI/shop meaning to the staged interface; the only current linked caller context is recorded separately in the main-menu-selection report.
+
+## Synthetic source harness
+
+`tools/gold_arithmetic_test.c` calls the four actual routines in ten cases:
+
+- normal add carries from the low word, reaches the exact 9,999,999 cap, and clamps above it;
+- normal spend borrows from the high byte, spends an exact balance, and preserves an insufficient balance;
+- staged add handles an ordinary 24-bit amount and saturates overflow at `$FFFFFF`;
+- staged subtraction handles an ordinary amount and saturates underflow at zero.
+
+The normal add/spend cases also check the caller's carry flag, stack, banks and return address. All values are synthetic; no save or ROM gold values are claimed.
+
+## Limits
+
+These tests establish the arithmetic of the four helper paths under documented CPU contexts. They do not establish which authored game events call the staged helpers, what users see in the menus, or whether any original data reaches the boundary cases.

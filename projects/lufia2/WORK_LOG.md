@@ -1,3 +1,7 @@
+## 2027-01-02 — Test gold counter arithmetic
+
+Added `gold_arithmetic_test.c` with ten direct actual-source cases for `$80:BF12`, `$80:BF43`, `$81:F577`, and `$81:F59B`. It checks low-word carry/high-byte borrow, the normal 9,999,999 cap, ordinary and insufficient 16-bit spends, staged 24-bit addition saturation at `$FFFFFF`, and staged subtraction saturation at zero. The first strict-warning compile exposed that the fixture wrote bank-0 addresses while DBR was `$7E`; correcting the fixture to use the mirrored WRAM bank made all ten cases pass. The full strict-warning aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and the Linux-GL build succeeds. Values remain synthetic; staged caller labels and retail boundary reachability are not claimed.
+
 ## 2027-01-02 — Compose battle item result through inventory receive
 
 Extended `battle_capsule_reward_loop_test.c` with actual `Lufia2InventoryReceive` and `Lufia2InventoryAdd` calls nested under the actual `Lufia2BattleResults` item-reward child. A synthetic `$0205` reward is inserted and reported with an empty inventory; with 96 occupied synthetic slots it remains in `$0A06` and the item-result line is skipped. The `$81:F1C5` record loader remains a controlled child. Focused warnings-as-errors compile/run and the full strict-warning aggregate pass (310 direct + 13 dedicated + 1 resource smoke = 324 C programs); Linux-GL build succeeds. Authored reward and item records remain unavailable.
