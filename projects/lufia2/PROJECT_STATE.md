@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/field_actor_probe_test.c` for actual `$83:BAC2` actor-slot selection. Eight synthetic cases verify the scan bounds (slot 8 through 39), busy-state filtering, exact X/Y match, wide-actor right-edge match, narrow-width rejection, and no-match result. Focused warnings-as-errors passes; aggregate passes 321 direct + 13 dedicated + 1 resource smoke (335 C programs); Python inventory tests pass 51/51; cached Linux-GL runtime build succeeds. Scene tables, direction dispatch, dialog start/rendering, and authored actor rows remain ROM-unverified.
+
+## Current continuation — 2027-01-02
+
 Revalidated the documented workspace state: the strict-warning C aggregate passes 320 direct harnesses + 13 dedicated runners + 1 resource smoke (334 C programs total); Python unittest discovery passes 51 tests; and `cmake --build build/audit-linux-runtime-gl --parallel 3` succeeds. The clean-configure limitation and lack of an original ROM remain unchanged; these checks do not prove retail-ROM behavior or a complete 1:1 port.
 
 ## Current continuation — 2027-01-02

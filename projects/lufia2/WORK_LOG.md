@@ -4345,3 +4345,7 @@ Added `shop_purchase_preparation_stock_test.c` for actual `$82:D7BE`, `$82:E709`
 ## 2027-01-02 — Revalidate the archive checks
 
 Reran the strict-warning synthetic C aggregate: 320 direct harnesses, 13 dedicated runners, and 1 resource-codec smoke program passed (334 programs total). Python unittest discovery passed all 51 tests. The cached `build/audit-linux-runtime-gl` build also completed successfully. A first build attempt used the obsolete path `build/audit-linux-runtime` and failed because that directory does not exist; rerunning the documented `-runtime-gl` build succeeded. These checks use source and synthetic fixtures, not a verified original ROM or gameplay session.
+
+## 2027-01-02 — Test field actor probe selection
+
+Added `field_actor_probe_test.c` and executed actual `$83:BAC2` with eight synthetic actor layouts. The cases check slot 8–39 scan coverage, state bit `$04` skip, equal X/Y matching, the `actor X + 1` edge only at per-slot `$7F:E216 >= 2`, width and row misses, and CPU/carry/scratch return state. Focused strict-warning compile/run passes. Full aggregate passes 321 direct + 13 dedicated + 1 resource smoke (335 C programs); Python discovery passes 51 tests and Linux-GL build succeeds. This does not cover `$83:BA06` directional table/attribute setup, `$83:BB08` Scene interaction, authored rows, or runtime dialog behavior.

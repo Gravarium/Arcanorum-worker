@@ -58,6 +58,8 @@ The controller's ordering has a concrete consequence: when `$83:BA06` returns a 
 
 **Unknown:** contents of `$83:BA54`, concrete map attribute bytes, exact semantics of actor-state bits `$04/$80/$01`, actor record IDs and corresponding Scene rows, whether the selected variant starts a script in every caller context, and whether a target produces dialogue, an item, or another interaction. No ROM/runtime validation was performed.
 
+`tools/field_actor_probe_test.c` now executes the actual `$83:BAC2` actor-slot scanner against eight synthetic layouts. It confirms scan slots 8 through 39, skips state bit `$04`, matches equal X/Y, allows actor-X-plus-one only when the per-slot `$7F:E216` width byte is at least 2, and rejects row or width mismatches. It verifies carry, selected X, scratch slot, and return CPU state. This covers the scanner predicate only: `$83:BA06` direction-table and map-attribute setup, `$83:BB08` interaction gating, Scene data, dialog rendering, and authored actor rows remain outside this harness and ROM-unverified.
+
 ## A/L object-reward fallback
 
 When the actor-target probe returns no actor, `TryPlayerInteraction` calls `$8E:C05F`. This reward check first requires field input-lock offset `$17AA` to be zero. It then invokes the shared point-record search at `$83:B851` with initial cursor X=`$26`, stride Y=`4`, and the current probe coordinates in DP `$8F/$91`. The finder walks `$7E:F000 + X` by four bytes, stops at record-leading `$FF`, and compares X/Y at record offsets `+1/+2`. This is a separate use of the shared search helper from event triggers, whose observed caller uses a three-byte stride; the record interpretation is therefore caller-dependent.
