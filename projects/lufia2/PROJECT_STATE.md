@@ -2318,7 +2318,7 @@ Extended that cross-check with a source-writer table for `$A7` cell-value captur
 
 ## Current continuation — 2027-01-02
 
-Re-ran the complete source-execution C aggregate from the current checkout: 333 direct harnesses, 13 dedicated runners, and one resource-codec smoke program passed (347 C programs total). Python unittest discovery passed all 62 tests. `cmake --build build/audit-linux-runtime-gl --parallel 3` completed successfully for the configured cached host build. These checks cover source fixtures and the configured build only; no retail ROM/runtime parity check was possible.
+Re-ran the complete source-execution C aggregate from the current checkout: 333 direct harnesses, 14 dedicated runners, and one resource-codec smoke program passed (348 C programs total). Python unittest discovery passed all 62 tests. `cmake --build build/audit-linux-runtime-gl --parallel 3` completed successfully for the configured cached host build. These checks cover source fixtures and the configured build only; no retail ROM/runtime parity check was possible.
 
 ## Current continuation — 2027-01-02
 
