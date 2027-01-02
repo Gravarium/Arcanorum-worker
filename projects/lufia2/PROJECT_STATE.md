@@ -2323,3 +2323,9 @@ Re-ran the complete source-execution C aggregate from the current checkout: 333 
 ## Current continuation — 2027-01-02
 
 Found and ran the pinned dependency's `tests/data_pack/check_sram.py` against actual extracted `common_rtl.c` SRAM path/writer functions. A temporary compiler wrapper supplied `_POSIX_C_SOURCE=200809L` so strict C11 exposes `fileno`. The test passes: it publishes two `RtlTryWriteSram` generations, injects a temporary-file open failure by creating a directory at `save.srm.tmp` and verifies current/backup contents are preserved, then checks normal `RtlWriteSram` success. It does not inject short writes, sync/close or rename failures, nor test failure of the Lufia desktop's active direct-write path. Updated persistence and coverage reports to narrow this open gap.
+
+## Current continuation — 2027-01-02
+
+Added `tools/host_sram_write_failure_test.c` and `tools/run_host_sram_write_failure_test.py`, wired into the synthetic harness aggregator. The runner extracts actual pinned `RtlWriteSram` and its path helpers. A nonempty `save.srm.bak` directory forces the backup rename to fail; the harness confirms the routine still overwrites `save.srm` with the new bytes and leaves the obstruction. The focused run passes. This confirms the direct function's source behavior under that temporary filesystem condition, not the complete desktop shutdown caller or short-write/close failures.
+
+Re-ran the complete synthetic C aggregate with the new dedicated runner integrated: 333 direct harnesses, 14 dedicated runners, and one resource-codec smoke program passed (348 total C programs). The new test was compiled and executed by the aggregate.

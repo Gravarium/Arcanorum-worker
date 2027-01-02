@@ -133,6 +133,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Save-file validation order harness](tools/save_file_validation_order_test.c)
 - [Save-file checksum validation harness](tools/save_file_checksum_validation_test.c)
 - [Save-file high-flags harness](tools/save_file_high_flags_test.c)
+- [Host SRAM backup-rename failure harness](tools/host_sram_write_failure_test.c) and [runner](tools/run_host_sram_write_failure_test.py)
 - [Boot reset system harness](tools/boot_reset_system_test.c)
 - [Boot SRAM mirror harness](tools/boot_sram_mirror_test.c)
 - [Boot NMI wait-step harness](tools/boot_nmi_wait_step_test.c)

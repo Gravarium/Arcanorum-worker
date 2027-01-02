@@ -61,6 +61,8 @@ def main() -> int:
          "run_actor_sprite_bridge_fallback_test.py"),
         ("actor_sprite_native_fallback_test.c",
          "run_actor_sprite_native_fallback_test.py"),
+        ("host_sram_write_failure_test.c",
+         "run_host_sram_write_failure_test.py"),
     ]
     dedicated_sources = {source for source, _runner in dedicated_runners}
     sources = [source for source in sorted((archive / "tools").glob("*_test.c"))
