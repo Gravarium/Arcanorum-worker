@@ -2212,3 +2212,7 @@ Integrated actual `$85:CC69` party stat derivation and actual `$81:F87F` base-st
 ## Current continuation — 2027-01-02
 
 The composed save roundtrip now calls actual RNG scaling and seed-table initialization routines. The test bus implements the 65816 SNES multiply port behavior; the initial PRNG table is synthetic zero state. A saved seed initializes the actual generator for matching write/read byte streams. Focused warnings-as-errors passes; aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). No ROM-seeded or hardware-timed RNG comparison is claimed.
+
+## Current continuation — 2027-01-02
+
+A sentinel probe confirms bytes `$411..$434` of the `$0435` save payload remain unchanged through the actual outer packer, are included by the actual record checksum, and survive actual SRAM encrypt/decrypt. Their initialization and meaning remain unknown. Focused test passes; full aggregate rerun pending.

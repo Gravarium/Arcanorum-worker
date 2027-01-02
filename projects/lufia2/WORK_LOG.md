@@ -4494,3 +4494,7 @@ Replaced the remaining `$85:CC69` child stub with actual `Lufia2SaveDerivePartyS
 ## Current continuation — Use the original save RNG routines
 
 Replaced the synthetic random-value and seed-reset services with actual `Lufia2RandomScale` and `Lufia2SeedRandom` calls in the save/load roundtrip. The test bus models the SNES multiply registers; an initially zeroed random table supplies deterministic cold-start state, and the saved seed reproduces the writer stream during load. The focused strict-warning run passes with actual outer save, pack, checksum, RNG, decrypt, and field restore routines. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs). This validates deterministic source flow under the synthetic hardware model, not an authored game seed or real SNES timing.
+
+## Current continuation — Probe the 36-byte checksummed tail
+
+Seeded relative payload bytes `$411..$434` with a distinct marker before the actual outer save. The source packer leaves all 36 untouched; actual record checksum includes them, and actual SRAM write/read plus full payload comparison preserves them. Focused warnings-as-errors passes. This confirms the tested save path carries preexisting tail data through, while origin and semantics remain unresolved. Full aggregate passes: 329 direct + 13 dedicated + 1 resource smoke (343 C programs).

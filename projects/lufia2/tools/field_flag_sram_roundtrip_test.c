@@ -14,6 +14,9 @@ enum {
     FILE_BYTES = 0x0800u,
     FILE_INDEX = 2u,
     FILE_BASE = SRAM_BASE + FILE_INDEX * FILE_BYTES,
+    RECORD_DATA = 0x7e3bc8u,
+    RECORD_TAIL = 0x0411u,
+    RECORD_TAIL_BYTES = 36u,
     SAVE_BUFFER = 0x7e3800u,
     PAYLOAD_START = 4u,
     FLAG_SPAN = 0x22cu,
@@ -241,12 +244,18 @@ int main(void) {
     bus.bytes[0x7e05acu] = 0x42u;
     bus.bytes[0x7e05aau] = 0x24u;
     bus.bytes[0x700000u] = 0x0bu;
+    for (unsigned i = 0u; i < RECORD_TAIL_BYTES; ++i)
+        bus.bytes[RECORD_DATA + RECORD_TAIL + i] = (uint8_t)(i * 19u + 0x53u);
 
     Lufia2CpuState cpu;
     Trace trace = {.memory = &memory};
     InitCpu(&cpu, 0x80u, 0x7eu, FILE_INDEX);
     const Lufia2ExecutionResult write_result =
         Lufia2SaveGameFile(&memory, &cpu, OuterChild, NULL, &trace);
+    int opaque_tail_preserved = 1;
+    for (unsigned i = 0u; i < RECORD_TAIL_BYTES; ++i)
+        opaque_tail_preserved &= bus.bytes[RECORD_DATA + RECORD_TAIL + i] ==
+            (uint8_t)(i * 19u + 0x53u);
     memcpy(expected_field, &bus.bytes[SAVE_BUFFER + 0x12u], FLAG_SPAN);
     for (unsigned i = PAYLOAD_START; i < FILE_BYTES; ++i)
         expected_payload[i - PAYLOAD_START] = bus.bytes[SAVE_BUFFER + i];
@@ -254,6 +263,7 @@ int main(void) {
         write_result.pc == 0x8090e4u && !trace.malformed &&
         trace.capture_calls == 1u && trace.pack_calls == 1u &&
         trace.pack_record_calls == 9u &&
+        opaque_tail_preserved &&
         trace.seed_resets == 1u && trace.checksum_calls == 1u &&
         trace.random_calls == FILE_BYTES - PAYLOAD_START &&
         bus.bytes[FILE_BASE] == 0x0bu;
@@ -312,6 +322,6 @@ int main(void) {
     }
     free(bus.bytes);
     if (!ok) return 1;
-    puts("event-flag SRAM roundtrip: actual outer save, capture, pack, encrypt, decrypt and field restore preserve captured bytes (synthetic record providers and RNG)");
+    puts("event-flag SRAM roundtrip: actual save, record packers, RNG, SRAM transforms and field restore preserve payload (synthetic tables and MMIO model)");
     return 0;
 }
