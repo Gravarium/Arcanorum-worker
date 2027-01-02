@@ -7,7 +7,7 @@ The external map-logic docs and pinned local source align on several state regio
 | Address/range | External map-logic docs | Local source | Finding |
 |---|---|---|---|
 | `$7F:D100–D113` | 160 `logicFlags` (flags `$00..$9F`) | `EVENT_SCRIPT_FLAGS` base `$7F:D100` | Same 20-byte flag storage. External docs explicitly distinguish this from narrative script flags at `$7E:077E`; local name is too broad. Local per-map reset TDC-writes `$D104–$D113`; the world-map entry path TDC-writes `$D100–$D103`. These are zero clears only when caller D is zero (details in [flag lifetime](map-logic-flag-lifetime.md)). |
-| `$7F:D114–D133` | 32 `logicVariables` (`$A0..$BF`) | `WRAM_FIELD_EVENT_VALUE_VARIABLES` at `$D114`, declared count 31; `$D133` is separately named unknown | Base matches. The external count includes `$D133`; local label/count leaves that final byte unresolved. |
+| `$7F:D114–D133` | 32 `logicVariables` (`$A0..$BF`) | `WRAM_FIELD_EVENT_VALUE_VARIABLES` at `$D114`, declared count 31, plus address alias `$D133` | Base and 32-byte address range match. `$BF` indexes `$D133`; that byte is also written by event/object probe paths, so the 31 count and separate `WRAM_UNK_7FD133` label do not mean the address is unused. |
 | `$7F:D134–D14B` | Eight `threadPlace` resume triplets | `EVENT_SLOT_POINTERS`, 3 bytes × 8 | Exact span and size match. |
 | `$7F:D14C–D153` | Eight `threadAnswer` bytes | `EVENT_SLOT_BITS` | Exact eight-slot span; local handlers read answer/new-answer bits. |
 | `$7F:D15C–D17B` | `threadTested` plus per-thread arguments | `EVENT_SLOT_VARIABLES`, 4 variables × 8 slots, stride 8 | Exact 32-byte span. Local `$A0..$A3` per-thread state is directly supported; external docs describe the argument/thread fields in this area. |
@@ -16,6 +16,12 @@ The external map-logic docs and pinned local source align on several state regio
 | `$7F:D194/$D196` | `logicBase` / `logicBank` | `WRAM_FIELD_EVENT_BASE` / `_BASE_BANK` | Exact program base/bank pair. |
 | `$7F:D1A3`, `$D1E3`, `$D223`, `$D263` | `areaLeft`, `areaTop`, `areaRight`, `areaBottom`, 64-byte-separated | Local event point X/Y and copy X/Y arrays, each 64 bytes | Exact four-array layout. The external docs state 27 RAM areas use this storage; local source exposes 64 point slots, so used-domain vs storage capacity remain distinct. |
 | `$7F:D466` onward | `logicCalls`, 10-byte call records | `EVENT_CALL_FRAMES`, 10-byte records | The same frame format is locally traced for `$A9 call`/`$AA return`; see boundary below. |
+
+## The `$D133` variable-table boundary is an alias
+
+`Lufia2EventValueBody` indexes the global value-variable base `$7F:D114` for operands `$A0..$BF`. Operand `$BF` therefore reads byte 31 at `$7F:D133`, even though `WRAM_FIELD_EVENT_VALUE_VARIABLES_COUNT` is 31 and `wram.h` gives `$D133` a separate unknown-name macro. The map-event reset clears 32 bytes from `$D114` (`X=31` down through zero), so its clear span includes `$D133`.
+
+That address has other source-visible writers: event opcode `$A7` stores the probed map-cell value there; object probe/movement paths place selector or actor-related bytes there before event lookup. The event-VM report traces the `$A0..$BF` lookup and the `$A7` path; the object VM source has additional explicit stores. The narrow conclusion is that `$D133` is a context-dependent alias in the local source model. It is not safe to give it one exclusive semantic label, and the external `logicVariables` documentation alone does not establish which authored scripts use `$BF` or the other probe-writing paths.
 
 ## Call-frame overlap boundary
 

@@ -4595,3 +4595,7 @@ Resolved the previously unknown listing call at source line 42,048 to guest addr
 Added `tools/field_event_callsite_inventory.py` to reproduce the direct `$80:E722` call census with guest-address mapping from the pinned listing's `org` directives and instruction encoder. It maps all 23 source lines, including line 42,048 to `$83:8233`. Added a one-case Python regression test that checks all 23 line/address pairs. The focused test passes; this remains a listing-derived static inventory, not ROM-byte or runtime validation.
 
 Updated the selector report table to pair each of its 21 constant X/Y sites with the guest address emitted by the inventory tool. The two dynamic point-trigger rows now also include their listing-derived guest addresses (`$80:E80D` and `$80:E83E`).
+
+## Current continuation — 2027-01-02
+
+Corrected the `$7F:D133` row in `research/map-logic-wram-state-crosscheck.md`. Later source tracing shows `$BF` indexes this byte as the 32nd global event value, the map-event reset clears it, and event/object probe paths also write the same location. The revised wording treats it as a context-dependent alias rather than an unexplained unused byte. Re-ran the existing actual-source event value/position chain test (6 checks) and map-event initialization test (3 checks); both pass. Authored `$BF` usage and runtime alias consequences remain unverified.
