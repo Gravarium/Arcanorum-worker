@@ -74,7 +74,7 @@ When result flag bit `$02` is set, `$85:CE21` then calls `$85:CF68`. That helper
 
 This explains a concrete result-record lifecycle, but it does not fill the `$B5..$B7` source pointer that `$85:CE6F` consumes before producing these rows. `$7F:F60C` is a result table, not evidence that the incoming 136-byte source-action pointer targets that table.
 
-`tools/battle_action_result_row_test.c` calls the actual `$85:D94F` routine with synthetic source work, target mask, result bytes, and a child that selects row `$7F:F60C`. Its SNES WRAM-port model verifies exactly 30 writes, the two 16-bit header fields, all 11 copied words, the two trailing bytes, the next-byte canary, and caller stack/PB/DB restoration. The focused strict-warning run passes. This tests the source-defined row layout, not authored values or a retail target sequence.
+`tools/battle_action_result_row_test.c` calls the actual `$85:D94F` routine with synthetic source work, target mask, result bytes, and a child that selects row `$7F:F60C`. Its SNES WRAM-port model verifies exactly 30 writes, the two 16-bit header fields, all 11 copied words, the two trailing bytes, the next-byte canary, and caller stack/PB/DB restoration. The same fixture then runs actual `$85:CF68` with actual `$85:CFAB` child calls; a synthetic row whose first word is `$0080` is recognized, all 11 words are added into action work, and the final pass negates those fields. The focused strict-warning run passes. This tests the source-defined row layout, not authored values or a retail target sequence.
 
 ## Direct caller census for `$85:CE21`
 

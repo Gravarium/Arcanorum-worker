@@ -69,28 +69,43 @@ static uint16_t Read16(Bus *bus, uint32_t address) {
 
 typedef struct ChildContext {
     const Lufia2Memory *memory;
-    unsigned calls;
+    unsigned row_pointer_calls;
+    unsigned adjustment_calls;
 } ChildContext;
 
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildContext *child = context;
-    if (target != 0x85d9c9u || site != 0x85d9acu || frame_size != 3u) {
+    if (target == 0x85d9c9u && site == 0x85d9acu && frame_size == 3u) {
+        cpu->x = (uint16_t)ROW_BASE;
+        ++child->row_pointer_calls;
+        SimulateRtlFrame(child->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x85cfabu && frame_size == 2u) {
+        const Lufia2ExecutionResult result =
+            Lufia2BattleAccumulateActionAdjustment(child->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x85d024u) {
+            fprintf(stderr, "adjustment child returned flow=%u pc=$%06X\n",
+                    result.flow, result.pc);
+            return 0u;
+        }
+        ++child->adjustment_calls;
+        SimulateRtsFrame(child->memory, cpu);
+        return 1u;
+    }
+    {
         fprintf(stderr, "unexpected child target=$%06X site=$%06X frame=%u\n",
                 target, site, frame_size);
         return 0u;
     }
-    cpu->x = (uint16_t)ROW_BASE;
-    ++child->calls;
-    SimulateRtlFrame(child->memory, cpu);
-    return 1u;
 }
 
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
-    ChildContext child = {&memory, 0u};
+    ChildContext child = {&memory, 0u, 0u};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x85u;
     cpu.data_bank = 0x85u;
@@ -103,7 +118,7 @@ int main(void) {
     Write(&bus, 0xb9u, (uint8_t)(row_pointer >> 8u));
     Write(&bus, 0xbau, (uint8_t)(row_pointer >> 16u));
     Put16(&bus, WRAM_BATTLE_ACTION_WORK + 2u, 0x000bu);
-    Put16(&bus, ABSOLUTE_BANK | TARGET_COUNT, 3u);
+    Put16(&bus, ABSOLUTE_BANK | TARGET_COUNT, 0x0080u);
     Write(&bus, ABSOLUTE_BANK | RESULT_VALUE, 0x34u);
     Write(&bus, ABSOLUTE_BANK | RESULT_BYTE_A, 0xa8u);
     Write(&bus, ABSOLUTE_BANK | RESULT_BYTE_B, 0xb6u);
@@ -123,13 +138,13 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    if (child.calls != 1u || bus.port_writes != ROW_BYTES) {
-        fprintf(stderr, "unexpected child/port counts: child=%u writes=%u\n",
-                child.calls, bus.port_writes);
+    if (child.row_pointer_calls != 1u || bus.port_writes != ROW_BYTES) {
+        fprintf(stderr, "unexpected child/port counts: row-child=%u writes=%u\n",
+                child.row_pointer_calls, bus.port_writes);
         free(bus.bytes);
         return 1;
     }
-    if (Read16(&bus, ROW_BASE) != 3u ||
+    if (Read16(&bus, ROW_BASE) != 0x0080u ||
         Read16(&bus, ROW_BASE + 2u) != 0x0034u ||
         Read(&bus, ROW_BASE + 26u) != 0xb6u ||
         Read(&bus, ROW_BASE + 28u) != 0xa8u) {
@@ -150,13 +165,34 @@ int main(void) {
             return 1;
         }
     }
+    const Lufia2ExecutionResult adjustments = Lufia2BattleBuildActionAdjustments(
+        &memory, &cpu, Child, &child);
+    if (adjustments.flow != LUFIA2_EXECUTION_RETURNED ||
+        adjustments.pc != 0x85cfaau || child.adjustment_calls != 11u) {
+        fprintf(stderr, "adjustment pass flow=%u pc=$%06X rows=%u\n",
+                adjustments.flow, adjustments.pc, child.adjustment_calls);
+        free(bus.bytes);
+        return 1;
+    }
+    for (unsigned word = 0u; word < 11u; ++word) {
+        const uint16_t source = (uint16_t)(0x1300u + word * 0x101u);
+        const uint16_t actual = Read16(&bus,
+            WRAM_BATTLE_ACTION_WORK + 20u + word * 6u);
+        const uint16_t expected = (uint16_t)(0u - source);
+        if (actual != expected) {
+            fprintf(stderr, "adjusted work word %u actual=$%04X expected=$%04X\n",
+                    word, actual, expected);
+            free(bus.bytes);
+            return 1;
+        }
+    }
     if (Read(&bus, ROW_BASE + ROW_BYTES) != 0xddu || cpu.stack != 0x1ff0u ||
         cpu.program_bank != 0x85u || cpu.data_bank != 0x85u) {
         fprintf(stderr, "row overrun or caller state changed\n");
         free(bus.bytes);
         return 1;
     }
-    printf("battle action result row: 30 WRAM-port writes; header, 11 copied words, tail, and bounds passed\n");
+    printf("battle action result row: 30 WRAM-port writes; header, 11 copied words, tail, bounds, and 11-row adjustment pass passed\n");
     free(bus.bytes);
     return 0;
 }

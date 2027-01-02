@@ -4441,3 +4441,9 @@ Mapped the result half of `$85:CE21`: it clears 11 × 30-byte rows at `$7F:F60C`
 Added `tools/battle_action_result_row_test.c`, which calls actual `$85:D94F` with synthetic action work and a modeled SNES WRAM port. The focused strict C11 `-Wall -Wextra -Wpedantic -Werror` compile/run passes: two 16-bit header fields (+0 target count, +2 action result), 11 copied words at +4..+24, trailing bytes +26/+28, exactly 30 port writes, an untouched following-byte canary, and preserved caller stack/PB/DB. This test corrects the row description to word fields at +0 and +2. It does not validate authored data or retail runtime behavior. Full aggregate rerun pending.
 
 Full strict-warning C aggregate rerun after adding the result-row harness passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The existing configured Linux-GL build is unchanged; this work only adds a synthetic harness and documentation. No retail-ROM comparison was possible.
+
+## 2027-01-02 — Compose action result row with adjustment consumer
+
+Extended `battle_action_result_row_test.c` after the serialization checks to call actual `$85:CF68` and dispatch each of its 11 `$85:CFAB` child calls to `Lufia2BattleAccumulateActionAdjustment`. The generated synthetic row carries marker `$0080`; all 11 copied words are accumulated into their six-byte-spaced action-work destinations and then negated by the source routine. Focused warnings-as-errors run passes. Full aggregate rerun pending. This composes source logic with a synthetic active row, not authored runtime records.
+
+Full strict-warning C aggregate rerun after composing the consumer passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The actual row producer and adjustment consumer are now covered together in one synthetic fixture. No retail-ROM comparison or authored-data validation is claimed.

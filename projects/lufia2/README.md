@@ -43,7 +43,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Arek/Daos raw ASCII asset scanner](tools/scan_arek_binary_assets.py)
 - [Arek/Daos asset scanner regression tests](tools/test_scan_arek_binary_assets.py)
 - [ROM map/event crosswalk extractor](tools/rom_map_event_index.py): map extraction fails closed on a reference mismatch; `--verify-reference` checks only normalized size/SHA-256, while `--allow-unmatched-reference` is an explicit diagnostics-only override. Synthetic identity, CLI-gate, and LoROM tests are in [test_rom_map_event_index.py](tools/test_rom_map_event_index.py).
-- [Battle action result row harness](tools/battle_action_result_row_test.c): actual `$85:D94F` row serialization with synthetic WRAM port and boundary canary.
+- [Battle action result row harness](tools/battle_action_result_row_test.c): actual `$85:D94F` serialization followed by `$85:CF68/$85:CFAB` adjustment consumption using synthetic WRAM-port data.
 - [Text quest-flag branch sweep](tools/text_flag_branch_exhaustive_test.c): all 256 flag indices with set/clear state through the actual `$15` text goto-if-flag handler.
 - [ROM map/event extractor method and limits](research/rom-map-event-index-extractor.md)
 - [Poker hand evaluation](research/poker-hand-evaluation-source-map.md)
