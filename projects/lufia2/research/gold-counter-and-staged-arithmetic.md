@@ -13,14 +13,15 @@ The first pair is an A-register 16-bit interface; the staged pair reads a separa
 
 ## Synthetic source harness
 
-`tools/gold_arithmetic_test.c` calls the four actual routines in ten cases:
+`tools/gold_arithmetic_test.c` calls the four actual system routines plus the actual menu credit helper in thirteen cases:
 
 - normal add carries from the low word, reaches the exact 9,999,999 cap, and clamps above it;
 - normal spend borrows from the high byte, spends an exact balance, and preserves an insufficient balance;
 - staged add handles an ordinary 24-bit amount and saturates overflow at `$FFFFFF`;
-- staged subtraction handles an ordinary amount and saturates underflow at zero.
+- staged subtraction handles an ordinary amount and saturates underflow at zero;
+- `$82:9808` selection-credit helper adds a synthetic 10,000 credit, handles low-word carry, and applies the same 9,999,999 cap.
 
-The normal add/spend cases also check the caller's carry flag, stack, banks and return address. All values are synthetic; no save or ROM gold values are claimed.
+The normal add/spend cases also check the caller's carry flag, stack, banks and return address. The main-menu shortcut report separately maps source index 1 to a 10,000 amount followed by this menu helper; the helper test is direct, not an end-to-end shortcut/UI test. All values are synthetic; no save or ROM gold values are claimed.
 
 ## Limits
 

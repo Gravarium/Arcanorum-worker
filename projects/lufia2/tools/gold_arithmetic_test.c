@@ -1,4 +1,5 @@
 #include "lufia2/system.h"
+#include "lufia2/menu.h"
 #include "system/wram.h"
 
 #include <stdbool.h>
@@ -92,6 +93,29 @@ static int StagedCase(const char *label, bool add, uint32_t initial,
     return ok ? 0 : 1;
 }
 
+static int MenuCreditCase(const char *label, uint32_t initial,
+                          uint32_t price, uint32_t expected) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu;
+    Prepare(&cpu, 0x82u);
+    Write24(&bus, WRAM_GOLD, initial);
+    Write24(&bus, WRAM_MENU_PURCHASE_PRICE, price);
+    const Lufia2ExecutionResult result =
+        Lufia2MenuCreditSelectionGold(&memory, &cpu);
+    const uint32_t actual = Read24(&bus, WRAM_GOLD);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x82983cu && actual == expected && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x82u && cpu.data_bank == 0x7eu;
+    if (!ok) {
+        fprintf(stderr, "FAIL menu credit %s: got=$%06X expected=$%06X flow=%u pc=$%06X\n",
+                label, actual, expected, (unsigned)result.flow, result.pc);
+    }
+    free(bus.bytes);
+    return ok ? 0 : 1;
+}
+
 int main(void) {
     int failures = 0;
     failures |= MainCase("add carries from low word", true, 0x00ffffu, 1u,
@@ -113,7 +137,10 @@ int main(void) {
                            0x010101u);
     failures |= StagedCase("subtract underflow saturates at zero", false,
                            0x000001u, 2u, 0u);
+    failures |= MenuCreditCase("shortcut price", 0u, 10000u, 10000u);
+    failures |= MenuCreditCase("word carry", 0x00ffffu, 10000u, 0x01270fu);
+    failures |= MenuCreditCase("cap", 0x989000u, 10000u, 0x98967fu);
     if (failures) return 1;
-    puts("gold arithmetic: 10 source cases passed (cap, carry, borrow, underflow, staged 24-bit paths)");
+    puts("gold arithmetic: 13 source cases passed (main, staged, and selection-credit paths)");
     return 0;
 }

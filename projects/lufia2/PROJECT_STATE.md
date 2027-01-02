@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-A new ten-case gold harness exercises the four actual public arithmetic helpers: normal add/spend and staged 24-bit add/subtract. It verifies carries/borrows, cap, insufficient-funds rollback, and staged overflow/underflow saturation. Focused warnings-as-errors passes; full aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and Linux-GL build succeeds. Inputs remain synthetic.
+A thirteen-case gold harness exercises the four actual system helpers plus `$82:9808` menu credit. It verifies carries/borrows, normal cap, insufficient-funds rollback, staged overflow/underflow saturation, and the shortcut helper’s 10,000-credit/carry/cap arithmetic; the full shortcut/UI route remains source-mapped rather than composed. Focused warnings-as-errors passes; full aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and Linux-GL build succeeds. Inputs remain synthetic.
 
 ## Current continuation — 2027-01-02
 
