@@ -4427,3 +4427,7 @@ Followed the `$85:9510` bridge used by spell and item battle handlers. Its pinne
 ## 2027-01-02 — Separate battle direct-page pointer roles
 
 A focused census of DP `$B5` references found three distinct roles: inherited source-action pointer in `$85:CE6F`, saved-action pointer set by the separate menu-effect eligibility helper (paired with `$B8` pointing at live work), and turn-record destination pointer in the `$85:CDBB` record-copy helper. `$85:CDE5` uses `$B8` as an action-record destination. The target-action report now states that the unresolved question is the specific source/action-record handoff into `Lufia2BattlePrepareTargetedAction`, rather than falsely implying that `$B5` is never assigned anywhere. No exact ROM values or authored action joins were inferred.
+
+## 2027-01-02 — Census callers of alternate action preparation
+
+Searched the pinned decomp source for direct calls to `$85:CE21`. The four caller groups are menu item, menu spell, battle alternate attack, and the general actor-action presentation path. Menu callers load record/script/message context; battle callers save the current work area through `$85:CD8C`. None of the immediate caller bodies writes DP `$B5..$B7` before the call, and `$85:CE21` itself does not initialize those bytes before delegating to `$85:CE6F`. Documented this inherited-state boundary in the target-action report; earlier callers/native omitted context and authored pointer contents are still unknown.

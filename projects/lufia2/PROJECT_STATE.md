@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Direct caller census for `$85:CE21` found menu item, menu spell, alternate attack, and general action-presentation paths. Their visible immediate setup does not write DP `$B5..$B7`; the callee also consumes that pointer as inherited state. The earlier origin and authored 136-byte record are still unresolved.
+
+## Current continuation — 2027-01-02
+
 Separated the battle DP `$B5` roles: target-preparation source pointer remains inherited/unknown at `$85:CE6F`; menu-effect eligibility sets it to the saved action copy; turn-record copying uses it as a different destination pointer. The `$B8` pairing also differs by caller. Updated the battle report to preserve this distinction; no authored record join is claimed.
 
 ## Current continuation — 2027-01-02
