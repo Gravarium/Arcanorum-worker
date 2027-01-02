@@ -2228,3 +2228,7 @@ Map-reset bridge analysis now records the inner D=0 gate and native fallback at 
 ## Current continuation — 2027-01-02
 
 Added an actual-source map-install/reset test for D=0 and D=`$12A5`, checking complete reset ranges, low-byte TDC fill, D and stack preservation. Other resource/installer children are synthetic, and the host bridge fallback is not executed by this test. Focused strict-warning compile/run passes; full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs).
+
+## Current continuation — 2027-01-02
+
+Expanded the map-install D test to execute actual `Lufia2FieldLoadMapResources` between the installer and controlled resource services. Both D=0 and D=`$12A5` still pass through actual reset; resource data and decoder/section children are synthetic. Full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs); authored resource contents and the host native-fallback execution remain untested.

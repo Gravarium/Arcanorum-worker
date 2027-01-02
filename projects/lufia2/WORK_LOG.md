@@ -4510,3 +4510,7 @@ Cross-checked `$83:B53B` and `$83:B581` host bridge guards against the reconstru
 ## Current continuation — Execute map installation with two D values
 
 Added `field_map_install_d_register_test.c` to call actual `Lufia2FieldInstallMap` and actual map-event reset with D=`$0000` and `$12A5`. Controlled resource/remaining install children preserve CPU state. Two cases verify all map-reset regions receive D's low byte and preserve D and stack. This tests the translated C path; the host bridge's nonzero-D fallback is documented from bridge guard/listing source, not executed by this harness. Focused warnings-as-errors passes; full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs).
+
+## Current continuation — Include actual resource-loader path in map reset test
+
+Composed actual `Lufia2FieldLoadMapResources` into the map-install D-register test. Synthetic decode/section children provide a minimal zero-section resource and layer dimensions; actual loader and installer carry D through to the actual reset. The two D cases still pass focused strict C11 warnings-as-errors. Full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs). This closes the C call-chain gap while authored resource data and native bridge fallback execution remain outside the fixture.
