@@ -25,6 +25,9 @@ typedef struct ChildState {
     unsigned finish_menu;
     unsigned record_load;
     unsigned selected_item;
+       unsigned advance_calls;
+       unsigned advance_animation_steps;
+       unsigned advance_stat_refresh;
     uint8_t bad;
 } ChildState;
 
@@ -44,6 +47,64 @@ static void Write(void *context, uint32_t address, uint8_t value) {
 static void Write16(Bus *bus, uint32_t address, uint16_t value) {
     Write(bus, address, (uint8_t)value);
     Write(bus, address + 1u, (uint8_t)(value >> 8));
+}
+typedef struct AdvanceChildSpec {
+    uint16_t site;
+    uint32_t target;
+    uint8_t frame_size;
+} AdvanceChildSpec;
+static const AdvanceChildSpec advance_prefix[] = {
+    {0xc78eu, 0x82c492u, 2u}, {0xc796u, 0x82d150u, 2u},
+    {0xc7a1u, 0x8283ebu, 2u}, {0xc7aau, 0x8283ebu, 2u},
+    {0xc7b3u, 0x868b55u, 3u}, {0xc7b9u, 0x8096ccu, 3u},
+    {0xc7bdu, 0x809692u, 3u}
+};
+static const AdvanceChildSpec advance_suffix[] = {
+    {0xc7ccu, 0x828345u, 2u}, {0xc7d1u, 0x8093feu, 3u},
+    {0xc7d5u, 0x82d4eeu, 2u}, {0xc7d8u, 0x82d577u, 2u},
+    {0xc7ddu, 0x82cf9du, 2u}, {0xc7e8u, 0x8283ebu, 2u},
+    {0xc7f1u, 0x868b55u, 3u}, {0xc7f8u, 0x82c482u, 2u},
+    {0xc7feu, 0x82c53au, 2u}, {0xc801u, 0x82c492u, 2u},
+    {0xc807u, 0x82c818u, 2u}, {0xc80du, 0x8093feu, 3u},
+    {0xc811u, 0x82836au, 2u}, {0xc814u, 0x82d270u, 2u}
+};
+static uint8_t AdvanceChild(void *context, Lufia2CpuState *cpu, uint32_t target,
+                            uint32_t site, uint8_t frame_size) {
+    ChildState *state = context;
+    const unsigned call = state->advance_calls;
+    AdvanceChildSpec expected;
+    if (call < sizeof(advance_prefix) / sizeof(advance_prefix[0])) {
+        expected = advance_prefix[call];
+    } else if (call < sizeof(advance_prefix) / sizeof(advance_prefix[0]) + 64u) {
+        expected = (AdvanceChildSpec){0xc7c4u, 0x868b55u, 3u};
+        ++state->advance_animation_steps;
+    } else {
+        const unsigned index = call - (unsigned)(sizeof(advance_prefix) / sizeof(advance_prefix[0])) - 64u;
+        if (index >= sizeof(advance_suffix) / sizeof(advance_suffix[0])) goto bad;
+        expected = advance_suffix[index];
+    }
+    if ((uint16_t)site != expected.site || target != expected.target ||
+        frame_size != expected.frame_size) goto bad;
+    Lufia2ExecutionResult result;
+    if (target == 0x82c492u) {
+        result = Lufia2CapsuleGetFoodMeterAddress(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
+    } else if (target == 0x82c482u) {
+        result = Lufia2CapsuleGetStatusAddress(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
+    } else if (target == 0x82c53au) {
+        result = Lufia2CapsuleRefreshSelectedForm(state->memory, cpu);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
+    } else if (target == 0x82d270u) {
+        ++state->advance_stat_refresh;
+    }
+    if (frame_size == 2u) SimulateRtsFrame(state->memory, cpu);
+    else SimulateRtlFrame(state->memory, cpu);
+    ++state->advance_calls;
+    return 1u;
+bad:
+    state->bad = 1u;
+    return 0u;
 }
 static uint16_t Read16(Bus *bus, uint32_t address) {
     return (uint16_t)(Read(bus, address) | ((uint16_t)Read(bus, address + 1u) << 8));
@@ -128,6 +189,10 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 1u;
     case 0x82c78eu:
         if (site != 0x82c765u || frame_size != 2u) goto bad;
+        result = Lufia2CapsuleAdvanceForm(state->memory, cpu, AdvanceChild, state);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82c817u ||
+            state->advance_calls != 85u || state->advance_animation_steps != 64u ||
+            state->advance_stat_refresh != 1u) goto bad;
         ++state->form_advance;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
@@ -208,6 +273,10 @@ static int RunCase(const Fixture *fixture) {
     Write(&bus, 0x7e11bbu + CAPSULE_ID, fixture->form);
     Write(&bus, 0x7e11a6u + CAPSULE_ID, fixture->initial_tier);
     Write(&bus, 0x7e11c2u + CAPSULE_ID, fixture->meter);
+    Write(&bus, 0x7e11bbu + CAPSULE_ID, fixture->form);
+    Write(&bus, 0x8ee487u, 4u); /* form-state 2 maps to synthetic form 4 */
+    Write(&bus, 0x8ee488u, 5u);
+    Write(&bus, 0x8ee489u, 6u);
     Write(&bus, 0x7e14afu, INVENTORY_SLOT_OFFSET);
     Write16(&bus, 0x7e0a06u, ITEM_ID);
     Write16(&bus, 0x7e0000u + WRAM_INVENTORY_PACKED_ITEMS + INVENTORY_SLOT_OFFSET,
@@ -231,7 +300,7 @@ static int RunCase(const Fixture *fixture) {
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {.memory = &memory};
     const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
         &memory, &cpu, Ret, &child);
     const unsigned form_after = Read(&bus, 0x7e11a6u + CAPSULE_ID);
@@ -244,7 +313,10 @@ static int RunCase(const Fixture *fixture) {
         child.describe == fixture->accepted && child.cache_toggle == fixture->cache_toggle &&
         child.form_advance == expected_advances &&
         child.cursor_reset == 1u && child.finish_menu == 1u &&
-        form_after == fixture->expected_tier && cpu.stack == 0x1ff0u &&
+        form_after == (fixture->advance ? 4u : fixture->expected_tier) &&
+        (!fixture->advance || (Read(&bus, 0x7e11a4u) == 2u &&
+          Read(&bus, 0x7e11bdu) == 2u && Read(&bus, 0x7e11a8u) == 4u &&
+          Read(&bus, 0x7e11c4u) == 0u)) && cpu.stack == 0x1ff0u &&
         packed_inventory_after == (ITEM_ID | ((INITIAL_ITEM_QUANTITY - 1u) << 9u)) &&
         cpu.program_bank == 0x82u && !cpu.carry;
     if (!ok)
@@ -268,7 +340,7 @@ static int RunEmptySelectedSlot(void) {
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    ChildState child = {&memory, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    ChildState child = {.memory = &memory};
     const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
         &memory, &cpu, Ret, &child);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&

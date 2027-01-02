@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Closed the caller/stub gap in `capsule_feed_item_tier_gate_test.c`: the actual `$82:C683` meter-limit branch now executes actual `$82:C78E` with its 64-frame loop and composes actual food-meter/status/mapped-form helpers. The integrated fixture checks saved state 1→2, mapped form 4, selected form 1→2, meter reset and return through `$82:D13A`; the other nine tier cases retain their prior assertions. Focused warnings-as-errors passes; the full strict-warning aggregate passes 307 direct + 13 dedicated + 1 resource smoke = 321 C programs. Existing authored tables and retail runtime remain unverified.
+
+## Current continuation — 2027-01-02
+
 Added `tools/capsule_advance_form_test.c` for actual `$82:C78E`: 85 ordered source child calls including the 64-frame loop, composed with actual food-meter, status-address and mapped-form helpers. The fixture verifies selected and saved form increments, mapped form refresh, meter reset and return/caller state. Focused warnings-as-errors passes; the full strict-warning aggregate passes 307 direct + 13 dedicated + 1 resource smoke = 321 C programs, and the configured Linux-GL build passes. Original form tables, render services and retail runtime remain unverified. Changes are being committed.
 
 ## Current continuation — 2027-01-02
