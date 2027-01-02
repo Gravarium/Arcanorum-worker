@@ -1,3 +1,7 @@
+## 2027-01-02 — Trace exchange-unit purchase
+
+Added `tools/shop_exchange_purchase_test.c`. Actual `$82:E0A9` purchase logic composes the gold check, unit-value lookup, gold debit, and exchange-balance credit. Synthetic quantity 3 × unit value 7 yields 21 exchange balance; a 120-gold price reduces 500 to 380. The lookup table is synthetic and the SNES multiply endpoint is modeled. Focused warnings-as-errors passes; full aggregate passes 315 direct + 13 dedicated + 1 resource smoke = 329 C programs, and Linux-GL build succeeds.
+
 ## 2027-01-02 — Compose a successful ordinary shop purchase
 
 Added `tools/shop_purchase_flow_test.c`. Actual `$82:E02C` buy, `$82:9855` balance check, `$82:E140` receive wrapper, and `$82:983D` gold debit execute in order. A synthetic purchase forwards quantity 3 to the controlled inventory-add endpoint, reduces gold 500→380, and restores the caller stack. Strict-warning focused compile/run passes. Inventory-add internals, authored data and runtime presentation remain outside this fixture.

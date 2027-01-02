@@ -36,6 +36,10 @@ The normal add/spend cases also check the caller's carry flag, stack, banks and 
 
 `tools/shop_purchase_flow_test.c` runs actual `$82:E02C` (`Lufia2MenuShopBuyItem`), actual `$82:9855` affordability check, actual `$82:E140` item-receive wrapper, and actual `$82:983D` payment helper in one synthetic ordinary-purchase case. It verifies the source call order check → menu service → receive wrapper → debit → follow-up, quantity 3 at the controlled `$82:FAA0` inventory-add endpoint, a 500 balance reduced by a 120 price, and caller stack restoration. The nested `$82:FB1F` classifier and rendering/menu services are controlled. It does not validate item record data, inventory insertion implementation, sell/exchange paths, authored prices, or a ROM runtime.
 
+## Exchange-unit purchase composition
+
+`tools/shop_exchange_purchase_test.c` runs actual `$82:E0A9` exchange-unit purchase logic with actual `$82:9855` gold check, `$82:E0E2` unit-value lookup, `$82:983D` gold debit, and `$82:9867` exchange-balance credit. A synthetic table value 7 and quantity 3 produce exchange price 21; with a synthetic 120-gold selection price, gold moves 500→380 and exchange balance 100→121. The SNES multiply service is modeled from its WRAM operands, the lookup table bytes are synthetic, and the final follow-up is controlled. This is source-level behavior, not proof of retail table values or a runtime shop session.
+
 ## Limits
 
 These tests establish the arithmetic of the four helper paths under documented CPU contexts. They do not establish which authored game events call the staged helpers, what users see in the menus, or whether any original data reaches the boundary cases.

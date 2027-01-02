@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A synthetic exchange-unit purchase now composes actual `$82:E0A9`, `$82:9855`, `$82:E0E2`, `$82:983D`, and `$82:9867`. It checks the unit-value lookup, quantity multiplication, gold debit, and exchange-balance credit. The table fixture and SNES multiplier model are synthetic; authored exchange values remain unverified. Full aggregate passes 315 direct + 13 dedicated + 1 resource smoke = 329 C programs, and Linux-GL builds.
+
+## Current continuation — 2027-01-02
+
 A successful ordinary shop purchase now composes actual `$82:E02C` buy, `$82:9855` check, `$82:E140` receive wrapper, and `$82:983D` gold debit. The synthetic test checks child order, quantity forwarding to the controlled add-item endpoint, gold 500→380, and stack restoration. Retail item records, actual inventory insertion service, exchange mode, and runtime UI remain open.
 
 ## Current continuation — 2027-01-02

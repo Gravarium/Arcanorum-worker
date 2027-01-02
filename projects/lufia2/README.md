@@ -165,6 +165,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Shop insufficient-gold synthetic harness](tools/shop_insufficient_gold_test.c)
 - [Shop gold payment synthetic harness](tools/shop_gold_payment_test.c)
 - [Shop successful purchase flow synthetic harness](tools/shop_purchase_flow_test.c)
+- [Shop exchange purchase synthetic harness](tools/shop_exchange_purchase_test.c)
 - [Battle script VM and item script routing](research/battle-script-vm-and-item-script-routing.md)
 - [Spell learning, field use, and data contract](research/spell-learning-field-use-and-data-contract.md)
 - [Spell menu stable-partition synthetic harness](tools/spell_menu_stable_partition_test.c)
@@ -301,6 +302,8 @@ build/lufia2-item-inventory-discard-test
 `tools/shop_gold_payment_test.c` composes actual `$82:9855` check and `$82:983D` debit helpers. Four synthetic cases cover affordable, exact, 24-bit borrow, and insufficient-price behavior. It verifies the helper contract, not the complete inventory purchase flow.
 
 `tools/shop_purchase_flow_test.c` composes the actual shop-buy parent, affordability check, item-receive wrapper, and gold debit helper. A synthetic ordinary purchase checks call order, quantity forwarding, 500−120 balance, and stack restoration; item-add and presentation services remain controlled.
+
+`tools/shop_exchange_purchase_test.c` composes actual exchange-unit purchase, gold check/debit, unit-value lookup, and exchange-balance credit. Synthetic quantity 3 at unit value 7 charges 120 gold and credits 21 exchange units; table bytes and SNES multiply service are synthetic/modelled.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_shop_sell_lock_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-shop-sell-lock-test
