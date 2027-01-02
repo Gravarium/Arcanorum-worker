@@ -4653,3 +4653,7 @@ Completed the source-call-edge census for `$82:F846` and `$82:994E` in the equip
 ## Current continuation — 2027-01-02
 
 Refreshed the host persistence checks: local INI reader 70, writer 7, generic config round-trip plus 37 semantics, production console reset integration 9, production snapshot serializer 59, Lufia snapshot extension 57, and host SRAM write-failure runner all passed. Expected diagnostics came from intentional negative fixtures. These remain source-level/synthetic checks and do not test live user config/SRAM or retail ROM behavior. The nested `src/main.c` working-tree `fclose` change was not modified; the run of default-creator tests reflects that local file and its preserved patch remains archived.
+
+## Current continuation — 2027-01-02
+
+Updated the persistence coverage row to distinguish the eight-check `console_reset_test.c` caller fixture from the nine-check production integration fixture, which exercises the production snapshot loader/serializer through `ResetConsole`. This corrects the matrix's evidence boundary; no code or test source changed. `git diff --check` passes.
