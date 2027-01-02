@@ -161,6 +161,7 @@ int main(void) {
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | (SCENE_LIST + 3u), 0xffu);
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8100u, 0x0bu); /* CHOICE */
     Put16(&bus, 0x80ca2au, 0x9f37u); /* actual CHOICE handler */
+    Put16(&bus, 0x80ca16u, 0x9db3u); /* actual WAIT_FOR_BUTTON handler */
 
     const Lufia2ExecutionResult result = Lufia2FieldTryActorInteraction(
         &memory, &cpu, Child, &bus);
@@ -197,23 +198,23 @@ int main(void) {
     Put16(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x9002u, 0x0030u);
     Put16(&bus, SCRIPT_BASE, 0x8100u);
     Write(&bus, SCRIPT_BASE_BANK, SCENE_BANK);
-    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8130u, 0xffu);
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8130u, 0x01u);
     Write(&bus, 0x7e0000u + DP_BUTTONS_HELD + JOYPAD_LOW_BYTE, JOY_LOW_A);
     Write(&bus, 0x7e0000u + DP_BUTTONS_PRESSED + JOYPAD_LOW_BYTE, JOY_LOW_A);
     const Lufia2ExecutionResult field_tick = interaction_ok
         ? Lufia2FieldEventTickWithServices(&memory, &cpu, FieldTimerChild, &bus)
         : ExecutionHandoff(&cpu, 0u);
     const int tick_ok = interaction_ok &&
-        field_tick.flow == LUFIA2_EXECUTION_BOUNDARY &&
-        field_tick.pc == 0x809d3bu && bus.calls == 7u && !bus.failed &&
-        Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x80u &&
-        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x30u &&
+        field_tick.flow == LUFIA2_EXECUTION_RETURNED &&
+        field_tick.pc == 0x809db2u && bus.calls == 7u && !bus.failed &&
+        Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x82u &&
+        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x31u &&
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)) == 0x81u &&
         Read(&bus, 0x7e0000u | WRAM_SCENE_SCRIPT_BANK) == SCENE_BANK &&
         Read(&bus, 0x7e0000u | TEXT_CHOICE_INDEX) == 1u &&
         Read(&bus, 0x7e0000u | PROMPT_ELAPSED) == 0u &&
-        cpu.program_bank == 0x80u && cpu.data_bank == SCENE_BANK &&
-        cpu.stack == 0x1feeu && cpu.accumulator_is_8_bit &&
+        cpu.program_bank == 0x80u && cpu.data_bank == 0x7eu &&
+        cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
         !cpu.direct_page && !cpu.decimal;
     const int ok = interaction_ok && tick_ok;
     if (!ok) {
@@ -227,7 +228,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("field actor-to-text pipeline: actual actor interaction installs synthetic Scene pointer; field tick dispatches actual CHOICE and forms selected script target before unknown-opcode handoff");
+    puts("field actor-to-text pipeline: actor interaction selects synthetic Scene script; field tick dispatches CHOICE, follows its target into actual WAIT_FOR_BUTTON, and restores the caller frame");
     free(bus.bytes);
     return 0;
 }
