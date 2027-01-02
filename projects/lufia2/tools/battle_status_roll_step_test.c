@@ -1,21 +1,32 @@
 #include "lufia2/battle_status_roll_steps.h"
 #include "lufia2/battle_action_parameter_steps.h"
+#include "lufia2/system.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 enum { BUS_SIZE = 1 << 24, ACTION_RECORD = 0x7f4400, ACTION_PTR = 0x00b8, STATUS_MASK_DP = 0x0054 };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    uint8_t multiply_a;
+    uint8_t multiply_high;
+} Bus;
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[address & 0x00ffffffu];
+    Bus *bus = context;
+    if ((address & 0xffffu) == 0x4217u) return bus->multiply_high;
+    return bus->bytes[address & 0x00ffffffu];
 }
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+    Bus *bus = context;
+    if ((address & 0xffffu) == 0x4202u) bus->multiply_a = value;
+    if ((address & 0xffffu) == 0x4203u)
+        bus->multiply_high = (uint8_t)(((uint16_t)bus->multiply_a * value) >> 8);
+    bus->bytes[address & 0x00ffffffu] = value;
 }
 static int Run(uint32_t entry, uint8_t random_value, uint8_t chance,
                uint8_t expected_mask, uint16_t expected_y, uint32_t expected_pc) {
-    Bus bus = { calloc(BUS_SIZE, 1u) };
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
     if (!bus.bytes) return 0;
     Lufia2Memory memory = { Read, Write, &bus, NULL, NULL };
     Lufia2CpuState cpu = { 0 };
@@ -45,7 +56,7 @@ static int RunFullMask(uint8_t adding) {
     enum { ACTOR = 0x7e3000u, ADDED_STATUS = 0x0a35u, REMOVED_STATUS = 0x0a36u };
     static const uint8_t samples[8] = { 0u, 25u, 50u, 75u, 99u, 100u, 42u, 80u };
     static const uint8_t chances[8] = { 1u, 25u, 51u, 75u, 100u, 99u, 43u, 79u };
-    Bus bus = { calloc(BUS_SIZE, 1u) };
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
     if (!bus.bytes) return 0;
     Lufia2Memory memory = { Read, Write, &bus, NULL, NULL };
     Lufia2CpuState cpu = { 0 };
@@ -112,7 +123,7 @@ static int RunFullMask(uint8_t adding) {
 
 static int RunThresholdSweep(void) {
     enum { RECORD = 0x7e4400u };
-    Bus bus = { calloc(BUS_SIZE, 1u) };
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
     if (!bus.bytes) return 0;
     Lufia2Memory memory = { Read, Write, &bus, NULL, NULL };
     for (unsigned adding = 0u; adding < 2u; ++adding) {
@@ -150,6 +161,54 @@ static int RunThresholdSweep(void) {
     free(bus.bytes);
     return 1;
 }
+
+static int RunRandomStatusIntegration(void) {
+    enum { RECORD = 0x7e4400u, RANDOM_TABLE = 0x800521u, RANDOM_INDEX = 0x800559u };
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = { Read, Write, &bus, NULL, NULL };
+    for (unsigned adding = 0u; adding < 2u; ++adding) {
+        const uint16_t start_y = adding ? 0x78u : 0x7au;
+        const uint32_t entry = adding ? 0x85d43fu : 0x85d40du;
+        const uint32_t next_pc = adding ? 0x85d439u : 0x85d407u;
+        for (unsigned raw = 0u; raw < 256u; ++raw) {
+            for (unsigned chance = 0u; chance <= 100u; ++chance) {
+                Lufia2CpuState cpu = { 0 };
+                cpu.program_bank = 0x85u;
+                cpu.data_bank = 0x7eu;
+                cpu.stack = 0x1ff0u;
+                cpu.accumulator = 100u;
+                cpu.accumulator_is_8_bit = 1u;
+                cpu.index_is_8_bit = 0u;
+                cpu.y = start_y;
+                bus.bytes[0xb8u] = (uint8_t)RECORD;
+                bus.bytes[0xb9u] = (uint8_t)(RECORD >> 8);
+                bus.bytes[0xbau] = (uint8_t)(RECORD >> 16);
+                bus.bytes[RECORD + start_y] = (uint8_t)chance;
+                bus.bytes[0x54u] = 1u;
+                bus.bytes[RANDOM_TABLE + 1u] = (uint8_t)raw;
+                bus.bytes[RANDOM_INDEX] = 0u;
+                Lufia2RandomScale(&memory, &cpu);
+                const uint8_t sample = (uint8_t)((100u * raw) >> 8);
+                const uint8_t observed_sample = (uint8_t)cpu.accumulator;
+                const Lufia2ExecutionResult result = Lufia2BattleStatusRollStep(
+                    &memory, &cpu, entry);
+                const uint8_t expected_mask = (uint8_t)(2u | (sample >= chance));
+                if (observed_sample != sample || result.flow != LUFIA2_EXECUTION_BOUNDARY ||
+                    result.pc != next_pc || bus.bytes[0x54u] != expected_mask ||
+                    bus.bytes[RANDOM_INDEX] != 1u || cpu.y != start_y - 4u ||
+                    cpu.stack != 0x1ff0u || cpu.program_bank != 0x85u || cpu.data_bank != 0x7eu) {
+                    fprintf(stderr, "random/status add=%u raw=%02X chance=%u sample=%u mask=%02X expected=%02X\n",
+                            adding, raw, chance, sample, bus.bytes[0x54u], expected_mask);
+                    free(bus.bytes);
+                    return 0;
+                }
+            }
+        }
+    }
+    free(bus.bytes);
+    return 1;
+}
 int main(void) {
     unsigned passed = 0u;
     passed += (unsigned)Run(0x85d43fu, 50u, 51u, 2u, 0x74u, 0x85d439u);
@@ -159,10 +218,11 @@ int main(void) {
     passed += (unsigned)RunFullMask(1u);
     passed += (unsigned)RunFullMask(0u);
     passed += (unsigned)RunThresholdSweep();
-    if (passed != 7u) {
-        fprintf(stderr, "FAIL battle status-roll checks: %u/7 passed\n", passed);
+    passed += (unsigned)RunRandomStatusIntegration();
+    if (passed != 8u) {
+        fprintf(stderr, "FAIL battle status-roll checks: %u/8 passed\n", passed);
         return 1;
     }
-    printf("battle status-roll checks: %u passed (four boundaries, both eight-bit merges, 131072 threshold pairs)\n", passed);
+    printf("battle status-roll checks: %u passed (boundaries, both merges, 131072 thresholds, 51712 RNG/status compositions)\n", passed);
     return 0;
 }

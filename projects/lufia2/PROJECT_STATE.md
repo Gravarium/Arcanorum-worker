@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Expanded `battle_status_roll_step_test.c` to seven grouped checks: four individual boundaries, full synthetic eight-step add/remove compositions, and an exhaustive sweep of all 65,536 sample/chance byte pairs on each side (131,072 pairs total). The sweep confirms the compare carry is set for sample >= chance; the composed paths check mask order, final actor status, changed-status byte, Y progression, and return PCs. Focused strict C11 and full aggregate pass: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. The random child and authored status table are still not part of this fixture.
+Expanded `battle_status_roll_step_test.c` to eight grouped checks: four boundaries, complete synthetic eight-step add/remove merges, 131,072 exhaustive sample/chance comparisons, and 51,712 compositions of the actual `Lufia2RandomScale` helper with a status-roll step across raw RNG bytes, chance 0–100, and both sides. The RNG/status composition verifies the `$00..$FF` source bytes scale to `$00..$63` and the status compare/mask receives the expected sample. Focused strict C11 and full aggregate pass: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. This does not execute the full target-action child-call loop or authored chance table.
 
 ## Current continuation — 2027-01-02
 
