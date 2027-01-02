@@ -2178,3 +2178,6 @@ Added actual `$15 GOTO_IF_FLAG` to the composed NPC path after setting flag 11. 
 ## Current continuation — 2027-01-02
 
 Reconciled the host INI flush-fix patch with the active workspace. The pinned upstream submodule's working tree already contains the patch's exact `fwrite` + `fclose` result checks in both default-file creators; this is why `git apply --check` fails as already-applied context. The submodule remains locally modified and was not changed in this continuation. Corrected the report so it no longer instructs a second application. The existing source harness covers buffered close failures; no retail ROM is involved.
+## Current continuation — 2027-01-02
+
+Corrected the overview of the `$80:E5A4` machine: the independent disassembly identifies it as map logic, not the narrative dialog VM. The report now calls out separate narrative text VM addresses and keeps local names `EventRunScript`/`EventScriptOpcode` explicitly as local identifiers. Reproduced 162/162 handler constants routed across five source families; 174 locally annotated command IDs, plus 17 externally cataloged unannotated command IDs, form the 191-ID map-logic domain. The 17 local unannotated handler targets are still not joined to IDs without the exact table bytes. Eight focused Python checks passed; this update changes documentation only.

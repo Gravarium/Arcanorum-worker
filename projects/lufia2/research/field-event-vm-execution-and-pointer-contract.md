@@ -1,13 +1,13 @@
-# Feld-Event-VM: Ausführung, Pointer und Timer
+# Feld-Map-Logic-VM: Ausführung, Pointer und Timer
 
 **Arbeitsstand:** statische Quellcodeanalyse  
 **Belegstufe:** Implementierungsdetails im lokalen decomp-Projekt nachvollziehbar; vollständige Übereinstimmung mit US-ROM und alle ROM-Datenwerte hier nicht neu verifiziert. Kein Emulator- oder Spieltest in dieser Arbeitseinheit.
 
 ## Kernergebnis
 
-Feld-Events laufen über eine eigene VM in Bank $80. Der Interpreter liest ein Opcode-Byte an der aktuellen Skriptposition, multipliziert es mit zwei und lädt den Handler-Zieloffset aus der Sprungtabelle bei $80:E5A4. Danach führen spezialisierte Handler Parameterlesen, Zustandsänderungen, Sprünge, Warte-/Yield-Verhalten oder ein Handoff an noch nicht in diesem Interpreter behandelte native Routinen aus.
+Der hier untersuchte Interpreter bedient die Feld-Map-Logic in Bank $80. Der externe Disassembly ordnet `$80:E5A4` und den Loop ab `$80:CBAE` der **Map-Logic-VM** zu; die narrative Text-/Dialog-VM ist ein separater Pfad (`$80:9C72–$80:CBAE`). Die lokalen Funktionsnamen `EventRunScript` und `EventScriptOpcode` sind Implementierungsnamen und belegen für sich keine narrative Bedeutung. Der Map-Logic-Interpreter liest ein Opcode-Byte an der aktuellen Skriptposition, multipliziert es mit zwei und lädt den Handler-Zieloffset aus der Tabelle bei `$80:E5A4`. Danach führen spezialisierte Handler Parameterlesen, Zustandsänderungen, Sprünge, Warte-/Yield-Verhalten oder einen Handoff an nicht abgedeckte native Routinen aus.
 
-Die Feld-VM ist kein einzelner einfacher „Textskript“-Interpreter: Ihre Handler delegieren in Objekt-, Actor-, Party-, Szenensteuerungs- und Kartenlogik. Dieselben Skriptoperanden können außerdem an Eventslots gebundene Variablen verwenden. Die Battle-VM hat einen separaten Dispatchpfad.
+Die Map-Logic-VM ist kein Dialoginterpreter: Ihre Handler delegieren in Objekt-, Actor-, Party-, Szenensteuerungs- und Kartenlogik. Ihre Slots, Timer und Flags beschreiben diesen Map-Logic-Pfad. Dialog-/Textabläufe sind separat im Text-VM-Bericht zu untersuchen; die Battle-VM hat ebenfalls einen eigenen Dispatchpfad.
 
 ## Belegte Ausführungsstruktur
 
@@ -29,6 +29,8 @@ Die Feld-VM ist kein einzelner einfacher „Textskript“-Interpreter: Ihre Hand
 The 4096 budget's shared lifetime, charge sites and exact handler-boundary handoff are detailed in [the event VM budget report](field-event-vm-shared-budget-and-handoff.md).
 
 ## Opcode- und Handlerumfang
+
+Die Quelle routet 162 verschiedene `EVENT_OP_*`-Zielkonstanten vollständig über den primären Map-Logic-Dispatcher, Actor-/Object-Dispatcher, Condition-Dispatcher und zwei Tabellen: 57, 71, 17, 12 und 9 Einträge pro jeweiliger Route; vier Handler kommen in zwei Routen vor. Eine separate Kommentar-Inventur benennt 174 unterschiedliche Byte-IDs. Ein externer Disassembly ergänzt 17 noch unkommentierte IDs im `$00..$BE`-Bereich, sodass der öffentliche Katalog 191 Map-Logic-Kommandos umfasst. **Das beweist weder die 191 Original-Pointerwerte noch eine 1:1-Zuordnung der lokalen 17 unannotierten Handlerziele zu den 17 extern benannten IDs.** Dafür fehlen in diesem Workspace die Tabellenbytes der exakten ROM. Details: [Handlerfamilien](event-opcode-handler-family-routing.md), [unannotierte Ziele](event-opcode-unannotated-handler-routing.md) und [Tabellen-/Dispatchpfad](field-event-opcode-table-and-dispatch.md).
 
 Die Enum-Tabelle in `field/event_script_internal.h` führt Handlerziele mit Opcode-Kommentaren. Der Dispatch in `field_event_script.c` routet zusätzlich Gruppen an spezialisierte Module:
 
