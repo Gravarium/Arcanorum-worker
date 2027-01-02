@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Paired follow-up carry cases now verify `$81:B08A` returns at `$81:B0C1` for carry clear and hands off at `$81:88D5` for carry set, through controlled `$81:93B7` results. Target-count zero/one branches still check optional `$9A`/`$DC` effects. Focused route harness passes seventeen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Paired target-count zero/one cases now cover optional effect `$9A` in actual `$81:B139` and `$DC` in actual `$81:B174`; the nonzero case checks order `$9A` → `$31` → `$DC` and then the seven finish services. This exercises the target-present source branches using synthetic count and effects; authored targeting and retail graphics remain unverified. Focused route harness passes sixteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

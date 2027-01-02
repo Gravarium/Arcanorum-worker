@@ -1,3 +1,7 @@
+## 2027-01-02 — Check presentation follow-up carry branch
+
+Paired `$81:B08A` finish-presentation cases now return carry clear to `$81:B0C1` or take the source handoff `$81:88D5` when the controlled `$81:93B7` child returns carry set. Both target-count cases retain the exact `$9A/$31/$DC` checks. Focused warnings-as-errors passes seventeen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Carry and target inputs remain synthetic.
+
 ## 2027-01-02 — Exercise finish action target effect
 
 Extended the finish-presentation case with target count one. Actual `$81:B139` now takes its target-effect route `$9A` before effect `$31`; actual `$81:B174` then takes its target-effect route `$DC` before the shared portrait/queue/status sequence. Paired zero/one-target cases verify the optional calls appear only for a nonzero synthetic target count. Focused warnings-as-errors passes sixteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Effects and target data remain synthetic.
