@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Expanded `tools/ancient_cave_room_component_merge_test.c` to six actual-source cases. New checks cover isolated singleton removal, singleton promotion to an adjacent ID, disconnected same-ID reassignment, and a full 256-cell component. The full component visits all cells and wraps the 8-bit `$2D` count to zero; source cleanup clears bit 7 only for indices `$10..$FF`, leaving `$00..$0F` marked in this synthetic full-grid fixture. Focused strict-warning test and full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs).
+
+## Current continuation — 2027-01-02
+
 Extended the Ancient Cave traversal fixture with three full-grid ID patterns in addition to the prior graphs and 3×3 sweeps. Alternating row IDs visits all 256 cells, emits 240 links and reaches worklist offset `$009D`; alternating columns visits 16 cells with no links; checkerboard IDs visits 16 cells and emits 15 links. The fully occupied all-ID-1 grid still visits all 256 cells with worklist high-water `$00BA`. The focused harness passes 6,831 checks, and all measured worklist writes remain below `$0100`; the full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). This does not prove a universal bound for generated maps.
 
 ## Current continuation — 2027-01-02

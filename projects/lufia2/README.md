@@ -58,6 +58,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Ancient Cave generation and state](research/ancient-cave-generator-and-state.md)
 - [Ancient Cave random helper synthetic test](tools/ancient_cave_random_test.c)
 - [Ancient Cave room-cell link traversal harness](tools/ancient_cave_room_cell_link_test.c)
+- [Ancient Cave room-component merge harness](tools/ancient_cave_room_component_merge_test.c)
 - [Random generator state and call sites](research/random-generator-state-and-callsites.md)
 - [Exhaustive scaled-random-byte synthetic test](tools/random_scale_exhaustive_test.c)
 - [World-map resources and room asset inventory](research/world-map-resource-and-room-data-inventory.md)
