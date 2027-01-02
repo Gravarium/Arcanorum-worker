@@ -4150,3 +4150,6 @@ Added `battle_status_recovery_miss_test.c` for the actual recovery scan with one
 ## 2027-01-02 — Join Capsule feeding to actual form advance
 
 Updated the ordinary `FeedItem` caller fixture so the `$20` meter-limit route calls actual `$82:C78E` instead of simulating that child return. The nested form advance executes 85 source child calls, including its 64-frame loop, and composes actual `$82:C492`, `$82:C482`, and `$82:C53A`. The test checks the selected form and saved form state increment, mapped-form value, food-meter clear, and caller continuation. Focused strict-warning C11 compile/run and the full aggregate pass (307 direct + 13 dedicated + 1 resource smoke = 321 C programs). Synthetic thresholds and mapping do not validate authored data or retail runtime.
+## 2027-01-02 — Integrate special Capsule food routes
+
+Extended the FeedItem child bridge to call actual `$82:CC58` for both evolution and reversion cases. Synthetic table matches drive actual state changes (`1→9`, `$0D→5`), selected-form changes (`2→5`, `2→3`), and actual packed inventory decrement through `$82:FAD0`. The strict-warning focused harness and full aggregate pass (307 direct + 13 dedicated + 1 resource smoke = 321 C programs). The table bytes and effects are fixtures, not retail data.

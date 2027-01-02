@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended the same `$82:C683` FeedItem harness through both special-food routes. With synthetic matching evolution/reversion records, the actual `$82:CC58` transition changes state `1→9` and form `2→5`, or state `$0D→5` and form `2→3`; both consume one selected inventory unit through actual `$82:FAD0`. Strict focused C11 warnings-as-errors and full aggregate both pass; aggregate remains 307 direct + 13 dedicated + 1 resource smoke = 321 C programs. Authored food/item/form tables remain unverified.
+
+## Current continuation — 2027-01-02
+
 Closed the caller/stub gap in `capsule_feed_item_tier_gate_test.c`: the actual `$82:C683` meter-limit branch now executes actual `$82:C78E` with its 64-frame loop and composes actual food-meter/status/mapped-form helpers. The integrated fixture checks saved state 1→2, mapped form 4, selected form 1→2, meter reset and return through `$82:D13A`; the other nine tier cases retain their prior assertions. Focused warnings-as-errors passes; the full strict-warning aggregate passes 307 direct + 13 dedicated + 1 resource smoke = 321 C programs. Existing authored tables and retail runtime remain unverified.
 
 ## Current continuation — 2027-01-02

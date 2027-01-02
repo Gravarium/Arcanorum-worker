@@ -28,6 +28,7 @@ typedef struct ChildState {
        unsigned advance_calls;
        unsigned advance_animation_steps;
        unsigned advance_stat_refresh;
+       unsigned special_apply;
     uint8_t bad;
 } ChildState;
 
@@ -134,18 +135,27 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
         if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
+    case 0x82cc58u:
+        if (site != 0x82c69au || frame_size != 2u) goto bad;
+        result = Lufia2CapsuleApplySpecialFood(state->memory, cpu, Ret, state);
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x82ccf7u)
+            goto bad;
+        ++state->special_apply;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
     case 0x82c482u:
-        if (site != 0x82cc3cu || frame_size != 2u) goto bad;
+        if ((site != 0x82cc3cu && site != 0x82cc6du &&
+             site != 0x82cc90u && site != 0x82ccb1u) || frame_size != 2u) goto bad;
         result = Lufia2CapsuleGetStatusAddress(state->memory, cpu);
         if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     case 0x80953bu:
-        if (site != 0x82c6a4u || frame_size != 3u) goto bad;
+        if ((site != 0x82c6a4u && site != 0x82ccd4u) || frame_size != 3u) goto bad;
         SimulateRtlFrame(state->memory, cpu);
         return 1u;
     case 0x82fad0u:
-        if (site != 0x82c6b0u || frame_size != 2u ||
+        if ((site != 0x82c6b0u && site != 0x82cccdu) || frame_size != 2u ||
             cpu->accumulator != 1u || cpu->x != INVENTORY_SLOT_OFFSET) goto bad;
         result = Lufia2ItemSubtractSlotQuantity(state->memory, cpu);
         if (result.flow != LUFIA2_EXECUTION_RETURNED) goto bad;
@@ -211,6 +221,23 @@ static uint8_t Ret(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 1u;
     case 0x829330u:
         if (site != 0x82c753u || frame_size != 2u) goto bad;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    case 0x829353u:
+        if ((site != 0x82ccdau && site != 0x82cce5u && site != 0x82ccedu) ||
+            frame_size != 2u) goto bad;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    case 0x8093feu:
+        if ((site != 0x82ccdfu && site != 0x82ccf3u) || frame_size != 3u) goto bad;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    case 0x82c818u:
+        if (site != 0x82cce8u || frame_size != 2u) goto bad;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    case 0x8297e3u:
+        if (site != 0x82ccfau || frame_size != 2u) goto bad;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     case 0x868b55u:
@@ -354,6 +381,45 @@ static int RunEmptySelectedSlot(void) {
     return ok;
 }
 
+static int RunSpecialFeedItem(uint8_t reverting) {
+    Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    const uint32_t packed = 0x7e0000u + WRAM_INVENTORY_PACKED_ITEMS + INVENTORY_SLOT_OFFSET;
+    Write(&bus, 0x7e11a3u, CAPSULE_ID);
+    Write(&bus, 0x7e11a4u, 2u);
+    Write(&bus, 0x7e11bbu + CAPSULE_ID, reverting ? 0x0du : 1u);
+    Write(&bus, 0x7e14afu, INVENTORY_SLOT_OFFSET);
+    Write16(&bus, packed, ITEM_ID | (INITIAL_ITEM_QUANTITY << 9u));
+    Write16(&bus, 0x8ee49au + 2u * CAPSULE_ID, reverting ? 0x222u : ITEM_ID);
+    Write16(&bus, 0x8ee4a8u + 2u * CAPSULE_ID, reverting ? ITEM_ID : 0x222u);
+    Write(&bus, 0x8ee4b6u + 2u * CAPSULE_ID, reverting ? 3u : 2u);
+    Fixture fixture = {0u, 0u, 2u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    PrepareItemRecord(&bus, &fixture);
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x82u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    ChildState child = {.memory = &memory};
+    const Lufia2ExecutionResult result = Lufia2CapsuleFeedItem(
+        &memory, &cpu, Ret, &child);
+    const uint16_t inventory_after = Read16(&bus, packed);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED && !child.bad &&
+        child.special_apply == 1u && child.consume == 1u &&
+        child.finish_menu == 1u && inventory_after == (ITEM_ID | ((INITIAL_ITEM_QUANTITY - 1u) << 9u)) &&
+        Read(&bus, 0x7e11bbu + CAPSULE_ID) == (reverting ? 5u : 9u) &&
+        Read(&bus, 0x7e11a4u) == (reverting ? 3u : 5u) && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x82u;
+    if (!ok)
+        fprintf(stderr, "special FeedItem integration failed: flow=%u apply=%u consume=%u state=%u form=%u item=$%04X cursor=%u finish=%u bad=%u stack=$%04X\n",
+            result.flow, child.special_apply, child.consume,
+            Read(&bus, 0x7e11bbu + CAPSULE_ID), Read(&bus, 0x7e11a4u),
+            inventory_after, child.cursor_reset, child.finish_menu, child.bad, cpu.stack);
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     static const Fixture fixtures[] = {
         {199u, 0u, 1u, 0u, 16u, 0u, 0u, 0u, 1u, 0u, 0u},
@@ -370,7 +436,8 @@ int main(void) {
     for (unsigned i = 0u; i < sizeof(fixtures) / sizeof(fixtures[0]); ++i)
         if (!RunCase(&fixtures[i])) return 1;
     if (!RunEmptySelectedSlot()) return 1;
-    printf("Capsule FeedItem tier gates: %zu cases plus empty-slot route passed (minimum/threshold gates, 16-bit upper bounds, inventory selection and record loading, counter gate, nonzero-tier decrement/restore, form handoff)\n",
+    if (!RunSpecialFeedItem(0u) || !RunSpecialFeedItem(1u)) return 1;
+    printf("Capsule FeedItem: %zu ordinary tier cases, empty-slot route, and evolution/reversion special-food integrations passed\n",
         sizeof(fixtures) / sizeof(fixtures[0]));
     return 0;
 }
