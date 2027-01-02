@@ -1,3 +1,7 @@
+## 2027-01-02 — Join battle VM request to Continue dispatch
+
+Extended `battle_script_vm_action_request_test.c`: both opcode `$21` movement-boundary cases now feed the VM-written action type `$05` into actual `$81:A832` dispatch, the table-listed `$81:AB07` Continue handler, and its controlled `$81:B057` RunAction child. The focused strict-warning harness passes 777 checks. The complete strict-warning suite passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. The stream, action table, copy/target services and RunAction result are synthetic; this proves source-level VM request-to-handler composition, not authored script occurrence or retail runtime parity.
+
 ## 2027-01-02 — Join action type 5 to Continue handler
 
 Extended `battle_action_dispatch_request_test.c` so synthetic table row `$05` follows the checked-in USA listing to actual `Lufia2BattleContinueAction` (`$81:AB07`) and its controlled RunAction child (`$81:B057`). All 256 high/low action-type bytes are checked; other synthetic rows still select Skip, and the separate no-turn route still reaches actual Skip. Full strict-warning aggregate passes: 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This validates the listing-backed type-5 join and source handler flow only; it does not connect an authored VM script or validate retail table bytes/runtime effects.

@@ -6,7 +6,8 @@
 
 enum { BUS_SIZE = 1 << 24, SCRIPT_ADDRESS = 0x968000u,
        HANDLER_TABLE = 0x85b483u, ACTION_CODE = 0x7ff454u,
-       ACTION_ARGUMENT = 0x7ff456u };
+       ACTION_ARGUMENT = 0x7ff456u, ACTION_DISPATCH_TABLE = 0x81a867u,
+       ACTION_TARGET_REQUEST = 0x7e0a5du };
 typedef struct Bus {
     uint8_t *bytes;
     uint16_t dividend;
@@ -38,6 +39,7 @@ typedef struct ChildState {
     const Lufia2Memory *memory;
     uint8_t unavailable;
     unsigned calls;
+    uint8_t dispatch_enabled;
 } ChildState;
 
 static uint32_t CanonicalAddress(uint32_t address) {
@@ -109,6 +111,25 @@ static uint16_t Read16(Bus *bus, uint32_t address) {
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildState *child = context;
+    if (child->dispatch_enabled) {
+        Bus *bus = child->memory->context;
+        ++child->calls;
+        if (target == 0x85cd8cu && site == 0x81a832u && frame_size == 3u) {
+            Write(bus, 0x7ff44eu, 0x20u);
+            Write16(bus, 0x7ff450u, 0x1234u);
+            SimulateRtlFrame(child->memory, cpu);
+            return 1u;
+        }
+        if (target == 0x81b228u && site == 0x81a841u && frame_size == 2u) {
+            SimulateRtsFrame(child->memory, cpu);
+            return 1u;
+        }
+        if (target == 0x81b057u && site == 0x81ab07u && frame_size == 3u) {
+            SimulateRtlFrame(child->memory, cpu);
+            return 1u;
+        }
+        return 0u;
+    }
     (void)site;
     if (frame_size != 3u) return 0u;
     if (target == 0x81895eu) {
@@ -138,7 +159,7 @@ static int RunCase(const Case *test) {
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    ChildState child = {&memory, test->child_carry, 0u};
+    ChildState child = {&memory, test->child_carry, 0u, 0u};
     cpu.program_bank = 0x85u;
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
@@ -238,6 +259,30 @@ static int RunCase(const Case *test) {
         cpu.stack == 0x1ff0u &&
         cpu.program_bank == 0x85u && cpu.data_bank == 0x7eu &&
         cpu.accumulator_is_8_bit == 1u && cpu.index_is_8_bit == 0u;
+    int pipeline_ok = 1;
+    if (ok && test->opcode == 0x21u) {
+        Write16(&bus, ACTION_DISPATCH_TABLE + 5u * 2u, 0xab07u);
+        child.dispatch_enabled = 1u;
+        child.calls = 0u;
+        cpu.program_bank = 0x81u;
+        cpu.data_bank = 0x97u;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator_is_8_bit = 1u;
+        cpu.index_is_8_bit = 0u;
+        const Lufia2ExecutionResult dispatched = Lufia2BattleDispatchAction(
+            &memory, &cpu, Child, &child);
+        pipeline_ok = dispatched.flow == LUFIA2_EXECUTION_RETURNED &&
+            dispatched.pc == 0x81ab0bu && child.calls == 3u &&
+            Read16(&bus, ACTION_CODE) == 5u &&
+            Read16(&bus, ACTION_TARGET_REQUEST) == 0x1234u &&
+            cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
+            cpu.data_bank == 0x97u && cpu.accumulator_is_8_bit &&
+            !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
+        if (!pipeline_ok)
+            fprintf(stderr, "battle VM→dispatch type 5 failed: flow=%u pc=$%06X calls=%u action=$%04X request=$%04X\n",
+                dispatched.flow, dispatched.pc, child.calls,
+                Read16(&bus, ACTION_CODE), Read16(&bus, ACTION_TARGET_REQUEST));
+    }
     if (!ok) {
         fprintf(stderr, "battle VM opcode $%02X failed: flow=%u pc=$%06X action=$%04X arg=$%04X cursor=$%04X/$%02X stack=$%04X\n",
                 test->opcode, result.flow, result.pc, Read16(&bus, ACTION_CODE),
@@ -248,7 +293,7 @@ static int RunCase(const Case *test) {
                 test->expected_condition, cpu.carry);
     }
     free(bus.bytes);
-    return ok;
+    return ok && pipeline_ok;
 }
 
 static int RunPlayEffectBoundary(uint8_t mode) {
@@ -256,7 +301,7 @@ static int RunPlayEffectBoundary(uint8_t mode) {
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    ChildState child = {&memory, mode, 0u};
+    ChildState child = {&memory, mode, 0u, 0u};
     cpu.program_bank = 0x85u; cpu.data_bank = 0x7eu; cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u; cpu.index_is_8_bit = 0u;
     Write16(&bus, 0x0000bbu, 0x8000u); Write(&bus, 0x0000bdu, 0x96u);

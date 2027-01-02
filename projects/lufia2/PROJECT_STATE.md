@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended the actual battle VM action-request harness so both opcode `$21` boundary streams continue through `$81:A832` and actual `Lufia2BattleContinueAction`, reaching its `$81:B057` RunAction child. Focused warnings-as-errors passes 777 checks; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This is a source-level VM-to-handler composition with synthetic script/table/service data; authored occurrence, caller scheduling, retail bytes and effects remain open.
+
+## Current continuation — 2027-01-02
+
 Extended `battle_action_dispatch_request_test.c` to use the listing-backed `$81:AB07` target for type `$05`, running actual `Lufia2BattleContinueAction` through its `$81:B057` RunAction child; type masking remains checked for all 256 input bytes. Full strict-warning aggregate passes: 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This is one action-handler route with synthetic table/child data, not a full authored VM-to-runtime route.
 
 ## Current continuation — 2027-01-02
