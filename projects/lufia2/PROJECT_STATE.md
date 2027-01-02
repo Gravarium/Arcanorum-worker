@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/field_interaction_variant_test.c` for actual `$80:C1DF`. It passes 258 cases: `$FF` actor skip, carry-set lookup preserving the old variant, and exhaustive 256-byte `$1291` input mapping to `($value >> 5) + $45`. Aggregate passes 323 direct + 13 dedicated + 1 resource smoke (337 C programs). The fixture uses synthetic field/lookup data; authored variant meaning, successful interaction, event start, and dialogue rendering remain open.
+
+## Current continuation — 2027-01-02
+
 Extended field interaction checks with `tools/field_actor_interaction_reject_test.c`. The actual `$83:BB08` parent runs through actor-record and Scene-lookup children and rejects both `$FFFF` Scene lookup and actor-state bit `$80`; the test checks staged actor IDs, unchanged state, carry, and CPU return state. Aggregate passes 322 direct + 13 dedicated + 1 resource smoke (336 C programs). Python discovery remains 51/51; cached Linux-GL build succeeds. These are synthetic data cases; successful Scene interaction, event launch, and visible dialogue remain unverified.
 
 ## Current continuation — 2027-01-02

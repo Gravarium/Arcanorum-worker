@@ -4353,3 +4353,7 @@ Added `field_actor_probe_test.c` and executed actual `$83:BAC2` with eight synth
 ## 2027-01-02 — Test field actor-interaction rejection gates
 
 Added `field_actor_interaction_reject_test.c` to execute actual `$83:BB08` through its actor-record and Scene-lookup children. Two synthetic cases prove rejection on Scene lookup `$FFFF` and actor-state bit `$80`; both check `$09AB/$09AC` actor-ID staging, unchanged actor state, carry-set return and balanced PB/DBR/stack. Focused strict-warning compile/run passes. Full aggregate passes 322 direct + 13 dedicated + 1 resource smoke (336 C programs). Successful interaction and retail Scene/dialog data remain unverified.
+
+## 2027-01-02 — Test interaction variant selection
+
+Added `field_interaction_variant_test.c` for actual `$80:C1DF`. It checks `$FF` actor-ID skip, carry-set lookup preserving the previous variant, and all 256 `$7E:1291` bytes with carry clear, confirming the source calculation `(value >> 5) + $45` and output range `$45`–`$4C`. Focused strict-warning compile/run passes all 258 cases. The full aggregate passes 323 direct + 13 dedicated + 1 resource smoke (337 C programs). Authored actor IDs, Scene lookup results and downstream text behavior remain unverified.
