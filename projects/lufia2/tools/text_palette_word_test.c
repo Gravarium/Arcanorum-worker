@@ -85,6 +85,45 @@ static bool RunCase(const Lufia2Memory *memory, Bus *bus, uint16_t handler,
     return true;
 }
 
+static bool RunBankWrappedSet(const Lufia2Memory *memory, Bus *bus) {
+    const uint8_t selector = 0x35u;
+    const uint16_t operand = 0xa17cu;
+    const uint32_t target = WRAM + WRAM_CGRAM_BUFFER + 2u * selector;
+    bus->bytes[WRAM + SCRIPT_BANK] = 0x80u;
+    bus->bytes[0x80fffeu] = selector;
+    bus->bytes[0x80ffffu] = (uint8_t)operand;
+    bus->bytes[0x818000u] = (uint8_t)(operand >> 8);
+    for (unsigned i = 0u; i < WRAM_CGRAM_BUFFER_COUNT; ++i)
+        bus->bytes[WRAM + WRAM_CGRAM_BUFFER + i] = 0x5au;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = 0x80u;
+    cpu.stack = 0x1ff0u;
+    cpu.y = 0xfffeu;
+    cpu.accumulator_is_8_bit = 1u;
+
+    if (!Lufia2TextExecuteStateCommand(memory, &cpu, TEST_SET) ||
+        Read16(bus, target) != operand || cpu.y != 0x8001u ||
+        cpu.data_bank != 0x81u || bus->bytes[WRAM + SCRIPT_BANK] != 0x81u ||
+        cpu.stack != 0x1ff0u || cpu.program_bank != 0x80u ||
+        !cpu.accumulator_is_8_bit || cpu.index_is_8_bit || cpu.direct_page) {
+        fprintf(stderr, "palette bank wrap: got=$%04x expected=$%04x Y=$%04x DB=$%02x script-bank=$%02x S=$%04x\n",
+                Read16(bus, target), operand, cpu.y, cpu.data_bank,
+                bus->bytes[WRAM + SCRIPT_BANK], cpu.stack);
+        return false;
+    }
+    for (unsigned i = 0u; i < WRAM_CGRAM_BUFFER_COUNT; ++i) {
+        if (WRAM + WRAM_CGRAM_BUFFER + i != target &&
+            WRAM + WRAM_CGRAM_BUFFER + i != target + 1u &&
+            bus->bytes[WRAM + WRAM_CGRAM_BUFFER + i] != 0x5au) {
+            fprintf(stderr, "palette bank wrap wrote outside selected word at offset $%02X\n", i);
+            return false;
+        }
+    }
+    return true;
+}
+
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -140,7 +179,13 @@ int main(void) {
         }
     }
 
+    if (!RunBankWrappedSet(&memory, &bus)) {
+        free(bus.bytes);
+        return 1;
+    }
+    ++checks;
+
     free(bus.bytes);
-    printf("text palette-word handlers: %u checks passed (all selector boundary pairs; exhaustive 16-bit add/sub and set payloads; indexed writes, marker and cursor state)\n", checks);
+    printf("text palette-word handlers: %u checks passed (selector boundaries; exhaustive 16-bit arithmetic; three-byte command crossing $FFFF→next bank)\n", checks);
     return 0;
 }

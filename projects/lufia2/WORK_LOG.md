@@ -4376,3 +4376,7 @@ Recompiled and ran `event_vm_budget_boundary_test.c` with C11 strict warnings; a
 
 Extended `event_vm_budget_boundary_test.c` with actual event opcode `$7B` (`$80:D5AF`) after 4,033 NOPs. Four synthetic inactive layer bytes let the real scroll update return; its 63-unit precharge plus one completion unit takes `run.total` to 4,097. The next NOP is fetched but its handler is skipped at `$80:CC3F`. The expanded strict-warning harness passes 17 checks. The complete aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). This is synthetic source execution, not retail map/script evidence.
 
+## 2027-01-02 — Test text command bank rollover
+
+Extended `text_palette_word_test.c` with a composed three-byte `$80:B7C2` palette-set command whose selector is at `$80:FFFE`, low word byte at `$80:FFFF`, and high byte at `$81:8000`. The real text operand reader increments and publishes the script bank; the command writes the expected CGRAM word and returns with Y=`$8001`, DBR/script bank `$81`, and preserved caller state. The focused strict-warning harness passes 879,617 checks. Full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). The fixture is synthetic and does not establish an authored command or palette.
+
