@@ -4411,3 +4411,7 @@ Extended the NPC chain after `$1A SET_FLAG`: actual text opcode `$15 GOTO_IF_FLA
 ## 2027-01-02 — Add fail-closed ROM reference check
 
 Added `--verify-reference` to `tools/rom_map_event_index.py`. It normalizes an optional 512-byte copier header, reports size/SHA-256/reference match only, skips map-table extraction, and returns exit status 1 on mismatch. The current code-listing artifact is rejected with its recorded SHA-256 `977d95...50b92`. Added synthetic tests for mismatch and normalized-header match; all 53 Python tests pass. README and the ROM availability report document the command and limits. No original ROM is present or validated.
+
+## 2027-01-02 — Fail closed during table extraction
+
+Hardened the ROM map/event CLI: a nonmatching image now returns exit 1 with identity JSON and no map rows by default. `--allow-unmatched-reference` is the explicit diagnostic-only override; the hash-only `--verify-reference` and override are mutually exclusive. Added two subprocess tests proving both behaviors and corrected the earlier build-artifact reproduction command to include the override. Full Python discovery passes 55 tests. No retail ROM is present.

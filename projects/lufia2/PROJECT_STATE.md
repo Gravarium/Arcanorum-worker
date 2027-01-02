@@ -1,6 +1,10 @@
 ## Current continuation — 2027-01-02
 
-ROM intake now has a fail-closed `rom_map_event_index.py --verify-reference PATH` mode. It checks normalized image size and SHA-256 without extracting map data, returning status 1 for mismatches; the generated code-only image was rejected in a CLI integration check. Added two synthetic identity tests; full Python unittest discovery passes 53 tests. This does not verify a retail ROM, which remains absent from the workspace.
+The map/event CLI now blocks table extraction on reference mismatch by default. Its diagnostics override must be explicit, and the CLI tests verify that no map rows are emitted by the default mismatch path. Full Python discovery now passes 55 tests; the generated code-only image remains rejected.
+
+## Current continuation — 2027-01-02
+
+ROM intake now has a fail-closed `rom_map_event_index.py --verify-reference PATH` mode. It checks normalized image size and SHA-256 without extracting map data, returning status 1 for mismatches; the generated code-only image was rejected in a CLI integration check. Added two synthetic identity tests; full Python unittest discovery passes 55 tests. This does not verify a retail ROM, which remains absent from the workspace.
 
 ## Current continuation — 2027-01-02
 

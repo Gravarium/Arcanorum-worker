@@ -25,10 +25,10 @@ Ran:
 ```sh
 python3 projects/lufia2/tools/rom_map_event_index.py \
   projects/lufia2/upstream/Lufia2SNESRecomp/build/audit-linux/generated/program/usa.bin \
-  --map-id 0x4d --map-id 0x4e
+  --map-id 0x4d --map-id 0x4e --allow-unmatched-reference
 ```
 
-The tool reported the hash mismatch. It also printed zero-valued map-parameter, event-offset, and header-pointer fields for these IDs. Those extracted values are **not accepted as retail findings** because the image failed the identity check. The resource IDs produced from source formulas (`$126` and `$129`) are separately source-backed and do not depend on those bytes.
+This command explicitly bypasses the reference gate for diagnostics. It reports the hash mismatch and zero-valued map-parameter, event-offset, and header-pointer fields for these IDs. Those extracted values are **not accepted as retail findings** because the image failed the identity check. The resource IDs produced from source formulas (`$126` and `$129`) are separately source-backed and do not depend on those bytes. Without `--allow-unmatched-reference`, the current tool exits before emitting any map rows.
 
 ## Evidence boundary
 
@@ -38,7 +38,7 @@ This updates the earlier shorthand “no ROM file is present”: a ROM-shaped co
 
 ## Fail-closed identity command
 
-`tools/rom_map_event_index.py --verify-reference PATH` now performs only the normalized image-size and SHA-256 check. It prints a compact JSON identity record and returns status 1 when the image does not match the L2RD v6 reference; it does not extract map rows in this mode. The normal map-extraction mode remains available, but its output's `matches_asset_rom_sha256_reference` field must be true before interpreting table values as evidence for this ROM.
+`tools/rom_map_event_index.py --verify-reference PATH` performs only the normalized image-size and SHA-256 check. It prints a compact JSON identity record and returns status 1 when the image does not match the L2RD v6 reference; it does not extract map rows in this mode. Normal map extraction also fails closed on a mismatch and prints the identity record without map rows. `--allow-unmatched-reference` is an explicit diagnostics-only override for synthetic/candidate images; any such map values are not accepted as retail evidence.
 
 Reproduce the rejection of the code-listing artifact:
 
@@ -48,4 +48,4 @@ python3 projects/lufia2/tools/rom_map_event_index.py \
   --verify-reference
 ```
 
-This command returns status 1 for the recorded build artifact. Seven unit tests cover LoROM extraction, optional copier-header normalization, identity mismatch, and normalized hash acceptance using a patched synthetic reference. The test does not provide or validate a retail ROM.
+This command returns status 1 for the recorded build artifact. Nine unit tests cover LoROM extraction, optional copier-header normalization, identity mismatch, normalized hash acceptance using a patched synthetic reference, and both CLI rejection/override behaviors. The test does not provide or validate a retail ROM.

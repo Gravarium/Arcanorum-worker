@@ -132,20 +132,31 @@ def main() -> int:
         "--map-id", action="append", type=parse_map_id,
         help="map ID to extract (decimal or 0x-prefixed); repeatable; default: all 256",
     )
-    parser.add_argument(
+    identity_group = parser.add_mutually_exclusive_group()
+    identity_group.add_argument(
         "--verify-reference", action="store_true",
         help="check only size/SHA-256 against the embedded US-ROM reference; exit 1 on mismatch",
+    )
+    identity_group.add_argument(
+        "--allow-unmatched-reference", action="store_true",
+        help="explicitly permit map extraction from a nonmatching image for diagnostics only",
     )
     args = parser.parse_args()
     try:
         data = args.rom.read_bytes()
-        result = (inspect_identity(data) if args.verify_reference else
-                  extract(data, args.map_id or list(range(256))))
+        if args.verify_reference:
+            result = inspect_identity(data)
+            print(json.dumps(result, indent=2))
+            return 0 if result["matches_asset_rom_sha256_reference"] else 1
+        if not args.allow_unmatched_reference:
+            identity = inspect_identity(data)
+            if not identity["matches_asset_rom_sha256_reference"]:
+                print(json.dumps(identity, indent=2))
+                return 1
+        result = extract(data, args.map_id or list(range(256)))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
-    if args.verify_reference and not result["matches_asset_rom_sha256_reference"]:
-        return 1
     return 0
 
 

@@ -1,5 +1,10 @@
 import hashlib
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from rom_map_event_index import (
@@ -79,6 +84,32 @@ class RomMapEventIndexTests(unittest.TestCase):
             identity = inspect_identity(b"H" * 0x200 + rom)
         self.assertTrue(identity["matches_asset_rom_sha256_reference"])
         self.assertEqual(identity["copier_header_bytes"], 0x200)
+
+    def test_cli_fails_closed_before_extraction_on_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rom_path = Path(directory) / "candidate.sfc"
+            rom_path.write_bytes(bytes(ROM_BYTES))
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("rom_map_event_index.py")),
+                 str(rom_path), "--map-id", "0", "--verify-reference"],
+                capture_output=True, text=True, check=False)
+        payload = json.loads(result.stdout)
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(payload["matches_asset_rom_sha256_reference"])
+        self.assertNotIn("maps", payload)
+
+    def test_cli_map_override_is_explicit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rom_path = Path(directory) / "candidate.sfc"
+            rom_path.write_bytes(bytes(ROM_BYTES))
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("rom_map_event_index.py")),
+                 str(rom_path), "--map-id", "0", "--allow-unmatched-reference"],
+                capture_output=True, text=True, check=False)
+        payload = json.loads(result.stdout)
+        self.assertEqual(result.returncode, 0)
+        self.assertFalse(payload["matches_asset_rom_sha256_reference"])
+        self.assertEqual([row["map_id"] for row in payload["maps"]], [0])
 
     def test_second_section_flag_index_wraps_in_eight_bit_source_path(self):
         rom = bytearray(ROM_BYTES)
