@@ -21,6 +21,7 @@ typedef struct Bus {
 typedef struct ChildState {
     const Lufia2Memory *memory;
     bool actual_learn;
+    bool invalid_skill;
     unsigned capsule_level_calls;
     unsigned learn_calls;
     unsigned level_message_calls;
@@ -110,7 +111,7 @@ static int Check(bool condition, const char *label) {
 }
 
 static int Run(bool capsule_enabled, bool downed, bool near_maximum,
-               bool actual_learn) {
+               bool actual_learn, bool invalid_skill) {
     Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -120,7 +121,8 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    ChildState state = { .memory = &memory, .actual_learn = actual_learn };
+    ChildState state = { .memory = &memory, .actual_learn = actual_learn,
+                         .invalid_skill = invalid_skill };
 
     /* Empty party slots let the real parent reach its Capsule result path. */
     Write(&bus, WRAM_MENU_PARTY_FIRST_ID, 0u);
@@ -152,7 +154,7 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
         Write(&bus, 0x97dcb9u, 0x00u);
         Write(&bus, 0x8ed8c3u, 0x01u);
         Write(&bus, 0x8ed8c4u, 0x00u);
-        Write(&bus, 0x97dcdau, 5u);
+        Write(&bus, 0x97dcdau, invalid_skill ? 78u : 5u);
         Write(&bus, 0xa5df0au, 0x00u);
         Write(&bus, 0xa5df0bu, 0x01u);
         Write(&bus, 0xa5e000u, 'C');
@@ -168,6 +170,20 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
     const Lufia2ExecutionResult result =
         Lufia2BattleResults(&memory, &cpu, Child, &state);
     int failures = 0;
+    if (invalid_skill) {
+        failures |= Check(result.flow == LUFIA2_EXECUTION_CHILD_UNWOUND &&
+                          result.pc == 0x81dcc4u,
+                          "out-of-range learned skill unwinds at indexed-message call");
+        failures |= Check(state.learn_calls == 1u &&
+                          state.indexed_skill_message_calls == 1u &&
+                          state.skill_message_calls == 0u &&
+                          Read(&bus, 0x7e0559u) == 2u && Read(&bus, 0x11cau) == 1u,
+                          "invalid skill keeps learned flag but stops before result line");
+        failures |= Check(Read(&bus, WRAM_BATTLE_MESSAGE_COUNT) == 0u,
+                          "rejected skill index leaves message count untouched");
+        free(bus.bytes);
+        return failures;
+    }
     failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
                       result.pc == 0x81dd7eu, "battle result returns");
     failures |= Check(cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu,
@@ -213,10 +229,13 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
 }
 
 int main(void) {
-    int failures = Run(true, false, false, false) | Run(true, false, true, false) |
-        Run(false, false, false, false) | Run(true, true, false, false) |
-        Run(true, false, false, true);
+    int failures = Run(true, false, false, false, false) |
+        Run(true, false, true, false, false) |
+        Run(false, false, false, false, false) |
+        Run(true, true, false, false, false) |
+        Run(true, false, false, true, false) |
+        Run(true, false, false, true, true);
     if (failures) return 1;
-    puts("battle Capsule reward-loop checks: four gated/level scenarios and one actual skill-learn/message integration passed");
+    puts("battle Capsule reward-loop checks: four gated/level cases, valid skill-name/message path, and rejected index handoff passed");
     return 0;
 }

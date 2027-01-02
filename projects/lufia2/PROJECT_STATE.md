@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Extended `battle_capsule_reward_loop_test.c` with a fifth scenario that runs the actual `Lufia2BattleResults` parent, actual `Lufia2CapsuleTryLearn`/`Lufia2RandomScale`, and actual `$85:95C6` indexed skill-name loader. Synthetic RNG and Capsule/message records verify learned-flag update, one indexed-message call, zero-terminated name copy, message count, and one `$F1CD` result line. The level-up child remains controlled. Focused warnings-as-errors passes; the full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes.
+Extended `battle_capsule_reward_loop_test.c` with actual learning/message paths in the `Lufia2BattleResults` parent. A valid synthetic skill ID executes actual `Lufia2CapsuleTryLearn`/`Lufia2RandomScale` and `$85:95C6`, checking learned-flag update, zero-terminated name copy, message count, and one `$F1CD` line. A second case returns ID 78: the loader boundary propagates child unwind at `$81:DCC4`, leaves the learned bit set, and never enters the result line. The level-up child remains controlled. Focused warnings-as-errors passes; the full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes.
 
 ## Current continuation — 2027-01-02
 
