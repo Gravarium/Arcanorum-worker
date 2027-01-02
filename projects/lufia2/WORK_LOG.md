@@ -4447,3 +4447,9 @@ Full strict-warning C aggregate rerun after adding the result-row harness passes
 Extended `battle_action_result_row_test.c` after the serialization checks to call actual `$85:CF68` and dispatch each of its 11 `$85:CFAB` child calls to `Lufia2BattleAccumulateActionAdjustment`. The generated synthetic row carries marker `$0080`; all 11 copied words are accumulated into their six-byte-spaced action-work destinations and then negated by the source routine. Focused warnings-as-errors run passes. Full aggregate rerun pending. This composes source logic with a synthetic active row, not authored runtime records.
 
 Full strict-warning C aggregate rerun after composing the consumer passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The actual row producer and adjustment consumer are now covered together in one synthetic fixture. No retail-ROM comparison or authored-data validation is claimed.
+
+## 2027-01-02 — Exhaust action-row marker byte
+
+Extended the composed result-row harness with all 256 possible first-byte marker values passed directly through actual `$85:CFAB`. For `$80`, each of the eleven row words is added to its corresponding six-byte-spaced action-work word; for all other values, all eleven baseline words remain unchanged. The focused strict-warning run passes. Full aggregate rerun pending. This exhausts the handler's marker-byte domain with synthetic records; it does not identify authored row values.
+
+Full strict-warning C aggregate rerun after the 256-marker sweep passes: 328 direct + 13 dedicated + 1 resource-codec smoke program (342 total). The sweep adds no separate executable, so aggregate counts are unchanged.

@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Added `tools/battle_action_result_row_test.c`: the actual `$85:D94F` routine writes one synthetic 30-byte row through a modeled SNES WRAM port. Focused strict C11 warnings-as-errors passes, checking two word fields, 11 copied words, two result bytes, 30 writes, a following-byte canary, caller stack/PB/DB, and the actual 11-row adjustment pass with its `$0080` marker. Full aggregate passes: 328 direct + 13 dedicated + 1 resource smoke (342 programs). These are source-level synthetic inputs, not authored action rows or ROM runtime evidence.
+Added `tools/battle_action_result_row_test.c`: the actual `$85:D94F` routine writes one synthetic 30-byte row through a modeled SNES WRAM port. Focused strict C11 warnings-as-errors passes, checking two word fields, 11 copied words, two result bytes, 30 writes, a following-byte canary, caller stack/PB/DB, the actual 11-row adjustment pass with its `$0080` marker, and an exhaustive 256-byte marker sweep proving only `$80` activates accumulation. Full aggregate passes: 328 direct + 13 dedicated + 1 resource smoke (342 programs). These are source-level synthetic inputs, not authored action rows or ROM runtime evidence.
 
 ## Current continuation — 2027-01-02
 

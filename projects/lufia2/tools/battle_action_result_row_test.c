@@ -186,13 +186,49 @@ int main(void) {
             return 1;
         }
     }
+    cpu.data_bank = 0x7fu;
+    cpu.accumulator_is_8_bit = 0u;
+    cpu.x = (uint16_t)ROW_BASE;
+    for (unsigned marker = 0u; marker < 256u; ++marker) {
+        Write(&bus, ROW_BASE, (uint8_t)marker);
+        for (unsigned word = 0u; word < 11u; ++word) {
+            const uint16_t baseline = (uint16_t)(0x0200u + word);
+            const uint16_t input = (uint16_t)(0x0100u + word * 3u);
+            Put16(&bus, WRAM_BATTLE_ACTION_WORK + 20u + word * 6u, baseline);
+            Put16(&bus, ROW_BASE + 4u + word * 2u, input);
+        }
+        const Lufia2ExecutionResult marker_result =
+            Lufia2BattleAccumulateActionAdjustment(&memory, &cpu);
+        if (marker_result.flow != LUFIA2_EXECUTION_RETURNED ||
+            marker_result.pc != 0x85d024u) {
+            fprintf(stderr, "marker $%02X returned flow=%u pc=$%06X\n",
+                    marker, marker_result.flow, marker_result.pc);
+            free(bus.bytes);
+            return 1;
+        }
+        for (unsigned word = 0u; word < 11u; ++word) {
+            const uint16_t baseline = (uint16_t)(0x0200u + word);
+            const uint16_t input = (uint16_t)(0x0100u + word * 3u);
+            const uint16_t expected = marker == 0x80u
+                ? (uint16_t)(baseline + input) : baseline;
+            const uint16_t actual = Read16(&bus,
+                WRAM_BATTLE_ACTION_WORK + 20u + word * 6u);
+            if (actual != expected) {
+                fprintf(stderr,
+                        "marker $%02X word %u actual=$%04X expected=$%04X\n",
+                        marker, word, actual, expected);
+                free(bus.bytes);
+                return 1;
+            }
+        }
+    }
     if (Read(&bus, ROW_BASE + ROW_BYTES) != 0xddu || cpu.stack != 0x1ff0u ||
-        cpu.program_bank != 0x85u || cpu.data_bank != 0x85u) {
+        cpu.program_bank != 0x85u || cpu.data_bank != 0x7fu) {
         fprintf(stderr, "row overrun or caller state changed\n");
         free(bus.bytes);
         return 1;
     }
-    printf("battle action result row: 30 WRAM-port writes; header, 11 copied words, tail, bounds, and 11-row adjustment pass passed\n");
+    printf("battle action result row: 30 WRAM-port writes; row fields, 11-row adjustment pass, all 256 marker bytes, and bounds passed\n");
     free(bus.bytes);
     return 0;
 }
