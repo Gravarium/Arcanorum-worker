@@ -165,6 +165,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Shop insufficient-gold synthetic harness](tools/shop_insufficient_gold_test.c)
 - [Shop gold payment synthetic harness](tools/shop_gold_payment_test.c)
 - [Shop successful purchase flow synthetic harness](tools/shop_purchase_flow_test.c)
+- [Shop mode-3 purchase stock-preparation harness](tools/shop_purchase_preparation_stock_test.c)
 - [Shop exchange purchase synthetic harness](tools/shop_exchange_purchase_test.c)
 - [Shop allowed sale flow synthetic harness](tools/shop_sale_flow_test.c)
 - [Shop price adjustment synthetic harness](tools/shop_price_adjust_test.c)
@@ -310,6 +311,7 @@ build/lufia2-item-inventory-discard-test
 `tools/shop_exchange_purchase_test.c` composes actual exchange-unit purchase, gold check/debit, unit-value lookup, and exchange-balance credit. Synthetic quantity 3 at unit value 7 charges 120 gold and credits 21 exchange units; table bytes and SNES multiply service are synthetic/modelled.
 
 `tools/shop_sale_flow_test.c` now composes a sale→mode-3 repurchase round trip through actual item-record permission/load, sale-price preparation, list construction, inventory/gold transaction helpers, and mode-3 stock decrement. A synthetic item record with price 1001 yields sale price 501; selling two units changes gold 200→701 and stock to 2, then buying one back changes gold 701→200, puts one unit in inventory, and leaves stock/list count 1. UI choices and record data are synthetic. `tools/item_shop_sell_lock_test.c` separately checks the actual `$20` refusal flag. No authored ROM or rendered UI validation is claimed.
+`tools/shop_purchase_preparation_stock_test.c` exercises actual mode-3 item selection and stock-limit preparation for empty stock, one available unit, and cases where listed/equipped quantities reduce the general cap below stock. It checks zero-stock quantity/message routing and stock limits 0/1/4/1 on synthetic counters and list data; equipment-count and UI services are controlled.
 
 `tools/shop_price_adjust_test.c` directly tests actual `$82:9918` across all 65,536 X values plus conditional discount gates. It verifies ceil-half rounding and the nonzero-mode requirement (first party ID 1 and discount item `$0167`). Authored item data/reachability remain outside the fixture.
 

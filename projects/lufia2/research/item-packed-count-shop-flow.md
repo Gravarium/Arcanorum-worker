@@ -20,6 +20,8 @@ This report follows the packed per-item nibble counter at `$7F:F080` through its
 
 The same fixture now continues through an actual mode-3 purchase: after the sale creates stock count 2 and list entry `$0405`, actual `$82:E02C`/`$82:E140` receive one item into the newly empty inventory, actual payment debits the prepared 501 price, and actual `$82:DE75` calls the packed-count decrement. A final list rebuild reports count 1 and entry `$0205`, while gold returns 701→200. This is a composed synthetic round trip; UI decisions, the item record and sentinel table remain fixtures.
 
+The preparation helper `$82:D7BE` is now covered separately by `tools/shop_purchase_preparation_stock_test.c`. It selects the item from the synthetic `$7E:97E0` list through actual `$82:E709`, calls the actual `$82:FC7D` packed-count reader in mode 3, writes `$7E:154B` stock limit, and clamps the general 99-minus-listed-minus-equipped quantity limit to that stock. Four fixtures confirm stock zero chooses quantity zero and message Y=`$10`; stock one gives limit 1; stock seven is clamped to 4 with 95 equipped; and stock seven is clamped to 1 with listed count 2 and equipped count 96. `$82:DA13` count acquisition and presentation children are controlled, so authored inventory/equipment/table values remain unknown.
+
 These paths establish a concrete use: the nibble count is persisted and participates as stock quantity for the shop's mode-3 purchase route, with successful sales increasing the count and successful mode-3 purchases decreasing it. The exact displayed shop category name and the intended relationship of non-sale increment callers to this stock remain open.
 
 ## Other writers and initialization boundary

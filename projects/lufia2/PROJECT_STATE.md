@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added a strict-warning harness for actual `$82:D7BE` mode-3 purchase stock preparation. Actual `$82:E709` selects the item from the list and `$82:FC7D` reads the stock nibble. Four synthetic cases verify empty stock (quantity 0/message Y `$10`), one stock unit, and stock 7 clamped to limits 4 and 1 by listed/equipped counts. `$82:DA13` and UI service children remain controlled. Focused test passes; aggregate passes 320 direct + 13 dedicated + 1 resource smoke (334 C programs), and Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 The sale fixture now continues through a real mode-3 repurchase. Selling two units with the synthetic item record creates stock count 2 and credits 501 gold; actual buy/receive/payment and `$82:DE75` mode-3 finish then repurchase one into an empty inventory slot, debit 501, and reduce stock to 1. The final rebuilt list contains `$0205` plus terminator and gold returns 701→200. UI choices and authored data remain unverified. Focused warnings-as-errors passes; aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

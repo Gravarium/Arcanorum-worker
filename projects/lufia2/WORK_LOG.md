@@ -4337,3 +4337,7 @@ Changed the `$82:E433` child in `shop_sale_flow_test.c` to execute actual `Lufia
 ## 2027-01-02 — Test sale and mode-3 repurchase together
 
 Extended `shop_sale_flow_test.c` through an actual `$82:E02C` buy from the stock created by the sale. Actual receive finds/stores one item in the cleared inventory, actual payment debits 501, and actual `$82:DE75` mode-3 finish decrements the packed stock count. Final list rebuild emits `$0205` with count 1; the round trip is gold 200→701→200. UI input, synthetic item record and table sentinel remain controlled fixtures. Focused warnings-as-errors passes; aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); Linux-GL build succeeds.
+
+## 2027-01-02 — Test mode-3 purchase quantity preparation
+
+Added `shop_purchase_preparation_stock_test.c` for actual `$82:D7BE`, `$82:E709`, and `$82:FC7D`. It checks empty-stock quantity/message routing, one-unit stock, and minimum selection across stock/listed/equipped limits (limits 4 and 1). The `$82:DA13` count provider and presentation calls are controlled. Focused strict-warning test passes; full aggregate passes 320 direct + 13 dedicated + 1 resource smoke (334 C programs), and Linux-GL build succeeds.
