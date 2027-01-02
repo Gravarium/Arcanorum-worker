@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/battle_action_result_row_test.c`: the actual `$85:D94F` routine writes one synthetic 30-byte row through a modeled SNES WRAM port. Focused strict C11 warnings-as-errors passes, checking two word fields, 11 copied words, two result bytes, 30 writes, a following-byte canary, and caller stack/PB/DB. Full aggregate passes: 328 direct + 13 dedicated + 1 resource smoke (342 programs). These are source-level synthetic inputs, not authored action rows or ROM runtime evidence.
+
+## Current continuation — 2027-01-02
+
 Mapped the action-result row lifecycle independently of the open input pointer: `$85:D94F` emits 30-byte rows to `$7F:F60C`; `$85:CF68/$85:CFAB` scan marked rows and add 11 word fields into action work. The exact raw offsets are documented, with semantic labels and authored contents still unknown. This does not resolve DP `$B5..$B7` at `$85:CE6F`.
 
 ## Current continuation — 2027-01-02

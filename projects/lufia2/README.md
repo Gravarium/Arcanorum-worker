@@ -43,6 +43,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Arek/Daos raw ASCII asset scanner](tools/scan_arek_binary_assets.py)
 - [Arek/Daos asset scanner regression tests](tools/test_scan_arek_binary_assets.py)
 - [ROM map/event crosswalk extractor](tools/rom_map_event_index.py): map extraction fails closed on a reference mismatch; `--verify-reference` checks only normalized size/SHA-256, while `--allow-unmatched-reference` is an explicit diagnostics-only override. Synthetic identity, CLI-gate, and LoROM tests are in [test_rom_map_event_index.py](tools/test_rom_map_event_index.py).
+- [Battle action result row harness](tools/battle_action_result_row_test.c): actual `$85:D94F` row serialization with synthetic WRAM port and boundary canary.
 - [Text quest-flag branch sweep](tools/text_flag_branch_exhaustive_test.c): all 256 flag indices with set/clear state through the actual `$15` text goto-if-flag handler.
 - [ROM map/event extractor method and limits](research/rom-map-event-index-extractor.md)
 - [Poker hand evaluation](research/poker-hand-evaluation-source-map.md)
@@ -712,7 +713,7 @@ build/lufia2-random-scale-exhaustive-test
 
 ## Reproducible aggregate C harness run
 
-CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 327 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (341 C programs total). The new actual-source text flag branch harness exhausts all 256 flag values in both states (512 cases). Python unittest discovery passes 55 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
+CTest registers no tests in the pinned decomp project. This runner compiles every `tools/*_test.c` plus `resource_codec_smoke.c` with strict warnings and runs each executable against the built decomp/resource-format libraries. The latest workspace run passed all 328 direct `*_test.c` harnesses, 13 dedicated runners, and the resource-codec smoke program (342 C programs total). The battle result-row harness executes the actual `$85:D94F` serializer and checks 30 WRAM-port writes; the text flag branch harness exhausts all 256 flag values in both states (512 cases). Python unittest discovery passes 55 tests, and the cached Linux-GL runtime build succeeds. These checks use synthetic tables, memory, or register models; they are not ROM-backed game tests.
 
 ```sh
 cmake -S projects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp -B build/lufia2-decomp -DLUFIA2_BUILD_TOOLS=OFF -DBUILD_TESTING=OFF

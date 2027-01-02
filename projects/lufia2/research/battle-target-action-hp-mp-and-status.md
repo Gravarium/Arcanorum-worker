@@ -68,11 +68,13 @@ The `$B5` name is not globally unique across battle helpers. `Lufia2BattleCheckA
 
 ## Result-row producer and adjustment consumer
 
-The result side of the `$85:CE21` flow is source-mapped separately from its unresolved input pointer. The routine clears 11 rows × 30 bytes at `$7F:F60C`, then calls `$85:CE6F`. The targeted-action path calls `$85:D94F` after each target application. That helper builds a 30-byte row: byte `+0` receives the target-count value; word `+2` receives the action-result value; eleven words at `+4..+24` copy work-record words from offsets `+20,+26,...,+80`; bytes `+26` and `+28` receive two additional result bytes. It selects a row destination through `$85:D9C9` and writes the row to bank `$7F` through the SNES WRAM port. The path is gated by a nonzero target mask.
+The result side of the `$85:CE21` flow is source-mapped separately from its unresolved input pointer. The routine clears 11 rows × 30 bytes at `$7F:F60C`, then calls `$85:CE6F`. The targeted-action path calls `$85:D94F` after each target application. That helper builds a 30-byte row: word `+0` receives the target-count value; word `+2` receives the action-result value; eleven words at `+4..+24` copy work-record words from offsets `+20,+26,...,+80`; bytes `+26` and `+28` receive two additional result bytes. It selects a row destination through `$85:D9C9` and writes the row to bank `$7F` through the SNES WRAM port. The path is gated by a nonzero target mask.
 
 When result flag bit `$02` is set, `$85:CE21` then calls `$85:CF68`. That helper clears the adjustment span in the action work area, visits all 11 fixed 30-byte rows, and calls `$85:CFAB` for each. `$85:CFAB` checks row byte `+0` for `$80`; matching rows add the eleven words at `+4..+24` into action-work offsets `+20,+26,...,+80`. `$85:CF68` then negates the work words across offsets `+12..+122`. These are exact data-flow and arithmetic facts; the semantic names and authored contents of each row field are not established here.
 
 This explains a concrete result-record lifecycle, but it does not fill the `$B5..$B7` source pointer that `$85:CE6F` consumes before producing these rows. `$7F:F60C` is a result table, not evidence that the incoming 136-byte source-action pointer targets that table.
+
+`tools/battle_action_result_row_test.c` calls the actual `$85:D94F` routine with synthetic source work, target mask, result bytes, and a child that selects row `$7F:F60C`. Its SNES WRAM-port model verifies exactly 30 writes, the two 16-bit header fields, all 11 copied words, the two trailing bytes, the next-byte canary, and caller stack/PB/DB restoration. The focused strict-warning run passes. This tests the source-defined row layout, not authored values or a retail target sequence.
 
 ## Direct caller census for `$85:CE21`
 
