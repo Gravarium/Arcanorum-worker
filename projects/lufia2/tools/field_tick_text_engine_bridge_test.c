@@ -92,20 +92,30 @@ static int RunChoice(void) {
     Put16(&bus, 0x879002u, 0x0030u); /* selected relative target */
     Put16(&bus, SCRIPT_BASE, 0x9100u);
     Write(&bus, SCRIPT_BASE_BANK, 0x87u);
-    Write(&bus, 0x879130u, 0xffu); /* deliberate unknown next opcode handoff */
+    Write(&bus, 0x879130u, 0x1au); /* SET_FLAG */
+    Write(&bus, 0x879131u, 0x0bu); /* synthetic quest flag */
+    Write(&bus, 0x879132u, 0x15u); /* GOTO_IF_FLAG */
+    Write(&bus, 0x879133u, 0x0bu);
+    Put16(&bus, 0x879134u, 0x0010u); /* script-base-relative branch target */
+    Write(&bus, 0x879110u, 0x01u); /* WAIT_FOR_BUTTON at branch target */
+    Put16(&bus, 0x80ca16u, 0x9db3u); /* opcode $01 handler */
+    Put16(&bus, 0x80ca3eu, 0xa288u); /* opcode $15 handler */
+    Put16(&bus, 0x80ca48u, 0xa392u); /* opcode $1A handler */
+    Write(&bus, 0x80be48u, 0x08u); /* synthetic event-flag mask for flag $0B */
     Write(&bus, 0x7e0000u + DP_BUTTONS_HELD + JOYPAD_LOW_BYTE, JOY_LOW_A);
     Write(&bus, 0x7e0000u + DP_BUTTONS_PRESSED + JOYPAD_LOW_BYTE, JOY_LOW_A);
 
     const Lufia2ExecutionResult result =
         Lufia2FieldEventTickWithServices(&memory, &cpu, Child, &bus);
-    const int ok = result.flow == LUFIA2_EXECUTION_BOUNDARY &&
-        result.pc == 0x809d3bu && bus.calls == 2u && !bus.failed &&
-        Read(&bus, TEXT_SCRIPT_POINTER) == 0x30u &&
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x809db2u && bus.calls == 2u && !bus.failed &&
+        Read(&bus, TEXT_SCRIPT_POINTER) == 0x11u &&
         Read(&bus, TEXT_SCRIPT_POINTER + 1u) == 0x91u &&
         Read(&bus, TEXT_SCRIPT_BANK) == 0x87u &&
         Read(&bus, TEXT_CHOICE_INDEX) == 1u &&
-        cpu.program_bank == 0x80u && cpu.data_bank == 0x87u &&
-        cpu.stack == 0x1feeu;
+        (Read(&bus, WRAM_EVENT_FLAGS + 1u) & 0x08u) != 0u &&
+        cpu.program_bank == 0x80u && cpu.data_bank == 0x7eu &&
+        cpu.stack == 0x1ff0u;
     if (!ok) {
         fprintf(stderr,
                 "field/text choice bridge failed: flow=%u pc=$%06X calls=%u failed=%u target=$%02X%02X bank=$%02X choice=%u PB/DB=$%02X/$%02X stack=$%04X\n",
@@ -164,6 +174,6 @@ int main(void) {
     free(bus.bytes);
     if (!ok) return 1;
     if (!RunChoice()) return 1;
-    puts("field/text bridge: actual WAIT_FOR_BUTTON and CHOICE opcode dispatch; choice target reached in the field tick");
+    puts("field/text bridge: choice target sets a flag, branches on it, then reaches WAIT_FOR_BUTTON");
     return 0;
 }
