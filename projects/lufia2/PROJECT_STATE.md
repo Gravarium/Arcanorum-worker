@@ -1,5 +1,7 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_targeted_action_mask_sweep_test.c`: all 64 six-bit masks pass through the actual target-preparation routine with synthetic records. Counts, low-to-high child triplets, 136-byte copies and last marker are checked. Full aggregate passes: 297 direct + 13 dedicated + 1 resource smoke = 311 C programs. Scaling is isolated off and effects are controlled stubs.
+
 Added `battle_action_dispatch_request_test.c`: all 256 type bytes select one of 32 synthetic entries using the low-five-bit mask; target-mask forwarding and caller state are checked through the actual dispatcher. Full aggregate passes: 296 direct + 13 dedicated + 1 resource smoke = 310 C programs. This is not a retail action-table mapping.
 
 Added `text_subtract_variable_test.c` for `$80:A3FF`: all 16,777,216 selector/initial/operand byte combinations pass; selected variable subtraction wraps modulo 256 and neighboring variables plus cursor/CPU state are checked. Full aggregate passes: 295 direct + 13 dedicated + 1 resource smoke = 309 C programs. Script opcode ID remains unknown because `$80:CA14` table rows are absent.

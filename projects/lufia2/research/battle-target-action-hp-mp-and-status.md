@@ -20,6 +20,8 @@ The field names are the decompilation's semantic labels. Their use in this routi
 
 ## Producer: target count and per-target action copy
 
+`tools/battle_targeted_action_mask_sweep_test.c` runs the actual `$85:CE6F` routine for all 64 six-bit target masks with multi-target scaling disabled. It verifies popcount in both count fields, low-to-high target order, three child sites per selected target (bias, apply, effect-script), the 136-byte copy for nonzero masks, and the final selected marker in the dispatch action-work area. The zero-mask path returns with no child calls and leaves the working record untouched. The fixture uses synthetic source/work pointers and bounded child stubs; it proves the mask-loop path in the C model, not authored record contents or target-effect behavior.
+
 `Lufia2BattlePrepareTargetedAction` at $85:CE6F in `battle_followup.c` connects the staged action to $85:D0CD:
 
 - It counts the set bits of the initial target mask over six target positions and stores the result in both the target-count and dispatch-target-count fields.
