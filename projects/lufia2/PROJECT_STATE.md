@@ -2248,3 +2248,8 @@ Added an actual-source map-install/reset test for D=0 and D=`$12A5`, checking co
 ## Current continuation — 2027-01-02
 
 Expanded the map-install D test to execute actual `Lufia2FieldLoadMapResources` between the installer and controlled resource services. Both D=0 and D=`$12A5` still pass through actual reset; resource data and decoder/section children are synthetic. Full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs); authored resource contents and the host native-fallback execution remain untested.
+
+
+## Current continuation — 2027-01-02
+
+Extended `tools/rom_event_list_index.py` so `--y` is optional. With no Y it returns every keyed row for the selected map/X list and leaves `key`/`match` null; with Y it preserves the source-derived `(Y low byte) >> 1` lookup and first-match behavior. The six focused synthetic tests pass, including the no-Y inventory and CLI JSON path. Retail rows are still unextracted because the exact US ROM and exported `gamedata/` are not present in this workspace.

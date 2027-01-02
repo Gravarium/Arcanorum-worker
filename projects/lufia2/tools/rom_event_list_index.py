@@ -45,11 +45,12 @@ def pointer_json(pointer: tuple[int, int]) -> dict[str, int | str]:
 
 
 def decode_event_list(
-    rom: bytes, map_id: int, x: int, y: int, max_records: int = 0x10000,
+    rom: bytes, map_id: int, x: int, y: int | None = None,
+    max_records: int = 0x10000,
 ) -> dict[str, Any]:
     if not 0 <= x <= 0xFFFF:
         raise ValueError(f"X selector out of range: {x}")
-    if not 0 <= y <= 0xFFFF:
+    if y is not None and not 0 <= y <= 0xFFFF:
         raise ValueError(f"Y selector out of range: {y}")
     if not 1 <= max_records <= 0x10000:
         raise ValueError(f"record limit out of range: {max_records}")
@@ -60,7 +61,8 @@ def decode_event_list(
     if base is None:
         return {
             "map_id": map_id, "event_base": None, "x": x, "y": y,
-            "key": (y & 0xFF) >> 1, "entries": [], "match": None,
+            "key": None if y is None else (y & 0xFF) >> 1,
+            "entries": [], "match": None,
             "terminator_found": False,
         }
 
@@ -70,7 +72,7 @@ def decode_event_list(
     list_offset = read_pointer_word(normalized, table_pointer)
     list_pointer = add_base_offset(
         {"bank": base_pointer[0], "address": base_pointer[1]}, list_offset)
-    wanted_key = (y & 0xFF) >> 1
+    wanted_key = None if y is None else (y & 0xFF) >> 1
     entries: list[dict[str, Any]] = []
     match = None
     cursor = list_pointer
@@ -104,7 +106,7 @@ def decode_event_list(
             "target_pointer": pointer_json(target),
         }
         entries.append(record)
-        if key == wanted_key and match is None:
+        if wanted_key is not None and key == wanted_key and match is None:
             match = record
     raise ValueError(f"event list exceeded {max_records} records without $FF terminator")
 
@@ -125,8 +127,8 @@ def main() -> int:
     parser.add_argument("--map-id", required=True, type=map_index.parse_map_id)
     parser.add_argument("--x", required=True, type=parse_word,
                         help="X selector passed to $80:E722")
-    parser.add_argument("--y", required=True, type=parse_word,
-                        help="Y value passed to $80:E722; key is (Y low byte)/2")
+    parser.add_argument("--y", type=parse_word,
+                        help="optional Y value passed to $80:E722; key is (Y low byte)/2")
     parser.add_argument("--allow-unmatched-reference", action="store_true",
                         help="permit diagnostic extraction from a hash-mismatched image")
     args = parser.parse_args()

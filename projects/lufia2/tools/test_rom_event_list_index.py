@@ -43,6 +43,7 @@ class RomEventListIndexTests(unittest.TestCase):
 
         result = decode_event_list(bytes(rom), map_id, x=0, y=0xFF0D)
         even_result = decode_event_list(bytes(rom), map_id, x=0, y=0x000C)
+        inventory = decode_event_list(bytes(rom), map_id, x=0)
 
         self.assertEqual(result["event_base"]["formatted"], "90:9000")
         self.assertEqual(result["key"], 6)
@@ -53,6 +54,9 @@ class RomEventListIndexTests(unittest.TestCase):
         self.assertEqual(even_result["match"]["target_pointer"],
                          result["match"]["target_pointer"])
         self.assertTrue(result["terminator_found"])
+        self.assertEqual([row["key"] for row in inventory["entries"]], [3, 6])
+        self.assertIsNone(inventory["key"])
+        self.assertIsNone(inventory["match"])
 
     def test_decodes_x_base_rollover_and_word_crossing_list_pointer(self):
         rom = bytearray(ROM_BYTES)
@@ -115,14 +119,16 @@ class RomEventListIndexTests(unittest.TestCase):
             path.write_bytes(rom)
             result = subprocess.run(
                 [sys.executable, str(Path(__file__).with_name("rom_event_list_index.py")),
-                 str(path), "--map-id", "1", "--x", "0", "--y", "2",
+                 str(path), "--map-id", "1", "--x", "0",
                  "--allow-unmatched-reference"],
                 capture_output=True, text=True, check=False)
         payload = json.loads(result.stdout)
         self.assertEqual(result.returncode, 0)
         self.assertFalse(payload["matches_asset_rom_sha256_reference"])
-        self.assertEqual(payload["event_list"]["match"]["key"], 1)
-        self.assertEqual(payload["event_list"]["match"]["target_pointer"]["formatted"],
+        self.assertIsNone(payload["event_list"]["key"])
+        self.assertIsNone(payload["event_list"]["match"])
+        self.assertEqual([row["key"] for row in payload["event_list"]["entries"]], [1])
+        self.assertEqual(payload["event_list"]["entries"][0]["target_pointer"]["formatted"],
                          "90:9200")
 
 
