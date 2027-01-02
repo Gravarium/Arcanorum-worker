@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-A thirteen-case gold harness exercises the four actual system helpers plus `$82:9808` menu credit. It verifies carries/borrows, normal cap, insufficient-funds rollback, staged overflow/underflow saturation, and the shortcut helper’s 10,000-credit/carry/cap arithmetic; the full shortcut/UI route remains source-mapped rather than composed. Focused warnings-as-errors passes; full aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and Linux-GL build succeeds. Inputs remain synthetic.
+A sixteen-case gold harness exercises the four actual system helpers, `$82:9808` menu credit, and `$82:A432` menu-input parent. It verifies carries/borrows, normal cap, insufficient-funds rollback, staged overflow/underflow saturation, the enabled index-1 shortcut credit, and the disabled-shortcut/button-up bypasses. UI rendering/labels remain outside the source fixture. Focused warnings-as-errors passes; full aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and Linux-GL build succeeds. Inputs remain synthetic.
 
 ## Current continuation — 2027-01-02
 

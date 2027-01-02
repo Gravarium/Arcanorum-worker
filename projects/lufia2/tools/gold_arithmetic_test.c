@@ -1,5 +1,6 @@
 #include "lufia2/system.h"
 #include "lufia2/menu.h"
+#include "core/cpu_internal.h"
 #include "system/wram.h"
 
 #include <stdbool.h>
@@ -116,6 +117,74 @@ static int MenuCreditCase(const char *label, uint32_t initial,
     return ok ? 0 : 1;
 }
 
+typedef struct MainRoute {
+    const Lufia2Memory *memory;
+    unsigned input_calls;
+    unsigned credit_calls;
+    uint32_t unexpected;
+} MainRoute;
+
+static uint8_t MainRouteChild(void *context, Lufia2CpuState *cpu,
+                              uint32_t target, uint32_t site,
+                              uint8_t frame_size) {
+    MainRoute *route = context;
+    (void)site;
+    if (target == 0x828b08u) {
+        static const uint8_t responses[] = {4u, 3u};
+        if (route->input_calls >= sizeof(responses)) return 0u;
+        cpu->accumulator = responses[route->input_calls++];
+    } else if (target == 0x829808u) {
+        ++route->credit_calls;
+        const Lufia2ExecutionResult credit = Lufia2MenuCreditSelectionGold(
+            route->memory, cpu);
+        if (credit.flow != LUFIA2_EXECUTION_RETURNED || credit.pc != 0x82983cu)
+            return 0u;
+    } else if (target != 0x8ee751u && target != 0x8ee710u &&
+               target != 0x829ae0u && target != 0x80953bu &&
+               target != 0x868b32u && target != 0x82838fu) {
+        route->unexpected = target;
+        return 0u;
+    }
+    if (frame_size == 2u) SimulateRtsFrame(route->memory, cpu);
+    else SimulateRtlFrame(route->memory, cpu);
+    return 1u;
+}
+
+static int MainShortcutCase(const char *label, bool shortcuts_enabled,
+                            bool held, unsigned expected_credit_calls,
+                            uint32_t expected_gold, uint32_t expected_price) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu;
+    Prepare(&cpu, 0x82u);
+    MainRoute route = {.memory = &memory};
+    Write24(&bus, WRAM_GOLD, 100u);
+    Write24(&bus, WRAM_MENU_PURCHASE_PRICE, 0x010123u);
+    bus.bytes[0x7e0000u | WRAM_UNK_7E057C] = shortcuts_enabled ? 1u : 0u;
+    bus.bytes[0x7e0000u | WRAM_MENU_LIST_INDEX] = 1u;
+    Write(&bus, 0x0046u, held ? 0x20u : 0u);
+    const uint16_t original_stack = cpu.stack;
+    const Lufia2ExecutionResult result = Lufia2MenuRunMainInput(
+        &memory, &cpu, MainRouteChild, &route);
+    const uint32_t actual_gold = Read24(&bus, WRAM_GOLD);
+    const uint32_t actual_price = Read24(&bus, WRAM_MENU_PURCHASE_PRICE);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x82a46cu && route.input_calls == 2u &&
+        route.credit_calls == expected_credit_calls && !route.unexpected &&
+        actual_gold == expected_gold && actual_price == expected_price &&
+        cpu.stack == original_stack && cpu.program_bank == 0x82u &&
+        cpu.data_bank == 0x7eu;
+    if (!ok) {
+        fprintf(stderr, "FAIL main shortcut %s: inputs=%u credit=%u/%u gold=$%06X/$%06X price=$%06X/$%06X flow=%u pc=$%06X target=$%06X\n",
+                label, route.input_calls, route.credit_calls, expected_credit_calls,
+                actual_gold, expected_gold, actual_price, expected_price,
+                (unsigned)result.flow, result.pc, route.unexpected);
+    }
+    free(bus.bytes);
+    return ok ? 0 : 1;
+}
+
 int main(void) {
     int failures = 0;
     failures |= MainCase("add carries from low word", true, 0x00ffffu, 1u,
@@ -140,7 +209,10 @@ int main(void) {
     failures |= MenuCreditCase("shortcut price", 0u, 10000u, 10000u);
     failures |= MenuCreditCase("word carry", 0x00ffffu, 10000u, 0x01270fu);
     failures |= MenuCreditCase("cap", 0x989000u, 10000u, 0x98967fu);
+    failures |= MainShortcutCase("enabled", true, true, 1u, 10100u, 10000u);
+    failures |= MainShortcutCase("shortcut gate", false, true, 0u, 100u, 0x010123u);
+    failures |= MainShortcutCase("button gate", true, false, 0u, 100u, 0x010123u);
     if (failures) return 1;
-    puts("gold arithmetic: 13 source cases passed (main, staged, and selection-credit paths)");
+    puts("gold arithmetic: 16 source cases passed (main shortcut, staged, and selection-credit paths)");
     return 0;
 }

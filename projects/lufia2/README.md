@@ -139,7 +139,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Music song-ID gate harness](tools/music_song_id_gate_test.c)
 - [Battle actor markers and record pointers](research/battle-battler-identities-and-record-pointers.md)
 - [Battle enemy rewards, experience, gold, and drops](research/battle-enemy-rewards-exp-gold-and-drops.md)
-- [Player gold counter and staged arithmetic](research/gold-counter-and-staged-arithmetic.md) and [10-case source harness](tools/gold_arithmetic_test.c)
+- [Player gold counter and staged arithmetic](research/gold-counter-and-staged-arithmetic.md) and [16-case source harness](tools/gold_arithmetic_test.c)
 - [Party, field actor, and battle roster capacities](research/party-field-actor-and-battle-roster-capacities.md)
 - [Field actor capacity alias synthetic harness](tools/field_actor_capacity_alias_test.c)
 - [Field actor map-record and save lifetime](research/field-actor-map-record-and-save-lifetime.md)
