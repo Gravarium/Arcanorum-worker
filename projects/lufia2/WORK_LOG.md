@@ -4569,3 +4569,13 @@ Added `tools/object_vm_leader_event_start_test.c`. The harness seeds the object 
 ## Current continuation — 2027-01-02
 
 Expanded and renamed the object-VM event harness to `tools/object_vm_header_event_start_test.c`. The actual VM dispatcher now covers synthetic bytecodes E0/E1/E2 through leader, position and mode event handlers, staging X=0 with Y=`$12/$0A/$1A` and selecting keys 9/5/13. The strict-warning focused run passes all three paths, and the full aggregate passes 332 direct + 13 dedicated + 1 resource smoke program (346 total). Synthetic scripts and event rows only; authored table data remains unavailable.
+
+
+## Current continuation — 2027-01-02
+
+Added `tools/field_point_event_selector_sweep_test.c` to compose point-record matching with `$80:E722` for every selectable leading byte `$00-$FE` across caller-Y/X selectors `0`, `$000A`, and `$8000`. All 765 actual-source runs pass, including the X-indexed pointer-table bank rollover. The sweep confirms the 8-bit doubled selector maps to `selector & $7F`; `$FF` cannot be a matched selector because it terminates the point list. The separate miss fixture covers that sentinel. These are synthetic data/source checks only, not authored map records or NPC meanings.
+
+
+## Current continuation — 2027-01-02
+
+Re-ran the complete C aggregate with the new composed point-trigger selector sweep. All 333 direct harnesses, 13 dedicated runners and one resource-codec smoke program passed (347 total). The sweep's 765 source cases cover selectors `$00-$FE` with X 0/`$000A`/`$8000`; the `$FF` point-record terminator takes the separately checked miss path. Results validate source behavior under synthetic list/record bytes only.
