@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Extended the Ancient Cave traversal fixture with two multi-cell graphs: a three-cell vertical chain across distinct IDs (all visited, links `$45,$55`) and a same-ID 2x2 loop (all visited, no links). The harness now passes ten actual-source fixtures total; the full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). This checks bounded graph behavior only; general graph closure and worklist capacity remain open.
+Extended the Ancient Cave traversal fixture with two multi-cell graphs: a three-cell vertical chain across distinct IDs (all visited, links `$45,$55`) and a same-ID 2x2 loop (all visited, no links). Then exhausted all 256 occupancy masks on a same-ID 3x3 neighborhood against a four-neighbor reachability model. The harness passes 266 checks total; the full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). Mixed-ID graph topology, larger maps, and worklist capacity remain open.
 
 ## Current continuation — 2027-01-02
 
