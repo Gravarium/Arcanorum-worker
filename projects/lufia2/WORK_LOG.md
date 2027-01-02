@@ -1,3 +1,7 @@
+## 2027-01-02 — Join enabled RunAction to Capsule $72 presentation
+
+The enabled `$81:B057` case now enters actual `$81:B08A` and actual `Lufia2BattleRunActionPresentation` with synthetic effect `$72` and special-result flag `$FF`. It verifies the `$81:AFC4` prepare call, effect `$72` dispatch, previous-result message index `$F1F0`, one message, 30 ordered sprite/input frame pairs, and the `$81:B0F7` return before B057 resumes to `$81:B089`. Prepare/effect/message/sprite/input endpoints remain controlled services and the input values are synthetic. Focused warnings-as-errors passes thirteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
 ## 2027-01-02 — Check enabled RunActorAction call order
 
 Added a separate focused case that executes actual `$81:B057` with the source special-actor value `$20`, action disabled clear, and five controlled service returns. It verifies the ordered calls at `$81:B075/$B079/$B07D/$B081/$B085` and the `$81:B089` return, plus caller CPU/stack context. The queued route keeps its disabled-path composition. Focused strict C11 warnings-as-errors passes thirteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. The child services and all authored data remain synthetic; the `$81:B08A` presentation routine and actual graphics/message/effect services are not part of this case.

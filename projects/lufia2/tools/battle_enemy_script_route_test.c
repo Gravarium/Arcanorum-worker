@@ -507,7 +507,64 @@ typedef struct EnabledActionState {
     const Lufia2Memory *memory;
     unsigned calls;
     int order_ok;
+    unsigned presentation_phase;
+    unsigned presentation_sprites;
+    unsigned presentation_frames;
+    unsigned presentation_messages;
 } EnabledActionState;
+
+static uint8_t PresentationChild(void *context, Lufia2CpuState *cpu,
+                                 uint32_t target, uint32_t site,
+                                 uint8_t frame_size) {
+    EnabledActionState *state = context;
+    int ok = 0;
+    switch (state->presentation_phase) {
+    case 0u:
+        ok = target == 0x81afc4u && site == 0x81b08au && frame_size == 2u;
+        if (ok) state->presentation_phase = 1u;
+        break;
+    case 1u:
+        ok = target == 0x81895eu && site == 0x81b0c8u &&
+            frame_size == 3u && (uint8_t)cpu->accumulator == 0x72u;
+        if (ok) state->presentation_phase = 2u;
+        break;
+    case 2u:
+        ok = target == 0x8594e7u && site == 0x81b0d4u &&
+            frame_size == 3u && cpu->x == 0xf1f0u;
+        if (ok) state->presentation_phase = 3u;
+        break;
+    case 3u:
+        ok = target == 0x8595feu && site == 0x81b0deu && frame_size == 3u;
+        if (ok) {
+            ++state->presentation_messages;
+            state->presentation_phase = 4u;
+        }
+        break;
+    case 4u:
+        ok = target == 0x858a2fu && site == 0x81b0e5u && frame_size == 3u;
+        if (ok) {
+            ++state->presentation_sprites;
+            state->presentation_phase = 5u;
+        }
+        break;
+    case 5u:
+        ok = target == 0x85ec81u && site == 0x81b0efu && frame_size == 3u;
+        if (ok) {
+            ++state->presentation_frames;
+            state->presentation_phase = 4u;
+        }
+        break;
+    default:
+        break;
+    }
+    if (!ok) {
+        state->order_ok = 0;
+        return 0u;
+    }
+    if (frame_size == 2u) SimulateRtsFrame(state->memory, cpu);
+    else SimulateRtlFrame(state->memory, cpu);
+    return 1u;
+}
 
 static uint8_t EnabledActionChild(void *context, Lufia2CpuState *cpu,
                                   uint32_t target, uint32_t site,
@@ -526,6 +583,18 @@ static uint8_t EnabledActionChild(void *context, Lufia2CpuState *cpu,
         return 0u;
     }
     ++state->calls;
+    if (target == 0x81b08au) {
+        const Lufia2ExecutionResult presentation =
+            Lufia2BattleRunActionPresentation(
+                state->memory, cpu, PresentationChild, state);
+        if (presentation.flow != LUFIA2_EXECUTION_RETURNED ||
+            presentation.pc != 0x81b0f7u) {
+            state->order_ok = 0;
+            return 0u;
+        }
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
     SimulateRtlFrame(state->memory, cpu);
     return 1u;
 }
@@ -543,17 +612,26 @@ static int RunEnabledActorActionCase(void) {
     cpu.index_is_8_bit = 0u;
     Write(&bus, 0x970a5bu, 0u);
     Write(&bus, 0x7ff44eu, 0x20u); /* source special-actor bypass */
+    Write(&bus, 0x971262u, 0x72u);
+    Write(&bus, 0x9711ddu, 0xffu);
 
     const Lufia2ExecutionResult result = Lufia2BattleRunActorAction(
         &memory, &cpu, EnabledActionChild, &state);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x81b089u && state.calls == 5u && state.order_ok &&
+        state.presentation_phase == 4u && state.presentation_sprites == 30u &&
+        state.presentation_frames == 30u && state.presentation_messages == 1u &&
+        Read(&bus, 0x971266u) == 1u &&
         cpu.program_bank == 0x81u && cpu.data_bank == 0x97u &&
         cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
     if (!ok)
-        fprintf(stderr, "enabled actor action flow=%u/$%06X calls=%u order=%d\n",
-                result.flow, result.pc, state.calls, state.order_ok);
+        fprintf(stderr, "enabled actor action flow=%u/$%06X calls=%u order=%d phase=%u sprites=%u frames=%u messages=%u count=%u stack=$%04X bank=$%02X/$%02X width=%u/%u\n",
+                result.flow, result.pc, state.calls, state.order_ok,
+                state.presentation_phase, state.presentation_sprites,
+                state.presentation_frames, state.presentation_messages,
+                Read(&bus, 0x971266u), cpu.stack, cpu.program_bank,
+                cpu.data_bank, cpu.accumulator_is_8_bit, cpu.index_is_8_bit);
     free(bus.bytes);
     return ok;
 }
@@ -582,6 +660,6 @@ int main(void) {
         fprintf(stderr, "battle script route cases: %u/13 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including enabled RunActorAction call order\n", checks);
+    printf("battle script route checks: %u passed, including enabled RunAction presentation route\n", checks);
     return 0;
 }

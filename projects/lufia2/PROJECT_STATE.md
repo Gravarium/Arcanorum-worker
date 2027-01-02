@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Enabled `$81:B057` now composes into actual `$81:B08A` and actual presentation routine `$81:B08A→$81:AFC4...$81:B0F7` using synthetic `$72`/special-result inputs. The fixture verifies previous-result message selection and 30 sprite/input frames, then resumes B057 to `$81:B089`. External rendering/message/input services remain controlled callbacks; this does not establish retail effect frequency or authored inputs. Focused route harness passes thirteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 A separate enabled-path case now executes actual `$81:B057` with source actor value `$20`, checking five service calls in source order and return at `$81:B089`. Those child services are controlled fixtures; `$81:B08A` and effect rendering remain open. The combined focused harness passes thirteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02
