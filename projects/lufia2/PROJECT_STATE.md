@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Expanded `tools/field_event_start_list_test.c` with a 768-run selector sweep: every low byte of Y at representative high bytes `$00/$01/$FF` resolves the key `(uint8_t)Y >> 1`, so low-bit parity and Y's high byte do not affect lookup. The earlier `$F000+$2000` target still starts at `$91:$9000`. Focused strict-warning test passes; full aggregate now passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs), and the cached Linux-GL host build succeeds. No retail event rows or ROM runtime data are available.
+
+## Current continuation — 2027-01-02
+
 Extended `tools/field_event_start_list_test.c` with a target-pointer boundary case: event base `$F000` plus offset `$2000` publishes `$91:$9000` and still allocates the matched event slot. The source explicitly clears carry after the matched pointer is installed; carry set on the sentinel miss means no slot. Focused strict-warning test passes 21 checks, and the full aggregate passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs). Exact US ROM and authored event-list bytes remain absent, so reachable retail offsets are unknown.
 
 ## Current continuation — 2027-01-02

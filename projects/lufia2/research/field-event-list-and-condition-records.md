@@ -14,13 +14,13 @@
 5. Bei ungleichem Key überspringt sie genau zwei Bytes und prüft den nächsten Eintrag.
 6. Das Schleifenbudget ist im rekonstruierten Code auf 65.536 Einträge begrenzt; bei Überschreitung wird an den Originalpfad übergeben.
 
-Daraus ist für den durchsuchten Bereich ein Record-Schema mit einem 8-bit Key und einem 16-bit relativem Zieloffset belegt, gefolgt von einem $FF-Sentinel. Der Lookup-Key wird aus Y gebildet, ist also nicht einfach ein unmodifiziertes Event-ID-Byte.
+Daraus ist für den durchsuchten Bereich ein Record-Schema mit einem 8-bit Key und einem 16-bit relativem Zieloffset belegt, gefolgt von einem $FF-Sentinel. Der Lookup-Key ist das niederwertige Byte von Y, geteilt durch zwei (`(uint8_t)Y >> 1`); Y's niedriges Bit und oberes Byte ändern den ausgewählten Schlüssel nicht.
 
 ### Eventstart
 
 `EventStartBody` liest zuerst die Eventbasisbank. Bei `$FF` wird kein Eventslot belegt. Sonst ruft es den List-Lookup für Y/2 auf. Findet der Lookup den `$FF`-Sentinel vor dem Schlüssel, bleibt Carry gesetzt und der Startpfad belegt keinen Slot. Bei einem passenden Schlüssel lädt er das relative Ziel, addiert die Scriptbasis, setzt danach Carry ausdrücklich zurück und gibt damit den erfolgreichen Treffer an `EventStartBody` zurück. Der erste Timer ohne Aktivbit wird dann auf `$81` gesetzt; Scriptpointer/Bank, Call-Depth, Slotdaten und Probe-Koordinaten werden gesichert.
 
-Der relative Zieladdierer arbeitet in 16 Bit. Ein Überlauf wird vom Pointer-Setter als Bankwechsel behandelt: ein Ziel unter `$8000` wird in das `$8000`-Fenster der Folgebank verschoben. Ein Grenzfall im `field_event_start_list_test.c` verwendet Basis `$F000` und Offset `$2000`; der Treffer startet Slot 0 mit Pointer `$91:$9000`. Damit wird das Übertragsbit der Zieladdition nicht mit dem „Schlüssel fehlt“-Ergebnis verwechselt, weil der gefundene Zweig Carry vor dem Rücksprung löscht. Die Fixture belegt die rekonstruierte Rechen- und Slotroute, nicht die Erreichbarkeit solcher authored Offsets.
+Der relative Zieladdierer arbeitet in 16 Bit. Ein Überlauf wird vom Pointer-Setter als Bankwechsel behandelt: ein Ziel unter `$8000` wird in das `$8000`-Fenster der Folgebank verschoben. Ein Grenzfall im `field_event_start_list_test.c` verwendet Basis `$F000` und Offset `$2000`; der Treffer startet Slot 0 mit Pointer `$91:$9000`. Damit wird das Übertragsbit der Zieladdition nicht mit dem „Schlüssel fehlt“-Ergebnis verwechselt, weil der gefundene Zweig Carry vor dem Rücksprung löscht. Der Harness sweeped alle 256 Y-Lowbytes bei drei repräsentativen Highbytes (`$00/$01/$FF`): alle 768 Läufe selektieren den Key `Y_low >> 1` und setzen denselben Slot-/Pointerzustand für gerade/ungerade Varianten. Das belegt die C-Rekonstruktion mit synthetischen Bytes, nicht die Erreichbarkeit authored Offsets.
 
 **Konsequenz:** ein äußerer Startwert/Listenindex und ein Eventscript-Zieloffset sind zwei verschiedene Dinge. Der Index wird gesucht; das gefundene Wort führt zum Script. Rohdaten für einzelne Karten sind erforderlich, um konkrete Adressen oder Storyereignisse zu benennen.
 
@@ -41,6 +41,7 @@ Andere Eventcondition-Familien prüfen konkrete Leaderpositionen, Zellattribute/
 ### Im Source direkt belegt
 
 - Suchrecords in `FindEventConditionList` bestehen aus einem Byte-Key und danach einem 16-bit Zieloffset; `$FF` ist der Suchlistenabschluss.
+- Der Suchschlüssel ist im rekonstruierten Code `(uint8_t)Y >> 1`; der Highbyte-Anteil und das verworfene Lowbit wurden in 768 synthetischen Startläufen variiert.
 - Zieloffsets werden zur Event-Skriptbasis addiert.
 - Bedingungslisten werden Byte für Byte dispatcht und mit `$FF` beendet.
 - Der Startpfad und der Condition-Pfad verwenden dieselbe Suchroutine, jedoch mit unterschiedlichen Y-/X-Kontexten. Beim Eventstart bedeutet Carry gesetzt nach dem Lookup „kein Schlüssel vor dem Sentinel“; beim Treffer wird Carry nach Pointeraufbau explizit gelöscht.

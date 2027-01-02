@@ -4519,3 +4519,8 @@ Composed actual `Lufia2FieldLoadMapResources` into the map-install D-register te
 ## 2027-01-02 — Verify event-list target bank rollover
 
 Added a case to `tools/field_event_start_list_test.c` for a matched key at base `$F000` with relative target `$2000`. The actual finder and pointer setter translate the wrapped 16-bit sum to `$91:$9000`, then explicitly clear carry and the event-start path allocates a slot. This distinguishes a successful bank-crossing target from a `$FF` sentinel miss. Focused strict C11 warnings-as-errors passes 21 checks; the complete aggregate passes 330 direct + 13 dedicated + 1 resource smoke = 344 C programs. Fixtures are synthetic; exact ROM event-list rows and authored reachability remain unverified.
+
+
+## 2027-01-02 — Sweep event-list Y selector semantics
+
+Extended the event-start fixture with 768 actual-source runs: all 256 low bytes at Y highbytes `$00/$01/$FF`, against a synthetic list containing keys 0–127. Each run selects `Y_low >> 1`, publishes the expected relative script pointer, and restores caller PB/stack. This establishes that the local lookup ignores Y's low-bit parity and high byte. The `$F000+$2000` bank-rollover case remains included. Focused warnings-as-errors passes; full aggregate passes 330 direct + 13 dedicated + 1 resource smoke = 344 C programs, and the cached Linux-GL host build succeeds. Exact ROM list bytes and authored selector use remain unknown.
