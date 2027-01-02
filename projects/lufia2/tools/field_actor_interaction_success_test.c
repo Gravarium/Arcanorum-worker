@@ -162,6 +162,9 @@ int main(void) {
     Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8100u, 0x0bu); /* CHOICE */
     Put16(&bus, 0x80ca2au, 0x9f37u); /* actual CHOICE handler */
     Put16(&bus, 0x80ca16u, 0x9db3u); /* actual WAIT_FOR_BUTTON handler */
+    Put16(&bus, 0x80ca48u, 0xa392u); /* actual SET_FLAG handler */
+    for (unsigned bit = 0u; bit < 8u; ++bit)
+        Write(&bus, 0x80be45u + bit, (uint8_t)(1u << bit));
 
     const Lufia2ExecutionResult result = Lufia2FieldTryActorInteraction(
         &memory, &cpu, Child, &bus);
@@ -198,7 +201,9 @@ int main(void) {
     Put16(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x9002u, 0x0030u);
     Put16(&bus, SCRIPT_BASE, 0x8100u);
     Write(&bus, SCRIPT_BASE_BANK, SCENE_BANK);
-    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8130u, 0x01u);
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8130u, 0x1au); /* SET_FLAG */
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8131u, 0x0bu); /* flag 11 */
+    Write(&bus, ((uint32_t)SCENE_BANK << 16u) | 0x8132u, 0x01u); /* WAIT */
     Write(&bus, 0x7e0000u + DP_BUTTONS_HELD + JOYPAD_LOW_BYTE, JOY_LOW_A);
     Write(&bus, 0x7e0000u + DP_BUTTONS_PRESSED + JOYPAD_LOW_BYTE, JOY_LOW_A);
     const Lufia2ExecutionResult field_tick = interaction_ok
@@ -208,10 +213,11 @@ int main(void) {
         field_tick.flow == LUFIA2_EXECUTION_RETURNED &&
         field_tick.pc == 0x809db2u && bus.calls == 7u && !bus.failed &&
         Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x82u &&
-        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x31u &&
+        Read(&bus, 0x7e0000u | WRAM_UNK_7E09B7) == 0x33u &&
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E09B7 + 1u)) == 0x81u &&
         Read(&bus, 0x7e0000u | WRAM_SCENE_SCRIPT_BANK) == SCENE_BANK &&
         Read(&bus, 0x7e0000u | TEXT_CHOICE_INDEX) == 1u &&
+        Read(&bus, 0x7e0000u | (WRAM_EVENT_FLAGS + 1u)) == 0x08u &&
         Read(&bus, 0x7e0000u | PROMPT_ELAPSED) == 0u &&
         cpu.program_bank == 0x80u && cpu.data_bank == 0x7eu &&
         cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
@@ -228,7 +234,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("field actor-to-text pipeline: actor interaction selects synthetic Scene script; field tick dispatches CHOICE, follows its target into actual WAIT_FOR_BUTTON, and restores the caller frame");
+    puts("field actor-to-text pipeline: NPC Scene choice sets synthetic event flag 11, executes WAIT_FOR_BUTTON, and restores the caller frame");
     free(bus.bytes);
     return 0;
 }
