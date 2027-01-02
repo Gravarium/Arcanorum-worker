@@ -278,3 +278,18 @@ The table is synthetic and uses group offset X=`4`, matching the event-control c
 `tools/scene_event_control_integration_test.c` composes the actual `Lufia2FieldBeginEventControl` caller with the actual scene-record finder, event-control preparation, and object-slot marker. A synthetic keyed record installs text pointer `$8060` in bank `$87`; a no-match `$FF` sentinel leaves the pointer at `$FFFF`, and the caller still runs its preparation path. Both cases check request-key storage, text-state `$80`, caller/return-bank clears, window-tile-base clear, speaker/request `$FF`, control-change byte `$FF`, print countdown zero, CPU return state, actor-state bit 0, and slot flags 5–39.
 
 This confirms the caller composition and that this C source does not gate setup on the finder's carry result. It does not show that an authored scene request can miss, nor establish retail bytes or visible dialogue.
+# Speaker selection in the narrative text VM
+
+This is a source-level handler contract, not a decoded dialogue sequence. The text interpreter reads a byte and resolves a 16-bit handler word from `$80:CA14 + 2*opcode`. The available USA listing shows the indirect jump but not these table words, so native handler addresses below cannot be called script opcode IDs.
+
+`TextOpSetSpeaker` handles nine enum targets that have no inline byte-ID comments:
+
+| Native handler | Source behavior |
+| --- | --- |
+| `$80:A06E` (`TEXT_OP_SET_SPEAKER`) | Reads one script byte, stores it to speaker actor `$7E:09AB`, updates speaker/typing-sound state, then enters the common window-open path. |
+| `$80:B8F9` (`TEXT_OP_REFRESH_SPEAKER`) | Refreshes speaker-derived typing-sound state and continues without reading an operand or opening a new window. |
+| `$80:BC19`, `$80:BC1D`, `$80:BC21`, `$80:BC25`, `$80:BC29`, `$80:BC2D`, `$80:BC31` | Select fixed actor slots `0, 1, 2, 3, 5, 4, 6`, respectively; then update speaker state and enter the common window-open path. |
+
+`TextUpdateSpeaker` looks up the chosen actor via `Lufia2EventFindActorId`. On a found actor it reads `$7E:1291` for the actor slot, shifts the byte right five places, adds `$45`, and writes the result to the typing-sound field. No semantic label for `$1291` or authored speaker/actor values is inferred here. The exact text bytes selecting these handlers, their script frequency, and their connection to specific NPC conversations remain unknown without the original `$CA14` table and scene text data.
+
+Evidence: `src/text/text_engine.c` enum and `TextOpSetSpeaker` / `TextUpdateSpeaker`; direct table lookup in `TextEngineRun`. No ROM table was read and no live dialogue was executed.
