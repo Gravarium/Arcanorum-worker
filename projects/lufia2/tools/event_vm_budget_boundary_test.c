@@ -12,9 +12,12 @@ enum {
     SCRIPT_START = 0x9000u,
     NOP_OPCODE = 0x57u,
     NOP_HANDLER = 0xdb1eu,
+    SCROLL_OPCODE = 0x7bu,
+    SCROLL_HANDLER = 0xd5afu,
     EVENT_OPCODE_TABLE = 0x80e5a4u,
     EVENT_LIMIT_HANDOFF = 0x80cc3fu,
-    EXPECTED_NOP_COUNT = 4096u
+    EXPECTED_NOP_COUNT = 4096u,
+    PRE_SCROLL_NOP_COUNT = 4033u
 };
 
 typedef struct TestBus {
@@ -159,6 +162,44 @@ int main(void) {
                        "nested handoff occurs after the child's limit opcode fetch");
     failures |= !Check(fork_result.dispatches == EXPECTED_NOP_COUNT + 2u,
                        "parent and child dispatches share the run counter");
+
+    /* A completed $7B scroll step precharges 63 units and then receives the
+     * common completion unit. Starting at 4033 therefore crosses the cap to
+     * 4097, and the next opcode must hand off before its handler runs. The
+     * synthetic map marks all four layers inactive so the actual scroll
+     * handler can return without layer-stream callbacks. */
+    memset(bus.bytes, 0, BUS_SIZE);
+    for (unsigned i = 0u; i < PRE_SCROLL_NOP_COUNT; ++i)
+        bus.bytes[((uint32_t)SCRIPT_BANK << 16) | (SCRIPT_START + i)] = NOP_OPCODE;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) |
+              (SCRIPT_START + PRE_SCROLL_NOP_COUNT)] = SCROLL_OPCODE;
+    bus.bytes[((uint32_t)SCRIPT_BANK << 16) |
+              (SCRIPT_START + PRE_SCROLL_NOP_COUNT + 1u)] = NOP_OPCODE;
+    const uint32_t scroll_entry = EVENT_OPCODE_TABLE + 2u * SCROLL_OPCODE;
+    bus.bytes[scroll_entry] = (uint8_t)SCROLL_HANDLER;
+    bus.bytes[scroll_entry + 1u] = (uint8_t)(SCROLL_HANDLER >> 8);
+    bus.bytes[handler_entry] = (uint8_t)NOP_HANDLER;
+    bus.bytes[handler_entry + 1u] = (uint8_t)(NOP_HANDLER >> 8);
+    for (unsigned layer = 0u; layer < 4u; ++layer)
+        bus.bytes[0x7fd020u + 2u * layer] = 0x80u;
+
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x80u;
+    cpu.data_bank = SCRIPT_BANK;
+    cpu.stack = 0x1ff0u;
+    cpu.y = SCRIPT_START;
+    cpu.accumulator_is_8_bit = 1u;
+    const Lufia2ExecutionResult weighted_result =
+        Lufia2FieldRunEventScript(&memory, &cpu, NULL, NULL);
+    failures |= !Check(weighted_result.flow == LUFIA2_EXECUTION_BOUNDARY &&
+                       weighted_result.pc == EVENT_LIMIT_HANDOFF,
+                       "weighted scroll overrun hands off at the next opcode");
+    failures |= !Check(weighted_result.dispatches == PRE_SCROLL_NOP_COUNT + 2u &&
+                       cpu.y == SCRIPT_START + PRE_SCROLL_NOP_COUNT + 2u,
+                       "overrun fetches but does not execute the next opcode");
+    failures |= !Check(cpu.x == (uint16_t)(2u * NOP_OPCODE) &&
+                       cpu.data_bank == SCRIPT_BANK && cpu.stack == 0x1ff0u,
+                       "weighted handoff preserves dispatch index and frame");
     if (failures)
         fprintf(stderr, "shared budget: flow=%u pc=%06x dispatches=%u y=%04x slot=%u timers=%02x/%02x stack=%04x\n",
                 (unsigned)shared_result.flow, (unsigned)shared_result.pc,
@@ -167,7 +208,7 @@ int main(void) {
                 cpu.stack);
 
     if (!failures)
-        puts("event VM budget boundary: 14 checks passed (single script, shared slots, nested fork budget)");
+        puts("event VM budget boundary: 17 checks passed (exact limit, shared slots, nested fork, weighted scroll overrun)");
     free(bus.bytes);
     return failures ? 1 : 0;
 }

@@ -4372,3 +4372,7 @@ Replaced the controlled Scene-result child in `field_actor_interaction_success_t
 
 Recompiled and ran `event_vm_budget_boundary_test.c` with C11 strict warnings; all 14 checks pass. Corrected the report's stale aggregate count to the latest documented 325 direct + 13 dedicated + 1 resource smoke (339 programs) and made explicit that weighted-handler overshoot is source-derived but not covered by the current harness. This avoids presenting a source observation as a runtime-tested boundary. No ROM-backed or authored-script behavior is claimed.
 
+## 2027-01-02 — Exercise weighted event budget overrun
+
+Extended `event_vm_budget_boundary_test.c` with actual event opcode `$7B` (`$80:D5AF`) after 4,033 NOPs. Four synthetic inactive layer bytes let the real scroll update return; its 63-unit precharge plus one completion unit takes `run.total` to 4,097. The next NOP is fetched but its handler is skipped at `$80:CC3F`. The expanded strict-warning harness passes 17 checks. The complete aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). This is synthetic source execution, not retail map/script evidence.
+
