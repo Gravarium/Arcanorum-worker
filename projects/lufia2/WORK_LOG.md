@@ -1,3 +1,7 @@
+## 2027-01-02 — Test Capsule form advance body
+
+Added `capsule_advance_form_test.c` to execute actual `$82:C78E`. Its synthetic bus checks 85 ordered source calls, the 64-frame wait loop, selected/saved form increments, mapped-form refresh through `$8E:E485`, zeroed selected food meter, stat-refresh handoff, return PC and restored caller state. The focused strict-warning C11 build/run passes. The full harness aggregate passes 307 direct + 13 dedicated + 1 resource smoke = 321 C programs. Fixture data and rendering children are synthetic; original form table contents and runtime rendering remain unverified.
+
 ## 2027-01-02 — Join Capsule learning to battle-result presentation
 
 Extended `battle_capsule_reward_loop_test.c` with valid and invalid skill-index paths inside actual `Lufia2BattleResults`. The valid case calls actual `Lufia2CapsuleTryLearn`/`Lufia2RandomScale` and actual `$85:95C6`, then checks the learned flag, zero-terminated name copy, message count, and `$F1CD` line. The invalid case supplies skill ID 78: the loader boundary produces child unwind at `$81:DCC4`, after the learned bit is stored and before the result line. The battle level-up responses and rendered-message service remain controlled children. Focused strict C11 compile/run passes. The full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes. Synthetic cases verify routing, not authored skill IDs or retail behavior.

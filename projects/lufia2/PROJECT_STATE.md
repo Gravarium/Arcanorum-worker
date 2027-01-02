@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `tools/capsule_advance_form_test.c` for actual `$82:C78E`: 85 ordered source child calls including the 64-frame loop, composed with actual food-meter, status-address and mapped-form helpers. The fixture verifies selected and saved form increments, mapped form refresh, meter reset and return/caller state. Focused warnings-as-errors passes; the full strict-warning aggregate passes 307 direct + 13 dedicated + 1 resource smoke = 321 C programs, and the configured Linux-GL build passes. Original form tables, render services and retail runtime remain unverified. Changes are being committed.
+
+## Current continuation — 2027-01-02
+
 Extended `battle_capsule_reward_loop_test.c` with actual learning/message paths in the `Lufia2BattleResults` parent. A valid synthetic skill ID executes actual `Lufia2CapsuleTryLearn`/`Lufia2RandomScale` and `$85:95C6`, checking learned-flag update, zero-terminated name copy, message count, and one `$F1CD` line. A second case returns ID 78: the loader boundary propagates child unwind at `$81:DCC4`, leaves the learned bit set, and never enters the result line. The level-up child remains controlled. Focused warnings-as-errors passes; the full aggregate passes 306 direct + 13 dedicated + 1 resource smoke = 320 C programs, and the configured host build passes.
 
 ## Current continuation — 2027-01-02
