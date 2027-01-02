@@ -24,34 +24,34 @@ The three `ObjectStartHeaderEvent` values are offsets passed by distinct VM path
 
 A scan of the pinned `recomp/program/usa.asm` finds 23 textual `JSL $80E722` instructions. The following 21 sites have an explicit constant X/Y pair staged in the nearby listing lines:
 
-| Listing line | X | Y | Derived key |
-| ---: | ---: | ---: | ---: |
-| 9,856 | `$0000` | `$0000` | `$00` |
-| 10,817 | `$0000` | `$0006` | `$03` |
-| 11,169 | `$0000` | `$0004` | `$02` |
-| 42,048 | `$0000` | `$0000` | `$00` |
-| 42,270 | `$0000` | `$000C` | `$06` |
-| 42,357 | `$0000` | `$0020` | `$10` |
-| 42,396 | `$0000` | `$0000` | `$00` |
-| 47,599 | `$0000` | `$0000` | `$00` |
-| 47,757 | `$0000` | `$001E` | `$0F` |
-| 48,570 | `$0000` | `$0002` | `$01` |
-| 49,036 | `$0000` | `$0016` | `$0B` |
-| 49,130 | `$0000` | `$000E` | `$07` |
-| 52,372 | `$0000` | `$0012` | `$09` |
-| 53,293 | `$0000` | `$000A` | `$05` |
-| 53,442 | `$0000` | `$0018` | `$0C` |
-| 53,610 | `$0000` | `$001A` | `$0D` |
-| 53,771 | `$0000` | `$0010` | `$08` |
-| 53,911 | `$0000` | `$0008` | `$04` |
-| 54,550 | `$0000` | `$001C` | `$0E` |
-| 89,472 | `$0000` | `$0022` | `$11` |
-| 89,746 | `$0000` | `$0014` | `$0A` |
+| Listing line | Guest address | X | Y | Derived key |
+| ---: | ---: | ---: | ---: | ---: |
+| 9,856 | `$80:DDEA` | `$0000` | `$0000` | `$00` |
+| 10,817 | `$80:E7E6` | `$0000` | `$0006` | `$03` |
+| 11,169 | `$80:EADC` | `$0000` | `$0004` | `$02` |
+| 42,048 | `$83:8233` | `$0000` | `$0000` | `$00` |
+| 42,270 | `$83:8456` | `$0000` | `$000C` | `$06` |
+| 42,357 | `$83:852C` | `$0000` | `$0020` | `$10` |
+| 42,396 | `$83:85A5` | `$0000` | `$0000` | `$00` |
+| 47,599 | `$83:B4F2` | `$0000` | `$0000` | `$00` |
+| 47,757 | `$83:B663` | `$0000` | `$001E` | `$0F` |
+| 48,570 | `$83:BE21` | `$0000` | `$0002` | `$01` |
+| 49,036 | `$83:C2A8` | `$0000` | `$0016` | `$0B` |
+| 49,130 | `$83:C384` | `$0000` | `$000E` | `$07` |
+| 52,372 | `$83:E268` | `$0000` | `$0012` | `$09` |
+| 53,293 | `$83:EAAD` | `$0000` | `$000A` | `$05` |
+| 53,442 | `$83:EC1C` | `$0000` | `$0018` | `$0C` |
+| 53,610 | `$83:EDB9` | `$0000` | `$001A` | `$0D` |
+| 53,771 | `$83:EF3C` | `$0000` | `$0010` | `$08` |
+| 53,911 | `$83:F094` | `$0000` | `$0008` | `$04` |
+| 54,550 | `$83:F7F2` | `$0000` | `$001C` | `$0E` |
+| 89,472 | `$8E:B026` | `$0000` | `$0022` | `$11` |
+| 89,746 | `$8E:B2A7` | `$0000` | `$0014` | `$0A` |
 
 The remaining two direct tokens are computed routes:
 
-- Line 10,835 computes Y from the matched point-record byte and copies the saved caller Y into X. It is the dynamic point-trigger route described above.
-- Line 10,854 computes Y from the matched point-record byte and stages X=`$0002`.
+- Line 10,835 (`$80:E80D`) computes Y from the matched point-record byte and copies the saved caller Y into X. It is the dynamic point-trigger route described above.
+- Line 10,854 (`$80:E83E`) computes Y from the matched point-record byte and stages X=`$0002`.
 
 Line 42,048 is the call at `$83:8233`. The sequential listing text at `$83:822C` reads `CPY #$00A2; BRK #$A0; db 00 00`, which initially hid the setup. The reconstructed continuation has an entry at `$83:822D`; starting at that byte, the locally encoded sequence is `LDX #$0000; LDY #$0000`, followed by the call at `$83:8233`. `Lufia2FieldContinueTriggerChecks` stages that pair after the pending-event child, and `field_pending_event_continue_test.c` captures X=0/Y=0 at the event-start child. This is an overlapping entry in the local listing; sequential text around `$83:822C` alone is not a reliable instruction boundary for that path. It still lacks fresh exact-ROM byte validation.
 

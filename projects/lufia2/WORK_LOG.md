@@ -4593,3 +4593,5 @@ Resolved the previously unknown listing call at source line 42,048 to guest addr
 ## Current continuation — 2027-01-02
 
 Added `tools/field_event_callsite_inventory.py` to reproduce the direct `$80:E722` call census with guest-address mapping from the pinned listing's `org` directives and instruction encoder. It maps all 23 source lines, including line 42,048 to `$83:8233`. Added a one-case Python regression test that checks all 23 line/address pairs. The focused test passes; this remains a listing-derived static inventory, not ROM-byte or runtime validation.
+
+Updated the selector report table to pair each of its 21 constant X/Y sites with the guest address emitted by the inventory tool. The two dynamic point-trigger rows now also include their listing-derived guest addresses (`$80:E80D` and `$80:E83E`).
