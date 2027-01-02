@@ -21,7 +21,19 @@ The external map-logic docs and pinned local source align on several state regio
 
 `Lufia2EventValueBody` indexes the global value-variable base `$7F:D114` for operands `$A0..$BF`. Operand `$BF` therefore reads byte 31 at `$7F:D133`, even though `WRAM_FIELD_EVENT_VALUE_VARIABLES_COUNT` is 31 and `wram.h` gives `$D133` a separate unknown-name macro. The map-event reset clears 32 bytes from `$D114` (`X=31` down through zero), so its clear span includes `$D133`.
 
-That address has other source-visible writers: event opcode `$A7` stores the probed map-cell value there; object probe/movement paths place selector or actor-related bytes there before event lookup. The event-VM report traces the `$A0..$BF` lookup and the `$A7` path; the object VM source has additional explicit stores. The narrow conclusion is that `$D133` is a context-dependent alias in the local source model. It is not safe to give it one exclusive semantic label, and the external `logicVariables` documentation alone does not establish which authored scripts use `$BF` or the other probe-writing paths.
+That address has other source-visible writers with distinct input contracts:
+
+| Source path | Value written at `$7F:D133` | Following operation visible in source |
+|---|---|---|
+| `$80:E9ED` event value lookup, operand `$BF` | Value-variable byte 31 | Returns it as the resolved operand value. |
+| Event opcode `$A7` (`EventOpCellValue`) | Cell value returned by the event-position probe | Advances the event script after storing the result. |
+| `ObjectEventProbeJump` | Explicit mode argument 0 or 1 | Proceeds through object movement and event-probe logic. |
+| `ObjectStartModeEvent` | Byte at the current object-record Y | Starts the object-header event selected by key `$0D`. |
+| `ObjectWakeOrApplyRecord` | Literal zero | Starts the event-at-probe and collision-probe paths. |
+| `ObjectMovementStartEvent` | Zero, or one when control-flags bit `$08` is clear | Starts the collision event probe. |
+| `EventPlaceActorAt` | Current actor-slot index | Publishes the actor's tile coordinates and claimed object record. |
+
+The event-VM report traces the `$A0..$BF` lookup and `$A7` path; the source entries above account for additional object/event writers. The narrow conclusion is that `$D133` is a context-dependent alias in the local source model. It is not safe to give it one exclusive semantic label, and the external `logicVariables` documentation alone does not establish which authored scripts use `$BF` or the other probe-writing paths. The two focused tests cited in the work log verify the global-value/reset boundary; they do not execute every writer in this table.
 
 ## Call-frame overlap boundary
 

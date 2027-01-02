@@ -2313,3 +2313,5 @@ Updated the selector report table to pair each of its 21 constant X/Y sites with
 ## Current continuation — 2027-01-02
 
 Corrected the `$7F:D133` row in `research/map-logic-wram-state-crosscheck.md`. Later source tracing shows `$BF` indexes this byte as the 32nd global event value, the map-event reset clears it, and event/object probe paths also write the same location. The revised wording treats it as a context-dependent alias rather than an unexplained unused byte. Re-ran the existing actual-source event value/position chain test (6 checks) and map-event initialization test (3 checks); both pass. Authored `$BF` usage and runtime alias consequences remain unverified.
+
+Extended that cross-check with a source-writer table for `$A7` cell-value capture, object probe mode, mode-event header lookup, wake/apply, movement-start and actor-placement paths. The two rerun tests validate the variable-resolution/reset boundary only; the listed writers are static source traces and their authored runtime ordering is not established.
