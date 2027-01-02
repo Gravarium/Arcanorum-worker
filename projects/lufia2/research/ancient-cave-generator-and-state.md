@@ -225,6 +225,8 @@ Source explains the extra draw: the outer Dedupe loop skips a zero link, but the
 
 `Lufia2CaveBuildFloor` calls `CavePlaceRooms → CaveLinkFloor → CaveDedupeLinks → CavePlaceStart → CaveTreasureRoom → CaveObjectsAndChests → CaveShapeCells → CaveTileMapBase → CaveDrawCells`, with tile-set read/apply and decoration read/apply/finalization after those steps. Thus duplicate-link pruning precedes start/stair selection, treasure-room selection, object/chest placement, and rendered tile construction. The extra RNG draw explained above is caused inside deduplication by zero-link aliases in the synthetic fixture; downstream placement has not run yet at that point.
 
+`tools/ancient_cave_room_placement_test.c` now composes the actual private `CavePlaceRooms`, `CaveLinkFloor`, and `CaveDedupeLinks` routines across 256 deterministic initial RNG-table patterns (entries 1–54 filled with each possible byte, cursor initialized to zero). All 256 cases return with the link-list sentinel and CPU stack/program-bank boundary intact. 155 layouts produce more than one link, 28 remove at least one duplicate, and the maximum link count is 9. None consumes more dedupe RNG draws than the number of duplicate ordered room-pair groups present before pruning. This shows the zero-alias extra draw did not appear in this test family; it does not prove that retail seeds cannot trigger it, because the exact seeded RNG sequences and authored Cave tables are unavailable. The 514 prior exhaustive room-grid checks still pass.
+
 
 ## Start and stair placement composition
 

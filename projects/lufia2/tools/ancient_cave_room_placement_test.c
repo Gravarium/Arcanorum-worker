@@ -74,6 +74,67 @@ static int CheckScenario(Bus *bus, const Lufia2Memory *memory, uint8_t random_by
     return 1;
 }
 
+static int CheckPlacedRoomLinkPipeline(Bus *bus, const Lufia2Memory *memory,
+                                       uint8_t random_byte, uint8_t *room_count,
+                                       uint8_t *link_count, uint8_t *retained_count,
+                                       uint8_t *dedupe_draws,
+                                       uint8_t *expected_duplicate_groups) {
+    memset(bus->bytes, 0, BUS_SIZE);
+    bus->m7a = 0u;
+    bus->m7b = 0u;
+    bus->high = false;
+    for (unsigned i = 1u; i < 55u; ++i)
+        bus->bytes[RANDOM_TABLE + i] = random_byte;
+    bus->bytes[RANDOM_INDEX] = 0u;
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    CavePlaceRooms(memory, &cpu);
+    CaveLinkFloor(memory, &cpu);
+    const unsigned links = bus->bytes[0x2du] | ((unsigned)bus->bytes[0x2eu] << 8u);
+    uint8_t pair_upper[256] = {0};
+    uint8_t pair_lower[256] = {0};
+    uint8_t pair_counts[256] = {0};
+    unsigned pair_count = 0u;
+    for (unsigned i = 0u; i < links; ++i) {
+        const uint8_t link = bus->bytes[0x7fe6f1u + i];
+        if (!link) continue;
+        const uint8_t upper = bus->bytes[0x7fea00u + link];
+        const uint8_t lower = bus->bytes[0x7fea00u + link + 0x10u];
+        unsigned pair = 0u;
+        while (pair < pair_count &&
+               (pair_upper[pair] != upper || pair_lower[pair] != lower))
+            ++pair;
+        if (pair == pair_count) {
+            pair_upper[pair] = upper;
+            pair_lower[pair] = lower;
+            ++pair_count;
+        }
+        ++pair_counts[pair];
+    }
+    unsigned duplicate_groups = 0u;
+    for (unsigned i = 0u; i < pair_count; ++i)
+        duplicate_groups += pair_counts[i] > 1u;
+    const uint8_t rng_before_dedupe = bus->bytes[RANDOM_INDEX];
+    CaveDedupeLinks(memory, &cpu);
+    const uint8_t rng_after_dedupe = bus->bytes[RANDOM_INDEX];
+    *dedupe_draws = (uint8_t)((rng_after_dedupe + 55u - rng_before_dedupe) % 55u);
+    *expected_duplicate_groups = (uint8_t)duplicate_groups;
+
+    unsigned retained = 0u;
+    for (unsigned i = 0u; i < links; ++i)
+        retained += bus->bytes[0x7fe6f1u + i] != 0u;
+    *room_count = bus->bytes[0x56u];
+    *link_count = (uint8_t)links;
+    *retained_count = (uint8_t)retained;
+    return links <= 255u && bus->bytes[0x7fe6f1u + links] == 0xffu &&
+           cpu.stack == 0x1ff0u && cpu.program_bank == 0x83u &&
+           cpu.data_bank == 0x7fu;
+}
+
 int main(void) {
     Bus bus = {0};
     bus.bytes = calloc(BUS_SIZE, 1u);
@@ -104,7 +165,33 @@ int main(void) {
         return 1;
     }
 
-    printf("ancient cave room placement: 514 checks passed (all 512 room-grid bytes across raw-$00/$FF traces; room cap, row stop, width expansion, RNG draws)\n");
+    unsigned multi_link_layouts = 0u;
+    unsigned duplicate_pruned_layouts = 0u;
+    unsigned extra_draw_layouts = 0u;
+    unsigned maximum_links = 0u;
+    for (unsigned draw = 0u; draw < 256u; ++draw) {
+        uint8_t rooms = 0u;
+        uint8_t links = 0u;
+        uint8_t retained = 0u;
+        uint8_t dedupe_draws = 0u;
+        uint8_t expected_duplicate_groups = 0u;
+        if (!CheckPlacedRoomLinkPipeline(&bus, &memory, (uint8_t)draw,
+                                         &rooms, &links, &retained, &dedupe_draws,
+                                         &expected_duplicate_groups)) {
+            fprintf(stderr, "placed-room link pipeline failed at draw $%02X\n", draw);
+            free(bus.bytes);
+            return 1;
+        }
+        (void)rooms;
+        multi_link_layouts += links > 1u;
+        duplicate_pruned_layouts += retained < links;
+        extra_draw_layouts += dedupe_draws > expected_duplicate_groups;
+        if (links > maximum_links) maximum_links = links;
+    }
+
+    printf("ancient cave room placement: 514 grid checks passed; 256 composed constant-RNG layouts passed (multi-link=%u, pruned=%u, extra-dedupe-draw=%u, max-links=%u)\n",
+           multi_link_layouts, duplicate_pruned_layouts, extra_draw_layouts,
+           maximum_links);
     free(bus.bytes);
     return 0;
 }
