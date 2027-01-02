@@ -4388,3 +4388,7 @@ Added `text_choice_navigation_test.c` with actual `TextOpChoice` and a synthetic
 ## 2027-01-02 — Close Capsule action-runner boundary
 
 Extended `tools/battle_capsule_action_pipeline_test.c` so its `$81:B057` child calls actual `Lufia2BattleRunActorAction` instead of stopping at a stub. A synthetic nonzero `$0A5B` disabled flag takes the source-confirmed early return `$81:B089`; the four existing Capsule lookup fixtures still pass. Full strict-warning aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 C programs). The fixture does not test the enabled presentation path or authored Capsule table/effect data. README and Capsule battle report now state that boundary precisely.
+
+## 2027-01-02 — Recheck aggregate and port build
+
+Re-ran the complete strict-warning C harness collection after the Capsule action-runner change: 326 direct harnesses, 13 dedicated runners, and one resource smoke program passed (340 total). Python unittest discovery passed all 51 tests. The configured `build/audit-linux-clean-gl` Linux-GL port build also succeeded. These are source/synthetic checks and a build result; they do not establish exact ROM parity or authored runtime behavior.

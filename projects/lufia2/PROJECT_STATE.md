@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Verification recheck: full C aggregate passed 326 direct + 13 dedicated + 1 resource smoke (340 total); Python unittest discovery passed 51 tests; configured Linux-GL build `build/audit-linux-clean-gl` succeeded. These results validate the current source/tooling and synthetic fixtures, not a retail ROM comparison.
+
+## Current continuation — 2027-01-02
+
 Updated the Capsule action pipeline fixture so its final `$81:B057` callback invokes actual `Lufia2BattleRunActorAction`; synthetic `$0A5B != 0` exercises the source-defined early return at `$81:B089`. Focused strict C11 checks pass (four lookup cases), and the full aggregate passes 326 direct + 13 dedicated + 1 resource smoke (340 programs). Enabled presentation/effect execution and all authored Capsule lookup rows remain unverified. README and the Capsule battle report describe this boundary.
 
 ## Current continuation — 2027-01-02
