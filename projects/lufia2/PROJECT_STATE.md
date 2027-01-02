@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_status_scan_empty_targets_test.c` for the actual `Lufia2BattleExpireStatuses` and `Lufia2BattleRecoverStatuses` routines. Both scans select five ally masks (`$10,$08,$04,$02,$01`) followed by six enemy masks (`$A0,$90,$88,$84,$82,$81`), make 22 ordered child calls, skip when the actor resolver returns X=0, and restore stack/bank/width state. Focused strict C11 and configured runtime/GL build pass; full aggregate passes 301 direct + 13 dedicated + 1 resource smoke = 315 C programs. Active actor status, expiration timers, recovery rolls/messages, and original data remain open.
+
+## Current continuation — 2027-01-02
+
 Added `battle_action_status_setup_test.c` for both status-roll setup boundaries in `Lufia2BattleActionParameterStep`: removal `$85:D400` and addition `$85:D432`. It verifies mask seed `$54=1`, starting Y `$7A/$78`, random bound `$64`, expected child continuation `$85:D409/$85:D43B`, and caller state. Strict C11 focused run and configured runtime/GL build pass. Full aggregate passes 300 direct + 13 dedicated + 1 resource smoke = 314 C programs. Actual target-action child loop and authored chance data remain open.
 
 ## Current continuation — 2027-01-02

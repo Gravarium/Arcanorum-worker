@@ -58,6 +58,12 @@ The `$20`-present, roll-not-equal-to-4 case has a concrete consequence: `$80:829
 
 All four checks pass under strict C11 warnings-as-errors. The actor-record selector, random-fraction, and enemy-reward children are stubbed at their boundaries; the effect-record resolver itself is actual source. The SNES divider/WRAM ports are modeled rather than hardware-timed, and the popup/effect presentation is not exercised. This is source execution with synthetic data, not a retail-ROM result.
 
+## Empty-target scan execution
+
+Added `tools/battle_status_scan_empty_targets_test.c`, which runs the actual expiry and recovery scan routines with a resolver stub returning no actor record. Both routines visit the five ally selectors `$10,$08,$04,$02,$01` and six enemy selectors `$A0,$90,$88,$84,$82,$81`. Each of eleven targets makes the expected effect-record and actor-resolver calls (22 ordered children per scan); absent actors skip timer/recovery work, and the complete scan returns with balanced stack, bank, and CPU width state. Both strict-warning cases pass.
+
+This test exercises scan iteration and skip behavior only. It does not cover active actor status, timed-record expiry, recovery success/failure, message children, authored timers/status records, or original-ROM runtime outcomes.
+
 ## Open points
 
 - Plain-language names and authored data for tick bit `$01`, timed bit `$80`, and recovery masks `$20/$10/$08` are not established by this source path.
