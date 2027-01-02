@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_action_status_setup_test.c` for both status-roll setup boundaries in `Lufia2BattleActionParameterStep`: removal `$85:D400` and addition `$85:D432`. It verifies mask seed `$54=1`, starting Y `$7A/$78`, random bound `$64`, expected child continuation `$85:D409/$85:D43B`, and caller state. Strict C11 focused run and configured runtime/GL build pass. Full aggregate passes 300 direct + 13 dedicated + 1 resource smoke = 314 C programs. Actual target-action child loop and authored chance data remain open.
+
+## Current continuation — 2027-01-02
+
 Added `battle_action_attribute_cursor_test.c` for the actual `$85:D3ED` parameter-step boundary. All seven cursor positions `$30,$36,$3C,$42,$48,$4E,$54` advance Y by six and X by two; the final step reaches Y `$5A` and returns to `$85:D3FD`, while earlier steps return to `$85:D33D`. This verifies the seven-field loop termination in the reconstructed source and disproves the apparent no-progress concern on the zero-field path because `AdvanceActionAttribute` increments Y. Strict C11 compile/run and full aggregate pass: 299 direct + 13 dedicated + 1 resource smoke = 313 C programs. The configured `audit-linux-runtime-gl` build also passes. Original action data/runtime remains unavailable.
 
 ## Current continuation — 2027-01-02
