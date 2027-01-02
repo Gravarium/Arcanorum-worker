@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Actual `$81:B057` now has a direct non-special actor `$82` status `$20` fixture. It runs the target-record lookup child, then returns at `$81:B089` before setup/message/presentation calls. Record resolver and values are synthetic. Focused route harness passes eighteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Paired follow-up carry cases now verify `$81:B08A` returns at `$81:B0C1` for carry clear and hands off at `$81:88D5` for carry set, through controlled `$81:93B7` results. Target-count zero/one branches still check optional `$9A`/`$DC` effects. Focused route harness passes seventeen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

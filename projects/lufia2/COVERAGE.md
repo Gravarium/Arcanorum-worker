@@ -458,3 +458,7 @@ The conditional-object service's six selector fixtures now execute the real acti
 Event operand reader: `tools/event_reader_word_test.c` composes actual `$80:E8AD` and `$80:E8B9`; it checks little-endian word assembly, ordinary Y advance, `$FFFF` rollover to the next script bank/window with DBR synchronization, and invalid X8 handoff. Input bytes are synthetic; authored event scripts and retail data remain open.
 
 Event pointer cursor: `tools/event_pointer_cursor_test.c` covers actual set-pointer `$80:E8F4`, rewind `$80:E8D0`, and publish `$80:E8E2` paths. It checks sign-selected `$8000` window mapping, bank increment wrap, the preserved accumulator high byte, rewind-bank decrement, and WRAM pointer/bank publication. Synthetic source-level cases only; authored script targets remain unknown.
+
+## RunActorAction status guard
+
+The actual `$81:B057` handler also has a direct `$82` actor / status `$20` fixture. It runs one controlled target-record lookup and confirms the status branch returns at `$81:B089` before setup, message, or presentation calls. Actor record pointer and status bytes are synthetic; this does not establish retail actor data or authored reachability.

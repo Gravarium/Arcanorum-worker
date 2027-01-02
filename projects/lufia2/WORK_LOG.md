@@ -1,3 +1,7 @@
+## 2027-01-02 — Verify RunActorAction status skip
+
+Added a direct actual `$81:B057` case with non-special actor `$82`, target-record offset `$3000`, and status `$20`. The actual routine resolves the record and exits at `$81:B089` before setup/message/presentation calls. Target-record resolution is a controlled child, while actor/status bytes are synthetic. Focused warnings-as-errors passes eighteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
 ## 2027-01-02 — Check presentation follow-up carry branch
 
 Paired `$81:B08A` finish-presentation cases now return carry clear to `$81:B0C1` or take the source handoff `$81:88D5` when the controlled `$81:93B7` child returns carry set. Both target-count cases retain the exact `$9A/$31/$DC` checks. Focused warnings-as-errors passes seventeen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Carry and target inputs remain synthetic.
