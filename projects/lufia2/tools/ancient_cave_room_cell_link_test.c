@@ -7,7 +7,11 @@
 #include <stdlib.h>
 
 enum { BUS_SIZE = 1 << 24, START_CELL = 0x55 };
-typedef struct Bus { uint8_t *bytes; } Bus;
+typedef struct Bus {
+    uint8_t *bytes;
+    unsigned worklist_high_water;
+    uint8_t track_worklist;
+} Bus;
 
 static uint8_t Read(void *context, uint32_t address) {
     Bus *bus = context;
@@ -16,7 +20,11 @@ static uint8_t Read(void *context, uint32_t address) {
 
 static void Write(void *context, uint32_t address, uint8_t value) {
     Bus *bus = context;
+    const uint16_t offset = (uint16_t)address;
     bus->bytes[address & 0x00ffffffu] = value;
+    if (bus->track_worklist && (uint8_t)(address >> 16u) == 0x7fu &&
+        offset < 0x1000u && offset > bus->worklist_high_water)
+        bus->worklist_high_water = offset;
 }
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory, unsigned neighbour,
@@ -76,7 +84,10 @@ static int RunGraph(Bus *bus, const Lufia2Memory *memory,
     cpu.data_bank = 0x7fu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
+    bus->worklist_high_water = 0u;
+    bus->track_worklist = 1u;
     const Lufia2ExecutionResult result = Lufia2CaveLinkRoomCells(memory, &cpu);
+    bus->track_worklist = 0u;
     const uint16_t link_count = (uint16_t)(Read(bus, 0x2du) |
                                            ((uint16_t)Read(bus, 0x2eu) << 8));
     if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x839b72u ||
@@ -311,6 +322,19 @@ int main(void) {
         const uint8_t room_ids[] = {1u, 1u, 1u, 1u};
         if (!RunGraph(&bus, &memory, cells, room_ids, 4u, NULL, 0u)) goto fail;
         ++checks;
+    }
+    {
+        uint8_t cells[CAVE_GRID_BYTES];
+        uint8_t room_ids[CAVE_GRID_BYTES];
+        for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell) {
+            cells[cell] = (uint8_t)cell;
+            room_ids[cell] = 1u;
+        }
+        if (!RunGraph(&bus, &memory, cells, room_ids, CAVE_GRID_BYTES, NULL, 0u))
+            goto fail;
+        ++checks;
+        printf("ancient cave full-grid: 256 connected room cells visited; worklist max write offset $%04X\n",
+               bus.worklist_high_water);
     }
     if (!RunBinaryNeighborhoodSweep(&bus, &memory)) goto fail;
     checks += 256u;

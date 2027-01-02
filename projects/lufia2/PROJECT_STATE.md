@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Extended the Ancient Cave traversal fixture with two multi-cell graphs: a three-cell vertical chain across distinct IDs (all visited, links `$45,$55`) and a same-ID 2x2 loop (all visited, no links). It now exhausts all 256 same-ID occupancy masks and all 6,561 empty/ID-1/ID-2 assignments around an ID-1 center. Actual visited cells match an independent topology model; each link is a unique visited vertical cross-ID edge. Focused run passes 6,827 checks; the full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). Larger maps, exact general link order, and worklist capacity remain open.
+Extended the Ancient Cave traversal fixture with a three-cell vertical chain across distinct IDs (links `$45,$55`), a same-ID 2x2 loop, all 256 same-ID masks and all 6,561 empty/ID-1/ID-2 assignments around an ID-1 center. Actual visits match the independent reachability model, and every emitted link is a unique visited vertical cross-ID edge. A fully occupied 256-cell same-ID grid visits every cell; its highest actual worklist write is `$7F:00BA`. The focused harness passes 6,828 checks; full aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 C programs). Larger mixed-ID maps, exact general link order, and queue-capacity boundaries remain open.
 
 ## Current continuation — 2027-01-02
 
