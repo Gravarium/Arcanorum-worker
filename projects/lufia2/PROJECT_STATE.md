@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended `tools/field_event_start_list_test.c` with a target-pointer boundary case: event base `$F000` plus offset `$2000` publishes `$91:$9000` and still allocates the matched event slot. The source explicitly clears carry after the matched pointer is installed; carry set on the sentinel miss means no slot. Focused strict-warning test passes 21 checks, and the full aggregate passes 330 direct + 13 dedicated + 1 resource smoke (344 C programs). Exact US ROM and authored event-list bytes remain absent, so reachable retail offsets are unknown.
+
+## Current continuation — 2027-01-02
+
 Added `tools/battle_action_result_row_test.c`: the actual `$85:D94F` routine writes one synthetic 30-byte row through a modeled SNES WRAM port. Focused strict C11 warnings-as-errors passes, checking two word fields, 11 copied words, two result bytes, 30 writes, a following-byte canary, caller stack/PB/DB, the actual 11-row adjustment pass with its `$0080` marker, and an exhaustive 256-byte marker sweep proving only `$80` activates accumulation. Full aggregate passes: 328 direct + 13 dedicated + 1 resource smoke (342 programs). These are source-level synthetic inputs, not authored action rows or ROM runtime evidence.
 
 ## Current continuation — 2027-01-02

@@ -18,7 +18,9 @@ Daraus ist für den durchsuchten Bereich ein Record-Schema mit einem 8-bit Key u
 
 ### Eventstart
 
-`EventStartBody` liest zuerst die Eventbasisbank. Bei `$FF` wird kein Eventslot belegt. Sonst ruft es den List-Lookup für Y/2 auf. Wenn das Carry signalisiert, dass ein Listen-/Condition-Eintrag bereits gilt, startet der Pfad keinen neuen Slot. Bei passender freier Auswahl wird der erste Timer ohne Aktivbit gewählt und auf `$81` gesetzt. Der aktuelle Scriptpointer/Bank, Call-Depth, Slotdaten und Probe-Koordinaten werden gesichert.
+`EventStartBody` liest zuerst die Eventbasisbank. Bei `$FF` wird kein Eventslot belegt. Sonst ruft es den List-Lookup für Y/2 auf. Findet der Lookup den `$FF`-Sentinel vor dem Schlüssel, bleibt Carry gesetzt und der Startpfad belegt keinen Slot. Bei einem passenden Schlüssel lädt er das relative Ziel, addiert die Scriptbasis, setzt danach Carry ausdrücklich zurück und gibt damit den erfolgreichen Treffer an `EventStartBody` zurück. Der erste Timer ohne Aktivbit wird dann auf `$81` gesetzt; Scriptpointer/Bank, Call-Depth, Slotdaten und Probe-Koordinaten werden gesichert.
+
+Der relative Zieladdierer arbeitet in 16 Bit. Ein Überlauf wird vom Pointer-Setter als Bankwechsel behandelt: ein Ziel unter `$8000` wird in das `$8000`-Fenster der Folgebank verschoben. Ein Grenzfall im `field_event_start_list_test.c` verwendet Basis `$F000` und Offset `$2000`; der Treffer startet Slot 0 mit Pointer `$91:$9000`. Damit wird das Übertragsbit der Zieladdition nicht mit dem „Schlüssel fehlt“-Ergebnis verwechselt, weil der gefundene Zweig Carry vor dem Rücksprung löscht. Die Fixture belegt die rekonstruierte Rechen- und Slotroute, nicht die Erreichbarkeit solcher authored Offsets.
 
 **Konsequenz:** ein äußerer Startwert/Listenindex und ein Eventscript-Zieloffset sind zwei verschiedene Dinge. Der Index wird gesucht; das gefundene Wort führt zum Script. Rohdaten für einzelne Karten sind erforderlich, um konkrete Adressen oder Storyereignisse zu benennen.
 
@@ -41,7 +43,7 @@ Andere Eventcondition-Familien prüfen konkrete Leaderpositionen, Zellattribute/
 - Suchrecords in `FindEventConditionList` bestehen aus einem Byte-Key und danach einem 16-bit Zieloffset; `$FF` ist der Suchlistenabschluss.
 - Zieloffsets werden zur Event-Skriptbasis addiert.
 - Bedingungslisten werden Byte für Byte dispatcht und mit `$FF` beendet.
-- Der Startpfad und der Condition-Pfad verwenden dieselbe Suchroutine, jedoch mit unterschiedlichen Y-/X-Kontexten.
+- Der Startpfad und der Condition-Pfad verwenden dieselbe Suchroutine, jedoch mit unterschiedlichen Y-/X-Kontexten. Beim Eventstart bedeutet Carry gesetzt nach dem Lookup „kein Schlüssel vor dem Sentinel“; beim Treffer wird Carry nach Pointeraufbau explizit gelöscht.
 - Unsupported handler branches geben an den originalen nativen Zielpfad ab.
 
 ### Noch zu verifizieren
@@ -65,4 +67,4 @@ Das Schema lässt sich nun für einen einzelnen Datensatzbereich prüfen, sobald
 
 ## Composed source route from map ID to a point-started script slot
 
-The map-event initialization harness now composes the map-ID table selection with point-record lookup and event-list resolution. Its synthetic map 2 produces base `$92:9234`; point selector 2 plus the matching `$92` event-list entry resolves to script `$92:9434`. See [the trigger-to-slot report](field-trigger-to-event-slot-path.md). This verifies source composition only: the row and script data are fixtures, and no authored map/list contents are present for a retail-data join.
+The map-event initialization harness now composes the map-ID table selection with point-record lookup and event-list resolution. Its synthetic map 2 produces base `$92:9234`; point selector 2 plus the matching `$92` event-list entry resolves to script `$92:9434`. See [the trigger-to-slot report](field-trigger-to-event-slot-path.md). This verifies source composition only: the row and script data are fixtures, and no authored map/list contents are present for a retail-data join. The event-start harness also exercises a matching target crossing the 16-bit pointer boundary and confirms next-bank pointer publication with slot allocation.

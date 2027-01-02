@@ -4514,3 +4514,8 @@ Added `field_map_install_d_register_test.c` to call actual `Lufia2FieldInstallMa
 ## Current continuation — Include actual resource-loader path in map reset test
 
 Composed actual `Lufia2FieldLoadMapResources` into the map-install D-register test. Synthetic decode/section children provide a minimal zero-section resource and layer dimensions; actual loader and installer carry D through to the actual reset. The two D cases still pass focused strict C11 warnings-as-errors. Full aggregate passes: 330 direct + 13 dedicated + 1 resource smoke (344 C programs). This closes the C call-chain gap while authored resource data and native bridge fallback execution remain outside the fixture.
+
+
+## 2027-01-02 — Verify event-list target bank rollover
+
+Added a case to `tools/field_event_start_list_test.c` for a matched key at base `$F000` with relative target `$2000`. The actual finder and pointer setter translate the wrapped 16-bit sum to `$91:$9000`, then explicitly clear carry and the event-start path allocates a slot. This distinguishes a successful bank-crossing target from a `$FF` sentinel miss. Focused strict C11 warnings-as-errors passes 21 checks; the complete aggregate passes 330 direct + 13 dedicated + 1 resource smoke = 344 C programs. Fixtures are synthetic; exact ROM event-list rows and authored reachability remain unverified.

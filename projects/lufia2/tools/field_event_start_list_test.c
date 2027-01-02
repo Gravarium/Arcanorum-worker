@@ -81,6 +81,23 @@ int main(void) {
                     Read(&bus,EVENT_SLOT_POINTERS)==0u,
                     "missing key allocates no slot");
 
+    /* A matching key whose relative target addition wraps 16-bit A crosses
+       into the next bank; the finder clears carry after publishing it. */
+    Prepare(&bus,&cpu,1u);
+    Write16(&bus,EVENT_BASE,0xf000u);
+    Write16(&bus,((uint32_t)BANK<<16)|0xf000u,0x0100u);
+    Write(&bus,((uint32_t)BANK<<16)|0xf100u,6u);
+    Write16(&bus,((uint32_t)BANK<<16)|0xf101u,0x2000u);
+    const Lufia2ExecutionResult wrapped=Lufia2FieldStartEvent(&memory,&cpu);
+    failures|=Check(wrapped.flow==LUFIA2_EXECUTION_RETURNED &&
+                    wrapped.pc==0x80e78cu,
+                    "wrapped target returns through event-start boundary");
+    failures|=Check(Read(&bus,EVENT_SLOT_TIMERS)==0x81u,
+                    "wrapped matching target still allocates a slot");
+    failures|=Check(Read16(&bus,EVENT_SLOT_POINTERS)==0x9000u &&
+                    Read(&bus,EVENT_SLOT_POINTERS+2u)==(uint8_t)(BANK+1u),
+                    "wrapped target slot pointer uses next bank");
+
     Prepare(&bus,&cpu,1u);
     for (unsigned slot=0;slot<3u;++slot) Write(&bus,EVENT_SLOT_TIMERS+slot,0x81u);
     Write(&bus,EVENT_SLOT_TIMERS+3u,0x7fu);
@@ -119,7 +136,7 @@ int main(void) {
                     Read(&bus,EVENT_SLOT_TIMERS+1u)==0x80u &&
                     Read(&bus,EVENT_SLOT_TIMERS+7u)==0x80u,
                     "all-armed scan wraps and writes slot zero");
-    if(!failures) puts("field event start list checks: 18 passed");
+    if(!failures) puts("field event start list checks: 21 passed");
     free(bus.bytes);
     return failures?1:0;
 }
