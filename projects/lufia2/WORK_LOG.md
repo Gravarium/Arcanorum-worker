@@ -4367,3 +4367,8 @@ Compared `$80:C1DF` writes with text-engine reads. `$1260` is named `TEXT_TYPING
 ## 2027-01-02 — Trace actor key through the Scene pointer lookup
 
 Replaced the controlled Scene-result child in `field_actor_interaction_success_test.c` with actual `$80:BFE7` / `Lufia2SceneScriptSelectRecord` and its actual Scene finder. A synthetic X=6 list keyed by actor ID `$23` resolves offset `$0100` relative to Scene base `$8000`, writes script pointer `$87:8100` to `$09B7/$09B9`, and returns into the successful `$83:BB08` path; the test also checks `$83:BB76` text-control initialization and `$80:C1DF` typing-sound selection. Strict-warning focused test passes; full aggregate passes 324 direct + 13 dedicated + 1 resource smoke (338 C programs). Scene bytes and target script contents are synthetic.
+
+## 2027-01-02 — Correct event VM budget report scope
+
+Recompiled and ran `event_vm_budget_boundary_test.c` with C11 strict warnings; all 14 checks pass. Corrected the report's stale aggregate count to the latest documented 325 direct + 13 dedicated + 1 resource smoke (339 programs) and made explicit that weighted-handler overshoot is source-derived but not covered by the current harness. This avoids presenting a source observation as a runtime-tested boundary. No ROM-backed or authored-script behavior is claimed.
+
