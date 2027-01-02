@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+The allowed shop-sale composition now executes actual permission, `$81:F1C5` item-record loading, `$82:D970` sale preparation, `$82:DA13` equipped-count scan, `$82:9918` price adjustment, count increment, inventory removal, and gold credit. A synthetic item record with byte 0 clear and price 1001 yields adjusted price 501; after the controlled UI confirms two units, the item count rises by 2, its slot empties, and gold changes 200→701. The UI child decisions and authored record data remain synthetic. Focused warnings-as-errors passes; full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Sale-price preparation now runs actual `$81:F1C5` item-record loading through a synthetic bank-$96 relative pointer and name table, then actual `$82:D970` → `$82:DA13` → `$82:9918`. The record's synthetic direct price bytes 1001 yield 501 gold. The test bus models low-WRAM bank mirrors. Focused warnings-as-errors passes; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL build succeeds. Authored item data and runtime UI remain unverified.
 
 ## Current continuation — 2027-01-02

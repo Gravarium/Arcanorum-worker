@@ -14,27 +14,38 @@ typedef struct State {
     const Lufia2Memory *memory;
     unsigned count;
     unsigned errors;
+    unsigned item_record_loads;
+    unsigned price_adjust_calls;
     uint32_t targets[11];
 } State;
+static uint32_t BusAddress(uint32_t address) {
+    address &= 0x00ffffffu;
+    const uint8_t bank = (uint8_t)(address >> 16u);
+    const uint16_t offset = (uint16_t)address;
+    if ((bank == 0x7eu || (bank >= 0x80u && bank <= 0xbfu)) &&
+        offset < 0x2000u)
+        return offset;
+    return address;
+}
 static uint8_t Read(void *context, uint32_t address) {
-    return ((Bus *)context)->bytes[address & 0x00ffffffu];
+    return ((Bus *)context)->bytes[BusAddress(address)];
 }
 static void Write(void *context, uint32_t address, uint8_t value) {
-    ((Bus *)context)->bytes[address & 0x00ffffffu] = value;
+    ((Bus *)context)->bytes[BusAddress(address)] = value;
 }
 static void WriteWram(Bus *bus, uint32_t address, uint8_t value) {
-    bus->bytes[0x7e0000u | address] = value;
+    bus->bytes[BusAddress(0x7e0000u | address)] = value;
 }
 static uint8_t ReadWram(const Bus *bus, uint32_t address) {
-    return bus->bytes[0x7e0000u | address];
+    return bus->bytes[BusAddress(0x7e0000u | address)];
 }
 static uint16_t Read16(const Bus *bus, uint32_t address) {
-    return (uint16_t)(bus->bytes[address & 0xffffffu] |
-        ((uint16_t)bus->bytes[(address + 1u) & 0xffffffu] << 8u));
+    return (uint16_t)(bus->bytes[BusAddress(address)] |
+        ((uint16_t)bus->bytes[BusAddress(address + 1u)] << 8u));
 }
 static void Write16(Bus *bus, uint32_t address, uint16_t value) {
-    bus->bytes[address & 0xffffffu] = (uint8_t)value;
-    bus->bytes[(address + 1u) & 0xffffffu] = (uint8_t)(value >> 8u);
+    bus->bytes[BusAddress(address)] = (uint8_t)value;
+    bus->bytes[BusAddress(address + 1u)] = (uint8_t)(value >> 8u);
 }
 static uint32_t Read24Wram(const Bus *bus, uint32_t address) {
     return (uint32_t)ReadWram(bus, address) |
@@ -44,6 +55,79 @@ static uint32_t Read24Wram(const Bus *bus, uint32_t address) {
 static void Write24Wram(Bus *bus, uint32_t address, uint32_t value) {
     for (unsigned i = 0u; i < 3u; ++i)
         WriteWram(bus, address + i, (uint8_t)(value >> (8u * i)));
+}
+
+static uint8_t SalePriceChild(void *context, Lufia2CpuState *cpu,
+                              uint32_t target, uint32_t site, uint8_t frame) {
+    State *state = context;
+    if (target != 0x829918u || site != 0x82da22u || frame != 2u) {
+        ++state->errors;
+        return 0u;
+    }
+    ++state->price_adjust_calls;
+    const Lufia2ExecutionResult adjusted =
+        Lufia2AdjustPurchasePrice(state->memory, cpu);
+    if (adjusted.flow != LUFIA2_EXECUTION_RETURNED ||
+        adjusted.pc != 0x82994du)
+        ++state->errors;
+    SimulateRtsFrame(state->memory, cpu);
+    return 1u;
+}
+
+static uint8_t SaleRecordChild(void *context, Lufia2CpuState *cpu,
+                               uint32_t target, uint32_t site, uint8_t frame) {
+    State *state = context;
+    if (target == 0x81f1c5u && site == 0x82da1bu && frame == 3u) {
+        ++state->item_record_loads;
+        const uint8_t return_bank = cpu->program_bank;
+        cpu->program_bank = 0x81u;
+        const Lufia2ExecutionResult loaded =
+            Lufia2LoadItemRecord(state->memory, cpu);
+        cpu->program_bank = return_bank;
+        if (loaded.flow != LUFIA2_EXECUTION_RETURNED ||
+            loaded.pc != 0x81f290u)
+            ++state->errors;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x829918u && site == 0x82da22u && frame == 2u)
+        return SalePriceChild(context, cpu, target, site, frame);
+    ++state->errors;
+    return 0u;
+}
+
+static uint8_t SalePrepareChild(void *context, Lufia2CpuState *cpu,
+                                uint32_t target, uint32_t site, uint8_t frame) {
+    State *state = context;
+    if (target == 0x82da13u && site == 0x82d98bu && frame == 2u) {
+        const Lufia2ExecutionResult counted = Lufia2MenuShopCountEquippedItems(
+            state->memory, cpu, SaleRecordChild, state);
+        if (counted.flow != LUFIA2_EXECUTION_RETURNED ||
+            counted.pc != 0x82da5bu)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82fb04u && site == 0x82d9a6u && frame == 2u) {
+        OpLoadA(cpu, 4u);
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if ((target == 0x8283ebu && site == 0x82d9b2u && frame == 2u) ||
+        (target == 0x82810eu && (site == 0x82d9bbu || site == 0x82d9c4u) && frame == 2u) ||
+        (target == 0x82de53u && site == 0x82d9ccu && frame == 2u) ||
+        (target == 0x8289c4u && site == 0x82da06u && frame == 2u) ||
+        (target == 0x8293f6u && site == 0x82da0bu && frame == 2u)) {
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x808878u &&
+        (site == 0x82d9dbu || site == 0x82d9efu) && frame == 3u) {
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    ++state->errors;
+    return 0u;
 }
 
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
@@ -66,8 +150,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 1u;
     }
     if (target == 0x82d970u && site == 0x82decau && frame == 2u) {
+        const Lufia2ExecutionResult prepared = Lufia2MenuShopPrepareItemSale(
+            state->memory, cpu, SalePrepareChild, state);
+        if (prepared.flow != LUFIA2_EXECUTION_RETURNED ||
+            prepared.pc != 0x82da12u)
+            ++state->errors;
+        /* Model the confirmed two-unit quantity after the real UI-prep path. */
         WriteWram((Bus *)state->memory->context, WRAM_BATTLE_PORTRAIT_POSES, 2u);
-        Write24Wram((Bus *)state->memory->context, WRAM_MENU_PURCHASE_PRICE, 50u);
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     }
@@ -128,9 +217,14 @@ int main(void) {
     WriteWram(&bus, WRAM_MENU_LIST_SELECTION, (uint8_t)selected_slot);
     Write16(&bus, 0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + selected_slot * 2u),
             (uint16_t)((2u << 9u) | item_id));
-    /* Item 5's synthetic relative pointer resolves to bank-$96:$D000. */
+    /* Synthetic bank-$96 record feeds permission and actual sale-price prep. */
     Write16(&bus, 0x96cf69u + item_id * 2u, 0x0097u);
-    bus.bytes[0x96d000u] = 0u; /* low byte has no protected-sale bit */
+    bus.bytes[0x96d000u] = 0u; /* no protected-sale bit */
+    bus.bytes[0x96d005u] = (uint8_t)1001u;
+    bus.bytes[0x96d006u] = (uint8_t)(1001u >> 8u);
+    static const char name[] = "TEST ITEM   ";
+    for (unsigned i = 0u; i < 12u; ++i)
+        bus.bytes[0x9ec7e8u + item_id * 12u + i] = (uint8_t)name[i];
     Write24Wram(&bus, WRAM_GOLD, 200u);
     const Lufia2ExecutionResult result = Lufia2MenuShopSellItem(
         &memory, &cpu, Child, &state);
@@ -139,7 +233,8 @@ int main(void) {
         0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + selected_slot * 2u));
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x82df32u && !cpu.carry && state.count == 11u &&
-        state.errors == 0u && Read24Wram(&bus, WRAM_GOLD) == 250u &&
+        state.errors == 0u && state.item_record_loads == 1u &&
+        state.price_adjust_calls == 1u && Read24Wram(&bus, WRAM_GOLD) == 701u &&
         (counter_byte >> 4u) == 2u && selected_item == 0u &&
         state.targets[0] == 0x81f194u && state.targets[3] == 0x828b08u &&
         state.targets[5] == 0x82fc97u && state.targets[6] == 0x82fad0u &&

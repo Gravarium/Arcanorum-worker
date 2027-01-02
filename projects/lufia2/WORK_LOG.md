@@ -4325,3 +4325,7 @@ Replaced the controlled `$81:F194` return in the allowed shop-sale composition w
 ## 2027-01-02 — Load item data in the sale-price test
 
 Replaced the controlled record-loader child in `shop_sale_price_prepare_test.c` with actual `Lufia2LoadItemRecord`, backed by synthetic bank-$96 pointer/record data and bank-$9E name data. Added low-WRAM mirroring to the fixture bus because the source temporarily reads the item ID through a bank-$96 WRAM mirror. Actual sale preparation and price adjustment still produce 501 from synthetic 1001. Focused strict-warning run passes; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL build succeeds. No authored ROM values or runtime were used.
+
+## 2027-01-02 — Compose real sale preparation with sale commit
+
+Expanded `shop_sale_flow_test.c` so `$82:DEA4` calls actual `$82:D970` preparation, `$82:DA13` equipped-count logic, `$81:F1C5` record loading, and `$82:9918` adjustment before actual packed-count increment, inventory subtraction, and gold credit. One synthetic bank-$96 record supplies permission byte 0 and price 1001; adjusted price is 501 and the controlled UI confirmation sells two units, leaving the slot empty, incrementing its count by two, and changing gold from 200 to 701. Strict-warning focused test passes. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); Linux-GL build succeeds.
