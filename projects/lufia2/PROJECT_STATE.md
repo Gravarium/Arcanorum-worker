@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Added a composed actual-source route through `$81:A79A` → enemy loader/script `$81:B1C9/$81:FAC9` → VM opcode `$21` → dispatcher `$81:A832` → Continue `$81:AB07` → RunAction child `$81:B057`. The focused route verifies the bank-$97 record pointers, `$96` cursor, type `$05`, target request, and restored CPU state. Its script bytes, record tables, action-table row and service callbacks are synthetic; authored occurrence and retail effects remain open.
+Added a composed actual-source route through `$81:A79A` → enemy loader/script `$81:B1C9/$81:FAC9` → VM opcode `$21` → dispatcher `$81:A832` → Continue `$81:AB07` → RunAction child `$81:B057`. A paired status `$20` case confirms `$81:A79A` exits at `$81:A7E2` before script loading/dispatch. The ten-case focused route verifies the bank-$97 record pointers, `$96` cursor, type `$05`, target request and restored CPU state. Its script bytes, record tables, action-table row and service callbacks are synthetic; authored occurrence and retail effects remain open.
 
 ## Current continuation — 2027-01-02
 

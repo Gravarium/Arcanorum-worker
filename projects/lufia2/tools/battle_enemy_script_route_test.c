@@ -151,7 +151,7 @@ static uint8_t PreparedChild(void *context, Lufia2CpuState *cpu,
     return 0u;
 }
 
-static int RunPreparedActionCase(void) {
+static int RunPreparedActionCase(uint8_t status) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -170,7 +170,7 @@ static int RunPreparedActionCase(void) {
     Write16(&bus, 0x973000u + 0x4au, 0x4567u);
     Write(&bus, 0x973000u + 0x50u, CHARACTER_ID);
     Write16(&bus, CHARACTER_TABLE + 2u * CHARACTER_ID, 0x2000u);
-    Write(&bus, 0x973000u + 0x0fu, 0u);
+    Write(&bus, 0x973000u + 0x0fu, status);
     Write16(&bus, 0x85b483u, 0xb473u);
     Write16(&bus, 0x85b4c5u, 0xb93du);
     Write16(&bus, 0x81a867u + 5u * 2u, 0xab07u);
@@ -185,14 +185,16 @@ static int RunPreparedActionCase(void) {
 
     const Lufia2ExecutionResult result = Lufia2BattlePrepareAction(
         &memory, &cpu, PreparedChild, &state);
+    const uint8_t should_skip = (status & 0x2cu) != 0u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x81a831u && state.action_loads == 1u &&
-        state.target_records == 2u && state.script.target_lookups == 1u &&
-        state.script.last_target_pointer == 0x3000u &&
+        result.pc == (should_skip ? 0x81a7e2u : 0x81a831u) && state.action_loads == 1u &&
+        state.target_records == (should_skip ? 1u : 2u) &&
+        state.script.target_lookups == (should_skip ? 0u : 1u) &&
+        (should_skip || (state.script.last_target_pointer == 0x3000u &&
         state.script.character_lookups == 1u && state.script.vm_calls == 1u &&
         state.script.vm_action_code == 5u && state.script.vm_action_argument == 0xbbbbu &&
         state.script.vm_cursor == 0xeb2eu && state.dispatch_calls == 1u &&
-        state.run_action_calls == 1u && Read16(&bus, 0x7e0a5du) == 1u &&
+        state.run_action_calls == 1u && Read16(&bus, 0x7e0a5du) == 1u)) &&
         cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
         cpu.data_bank == 0x97u && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
@@ -358,7 +360,8 @@ int main(void) {
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 0u);
     checks += (unsigned)RunCase(0u, 0xef20u, 0x85u, 0u, 0u);
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 1u);
-    checks += (unsigned)RunPreparedActionCase();
+    checks += (unsigned)RunPreparedActionCase(0u);
+    checks += (unsigned)RunPreparedActionCase(0x20u);
     checks += (unsigned)RunConfiguredCase(0x0102u, 0xa000u, 0x96u,
                                           0xa102u, 0x96u);
     checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
@@ -369,8 +372,8 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    if (checks != 9u) {
-        fprintf(stderr, "battle script route cases: %u/9 passed\n", checks);
+    if (checks != 10u) {
+        fprintf(stderr, "battle script route cases: %u/10 passed\n", checks);
         return 1;
     }
     printf("battle script route checks: %u passed, including actual prepare→enemy VM opcode $21→Continue route\n", checks);
