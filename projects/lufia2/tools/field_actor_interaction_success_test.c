@@ -2,6 +2,7 @@
 #include "lufia2/field.h"
 #include "system/dp_scratch.h"
 #include "system/wram.h"
+#include "text/text_internal.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -70,6 +71,13 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (target == 0x80bfe7u)
         Put16(bus, 0x7e0000u | WRAM_UNK_7E09B7, 0x1234u);
     if (target == 0x83bb76u) {
+        const Lufia2ExecutionResult prepared =
+            Lufia2FieldPrepareEventControl(bus->memory, cpu);
+        if (prepared.flow != LUFIA2_EXECUTION_RETURNED ||
+            prepared.pc != 0x83bb92u) {
+            bus->failed = 1u;
+            return 0u;
+        }
         SimulateRtsFrame(bus->memory, cpu);
         return 1u;
     }
@@ -118,6 +126,13 @@ int main(void) {
         Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)) == 2u &&
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)) == 2u &&
         Read(&bus, 0x7e0000u | VARIANT) == 0x4au &&
+        Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x80u &&
+        Read(&bus, 0x7e0000u | TEXT_CALLER_BANK) == 0u &&
+        Read(&bus, 0x7e0000u | TEXT_RETURN_BANK) == 0u &&
+        Read(&bus, 0x7e0000u | TEXT_WINDOW_TILE_BASE) == 0u &&
+        Read(&bus, 0x7e0000u | (TEXT_WINDOW_TILE_BASE + 1u)) == 0u &&
+        Read(&bus, WRAM_FIELD_CONTROL_CHANGE_PENDING) == 0xffu &&
+        Read(&bus, TEXT_PRINT_COUNTDOWN) == 0u &&
         cpu.program_bank == 0x83u && cpu.data_bank == 0x7eu &&
         cpu.stack == 0x1ff0u && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.direct_page && !cpu.decimal;

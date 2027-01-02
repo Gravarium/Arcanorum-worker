@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-Added a composed synthetic success case in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` claims an eligible actor, points it toward the leader, and invokes actual `$80:C1DF` to set variant `$4A` from `$1291=$A0`. Ordered service calls and PB/DBR/stack return state are checked. Aggregate passes 324 direct + 13 dedicated + 1 resource smoke (338 C programs). Controlled Scene/group-facing/text-control services mean no authored NPC/dialogue event is proven.
+Added a composed synthetic success case in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` claims an eligible actor, points it toward the leader, calls actual `$83:BB76` event-control preparation, and invokes actual `$80:C1DF` to set variant `$4A` from `$1291=$A0`. It checks text state `$80`, reset caller/return banks and window-tile base, field-control pending `$FF`, print countdown, and PB/DBR/stack return state. Scene/actor-record/group-facing/actor-ID lookup services remain controlled, so no authored NPC/dialogue event is proven.
 
 ## Current continuation — 2027-01-02
 
