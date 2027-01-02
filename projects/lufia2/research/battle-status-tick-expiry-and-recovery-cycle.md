@@ -39,11 +39,50 @@ The expiry scan uses the same five non-enemy and six enemy slot masks and skips 
 
 This path only establishes the timer field and flag operation. It does not identify which authored effect uses the timer, the original timer values, or whether every action that sets bit `$80` initializes that record.
 
+## Active recovery miss path
+
+Added `tools/battle_status_recovery_miss_test.c` for one live ally carrying status bit `$20`. The actual recovery scan selects that actor, performs the status-record and actor-slot lookups, calls the bound-7 random child once, and receives synthetic result 5. Since the source cures only on equality with 4, bit `$20` remains set; the returned accumulator value 5 also fails the later `$10/$08` `BIT` tests, so those two rolls are skipped. The scan then visits the remaining empty slots and returns normally. The test verifies 24 child calls total, the one cure-slot lookup and one random call, unchanged actor status, return PC, and caller state.
+
+The random child result is stubbed, and no cure-success path or recovery message presentation is run. This confirms the reconstruction's branch/register flow only; it does not establish a real RNG outcome, authored status frequencies, or game behavior.
+
+## Timed-status tick/expiry step execution
+
+Added `tools/battle_timed_status_expiry_step_test.c` for the actual `Lufia2BattleTickStatusMessage` routine with a synthetic selected actor and effect record. The test covers timer `2→1`, which preserves actor bit `$80` and returns without presentation calls, and timer `1→0`, which clears bit `$80` and calls the status-name, expiry-phrase, and message boundaries in order. Both cases verify the timer byte, actor status, exact call sites/frames, final return PC, and caller stack/bank/width state.
+
+The effect-record selector and actor-record lookups are bounded child stubs; the name/phrase/message services are also stubbed. The fixture therefore verifies local expiry control flow and state writes, not authored effect records, message contents, rendered presentation, or original-ROM runtime.
+
 ## Recovery scan
 
-The recovery scan uses the same actor masks and excludes missing and downed records. It has three listed status masks: `$20`, `$10`, and `$08`. For each mask that passes its current accumulator test, the helper calls `$80:8299` with limit 7 and compares the scaled result with 4. On equality, it clears that status bit from the actor record and emits the corresponding status name and phrase indices 1, 3, or 5. Each qualifying branch has its own random call.
+The recovery scan uses the same actor masks and excludes missing and downed records. It has three listed status masks: `$20`, `$10`, and `$08`. For each mask that passes its current accumulator test, the helper calls `$80:8299` with limit 7 and compares the scaled result with 4. On equality, it clears that status bit from the actor record and emits the corresponding status name and phrase indices 1, 3, or 5. Each qualifying branch has its own random call. Under the byte mapping `floor(7*r/256)`, exactly 36 of the 256 possible raw byte inputs yield result 4; this is a quantization count, not proof of the game RNG stream's long-run distribution. The exhaustive synthetic helper test asserts this count.
 
 A register-flow detail limits the simple interpretation: after the first recovery roll, later `BIT` instructions operate on the accumulator returned by the random/message child sequence unless an intervening path reloads the actor status. The source comment explicitly preserves those child-returned A values. Thus this report records the literal sequence and does not summarize the three masks as three independent rolls over a freshly reloaded status byte.
+
+The `$20`-present, roll-not-equal-to-4 case has a concrete consequence: `$80:8299` leaves its bound-7 result 0–6 in A, and the `continue` proceeds to the `$10` test. Both `A & $10` and `A & $08` are zero for every value 0–6, so the `$10` and `$08` recovery branches then skip without their own rolls. If `$20` was absent initially, A remains the selected actor's status byte from `BattlePrepareStatusTarget`, so the next mask tests do read that byte. If the `$20` roll succeeds, the message/name children run before the next mask test; their final A value remains the deciding state, and its exact returned value is not established here.
+
+## Direct target-tick source execution
+
+`tools/battle_status_tick_apply_test.c` calls the exported `Lufia2BattleApplyTargetStatusTick` path with synthetic actor memory. Four cases cover an actor without the tick marker (selection occurs but the random child is skipped), a nonlethal marked ally at 100 HP, a marked ally at 1 HP reaching zero, and a marked enemy at 1 HP reaching zero and entering the reward-addition branch. The test emulates the SNES divider ports with integer division and supplies a fixed zero result from the random-fraction child while preserving the input limit at DP `$54/$55`, matching that child's documented source contract. It now executes the actual `$85:D9C9` `Lufia2BattleEffectRecord` helper against synthetic effect-pointer entries and models the `$2180-$2183` WRAM-port writes used to clear the selected result row.
+
+- At 100 HP, the limit is `ceil(100/20)=5`. With fixed fraction result 0, the source combine yields tick amount 2, and the actual target path stores 98 HP.
+- At 1 HP, the limit is 1 and the minimum tick is 1. The source path stores HP=0, status `$04`, increments the 16-bit tick/death counter at record offset `$BA`, and clears allied IP byte `$BC`.
+- The enemy lethal case stubs the reward child with synthetic gains (5 experience, 7 gold). It starts experience at `$00FFFE` and confirms the 24-bit result `$010003`, including carry into the high byte; gold `$000100` becomes `$000107`.
+- The actual effect-record helper maps ally slot 0 to synthetic `$7F:F60C` and enemy slot 0 to `$7F:F6A2`. The tick path clears the selected 30-byte row through the emulated WRAM port, then writes type `$80`, mode `$04`, and the two's-complement tick amount at row offsets `+0`, `+2`, and `+4`; it increments the queued-record count at DP `$02`.
+
+All four checks pass under strict C11 warnings-as-errors. The actor-record selector, random-fraction, and enemy-reward children are stubbed at their boundaries; the effect-record resolver itself is actual source. The SNES divider/WRAM ports are modeled rather than hardware-timed, and the popup/effect presentation is not exercised. This is source execution with synthetic data, not a retail-ROM result.
+
+## Empty-target scan execution
+
+Added `tools/battle_status_scan_empty_targets_test.c`, which runs the actual expiry and recovery scan routines with a resolver stub returning no actor record. Both routines visit the five ally selectors `$10,$08,$04,$02,$01` and six enemy selectors `$A0,$90,$88,$84,$82,$81`. Each of eleven targets makes the expected effect-record and actor-resolver calls (22 ordered children per scan); absent actors skip timer/recovery work, and the complete scan returns with balanced stack, bank, and CPU width state. Both strict-warning cases pass.
+
+This test exercises scan iteration and skip behavior only. It does not cover active actor status, timed-record expiry, recovery success/failure, message children, authored timers/status records, or original-ROM runtime outcomes.
+
+## Active recovery success and status presentation
+
+Added `tools/battle_status_recovery_success_test.c` for the actual recovery scan with one synthetic live ally carrying bit `$20`. Its child callback supplies bound-7 result 4; source then clears `$20`, requests the status name and phrase 1, and invokes the actual `Lufia2BattleShowStatusUpdates` orchestration. The harness verifies message-state save, display, clear, and restore; status-marker synchronization and status-sprite queue calls; 47 paired sprite/frame-input calls (the 45-frame countdown plus its leading and trailing frames); one random roll; exact scan return; and restored caller stack, banks, and width flags. The full strict-warning synthetic harness suite passes at 304 direct + 13 dedicated + 1 resource smoke = 318 C programs.
+
+The actor/effect records, RNG result, and UI service implementations are synthetic callbacks. This proves local reconstructed source control flow and call sequence; it does not confirm authored data, actual RNG distribution, rendered UI, or original-ROM runtime.
+
+Added `tools/battle_status_recovery_multistatus_test.c` to exercise all three recovery masks in one actual-source scan. The actor begins with `$20|$10|$08`; three synthetic bound-7 results equal 4. After the first and second cure, the restore-message callback returns `$18` and `$08`, so the next source `BIT` check sees the corresponding remaining bit; the third returns zero. The test verifies intermediate actor status `$18→$08→$00`, all three cure/name/phrase/message chains, 141 paired sprite/input calls, and final caller state. This confirms the accumulator-coupled multi-cure path can reach all three branches under those specified callback values. It does not show that the game's real message service returns these A values or that an authored actor carries this combination.
 
 ## Open points
 

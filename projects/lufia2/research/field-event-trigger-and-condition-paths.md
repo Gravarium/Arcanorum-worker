@@ -22,7 +22,7 @@ Nach einem gestarteten Ereignis prüft der Caller ein Redraw-Request-Bit. Event-
 
 ## Recordfamilien und Suchgrenzen
 
-`field_record_search.c` enthält neben der Punkt-Suche eine Rechtecksuche mit eigenem Record-Schritt `$54` und Grenzwerten an Recordbytes `+1..+4`. Sie verwendet ebenfalls `$7E:F000` und beendet am führenden `$FF`. Das ist ein weiterer Suchhelper im selben Modul; aus dem bloßen Vorhandensein folgt nicht, dass er exakt dieselbe Eventliste wie Punktinteraktionen speist.
+`field_record_search.c` enthält neben der Punkt-Suche eine Rechtecksuche mit eigenem Record-Schritt `$54` und Grenzwerten an Recordbytes `+1..+4`. Sie verwendet ebenfalls den über den Header-Offset ausgewählten Bereich ab `$7E:F000` und beendet am führenden `$FF`. Die Vergleiche definieren die getestete Box als links/oben inklusiv und rechts/unten exklusiv. Das ist ein weiterer Suchhelper im selben Modul; aus dem bloßen Vorhandensein folgt nicht, dass er exakt dieselbe Eventliste wie Punktinteraktionen speist.
 
 ## Bedingungen in Event-Skripten
 
@@ -41,4 +41,4 @@ Diese Operationen verarbeiten relative Event-GOTOs bzw. Resultatbits über gemei
 
 **Weiter offen:** tatsächliche Bytes im `$7E:F000`-Staging pro Map; Herkunft und Laden der Records; alle Event-Listeneinträge und deren Ziele; konkrete NPC-/Map-/Dialogjoins; Original-ROM-Opcodewerte und vollständige Operandlängen; Laufzeit-Reichweite der einzelnen Condition-Familien.
 
-**Prüfumfang:** Nur statische Lesung des gepinnten Sourcecodes. Kein ROM-Bytevergleich, kein Emulatorlauf, kein Build und keine Tests in dieser Arbeitseinheit.
+**Prüfumfang:** `tools/field_point_event_trigger_start_test.c` führt den echten `$83`-Punktrecordfinder und den echten Eventslot-Start über `Lufia2FieldStartEventAtProbe` aus. Zwei Fixtures testen einen Treffer in Record 2 nach einem Nichttreffer und einen vollständigen Miss bis `$FF`. Treffer startet Slot 0 mit relativ aufgelöstem Pointer/Bank und überträgt Probe-X/Y; Miss allokiert keinen Slot. Ein dritter Fixturefall führt den Positionsstart über Y=`6` aus und prüft Slotstart sowie kopierte Koordinaten. `tools/field_rectangle_record_search_test.c` prüft zusätzlich sechs Fälle der echten Rechtecksuche: linke/obere inklusive Kanten, rechte/untere exklusive Kanten, den `$54`-Schritt auf Record 2 und den `$FF`-Miss. Das belegt nur synthetische Quellpfade. Kein ROM-Bytevergleich oder Emulatorlauf.

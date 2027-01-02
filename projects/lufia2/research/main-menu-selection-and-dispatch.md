@@ -46,7 +46,7 @@ The shortcut handler first requires the shortcut state and a held-input bit. It 
 - Index 2 iterates a spell list at `$82:A604` for member IDs `0,4,1,3,6`.
 - Index 6 fills `$7F:F080..$7F:F168` (0xE9 bytes) with `$FF`.
 - Index 4 changes scene/selection state using two held-input masks and the scene-mode byte.
-- Index 1 sets purchase price to 10000 (low word) and zeroes the high word before invoking the gold-credit helper.
+- Index 1 sets purchase price to 10000 (low word) and zeroes the high word before invoking `$82:9808` (`Lufia2MenuCreditSelectionGold`). That helper adds the 24-bit staged purchase-price field to gold and caps at 9,999,999. `tools/gold_arithmetic_test.c` now composes actual `$82:A432` input handling, both shortcut gates, index-1 price write, and the actual credit helper with controlled input/service callbacks. It checks the credit plus shortcut-disabled and button-up bypasses; see the [gold counter report](gold-counter-and-staged-arithmetic.md).
 
 These are raw source branches and table addresses. This report does not infer the visible shortcut name, menu layout, or what the cleared buffer represents.
 

@@ -25,6 +25,8 @@ static uint8_t capsule_child(void *context, Lufia2CpuState *cpu,
     CapsuleChildContext *child = context;
     Lufia2ExecutionResult result;
     switch (target) {
+    case 0x82c492u: result = Lufia2CapsuleGetFoodMeterAddress(child->memory, cpu); break;
+    case 0x82d150u: return 1u;
     case 0x82ccfeu: result = Lufia2CapsuleBuildAbilityMask(child->memory, cpu); break;
     case 0x82c4a2u: result = Lufia2CapsuleSelectAbilityFlags(child->memory, cpu); break;
     case 0x82c38bu: result = Lufia2CapsuleResolveRecord(child->memory, cpu, NULL, NULL); break;
@@ -84,6 +86,55 @@ int main(void) {
     if (bus.bytes[0x7ff1aau + 3u * id] != 0x56u || bus.bytes[0x7ff1aau + 3u * id + 1u] != 0x34u || bus.bytes[0x7ff1aau + 3u * id + 2u] != 0x12u) return fail("saved 24-bit exp", id, bus.bytes[0x7ff1aau + 3u * id], 0x56u);
     for (unsigned i = 0u; i < 5u; ++i) if (bus.bytes[0x7ff180u + 5u * id + i] != 0x30u + i) return fail("saved stat", id, bus.bytes[0x7ff180u + 5u * id + i], 0x30u + i);
     checks += 8u;
+    for (unsigned capsule = 0u; capsule < 7u; ++capsule) {
+        bus.bytes[0x11a3u] = (uint8_t)capsule;
+        if (Lufia2CapsuleSavedOffsets(&memory, &cpu, NULL, NULL).flow != LUFIA2_EXECUTION_RETURNED)
+            return fail("all-id offset flow", capsule, 0u, 1u);
+        const unsigned exp_offset = 3u * capsule;
+        const unsigned stat_offset = 5u * capsule;
+        const uint8_t level = (uint8_t)(31u + capsule);
+        const uint8_t exp[3] = {(uint8_t)(0x20u + capsule), (uint8_t)(0x40u + capsule), (uint8_t)(0x60u + capsule)};
+        uint8_t stats[5];
+        for (unsigned i = 0u; i < 5u; ++i) {
+            stats[i] = (uint8_t)(0x80u + capsule * 5u + i);
+            bus.bytes[0x7ff180u + stat_offset + i] = stats[i];
+        }
+        bus.bytes[0x7ff1a3u + capsule] = level;
+        for (unsigned i = 0u; i < 3u; ++i)
+            bus.bytes[0x7ff1aau + exp_offset + i] = exp[i];
+        Lufia2ExecutionResult all_id_load = Lufia2CapsuleLoadSavedStats(
+            &memory, &cpu, return_child, NULL);
+        if (all_id_load.flow != LUFIA2_EXECUTION_RETURNED)
+            return fail("all-id load flow", capsule, all_id_load.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[0x10edu] != level)
+            return fail("all-id loaded level", capsule, bus.bytes[0x10edu], level);
+        for (unsigned i = 0u; i < 3u; ++i)
+            if (bus.bytes[0x113eu + i] != exp[i])
+                return fail("all-id loaded exp", capsule, bus.bytes[0x113eu + i], exp[i]);
+        for (unsigned i = 0u; i < 5u; ++i)
+            if (bus.bytes[0x10dfu + i] != stats[i])
+                return fail("all-id loaded stat", capsule, bus.bytes[0x10dfu + i], stats[i]);
+        bus.bytes[0x10edu] = (uint8_t)(level + 40u);
+        bus.bytes[0x113eu] = (uint8_t)(0xa0u + capsule);
+        bus.bytes[0x113fu] = (uint8_t)(0xb0u + capsule);
+        bus.bytes[0x1140u] = (uint8_t)(0xc0u + capsule);
+        for (unsigned i = 0u; i < 5u; ++i)
+            bus.bytes[0x10dfu + i] = (uint8_t)(0xd0u + capsule * 5u + i);
+        Lufia2ExecutionResult all_id_store = Lufia2CapsuleStoreSavedStats(
+            &memory, &cpu, return_child, NULL);
+        if (all_id_store.flow != LUFIA2_EXECUTION_RETURNED)
+            return fail("all-id store flow", capsule, all_id_store.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[0x7ff1a3u + capsule] != (uint8_t)(level + 40u))
+            return fail("all-id saved level", capsule, bus.bytes[0x7ff1a3u + capsule], (uint8_t)(level + 40u));
+        if (bus.bytes[0x7ff1aau + exp_offset] != (uint8_t)(0xa0u + capsule) ||
+            bus.bytes[0x7ff1aau + exp_offset + 1u] != (uint8_t)(0xb0u + capsule) ||
+            bus.bytes[0x7ff1aau + exp_offset + 2u] != (uint8_t)(0xc0u + capsule))
+            return fail("all-id saved exp", capsule, bus.bytes[0x7ff1aau + exp_offset], (uint8_t)(0xa0u + capsule));
+        for (unsigned i = 0u; i < 5u; ++i)
+            if (bus.bytes[0x7ff180u + stat_offset + i] != (uint8_t)(0xd0u + capsule * 5u + i))
+                return fail("all-id saved stat", capsule, bus.bytes[0x7ff180u + stat_offset + i], (uint8_t)(0xd0u + capsule * 5u + i));
+        checks += 12u;
+    }
     for (unsigned level = 98u; level <= 255u; level += 157u) {
         bus.bytes[0x10edu] = (uint8_t)level;
         Lufia2ExecutionResult capped = Lufia2CapsuleBuildLevelExperience(&memory, &cpu, return_child, NULL);
@@ -215,6 +266,63 @@ int main(void) {
     }
     if (bus.bytes[0x11a4u] != 0xa5u) return fail("selected form isolation", 0u, bus.bytes[0x11a4u], 0xa5u);
     ++checks;
+    /* A special-form state keeps bit $08; the refresh routine indexes it raw. */
+    const unsigned special_state_id = 4u;
+    const uint8_t special_state = 0x09u;
+    const uint8_t special_state_type = 0xb9u;
+    bus.bytes[0x11a3u] = (uint8_t)special_state_id;
+    bus.bytes[0x11bbu + special_state_id] = special_state;
+    bus.bytes[0x8ee485u + special_state] = special_state_type;
+    Lufia2ExecutionResult special_state_refresh =
+        Lufia2CapsuleRefreshSelectedForm(&memory, &cpu);
+    if (special_state_refresh.flow != LUFIA2_EXECUTION_RETURNED)
+        return fail("special-state form refresh flow", special_state_id,
+                    special_state_refresh.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11a6u + special_state_id] != special_state_type)
+        return fail("special-state raw table index", special_state_id,
+                    bus.bytes[0x11a6u + special_state_id], special_state_type);
+    if (bus.bytes[0x11a4u] != 0xa5u)
+        return fail("special-state selected form isolation", special_state_id,
+                    bus.bytes[0x11a4u], 0xa5u);
+    checks += 3u;
+    for (unsigned feed_id = 0u; feed_id < 7u; ++feed_id) {
+        const unsigned meter = 0x11c2u + feed_id;
+        bus.bytes[0x11a3u] = (uint8_t)feed_id;
+        bus.bytes[0x0004u] = 1u;
+        bus.bytes[0x154fu] = 1u;
+        bus.bytes[meter] = 0u;
+        Lufia2ExecutionResult applied = Lufia2CapsuleApplyFoodUnit(
+            &memory, &cpu, capsule_child, &child_context);
+        if (applied.flow != LUFIA2_EXECUTION_RETURNED) return fail("food-unit flow", feed_id, applied.flow, LUFIA2_EXECUTION_RETURNED);
+        if (bus.bytes[meter] != 1u) return fail("food-unit meter increment", feed_id, bus.bytes[meter], 1u);
+        if (bus.bytes[0x154fu] != 0u) return fail("food-unit amount decrement", feed_id, bus.bytes[0x154fu], 0u);
+        checks += 3u;
+    }
+    bus.bytes[0x11a3u] = 2u;
+    bus.bytes[0x0004u] = 2u;
+    bus.bytes[0x154fu] = 2u;
+    bus.bytes[0x11c4u] = 7u;
+    Lufia2ExecutionResult even_particle = Lufia2CapsuleApplyFoodUnit(
+        &memory, &cpu, capsule_child, &child_context);
+    if (even_particle.flow != LUFIA2_EXECUTION_RETURNED) return fail("even-particle flow", 2u, even_particle.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11c4u] != 7u || bus.bytes[0x154fu] != 2u) return fail("even-particle no-op", 2u, bus.bytes[0x11c4u], 7u);
+    checks += 2u;
+    bus.bytes[0x0004u] = 3u;
+    bus.bytes[0x11c4u] = 0x20u;
+    Lufia2ExecutionResult capped_meter = Lufia2CapsuleApplyFoodUnit(
+        &memory, &cpu, capsule_child, &child_context);
+    if (capped_meter.flow != LUFIA2_EXECUTION_RETURNED) return fail("capped-meter flow", 2u, capped_meter.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11c4u] != 0x20u) return fail("capped-meter saturation", 2u, bus.bytes[0x11c4u], 0x20u);
+    if (bus.bytes[0x154fu] != 1u) return fail("capped-meter drains amount", 2u, bus.bytes[0x154fu], 1u);
+    checks += 3u;
+    bus.bytes[0x0004u] = 1u;
+    bus.bytes[0x154fu] = 1u;
+    bus.bytes[0x11c4u] = 0x1fu;
+    Lufia2ExecutionResult reaches_cap = Lufia2CapsuleApplyFoodUnit(
+        &memory, &cpu, capsule_child, &child_context);
+    if (reaches_cap.flow != LUFIA2_EXECUTION_RETURNED) return fail("reach-cap flow", 2u, reaches_cap.flow, LUFIA2_EXECUTION_RETURNED);
+    if (bus.bytes[0x11c4u] != 0x20u) return fail("reach-cap increment", 2u, bus.bytes[0x11c4u], 0x20u);
+    checks += 2u;
     printf("capsule resume harness: %u checks passed\n", checks);
     free(bus.bytes);
     return 0;

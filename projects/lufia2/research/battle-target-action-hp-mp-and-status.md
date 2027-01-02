@@ -1,5 +1,11 @@
 # Battle target action: HP, MP, attributes, and status
 
+## Early target-status reject gates
+
+`Lufia2BattleApplyTargetAction` resolves the target actor first, then checks two opt-in action flags before entering the script, random, HP/MP, or status-resolution paths. If action flag bit `$10` is set and target status bit `$80` is present, it stores action result `3`, sets action flag bit 0, and returns at `$85:D115`. Otherwise, if action flag bit `$20` is set and target status bit `$40` is present, it stores result `2`, sets the same rejection bit, and returns there. When both conditions match, the `$10/$80` check is first and therefore wins. These are control-flow and value facts from the pinned C reconstruction.
+
+Added `tools/battle_target_action_reject_gate_test.c`. Three synthetic cases call the actual target-application routine with a child stub limited to target resolution. They check both individual gates and their priority, result byte, action flag mutation, return PC, one child call, and CPU/stack restoration. Strict C11 warnings-as-errors compile/run passed. No authored action records, exact US ROM bytes, or retail runtime route were tested.
+
 ## Source scope
 
 This report follows the target-application routine `Lufia2BattleApplyTargetAction` at $85:D0CD in the pinned `lib/lufia2-decomp/src/battle/battle_target_action.c`, plus its named arithmetic helpers in that file. Source revisions are in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level evidence only; no ROM-backed trace or runtime battle test was available.
@@ -19,6 +25,8 @@ The routine reads and writes a staged target-action work area. Its local constan
 The field names are the decompilation's semantic labels. Their use in this routine is directly visible; no complete producer/table catalog is implied.
 
 ## Producer: target count and per-target action copy
+
+`tools/battle_targeted_action_mask_sweep_test.c` runs the actual `$85:CE6F` routine for all 64 six-bit target masks with multi-target scaling disabled. It verifies popcount in both count fields, low-to-high target order, three child sites per selected target (bias, apply, effect-script), the 136-byte copy for nonzero masks, and the final selected marker in the dispatch action-work area. The zero-mask path returns with no child calls and leaves the working record untouched. The fixture uses synthetic source/work pointers and bounded child stubs; it proves the mask-loop path in the C model, not authored record contents or target-effect behavior.
 
 `Lufia2BattlePrepareTargetedAction` at $85:CE6F in `battle_followup.c` connects the staged action to $85:D0CD:
 
@@ -45,6 +53,32 @@ Added `tools/battle_action_record_pointer_test.c`. Twelve synthetic markers chec
 ## Status chance producer boundary
 
 The eight status chance words are read from the 136-byte source-action record through DP `$B8` after it has been copied into the per-target working record. The compact script request at `$7F:F454/$7F:F456` does not itself contain those chance values. The code/source connection that fills the 24-bit source pointer at DP `$B5` with a particular authored 136-byte record is not established by this pass.
+
+A nearby bridge initially worth distinguishing is `$85:9510`. The pinned binding maps it to `Lufia2BattleCopyRecordName`, not to an action-record constructor. That helper reads `$0B77` (`WRAM_RECORD_BUFFER`) from X=12 down to 0, trims blank/space tail bytes, and writes the result to `WRAM_TEXT_WAIT_ACTOR`; it preserves the caller's A and X. The spell/item action handlers call it after loading the selected spell/item record to prepare a message name. Neither the helper nor these call sites assign DP `$B5..$B7`. This rules out the message-name bridge as the missing producer, while leaving any other computed/out-of-module pointer setup unresolved.
+
+## `$B5` source-pointer ownership and caller boundary
+
+A focused caller/assignment census narrows the gap without filling it. In the recovered battle C, `Lufia2BattlePrepareAlternateAction` at `$85:CE21` is the direct caller of `$85:CE6F`. It sets the effect-script-enabled byte from incoming A, clears the 330-byte action-result record span, initializes the action-work byte, then calls the target-preparation routine. That body does not assign DP `$B5..$B7`. The target-preparation routine therefore consumes an inherited pointer; its 136-byte reads do not show where that pointer was authored.
+
+Keep the two record copies distinct: `$85:CDFA` selects a slot through `$85:9EEC`, and `$85:CDE5` copies 12 bytes from `$7F:0000+X` through the separate DP pointer `$B8..$BA`. The turn-copy entry `$85:CDBB` uses `$B5..$B7` as its destination pointer for 12 bytes. These helpers establish slot-selection and copy contracts, but neither proves that a particular 12-byte record is the 136-byte source consumed at `$85:CE6F`. A targeted search for direct `$B5`-named/literal DP writes in recovered battle C found no assignment; computed setup, caller state outside the searched source, and missing authored data remain possible.
+
+The USA listing confirms the same local call ordering around `$85:CE21/$85:CE6F`; because this checkout lacks the ROM data and the recovered code does not expose a `$B5` assignment at this boundary, the pointer's actual value, target record family, and action-to-record join remain unknown. This is a bounded negative source census, not proof that no runtime or indirect producer exists.
+
+The `$B5` name is not globally unique across battle helpers. `Lufia2BattleCheckAnyMenuEffectTarget` explicitly loads the saved action-work address into DP `$B5..$B7` and the live `$7F:F452` work address into `$B8..$BA`; this is a separate menu-effect eligibility path that reads and may scale the saved action. `Lufia2BattleLoadTurnRecord` also uses `$B5` as a 12-byte turn-record destination pointer, while `Lufia2BattleLoadActionRecord` uses `$B8` for an action-record destination. These roles explain other `$B5` references in the source but do not establish the inherited `$B5` value consumed by `$85:CE6F`. The pointer gap is specifically the source/action-record handoff into `Lufia2BattlePrepareTargetedAction`, not an absence of all `$B5` assignments in battle code.
+
+## Result-row producer and adjustment consumer
+
+The result side of the `$85:CE21` flow is source-mapped separately from its unresolved input pointer. The routine clears 11 rows × 30 bytes at `$7F:F60C`, then calls `$85:CE6F`. The targeted-action path calls `$85:D94F` after each target application. That helper builds a 30-byte row: word `+0` receives the target-count value; word `+2` receives the action-result value; eleven words at `+4..+24` copy work-record words from offsets `+20,+26,...,+80`; bytes `+26` and `+28` receive two additional result bytes. It selects a row destination through `$85:D9C9` and writes the row to bank `$7F` through the SNES WRAM port. The path is gated by a nonzero target mask.
+
+When result flag bit `$02` is set, `$85:CE21` then calls `$85:CF68`. That helper clears the adjustment span in the action work area, visits all 11 fixed 30-byte rows, and calls `$85:CFAB` for each. `$85:CFAB` checks row byte `+0` for `$80`; matching rows add the eleven words at `+4..+24` into action-work offsets `+20,+26,...,+80`. `$85:CF68` then negates the work words across offsets `+12..+122`. These are exact data-flow and arithmetic facts; the semantic names and authored contents of each row field are not established here.
+
+This explains a concrete result-record lifecycle, but it does not fill the `$B5..$B7` source pointer that `$85:CE6F` consumes before producing these rows. `$7F:F60C` is a result table, not evidence that the incoming 136-byte source-action pointer targets that table.
+
+`tools/battle_action_result_row_test.c` calls the actual `$85:D94F` routine with synthetic source work, target mask, result bytes, and a child that selects row `$7F:F60C`. Its SNES WRAM-port model verifies exactly 30 writes, the two 16-bit header fields, all 11 copied words, the two trailing bytes, the next-byte canary, and caller stack/PB/DB restoration. The same fixture then runs actual `$85:CF68` with actual `$85:CFAB` child calls; a synthetic row whose first word is `$0080` is recognized, all 11 words are added into action work, and the final pass negates those fields. The handler is also swept over all 256 possible marker bytes: only `$80` adds the eleven words; every other byte leaves them unchanged. The focused strict-warning run passes. This tests the source-defined row layout, not authored values or a retail target sequence.
+
+## Direct caller census for `$85:CE21`
+
+A repository-wide source search finds four decompiled caller groups for `Lufia2BattlePrepareAlternateAction` (`$85:CE21`): `Lufia2ApplyMenuItem`, `Lufia2ApplyMenuSpell`, `Lufia2BattleAlternateAttackAction`, and `Lufia2BattleRunActorAction`. The menu paths load an item/spell record and script/message fields; the two battle paths call `$85:CD8C` to save the current action work immediately before `$85:CE21`. In these immediate C caller bodies, no explicit write to DP `$B5..$B7` precedes the call. `$85:CE21` itself stores the incoming A value as the effect-script-enabled flag and invokes `$85:CE6F`; it does not initialize `$B5..$B7` either. Therefore the source establishes that these routes consume inherited direct-page state at this boundary. It does not show whether an earlier caller, an omitted native sequence, or a record-table convention supplies the 24-bit pointer, nor which authored record it addresses.
 
 Two concrete mutations are visible in `Lufia2BattleApplyTargetAction`: when the staged HP-change word is negative, it compares the high-side bit of source and target markers and writes either 20 (different sides) or 100 (same side) to both work offsets +110 and +114 before target scripts run. Those two offsets fall within the remove-chance sequence, but this routine does not name which status bits they represent. Other chance words are carried from the source action record unless another producer changes them; a complete producer/write census for every record variant remains open.
 
@@ -110,7 +144,7 @@ The status path has a deterministic eight-iteration structure in the pinned `bat
 - The loop condition observes the carry out of the mask rotation, not the compare carry: the initial low-bit marker rotates out after eight steps. The eight compare results have been shifted into the byte before the merge.
 - For additions, the source computes the new status as `old | ~mask` and stores the bits newly added; for removals, it computes `old & mask` and stores the bits removed. Therefore a comparison carry of one contributes a one to the generated mask; the merge uses its inverse for additions and the mask directly for removals. The source does not establish semantic names for each of the eight bits or the authored chance table values.
 
-Added `tools/battle_status_roll_step_test.c`, a synthetic bus fixture that calls the exported first-step boundary for both add and remove paths. Four checks cover below-threshold and equal-threshold comparisons, mask rotation, Y decrement, and expected next boundary PC. Strict C11 compile/run passed. It validates one exported step only; it does not run the full eight-step parent loop, model the random child, or establish original status tables/runtime behavior.
+`tools/battle_status_roll_step_test.c` covers four below/equal-threshold boundaries, eight consecutive add/remove steps, all 131,072 sample/chance byte pairs across both paths, and 51,712 compositions of actual `Lufia2RandomScale` with a status-roll step (all raw bytes × chances 0–100 × both sides). The RNG/status fixture uses the SNES multiply-register model and checks output 0–99, random index advancement, compare mask, branch boundary, and return state. All eight grouped cases pass strict C11 warnings-as-errors. The fixtures compose source helpers directly; they do not execute the full target-action child-call loop or authored chance tables, and are not an original-ROM runtime trace.
 
 
 ## Empty target-mask edge check

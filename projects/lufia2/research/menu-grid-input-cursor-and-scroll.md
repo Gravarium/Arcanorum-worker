@@ -50,11 +50,17 @@ Menu state uses byte arrays for item flags, limit, column, row, column count, an
 
 `menu_input_waits.c` exposes separate polling modes for frame-count, sprite-count, button-mask, frame-or-button, and motion-or-button waits. The wait helpers repeatedly call the same menu button sampler; high-bit masks of the pressed-A or pressed-B bytes satisfy the generic button wait. Button-mask waits compare the pressed-A byte against two configured masks and return a distinct branch for first mask, second mask, or neither. These are separate from the grid cursor's action mapping.
 
+## NMI-held/pending input bridge
+
+`Lufia2MenuButtons` at `$82:8B4B` does not maintain a separate repeat timer. It clears menu output bytes `$14AB/$14AC`, then scans 12 literal masks. The first four masks use low-byte pending input `$4A` and corresponding held input `$46`; the next eight use high-byte pending `$4B` and held `$47`. For each mask, both pending and held bits must be present. A match clears that bit from the pending byte with TRB-style logic and sets the same mask in the appropriate menu output byte. It returns with carry set when neither output byte receives a bit, and carry clear when at least one match occurs.
+
+The upstream NMI sampler writes those same held/pending direct-page words and supplies `$0010` and `$0004` countdown reloads; its exact transitions are documented in [field input to movement](field-player-input-to-movement.md). The source connection is therefore NMI-held/pending words → menu pressed bytes → cursor/input-wait polling. It establishes shared state and consumption order, not button labels or the perceived repeat feel for every screen. See [the menu bridge harness](../tools/menu_nmi_input_bridge_test.c): four synthetic cases check matched low/high masks, held-gate rejection, pending-bit consumption, output clearing and the carry return. No authored controller trace or runtime menu interaction was used.
+
 ## Hypotheses and unknowns
 
 - Internal masks and returned codes do not establish player-facing labels for each button or menu action.
 - The six-entry saved-cursor table and keys have not been compared against ROM data or actual menu screens.
-- Full key-repeat timing, controller configuration behavior, all list-layout variants, and every caller's interpretation of top/bottom edge codes remain open.
+- Mode-specific repeat-mask values, controller configuration behavior, all list-layout variants, and every caller's interpretation of top/bottom edge codes remain open. The shared menu bridge and NMI countdown arithmetic are source-mapped, but not validated against live input or an original-ROM session.
 - No synthetic cursor harness, original-ROM input trace, menu screenshot parity check, or runtime interaction test was performed in this documentation pass.
 
 ## Reproduction

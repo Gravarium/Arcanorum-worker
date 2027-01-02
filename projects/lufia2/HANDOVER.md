@@ -4,7 +4,7 @@ This file is the durable handover for the Lufia II work in this folder. It point
 
 ## Where the work lives
 
-The archive is `projects/lufia2/` in [Gravarium/Arcanorum-worker](https://github.com/Gravarium/Arcanorum-worker/tree/main/projects/lufia2). It is a standalone project area, separate from the CMS. The local source checkout used for the recorded inspection was `/workspace/Lufia2SNESRecomp`; that source checkout is not the archive and is not copied into this folder. A Git submodule at `upstream/Lufia2SNESRecomp` inside this folder points to the exact root commit below; initialize recursively to materialize the source and its pinned submodules there, with upstream attribution and license files intact.
+The archive is `projects/lufia2/` in [Gravarium/Arcanorum-worker](https://github.com/Gravarium/Arcanorum-worker/tree/codex/lufia2-battle-opcode-table/projects/lufia2). It is a standalone project area, separate from the CMS. All Lufia-specific reports, audit notes, work history, and analysis tools belong here. The exact upstream source is recorded as a Git submodule at `upstream/Lufia2SNESRecomp`; this checkout currently has that submodule and its pinned submodules initialized. The archive commit preserves the exact source pointer, while GitHub retrieves the upstream files when a recursive checkout is made. Keep upstream attribution and license files intact.
 
 Start with:
 - [README.md](README.md) for the complete report index.
@@ -62,3 +62,28 @@ Continue from [PROJECT_STATE.md](PROJECT_STATE.md) and [COVERAGE.md](COVERAGE.md
 ## Project archive boundary
 
 This folder is the authoritative archive for the Lufia II work in this repository. Keep future Lufia-specific source audits, reports, tools, evidence notes, and progress updates under `projects/lufia2/`; update the index, coverage ledger, project state, and work log when new findings are added. Keep the pinned source in the `upstream/Lufia2SNESRecomp` submodule so its original repository identity and licenses remain intact. Do not mix these files into the CMS application area. The archive contains research and source provenance; it does not contain a commercial ROM.
+
+The upstream clone itself is part of this archive at `projects/lufia2/upstream/Lufia2SNESRecomp`, pinned to the exact commit above. Treat that submodule checkout as the source copy for this project; put all derived Lufia notes, tools, patches, and status records beside it under `projects/lufia2/`. A separate workspace clone or generated build directory is only a working cache and is not the archive of record.
+
+## Consolidation check
+
+The current project folder contains 117 research files and 395 files under `tools/` (including test sources and utility scripts), plus one platform fixture patch, seven top-level project records, and the initialized upstream submodule. The submodule is pinned to root commit `8c0c315d036ce38f48c18c1c766c78c7082e180b`, with its two direct submodules initialized at the revisions listed above. The separately materialized `/workspace/Lufia2SNESRecomp` checkout is only a local cache; the archive of record is this folder and its submodule pointer. No `.sfc` or `.smc` ROM is checked into this archive or mounted under `/workspace`. Earlier scratch test sources are represented under `tools/`; generated executables and sanitizer binaries are not unique project material. New Lufia work belongs under this archive path. Rebuild needed binaries from the archived source and commands rather than treating scratch output as project data.
+
+Scratch reconciliation was checked against the archive: all nine source/script files under `/workspace/scratch` have corresponding files under `tools/`. Six C sources are byte-identical; two differ only by a final blank line; the older `l2rooms_inventory.py` is superseded by later archived commits that add payload validation and optional per-map details. Scratch executables, including an ASan build, are generated outputs and are not source-of-record files.
+
+## GitHub checkpoint
+
+The archive is in `Gravarium/Arcanorum-worker`, branch `codex/lufia2-battle-opcode-table`, and included in open PR [#34](https://github.com/Gravarium/Arcanorum-worker/pull/34). The latest project-state entry records 333 strict-warning direct C harnesses, 13 dedicated runners, and one resource-codec smoke program (347 programs total); Python discovery passed 61 tests, and the configured Linux-GL `Lufia2Recomp` target built successfully. CTest reports zero registered tests. These are source-execution checks and a cached configured build, not retail script or ROM validation. These are source-execution checks, not retail script or ROM validation. The project's current coverage and limits are indexed in [COVERAGE.md](COVERAGE.md), [PROJECT_STATE.md](PROJECT_STATE.md), and [SOURCE_BASIS.md](SOURCE_BASIS.md). Continue storing all durable Lufia reports, tests, and notes under this folder; the upstream source stays linked by the pinned submodule with its repository identity and licenses intact.
+
+
+Latest session-path correction: empty-slot values 0/1 route to map `$03`, while 2/3 route to `$68` via mask `$02`; earlier notes that sent all four values to map 3 were corrected. The map names and reason remain unknown.
+
+
+The two corrected empty-slot destinations cross-reference existing L2RD keys (`$03` → `$02`, `$68` → `$67`); their metadata dimensions/paint counts are logged in the world/map report. This confirms asset rows only, not retail map identity or complete map contents.
+
+The save/session report now includes a direct-reference census for `$7E:0B51` across startup, title/field save menus, session routing, alternate-display SRAM flags, and battle reward scaling. Its cross-system dataflow is documented without assigning a user-facing mode name; indirect writes and runtime values remain open.
+
+
+The `$0B51` census now includes the alternate-scene caller ``RunAlternateScene` `$80:BACE` and text-command case `$80:BAC9` / child `$80:BAD1` → `$8E:B2EE`, which conditionally updates SRAM `$70:0000` flag bits `$04/$08` before drawing the alternate display. The player-facing label remains unverified.
+
+The save/session report now joins SRAM header bits `$02/$03` to `$7E:1559` at title selection; `$1559` is the first entry of the field's 32-slot object-kind array. The byte-level transfer is confirmed, but the authored meaning and setting label remain unknown.

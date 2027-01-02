@@ -75,6 +75,25 @@ int main(void) {
     result = run_copy(&memory, &bus, 0x9eu, 0xa0u, 0x03u);
     if (!passed("variable-to-point global value", result, bus.bytes[0x7fd1a8u], 0x6du)) return 1;
     ++checks;
+
+    /* Exhaust byte 3's 8-bit point-index addition in both directions. */
+    for (unsigned addend = 0u; addend <= 255u; ++addend) {
+        const uint8_t point_index = (uint8_t)(0x1bu + addend); /* $FB - $E0 */
+        const uint8_t value = (uint8_t)(addend * 37u + 0x15u);
+        const uint32_t point_address = 0x7fd1a3u + point_index;
+        bus.bytes[0x7fd15cu] = 2u; /* $FB resolves to variable index 2. */
+        bus.bytes[point_address] = value;
+        result = run_copy(&memory, &bus, 0x9du, 0xfbu, (uint8_t)addend);
+        if (!passed("exhaustive point-to-variable index", result,
+                    bus.bytes[0x7fd076u], value)) return 1;
+        ++checks;
+
+        bus.bytes[0x7fd076u] = value;
+        result = run_copy(&memory, &bus, 0x9eu, 0xfbu, (uint8_t)addend);
+        if (!passed("exhaustive variable-to-point index", result,
+                    bus.bytes[point_address], value)) return 1;
+        ++checks;
+    }
     printf("event point-variable opcode checks: %u passed\n", checks);
     free(bus.bytes);
     return 0;

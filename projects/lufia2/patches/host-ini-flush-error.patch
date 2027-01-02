@@ -1,0 +1,29 @@
+diff --git a/src/main.c b/src/main.c
+index 0858f19f..fc5cf33f 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -585,8 +585,9 @@ static bool EnsureDefaultConfig(const char *path) {
+         "Rewind = F12\n";
+ 
+     const size_t n = sizeof(kDefaultConfig) - 1;
+-    const bool ok = fwrite(kDefaultConfig, 1, n, f) == n;
+-    fclose(f);
++    const bool wrote = fwrite(kDefaultConfig, 1, n, f) == n;
++    const bool closed = fclose(f) == 0;
++    const bool ok = wrote && closed;
+ 
+     if (ok)
+         fprintf(stderr, "[config] created %s\n", path);
+@@ -605,9 +606,9 @@ static bool EnsureDefaultPlatformConfig(const char *path) {
+         "[Video]\n"
+         "VSync = 1\n";
+     const size_t n = sizeof(kDefaultPlatformConfig) - 1;
+-    const bool ok = fwrite(kDefaultPlatformConfig, 1, n, f) == n;
+-    fclose(f);
+-    return ok;
++    const bool wrote = fwrite(kDefaultPlatformConfig, 1, n, f) == n;
++    const bool closed = fclose(f) == 0;
++    return wrote && closed;
+ }
+ 
+ static void PersistInt(const char *section, const char *key, int value) {

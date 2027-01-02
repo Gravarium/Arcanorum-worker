@@ -47,9 +47,20 @@ This establishes the source ordering: application occurs before the one-unit inv
 - The slot-removal routine subtracts that quantity. If a remainder remains, it writes the updated quantity with the same item ID; otherwise it clears the entry.
 - Since the menu consumer sets the one-unit marker, this path consumes one matching item per accepted target iteration. The exact behavior for duplicate stacks follows the reverse scan: the last matching entry encountered by that scan is selected.
 
+## Synthetic packed-inventory checks
+
+`tools/item_inventory_consume_test.c` uses a synthetic 24-bit bus and invokes the menu consumer through synthetic child dispatch to `$81:F15B` and `$81:F114`. Twenty checks cover reverse selection among duplicate stacks, one-unit partial decrement and exact depletion, preservation of other matching stacks, no-match inventory preservation, explicit bulk partial subtraction, bulk exact-clear, bulk over-removal, and caller stack restoration. The direct `$81:F114` helper clears the selected slot when the requested quantity is greater than the available quantity and leaves the original available quantity in A's low byte; the test keeps the M=8 high accumulator byte out of that claim. It was compiled with C11 warnings-as-errors against the pinned decomp static libraries and passed locally. Packed values use fixture item IDs/quantities; this is not original inventory data, not a full menu/target/application run, and not ROM/runtime parity evidence.
+
 ## Limits and open questions
 
 - Zero-effect direct-use behavior routes to `$82:AE6F`; the complete helper semantics and whether all such effects consume an item are not described here.
 - The item record's `+$0D` flag meanings are context-dependent; this report records the specific gates without assigning broad names.
 - The script/data field at `+$16`, all target script commands, action effects, and retry/cancel message meaning need full opcode/caller coverage.
 - This path is source-mapped only. A deterministic fixture should verify target failure, success, repeated targets, multiple stacks, and depletion-to-empty against the exact ROM when available.
+
+
+## Synthetic target-check execution
+
+`tools/item_menu_target_check_test.c` calls the actual `Lufia2CheckMenuItemTargets` routine with controlled child returns. Two cases run all five children in source order (`$85:CCCE`, `$81:F1C5`, `$81:FAC9`, `$85:CD8C`, `$85:D711`) and drive the final child carry clear/set. They check target mask staging at `$7E:0A5D` and `$7F:F450`, item ID and item-record pointer preservation, `$96` item-script bank, the `+$16` script offset in Y, final result byte at DP `$54`, returned carry semantics, and X/Y/stack/PB/DB restoration.
+
+Child internals and item record contents are synthetic. This executes the parent validation sequence but does not establish accepted targets for any retail item or prove the effect script's gameplay result.
