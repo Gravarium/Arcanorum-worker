@@ -309,7 +309,7 @@ build/lufia2-item-inventory-discard-test
 
 `tools/shop_exchange_purchase_test.c` composes actual exchange-unit purchase, gold check/debit, unit-value lookup, and exchange-balance credit. Synthetic quantity 3 at unit value 7 charges 120 gold and credits 21 exchange units; table bytes and SNES multiply service are synthetic/modelled.
 
-`tools/shop_sale_flow_test.c` composes actual `$82:DEA4` sale, `$82:FC97` count increment, `$82:FAD0` quantity removal, and `$82:9808` gold credit. A synthetic allowed sale removes two packed units, increments the per-item count by two, and credits 50 gold. Item permission, price preparation, and shop-list rebuild are controlled.
+`tools/shop_sale_flow_test.c` composes actual `$82:DEA4` sale, `$82:FC97` count increment, `$82:FAD0` quantity removal, and `$82:9808` gold credit. Its `$81:F194` permission call runs the actual item-record byte reader against synthetic bank-$96 pointer/record data. A synthetic allowed sale removes two packed units, increments the per-item count by two, and credits 50 gold. `tools/item_shop_sell_lock_test.c` uses that reader for a `$20` protected record and verifies refusal with the packed slot intact. Sale-price preparation and shop-list rebuild are controlled; authored ROM data is not exercised.
 
 `tools/shop_price_adjust_test.c` directly tests actual `$82:9918` across all 65,536 X values plus conditional discount gates. It verifies ceil-half rounding and the nonzero-mode requirement (first party ID 1 and discount item `$0167`). Authored item data/reachability remain outside the fixture.
 

@@ -52,7 +52,12 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     if (state->count < 11u) state->targets[state->count] = target;
     ++state->count;
     if (target == 0x81f194u && site == 0x82deb5u && frame == 3u) {
-        OpLoadA(cpu, 0u);
+        const uint8_t return_bank = cpu->program_bank;
+        cpu->program_bank = 0x81u;
+        const Lufia2ExecutionResult record =
+            Lufia2ItemRecordByte(state->memory, cpu);
+        cpu->program_bank = return_bank;
+        if (record.pc != 0x81f1aau) ++state->errors;
         SimulateRtlFrame(state->memory, cpu);
         return 1u;
     }
@@ -123,6 +128,9 @@ int main(void) {
     WriteWram(&bus, WRAM_MENU_LIST_SELECTION, (uint8_t)selected_slot);
     Write16(&bus, 0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + selected_slot * 2u),
             (uint16_t)((2u << 9u) | item_id));
+    /* Item 5's synthetic relative pointer resolves to bank-$96:$D000. */
+    Write16(&bus, 0x96cf69u + item_id * 2u, 0x0097u);
+    bus.bytes[0x96d000u] = 0u; /* low byte has no protected-sale bit */
     Write24Wram(&bus, WRAM_GOLD, 200u);
     const Lufia2ExecutionResult result = Lufia2MenuShopSellItem(
         &memory, &cpu, Child, &state);

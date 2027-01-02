@@ -4318,3 +4318,6 @@ Added `event_pointer_cursor_test.c` for actual event pointer set, rewind, and pu
 ## 2027-01-02 — Join enemy script route to actual battle VM
 
 Extended `battle_enemy_script_route_test.c` to execute actual `$85:B452` from actual `$81:B1C9` through the relative-script adapter. One fixture supplies synthetic `$28,$00` bytes and table words; the real VM writes action code `$0001`/argument `$0000`, consumes END and returns at the expected cursor. Strict-warning focused compile/run and full aggregate pass (309 direct + 13 dedicated + 1 resource smoke = 323 C programs). This proves plumbing for one synthetic script, not enemy action policy or authored data.
+## 2027-01-02 — Route shop permission through item records
+
+Replaced the controlled `$81:F194` return in the allowed shop-sale composition with the actual `Lufia2ItemRecordByte` implementation, driven by a synthetic bank-$96 relative pointer and payload. Updated the protected-sale refusal harness to execute the same loader and assert it reads first byte `$20`. Focused strict-warning runs pass for both the allowed complete sale and protected refusal. The full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); the Linux-GL target builds successfully. No authored ROM item-table bytes or gameplay execution were used.

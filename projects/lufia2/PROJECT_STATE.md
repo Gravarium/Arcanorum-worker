@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Both shop-sale permission branches now call the actual `$81:F194` item-record byte reader. Synthetic bank-$96 relative pointers route an allowed record through the complete sale commit and a `$20` record through the protected-item refusal path. The item-record values and pointer entries are synthetic; authored sale-price prep and runtime shop UI remain open. Focused warnings-as-errors checks pass; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL target builds successfully.
+
+## Current continuation — 2027-01-02
+
 A composed sale-price setup test now runs actual `$82:D970` → `$82:DA13` → `$82:9918`. Synthetic item 5, quantity 3, and record price 1001 result in a 501-gold purchase-price field (high byte zero), default sale quantity 1, and correct selected-item/quantity-limit extraction. Record loading and UI services remain synthetic. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs, and Linux-GL builds.
 
 ## Current continuation — 2027-01-02
@@ -2029,3 +2033,6 @@ Item-record loader follow-up: `tools/item_record_id_sweep_test.c` now calls actu
 
 
 Capsule ability-bridge follow-up: new `tools/capsule_unlock_battle_vm_integration_test.c` composes actual `Lufia2CapsuleUnlockAbility`, its mask/flag/record helpers, and battle VM opcode `$3F` on a shared SNES WRAM-mirrored bus. The two synthetic cases verify an available ability sets `$11CE=$0008` for ID 2/form 2 and branches on its form-group bit, while an absent record leaves the word zero and falls through. The strict-warning aggregate now has 204 direct harnesses, 3 dedicated runners, and one resource smoke program (208 total). Authored availability masks, ability records, and active battle Capsule mapping remain unknown.
+## Current continuation — 2027-01-02
+
+Both shop-sale permission branches now call the actual `$81:F194` item-record byte reader. Synthetic bank-$96 relative pointers route an allowed record through the complete sale commit and a `$20` record through the protected-item refusal path. The item-record values and pointer entries are synthetic; authored sale-price prep and runtime shop UI remain open. Focused warnings-as-errors checks pass; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL target builds successfully.

@@ -1,6 +1,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "core/cpu_internal.h"
+#include "core/cpu_ops.h"
+#include "lufia2/item.h"
 #include "lufia2/menu.h"
 
 enum {
@@ -12,7 +15,6 @@ enum {
 typedef struct TestBus { uint8_t *bytes; } TestBus;
 typedef struct ChildContext {
     const Lufia2Memory *memory;
-    uint8_t item_flags;
     unsigned item_record_loads;
     unsigned reject_messages;
     unsigned other_calls;
@@ -38,8 +40,13 @@ static uint8_t dispatch_child(void *context, Lufia2CpuState *cpu,
     ChildContext *child = context;
     if (target == 0x81f194u) {
         child->item_record_loads++;
-        cpu->accumulator = child->item_flags;
-        cpu->zero = child->item_flags == 0u;
+        const uint8_t return_bank = cpu->program_bank;
+        cpu->program_bank = 0x81u;
+        const Lufia2ExecutionResult record =
+            Lufia2ItemRecordByte(child->memory, cpu);
+        cpu->program_bank = return_bank;
+        if (record.pc != 0x81f1aau || (uint8_t)cpu->accumulator != 0x20u)
+            return 0u;
     } else if (target == 0x8297e3u) {
         child->reject_messages++;
     } else {
@@ -59,7 +66,7 @@ int main(void) {
     TestBus bus = {calloc(1u, 1u << 24)};
     if (!bus.bytes) return 2;
     const Lufia2Memory memory = {read_byte, write_byte, &bus, NULL, NULL};
-    ChildContext child = {&memory, 0x20u, 0u, 0u, 0u};
+    ChildContext child = {&memory, 0u, 0u, 0u};
     Lufia2CpuState cpu = {0};
     cpu.program_bank = 0x82u;
     cpu.accumulator_is_8_bit = 1u;
@@ -69,6 +76,10 @@ int main(void) {
     bus.bytes[LIST_SELECTION] = 4u;
     bus.bytes[INVENTORY_BASE + 8u] = 0x23u;
     bus.bytes[INVENTORY_BASE + 9u] = 0x04u;
+    /* Item $023 resolves through a synthetic relative pointer to $96:$D000. */
+    bus.bytes[0x96cf69u + 0x23u * 2u] = 0x97u;
+    bus.bytes[0x96cf69u + 0x23u * 2u + 1u] = 0u;
+    bus.bytes[0x96d000u] = 0x20u;
     const uint16_t original_stack = cpu.stack;
     Lufia2ExecutionResult protected_item = Lufia2MenuShopSellItem(
         &memory, &cpu, dispatch_child, &child);
