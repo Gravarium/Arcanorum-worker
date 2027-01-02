@@ -141,3 +141,8 @@ From this archive checkout at branch `codex/lufia2-battle-opcode-table`, the str
 ## Event caller selector follow-up (2027-01-02)
 
 Added a strict-warning source harness for the object-graphics event-start route. It calls the actual actor-tile-to-probe copy and actual `$80:E722` event lookup. A synthetic key `$0E` row resolves the expected target, and the test checks slot probe coordinates and caller state. The focused command and the full `tools/run_synthetic_c_harnesses.py` aggregate passed; aggregate total is 331 direct + 13 dedicated + 1 resource smoke program (345). This adds source-path coverage only, not retail data/runtime validation.
+
+
+## Object-VM leader event route (2027-01-02)
+
+Added `tools/object_vm_leader_event_start_test.c`. It seeds a synthetic object script and dispatch tables, then executes the actual object-script VM through the leader-event handler and actual `$80:E722` list lookup. X=0/Y=`$12` (key 9) resolves a synthetic script target before the staged despawn terminates the object VM. The full strict-warning aggregate passed 332 direct + 13 dedicated + 1 resource-codec smoke program (346 total). No authored object scripts, event rows, or ROM runtime data are asserted.

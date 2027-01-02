@@ -2273,3 +2273,8 @@ Cross-checked the caller-selector table against existing source-execution fixtur
 ## Current continuation — 2027-01-02
 
 Added `tools/field_object_event_start_test.c`. It executes `Lufia2FieldStartObjectEvent` with actual-source actor-tile probe extraction and actual `$80:E722` lookup. The fixture verifies X=0/Y=`$1C`, key `$0E`, relative target `$9200`, saved probe coordinates `(9,14)`, active slot timer and caller PB/DB/stack/Y. Focused strict C11 warnings-as-errors passes. The full aggregate passes 331 direct + 13 dedicated + 1 resource-codec smoke program (345 total). The list and actor rows are synthetic; no authored retail record or object-VM header route is claimed.
+
+
+## Current continuation — 2027-01-02
+
+Added `tools/object_vm_leader_event_start_test.c`. The harness seeds the object opcode and subdispatch tables plus a synthetic object script containing `E0` and a terminating despawn command. The actual object-script VM enters `ObjectStartLeaderEvent`, stages X=0/Y=`$12` (key 9), calls actual event lookup, publishes synthetic target `$9200`, then terminates through the staged despawn handler. Focused strict C11 warnings-as-errors passes; full aggregate passes 332 direct + 13 dedicated + 1 resource-codec smoke program (346 total). This verifies the source route with synthetic tables/records only. Position/mode object-VM event paths remain open.
