@@ -1,3 +1,7 @@
+## 2027-01-02 — Exercise full enemy action-preparation route
+
+Extended `battle_enemy_script_route_test.c` with actual `$81:A79A` action preparation. A synthetic enemy record/script resolves through `$81:B1C9` and `$81:FAC9`, runs actual `$85:B452` opcode `$21`, returns action type `$05` to actual `$81:A832`, and reaches actual `$81:AB07` Continue/`$81:B057` RunAction. The case checks both bank-$97 battler record reads, `$96` script cursor `$EB2E`, one target/script/dispatch/RunAction route, untouched argument `$BBBB`, target request and caller CPU restoration. Focused warnings-as-errors passes. Inputs and service callbacks are synthetic, so authored script occurrence and retail data/effects remain unverified.
+
 ## 2027-01-02 — Join battle VM request to Continue dispatch
 
 Extended `battle_script_vm_action_request_test.c`: both opcode `$21` movement-boundary cases now feed the VM-written action type `$05` into actual `$81:A832` dispatch, the table-listed `$81:AB07` Continue handler, and its controlled `$81:B057` RunAction child. The focused strict-warning harness passes 777 checks. The complete strict-warning suite passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. The stream, action table, copy/target services and RunAction result are synthetic; this proves source-level VM request-to-handler composition, not authored script occurrence or retail runtime parity.

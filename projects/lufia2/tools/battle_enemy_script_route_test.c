@@ -12,7 +12,8 @@ typedef struct ChildState { const Lufia2Memory *memory; unsigned target_lookups;
                             unsigned character_lookups; unsigned vm_calls;
                             uint16_t vm_pointer; uint16_t vm_action_code;
                             uint16_t vm_action_argument; uint16_t vm_cursor;
-                            uint8_t vm_bank; uint8_t execute_vm; } ChildState;
+                            uint8_t vm_bank; uint8_t execute_vm;
+                            uint16_t last_target_pointer; } ChildState;
 
 static uint32_t CanonicalAddress(uint32_t address) {
     const uint8_t bank = (uint8_t)(address >> 16);
@@ -44,6 +45,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
             Lufia2BattleTargetPointer(state->memory, cpu);
         if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x81c5ffu)
             return 0u;
+        state->last_target_pointer = cpu->x;
         ++state->target_lookups;
         SimulateRtsFrame(state->memory, cpu);
     } else if (target == 0x81fce2u) {
@@ -77,6 +79,140 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
         return 0u;
     }
     return frame_size == 2u || frame_size == 3u;
+}
+
+typedef struct PreparedState {
+    ChildState script;
+    unsigned action_loads;
+    unsigned target_records;
+    unsigned dispatch_calls;
+    unsigned run_action_calls;
+} PreparedState;
+
+static uint8_t PreparedChild(void *context, Lufia2CpuState *cpu,
+                             uint32_t target, uint32_t site,
+                             uint8_t frame_size) {
+    PreparedState *state = context;
+    const Lufia2Memory *memory = state->script.memory;
+    Bus *bus = memory->context;
+    if (target == 0x85ccceu && site == 0x81a79au && frame_size == 3u) {
+        ++state->action_loads;
+        cpu->accumulator = 0x82u;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81b2b5u && frame_size == 3u) {
+        const Lufia2ExecutionResult record = Lufia2BattleTargetRecord(memory, cpu);
+        if (record.flow != LUFIA2_EXECUTION_RETURNED || record.pc != 0x81b2dau)
+            return 0u;
+        ++state->target_records;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x85cdd0u && site == 0x81a815u && frame_size == 3u) {
+        Write16(bus, 0x7ff450u, 1u);
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81b1c9u && site == 0x81a823u && frame_size == 3u) {
+        const Lufia2ExecutionResult script = Lufia2BattleRunBattlerScript(
+            memory, cpu, Child, &state->script);
+        if (script.flow != LUFIA2_EXECUTION_RETURNED || script.pc != 0x81b1f6u)
+            return 0u;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x85cd8cu && site == 0x81a832u && frame_size == 3u) {
+        ++state->dispatch_calls;
+        Write16(bus, 0x7ff450u, 1u);
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81a832u && site == 0x81a82cu && frame_size == 3u) {
+        const Lufia2ExecutionResult action = Lufia2BattleDispatchAction(
+            memory, cpu, PreparedChild, state);
+        if (action.flow != LUFIA2_EXECUTION_RETURNED || action.pc != 0x81ab0bu)
+            return 0u;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81b228u && site == 0x81a841u && frame_size == 2u) {
+        cpu->accumulator = 1u;
+        SimulateRtsFrame(memory, cpu);
+        return 1u;
+    }
+    if (target == 0x81b057u && site == 0x81ab07u && frame_size == 3u) {
+        ++state->run_action_calls;
+        SimulateRtlFrame(memory, cpu);
+        return 1u;
+    }
+    fprintf(stderr, "unexpected prepared child target=$%06X site=$%06X frame=%u\n",
+            target, site, frame_size);
+    return 0u;
+}
+
+static int RunPreparedActionCase(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    PreparedState state = {.script = {.memory = &memory, .execute_vm = 1u}};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    cpu.accumulator = 0x82u;
+    for (unsigned index = 0u; index < 6u; ++index)
+        Write16(&bus, 0x859ec8u + 2u * index, 0x3000u);
+    for (unsigned index = 0u; index < 11u; ++index)
+        Write16(&bus, 0x970a64u + 2u * index, 0x3000u);
+    Write16(&bus, 0x973000u + 0x4au, 0x4567u);
+    Write(&bus, 0x973000u + 0x50u, CHARACTER_ID);
+    Write16(&bus, CHARACTER_TABLE + 2u * CHARACTER_ID, 0x2000u);
+    Write(&bus, 0x973000u + 0x0fu, 0u);
+    Write16(&bus, 0x85b483u, 0xb473u);
+    Write16(&bus, 0x85b4c5u, 0xb93du);
+    Write16(&bus, 0x81a867u + 5u * 2u, 0xab07u);
+    Write(&bus, 0x96eb27u, 0x21u);
+    Write(&bus, 0x96eb28u, 0x02u);
+    Write(&bus, 0x96eb29u, 0x01u);
+    Write(&bus, 0x96eb2au, 0x33u);
+    Write(&bus, 0x96eb2bu, 0x00u);
+    Write(&bus, 0x96eb2cu, 0x07u);
+    Write(&bus, 0x96eb2du, 0x00u);
+    Write16(&bus, 0x7ff456u, 0xbbbbu);
+
+    const Lufia2ExecutionResult result = Lufia2BattlePrepareAction(
+        &memory, &cpu, PreparedChild, &state);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81a831u && state.action_loads == 1u &&
+        state.target_records == 2u && state.script.target_lookups == 1u &&
+        state.script.last_target_pointer == 0x3000u &&
+        state.script.character_lookups == 1u && state.script.vm_calls == 1u &&
+        state.script.vm_action_code == 5u && state.script.vm_action_argument == 0xbbbbu &&
+        state.script.vm_cursor == 0xeb2eu && state.dispatch_calls == 1u &&
+        state.run_action_calls == 1u && Read16(&bus, 0x7e0a5du) == 1u &&
+        cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
+        cpu.data_bank == 0x97u && cpu.accumulator_is_8_bit &&
+        !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
+    if (!ok) {
+        fprintf(stderr, "prepared action flow=%u/$%06X loads=%u target=%u script=%u/%u/$%04X cursor=$%04X dispatch=%u run=%u request=$%04X\n",
+                result.flow, result.pc, state.action_loads, state.target_records,
+                state.script.vm_calls, state.script.vm_action_code,
+                state.script.vm_action_argument, state.script.vm_cursor,
+                state.dispatch_calls, state.run_action_calls, Read16(&bus, 0x7e0a5du));
+        fprintf(stderr, "record=$%04X actor=$%02X pointer=$%04X/$%02X chars=%u script-base=$%04X rec-offset=$%04X\n",
+                Read16(&bus, 0x97304au), Read(&bus, 0x7ff44eu),
+                Read16(&bus, 0x7e0a42u), Read(&bus, 0x7e0a44u),
+                state.script.character_lookups, state.script.vm_pointer,
+                Read16(&bus, 0x97304au));
+        fprintf(stderr, "target pointer returned=$%04X table=$%04X/$%04X/$%04X\n",
+                state.script.last_target_pointer, Read16(&bus, 0x859ec8u),
+                Read16(&bus, 0x859ecau), Read16(&bus, 0x859eccu));
+    }
+    free(bus.bytes);
+    return ok;
 }
 
 static int RunCase(uint16_t script_offset, uint16_t expected_pointer,
@@ -222,6 +358,7 @@ int main(void) {
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 0u);
     checks += (unsigned)RunCase(0u, 0xef20u, 0x85u, 0u, 0u);
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 1u);
+    checks += (unsigned)RunPreparedActionCase();
     checks += (unsigned)RunConfiguredCase(0x0102u, 0xa000u, 0x96u,
                                           0xa102u, 0x96u);
     checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
@@ -232,10 +369,10 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    if (checks != 8u) {
-        fprintf(stderr, "battle script route cases: %u/8 passed\n", checks);
+    if (checks != 9u) {
+        fprintf(stderr, "battle script route cases: %u/9 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including enemy route into actual VM opcode $28 and END\n", checks);
+    printf("battle script route checks: %u passed, including actual prepare→enemy VM opcode $21→Continue route\n", checks);
     return 0;
 }

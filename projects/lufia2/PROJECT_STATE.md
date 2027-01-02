@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added a composed actual-source route through `$81:A79A` → enemy loader/script `$81:B1C9/$81:FAC9` → VM opcode `$21` → dispatcher `$81:A832` → Continue `$81:AB07` → RunAction child `$81:B057`. The focused route verifies the bank-$97 record pointers, `$96` cursor, type `$05`, target request, and restored CPU state. Its script bytes, record tables, action-table row and service callbacks are synthetic; authored occurrence and retail effects remain open.
+
+## Current continuation — 2027-01-02
+
 Extended the actual battle VM action-request harness so both opcode `$21` boundary streams continue through `$81:A832` and actual `Lufia2BattleContinueAction`, reaching its `$81:B057` RunAction child. Focused warnings-as-errors passes 777 checks; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. This is a source-level VM-to-handler composition with synthetic script/table/service data; authored occurrence, caller scheduling, retail bytes and effects remain open.
 
 ## Current continuation — 2027-01-02
