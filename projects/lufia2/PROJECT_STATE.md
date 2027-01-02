@@ -2,6 +2,10 @@
 
 Traced the floor-zero caller condition beyond the generator: area transitions save the current map ID as transition source before selecting the destination; `LoadSessionMap` calls the floor generator only for destination `$F0` and nonzero source. Cave entry clears floor byte `$E696` but preserves adjacent theme byte `$E697` because A is 8-bit there. This corrects the earlier mistaken 16-bit-clear inference. The code proves these operations and guards but not their ordering for the actual entrance, since authored event/map records are unavailable. The Cave-entry fixture now checks both clear and preserve behavior. Targeted entry and floor-prelude tests pass (621 prelude cases), and the complete C aggregate passes 325 direct + 13 dedicated + 1 resource smoke (339 total).
 
+Extended the area-transition mode harness with explicit destination `$F0` cases from current map `$42` and map `$00`. They confirm `$83:B76E` preserves the source map for the downstream generator guard; the cases stop at destination preparation and do not claim a complete session-loader transition. The area-transition harness passes 4,633 checks. Full aggregate rerun pending.
+
+Full C aggregate now passes after the transition cases: 325 direct + 13 dedicated + 1 resource smoke (339 C programs total).
+
 ## Current continuation — 2027-01-02
 
 Extended `tools/ancient_cave_floor_prelude_test.c` with floor-byte-zero behavior. The actual entry routine stores 16-bit zero to `$7F:E696`; if `$83:9E31` receives that value, 8-bit DEC wraps to `$FF`, division by 10 yields index 25, and control reaches the ordinary session-child handoff. The exact table data and first-entry caller reachability remain unknown. Focused warnings-as-errors passes with 621 cases. Full aggregate rerun pending.

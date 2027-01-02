@@ -67,7 +67,11 @@ override: `$F0` clears reload bit `$04` from initial `$06`, while every other
 map ID retains `$06`. Each
 non-sentinel override `$00-$FE` is also tested and becomes the destination map
 with reload flags `$02`; `$FF` remains the no-override sentinel covered by the
-targeted routes. The harness now passes 4,631 checks total. These fixtures
+targeted routes. Two explicit cases also prepare Cave destination `$F0` from
+current source maps `$42` and `$00`; both preserve the source map in
+`WRAM_FIELD_TRANSITION_SOURCE_MAP`, which gives the downstream `LoadSessionMap`
+guard a nonzero and zero case respectively. The harness now passes 4,633 checks
+total. These fixtures
 test local
 mode arithmetic and dispatch; they do not execute the `$80:BFAA` record search,
 establish authored exit keys/records, or verify scene/transition continuations

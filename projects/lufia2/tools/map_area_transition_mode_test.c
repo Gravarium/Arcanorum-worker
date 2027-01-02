@@ -124,6 +124,12 @@ int main(void) {
     checks += (unsigned)run_case("map F0 reload flag", 0xf0u, 0u, 0x02u,
                                  0xffu, 0x00u, 0u, 0u, 0u, 0xf0u,
                                  2u, 0x02u);
+    checks += (unsigned)run_case("Cave F0 destination from nonzero source", 0x42u, 0u,
+                                 0x02u, 0xf0u, 0x00u, 0u, 0u, 0u, 0xf0u,
+                                 2u, 0x02u);
+    checks += (unsigned)run_case("Cave F0 destination from zero source", 0x00u, 0u,
+                                 0x02u, 0xf0u, 0x00u, 0u, 0u, 0u, 0xf0u,
+                                 2u, 0x02u);
     for (unsigned mode = 0u; mode < 16u; ++mode) {
         char label[32];
         const unsigned expected_calls = mode == 1u ? 3u : mode == 7u ? 1u : 0u;
@@ -167,10 +173,10 @@ int main(void) {
                                      (uint8_t)map_override, 0u, 0u, 0u, 0u,
                                      (uint8_t)map_override, 2u, 0x02u);
     }
-    if (checks != 4631u) {
-        fprintf(stderr, "area transition modes: %u/4631 passed\n", checks);
+    if (checks != 4633u) {
+        fprintf(stderr, "area transition modes: %u/4633 passed\n", checks);
         return 1;
     }
-    puts("area-transition mode checks: 4631 passed (dynamic bytes/modes, all map IDs, and all non-sentinel overrides)");
+    puts("area-transition mode checks: 4633 passed (dynamic bytes/modes, Cave F0 from zero/nonzero sources, all map IDs and all non-sentinel overrides)");
     return 0;
 }
