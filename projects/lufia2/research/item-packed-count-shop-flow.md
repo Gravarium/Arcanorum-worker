@@ -18,6 +18,8 @@ This report follows the packed per-item nibble counter at `$7F:F080` through its
 
 `tools/shop_sale_flow_test.c` now composes that successful sale route with actual record-byte permission and load, `$82:D970` sale preparation, `$82:DA13` equipped-count scan, `$82:9918` price adjustment, and the actual `$82:E433` list builder. A synthetic item 5 record has allowed byte 0 and direct price bytes 1001. The source path rounds this to 501; after a controlled two-unit confirmation, it increments the item's nibble by 2, clears its two-unit inventory slot, credits 501 gold (200→701), and rebuilds `$7E:97E0` as `$0405, $0000`, with count 1 at `$7E:93D0`. This is a source composition over synthetic item data and controlled UI inputs, not original-ROM stock validation.
 
+The same fixture now continues through an actual mode-3 purchase: after the sale creates stock count 2 and list entry `$0405`, actual `$82:E02C`/`$82:E140` receive one item into the newly empty inventory, actual payment debits the prepared 501 price, and actual `$82:DE75` calls the packed-count decrement. A final list rebuild reports count 1 and entry `$0205`, while gold returns 701→200. This is a composed synthetic round trip; UI decisions, the item record and sentinel table remain fixtures.
+
 These paths establish a concrete use: the nibble count is persisted and participates as stock quantity for the shop's mode-3 purchase route, with successful sales increasing the count and successful mode-3 purchases decreasing it. The exact displayed shop category name and the intended relationship of non-sale increment callers to this stock remain open.
 
 ## Other writers and initialization boundary

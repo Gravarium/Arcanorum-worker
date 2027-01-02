@@ -4333,3 +4333,7 @@ Expanded `shop_sale_flow_test.c` so `$82:DEA4` calls actual `$82:D970` preparati
 ## 2027-01-02 — Verify stock-list rebuild after a sale
 
 Changed the `$82:E433` child in `shop_sale_flow_test.c` to execute actual `Lufia2MenuBuildOwnedItemList`. The same synthetic two-unit sale now checks count 2 in the per-item nibble, an empty inventory slot, gold 200→701, and a one-entry owned-item list `$0405` plus zero terminator. Focused strict-warning test passes. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); Linux-GL build succeeds.
+
+## 2027-01-02 — Test sale and mode-3 repurchase together
+
+Extended `shop_sale_flow_test.c` through an actual `$82:E02C` buy from the stock created by the sale. Actual receive finds/stores one item in the cleared inventory, actual payment debits 501, and actual `$82:DE75` mode-3 finish decrements the packed stock count. Final list rebuild emits `$0205` with count 1; the round trip is gold 200→701→200. UI input, synthetic item record and table sentinel remain controlled fixtures. Focused warnings-as-errors passes; aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); Linux-GL build succeeds.

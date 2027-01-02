@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+The sale fixture now continues through a real mode-3 repurchase. Selling two units with the synthetic item record creates stock count 2 and credits 501 gold; actual buy/receive/payment and `$82:DE75` mode-3 finish then repurchase one into an empty inventory slot, debit 501, and reduce stock to 1. The final rebuilt list contains `$0205` plus terminator and gold returns 701→200. UI choices and authored data remain unverified. Focused warnings-as-errors passes; aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 After the composed two-unit sale, actual `$82:E433` now rebuilds the owned-item list. The synthetic record yields price 501; sale increments item 5's count by 2, clears its inventory slot, credits gold 200→701, and emits `$0405` followed by the `$0000` terminator at `$7E:97E0` with one entry at `$7E:93D0`. The selected quantity/UI are controlled; authored data remains untested. Focused warnings-as-errors passes; aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

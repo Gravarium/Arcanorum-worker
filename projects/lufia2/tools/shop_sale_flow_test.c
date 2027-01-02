@@ -18,6 +18,11 @@ typedef struct State {
     unsigned price_adjust_calls;
     uint32_t targets[11];
 } State;
+typedef struct PurchaseState {
+    const Lufia2Memory *memory;
+    unsigned errors;
+    unsigned calls;
+} PurchaseState;
 static uint32_t BusAddress(uint32_t address) {
     address &= 0x00ffffffu;
     const uint8_t bank = (uint8_t)(address >> 16u);
@@ -130,6 +135,117 @@ static uint8_t SalePrepareChild(void *context, Lufia2CpuState *cpu,
     return 0u;
 }
 
+static uint8_t PurchaseFinishChild(void *context, Lufia2CpuState *cpu,
+                                   uint32_t target, uint32_t site, uint8_t frame) {
+    PurchaseState *state = context;
+    if (target == 0x82fcc7u && site == 0x82de84u && frame == 2u) {
+        const Lufia2ExecutionResult changed =
+            Lufia2ItemDecrementPackedCount(state->memory, cpu);
+        if (changed.flow != LUFIA2_EXECUTION_RETURNED ||
+            changed.pc != 0x82fcecu)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x80953bu &&
+        ((site == 0x82de8bu || site == 0x82de91u) && frame == 3u)) {
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82895bu && site == 0x82de9au && frame == 2u) {
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82de53u && site == 0x82dea0u && frame == 2u) {
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    ++state->errors;
+    return 0u;
+}
+
+static uint8_t PurchaseReceiveChild(void *context, Lufia2CpuState *cpu,
+                                    uint32_t target, uint32_t site, uint8_t frame) {
+    PurchaseState *state = context;
+    if (target == 0x82fb1fu && site == 0x82e145u && frame == 3u) {
+        const Lufia2ExecutionResult count =
+            Lufia2ItemPossessionCount(state->memory, cpu);
+        if (count.flow != LUFIA2_EXECUTION_RETURNED ||
+            count.pc != 0x82fb47u || !cpu->carry)
+            ++state->errors;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82fb94u && site == 0x82e153u && frame == 2u) {
+        const Lufia2ExecutionResult found =
+            Lufia2InventoryFindEmptySlot(state->memory, cpu);
+        if (found.flow != LUFIA2_EXECUTION_RETURNED ||
+            found.pc != 0x82fba6u || cpu->carry)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82f9e8u && site == 0x82e161u && frame == 2u) {
+        const Lufia2ExecutionResult stored =
+            Lufia2InventoryStorePackedSlot(state->memory, cpu);
+        if (stored.flow != LUFIA2_EXECUTION_RETURNED ||
+            stored.pc != 0x82f9f1u)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    ++state->errors;
+    return 0u;
+}
+
+static uint8_t PurchaseChild(void *context, Lufia2CpuState *cpu,
+                             uint32_t target, uint32_t site, uint8_t frame) {
+    PurchaseState *state = context;
+    ++state->calls;
+    if (target == 0x829855u && site == 0x82e033u && frame == 2u) {
+        const Lufia2ExecutionResult check =
+            Lufia2MenuCheckSelectionGold(state->memory, cpu);
+        if (check.flow != LUFIA2_EXECUTION_RETURNED || check.pc != 0x829866u)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82895bu && site == 0x82e089u && frame == 2u) {
+        SimulateRtsFrame(state->memory, cpu);
+        cpu->x = 2u;
+        return 1u;
+    }
+    if (target == 0x82e140u && site == 0x82e08cu && frame == 2u) {
+        const Lufia2ExecutionResult received = Lufia2MenuShopReceiveItem(
+            state->memory, cpu, PurchaseReceiveChild, state);
+        if (received.flow != LUFIA2_EXECUTION_RETURNED ||
+            received.pc != 0x82e166u)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82e290u && site == 0x82e092u && frame == 2u) {
+        const Lufia2ExecutionResult spent =
+            Lufia2MenuSpendSelectionGold(state->memory, cpu);
+        if (spent.flow != LUFIA2_EXECUTION_RETURNED ||
+            spent.pc != 0x829854u)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82de75u && site == 0x82e095u && frame == 2u) {
+        const Lufia2ExecutionResult finished = Lufia2MenuShopFinishTransaction(
+            state->memory, cpu, PurchaseFinishChild, state);
+        if (finished.flow != LUFIA2_EXECUTION_RETURNED ||
+            finished.pc != 0x82dea3u)
+            ++state->errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    ++state->errors;
+    return 0u;
+}
+
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame) {
     State *state = context;
@@ -233,33 +349,53 @@ int main(void) {
     Write24Wram(&bus, WRAM_GOLD, 200u);
     const Lufia2ExecutionResult result = Lufia2MenuShopSellItem(
         &memory, &cpu, Child, &state);
+    PurchaseState purchase = {.memory = &memory};
+    WriteWram(&bus, WRAM_MENU_PRICE_ADJUST_MODE, 3u);
+    WriteWram(&bus, WRAM_MENU_SELECTED_SPELL, (uint8_t)item_id);
+    WriteWram(&bus, WRAM_MENU_ITEM_QUANTITY, 0x20u);
+    WriteWram(&bus, WRAM_BATTLE_PORTRAIT_POSES, 1u);
+    bus.bytes[0x97fda0u] = 0xffu;
+    bus.bytes[0x97fda1u] = 0xffu;
+    const Lufia2ExecutionResult purchased = Lufia2MenuShopBuyItem(
+        &memory, &cpu, PurchaseChild, &purchase);
+    const Lufia2ExecutionResult final_list =
+        Lufia2MenuBuildOwnedItemList(&memory, &cpu);
     const unsigned counter_byte = bus.bytes[0x7ff080u + (item_id >> 1u)];
     const unsigned selected_item = Read16(&bus,
         0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + selected_slot * 2u));
     const unsigned shop_count = Read16(&bus, 0x7e93d0u);
     const unsigned shop_item = Read16(&bus, 0x7e97e0u);
     const unsigned shop_sentinel = Read16(&bus, 0x7e97e2u);
+    const unsigned repurchased_slot = Read16(&bus,
+        0x7e0000u | WRAM_INVENTORY_PACKED_ITEMS);
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x82df32u && !cpu.carry && state.count == 11u &&
         state.errors == 0u && state.item_record_loads == 1u &&
-        state.price_adjust_calls == 1u && Read24Wram(&bus, WRAM_GOLD) == 701u &&
-        (counter_byte >> 4u) == 2u && selected_item == 0u &&
-        shop_count == 1u && shop_item == ((2u << 9u) | item_id) &&
+        state.price_adjust_calls == 1u &&
+        purchased.flow == LUFIA2_EXECUTION_RETURNED &&
+        purchased.pc == 0x82e099u && !cpu.carry && purchase.errors == 0u &&
+        purchase.calls == 5u && final_list.flow == LUFIA2_EXECUTION_RETURNED &&
+        final_list.pc == 0x82e46au && Read24Wram(&bus, WRAM_GOLD) == 200u &&
+        (counter_byte >> 4u) == 1u && selected_item == 0u &&
+        repurchased_slot == ((1u << 9u) | item_id) &&
+        shop_count == 1u && shop_item == ((1u << 9u) | item_id) &&
         shop_sentinel == 0u &&
         state.targets[0] == 0x81f194u && state.targets[3] == 0x828b08u &&
         state.targets[5] == 0x82fc97u && state.targets[6] == 0x82fad0u &&
         state.targets[7] == 0x829808u && state.targets[10] == 0x82895bu &&
         cpu.stack == 0x1ff0u;
     if (!ok) {
-        fprintf(stderr, "FAIL shop sale flow: flow=%u pc=$%06X carry=%u gold=%u counter=$%02X slot=$%04X shop_count=%u shop_item=$%04X sentinel=$%04X calls=%u errors=%u stack=$%04X\n",
-                (unsigned)result.flow, result.pc, cpu.carry,
+        fprintf(stderr, "FAIL shop stock roundtrip: sale=%u/$%06X buy=%u/$%06X carry=%u gold=%u counter=$%02X sold_slot=$%04X bought_slot=$%04X shop_count=%u shop_item=$%04X sentinel=$%04X sale_calls=%u buy_calls=%u errors=%u stack=$%04X\n",
+                (unsigned)result.flow, result.pc,
+                (unsigned)purchased.flow, purchased.pc, cpu.carry,
                 Read24Wram(&bus, WRAM_GOLD), counter_byte, selected_item,
-                shop_count, shop_item, shop_sentinel,
-                state.count, state.errors, cpu.stack);
+                repurchased_slot, shop_count, shop_item, shop_sentinel,
+                state.count, purchase.calls, state.errors + purchase.errors,
+                cpu.stack);
         free(bus.bytes);
         return 1;
     }
-    puts("shop sale flow: actual sale/counter/remove/credit routines preserve order and state");
+    puts("shop stock roundtrip: actual record/sale/list/buy/stock-decrement paths pass");
     free(bus.bytes);
     return 0;
 }
