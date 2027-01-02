@@ -1,4 +1,5 @@
 #include "core/cpu_internal.h"
+#include "lufia2/item.h"
 #include "lufia2/menu.h"
 #include "system/wram.h"
 
@@ -47,6 +48,11 @@ static uint8_t ReceiveChild(void *context, Lufia2CpuState *cpu,
     }
     if (target == 0x82faa0u && site == 0x82e14eu && frame == 2u &&
         A8(cpu) == 3u) {
+        const Lufia2ExecutionResult added =
+            Lufia2InventoryIncreaseSlotQuantity(state->memory, cpu);
+        if (added.flow != LUFIA2_EXECUTION_RETURNED ||
+            added.pc != 0x82facfu)
+            ++state->order_errors;
         ++state->add_calls;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
@@ -72,6 +78,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     }
     if (target == 0x82895bu && site == 0x82e089u && frame == 2u) {
         SimulateRtsFrame(state->memory, cpu);
+        cpu->x = 2u;
         return 1u;
     }
     if (target == 0x82e140u && site == 0x82e08cu && frame == 2u) {
@@ -116,6 +123,8 @@ int main(void) {
     WriteWram(&bus, WRAM_MENU_ITEM_QUANTITY, 0x20u);
     WriteWram(&bus, WRAM_MENU_SELECTED_SPELL, 0x34u);
     WriteWram(&bus, WRAM_BATTLE_PORTRAIT_POSES, 3u);
+    bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 2u)] = 0x34u;
+    bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 3u)] = 0x04u;
     const Lufia2ExecutionResult result = Lufia2MenuShopBuyItem(
         &memory, &cpu, Child, &state);
     const uint32_t gold = Read24(&bus, WRAM_GOLD);
@@ -129,7 +138,10 @@ int main(void) {
         state.parent_targets[3] == 0x82e290u &&
         state.parent_targets[4] == 0x82de75u &&
         state.parent_sites[2] == 0x82e08cu &&
-        state.parent_sites[3] == 0x82e092u && cpu.stack == 0x1ff0u;
+        state.parent_sites[3] == 0x82e092u && cpu.stack == 0x1ff0u &&
+        (bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 2u)] |
+         ((uint16_t)bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 3u)] << 8u)) ==
+            (uint16_t)((5u << 9u) | 0x34u);
     if (!ok) {
         fprintf(stderr, "FAIL shop purchase flow: flow=%u pc=$%06X carry=%u gold=%u calls=%u receive=%u add=%u errors=%u stack=$%04X\n",
                 (unsigned)result.flow, result.pc, cpu.carry, gold,
@@ -138,7 +150,7 @@ int main(void) {
         free(bus.bytes);
         return 1;
     }
-    puts("shop purchase flow: actual buy/check/receive/payment routines preserve order and debit price");
+    puts("shop purchase flow: actual buy/check/receive/inventory-add/payment routines preserve order, add quantity, and debit price");
     free(bus.bytes);
     return 0;
 }

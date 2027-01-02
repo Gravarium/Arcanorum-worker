@@ -24,7 +24,7 @@ Added `tools/shop_exchange_purchase_test.c`. Actual `$82:E0A9` purchase logic co
 
 ## 2027-01-02 — Compose a successful ordinary shop purchase
 
-Added `tools/shop_purchase_flow_test.c`. Actual `$82:E02C` buy, `$82:9855` balance check, `$82:E140` receive wrapper, and `$82:983D` gold debit execute in order. A synthetic purchase forwards quantity 3 to the controlled inventory-add endpoint, reduces gold 500→380, and restores the caller stack. Strict-warning focused compile/run passes. Inventory-add internals, authored data and runtime presentation remain outside this fixture.
+Updated `tools/shop_purchase_flow_test.c` to execute actual `$82:FAA0` inventory quantity increment inside the actual `$82:E140` receive wrapper, along with `$82:E02C`, `$82:9855`, and `$82:983D`. The synthetic packed slot grows from two to five units; gold falls 500→380. The destination slot is supplied by a controlled service and the classifier/UI remain controlled. The updated full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs; Linux-GL build succeeds.
 
 ## 2027-01-02 — Join shop payment check and debit helpers
 

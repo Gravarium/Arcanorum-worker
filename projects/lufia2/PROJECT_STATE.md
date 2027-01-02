@@ -20,7 +20,7 @@ A synthetic exchange-unit purchase now composes actual `$82:E0A9`, `$82:9855`, `
 
 ## Current continuation — 2027-01-02
 
-A successful ordinary shop purchase now composes actual `$82:E02C` buy, `$82:9855` check, `$82:E140` receive wrapper, and `$82:983D` gold debit. The synthetic test checks child order, quantity forwarding to the controlled add-item endpoint, gold 500→380, and stack restoration. Retail item records, actual inventory insertion service, exchange mode, and runtime UI remain open.
+A successful ordinary shop purchase now composes actual `$82:E02C` buy, `$82:9855` check, `$82:E140` receive wrapper, `$82:FAA0` inventory quantity increment, and `$82:983D` gold debit. The synthetic test increments an existing two-unit packed slot by 3, changes gold 500→380, and checks call order and stack restoration. The item classifier, retail records, exchange mode, and runtime UI remain open. Full aggregate remains 319 direct + 13 dedicated + 1 resource smoke = 333 C programs, and Linux-GL builds.
 
 ## Current continuation — 2027-01-02
 
