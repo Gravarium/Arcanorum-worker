@@ -1,3 +1,7 @@
+## 2027-01-02 — Compose sale price preparation
+
+Added `tools/shop_sale_price_prepare_test.c`. Actual `$82:D970` and `$82:DA13` use actual `$82:9918` adjustment with a synthetic packed inventory slot and item-record price. Item 5 / quantity 3 / price 1001 in adjustment mode 0 yields display and purchase price 501, clears the purchase-price high byte, and sets default sale quantity to 1. Record-loader and UI services are controlled. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs; Linux-GL build succeeds.
+
 ## 2027-01-02 — Test exchange-balance arithmetic
 
 Added `tools/shop_exchange_balance_test.c` for actual `$82:9867/$98B5/$989D` helpers. Eight synthetic cases verify credit, `$98967F` saturation, checks, spends, 24-bit carry/borrow, insufficient no-mutation, and the source wrap `$FFFFFF + 1 → 0`. Authored reachability of the wrap remains unknown. Full aggregate passes 318 direct + 13 dedicated + 1 resource smoke = 332 C programs; Linux-GL build succeeds.

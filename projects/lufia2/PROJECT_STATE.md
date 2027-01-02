@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A composed sale-price setup test now runs actual `$82:D970` → `$82:DA13` → `$82:9918`. Synthetic item 5, quantity 3, and record price 1001 result in a 501-gold purchase-price field (high byte zero), default sale quantity 1, and correct selected-item/quantity-limit extraction. Record loading and UI services remain synthetic. Full aggregate passes 319 direct + 13 dedicated + 1 resource smoke = 333 C programs, and Linux-GL builds.
+
+## Current continuation — 2027-01-02
+
 Eight actual exchange-balance arithmetic cases now cover credit/check/spend, `$98967F` saturation, 24-bit carry/borrow, underfunded no-mutation, and source wrap on `$FFFFFF+1`. The wrap is established source behavior but authored reachability is unknown. Full aggregate passes 318 direct + 13 dedicated + 1 resource smoke = 332 C programs, and Linux-GL builds.
 
 ## Current continuation — 2027-01-02
