@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_timed_status_expiry_step_test.c` for actual `Lufia2BattleTickStatusMessage`. With synthetic active actor/effect records, timer 2 decrements to 1 and preserves timed status `$80` with no presentation calls; timer 1 decrements to zero, clears `$80`, and invokes the name, expiration-phrase, and message service boundaries in order. The test checks return PC, timer/status bytes, child order/count, stack, banks, and widths. Focused strict C11 and configured runtime/GL build pass; full aggregate passes 302 direct + 13 dedicated + 1 resource smoke = 316 C programs. Actual UI services and authored effect record contents remain unverified.
+
+## Current continuation — 2027-01-02
+
 Added `battle_status_scan_empty_targets_test.c` for the actual `Lufia2BattleExpireStatuses` and `Lufia2BattleRecoverStatuses` routines. Both scans select five ally masks (`$10,$08,$04,$02,$01`) followed by six enemy masks (`$A0,$90,$88,$84,$82,$81`), make 22 ordered child calls, skip when the actor resolver returns X=0, and restore stack/bank/width state. Focused strict C11 and configured runtime/GL build pass; full aggregate passes 301 direct + 13 dedicated + 1 resource smoke = 315 C programs. Active actor status, expiration timers, recovery rolls/messages, and original data remain open.
 
 ## Current continuation — 2027-01-02

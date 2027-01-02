@@ -39,6 +39,12 @@ The expiry scan uses the same five non-enemy and six enemy slot masks and skips 
 
 This path only establishes the timer field and flag operation. It does not identify which authored effect uses the timer, the original timer values, or whether every action that sets bit `$80` initializes that record.
 
+## Timed-status tick/expiry step execution
+
+Added `tools/battle_timed_status_expiry_step_test.c` for the actual `Lufia2BattleTickStatusMessage` routine with a synthetic selected actor and effect record. The test covers timer `2→1`, which preserves actor bit `$80` and returns without presentation calls, and timer `1→0`, which clears bit `$80` and calls the status-name, expiry-phrase, and message boundaries in order. Both cases verify the timer byte, actor status, exact call sites/frames, final return PC, and caller stack/bank/width state.
+
+The effect-record selector and actor-record lookups are bounded child stubs; the name/phrase/message services are also stubbed. The fixture therefore verifies local expiry control flow and state writes, not authored effect records, message contents, rendered presentation, or original-ROM runtime.
+
 ## Recovery scan
 
 The recovery scan uses the same actor masks and excludes missing and downed records. It has three listed status masks: `$20`, `$10`, and `$08`. For each mask that passes its current accumulator test, the helper calls `$80:8299` with limit 7 and compares the scaled result with 4. On equality, it clears that status bit from the actor record and emits the corresponding status name and phrase indices 1, 3, or 5. Each qualifying branch has its own random call. Under the byte mapping `floor(7*r/256)`, exactly 36 of the 256 possible raw byte inputs yield result 4; this is a quantization count, not proof of the game RNG stream's long-run distribution. The exhaustive synthetic helper test asserts this count.
