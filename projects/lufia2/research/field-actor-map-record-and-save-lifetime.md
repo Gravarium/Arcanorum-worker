@@ -70,7 +70,9 @@ The save and restore routines copy all nine bytes verbatim. This confirms persis
 
 ### Transfer-order check and overlap
 
-The focused `tools/field_save_state_transfer_test.c` calls the actual capture and restore routines with synthetic WRAM. It verifies all five block transfers byte-for-byte, the scalar fields, and the preserved CPU return state (1,892 checks). The source order gives these destination spans in the save buffer:
+The focused `tools/field_save_state_transfer_test.c` calls the actual capture and restore routines with synthetic WRAM. It verifies all five block transfers byte-for-byte, the scalar fields, and the preserved CPU return state. It now also loops over every event-flag ID `$00..$FF`: each case stores exactly one synthetic flag bit in the live `$7E:077E..079D` flag array, calls the real field-state capture, clears the live 32 bytes, calls the real restore, and checks all 256 bits. The latest strict-warning run passes **67,940 checks**. This verifies every storage bit survives those two routines; it does not validate the ROM mask table at `$80:BE45`, quest-flag assignments, SRAM encryption/checksum, or a full save-menu/runtime load.
+
+The source order gives these destination spans in the save buffer:
 
 | Source span | Save-buffer destination | Length |
 |---|---:|---:|

@@ -88,6 +88,36 @@ static int CheckCpu(const Lufia2CpuState *cpu, uint16_t a, uint16_t x,
     return failures;
 }
 
+static int CheckEventFlagRoundtrips(Bus *bus, const Lufia2Memory *memory,
+                                    Lufia2CpuState *cpu) {
+    int failures = 0;
+    for (unsigned selected = 0u; selected < 256u; ++selected) {
+        memset(&bus->bytes[EVENT_FLAGS], 0, 0x22cu);
+        bus->bytes[EVENT_FLAGS + (selected >> 3u)] =
+            (uint8_t)(1u << (selected & 7u));
+        Lufia2ExecutionResult result = Lufia2CaptureFieldSaveState(memory, cpu);
+        failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
+                          result.pc == 0x8eba80u,
+                          "single event flag capture returns", selected,
+                          (unsigned)result.flow, LUFIA2_EXECUTION_RETURNED);
+        memset(&bus->bytes[EVENT_FLAGS], 0, 0x20u);
+        result = Lufia2RestoreSavedFieldState(memory, cpu);
+        failures |= Check(result.flow == LUFIA2_EXECUTION_RETURNED &&
+                          result.pc == 0x8eba0cu,
+                          "single event flag restore returns", selected,
+                          (unsigned)result.flow, LUFIA2_EXECUTION_RETURNED);
+        for (unsigned candidate = 0u; candidate < 256u; ++candidate) {
+            const uint8_t mask = (uint8_t)(1u << (candidate & 7u));
+            const uint8_t actual = bus->bytes[EVENT_FLAGS + (candidate >> 3u)] & mask;
+            const uint8_t expected = candidate == selected ? mask : 0u;
+            failures |= Check(actual == expected,
+                              "one selected flag survives save/restore",
+                              candidate, actual, expected);
+        }
+    }
+    return failures;
+}
+
 int main(void) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -197,6 +227,8 @@ int main(void) {
                       "restored background byte", 0u, Read(&bus, BACKGROUND), 0xc4u);
     failures |= CheckCpu(&cpu, original_a, original_x, original_y, original_stack,
                          original_db, "restore preserves CPU state");
+
+    failures |= CheckEventFlagRoundtrips(&bus, &memory, &cpu);
 
     if (failures) {
         fprintf(stderr, "field save transfer: %u checks, failures present\n", checks);

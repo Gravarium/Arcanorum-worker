@@ -147,6 +147,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Party, field actor, and battle roster capacities](research/party-field-actor-and-battle-roster-capacities.md)
 - [Field actor capacity alias synthetic harness](tools/field_actor_capacity_alias_test.c)
 - [Field actor map-record and save lifetime](research/field-actor-map-record-and-save-lifetime.md)
+- [Field save-state transfer and all 256 event-flag round trips](tools/field_save_state_transfer_test.c)
 - [Menu party membership and record refresh](research/menu-party-membership-and-record-refresh.md)
 - [Party level thresholds and stat growth](research/party-level-thresholds-and-stat-growth.md)
 - [Party base and derived stat calculations](research/party-base-and-derived-stat-calculation.md)
