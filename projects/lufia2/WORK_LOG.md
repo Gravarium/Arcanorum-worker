@@ -1,3 +1,7 @@
+## 2027-01-02 — Trace the sale price handoff
+
+Source inspection of `$82:D970` shows the selected packed slot supplies item ID and quantity limit; the routine calls equipped-count preparation, then copies the two-byte `WRAM_MENU_DISPLAY_PRICE` to `WRAM_MENU_PURCHASE_PRICE` and clears its high byte. The item-record price source is at offset `$12` before child `$82:9918`. That child's adjustment semantics and authored item records remain unresolved; the allowed-sale harness continues to use a synthetic prepared price.
+
 ## 2027-01-02 — Compose allowed shop sale
 
 Added `tools/shop_sale_flow_test.c`. Actual `$82:DEA4` sale logic invokes the packed-count increment, slot-quantity subtraction, and gold-credit helpers in order. The synthetic two-unit sale clears its inventory slot, increments the item's saved count by 2, credits 50 gold (200→250), and restores stack state. Eligibility, price preparation, and list rebuild are controlled; this does not establish retail sale pricing. Full aggregate passes 316 direct + 13 dedicated + 1 resource smoke = 330 C programs; Linux-GL build succeeds.
