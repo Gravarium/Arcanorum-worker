@@ -1,6 +1,10 @@
 ## Current continuation — 2027-01-02
 
-Expanded `battle_status_roll_step_test.c` to eight grouped checks: four boundaries, complete synthetic eight-step add/remove merges, 131,072 exhaustive sample/chance comparisons, and 51,712 compositions of the actual `Lufia2RandomScale` helper with a status-roll step across raw RNG bytes, chance 0–100, and both sides. The RNG/status composition verifies the `$00..$FF` source bytes scale to `$00..$63` and the status compare/mask receives the expected sample. Focused strict C11 and full aggregate pass: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. This does not execute the full target-action child-call loop or authored chance table.
+Added `battle_action_attribute_cursor_test.c` for the actual `$85:D3ED` parameter-step boundary. All seven cursor positions `$30,$36,$3C,$42,$48,$4E,$54` advance Y by six and X by two; the final step reaches Y `$5A` and returns to `$85:D3FD`, while earlier steps return to `$85:D33D`. This verifies the seven-field loop termination in the reconstructed source and disproves the apparent no-progress concern on the zero-field path because `AdvanceActionAttribute` increments Y. Strict C11 compile/run and full aggregate pass: 299 direct + 13 dedicated + 1 resource smoke = 313 C programs. The configured `audit-linux-runtime-gl` build also passes. Original action data/runtime remains unavailable.
+
+## Current continuation — 2027-01-02
+
+Expanded `battle_status_roll_step_test.c` to eight grouped checks: four boundaries, complete synthetic eight-step add/remove merges, 131,072 exhaustive sample/chance comparisons, and 51,712 compositions of actual `Lufia2RandomScale` with a status-roll step across raw RNG bytes, chance 0–100, and both sides. The RNG/status composition verifies raw bytes scale to 0–99 and the status compare/mask receives the expected sample. Focused strict C11 and full aggregate pass: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. This composes source helpers directly; the full target-action child-call loop and authored chance tables remain open.
 
 ## Current continuation — 2027-01-02
 
