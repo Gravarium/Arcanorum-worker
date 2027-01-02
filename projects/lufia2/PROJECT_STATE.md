@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Sale-price preparation now runs actual `$81:F1C5` item-record loading through a synthetic bank-$96 relative pointer and name table, then actual `$82:D970` → `$82:DA13` → `$82:9918`. The record's synthetic direct price bytes 1001 yield 501 gold. The test bus models low-WRAM bank mirrors. Focused warnings-as-errors passes; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL build succeeds. Authored item data and runtime UI remain unverified.
+
+## Current continuation — 2027-01-02
+
 Both shop-sale permission branches now call the actual `$81:F194` item-record byte reader. Synthetic bank-$96 relative pointers route an allowed record through the complete sale commit and a `$20` record through the protected-item refusal path. The item-record values and pointer entries are synthetic; authored sale-price prep and runtime shop UI remain open. Focused warnings-as-errors checks pass; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL target builds successfully.
 
 ## Current continuation — 2027-01-02

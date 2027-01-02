@@ -315,7 +315,7 @@ build/lufia2-item-inventory-discard-test
 
 `tools/shop_exchange_balance_test.c` checks actual exchange-balance credit, affordability, and spending across eight synthetic cases, including saturation at `$98967F`, 24-bit carry/borrow, exact balance, insufficient balance, and the 24-bit overflow wrap behavior.
 
-`tools/shop_sale_price_prepare_test.c` composes actual `$82:D970`, `$82:DA13`, and `$82:9918` from a synthetic packed slot and item-record price. It checks slot ID/quantity, the adjusted 501-gold display and purchase price, zero high byte, and default sale quantity.
+`tools/shop_sale_price_prepare_test.c` composes actual `$82:D970`, `$82:DA13`, `$82:9918`, and `$81:F1C5` item-record loading. A synthetic bank-$96 pointer selects an item record whose direct price bytes are 1001; the path checks slot ID/quantity, adjusted 501-gold display and purchase price, zero high byte, and default sale quantity. Pointer, name, and item payload remain synthetic.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wpedantic -Werror -Iprojects/lufia2/upstream/Lufia2SNESRecomp/lib/lufia2-decomp/include projects/lufia2/tools/item_shop_sell_lock_test.c build/lufia2-item-discard-tests/liblufia2_decomp.a -o build/lufia2-item-shop-sell-lock-test

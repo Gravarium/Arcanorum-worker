@@ -4321,3 +4321,7 @@ Extended `battle_enemy_script_route_test.c` to execute actual `$85:B452` from ac
 ## 2027-01-02 — Route shop permission through item records
 
 Replaced the controlled `$81:F194` return in the allowed shop-sale composition with the actual `Lufia2ItemRecordByte` implementation, driven by a synthetic bank-$96 relative pointer and payload. Updated the protected-sale refusal harness to execute the same loader and assert it reads first byte `$20`. Focused strict-warning runs pass for both the allowed complete sale and protected refusal. The full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs); the Linux-GL target builds successfully. No authored ROM item-table bytes or gameplay execution were used.
+
+## 2027-01-02 — Load item data in the sale-price test
+
+Replaced the controlled record-loader child in `shop_sale_price_prepare_test.c` with actual `Lufia2LoadItemRecord`, backed by synthetic bank-$96 pointer/record data and bank-$9E name data. Added low-WRAM mirroring to the fixture bus because the source temporarily reads the item ID through a bank-$96 WRAM mirror. Actual sale preparation and price adjustment still produce 501 from synthetic 1001. Focused strict-warning run passes; the full aggregate passes 319 direct + 13 dedicated + 1 resource smoke (333 C programs), and the Linux-GL build succeeds. No authored ROM values or runtime were used.
