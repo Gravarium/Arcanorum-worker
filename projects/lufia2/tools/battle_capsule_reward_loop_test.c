@@ -62,6 +62,11 @@ static uint32_t Read24(const Bus *bus, uint32_t address) {
         ((uint32_t)bus->bytes[Canonical(address + 2u)] << 16u);
 }
 
+static void Write24(Bus *bus, uint32_t address, uint32_t value) {
+    for (unsigned i = 0u; i < 3u; ++i)
+        Write(bus, address + i, (uint8_t)(value >> (8u * i)));
+}
+
 static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
                      uint32_t site, uint8_t frame_size) {
     ChildState *state = context;
@@ -228,14 +233,58 @@ static int Run(bool capsule_enabled, bool downed, bool near_maximum,
     return failures;
 }
 
+static int RunGoldRewardScale(const char *label, uint8_t mode_bits,
+                              uint32_t initial_gold,
+                              uint32_t reward, uint32_t expected_gold) {
+    Bus bus = { .bytes = calloc(BUS_SIZE, 1u) };
+    if (!bus.bytes) return 2;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu;
+    memset(&cpu, 0, sizeof(cpu));
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x7eu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    ChildState state = { .memory = &memory };
+
+    /* Empty party and absent Capsule isolate the result parent's gold path. */
+    Write(&bus, WRAM_MENU_PARTY_FIRST_ID, 0u);
+    for (unsigned i = 0u; i < WRAM_BATTLE_PARTY_RECORDS_COUNT; ++i) {
+        Write(&bus, WRAM_BATTLE_PARTY_IDS + i, 0u);
+        Write(&bus, WRAM_BATTLE_PARTY_RECORDS + 2u * i, 0u);
+        Write(&bus, WRAM_BATTLE_PARTY_RECORDS + 2u * i + 1u, 0u);
+    }
+    Write(&bus, WRAM_UNK_7E0A7F, 0xffu);
+    Write(&bus, WRAM_UNK_7E0B51, mode_bits);
+    Write24(&bus, WRAM_GOLD, initial_gold);
+    Write24(&bus, WRAM_BATTLE_GOLD_REWARD, reward);
+
+    const Lufia2ExecutionResult result =
+        Lufia2BattleResults(&memory, &cpu, Child, &state);
+    const uint32_t actual_gold = Read24(&bus, WRAM_GOLD);
+    const bool ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81dd7eu && actual_gold == expected_gold &&
+        cpu.stack == 0x1ff0u && cpu.data_bank == 0x7eu;
+    if (!ok) {
+        fprintf(stderr, "FAIL gold reward %s: bits=$%02X initial=%u reward=%u got=%u expected=%u flow=%u pc=$%06X\n",
+                label, mode_bits, initial_gold, reward, actual_gold,
+                expected_gold, (unsigned)result.flow, result.pc);
+    }
+    free(bus.bytes);
+    return ok ? 0 : 1;
+}
+
 int main(void) {
     int failures = Run(true, false, false, false, false) |
         Run(true, false, true, false, false) |
         Run(false, false, false, false, false) |
         Run(true, true, false, false, false) |
         Run(true, false, false, true, false) |
-        Run(true, false, false, true, true);
+        Run(true, false, false, true, true) |
+        RunGoldRewardScale("unscaled", 0u, 11u, 100u, 111u) |
+        RunGoldRewardScale("scaled", 1u, 11u, 100u, 411u) |
+        RunGoldRewardScale("clamped", 2u, 0u, 3000000u, 9999999u);
     if (failures) return 1;
-    puts("battle Capsule reward-loop checks: four gated/level cases, valid skill-name/message path, and rejected index handoff passed");
+    puts("battle rewards: Capsule progression and skill routes plus gold scale/add/clamp checks passed");
     return 0;
 }

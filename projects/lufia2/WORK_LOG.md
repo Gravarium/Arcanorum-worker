@@ -1,3 +1,7 @@
+## 2027-01-02 — Test battle gold scaling and cap
+
+Extended `battle_capsule_reward_loop_test.c` with three calls through the actual `$81:D9E1` result parent. With synthetic empty-party/absent-Capsule state, the cases verify unscaled gold addition (`$0B51 & 3 == 0`), the fourfold scaling branch when low bit `$01` is set, and the 9,999,999 cap after scaling. Focused warnings-as-errors compile/run passes. This tests the numeric gate only; `$0B51`'s user-facing meaning and authored runtime values remain unknown.
+
 ## 2027-01-02 — Exercise enemy item-drop record and RNG path
 
 Added `battle_enemy_drop_roll_test.c` for actual `Lufia2BattleRollEnemyItemDrop`. Five synthetic cases check skipped non-3 tags, first-roll strict-below chance (`$B1 >> 1 = 88`), equality failure, mandatory second roll equal to 1, packed output `($B155 & $01FF) | $0200 = $0355`, zero drop record, and zero terminator. The callback validates bounds `$64` and `$04`, exact call sites/frames and caller state. Focused warnings-as-errors passes all five. The full strict-warning aggregate passes 310 direct + 13 dedicated + 1 resource smoke = 324 C programs, and the Linux-GL build succeeds. Enemy pointer rows and payload bytes are synthetic.
