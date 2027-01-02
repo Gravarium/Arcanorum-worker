@@ -71,33 +71,57 @@ static int RunChoice(void) {
     const Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     bus.memory = &memory;
     Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x00u;
+    cpu.stack = 0x1ff0u;
+    cpu.x = 4u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+
+    /* A synthetic per-map Scene record resolves event key $42 to $87:8060. */
+    Put16(&bus, WRAM_SCENE_RECORD_BASE, 0x8000u);
+    Write(&bus, WRAM_SCENE_RECORD_BANK, 0x87u);
+    Put16(&bus, 0x878004u, 0x0020u);
+    Put16(&bus, 0x878020u, 0x0040u);
+    Write(&bus, 0x878040u, 0x42u);
+    Put16(&bus, 0x878041u, 0x0060u);
+    Write(&bus, 0x878043u, 0xffu);
+    cpu.accumulator = 0x42u;
+    const Lufia2ExecutionResult begin =
+        Lufia2FieldBeginEventControl(&memory, &cpu);
+    if (begin.flow != LUFIA2_EXECUTION_RETURNED || begin.pc != 0x83b746u ||
+        Read(&bus, WRAM_TEXT_STATE) != 0x80u ||
+        Read(&bus, TEXT_SCRIPT_POINTER) != 0x60u ||
+        Read(&bus, TEXT_SCRIPT_POINTER + 1u) != 0x80u ||
+        Read(&bus, TEXT_SCRIPT_BANK) != 0x87u) {
+        fprintf(stderr, "scene event did not install text pointer: flow=%u pc=$%06X pointer=$%02X%02X bank=$%02X\n",
+                begin.flow, begin.pc, Read(&bus, TEXT_SCRIPT_POINTER + 1u),
+                Read(&bus, TEXT_SCRIPT_POINTER), Read(&bus, TEXT_SCRIPT_BANK));
+        free(bus.bytes);
+        return 0;
+    }
+
     cpu.program_bank = 0x80u;
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
     cpu.index_is_8_bit = 0u;
-
-    Write(&bus, WRAM_TEXT_STATE, 0x80u);
     Write(&bus, TEXT_PRINT_COUNTDOWN, 0u);
     Write(&bus, WRAM_FIELD_CONTROL_CHANGE_PENDING, 0xffu);
-    Write(&bus, TEXT_SCRIPT_BANK, 0x7eu);
-    Put16(&bus, TEXT_SCRIPT_POINTER, 0x8000u);
-    Write(&bus, SCRIPT, 0x0bu); /* CHOICE */
+    Write(&bus, 0x878060u, 0x0bu); /* CHOICE from the keyed scene record */
     Put16(&bus, 0x80ca2au, 0x9f37u); /* opcode $0B handler */
     Write(&bus, TEXT_WINDOW_STATE, 0x02u); /* choice already shown */
     Write(&bus, TEXT_CHOICE_INDEX, 1u);
     Put16(&bus, TEXT_CHOICE_TABLE, 0x9000u);
     Write(&bus, TEXT_CHOICE_TABLE_BANK, 0x87u);
     Write(&bus, TEXT_CHOICE_COUNT, 2u);
-    Put16(&bus, 0x879002u, 0x0030u); /* selected relative target */
-    Put16(&bus, SCRIPT_BASE, 0x9100u);
-    Write(&bus, SCRIPT_BASE_BANK, 0x87u);
-    Write(&bus, 0x879130u, 0x1au); /* SET_FLAG */
-    Write(&bus, 0x879131u, 0x0bu); /* synthetic quest flag */
-    Write(&bus, 0x879132u, 0x15u); /* GOTO_IF_FLAG */
-    Write(&bus, 0x879133u, 0x0bu);
-    Put16(&bus, 0x879134u, 0x0010u); /* script-base-relative branch target */
-    Write(&bus, 0x879110u, 0x01u); /* WAIT_FOR_BUTTON at branch target */
+    Put16(&bus, 0x879002u, 0x0090u); /* selected relative target */
+    Write(&bus, 0x878090u, 0x1au); /* SET_FLAG */
+    Write(&bus, 0x878091u, 0x0bu); /* synthetic quest flag */
+    Write(&bus, 0x878092u, 0x15u); /* GOTO_IF_FLAG */
+    Write(&bus, 0x878093u, 0x0bu);
+    Put16(&bus, 0x878094u, 0x0010u); /* scene-base-relative branch target */
+    Write(&bus, 0x878010u, 0x01u); /* WAIT_FOR_BUTTON at branch target */
     Put16(&bus, 0x80ca16u, 0x9db3u); /* opcode $01 handler */
     Put16(&bus, 0x80ca3eu, 0xa288u); /* opcode $15 handler */
     Put16(&bus, 0x80ca48u, 0xa392u); /* opcode $1A handler */
@@ -110,7 +134,7 @@ static int RunChoice(void) {
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x809db2u && bus.calls == 2u && !bus.failed &&
         Read(&bus, TEXT_SCRIPT_POINTER) == 0x11u &&
-        Read(&bus, TEXT_SCRIPT_POINTER + 1u) == 0x91u &&
+        Read(&bus, TEXT_SCRIPT_POINTER + 1u) == 0x80u &&
         Read(&bus, TEXT_SCRIPT_BANK) == 0x87u &&
         Read(&bus, TEXT_CHOICE_INDEX) == 1u &&
         (Read(&bus, WRAM_EVENT_FLAGS + 1u) & 0x08u) != 0u &&
