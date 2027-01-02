@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Actual `$81:B139` target-count gate now covers all 256 byte values: zero selects the ordinary effect only; nonzero prepends `$9A`; `$FF` pause cases remain tested separately. Focused effect harness passes 260 cases. Full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs and the Linux-GL build succeeds; target counts/effect IDs are synthetic.
+
+## Current continuation — 2027-01-02
+
 Ordinary actor `$82` with synthetic status `$00` now composes actual `$81:B2B5` resolution through the B057 setup/message sequence into actual `$81:B08A` `$72` presentation. Special `$20` actor still follows its separate bypass path. This verifies source composition using synthetic table/record/effect data and controlled services. Focused harness passes twenty-one groups; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

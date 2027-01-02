@@ -1,3 +1,7 @@
+## 2027-01-02 — Exhaust battle target-count effect gate
+
+Expanded `battle_capsule_effect_pause_test.c` to all 256 `$81:B139` target-count bytes with ordinary effect `$72`. Count zero calls only `$72`; all nonzero counts call `$9A` then `$72`. The same harness retains `$FF` pause cases at counts 0 and 2. Focused warnings-as-errors passes 260 cases. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds; IDs and count bytes are synthetic.
+
 ## 2027-01-02 — Compose eligible ordinary actor into presentation
 
 The enabled `$81:B057` case now runs both actor `$20` (special bypass) and ordinary enemy actor `$82`. For `$82`, actual `$81:B2B5` resolves a synthetic pointer-table row to record `$3000`, status `$00` passes, and the five ordered services lead into actual `$81:B08A` and its `$72` presentation route. Focused warnings-as-errors passes twenty-one route groups; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. The pointer row, record, effect ID, and services remain synthetic.

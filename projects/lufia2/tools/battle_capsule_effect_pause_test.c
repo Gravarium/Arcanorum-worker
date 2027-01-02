@@ -107,12 +107,15 @@ int main(void) {
     checks += (unsigned)RunCase(&bus, &memory, 0x72u, 0u, 0);
     checks += (unsigned)RunCase(&bus, &memory, 0xffu, 2u, 1);
     checks += (unsigned)RunCase(&bus, &memory, 0x72u, 2u, 0);
+    for (unsigned target_count = 0u; target_count < 256u; ++target_count)
+        checks += (unsigned)RunCase(&bus, &memory, 0x72u,
+                                    (uint8_t)target_count, 0);
     free(bus.bytes);
-    if (checks != 4u) {
-        fprintf(stderr, "Capsule action-effect checks: %u/4 passed\n", checks);
+    if (checks != 260u) {
+        fprintf(stderr, "Capsule action-effect checks: %u/260 passed\n", checks);
         return 1;
     }
-    puts("Capsule action-effect checks: 4 passed (target-count branch, FF pause vs effect ID)");
+    puts("Capsule action-effect checks: 260 passed (all target-count bytes plus FF pause and ordinary effect branches)");
     return 0;
 }
 
