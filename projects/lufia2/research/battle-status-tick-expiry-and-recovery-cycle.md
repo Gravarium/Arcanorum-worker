@@ -82,6 +82,8 @@ Added `tools/battle_status_recovery_success_test.c` for the actual recovery scan
 
 The actor/effect records, RNG result, and UI service implementations are synthetic callbacks. This proves local reconstructed source control flow and call sequence; it does not confirm authored data, actual RNG distribution, rendered UI, or original-ROM runtime.
 
+Added `tools/battle_status_recovery_multistatus_test.c` to exercise all three recovery masks in one actual-source scan. The actor begins with `$20|$10|$08`; three synthetic bound-7 results equal 4. After the first and second cure, the restore-message callback returns `$18` and `$08`, so the next source `BIT` check sees the corresponding remaining bit; the third returns zero. The test verifies intermediate actor status `$18→$08→$00`, all three cure/name/phrase/message chains, 141 paired sprite/input calls, and final caller state. This confirms the accumulator-coupled multi-cure path can reach all three branches under those specified callback values. It does not show that the game's real message service returns these A values or that an authored actor carries this combination.
+
 ## Open points
 
 - Plain-language names and authored data for tick bit `$01`, timed bit `$80`, and recovery masks `$20/$10/$08` are not established by this source path.

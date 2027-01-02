@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_status_recovery_multistatus_test.c` for the actual recovery scan with one synthetic actor carrying `$20|$10|$08`. Three successful bound-7 results clear the bits in sequence. The status-message restore callback returns `$18`, then `$08`, then `$00`; these returned A values are what let the next `BIT` branch pass, so this fixture verifies the source's accumulator-coupled multi-cure behavior rather than assuming independent rolls. It checks the three status updates, 141 sprite/input pairs, expected intermediate status bytes, final zero status, and caller state. Focused strict C11 passes; the full aggregate passes 305 direct + 13 dedicated + 1 resource smoke = 319 C programs, and the configured host build passes.
+
+## Current continuation — 2027-01-02
+
 Added `battle_status_recovery_success_test.c` for the actual `Lufia2BattleRecoverStatuses` path with one live ally carrying `$20`. A synthetic bound-7 RNG child returns 4, so the reconstructed source clears the status and executes the status-update path. The harness checks the status save/display/clear/restore services, status-marker sync, sprite queue, all 47 sprite/input frame pairs, the return address, and caller CPU/stack state; focused strict C11 passes. This tests source control flow with synthetic data and callbacks, not retail RNG, authored records, rendered UI, or original-ROM runtime. The full aggregate passes: 304 direct + 13 dedicated + 1 resource smoke = 318 C programs. The configured host build also passes; CTest still reports no registered tests.
 
 ## Current continuation — 2027-01-02
