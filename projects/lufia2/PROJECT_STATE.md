@@ -2303,3 +2303,7 @@ Scanned the pinned USA assembly listing for direct `$80:E722` calls and verified
 ## Current continuation — 2027-01-02
 
 Resolved the previously unknown listing call at source line 42,048 to guest address `$83:8233`. The continuation enters at `$83:822D`, inside the sequential disassembly of an instruction beginning at `$83:822C`; from the alternate entry, bytes stage X=0/Y=0 before the event call. The actual `field_pending_event_continue_test.c` captures that pair from `Lufia2FieldContinueTriggerChecks`. The listing census is now 21 constant pairs plus two computed point-trigger pairs, still without fresh ROM-byte validation.
+
+## Current continuation — 2027-01-02
+
+Added `tools/field_event_callsite_inventory.py` to reproduce the direct `$80:E722` call census with guest-address mapping from the pinned listing's `org` directives and instruction encoder. It maps all 23 source lines, including line 42,048 to `$83:8233`. Added a one-case Python regression test that checks all 23 line/address pairs. The focused test passes; this remains a listing-derived static inventory, not ROM-byte or runtime validation.
