@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { BUS_SIZE = 1 << 24, ACTOR_SLOT = 8u, VARIANT = 0x1260u };
+enum { BUS_SIZE = 1 << 24, ACTOR_SLOT = 8u, TYPING_SOUND = 0x1260u };
 
 typedef struct Bus {
     uint8_t *bytes;
@@ -125,7 +125,7 @@ int main(void) {
         Read(&bus, 0x7e0000u | (WRAM_ACTOR_STATE + ACTOR_SLOT)) == 1u &&
         Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)) == 2u &&
         Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)) == 2u &&
-        Read(&bus, 0x7e0000u | VARIANT) == 0x4au &&
+        Read(&bus, 0x7e0000u | TYPING_SOUND) == 0x4au &&
         Read(&bus, 0x7e0000u | WRAM_TEXT_STATE) == 0x80u &&
         Read(&bus, 0x7e0000u | TEXT_CALLER_BANK) == 0u &&
         Read(&bus, 0x7e0000u | TEXT_RETURN_BANK) == 0u &&
@@ -144,12 +144,12 @@ int main(void) {
                 Read(&bus, 0x7e0000u | (WRAM_ACTOR_STATE + ACTOR_SLOT)),
                 Read(&bus, 0x7e0000u | (WRAM_ACTOR_FACING + ACTOR_SLOT)),
                 Read(&bus, 0x7e0000u | (WRAM_UNK_7E066A + ACTOR_SLOT)),
-                Read(&bus, 0x7e0000u | VARIANT), cpu.program_bank,
+                Read(&bus, 0x7e0000u | TYPING_SOUND), cpu.program_bank,
                 cpu.data_bank, cpu.stack);
         free(bus.bytes);
         return 1;
     }
-    puts("field actor interaction success: one composed source case passed (Scene lookup, claim, facing, and variant selection)");
+    puts("field actor interaction success: one composed source case passed (Scene lookup, claim, facing, and typing-sound selection)");
     free(bus.bytes);
     return 0;
 }

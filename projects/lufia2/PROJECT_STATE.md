@@ -1,10 +1,14 @@
 ## Current continuation — 2027-01-02
 
-Added a composed synthetic success case in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` claims an eligible actor, points it toward the leader, calls actual `$83:BB76` event-control preparation, and invokes actual `$80:C1DF` to set variant `$4A` from `$1291=$A0`. It checks text state `$80`, reset caller/return banks and window-tile base, field-control pending `$FF`, print countdown, and PB/DBR/stack return state. Scene/actor-record/group-facing/actor-ID lookup services remain controlled, so no authored NPC/dialogue event is proven.
+Cross-checked the `$80:C1DF` write target with text-engine consumers: `$1260` is `TEXT_TYPING_SOUND`, read by `TextTypingSoundDue` and sent through deferred sound queueing when due; it is not shown to be a script/event key. Renamed the harness to `field_interaction_typing_sound_test.c` and updated the report, coverage ledger, and composed interaction test wording. The source symbol keeps its upstream name, but local evidence now describes the field by its observed text/audio use. Retail actor-to-sound mappings remain unavailable.
 
 ## Current continuation — 2027-01-02
 
-Added `tools/field_interaction_variant_test.c` for actual `$80:C1DF`. It passes 258 cases: `$FF` actor skip, carry-set lookup preserving the old variant, and exhaustive 256-byte `$1291` input mapping to `($value >> 5) + $45`. Aggregate passes 323 direct + 13 dedicated + 1 resource smoke (337 C programs). The fixture uses synthetic field/lookup data; authored variant meaning, successful interaction, event start, and dialogue rendering remain open.
+Added a composed synthetic success case in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` claims an eligible actor, points it toward the leader, calls actual `$83:BB76` event-control preparation, and invokes actual `$80:C1DF` to set typing-sound code `$4A` from `$1291=$A0`. It checks text state `$80`, reset caller/return banks and window-tile base, field-control pending `$FF`, print countdown, and PB/DBR/stack return state. Scene/actor-record/group-facing/actor-ID lookup services remain controlled, so no authored NPC/dialogue event is proven.
+
+## Current continuation — 2027-01-02
+
+Added `tools/field_interaction_typing_sound_test.c` for actual `$80:C1DF`. It passes 258 cases: `$FF` actor skip, carry-set lookup preserving the old sound code, and exhaustive 256-byte `$1291` input mapping to typing-sound codes `($value >> 5) + $45`. Aggregate passes 323 direct + 13 dedicated + 1 resource smoke (337 C programs). The fixture uses synthetic field/lookup data; authored sound mapping, successful interaction, event start, and dialogue rendering remain open.
 
 ## Current continuation — 2027-01-02
 

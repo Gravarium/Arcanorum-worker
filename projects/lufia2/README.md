@@ -84,7 +84,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Push destination gate synthetic harness](tools/field_push_destination_gate_test.c)
 - [Event push operand/cursor synthetic harness](tools/event_push_object_operand_test.c)
 - [Scene text dictionary expansion synthetic harness](tools/text_scene_dictionary_expand_test.c)
-- [Field player input to movement](research/field-player-input-to-movement.md), [actor probe harness](tools/field_actor_probe_test.c), [actor-interaction reject/success harnesses](tools/field_actor_interaction_reject_test.c), [composed interaction test](tools/field_actor_interaction_success_test.c), and [interaction variant harness](tools/field_interaction_variant_test.c)
+- [Field player input to movement](research/field-player-input-to-movement.md), [actor probe harness](tools/field_actor_probe_test.c), [actor-interaction reject/success harnesses](tools/field_actor_interaction_reject_test.c), [composed interaction test](tools/field_actor_interaction_success_test.c), and [typing-sound selector harness](tools/field_interaction_typing_sound_test.c)
 - [NMI pad-repeat source harness](tools/nmi_pad_repeat_test.c)
 - [Battle encounters, turn order, and outcome](research/battle-encounters-turn-order-and-outcome.md)
 - [Enemy battler-script route synthetic harness](tools/battle_enemy_script_route_test.c)
