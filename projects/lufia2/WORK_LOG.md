@@ -1,3 +1,7 @@
+## 2027-01-02 — Test turn follow-up carry branch
+
+Extended the turn-executor integration with paired `$85:93B7` child results. Carry clear advances the queue cursor from the live enemy entry to the zero terminator and executes the three post-queue services. Carry set breaks before cursor advance, skips those post-queue services, and still performs common cleanup. Both runs keep the full actual queue→enemy VM→Continue route. Focused warnings-as-errors passes all twelve route cases; full aggregate recheck follows. Inputs and callbacks remain synthetic.
+
 ## 2027-01-02 — Join turn queue to enemy action route
 
 Extended `battle_enemy_script_route_test.c` through actual `$81:890A` `Lufia2BattleExecuteTurns`. Its synthetic queue contains a `$FF` invalidated entry, a live enemy marker, then the zero terminator. The executor skips the first three-byte record, loads the enemy, runs actual `$81:A79A` → `$81:B1C9/$81:FAC9` → VM opcode `$21` → `$81:A832` → Continue `$81:AB07`/RunAction, executes `$85:93B7` as a controlled carry-clear child, processes post-queue services, and returns at `$81:895D`. The focused warnings-as-errors harness passes all eleven route cases. Queue/script/record data and service children are synthetic, so authored occurrence and retail behavior remain unverified.

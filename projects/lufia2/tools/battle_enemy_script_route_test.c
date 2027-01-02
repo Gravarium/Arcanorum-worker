@@ -224,6 +224,7 @@ typedef struct TurnState {
     unsigned prepare_actions;
     unsigned followups;
     unsigned after_queue;
+    uint8_t followup_carry;
 } TurnState;
 
 static uint8_t TurnChild(void *context, Lufia2CpuState *cpu, uint32_t target,
@@ -266,7 +267,7 @@ static uint8_t TurnChild(void *context, Lufia2CpuState *cpu, uint32_t target,
     }
     if (target == 0x8593b7u && site == 0x81892eu && frame_size == 3u) {
         ++state->followups;
-        cpu->carry = 0u;
+        cpu->carry = state->followup_carry;
         SimulateRtlFrame(memory, cpu);
         return 1u;
     }
@@ -286,12 +287,15 @@ static uint8_t TurnChild(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 0u;
 }
 
-static int RunTurnExecutorCase(void) {
+static int RunTurnExecutorCase(uint8_t followup_carry) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 0;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     Lufia2CpuState cpu = {0};
-    TurnState state = {.prepared = {.script = {.memory = &memory, .execute_vm = 1u}}};
+    TurnState state = {
+        .prepared = {.script = {.memory = &memory, .execute_vm = 1u}},
+        .followup_carry = followup_carry
+    };
     cpu.program_bank = 0x81u;
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
@@ -327,10 +331,11 @@ static int RunTurnExecutorCase(void) {
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
         result.pc == 0x81895du && state.enemy_loads == 1u &&
         state.prepare_actions == 1u && state.followups == 1u &&
-        state.after_queue == 3u && state.prepared.script.vm_calls == 1u &&
+        state.after_queue == (followup_carry ? 0u : 3u) &&
+        state.prepared.script.vm_calls == 1u &&
         state.prepared.script.vm_action_code == 5u &&
         state.prepared.dispatch_calls == 1u && state.prepared.run_action_calls == 1u &&
-        Read16(&bus, 0x0000d5u) == 0x1b92u &&
+        Read16(&bus, 0x0000d5u) == (followup_carry ? 0x1b8fu : 0x1b92u) &&
         cpu.stack == 0x1ff0u && cpu.program_bank == 0x81u &&
         cpu.data_bank == 0x7eu && cpu.accumulator_is_8_bit &&
         !cpu.index_is_8_bit && !cpu.decimal && cpu.direct_page == 0u;
@@ -491,7 +496,8 @@ int main(void) {
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 1u);
     checks += (unsigned)RunPreparedActionCase(0u);
     checks += (unsigned)RunPreparedActionCase(0x20u);
-    checks += (unsigned)RunTurnExecutorCase();
+    checks += (unsigned)RunTurnExecutorCase(0u);
+    checks += (unsigned)RunTurnExecutorCase(1u);
     checks += (unsigned)RunConfiguredCase(0x0102u, 0xa000u, 0x96u,
                                           0xa102u, 0x96u);
     checks += (unsigned)RunConfiguredCase(0u, 0xa000u, 0x96u,
@@ -502,10 +508,10 @@ int main(void) {
                                               0x0001u, 1u);
     checks += (unsigned)RunRelativeScriptCase(0xa000u, 0x96u, 0u,
                                               0xa000u, 0u);
-    if (checks != 11u) {
-        fprintf(stderr, "battle script route cases: %u/11 passed\n", checks);
+    if (checks != 12u) {
+        fprintf(stderr, "battle script route cases: %u/12 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including queue tombstone→enemy VM→Continue→terminator route\n", checks);
+    printf("battle script route checks: %u passed, including queue tombstone→enemy VM→Continue; follow-up carry clear/stop paths\n", checks);
     return 0;
 }

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Paired follow-up carry-clear and carry-set cases now cover both `$81:890A` queue outcomes after the enemy action route. Clear advances to the zero terminator and runs post-queue children; set breaks before advancing and skips them, while both take common cleanup. The focused route harness passes twelve cases. Inputs and service callbacks remain synthetic.
+
+## Current continuation — 2027-01-02
+
 Composed actual `$81:890A` turn execution with the enemy action path. A synthetic queue skips `$FF`, processes one enemy through `$81:A79A` → `$81:B1C9/$81:FAC9` → VM opcode `$21` → `$81:A832` → Continue/RunAction, invokes the controlled follow-up, then reaches the zero terminator and post-queue services. The route harness now passes eleven cases. Queue/script/record/table fixtures and services remain synthetic; retail occurrence/data/effects are not established.
 
 ## Current continuation — 2027-01-02
