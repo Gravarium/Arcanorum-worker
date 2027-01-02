@@ -74,7 +74,7 @@ Das heißt: Mapwechsel-Reset, Session-Setup, Textbefehl und Save-State-Transfer 
 2. D-Registerwerte am konkreten Eintritt in Mapreset, Session-Setup und Textopcode-$AA.
 3. Welche höheren Scriptflag-IDs die ROM-Skripte verwenden und ob die Adressüberlappung mit Value-Variablen beabsichtigt ist.
 4. Vollständiger Lifecycle der Eventslot-Pointer und Timer über normale Mapwechsel, Fade, Reload und Save/Load.
-5. Unterschied zwischen normaler Map und Cave-/Ancient-Cave-Installationspfad.
+5. ROM-/WRAM-Vorher-Nachher-Vergleich für normale Mapwechsel und Cave-Übergänge.
 6. Tests mit ROM-/WRAM-Referenzzuständen vor und nach Mapwechsel.
 
 ## Cross-check im USA-65816-Listing
@@ -132,6 +132,20 @@ Die Feldsession-Aufrufer zeigen, wann die mapabhängigen Pointer frisch gesetzt 
 Damit ist belegt, dass die mapabhängigen Script-/Scene-Basen in den genannten Sessionpfaden neu bestimmt werden. Ein pauschaler Reset aller Text-/Scene-Zustandsfelder folgt daraus nicht: andere Zustände sind in separaten Text- und Scene-Bootstraproutinen zu prüfen.
 
 **Quellen:** `field_session_setup.c` (`Lufia2FieldResumeSessionSetup`, `LoadSessionMap`), `field_map_load.c` (`Lufia2FieldInitializeMapEvents`), `field_bootstrap.c` (`Lufia2FieldSelectSceneRecordBase`), `field_scene_records.c` (`Lufia2SceneScriptFindRecord`).
+
+
+## Normaler Mapinstallationspfad gegenüber Ancient Cave
+
+Die Session- und Generatorquellen erlauben jetzt einen engeren Vergleich, aber noch keinen Laufzeitvergleich mit einer Retail-ROM:
+
+- Reguläres `Lufia2FieldInstallMap` lädt bei gesetztem Map-Loaded-Bit `$80:EAE7`, installiert das Attributgrid und ruft danach ausdrücklich `$83:B581` (`Lufia2FieldResetMapEventState`) auf. Anschließend folgen Pending-Objekte und zwei Actor-/Mapdienste.
+- `LoadSessionMap` ruft `$83:9E31` (`Lufia2AncientCaveGenerateFloor`) nur im sichtbaren Spezialzweig auf: Zielmap `$F0`, Quellmap ungleich null und Cave-Floor-Zähler `$7FE696` gleich null. Danach laufen unter anderem `$83:AC7A`, `$83:AB61`, `$80:E844`, `$83:B5AD` und `$83:B5D3`.
+- Der Cave-Generator baut Raum-/Tile-/Objekt- und Sectiondaten in seinem eigenen `Lufia2CaveBuildFloor`-Pfad. `CaveTileMapBase` verwendet dabei die gemeinsamen Section-Helfer `Lufia2FieldReadSections`, `Lufia2FieldDecompressMapData`, `Lufia2FieldSectionSize` und `Lufia2FieldPackSectionAttributes`.
+- In den genannten `LoadSessionMap`- und `Lufia2CaveBuildFloor`-Sequenzen ist kein direkter Aufruf von `$83:B53B` (`Lufia2FieldInstallMap`) oder `$83:B581` sichtbar. Die Session ruft aber `$80:E844` auf, das Call-Records und die mapbezogene Eventbasis initialisiert. Das ist ein belegter gemeinsamer Event-Setup-Schritt und nicht gleichbedeutend mit dem vollständigen Map-Eventreset.
+
+**Einordnung:** Der normale Installationspfad enthält den expliziten B581-Reset. Im untersuchten Ancient-Cave-Sessionpfad wird der Floor generiert, danach werden gemeinsame Event-/Scene-Basen vorbereitet; ein B581-Aufruf ist dort nicht Teil der sichtbaren direkten Sequenz. Daraus folgt keine Aussage über jeden Cave-Eintritt, jeden späteren Unterpfad oder das finale WRAM-Ergebnis: dazu fehlen eine vollständige dynamische Callspur und Retail-ROM-/WRAM-Referenzzustände. B581 bleibt deshalb als expliziter Resetunterschied belegt, während die tatsächliche Cave-Resetwirkung außerhalb der dokumentierten Stores offen bleibt.
+
+**Quellen:** `lib/lufia2-decomp/src/field/field_map_install.c` (`Lufia2FieldInstallMap`), `field_session_setup.c` (`LoadSessionMap`), `lib/lufia2-decomp/src/cave/ancient_cave.c` (`Lufia2CaveBuildFloor`, `CaveTileMapBase`), sowie `src/decomp_bridge/actor_bridge.c`-Bridges für `$83:9E31`, `$83:B53B`, `$83:B581`.
 
 
 ## Scene-Bootstrap-Reset ist feldbegrenzt
