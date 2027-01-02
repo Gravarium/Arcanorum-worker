@@ -201,9 +201,9 @@ int main(void) {
                        cpu.data_bank == SCRIPT_BANK && cpu.stack == 0x1ff0u,
                        "weighted handoff preserves dispatch index and frame");
     if (failures)
-        fprintf(stderr, "shared budget: flow=%u pc=%06x dispatches=%u y=%04x slot=%u timers=%02x/%02x stack=%04x\n",
-                (unsigned)shared_result.flow, (unsigned)shared_result.pc,
-                (unsigned)shared_result.dispatches, cpu.y,
+        fprintf(stderr, "weighted budget: flow=%u pc=%06x dispatches=%u y=%04x slot=%u timers=%02x/%02x stack=%04x\n",
+                (unsigned)weighted_result.flow, (unsigned)weighted_result.pc,
+                (unsigned)weighted_result.dispatches, cpu.y,
                 bus.bytes[0x00a7u], bus.bytes[0x7fd18cu], bus.bytes[0x7fd18du],
                 cpu.stack);
 
