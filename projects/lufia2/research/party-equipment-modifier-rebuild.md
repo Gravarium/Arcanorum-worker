@@ -77,6 +77,8 @@ The field lifecycle is now source-mapped separately from the semantic names. Off
 
 These are field-level source facts, not proof of when each path runs in a real playthrough. The new-record harness exercises a synthetic bank-$96 template, and the bare-unpack integration harness exercises synthetic stored bytes; neither supplies original table contents. The report therefore does not call the primary range “base stats” or assign names to individual modifier words.
 
+One computed writer requires particular care: `$81:FC0B` parses selector/payload pairs from bank-$96 records and can address `$66..$92` with selectors `$15..$2B`. The arithmetic and overlap are source-confirmed; occurrence in actual party template data is unknown. The selector report and synthetic constructor harness now record/check both alias endpoints. Equipment-slot mutations also use a computed Y address, `$66 + 2*slot`, through the selected record pointer in direct page `$2A`; the six-slot UI paths are the callers that constrain the normal slot index to 0..5. Other absolute references to values such as `$66` in battle code are not counted as party-field writers without a matching party-record base pointer.
+
 The modifier names are intentionally left as ordinal words 0–6. The code proves their count, storage, and arithmetic, but this pass did not establish all seven meanings from a complete record schema plus independent data/runtime confirmation.
 
 ## Inferences and limits
@@ -93,6 +95,6 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 ## Open work
 
 1. Confirm semantic names for the seven item-record word ordinals against a complete record schema and original data; the direct readers and derived-output join are source-mapped above.
-2. Audit indirect/computed equipment-slot writes and computed/table-driven calls to `$82:F846` / `$82:994E`; the explicit direct source call edges are inventoried in the transfer-path report. The lifecycle of primary and secondary modifier ranges is mapped above, but indirect write aliases still need a separate census.
+2. Audit computed/table-driven calls to `$82:F846` / `$82:994E` and inspect actual bank-$96 selectors for the `$66..$92` alias. The source arithmetic and alias boundaries are mapped above, but authored selector values and remaining computed call edges still need a ROM-backed census.
 3. Extend from the preview helpers into equip/replace/unequip transaction paths when a suitable item fixture is available; synthetic six-slot rebuild and preview prepare/add/subtract arithmetic now have coverage.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.

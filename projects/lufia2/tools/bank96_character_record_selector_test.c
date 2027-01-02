@@ -74,6 +74,10 @@ int main(void) {
     Write16(&bus, cursor, 0x3456u); cursor += 2u;
     bus.bytes[cursor++] = 8u;       /* destination $4C */
     Write16(&bus, cursor, 0x789au); cursor += 2u;
+    bus.bytes[cursor++] = 21u;      /* computed destination $66 */
+    Write16(&bus, cursor, 0x2468u); cursor += 2u;
+    bus.bytes[cursor++] = 43u;      /* computed destination $92 */
+    Write16(&bus, cursor, 0xace0u); cursor += 2u;
     bus.bytes[cursor++] = 133u;     /* 8-bit result $7F << 1 => $FE */
     Write16(&bus, cursor, 0xabcdu); cursor += 2u;
     bus.bytes[cursor++] = 255u;     /* wrapped ASL result plus carry => $013B */
@@ -106,6 +110,12 @@ int main(void) {
     ++checks;
     if (Read16(&bus, DESTINATION + 0x4cu) != 0x789au)
         return fail("selector 8", Read16(&bus, DESTINATION + 0x4cu), 0x789au);
+    ++checks;
+    if (Read16(&bus, DESTINATION + 0x66u) != 0x2468u)
+        return fail("selector 21 party-record boundary", Read16(&bus, DESTINATION + 0x66u), 0x2468u);
+    ++checks;
+    if (Read16(&bus, DESTINATION + 0x92u) != 0xace0u)
+        return fail("selector 43 modifier-record boundary", Read16(&bus, DESTINATION + 0x92u), 0xace0u);
     ++checks;
     if (Read16(&bus, DESTINATION + 0x146u) != 0xabcdu)
         return fail("selector 133", Read16(&bus, DESTINATION + 0x146u), 0xabcdu);
