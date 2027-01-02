@@ -26,6 +26,8 @@ The three-byte reward accumulators are declared at WRAM $1605 (experience) and $
 
 `tools/battle_enemy_drop_roll_test.c` now executes the actual drop helper over five synthetic records: it skips a tag other than 3, confirms the chosen 16-bit word's high byte shifted right once gives the chance (`$B1 >> 1 = 88`), checks that roll 88 fails the strict-below comparison, checks that a successful first roll requires second roll 1, and verifies the stored item value is `($B155 & $01FF) | $0200 = $0355`. Zero record and initial zero terminator make no RNG calls. This confirms the consumer arithmetic/control path with hand-built records and controlled RNG returns. Exact table contents and real probabilities for each enemy remain unavailable without the original data/runtime fixture.
 
+The helper harness does **not** enter `DefeatTarget`. The caller-side gate and copy are established by reading that actual source branch: it checks `$160B`, calls `$81:FB1A` only on zero, then copies `$09F9` to `$160B`. The separate status-tick reward harness exercises the enemy EXP/gold addition branch but not this drop call. Therefore “an existing nonzero item reward prevents later drop rolls” is source-confirmed, not an end-to-end harness result. A complete target-action harness would also need synthetic hit, damage, status and RNG child behavior; that larger integration remains open.
+
 ## Result distribution
 
 - Battle result presentation at $81:D9E1 uses 24-bit addition for reward totals and clamps totals at 9,999,999 (bytes $7F,$96,$98 in little-endian order).

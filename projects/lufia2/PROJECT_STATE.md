@@ -1,6 +1,6 @@
 ## Current continuation — 2027-01-02
 
-A new actual-source harness covers enemy drop record scanning and RNG gates in five synthetic cases, including skipped tags, chance equality, second roll, zero entry, and terminator. Focused test passes. The full strict-warning aggregate passes 310 direct + 13 dedicated + 1 resource smoke = 324 C programs, and the Linux-GL build succeeds. Original enemy pointer tables and drop records remain unavailable.
+A new actual-source harness covers enemy drop record scanning and RNG gates in five synthetic cases, including skipped tags, chance equality, second roll, zero entry, and terminator. Focused test passes. A fresh aggregate run again passes 310 direct + 13 dedicated + 1 resource smoke = 324 C programs, and the Linux-GL target rebuild succeeds. Caller-side `DefeatTarget` gating/copy is verified by source inspection only; it is not composed with the helper in a target-action integration harness. Original enemy pointer tables and drop records remain unavailable.
 
 ## Current continuation — 2027-01-02
 
