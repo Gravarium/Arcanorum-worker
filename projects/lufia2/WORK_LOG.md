@@ -4549,3 +4549,8 @@ Re-ran the complete source-execution C aggregate from the current checkout: 330 
 ## Current continuation — 2027-01-02
 
 Added `research/field-event-list-caller-selectors.md` to join source-staged X/Y inputs at `$80:E722` to the Y/2 list key. It records nine explicitly staged initialization, field, object-VM, opcode, battle-return and pending-object paths plus the dynamic point-trigger route. These are selector facts only; no authored map, NPC, text, or script payload is available in this workspace. The report explicitly excludes a complete native callsite census.
+
+
+## Current continuation — 2027-01-02
+
+Cross-checked the caller-selector table against existing source-execution fixtures. Map-header X=0/Y=`$1E`, point/position trigger routes, pending-init X=0/Y=`$04`, battle-return X=0/Y=`$0C`, and opcode `$63` key 0 already have synthetic harness coverage. Object-graphics Y=`$1C` and the three object-VM header offsets remain source-traced without a dedicated caller-pair assertion. Added this coverage split to the report; no authored selector/list rows or retail runtime behavior are claimed.

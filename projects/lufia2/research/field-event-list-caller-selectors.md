@@ -24,6 +24,18 @@ The three `ObjectStartHeaderEvent` values are offsets passed by distinct VM path
 
 `Lufia2FieldStartEventAtProbe` first searches three-byte point records. On a hit, it reads the matched record's leading selector byte, transfers the saved caller Y to X with `TYX`, doubles that selector, and transfers the result to Y before calling `$80:E722`. Therefore this route has a dynamic X inherited from the wrapper's entry Y and a dynamic list key derived from the matched point-record byte. The value is not established as an NPC ID. Existing tests verify the operation with synthetic records; they do not supply authored map records.
 
+## Existing harness coverage
+
+The repository already executes several of these staging paths with synthetic list/record bytes:
+
+- `field_map_header_copy_pending_offset_test.c` composes map-header loading and event startup with X=0/Y=`$1E`.
+- `field_point_event_trigger_start_test.c` covers the point-record-derived event start and the position-event Y=`$06` route.
+- `field_pending_initializer_records_test.c` records X=0/Y=`$04` at the pending-object startup call.
+- `field_battle_return_test.c` records X=0/Y=`$0C` on the battle-return path.
+- `event_active_slot_start_end_test.c` executes opcode `$63` through a synthetic key-0 list.
+
+The object-graphics Y=`$1C` path and the three object-VM header offsets are documented from source staging but do not have a dedicated caller-pair assertion in the listed harnesses. The fixtures above validate source execution and selector transfer, not authored map/list associations.
+
 ## Evidence boundary
 
 These are source-defined caller inputs and key arithmetic, not retail event-list contents. Several other `$80:E722` call edges preserve or derive register state through surrounding services; they are outside this bounded table. The exact US ROM and exported `gamedata/` are absent from this workspace, so no row here is joined to a concrete map, NPC, text, or script body. The hash-gated extractor can inventory a selected map/X list once the verified ROM is available.
