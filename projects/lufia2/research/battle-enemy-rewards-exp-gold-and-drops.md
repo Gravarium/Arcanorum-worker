@@ -24,7 +24,7 @@ The three-byte reward accumulators are declared at WRAM $1605 (experience) and $
 - On both passing conditions, it stores the low nine bits of the record ORed with $0200 as the dropped-item value. A zero drop record or terminator leaves the drop output zero.
 - Defeat handling performs the drop roll only while the battle item-reward field is zero, then copies the output into that field. This source path therefore preserves the first nonzero item reward already stored by another path.
 
-The record scan and bit operations are confirmed from source. Exact table contents and real probabilities for each enemy cannot be enumerated without the table bytes/runtime fixture.
+`tools/battle_enemy_drop_roll_test.c` now executes the actual drop helper over five synthetic records: it skips a tag other than 3, confirms the chosen 16-bit word's high byte shifted right once gives the chance (`$B1 >> 1 = 88`), checks that roll 88 fails the strict-below comparison, checks that a successful first roll requires second roll 1, and verifies the stored item value is `($B155 & $01FF) | $0200 = $0355`. Zero record and initial zero terminator make no RNG calls. This confirms the consumer arithmetic/control path with hand-built records and controlled RNG returns. Exact table contents and real probabilities for each enemy remain unavailable without the original data/runtime fixture.
 
 ## Result distribution
 

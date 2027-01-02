@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+A new actual-source harness covers enemy drop record scanning and RNG gates in five synthetic cases, including skipped tags, chance equality, second roll, zero entry, and terminator. Focused test passes. The full strict-warning aggregate passes 310 direct + 13 dedicated + 1 resource smoke = 324 C programs, and the Linux-GL build succeeds. Original enemy pointer tables and drop records remain unavailable.
+
+## Current continuation — 2027-01-02
+
 Map header → startup event → WAIT countdown/resume → END now runs as actual source in one integration fixture. Synthetic `[WAIT,2,END]` yields continuation `$92:9436`, timer `$82`, then `$81`, then resumes and disarms the slot. Focused test passes. The full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Real map and script data remain unknown.
 
 ## Current continuation — 2027-01-02
