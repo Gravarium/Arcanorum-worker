@@ -4605,3 +4605,7 @@ Extended that cross-check with a source-writer table for `$A7` cell-value captur
 ## Current continuation — 2027-01-02
 
 Re-ran the complete source-execution C aggregate from the current checkout: 333 direct harnesses, 13 dedicated runners, and one resource-codec smoke program passed (347 C programs total). Python unittest discovery passed all 62 tests. `cmake --build build/audit-linux-runtime-gl --parallel 3` completed successfully for the configured cached host build. These checks cover source fixtures and the configured build only; no retail ROM/runtime parity check was possible.
+
+## Current continuation — 2027-01-02
+
+Found and ran the pinned dependency's `tests/data_pack/check_sram.py` against actual extracted `common_rtl.c` SRAM path/writer functions. A temporary compiler wrapper supplied `_POSIX_C_SOURCE=200809L` so strict C11 exposes `fileno`. The test passes: it publishes two `RtlTryWriteSram` generations, injects a temporary-file open failure by creating a directory at `save.srm.tmp` and verifies current/backup contents are preserved, then checks normal `RtlWriteSram` success. It does not inject short writes, sync/close or rename failures, nor test failure of the Lufia desktop's active direct-write path. Updated persistence and coverage reports to narrow this open gap.
