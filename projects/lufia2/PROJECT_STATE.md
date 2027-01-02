@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Alternate-clear ordinary action now composes actual `$81:B08A` → `$81:B139` → `$81:B174`; the test checks seven finish services, including the 16-bit status-sprite call, then B08A frame setup/input/follow-up and return at `$81:B0C1`. Synthetic target count zero means the optional target effect path remains untested. All child services/data are fixtures. Focused route harness passes fifteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Ordinary action presentation now runs actual `$81:B08A` → `$81:B139` with synthetic effect `$31`, verifying popup values `1/$03`, ordinary effect call, alternate `$DE` effect, frame setup, input, and carry-clear return at `$81:B0C1`. Renderer/audio/input services are controlled fixtures; synthetic branch values do not prove authored occurrence. Focused route harness passes fourteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02

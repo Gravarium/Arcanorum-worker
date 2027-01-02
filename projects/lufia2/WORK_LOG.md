@@ -1,3 +1,7 @@
+## 2027-01-02 — Join finish-action effect branch
+
+Added the alternate-clear ordinary effect route: actual `$81:B08A` enters actual `$81:B139` then actual `$81:B174`. The test checks `$81:B174`'s seven ordered services (popup, clear, portraits, queue turn, input, 16-bit status sprites, input), then B08A's frame setup/input/follow-up and return at `$81:B0C1`. Target count is synthetic zero, so the optional `$DC` target effect is not entered. Child hardware-facing services and effect ID `$31` remain controlled synthetic inputs. Focused warnings-as-errors passes fifteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
 ## 2027-01-02 — Join ordinary action effect presentation
 
 Added an ordinary non-`$72` branch case for actual `Lufia2BattleRunActionPresentation`: it enters actual `$81:B139` `Lufia2BattleRunActionEffects`, checks popup values `1` and `3` and effect `$31`, then follows the alternate `$DE` effect, frame setup, input, and carry-clear child path to `$81:B0C1`. Child services remain controlled and all effect/alternate bytes are synthetic. Focused warnings-as-errors passes fourteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.

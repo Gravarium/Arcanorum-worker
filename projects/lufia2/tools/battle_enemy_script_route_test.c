@@ -736,6 +736,142 @@ static int RunOrdinaryActionPresentationCase(void) {
     return ok;
 }
 
+typedef struct FinishPresentationState {
+    const Lufia2Memory *memory;
+    unsigned phase;
+    unsigned effect_phase;
+    unsigned finish_phase;
+    unsigned popup_calls;
+    unsigned effect_calls;
+    unsigned finish_sprites;
+    unsigned finish_frames;
+    int carry_clear;
+    uint8_t effect_values[2];
+} FinishPresentationState;
+
+static uint8_t FinishPresentationChild(void *context, Lufia2CpuState *cpu,
+                                       uint32_t target, uint32_t site,
+                                       uint8_t frame_size) {
+    FinishPresentationState *state = context;
+    if (state->phase == 0u && target == 0x81afc4u &&
+        site == 0x81b08au && frame_size == 2u) {
+        state->phase = 1u;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 1u && target == 0x81b139u &&
+        site == 0x81b094u && frame_size == 3u) {
+        const Lufia2ExecutionResult effects = Lufia2BattleRunActionEffects(
+            state->memory, cpu, FinishPresentationChild, state);
+        if (effects.flow != LUFIA2_EXECUTION_RETURNED || effects.pc != 0x81b173u)
+            return 0u;
+        state->phase = 2u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 1u && target == 0x81c35fu && frame_size == 3u &&
+        ((site == 0x81b13bu && cpu->accumulator == 1u) ||
+         (site == 0x81b14du && cpu->accumulator == 3u))) {
+        ++state->popup_calls;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 1u && target == 0x81895eu &&
+        site == 0x81b158u && frame_size == 3u && state->effect_calls < 2u) {
+        state->effect_values[state->effect_calls++] = (uint8_t)cpu->accumulator;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 2u && target == 0x81b174u &&
+        site == 0x81b09eu && frame_size == 3u) {
+        const Lufia2ExecutionResult finish = Lufia2BattleFinishActionEffects(
+            state->memory, cpu, FinishPresentationChild, state);
+        if (finish.flow != LUFIA2_EXECUTION_RETURNED || finish.pc != 0x81b1a2u)
+            return 0u;
+        state->phase = 3u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 2u && frame_size == 3u) {
+        static const uint32_t targets[] = {
+            0x81c35fu, 0x85948cu, 0x81bae8u, 0x859dd4u,
+            0x85ec81u, 0x859bdau, 0x85ec81u
+        };
+        static const uint32_t sites[] = {
+            0x81b176u, 0x81b186u, 0x81b18au, 0x81b18eu,
+            0x81b192u, 0x81b198u, 0x81b19eu
+        };
+        if (state->finish_phase >= 7u || target != targets[state->finish_phase] ||
+            site != sites[state->finish_phase]) return 0u;
+        if (state->finish_phase == 5u) {
+            if (cpu->accumulator_is_8_bit) return 0u;
+            ++state->finish_sprites;
+        } else {
+            if (!cpu->accumulator_is_8_bit) return 0u;
+            if (state->finish_phase == 0u && cpu->accumulator != 0u) return 0u;
+            if (state->finish_phase == 4u) ++state->finish_frames;
+            if (state->finish_phase == 6u) ++state->finish_frames;
+        }
+        ++state->finish_phase;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 3u && target == 0x858a39u &&
+        site == 0x81b0adu && frame_size == 3u) {
+        state->phase = 4u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 4u && target == 0x85ec81u &&
+        site == 0x81b0b7u && frame_size == 3u) {
+        state->phase = 5u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (state->phase == 5u && target == 0x8593b7u &&
+        site == 0x81b0bbu && frame_size == 3u) {
+        state->carry_clear = 1;
+        cpu->carry = false;
+        state->phase = 6u;
+        SimulateRtlFrame(state->memory, cpu);
+        return 1u;
+    }
+    return 0u;
+}
+
+static int RunFinishActionPresentationCase(void) {
+    Bus bus = {calloc(BUS_SIZE, 1u)};
+    if (!bus.bytes) return 0;
+    Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
+    Lufia2CpuState cpu = {0};
+    FinishPresentationState state = {.memory = &memory};
+    cpu.program_bank = 0x81u;
+    cpu.data_bank = 0x97u;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    cpu.index_is_8_bit = 0u;
+    Write(&bus, 0x971262u, 0x31u);
+    Write(&bus, 0x7ffab6u, 0u);
+    const Lufia2ExecutionResult result = Lufia2BattleRunActionPresentation(
+        &memory, &cpu, FinishPresentationChild, &state);
+    const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
+        result.pc == 0x81b0c1u && state.phase == 6u && state.popup_calls == 2u &&
+        state.effect_calls == 1u && state.effect_values[0] == 0x31u &&
+        state.finish_phase == 7u && state.finish_sprites == 1u &&
+        state.finish_frames == 2u && state.carry_clear &&
+        Read(&bus, 0x971266u) == 0u && Read(&bus, 0x7ff8a2u) == 0u &&
+        Read(&bus, 0x970b5du) == 0u && cpu.stack == 0x1ff0u &&
+        cpu.program_bank == 0x81u && cpu.data_bank == 0x97u &&
+        cpu.accumulator_is_8_bit && !cpu.index_is_8_bit &&
+        !cpu.decimal && cpu.direct_page == 0u;
+    if (!ok)
+        fprintf(stderr, "finish action presentation flow=%u/$%06X phase=%u finish=%u popup=%u effect=%u/$%02X stack=$%04X\n",
+                result.flow, result.pc, state.phase, state.finish_phase,
+                state.popup_calls, state.effect_calls, state.effect_values[0], cpu.stack);
+    free(bus.bytes);
+    return ok;
+}
+
 int main(void) {
     unsigned checks = 0u;
     checks += (unsigned)RunCase(0x4567u, 0xeb27u, 0x96u, 1u, 0u);
@@ -757,10 +893,11 @@ int main(void) {
                                               0xa000u, 0u);
     checks += (unsigned)RunEnabledActorActionCase();
     checks += (unsigned)RunOrdinaryActionPresentationCase();
-    if (checks != 14u) {
-        fprintf(stderr, "battle script route cases: %u/14 passed\n", checks);
+    checks += (unsigned)RunFinishActionPresentationCase();
+    if (checks != 15u) {
+        fprintf(stderr, "battle script route cases: %u/15 passed\n", checks);
         return 1;
     }
-    printf("battle script route checks: %u passed, including ordinary RunAction effect branch\n", checks);
+    printf("battle script route checks: %u passed, including finish-action presentation branch\n", checks);
     return 0;
 }
