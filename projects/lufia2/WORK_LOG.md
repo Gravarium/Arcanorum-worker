@@ -1,3 +1,7 @@
+## 2027-01-02 — Exercise finish action target effect
+
+Extended the finish-presentation case with target count one. Actual `$81:B139` now takes its target-effect route `$9A` before effect `$31`; actual `$81:B174` then takes its target-effect route `$DC` before the shared portrait/queue/status sequence. Paired zero/one-target cases verify the optional calls appear only for a nonzero synthetic target count. Focused warnings-as-errors passes sixteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds. Effects and target data remain synthetic.
+
 ## 2027-01-02 — Join finish-action effect branch
 
 Added the alternate-clear ordinary effect route: actual `$81:B08A` enters actual `$81:B139` then actual `$81:B174`. The test checks `$81:B174`'s seven ordered services (popup, clear, portraits, queue turn, input, 16-bit status sprites, input), then B08A's frame setup/input/follow-up and return at `$81:B0C1`. Target count is synthetic zero, so the optional `$DC` target effect is not entered. Child hardware-facing services and effect ID `$31` remain controlled synthetic inputs. Focused warnings-as-errors passes fifteen route cases; full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.

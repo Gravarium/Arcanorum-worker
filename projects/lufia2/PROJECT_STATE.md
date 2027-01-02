@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Paired target-count zero/one cases now cover optional effect `$9A` in actual `$81:B139` and `$DC` in actual `$81:B174`; the nonzero case checks order `$9A` → `$31` → `$DC` and then the seven finish services. This exercises the target-present source branches using synthetic count and effects; authored targeting and retail graphics remain unverified. Focused route harness passes sixteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
+
+## Current continuation — 2027-01-02
+
 Alternate-clear ordinary action now composes actual `$81:B08A` → `$81:B139` → `$81:B174`; the test checks seven finish services, including the 16-bit status-sprite call, then B08A frame setup/input/follow-up and return at `$81:B0C1`. Synthetic target count zero means the optional target effect path remains untested. All child services/data are fixtures. Focused route harness passes fifteen cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs, and the Linux-GL build succeeds.
 
 ## Current continuation — 2027-01-02
