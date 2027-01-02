@@ -289,6 +289,97 @@ static int RunMixedNeighborhoodSweep(Bus *bus, const Lufia2Memory *memory) {
     return 1;
 }
 
+static int RunFullGridPattern(Bus *bus, const Lufia2Memory *memory,
+                              unsigned pattern, unsigned *visited_count,
+                              unsigned *link_count_out,
+                              unsigned *worklist_high_water_out) {
+    uint8_t ids[CAVE_GRID_BYTES];
+    uint8_t visited[CAVE_GRID_BYTES] = {0};
+    uint8_t queue[CAVE_GRID_BYTES];
+    unsigned head = 0u;
+    unsigned tail = 0u;
+    for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell) {
+        const unsigned row = cell >> 4u;
+        const unsigned column = cell & 0x0fu;
+        ids[cell] = pattern == 0u ? (uint8_t)(row % 2u + 1u)
+                 : pattern == 1u ? (uint8_t)(column % 2u + 1u)
+                                 : (uint8_t)((row + column) % 2u + 1u);
+        Write(bus, CAVE_ROOM_GRID_LONG + cell, ids[cell]);
+    }
+    for (unsigned cell = 0u; cell < 0x100u; ++cell)
+        Write(bus, 0x7f0000u + cell, 0u);
+    for (unsigned index = 0u; index < 0x100u; ++index)
+        Write(bus, 0x7f0000u | (CAVE_LINKS + index), 0xeeu);
+    Write(bus, CAVE_START_COLUMN_LONG, START_CELL);
+
+    visited[START_CELL] = 1u;
+    queue[tail++] = START_CELL;
+    while (head < tail) {
+        const uint8_t current = queue[head++];
+        const unsigned row = current >> 4u;
+        const unsigned column = current & 0x0fu;
+        const uint8_t neighbours[4] = {
+            row > 0u ? (uint8_t)(current - 0x10u) : current,
+            row < 15u ? (uint8_t)(current + 0x10u) : current,
+            column < 15u ? (uint8_t)(current + 1u) : current,
+            column > 0u ? (uint8_t)(current - 1u) : current
+        };
+        for (unsigned direction = 0u; direction < 4u; ++direction) {
+            const uint8_t next = neighbours[direction];
+            if (visited[next]) continue;
+            if (direction >= 2u && ids[next] != ids[current]) continue;
+            visited[next] = 1u;
+            queue[tail++] = next;
+        }
+    }
+
+    Lufia2CpuState cpu = {0};
+    cpu.program_bank = 0x83u;
+    cpu.data_bank = 0x7fu;
+    cpu.stack = 0x1ff0u;
+    cpu.accumulator_is_8_bit = 1u;
+    bus->worklist_high_water = 0u;
+    bus->track_worklist = 1u;
+    const Lufia2ExecutionResult result = Lufia2CaveLinkRoomCells(memory, &cpu);
+    bus->track_worklist = 0u;
+    const uint16_t link_count = (uint16_t)(Read(bus, 0x2du) |
+                                           ((uint16_t)Read(bus, 0x2eu) << 8));
+    if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x839b72u ||
+        cpu.program_bank != 0x83u || cpu.stack != 0x1ff0u || link_count > 240u ||
+        bus->worklist_high_water >= 0x0100u) {
+        fprintf(stderr, "full-grid pattern %u returned flow=%u pc=$%06X links=$%04X\n",
+                pattern, result.flow, result.pc, link_count);
+        return 0;
+    }
+    unsigned count = 0u;
+    for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell) {
+        const uint8_t expected = (uint8_t)(ids[cell] | (visited[cell] ? 0x80u : 0u));
+        const uint8_t actual = Read(bus, CAVE_ROOM_GRID_LONG + cell);
+        if (actual != expected) {
+            fprintf(stderr, "full-grid pattern %u cell $%02X=$%02X expected=$%02X\n",
+                    pattern, cell, actual, expected);
+            return 0;
+        }
+        count += visited[cell] != 0u;
+    }
+    uint8_t seen_links[CAVE_GRID_BYTES] = {0};
+    for (uint16_t index = 0u; index < link_count; ++index) {
+        const uint8_t upper = Read(bus, 0x7f0000u | (CAVE_LINKS + index));
+        const uint8_t lower = (uint8_t)(upper + 0x10u);
+        if ((upper >> 4u) == 15u || seen_links[upper] || ids[upper] == ids[lower] ||
+            !visited[upper] || !visited[lower]) {
+            fprintf(stderr, "full-grid pattern %u invalid link[%u]=$%02X\n",
+                    pattern, index, upper);
+            return 0;
+        }
+        seen_links[upper] = 1u;
+    }
+    *visited_count = count;
+    *link_count_out = link_count;
+    *worklist_high_water_out = bus->worklist_high_water;
+    return 1;
+}
+
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -335,6 +426,21 @@ int main(void) {
         ++checks;
         printf("ancient cave full-grid: 256 connected room cells visited; worklist max write offset $%04X\n",
                bus.worklist_high_water);
+    }
+    for (unsigned pattern = 0u; pattern < 3u; ++pattern) {
+        static const unsigned expected_visits[3] = {256u, 16u, 16u};
+        static const unsigned expected_links[3] = {240u, 0u, 15u};
+        unsigned visited_count = 0u;
+        unsigned link_count = 0u;
+        unsigned worklist_high_water = 0u;
+        if (!RunFullGridPattern(&bus, &memory, pattern, &visited_count,
+                                &link_count, &worklist_high_water) ||
+            visited_count != expected_visits[pattern] ||
+            link_count != expected_links[pattern] ||
+            worklist_high_water >= 0x0100u) goto fail;
+        printf("ancient cave full-grid pattern %u: visited=%u links=%u worklist-max=$%04X\n",
+               pattern, visited_count, link_count, worklist_high_water);
+        ++checks;
     }
     if (!RunBinaryNeighborhoodSweep(&bus, &memory)) goto fail;
     checks += 256u;
