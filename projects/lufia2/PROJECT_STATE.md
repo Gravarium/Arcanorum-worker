@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+The shop-buy path now composes actual `$82:E02C` with actual selection-gold check `$82:9855`. A synthetic insufficient-funds fixture returns the rejection status at `$82:E0A8` and preserves gold and caller state. Focused warnings-as-errors passes; the full aggregate passes 312 direct + 13 dedicated + 1 resource smoke = 326 C programs, and the Linux-GL target builds. Successful purchase commit, exchange mode, original prices, and runtime UI remain open.
+
+## Current continuation — 2027-01-02
+
 A sixteen-case gold harness exercises the four actual system helpers, `$82:9808` menu credit, and `$82:A432` menu-input parent. It verifies carries/borrows, normal cap, insufficient-funds rollback, staged overflow/underflow saturation, the enabled index-1 shortcut credit, and the disabled-shortcut/button-up bypasses. UI rendering/labels remain outside the source fixture. Focused warnings-as-errors passes; full aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and Linux-GL build succeeds. Inputs remain synthetic.
 
 ## Current continuation — 2027-01-02

@@ -1,3 +1,7 @@
+## 2027-01-02 — Trace shop insufficient-gold purchase return
+
+Added `tools/shop_insufficient_gold_test.c`, composing actual `$82:E02C` shop-buy and `$82:9855` selection-gold routines. A synthetic 500 balance against price 501 returns rejection at `$82:E0A8` with carry set and Y=`$8006`, while preserving gold and caller bank/stack. Focused warnings-as-errors passes. The full aggregate passes 312 direct + 13 dedicated + 1 resource smoke = 326 C programs; `Lufia2Recomp` Linux-GL build succeeds. Successful purchase, exchange mode, and authored prices remain open.
+
 ## 2027-01-02 — Test gold counter arithmetic
 
 Extended `gold_arithmetic_test.c` to sixteen actual-source cases covering `$80:BF12`, `$80:BF43`, `$81:F577`, `$81:F59B`, `$82:9808` (`Lufia2MenuCreditSelectionGold`), and the `$82:A432` menu-input parent. Three helper cases verify credit, carry, and cap; three composed parent cases verify the enabled shortcut plus disabled-shortcut and button-up bypasses. The original ten cases cover ordinary/staged add and spend, including cap, borrow, insufficient-funds rollback, and staged overflow/underflow. The first strict-warning compile exposed that the fixture wrote bank-0 addresses while DBR was `$7E`; correcting the fixture to use mirrored WRAM made all cases pass. The full strict-warning aggregate passes 311 direct + 13 dedicated + 1 resource smoke = 325 C programs, and the Linux-GL build succeeds. Values remain synthetic; staged caller labels and retail boundary reachability are not claimed.
