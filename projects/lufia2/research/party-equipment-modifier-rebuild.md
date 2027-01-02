@@ -79,6 +79,17 @@ These are field-level source facts, not proof of when each path runs in a real p
 
 One computed writer requires particular care: `$81:FC0B` parses selector/payload pairs from bank-$96 records and can address `$66..$92` with selectors `$15..$2B`. The arithmetic and overlap are source-confirmed; occurrence in actual party template data is unknown. The selector report and synthetic constructor harness now record/check both alias endpoints. Equipment-slot mutations also use a computed Y address, `$66 + 2*slot`, through the selected record pointer in direct page `$2A`; the six-slot UI paths are the callers that constrain the normal slot index to 0..5. Other absolute references to values such as `$66` in battle code are not counted as party-field writers without a matching party-record base pointer.
 
+## Rebuild call-edge census
+
+A scoped literal-target search across `lib/lufia2-decomp/src` found the following source call families. These edges complement the mutation timing already documented in [equipment and inventory transfer paths](equipment-inventory-transfer-paths.md).
+
+| Target | Source call sites / dispatch form | Role |
+| --- | --- | --- |
+| `$82:F846` | `party/party_equipment.c` at `$82:9959`; `party/party_refresh.c` at `$82:E89A`; `menu/menu_party_actions.c` at `$82:B9D1`, `$82:B910` (two branches), `$82:BB12`, `$82:BB1E`, `$82:BBB2`, `$82:BBCD`, `$82:BC29`, `$82:BC80`; and `menu/menu_price_followup.c` at `$82:EE0E`. | Rebuilds the selected member's seven equipment accumulators. The caller supplies the member pointer in direct page `$2A`; follow-up derived-stat calls and error/early-return ordering vary by caller. |
+| `$82:994E` | `system/default_records.c` fixed target arrays at `$81:ED2C` and `$81:ED89`; `system/save_state_restore.c` fixed prepare-target array at `$85:C6FF`; `menu/menu_shop_control.c` at `$82:DB87`; `menu/menu_shop_equipment.c` at `$82:E138`. | Rebuilds all seven party records and derives their stats at default/reset, restore, and shop transaction boundaries. The three arrays contain compile-time fixed target addresses; they are table-driven calls, not runtime-derived target bytes in this source. |
+
+The scoped source search did not find another computed target expression for either address. This is a C-source call-edge census, not proof against native fallback execution, unmodeled assembly, or ROM-driven runtime paths. The pinned bridge has dedicated address entries for both functions; those entries dispatch to the same named C implementations when the bridge path is selected.
+
 The modifier names are intentionally left as ordinal words 0–6. The code proves their count, storage, and arithmetic, but this pass did not establish all seven meanings from a complete record schema plus independent data/runtime confirmation.
 
 ## Inferences and limits
@@ -95,6 +106,6 @@ The modifier names are intentionally left as ordinal words 0–6. The code prove
 ## Open work
 
 1. Confirm semantic names for the seven item-record word ordinals against a complete record schema and original data; the direct readers and derived-output join are source-mapped above.
-2. Audit computed/table-driven calls to `$82:F846` / `$82:994E` and inspect actual bank-$96 selectors for the `$66..$92` alias. The source arithmetic and alias boundaries are mapped above, but authored selector values and remaining computed call edges still need a ROM-backed census.
+2. Compare the source call-edge census above and the `$66..$92` selector alias with exact ROM/data/runtime evidence. The source paths are mapped; authored selector values, native fallback behavior, and runtime reachability remain unresolved.
 3. Extend from the preview helpers into equip/replace/unequip transaction paths when a suitable item fixture is available; synthetic six-slot rebuild and preview prepare/add/subtract arithmetic now have coverage.
 4. Re-run the matching checks against the exact ROM and record its hash when the ROM is available in the workspace.
