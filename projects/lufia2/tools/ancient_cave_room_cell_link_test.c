@@ -184,6 +184,100 @@ static int RunBinaryNeighborhoodSweep(Bus *bus, const Lufia2Memory *memory) {
     return 1;
 }
 
+static int RunMixedNeighborhoodSweep(Bus *bus, const Lufia2Memory *memory) {
+    static const uint8_t neighborhood[9] = {
+        0x44u, 0x45u, 0x46u, 0x54u, START_CELL,
+        0x56u, 0x64u, 0x65u, 0x66u
+    };
+    for (unsigned pattern = 0u; pattern < 6561u; ++pattern) {
+        uint8_t ids[CAVE_GRID_BYTES] = {0};
+        uint8_t visited[CAVE_GRID_BYTES] = {0};
+        uint8_t queue[CAVE_GRID_BYTES];
+        unsigned head = 0u;
+        unsigned tail = 0u;
+        unsigned encoded = pattern;
+
+        for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell)
+            Write(bus, CAVE_ROOM_GRID_LONG + cell, 0u);
+        for (unsigned cell = 0u; cell < 0x100u; ++cell)
+            Write(bus, 0x7f0000u + cell, 0u);
+        for (unsigned index = 0u; index < 0x100u; ++index)
+            Write(bus, 0x7f0000u | (CAVE_LINKS + index), 0xeeu);
+        Write(bus, CAVE_START_COLUMN_LONG, START_CELL);
+        for (unsigned bit = 0u; bit < 8u; ++bit) {
+            const uint8_t id = (uint8_t)(encoded % 3u);
+            encoded /= 3u;
+            const unsigned slot = bit < 4u ? bit : bit + 1u;
+            const uint8_t cell = neighborhood[slot];
+            ids[cell] = id;
+            Write(bus, CAVE_ROOM_GRID_LONG + cell, id);
+        }
+        ids[START_CELL] = 1u;
+        Write(bus, CAVE_ROOM_GRID_LONG + START_CELL, 1u);
+
+        visited[START_CELL] = 1u;
+        queue[tail++] = START_CELL;
+        while (head < tail) {
+            const uint8_t current = queue[head++];
+            const unsigned row = current >> 4u;
+            const unsigned column = current & 0x0fu;
+            const uint8_t neighbours[4] = {
+                row > 0u ? (uint8_t)(current - 0x10u) : current,
+                row < 15u ? (uint8_t)(current + 0x10u) : current,
+                column < 15u ? (uint8_t)(current + 1u) : current,
+                column > 0u ? (uint8_t)(current - 1u) : current
+            };
+            for (unsigned direction = 0u; direction < 4u; ++direction) {
+                const uint8_t next = neighbours[direction];
+                if (!ids[next] || visited[next]) continue;
+                if (direction >= 2u && ids[next] != ids[current]) continue;
+                visited[next] = 1u;
+                queue[tail++] = next;
+            }
+        }
+
+        Lufia2CpuState cpu = {0};
+        cpu.program_bank = 0x83u;
+        cpu.data_bank = 0x7fu;
+        cpu.stack = 0x1ff0u;
+        cpu.accumulator_is_8_bit = 1u;
+        const Lufia2ExecutionResult result = Lufia2CaveLinkRoomCells(memory, &cpu);
+        const uint16_t link_count = (uint16_t)(Read(bus, 0x2du) |
+                                               ((uint16_t)Read(bus, 0x2eu) << 8));
+        if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x839b72u ||
+            cpu.program_bank != 0x83u || cpu.stack != 0x1ff0u || link_count > 6u) {
+            fprintf(stderr, "mixed 3x3 pattern $%04X returned flow=%u pc=$%06X links=$%04X\n",
+                    pattern, result.flow, result.pc, link_count);
+            return 0;
+        }
+        for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell) {
+            const uint8_t expected = ids[cell]
+                ? (uint8_t)(ids[cell] | (visited[cell] ? 0x80u : 0u)) : 0u;
+            const uint8_t actual = Read(bus, CAVE_ROOM_GRID_LONG + cell);
+            if (actual != expected) {
+                fprintf(stderr,
+                        "mixed 3x3 pattern $%04X cell $%02X=$%02X expected=$%02X\n",
+                        pattern, cell, actual, expected);
+                return 0;
+            }
+        }
+        uint8_t seen_links[CAVE_GRID_BYTES] = {0};
+        for (uint16_t index = 0u; index < link_count; ++index) {
+            const uint8_t upper = Read(bus, 0x7f0000u | (CAVE_LINKS + index));
+            const uint8_t lower = (uint8_t)(upper + 0x10u);
+            if (seen_links[upper] || !ids[upper] || !ids[lower] ||
+                ids[upper] == ids[lower] || !visited[upper] || !visited[lower]) {
+                fprintf(stderr,
+                        "mixed 3x3 pattern $%04X invalid link[%u]=$%02X\n",
+                        pattern, index, upper);
+                return 0;
+            }
+            seen_links[upper] = 1u;
+        }
+    }
+    return 1;
+}
+
 int main(void) {
     Bus bus = {.bytes = calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
@@ -220,7 +314,9 @@ int main(void) {
     }
     if (!RunBinaryNeighborhoodSweep(&bus, &memory)) goto fail;
     checks += 256u;
-    printf("ancient cave room-cell linking: %u checks passed (eight directional fixtures, two multi-cell graphs, exhaustive 3x3 same-room occupancy masks)\n",
+    if (!RunMixedNeighborhoodSweep(&bus, &memory)) goto fail;
+    checks += 6561u;
+    printf("ancient cave room-cell linking: %u checks passed (eight directional fixtures, two multi-cell graphs, exhaustive 3x3 same-room and mixed-ID patterns)\n",
            checks);
     free(bus.bytes);
     return 0;
