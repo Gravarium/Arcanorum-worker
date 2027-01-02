@@ -1,3 +1,7 @@
+## 2027-01-02 — Execute RunActorAction from the queued enemy route
+
+Closed one more controlled-child seam in `battle_enemy_script_route_test.c`: the actual `$81:B057` `Lufia2BattleRunActorAction` now runs inside the existing queue → enemy script VM → dispatcher → Continue route. The fixture supplies the routine's disabled-action flag, so the real `$81:B057` early-return at `$81:B089` is checked without claiming the enabled effect/presentation services. Focused strict C11 warnings-as-errors passes all twelve route cases. Full strict-warning aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. All queue/script/record bytes and service callbacks remain synthetic.
+
 ## 2027-01-02 — Test turn follow-up carry branch
 
 Extended the turn-executor integration with a second live enemy entry and paired `$85:93B7` child results. Carry clear processes both enemies, advances the cursor to the zero terminator and executes the three post-queue services. Carry set stops after the first enemy before advancing to or loading the second entry, skips post-queue services, and still performs common cleanup. Both runs keep the full actual queue→enemy VM→Continue route. Focused warnings-as-errors passes all twelve route cases; full aggregate recheck follows. Inputs and callbacks remain synthetic.

@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+The composed queued-enemy route now enters actual `$81:B057` `Lufia2BattleRunActorAction`; the fixture sets its disabled-action flag and verifies the source early return at `$81:B089`. This removes the prior stub for that child on this route, but does not exercise enabled action effects or presentation services. Focused warnings-as-errors passes twelve cases; full aggregate passes 309 direct + 13 dedicated + 1 resource smoke = 323 C programs. All data fixtures remain synthetic.
+
+## Current continuation — 2027-01-02
+
 Paired follow-up carry-clear and carry-set cases now use two live enemy entries after a `$FF` tombstone. Clear processes both and reaches the zero terminator/post-queue children; set stops after the first before loading the second and skips those services, while both take common cleanup. The focused route harness passes twelve cases. Inputs and service callbacks remain synthetic.
 
 ## Current continuation — 2027-01-02

@@ -144,6 +144,11 @@ static uint8_t PreparedChild(void *context, Lufia2CpuState *cpu,
     }
     if (target == 0x81b057u && site == 0x81ab07u && frame_size == 3u) {
         ++state->run_action_calls;
+        Write8(memory, 0x970a5bu, 1u); /* controlled disabled-action input */
+        const Lufia2ExecutionResult action = Lufia2BattleRunActorAction(
+            memory, cpu, PreparedChild, state);
+        if (action.flow != LUFIA2_EXECUTION_RETURNED || action.pc != 0x81b089u)
+            return 0u;
         SimulateRtlFrame(memory, cpu);
         return 1u;
     }
