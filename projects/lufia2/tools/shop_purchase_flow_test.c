@@ -14,6 +14,8 @@ typedef struct State {
     unsigned parent_count;
     unsigned receive_checks;
     unsigned add_calls;
+    unsigned store_calls;
+    uint8_t item_missing;
     unsigned order_errors;
     uint32_t parent_targets[5];
     uint32_t parent_sites[5];
@@ -26,6 +28,14 @@ static void Write(void *context, uint32_t address, uint8_t value) {
 }
 static void WriteWram(Bus *bus, uint32_t address, uint8_t value) {
     bus->bytes[0x7e0000u | address] = value;
+}
+static void WriteWram16(Bus *bus, uint32_t address, uint16_t value) {
+    bus->bytes[0x7e0000u | address] = (uint8_t)value;
+    bus->bytes[0x7e0000u | (address + 1u)] = (uint8_t)(value >> 8u);
+}
+static uint16_t ReadWram16(const Bus *bus, uint32_t address) {
+    return (uint16_t)(bus->bytes[0x7e0000u | address] |
+        ((uint16_t)bus->bytes[0x7e0000u | (address + 1u)] << 8u));
 }
 static uint32_t Read24(const Bus *bus, uint32_t address) {
     return (uint32_t)bus->bytes[0x7e0000u | address] |
@@ -42,7 +52,7 @@ static uint8_t ReceiveChild(void *context, Lufia2CpuState *cpu,
     State *state = context;
     if (target == 0x82fb1fu && site == 0x82e145u && frame == 3u) {
         ++state->receive_checks;
-        cpu->carry = 0u;
+        cpu->carry = state->item_missing;
         SimulateRtlFrame(state->memory, cpu);
         return 1u;
     }
@@ -54,6 +64,27 @@ static uint8_t ReceiveChild(void *context, Lufia2CpuState *cpu,
             added.pc != 0x82facfu)
             ++state->order_errors;
         ++state->add_calls;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82fb94u && site == 0x82e153u && frame == 2u &&
+        state->item_missing) {
+        const Lufia2ExecutionResult found =
+            Lufia2InventoryFindEmptySlot(state->memory, cpu);
+        if (found.flow != LUFIA2_EXECUTION_RETURNED ||
+            found.pc != 0x82fba6u || cpu->carry)
+            ++state->order_errors;
+        SimulateRtsFrame(state->memory, cpu);
+        return 1u;
+    }
+    if (target == 0x82f9e8u && site == 0x82e161u && frame == 2u &&
+        state->item_missing) {
+        const Lufia2ExecutionResult stored =
+            Lufia2InventoryStorePackedSlot(state->memory, cpu);
+        if (stored.flow != LUFIA2_EXECUTION_RETURNED ||
+            stored.pc != 0x82f9f1u)
+            ++state->order_errors;
+        ++state->store_calls;
         SimulateRtsFrame(state->memory, cpu);
         return 1u;
     }
@@ -107,7 +138,7 @@ static uint8_t Child(void *context, Lufia2CpuState *cpu, uint32_t target,
     return 0u;
 }
 
-int main(void) {
+static int RunPurchaseCase(uint8_t item_missing) {
     Bus bus = {calloc(BUS_SIZE, 1u)};
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
@@ -116,22 +147,28 @@ int main(void) {
     cpu.data_bank = 0x7eu;
     cpu.stack = 0x1ff0u;
     cpu.accumulator_is_8_bit = 1u;
-    State state = {.memory = &memory};
+    State state = {.memory = &memory, .item_missing = item_missing};
     Write24(&bus, WRAM_GOLD, 500u);
     Write24(&bus, WRAM_MENU_PURCHASE_PRICE, 120u);
     WriteWram(&bus, WRAM_BATTLE_CAPSULE_SLOT_FLAG, 0u);
     WriteWram(&bus, WRAM_MENU_ITEM_QUANTITY, 0x20u);
     WriteWram(&bus, WRAM_MENU_SELECTED_SPELL, 0x34u);
     WriteWram(&bus, WRAM_BATTLE_PORTRAIT_POSES, 3u);
-    bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 2u)] = 0x34u;
-    bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 3u)] = 0x04u;
+    if (!item_missing)
+        WriteWram16(&bus, WRAM_INVENTORY_PACKED_ITEMS + 2u,
+                    (uint16_t)((2u << 9u) | 0x34u));
     const Lufia2ExecutionResult result = Lufia2MenuShopBuyItem(
         &memory, &cpu, Child, &state);
-    const uint32_t gold = Read24(&bus, WRAM_GOLD);
+    const uint16_t expected_slot = item_missing ?
+        (uint16_t)((3u << 9u) | 0x34u) :
+        (uint16_t)((5u << 9u) | 0x34u);
+    const uint16_t slot_offset = item_missing ? 0u : 2u;
     const int ok = result.flow == LUFIA2_EXECUTION_RETURNED &&
-        result.pc == 0x82e099u && !cpu.carry && gold == 380u &&
+        result.pc == 0x82e099u && !cpu.carry && Read24(&bus, WRAM_GOLD) == 380u &&
         state.parent_count == 5u && state.receive_checks == 1u &&
-        state.add_calls == 1u && state.order_errors == 0u &&
+        state.add_calls == (item_missing ? 0u : 1u) &&
+        state.store_calls == (item_missing ? 1u : 0u) &&
+        state.order_errors == 0u &&
         state.parent_targets[0] == 0x829855u &&
         state.parent_targets[1] == 0x82895bu &&
         state.parent_targets[2] == 0x82e140u &&
@@ -139,18 +176,24 @@ int main(void) {
         state.parent_targets[4] == 0x82de75u &&
         state.parent_sites[2] == 0x82e08cu &&
         state.parent_sites[3] == 0x82e092u && cpu.stack == 0x1ff0u &&
-        (bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 2u)] |
-         ((uint16_t)bus.bytes[0x7e0000u | (WRAM_INVENTORY_PACKED_ITEMS + 3u)] << 8u)) ==
-            (uint16_t)((5u << 9u) | 0x34u);
+        ReadWram16(&bus, WRAM_INVENTORY_PACKED_ITEMS + slot_offset) == expected_slot;
     if (!ok) {
-        fprintf(stderr, "FAIL shop purchase flow: flow=%u pc=$%06X carry=%u gold=%u calls=%u receive=%u add=%u errors=%u stack=$%04X\n",
-                (unsigned)result.flow, result.pc, cpu.carry, gold,
-                state.parent_count, state.receive_checks, state.add_calls,
-                state.order_errors, cpu.stack);
+        fprintf(stderr, "FAIL shop purchase flow missing=%u: flow=%u pc=$%06X carry=%u gold=%u calls=%u receive=%u add=%u store=%u errors=%u slot=$%04X stack=$%04X\n",
+                item_missing, (unsigned)result.flow, result.pc, cpu.carry,
+                Read24(&bus, WRAM_GOLD), state.parent_count,
+                state.receive_checks, state.add_calls, state.store_calls,
+                state.order_errors,
+                ReadWram16(&bus, WRAM_INVENTORY_PACKED_ITEMS + slot_offset),
+                cpu.stack);
         free(bus.bytes);
         return 1;
     }
-    puts("shop purchase flow: actual buy/check/receive/inventory-add/payment routines preserve order, add quantity, and debit price");
     free(bus.bytes);
+    return 0;
+}
+
+int main(void) {
+    if (RunPurchaseCase(0u) || RunPurchaseCase(1u)) return 1;
+    puts("shop purchase flow: actual buy/check/receive/inventory-add/payment routines pass existing-stack and empty-slot cases");
     return 0;
 }

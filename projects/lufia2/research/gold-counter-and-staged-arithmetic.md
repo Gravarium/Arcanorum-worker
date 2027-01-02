@@ -34,7 +34,7 @@ The normal add/spend cases also check the caller's carry flag, stack, banks and 
 
 ## Successful shop purchase source composition
 
-`tools/shop_purchase_flow_test.c` runs actual `$82:E02C` (`Lufia2MenuShopBuyItem`), `$82:9855` affordability check, `$82:E140` item-receive wrapper, `$82:FAA0` inventory quantity increment, and `$82:983D` payment helper in one synthetic ordinary-purchase case. An existing two-unit item slot grows by quantity 3; gold falls from 500 to 380; caller stack and child order are checked. The selected destination slot is supplied by a controlled presentation/service child, and the nested `$82:FB1F` item classifier plus other presentation/menu services remain controlled. Item-record data, authored prices, and a ROM runtime are not validated.
+`tools/shop_purchase_flow_test.c` runs actual `$82:E02C` (`Lufia2MenuShopBuyItem`), `$82:9855` affordability check, `$82:E140` item-receive wrapper, `$82:FAA0` inventory quantity increment, and `$82:983D` payment helper in one synthetic ordinary-purchase case. Two cases cover an existing two-unit item slot growing by quantity 3 and an empty slot receiving a new three-unit stack; gold falls from 500 to 380 in both, with caller stack and child order checked. The selected destination slot for the existing-stack path is supplied by a controlled presentation/service child; the empty-slot case executes actual `$82:FB94` and `$82:F9E8`. The nested `$82:FB1F` item classifier plus other presentation/menu services remain controlled. Item-record data, authored prices, and a ROM runtime are not validated.
 
 ## Exchange-unit purchase composition
 

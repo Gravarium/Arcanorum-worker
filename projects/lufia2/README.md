@@ -305,7 +305,7 @@ build/lufia2-item-inventory-discard-test
 
 `tools/shop_gold_payment_test.c` composes actual `$82:9855` check and `$82:983D` debit helpers. Four synthetic cases cover affordable, exact, 24-bit borrow, and insufficient-price behavior. It verifies the helper contract, not the complete inventory purchase flow.
 
-`tools/shop_purchase_flow_test.c` composes the actual shop-buy parent, affordability check, item-receive wrapper, `$82:FAA0` inventory quantity increment, and gold debit helper. A synthetic ordinary purchase increases an existing two-unit slot by 3, changes gold 500→380, and checks call order and stack restoration. The item classifier and presentation/input services remain controlled.
+`tools/shop_purchase_flow_test.c` composes the actual shop-buy parent, affordability check, item-receive wrapper, `$82:FAA0` inventory quantity increment, and gold debit helper. Two synthetic ordinary purchases cover both an existing two-unit slot growing by 3 and a new three-unit slot in the first empty entry; both change gold 500→380 and check call order and stack restoration. The item classifier and presentation/input services remain controlled.
 
 `tools/shop_exchange_purchase_test.c` composes actual exchange-unit purchase, gold check/debit, unit-value lookup, and exchange-balance credit. Synthetic quantity 3 at unit value 7 charges 120 gold and credits 21 exchange units; table bytes and SNES multiply service are synthetic/modelled.
 
