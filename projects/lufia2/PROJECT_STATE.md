@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Added `battle_target_action_reject_gate_test.c` for the early gates in `Lufia2BattleApplyTargetAction` ($85:D0CD). Three synthetic cases confirm the `$10` action-flag / target-status `$80` reject returns result 3, the `$20` flag / status `$40` reject returns result 2, and the first gate wins when both statuses are set. The reject path sets action flag bit 0 and returns at `$85:D115` after resolving the target once. Strict C11 warnings-as-errors focused compile/run passed. Synthetic input only; this does not establish authored action/status combinations or retail runtime behavior. Full aggregate passed: 298 direct + 13 dedicated + 1 resource smoke = 312 C programs. The configured `audit-linux-runtime-gl` build also passed.
+
+## Current continuation — 2027-01-02
+
 Added `battle_targeted_action_mask_sweep_test.c`: all 64 six-bit masks pass through the actual target-preparation routine with synthetic records. Counts, low-to-high child triplets, 136-byte copies and last marker are checked. Full aggregate passes: 297 direct + 13 dedicated + 1 resource smoke = 311 C programs. Scaling is isolated off and effects are controlled stubs.
 
 Added `battle_action_dispatch_request_test.c`: all 256 type bytes select one of 32 synthetic entries using the low-five-bit mask; target-mask forwarding and caller state are checked through the actual dispatcher. Full aggregate passes: 296 direct + 13 dedicated + 1 resource smoke = 310 C programs. This is not a retail action-table mapping.

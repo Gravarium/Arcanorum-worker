@@ -1,5 +1,11 @@
 # Battle target action: HP, MP, attributes, and status
 
+## Early target-status reject gates
+
+`Lufia2BattleApplyTargetAction` resolves the target actor first, then checks two opt-in action flags before entering the script, random, HP/MP, or status-resolution paths. If action flag bit `$10` is set and target status bit `$80` is present, it stores action result `3`, sets action flag bit 0, and returns at `$85:D115`. Otherwise, if action flag bit `$20` is set and target status bit `$40` is present, it stores result `2`, sets the same rejection bit, and returns there. When both conditions match, the `$10/$80` check is first and therefore wins. These are control-flow and value facts from the pinned C reconstruction.
+
+Added `tools/battle_target_action_reject_gate_test.c`. Three synthetic cases call the actual target-application routine with a child stub limited to target resolution. They check both individual gates and their priority, result byte, action flag mutation, return PC, one child call, and CPU/stack restoration. Strict C11 warnings-as-errors compile/run passed. No authored action records, exact US ROM bytes, or retail runtime route were tested.
+
 ## Source scope
 
 This report follows the target-application routine `Lufia2BattleApplyTargetAction` at $85:D0CD in the pinned `lib/lufia2-decomp/src/battle/battle_target_action.c`, plus its named arithmetic helpers in that file. Source revisions are in [SOURCE_BASIS.md](../SOURCE_BASIS.md). This is source-level evidence only; no ROM-backed trace or runtime battle test was available.
