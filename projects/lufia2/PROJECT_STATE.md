@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Mapped the action-result row lifecycle independently of the open input pointer: `$85:D94F` emits 30-byte rows to `$7F:F60C`; `$85:CF68/$85:CFAB` scan marked rows and add 11 word fields into action work. The exact raw offsets are documented, with semantic labels and authored contents still unknown. This does not resolve DP `$B5..$B7` at `$85:CE6F`.
+
+## Current continuation — 2027-01-02
+
 Direct caller census for `$85:CE21` found menu item, menu spell, alternate attack, and general action-presentation paths. Their visible immediate setup does not write DP `$B5..$B7`; the callee also consumes that pointer as inherited state. The earlier origin and authored 136-byte record are still unresolved.
 
 ## Current continuation — 2027-01-02

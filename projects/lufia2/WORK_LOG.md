@@ -4431,3 +4431,7 @@ A focused census of DP `$B5` references found three distinct roles: inherited so
 ## 2027-01-02 — Census callers of alternate action preparation
 
 Searched the pinned decomp source for direct calls to `$85:CE21`. The four caller groups are menu item, menu spell, battle alternate attack, and the general actor-action presentation path. Menu callers load record/script/message context; battle callers save the current work area through `$85:CD8C`. None of the immediate caller bodies writes DP `$B5..$B7` before the call, and `$85:CE21` itself does not initialize those bytes before delegating to `$85:CE6F`. Documented this inherited-state boundary in the target-action report; earlier callers/native omitted context and authored pointer contents are still unknown.
+
+## 2027-01-02 — Map action result rows and adjustment pass
+
+Mapped the result half of `$85:CE21`: it clears 11 × 30-byte rows at `$7F:F60C`, target execution stores rows through `$85:D94F`, and when result flag bit `$02` is set `$85:CF68` scans rows and accumulates their eleven words. The row builder writes count at +0, result word +2, copied action-work words +4..+24, and result bytes +26/+28; `$85:CFAB` accepts rows with marker `$80` and adds those words to action-work offsets +20..+80 at six-byte strides. The report keeps raw offsets separate from semantic guesses and explicitly notes that this result table does not identify the preexisting `$B5..$B7` input pointer. No authored row values or runtime traces are claimed.
