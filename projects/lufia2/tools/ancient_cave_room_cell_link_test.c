@@ -21,7 +21,7 @@ static void Write(void *context, uint32_t address, uint8_t value) {
 
 static int RunCase(Bus *bus, const Lufia2Memory *memory, unsigned neighbour,
                    uint8_t neighbour_id, unsigned expect_link,
-                   uint8_t expected_link_cell) {
+                   uint8_t expected_link_cell, unsigned expect_visited) {
     for (unsigned cell = 0u; cell < CAVE_GRID_BYTES; ++cell)
         Write(bus, CAVE_ROOM_GRID_LONG + cell, 0u);
     for (unsigned cell = 0u; cell < 8u; ++cell)
@@ -43,7 +43,8 @@ static int RunCase(Bus *bus, const Lufia2Memory *memory, unsigned neighbour,
     if (result.flow != LUFIA2_EXECUTION_RETURNED || result.pc != 0x839b72u ||
         cpu.program_bank != 0x83u || cpu.stack != 0x1ff0u ||
         Read(bus, CAVE_ROOM_GRID_LONG + START_CELL) != 0x81u ||
-        Read(bus, CAVE_ROOM_GRID_LONG + neighbour) != (uint8_t)(neighbour_id | 0x80u) ||
+        Read(bus, CAVE_ROOM_GRID_LONG + neighbour) !=
+            (uint8_t)(neighbour_id | (expect_visited ? 0x80u : 0u)) ||
         link_count != expect_link ||
         (expect_link && Read(bus, 0x7f0000u | CAVE_LINKS) != expected_link_cell)) {
         fprintf(stderr,
@@ -61,13 +62,23 @@ int main(void) {
     if (!bus.bytes) return 2;
     Lufia2Memory memory = {Read, Write, &bus, NULL, NULL};
     unsigned checks = 0u;
-    if (!RunCase(&bus, &memory, 0x45u, 2u, 1u, 0x45u)) goto fail;
+    if (!RunCase(&bus, &memory, 0x45u, 2u, 1u, 0x45u, 1u)) goto fail;
     ++checks;
-    if (!RunCase(&bus, &memory, 0x65u, 2u, 1u, START_CELL)) goto fail;
+    if (!RunCase(&bus, &memory, 0x65u, 2u, 1u, START_CELL, 1u)) goto fail;
     ++checks;
-    if (!RunCase(&bus, &memory, 0x56u, 1u, 0u, 0u)) goto fail;
+    if (!RunCase(&bus, &memory, 0x56u, 1u, 0u, 0u, 1u)) goto fail;
     ++checks;
-    printf("ancient cave room-cell linking: %u fixtures passed (up/down cross-room queue edges, same-room adjacency, visited marking)\n",
+    if (!RunCase(&bus, &memory, 0x54u, 1u, 0u, 0u, 1u)) goto fail;
+    ++checks;
+    if (!RunCase(&bus, &memory, 0x56u, 2u, 0u, 0u, 0u)) goto fail;
+    ++checks;
+    if (!RunCase(&bus, &memory, 0x54u, 2u, 0u, 0u, 0u)) goto fail;
+    ++checks;
+    if (!RunCase(&bus, &memory, 0x45u, 1u, 0u, 0u, 1u)) goto fail;
+    ++checks;
+    if (!RunCase(&bus, &memory, 0x65u, 1u, 0u, 0u, 1u)) goto fail;
+    ++checks;
+    printf("ancient cave room-cell linking: %u fixtures passed (vertical cross-room links, vertical same-room traversal, horizontal same-ID traversal, horizontal cross-room rejection, visited marking)\n",
            checks);
     free(bus.bytes);
     return 0;

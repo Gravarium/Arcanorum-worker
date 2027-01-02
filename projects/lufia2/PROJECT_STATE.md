@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Expanded `tools/ancient_cave_room_cell_link_test.c` from three to eight actual-source fixtures. It now checks up/down same-ID traversal without links, right/left same-ID traversal, right/left different-ID rejection, plus the two vertical cross-room link cases. Focused strict-warning compile/run and the full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs). Larger multi-room graphs, worklist capacity, and generated-floor reachability remain untested.
+
+## Current continuation — 2027-01-02
+
 Composed the successful NPC interaction through the following field tick in `tools/field_actor_interaction_success_test.c`: actual `$83:BB08` actor interaction selects a synthetic actor-keyed Scene pointer with X=6, then actual `$80:9CB8` dispatches synthetic opcode `$01` (`WAIT_FOR_BUTTON`) on the next field tick after both timer children. The pointer advances `$87:8100→$87:8101`; text state changes `$80→$82`, prompt elapsed clears, and CPU frame state is restored. The fixture retains synthetic Scene/script bytes and controlled timer callbacks; it does not prove retail dialogue text or rendering. Focused strict-warning run and full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs).
 
 `tools/field_tick_text_engine_bridge_test.c` separately covers the same field-tick/text-engine bridge from a synthetic initial pointer at `$7E:8000`, helping isolate the field tick from NPC selector behavior.
