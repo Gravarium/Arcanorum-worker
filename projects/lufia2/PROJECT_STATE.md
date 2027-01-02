@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+The `$85:9510` action-message bridge is now separated from the open target-action producer question: its binding calls `Lufia2BattleCopyRecordName`, which copies/trims a loaded item/spell name into the text wait buffer and preserves A/X; it does not fill DP `$B5..$B7`. Authored 136-byte action records and any computed pointer setup outside this helper remain unresolved.
+
+## Current continuation — 2027-01-02
+
 Added `tools/text_flag_branch_exhaustive_test.c`, which executes the actual text `GOTO_IF_FLAG` opcode handler for every flag byte (0–255), both set and clear: 512 cases verify the mask/index calculation, branch/no-branch behavior, bank, CPU width state, and stack balance. Focused test and complete C aggregate pass: 327 direct + 13 dedicated + 1 resource smoke (341 programs). Python discovery passes 55 tests. These are source-level synthetic checks; the exact retail ROM is still unavailable, so authored flag assignments and runtime quest paths remain unverified.
 
 ## Current continuation — 2027-01-02

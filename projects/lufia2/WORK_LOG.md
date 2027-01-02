@@ -4419,3 +4419,7 @@ Hardened the ROM map/event CLI: a nonmatching image now returns exit 1 with iden
 ## Current continuation — 2027-01-02
 
 Added `tools/text_flag_branch_exhaustive_test.c`. It invokes the actual `TextOpGotoIfFlag` handler over all 256 flag-byte values, each set and clear (512 cases), checking index/mask selection, relative branch behavior, bank preservation, CPU width state, and stack balance. The test notes the handler boundary: script pointer publication is performed by the enclosing VM loop and is not asserted here. Focused test passes; complete strict-warning C aggregate passes 327 direct + 13 dedicated + 1 resource smoke (341 total). Updated current README and coverage counts. Exact retail-ROM authored flags and runtime quest paths remain unverified.
+
+## 2027-01-02 — Disambiguate battle record-name bridge
+
+Followed the `$85:9510` bridge used by spell and item battle handlers. Its pinned binding resolves to `Lufia2BattleCopyRecordName`: it copies/trims the name in `$0B77` (`WRAM_RECORD_BUFFER`) into `WRAM_TEXT_WAIT_ACTOR` and preserves A/X. It is not a producer for the 136-byte target-action record and does not assign DP `$B5..$B7`. Added this distinction beside the still-open source-pointer ownership boundary in the target-action report. This is a source/binding fact; actual authored record bytes and retail reachability remain unavailable.

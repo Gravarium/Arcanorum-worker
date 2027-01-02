@@ -54,6 +54,8 @@ Added `tools/battle_action_record_pointer_test.c`. Twelve synthetic markers chec
 
 The eight status chance words are read from the 136-byte source-action record through DP `$B8` after it has been copied into the per-target working record. The compact script request at `$7F:F454/$7F:F456` does not itself contain those chance values. The code/source connection that fills the 24-bit source pointer at DP `$B5` with a particular authored 136-byte record is not established by this pass.
 
+A nearby bridge initially worth distinguishing is `$85:9510`. The pinned binding maps it to `Lufia2BattleCopyRecordName`, not to an action-record constructor. That helper reads `$0B77` (`WRAM_RECORD_BUFFER`) from X=12 down to 0, trims blank/space tail bytes, and writes the result to `WRAM_TEXT_WAIT_ACTOR`; it preserves the caller's A and X. The spell/item action handlers call it after loading the selected spell/item record to prepare a message name. Neither the helper nor these call sites assign DP `$B5..$B7`. This rules out the message-name bridge as the missing producer, while leaving any other computed/out-of-module pointer setup unresolved.
+
 ## `$B5` source-pointer ownership and caller boundary
 
 A focused caller/assignment census narrows the gap without filling it. In the recovered battle C, `Lufia2BattlePrepareAlternateAction` at `$85:CE21` is the direct caller of `$85:CE6F`. It sets the effect-script-enabled byte from incoming A, clears the 330-byte action-result record span, initializes the action-work byte, then calls the target-preparation routine. That body does not assign DP `$B5..$B7`. The target-preparation routine therefore consumes an inherited pointer; its 136-byte reads do not show where that pointer was authored.
