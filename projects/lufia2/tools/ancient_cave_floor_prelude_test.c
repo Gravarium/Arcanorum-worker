@@ -142,6 +142,48 @@ int main(void) {
         ++checks;
     }
 
+    /* Entry clears the 16-bit floor field to zero. The generator's 8-bit
+       DEC wraps to $FF, so its divide-by-ten table index becomes 25. */
+    memset(bus.bytes, 0, BUS_SIZE);
+    bus.dividend = 0u;
+    bus.quotient = 0u;
+    bus.divisor = 0u;
+    Write(&bus, CAVE_FLOOR_ADDRESS, 0u);
+    Write(&bus, CAVE_FLOOR_ADDRESS + 1u, 0u);
+    Write(&bus, NMI_FRAME_COUNTER, 0u);
+    Write(&bus, RANDOM_INDEX, 0u);
+    for (unsigned i = 0u; i < 55u; ++i)
+        Write(&bus, RANDOM_TABLE + i, (uint8_t)(0x40u + i));
+    Write(&bus, 0x839f4fu + 25u, 0xa5u);
+    Write(&bus, 0x839f65u + 0x4au, 0u);
+    Write(&bus, 0x7e099du, 0u);
+
+    Lufia2CpuState floor_zero_cpu = {0};
+    floor_zero_cpu.program_bank = 0x83u;
+    floor_zero_cpu.data_bank = 0x7eu;
+    floor_zero_cpu.stack = 0x1ff0u;
+    floor_zero_cpu.accumulator_is_8_bit = 1u;
+    ChildTrace floor_zero_trace = {0};
+    const Lufia2ExecutionResult floor_zero_result = Lufia2AncientCaveGenerateFloor(
+        &memory, &floor_zero_cpu, UnexpectedChild, &floor_zero_trace);
+    if (floor_zero_result.flow != LUFIA2_EXECUTION_CHILD_UNWOUND ||
+        floor_zero_result.pc != 0x839f2eu || floor_zero_trace.calls != 1u ||
+        floor_zero_trace.target != 0x83b5d3u || floor_zero_trace.site != 0x839f2eu ||
+        bus.dividend != 0x00ffu || bus.divisor != 10u || bus.quotient != 25u ||
+        Read(&bus, 0x7fe697u) != 0xa5u || Read(&bus, RANDOM_INDEX) != 1u ||
+        Read(&bus, CAVE_FLOOR_ADDRESS) != 0u || floor_zero_cpu.stack != 0x1fedu ||
+        floor_zero_cpu.data_bank != 0x7eu) {
+        fprintf(stderr,
+                "floor-zero path mismatch floor=%u dividend=$%04x quotient=%u theme=$%02x rng=%u child=$%06x pc=$%06x DB=$%02x S=$%04x\n",
+                Read(&bus, CAVE_FLOOR_ADDRESS), bus.dividend, bus.quotient,
+                Read(&bus, 0x7fe697u), Read(&bus, RANDOM_INDEX),
+                floor_zero_trace.target, floor_zero_result.pc,
+                floor_zero_cpu.data_bank, floor_zero_cpu.stack);
+        free(bus.bytes);
+        return 1;
+    }
+    ++checks;
+
     for (unsigned frame = 0u; frame < 256u; ++frame) {
         memset(bus.bytes, 0, BUS_SIZE);
         bus.dividend = 0u;
@@ -266,7 +308,7 @@ int main(void) {
         ++checks;
     }
 
-    printf("Ancient Cave floor-entry prelude: %u cases passed (floor-99, floor-1 across all frame bytes, floors 1-98 band selection, session/music child handoffs, 1-32 RNG draws, index wrap/refill)\n",
+    printf("Ancient Cave floor-entry prelude: %u cases passed (floor-99, floor-0 wrap/index, floor-1 across all frame bytes, floors 1-98 band selection, session/music child handoffs, 1-32 RNG draws, index wrap/refill)\n",
            checks);
     free(bus.bytes);
     return 0;

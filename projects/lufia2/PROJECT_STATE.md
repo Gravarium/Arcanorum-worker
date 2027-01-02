@@ -1,5 +1,9 @@
 ## Current continuation — 2027-01-02
 
+Extended `tools/ancient_cave_floor_prelude_test.c` with floor-byte-zero behavior. The actual entry routine stores 16-bit zero to `$7F:E696`; if `$83:9E31` receives that value, 8-bit DEC wraps to `$FF`, division by 10 yields index 25, and control reaches the ordinary session-child handoff. The exact table data and first-entry caller reachability remain unknown. Focused warnings-as-errors passes with 621 cases. Full aggregate rerun pending.
+
+## Current continuation — 2027-01-02
+
 Composed actual Ancient Cave room placement, room linking, and duplicate pruning in `tools/ancient_cave_room_placement_test.c` across 256 deterministic initial RNG-table patterns (each byte value in entries 1–54, cursor zero). All layouts preserve the link terminator and caller stack/PB. 155 layouts emitted multiple links, 28 pruned duplicates, maximum link count was 9, and none showed extra dedupe draws beyond one per duplicated ordered room pair. This bounds the prior zero-link alias observation to a stress fixture not reached by this deterministic constant-byte sweep; it does not prove absence for retail RNG sequences. Focused warnings-as-errors and full aggregate pass: 325 direct + 13 dedicated + 1 resource smoke (339 C programs).
 
 ## Current continuation — 2027-01-02
