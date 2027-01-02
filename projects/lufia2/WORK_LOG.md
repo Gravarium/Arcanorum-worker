@@ -4544,3 +4544,8 @@ Extended `tools/rom_event_list_index.py` so `--y` is optional. With no Y it retu
 ## Current continuation — 2027-01-02
 
 Re-ran the complete source-execution C aggregate from the current checkout: 330 direct harnesses, 13 dedicated runners, and one resource-codec smoke program passed (344 programs total). The configured `Lufia2Recomp` Linux-GL target built successfully. Python unittest discovery passed all 61 tests. `ctest --test-dir build/audit-linux-runtime-gl -N` reports zero registered CTest tests; the synthetic C aggregate is the relevant C verification command here. Workspace ROM inventory still finds no `.sfc` or `.smc`, so these results validate the checked-in source paths, test fixtures and build only, not retail data or runtime parity.
+
+
+## Current continuation — 2027-01-02
+
+Added `research/field-event-list-caller-selectors.md` to join source-staged X/Y inputs at `$80:E722` to the Y/2 list key. It records nine explicitly staged initialization, field, object-VM, opcode, battle-return and pending-object paths plus the dynamic point-trigger route. These are selector facts only; no authored map, NPC, text, or script payload is available in this workspace. The report explicitly excludes a complete native callsite census.

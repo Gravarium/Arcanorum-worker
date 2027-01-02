@@ -224,6 +224,7 @@ All durable Lufia work belongs here: the pinned upstream clone is `upstream/Lufi
 - [Battle status tick, expiry, and recovery cycle](research/battle-status-tick-expiry-and-recovery-cycle.md)
 - [Battle status tick source-execution harness](tools/battle_status_tick_apply_test.c)
 - [Field event list and condition records](research/field-event-list-and-condition-records.md)
+- [Field event-list caller selectors](research/field-event-list-caller-selectors.md)
 - [Arek/Daos evidence inventory](research/arek-daos-evidence-inventory.md)
 - [Map ID to field event block](research/map-id-to-field-event-block.md)
 - [Map object records and runtime slots](research/map-object-records-and-runtime-slots.md)
